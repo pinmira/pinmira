@@ -16,7 +16,7 @@
     "test": "vitest run",
     "tools": "node scripts/fetch-tools.mjs",
     "notices": "node scripts/notices.mjs",
-    "dist": "npm run tools && npm run build && npm run notices && electron-builder"
+    "dist": "npm run tools && node node_modules/electron/install.js && npm run build && npm run notices && electron-builder"
   },
   "dependencies": {
     "@grpc/grpc-js": "^1.14.7",
