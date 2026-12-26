@@ -1,0 +1,243 @@
+track: professional
+title: «Bekçi köpeği ve güvenli durum¦The watchdog and the safe state»
+goal: «Takılan bir programı kendiliğinden yeniden başlatır ve açılışta her çıkışı zararsız duruma getirirsin.¦You make a program that hangs restart by itself, and every start begins with harmless outputs.»
+minutes: 14
+words: «Bekçi köpeği¦Watchdog» = «Belirli sürede haber alamazsa kartı yeniden başlatan bağımsız saat¦An independent clock that restarts the board when it hears nothing for a while»; «Beslemek¦Feeding» = «Bekçi köpeğine “iyiyim” demek; süre baştan başlar¦Telling the watchdog “I am fine”; its time starts anew»; «Güvenli durum¦Safe state» = «Bir şey ters gidince kimseye zarar vermeyen durum: pompa kapalı, motor durmuş¦The state that harms nobody when something goes wrong: pump off, motor stopped»
+---
+«Kulenin tepesindeki nöbetçi her saat başı zil çalar. Zil bir saat gelmezse aşağıdakiler “bir şey oldu” deyip yukarı çıkar. **Bekçi köpeği** de çipin içinde böyle bekler: programın düzenli olarak “iyiyim” demezse kartı yeniden başlatır.¦The guard on the tower rings a bell every hour. If the bell stays silent, the people below say “something is wrong” and go up. The **watchdog** waits like that inside the chip: if your program does not say “I am fine” regularly, it restarts the board.»
+
+:::svg
+<svg viewBox="0 0 760 236"><path d="M60 190H740" stroke="var(--dim)" stroke-width="1.5" fill="none"/><path d="M60 190L130 146V190L200 146V190L270 146V190L340 146V190L560 52V190L630 146V190L700 146V190" stroke="var(--accent)" stroke-width="3" fill="none"/><path d="M400 52H740" stroke="var(--bad)" stroke-width="2" stroke-dasharray="7 5" fill="none"/><g font-size="14" fill="var(--good)" text-anchor="middle"><text x="130" y="212">«besle¦feed»</text><text x="200" y="212">«besle¦feed»</text><text x="270" y="212">«besle¦feed»</text><text x="340" y="212">«besle¦feed»</text><text x="630" y="212">«besle¦feed»</text><text x="700" y="212">«besle¦feed»</text></g><text x="440" y="176" text-anchor="middle" font-size="14" fill="var(--ink)">«program takıldı¦program hangs»</text><text x="560" y="36" text-anchor="middle" font-size="15" font-weight="600" fill="var(--bad)">RESET</text><text x="392" y="57" text-anchor="end" font-size="14" fill="var(--bad)">«süre sınırı¦time limit»</text><text x="60" y="118" font-size="14" fill="var(--dim)">«bekçinin sayacı¦counter of the watchdog»</text></svg>
+:::
+
+## «Takılmayı kendin yap¦Stop the program on purpose»
+«Program bir pompayı (D8) çalıştırıyor. **D2**'ye bas: program bilerek sonsuz döngüye girer. Pompa açık kalır ve hiçbir satır yürümez. Bir saniye sonra ne olduğuna bak.¦The program runs a pump (D8). Press **D2**: the program goes into an endless loop on purpose. The pump stays on and no line runs any more. Watch what happens a second later.»
+
+:::run D2
+#include <avr/wdt.h>
+const int PUMP = 8, BUTTON = 2;
+
+// «Bu iki sayı reset'te silinmez (yalnız elektrik kesilince).¦These two numbers survive a reset (only a power cut clears them).»
+unsigned int wasRunning __attribute__((section(".noinit")));
+unsigned int rescues __attribute__((section(".noinit")));
+
+void setup() {
+  digitalWrite(PUMP, LOW);             // «GÜVENLİ DURUM: her şeyden önce¦SAFE STATE: before anything else»
+  pinMode(PUMP, OUTPUT);
+  MCUSR = 0;
+  wdt_disable();                       // «sonra bekçiyi sustur, yoksa kurulum sırasında yine ısırır¦then quieten the dog, or it bites during setup»
+  pinMode(BUTTON, INPUT_PULLUP);
+  Serial.begin(115200);
+
+  if (wasRunning == 0xD06E) {
+    rescues++;
+    Serial.print(F("«Bekci kopegi karti yeniden baslatti. Kacinci: ¦The watchdog restarted the board. Number: »"));
+    Serial.println(rescues);
+  } else {
+    rescues = 0;
+    Serial.println(F("«Elektrik geldi, normal acilis.¦Power on, normal start.»"));
+  }
+  wasRunning = 0xD06E;
+  Serial.flush();
+  wdt_enable(WDTO_1S);                 // «1 saniye haber gelmezse reset¦reset after 1 second of silence»
+}
+
+void loop() {
+  digitalWrite(PUMP, (millis() / 400) % 2);   // «pompa aralıklı çalışır¦the pump runs on and off»
+  if (digitalRead(BUTTON) == LOW) {
+    digitalWrite(PUMP, HIGH);
+    Serial.println(F("«Takildim! Pompa acik kaldi...¦I hang! The pump is still on...»"));
+    Serial.flush();
+    while (true) {}                    // «hata: buradan çıkış yok¦the fault: no way out of here»
+  }
+  wdt_reset();                         // «“iyiyim”¦“I am fine”»
+}
+:::
+
+:::warn
+«`setup` içindeki sıra rastgele değildir. Önce çıkışlar güvenli duruma, sonra her şey. Reset anında bütün pinler giriş olur; röle modülün boştaki girişte **çekiyorsa** yazılım yetmez, pine bir direnç gerekir.¦The order in `setup` is no accident. Outputs go to the safe state first, everything else later. During reset all pins are inputs; if your relay module **pulls in** with an open input, software cannot help and the pin needs a resistor.»
+:::
+
+:::task
+«`wdt_reset()` satırını `while (true)` döngüsünün içine de koy ve D2'ye bas. Ne oldu? Bu deney, beslemenin yerinin neden önemli olduğunu gösterir. Bir cümleyle açıkla, sonra geri al.¦Put `wdt_reset()` into the `while (true)` loop as well and press D2. What happens? The experiment shows why the place of feeding matters. Explain it in one sentence, then undo it.»
+:::
+
+## «Sık yapılan hatalar¦Common mistakes»
+| «Belirti¦Symptom» | «Neden¦Cause» | «Çare¦Cure» |
+|---|
+| «Kart durmadan yeniden başlıyor, `setup` bile bitmiyor.¦The board restarts all the time; not even `setup` finishes.» | «Bekçinin resetinden sonra, önyükleyici kapatmadıysa, bekçi en kısa süreyle açık kalır ve yeniden ısırır.¦After a reset by the watchdog, unless the boot loader switches it off, it stays on with the shortest time and bites again.» | «`setup`'ın başında `MCUSR = 0; wdt_disable();` yaz.¦Write `MCUSR = 0; wdt_disable();` at the beginning of `setup`.» |
+| «`delay(2000)` ekledin, kart yeniden başlamaya başladı.¦You added `delay(2000)`, and the board began to restart.» | «Beklerken kimse beslemiyor; süre 1 saniye.¦Nobody feeds while it waits; the time is 1 second.» | «`delay` yerine [millis](lesson:04-01-millis) ile bekle ki `loop` dönsün.¦Wait with [millis](lesson:04-01-millis) instead of `delay`, so that `loop` keeps turning.» |
+| «Program takıldı ama bekçi hiçbir şey yapmadı.¦The program hung, but the watchdog did nothing.» | «Besleme, takılan döngünün içinde ya da bir kesmede.¦The feeding is inside the loop that hangs, or in an interrupt.» | «Yalnız tek yerde, `loop`'un sonunda besle.¦Feed in one place only, at the end of `loop`.» |
+
+:::quiz «Beslemeyi bir zamanlayıcı kesmesine koymak neden kötü fikirdir?¦Why is it a bad idea to feed the watchdog in a timer interrupt?»
+- [x] «Ana döngü takılsa bile kesme beslemeyi sürdürür.¦The interrupt goes on feeding even when the main loop hangs.» => «Evet. Nöbetçi uyurken zili çalan bir makine kurmuş olursun.¦Yes. You would have built a machine that rings the bell while the guard sleeps.»
+- [ ] «Kesmede `wdt_reset` yasaktır.¦`wdt_reset` is not allowed in an interrupt.» => «Yasak değildir; ama anlamını yitirir.¦It is allowed; but it loses its meaning.»
+- [ ] «Kesmeler çok yavaştır.¦Interrupts are too slow.» => «Hız sorun değil; sorun, kesmenin ana programın sağlığını bilmemesi.¦Speed is not the problem; the interrupt knows nothing of the health of the main program.»
+:::
+
+:::quiz «Cihaz bekçi sayesinde haftada bir kendini toparlıyor. İş bitti mi?¦Thanks to the watchdog the device recovers once a week. Is the job done?»
+- [ ] «Evet, artık sorun yok.¦Yes, there is no problem any more.» => «Program hâlâ haftada bir takılıyor; bekçi yalnız sonucu hafifletiyor.¦The program still hangs once a week; the watchdog only softens the result.»
+- [x] «Hayır; kurtarmayı kaydedip nedenini aramak gerekir.¦No; record the rescue and look for its cause.» => «Doğru. Bekçi son çaredir, düzeltme değildir. Sayacı bu yüzden tuttuk.¦Right. A watchdog is the last resort, not a repair. That is why we kept the count.»
+:::
+
+## «Kısaca¦In short»
+- «Bekçi, “iyiyim” sesini duymazsa kartı yeniden başlatır.¦The watchdog restarts the board when it does not hear “I am fine”.»
+- «Her açılışın ilk işi çıkışları güvenli duruma getirmektir.¦The first job of every start is to bring the outputs into the safe state.»
+- «Tek yerde besle; ancak her iş yolundaysa besle.¦Feed in one place, and only when every job is well.»
+- «Bekçi onarmaz, kurtarır; nedenini yine sen ararsın.¦A watchdog rescues, it does not repair; you still look for the cause.»
+
+«Python mu yazıyorsun? Aynı konu MicroPython ile: [Hata bulmak ve ayakta kalmak](lesson:14-12-faults).¦Do you write Python? The same subject in MicroPython: [Finding faults and staying alive](lesson:14-12-faults).»
+
+:::deep «Pencereli bekçi: çok erken de yanlış¦The window watchdog: too early is wrong as well»
+«Sıradan bekçi yalnız **geç** kalmayı görür. Kaçmış bir program ise çoğu zaman beslemeyi içeren kısa bir döngüde **çok hızlı** döner ve bekçiyi kandırır. Pencereli bekçi, besleme pencere açılmadan gelirse de reset atar.¦An ordinary watchdog sees only a **late** program. A program that has run away often spins **too fast** in a short loop that happens to contain the feeding, and fools the dog. A window watchdog also resets when the feeding comes before the window opens.»
+
+:::svg
+<svg viewBox="0 0 760 178"><g stroke-width="2"><rect x="60" y="56" width="280" height="46" fill="var(--side)" stroke="var(--bad)"/><rect x="340" y="56" width="280" height="46" fill="var(--on)" stroke="var(--good)"/></g><path d="M620 40V118" stroke="var(--bad)" stroke-width="3" fill="none"/><g font-size="15" text-anchor="middle"><text x="200" y="84" fill="var(--bad)">«kapalı: beslersen RESET¦closed: feeding means RESET»</text><text x="480" y="84" fill="var(--good)">«açık: şimdi besle¦open: feed now»</text><text x="690" y="84" fill="var(--bad)">«geç: RESET¦late: RESET»</text></g><g font-size="14" fill="var(--dim)" text-anchor="middle"><text x="60" y="126">0</text><text x="340" y="126">«14,6 ms¦14.6 ms»</text><text x="620" y="140">30 ms</text><text x="380" y="166">«son beslemeden beri geçen süre (STM32F103 örneği)¦time since the last feeding (STM32F103 example)»</text></g></svg>
+:::
+
+«STM32F103'ün WWDG birimi 7 bitlik bir geri sayıcıdır; sayaç 0x40'tan 0x3F'e inince reset gelir. PCLK1 = 36 MHz ve WDGTB = 3 için bir adım:¦The WWDG of the STM32F103 is a 7-bit down counter; going from 0x40 to 0x3F gives the reset. With PCLK1 = 36 MHz and WDGTB = 3 one step takes:»
+
+:::math
+t_«adım¦step» = 4096 × 2³ / 36 MHz = «0,910¦0.910» ms
+«Başlangıç¦Start» T = 0x60 :  t_max = (0x60 − 0x3F) × «0,910¦0.910» = 33 × «0,910¦0.910» = «30,0¦30.0» ms
+«Pencere¦Window» W = 0x50 :  t_min = (0x60 − 0x50) × «0,910¦0.910» = 16 × «0,910¦0.910» = «14,6¦14.6» ms
+:::
+
+«20 ms'de bir dönen bir döngü bu pencereye rahat oturur. ATmega328P'de pencere yoktur; ATmega4809 gibi yeni AVR'lerde vardır. Dışarıdan bir denetim çipi de kullanılabilir: ana saat bozulsa bile çalışır.¦A loop with a period of 20 ms fits well into this window. The ATmega328P has no window mode; newer AVRs such as the ATmega4809 do. An external supervisor chip is another way: it works even if the main clock fails.»
+:::end
+
+:::deep «İyi beslemenin kuralları ve gerçek Uno'daki ayrıntı¦Rules for good feeding, and a detail of the real Uno»
+«**Tek yerde besle ve önce kanıt topla.** Her iş turunu bitirince kendi bitini koyar; bekçi ancak hepsi varsa beslenir:¦**Feed in one place, and collect proof first.** Every job sets its bit when it has finished a round; the dog is fed only when all are there:»
+
+```
+const byte SENSOR_OK = 1, CONTROL_OK = 2, LOG_OK = 4, ALL_OK = 7;
+byte alive = 0;
+
+void feedIfHealthy() {              // «loop'un sonunda, bir kez¦once, at the end of loop»
+  if (alive != ALL_OK) return;      // «biri takıldıysa besleme yok¦no feeding if one of them hangs»
+  alive = 0;
+  wdt_reset();
+}
+```
+
+- «**Süreyi hesapla.** En uzun tur T_max ise ([zaman bütçesi](lesson:04-07-time-budget)) sınırı en az 2–3 katı seç (pratik kural): ATmega328P'nin bekçisi 128 kHz'lik ayrı bir RC saatle sayar ve o saat gerilim ile sıcaklıkla kayar. Üst sınırı ise zarar belirler: pompa kaç saniye fazladan çalışırsa taşar?¦**Calculate the time.** If the longest round is T_max ([time budget](lesson:04-07-time-budget)), make the limit at least 2–3 times longer (a rule of thumb): the watchdog of the ATmega328P counts a separate 128 kHz RC clock that drifts with voltage and temperature. The upper limit comes from the damage: how many extra seconds of pumping cause a flood?»
+- «**Kurtarma döngüsünü kes.** Neden kalıcıysa kart sonsuza dek yeniden başlar ve pompa her seferinde bir an çalışır. Üst üste, örneğin üç kurtarmadan sonra cihazı güvenli durumda **kilitle** ve insan bekle.¦**Break the rescue loop.** If the cause is permanent, the board restarts for ever and the pump runs a little each time. After, say, three rescues in a row, **lock** the device in its safe state and wait for a person.»
+- «**Reset nedeni.** Çip nedeni `MCUSR`'ye yazar (WDRF = bekçi). Uno'da önyükleyici bu yazmacı programından önce okuyup sıfırlar; bu yüzden derste `.noinit` işareti kullanıldı. O işaret RESET düğmesini de “kurtarma” sayar.¦**Reason of the reset.** The chip notes it in `MCUSR` (WDRF = watchdog). On the Uno the bootloader reads and clears this register before your program; that is why the lesson uses a mark in `.noinit`. That mark also counts the RESET button as a rescue.»
+- «**Son sözü kaydet.** WDIE ve WDE birlikte açılırsa ilk süre dolumunda kesme, ikincisinde reset gelir. Kesmede yalnız birkaç bayt yaz; program artık güvenilir değildir. En değerli birkaç bayt, programın takıldığı **adrestir**: onu yakalayıp satıra çevirmek [iz bırakarak hata ayıklama](lesson:12-14-trace-debug) dersinde.¦**Save the last words.** With WDIE and WDE both set, the first time-out gives an interrupt and the second the reset. Write only a few bytes in that interrupt; the program can no longer be trusted. The most valuable bytes are the **address** at which it hangs: catching it and turning it into a line is shown in [debugging by leaving traces](lesson:12-14-trace-debug).»
+
+:::warn
+«Clementine uzay aracı 1994'te yazılımı kilitlenince iticilerini açık bıraktı ve yakıtını bitirdi. İşlemcide bekçi vardı ama kullanılmamıştı; süre sınırı ise kilitlenen yazılımın içindeydi. Ders: **zararı önleyen kesici, izlediği programdan bağımsız olmalıdır.**¦In 1994 the software of the spacecraft Clementine locked up, left thrusters on and used up the fuel. The processor had a watchdog, but it was not used, and the time limit sat in the very software that hung. The lesson: **a cut-off that prevents damage must be independent of the program it watches.**»
+:::
+:::end
+
+:::deep «Baştan sona bir örnek: kurtarma döngüsünü kesen kilit¦An example from start to end: a lock that breaks the rescue loop»
+«Arıza kalıcıysa bekçi kartı sonsuza dek yeniden başlatır ve pompa her seferinde yarım saniye çalışır. Günde 172 800 yarım saniye, 24 saat sulama demektir! Aşağıdaki program üst üste üç kurtarmadan sonra kendini kilitler. **D2**'yi basılı tut (kalıcı arıza), sonra bırakıp kutuya `r` yaz (insan geldi):¦If the fault is permanent, the watchdog restarts the board for ever, and each time the pump runs for half a second. 172,800 half seconds a day are 24 hours of watering! The program below locks itself after three rescues in a row. Hold **D2** (a permanent fault), then let go and type `r` (a person has come):»
+
+:::svg
+<svg viewBox="0 0 760 158"><path d="M50 100H740" stroke="var(--line)" stroke-width="1.5"/><path d="M50 100V52H150V100H172V52H272V100H294V52H394V100H740" stroke="var(--live)" stroke-width="3" fill="none"/><path d="M150 40V112M272 40V112M394 40V112" stroke="var(--bad)" stroke-width="2" stroke-dasharray="5 4" fill="none"/><rect x="420" y="50" width="310" height="36" rx="8" fill="var(--on)" stroke="var(--good)" stroke-width="2"/><text x="575" y="73" text-anchor="middle" font-size="15" fill="var(--ink)">«kilitli: pompa kapalı, ışık kırpıyor¦locked: pump off, lamp blinking»</text><g font-size="13" fill="var(--bad)" text-anchor="middle"><text x="150" y="130">1. reset</text><text x="272" y="130">2. reset</text><text x="394" y="130">3. reset</text></g><text x="100" y="32" text-anchor="middle" font-size="13" fill="var(--dim)">«pompa çalışıyor¦pump runs»</text><text x="575" y="130" text-anchor="middle" font-size="13" fill="var(--dim)">«insan r yazana kadar¦until a person types r»</text></svg>
+:::
+
+:::run D2
+#include <avr/wdt.h>
+const int PUMP = 8, FAULT = 2;
+const byte MAX_RESCUES = 3;
+
+struct Memory { unsigned int mark; byte rescues; byte check; };
+Memory memory __attribute__((section(".noinit")));      // «reset'te silinmez¦survives a reset»
+
+bool valid() { return memory.mark == 0xD06E && memory.check == byte(~memory.rescues); }
+void store(byte n) { memory.mark = 0xD06E; memory.rescues = n; memory.check = ~n; }
+
+void setup() {
+  digitalWrite(PUMP, LOW);                              // «once guvenli durum¦the safe state first»
+  pinMode(PUMP, OUTPUT);
+  MCUSR = 0;
+  wdt_disable();
+  pinMode(FAULT, INPUT_PULLUP);
+  pinMode(13, OUTPUT);
+  Serial.begin(115200);
+
+  store(valid() ? memory.rescues + 1 : 0);
+  Serial.print(F("«ust uste kurtarma: ¦rescues in a row: »"));
+  Serial.println(memory.rescues);
+
+  if (memory.rescues >= MAX_RESCUES) {
+    Serial.println(F("«KILITLI: pompa kapali kalir, insan bekleniyor¦LOCKED: the pump stays off, waiting for a person»"));
+    while (Serial.read() != 'r') digitalWrite(13, millis() / 200 % 2);
+    Serial.println(F("«kilit elle acildi¦released by hand»"));
+    store(0);
+  }
+  wdt_enable(WDTO_500MS);
+}
+
+void loop() {
+  digitalWrite(PUMP, HIGH);
+  if (digitalRead(FAULT) == LOW) while (true) {}        // «kalici ariza¦the permanent fault»
+  if (memory.rescues > 0 && millis() > 3000) {
+    store(0);
+    Serial.println(F("«3 saniyedir saglam: sayac sifirlandi¦fine for 3 seconds: count cleared»"));
+  }
+  wdt_reset();
+}
+:::
+
+- «**Kaç kurtarma?** Zararı hesapla: 3 × 0,5 s, saniyede 20 ml veren bir pompada (örnek değer) 30 ml su demektir; saksının altlığı bunu taşır. Üst sınırı alışkanlık değil, bu sayı belirler.¦**How many rescues?** Calculate the damage: 3 × 0.5 s with a pump of 20 ml per second (an example value) is 30 ml of water, which the saucer of the pot can hold. This number sets the limit, not habit.»
+- «**Sayaç ne zaman sıfırlanır?** Kart bir süre sağlam çalışınca. Bu yapılmazsa yılda bir gelen parazit üç yıl sonra cihazı kilitler. Süre (burada 3 s) arızanın ortaya çıkma süresinden **uzun** olmalı; yoksa sayaç her turda sıfırlanır ve kilit hiç kapanmaz.¦**When is the count cleared?** After the board has worked well for a while. Without this, interference once a year would lock the device after three years. The time (3 s here) must be **longer** than the fault takes to appear; otherwise the count is cleared in every round and the lock never closes.»
+- «**Sayının kendisi de bozulabilir.** Elektrik gelince RAM rastgeledir; `mark` ile `check` birlikte doğru değilse sayaç 0'dan başlar.¦**The count itself can be damaged.** After power-on the RAM is random; unless `mark` and `check` are both right, the count starts at 0.»
+- «**Elektrik kesilince kilit de silinir.** Tehlikeli bir işte bunu EEPROM'da tut ki fişi çekip takmak kilidi açmasın.¦**A power cut clears the lock too.** For a dangerous job keep it in EEPROM, so that pulling the plug does not open it.»
+:::end
+
+:::deep «Başka kartlarda bekçi¦The watchdog on other boards»
+| | ATmega328P | STM32F103 (IWDG) | RP2040 | ESP32 (TWDT) |
+|---|
+| «Saati¦Its clock» | «ayrı 128 kHz RC¦separate 128 kHz RC» | «ayrı LSI: 40 kHz (30–60)¦separate LSI: 40 kHz (30–60)» | «ana kristalden 1 µs¦1 µs from the main crystal» | «donanım zamanlayıcısı¦a hardware timer» |
+| «En uzun süre¦Longest time» | 8 s | «26,2 s (40 kHz'te)¦26.2 s (at 40 kHz)» | «8,4 s¦8.4 s» | «ayarda yazılır¦a setting» |
+| «Program durdurabilir mi?¦Can the program stop it?» | «evet (WDTON sigortası programlanırsa hayır)¦yes (not with the WDTON fuse programmed)» | «hayır, yalnız reset¦no, only a reset» | «evet¦yes» | «evet¦yes» |
+| «Neyi izler?¦What does it watch?» | «“biri besledi mi?”¦“did anybody feed?”» | «“biri besledi mi?”¦“did anybody feed?”» | «“biri besledi mi?”¦“did anybody feed?”» | «abone olan her [görevi](lesson:09-07-stack-watch) ayrı ayrı¦each subscribed [task](lesson:09-07-stack-watch) by itself» |
+
+- «**Saati ayrı mı?** Ana kristal durursa onu sayan bekçi de durur. ATmega328P'nin ve STM32'nin bekçisi kendi saatiyle sayar; RP2040'ınki normalde kristalden sayar. Kristalin kırılabileceği bir üründe bunu listeye ([FMEA](lesson:12-06-fmea)) yaz.¦**Is its clock separate?** If the main crystal stops, a watchdog that counts it stops too. Those of the ATmega328P and the STM32 have clocks of their own; that of the RP2040 normally counts the crystal. For a product in which the crystal may break, put this on the list ([FMEA](lesson:12-06-fmea)).»
+- «**Bedava saat kaba saattir.** LSI 30–60 kHz arasında olabilir: “26,2 saniye” bir çipte 17,5, ötekinde 35 saniyedir. En kısa süreyi tur süresinden, en uzun süreyi zarardan hesapla.¦**A free clock is a rough clock.** The LSI may lie between 30 and 60 kHz: “26.2 seconds” are 17.5 on one chip and 35 on another. Take the shortest time from the length of your round and the longest from the damage.»
+- «**RP2040'ın tuzağı (E1):** sayaç bir mantık hatası yüzünden her adımda **iki** azalır; 24 bitlik sayaç bu yüzden 16,8 değil 8,4 saniye tutar. SDK bunu kendisi düzeltir; yazmaca elle dokunan iki katını yazar. Karşılığında bekçinin sekiz *scratch* yazmacı onun reset'inde silinmez; `.noinit` hilesine gerek kalmaz. İlk dördünü (0–3) kullan: açılıştaki ROM, 4–7'ye başka bir programa atlamak için bakar.¦**The trap of the RP2040 (E1):** because of a logic error the counter goes down by **two** in each step, so its 24 bits hold 8.4 and not 16.8 seconds. The SDK corrects this; if you write the register by hand, write twice the value. In return the watchdog has eight *scratch* registers that survive its reset, so the `.noinit` trick is not needed. Use the first four (0–3): at the start the boot ROM looks at 4–7 for a jump to another program.»
+- «**ESP32'nin tuzağı:** TWDT yalnız ona abone olan görevleri izler ve ESP-IDF'in varsayılan ayarında süre dolunca yalnız bir uyarı yazar; program sürer. Reset için `CONFIG_ESP_TASK_WDT_PANIC` açık olmalıdır; Arduino çekirdeği (4.0.0) onu açık getirir.¦**The trap of the ESP32:** the TWDT watches only tasks that have subscribed, and with the default settings of ESP-IDF a time-out only prints a warning; the program goes on. For a reset `CONFIG_ESP_TASK_WDT_PANIC` must be on; the Arduino core (4.0.0) comes with it switched on.»
+- «**Hata ayıklarken** [sondanın](lesson:12-14-trace-debug) koyduğu bir durma noktası beslemeyi de durdurur ve kart elinin altında yeniden başlar. STM32'de `DBG_IWDG_STOP` biti, çekirdek dururken bekçiyi de durdurur; ürüne giden programda ona güvenme.¦**While debugging**, a breakpoint set with a [probe](lesson:12-14-trace-debug) stops the feeding as well, and the board restarts under your hands. On the STM32 the bit `DBG_IWDG_STOP` halts the watchdog together with the core; do not rely on it in the program you ship.»
+:::end
+
+:::deep «Alıştırmalar ve yanıtları¦Exercises and answers»
+«**Orta.** STM32F103'ün bağımsız bekçisi en kötü çipte bile 1 saniyeden **önce** ısırmasın. Bölücü 64. Yeniden yükleme değeri (RLR) kaç olmalı? En yavaş çipte süre ne kadar olur?¦**Middle.** The independent watchdog of an STM32F103 must not bite **before** 1 second even on the worst chip. The prescaler is 64. What reload value (RLR) do you need? How long is the time on the slowest chip?»
+
+:::math
+«en hızlı¦fastest» LSI = 60 kHz:   n = 1 s × 60 000 / 64 = «937,5¦937.5»  →  938   ⇒   RLR = 937
+«en yavaş¦slowest» 30 kHz:   938 × 64 / 30 000 = «2,0¦2.0» s        «tipik¦typical» 40 kHz:   «1,5¦1.5» s
+:::
+
+«**Yanıt.** RLR = 937. Masandaki çipte 1,5 saniye ölçersin; aynı program başka bir çipte 1 ile 2 saniye arasında davranır. Zarar hesabını 2 saniyeyle yap.¦**Answer.** RLR = 937. On your bench you measure 1.5 seconds; the same program behaves anywhere between 1 and 2 seconds on another chip. Calculate the damage with 2 seconds.»
+
+«**Zor.** Üç iş var: algılayıcı 10 saniyede, denetim 0,1 saniyede, kayıt dakikada bir çalışıyor. Bekçi 1 saniye. Derindeki `alive` yöntemi (hepsi bitini koyunca besle) neden çöker? Düzelt.¦**Hard.** There are three jobs: the sensor every 10 seconds, control every 0.1 seconds, the log every minute. The watchdog is set to 1 second. Why does the `alive` method of the deep part (feed when all bits are set) break down? Repair it.»
+
+```
+struct Job { const char *name; unsigned long limit, last; };
+Job jobs[] = { { "sensor", 15000, 0 }, { "control", 300, 0 }, { "log", 90000UL, 0 } };
+
+void done(byte job, unsigned long now) { jobs[job].last = now; }
+
+const Job *lateJob(unsigned long now) {
+  for (const Job &j : jobs) if (now - j.last > j.limit) return &j;
+  return nullptr;
+}
+// «loop'un sonunda:¦at the end of loop:»
+//   if (!lateJob(millis())) wdt_reset();
+```
+
+«**Yanıt.** Kayıt işi bitini dakikada bir koyar; bekçi ise bir saniyede ister, bu yüzden sağlam program sürekli reset yer. Her işe **kendi süresi** verilir (periyodun yaklaşık 1,5–3 katı) ve bekçi ancak hiçbiri gecikmemişse beslenir. Simülatörde algılayıcı işi 50. saniyeden sonra durduruldu: denetim ve kayıt sürdüğü hâlde besleme 65,1. saniyede kesildi. Fazladan kazanç: hangi işin geciktiği belli olduğu için reset'ten önce adını `.noinit` belleğe yazabilirsin.¦**Answer.** The log sets its bit once a minute, but the watchdog wants it every second, so a healthy program is reset all the time. Give each job a **time of its own** (about 1.5 to 3 times its period), and feed only when none is late. In the simulator the sensor job was stopped after second 50: although control and log went on, the feeding ended at 65.1 seconds. An extra gain: as you know which job is late, you can write its name into `.noinit` memory before the reset.»
+:::end
+
+:::sources
+- Microchip, *ATmega48A/PA/88A/PA/168A/PA/328/P Data Sheet*, DS40002061B, «bölüm 11.8 (Watchdog Timer), 11.9¦sections 11.8 (Watchdog Timer), 11.9» <https://ww1.microchip.com/downloads/en/DeviceDoc/ATmega48A-PA-88A-PA-168A-PA-328-P-DS-DS40002061B.pdf>
+- STMicroelectronics, *RM0008 Reference manual STM32F10xxx*, Rev 21, «bölüm 19 (IWDG, Tablo 96), 20 (WWDG, Tablo 98)¦chapters 19 (IWDG, table 96) and 20 (WWDG, table 98)» <https://www.st.com/resource/en/reference_manual/rm0008-stm32f101xx-stm32f102xx-stm32f103xx-stm32f105xx-and-stm32f107xx-advanced-armbased-32bit-mcus-stmicroelectronics.pdf>
+- STMicroelectronics, *STM32F103x8/xB Datasheet*, DS5319 Rev 20, «Tablo 25 (LSI)¦table 25 (LSI)» <https://www.st.com/resource/en/datasheet/stm32f103c8.pdf>
+- Raspberry Pi, *RP2040 Datasheet*, «bölüm 2.8.1.1 (Watchdog Boot), 4.7, ek B.6.1 (RP2040-E1)¦sections 2.8.1.1 (Watchdog Boot), 4.7, appendix B.6.1 (RP2040-E1)» <https://datasheets.raspberrypi.com/rp2040/rp2040-datasheet.pdf>
+- Espressif, *ESP-IDF Programming Guide*, Watchdogs <https://docs.espressif.com/projects/esp-idf/en/stable/esp32/api-reference/system/wdts.html>
+- Microchip, *ATmega4808/4809 Data Sheet*, DS40002173C, «WDT bölümü, Window Mode¦chapter WDT, Window Mode» <https://ww1.microchip.com/downloads/en/DeviceDoc/ATmega4808-09-DataSheet-DS40002173C.pdf>
+- J. Ganssle, *Great Watchdog Timers for Embedded Systems*, 2011–2016 <https://web.archive.org/web/20240101000000/https://www.ganssle.com/watchdogs.htm>
+- Arduino, *ArduinoCore-avr*, optiboot.c <https://github.com/arduino/ArduinoCore-avr/blob/master/bootloaders/optiboot/optiboot.c>
+:::

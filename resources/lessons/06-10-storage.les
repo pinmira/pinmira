@@ -1,0 +1,448 @@
+track: inside
+title: «Elektrik gidince unutmamak: EEPROM, SD kart, dosya sistemi¦Remembering without power: EEPROM, SD card, file system»
+goal: «Bir değeri elektrik kesilse de kalacak biçimde saklayabilir ve belleği eskitmeden kullanabilirsin.¦You can keep a value through a power cut and use the memory without wearing it out.»
+minutes: 17
+words: EEPROM = «Elektriksiz de hatırlayan küçük bellek: Uno'da 1024 bayt¦A small memory that remembers without power: 1024 bytes on an Uno»; «Kalıcı¦Persistent» = «Elektrik gidince silinmeyen¦Not lost when the power goes»; «Yazma ömrü¦Endurance» = «Bir hücreye kaç kez yazılabileceği¦How many times a cell can be written»; «Dosya sistemi¦File system» = «Belleği adlı dosyalara ayıran düzen¦The order that divides memory into files with names»
+---
+«RAM yazı tahtası gibidir: elektrik gidince silinir. Peki kart, ayarını ya da kaç kez açıldığını nasıl hatırlayacak? Bunun için **deftere** yazması gerekir. Uno'nun küçük bir defteri vardır: **EEPROM**.¦RAM is like a blackboard: when the power goes, it is wiped. So how can a board remember a setting, or how often it was switched on? It has to write into a **notebook**. The Uno has a small one: the **EEPROM**.»
+
+:::svg
+<svg viewBox="0 0 760 214">
+<g fill="var(--side)" stroke-width="2.5"><rect x="20" y="44" width="220" height="110" rx="12" stroke="var(--live)"/><rect x="270" y="44" width="220" height="110" rx="12" stroke="var(--good)"/><rect x="520" y="44" width="220" height="110" rx="12" stroke="var(--accent)"/></g>
+<g fill="var(--ink)" font-size="17" font-weight="600" text-anchor="middle"><text x="130" y="30">RAM</text><text x="380" y="30">EEPROM</text><text x="630" y="30">«SD kart¦SD card»</text></g>
+<g fill="var(--ink)" font-size="14" text-anchor="middle"><text x="130" y="76">«yazı tahtası¦blackboard»</text><text x="380" y="76">«cep defteri¦pocket notebook»</text><text x="630" y="76">«kütüphane¦library»</text></g>
+<g fill="var(--dim)" font-size="14" text-anchor="middle"><text x="130" y="102">«2048 bayt¦2048 bytes»</text><text x="380" y="102">«1024 bayt¦1024 bytes»</text><text x="630" y="102">«milyarlarca bayt¦billions of bytes»</text><text x="130" y="126">«çok hızlı¦very fast»</text><text x="380" y="126">«yazması yavaş¦slow to write»</text><text x="630" y="126">«ek parça gerekir¦needs an extra part»</text></g>
+<g font-size="15" font-weight="600" text-anchor="middle"><text x="130" y="184" fill="var(--bad)">«elektrik gidince silinir¦lost without power»</text><text x="380" y="184" fill="var(--good)">«kalır¦stays»</text><text x="630" y="184" fill="var(--good)">«kalır¦stays»</text></g>
+</svg>
+:::
+
+## «Dene: kaç kez açıldım?¦Try it: how often was I started?»
+«Bu program iki sayaç tutar: biri RAM'de, biri EEPROM'da. Bir saniye sonra kart **kendini yeniden başlatır**, fişi çekip takmışsın gibi. Hangi sayaç hatırlıyor?¦This program keeps two counters: one in RAM, one in the EEPROM. After one second the board **restarts itself**, as if you had pulled the plug and put it back. Which counter remembers?»
+
+:::run
+#include <EEPROM.h>
+
+int «ramSayac¦ramCount» = 0;
+
+void setup() {
+  Serial.begin(9600);
+  int «acilis¦starts»;
+  EEPROM.get(0, «acilis¦starts»);           // «defterin başından oku¦read from the start of the notebook»
+  if («acilis¦starts» == -1) «acilis¦starts» = 0;   // «boş defter hep 1'lerle doludur: -1¦an empty one is all ones: -1»
+  «acilis¦starts»++;
+  «ramSayac¦ramCount»++;
+  EEPROM.put(0, «acilis¦starts»);           // «deftere yaz¦write into the notebook»
+
+  Serial.print("RAM: ");
+  Serial.print(«ramSayac¦ramCount»);
+  Serial.print("   EEPROM: ");
+  Serial.println(«acilis¦starts»);
+  delay(1000);
+  asm volatile("jmp 0");            // «baştan başla¦start again from the beginning»
+}
+
+void loop() {
+}
+:::
+
+- «`EEPROM.get(yer, kutu)` defterden kutuya okur, `EEPROM.put(yer, kutu)` kutudan deftere yazar.¦`EEPROM.get(place, box)` reads from the notebook into the box, `EEPROM.put(place, box)` writes from the box into the notebook.»
+- «Yer, bayt numarasıdır: 0 ile 1023 arası. Bir `int` iki bayt tutar; sonraki değeri 2'ye yaz.¦The place is the number of a byte, 0 to 1023. An `int` takes two bytes, so the next value goes to 2.»
+
+## «Örnek: imzalı bir ayar defteri¦Example: a settings notebook with a signature»
+«Tek bir sayıda “255 = boş” demek yanıltıcıdır, çünkü 255 gerçek bir ayar da olabilir. Daha sağlamı, ayarların önüne bir **imza** koymaktır: iki özel bayt. Açılışta imza yerindeyse ayarlar bizimdir; değilse varsayılanlar yazılır.¦For a single number, “255 = empty” is misleading, because 255 may be a real setting. It is safer to put a **signature** in front of the settings: two special bytes. If the signature is there at the start, the settings are ours; if not, the defaults are written.»
+
+:::svg
+<svg viewBox="0 0 760 250"><text x="380" y="22" text-anchor="middle" fill="var(--ink)" font-size="15" font-weight="600">«Defterin haritası: her değerin bir yeri var¦Map of the notebook: every value has its place»</text><rect x="20" y="70" width="126.8" height="50" rx="3" fill="var(--on)" stroke="var(--live)" stroke-width="2"/><text x="83.4" y="58" text-anchor="middle" fill="var(--dim)" font-size="13">0, 1</text><rect x="150.8" y="70" width="192.2" height="50" rx="3" fill="none" stroke="var(--dim)" stroke-width="2" stroke-dasharray="5 5"/><text x="246.9" y="58" text-anchor="middle" fill="var(--dim)" font-size="13">2 … 99</text><rect x="347" y="70" width="126.8" height="50" rx="3" fill="var(--on)" stroke="var(--accent)" stroke-width="2"/><text x="410.4" y="58" text-anchor="middle" fill="var(--dim)" font-size="13">100, 101</text><rect x="477.8" y="70" width="61.4" height="50" rx="3" fill="var(--on)" stroke="var(--good)" stroke-width="2"/><text x="508.5" y="58" text-anchor="middle" fill="var(--dim)" font-size="13">102</text><rect x="543.2" y="70" width="61.4" height="50" rx="3" fill="var(--on)" stroke="var(--good)" stroke-width="2"/><text x="573.9" y="58" text-anchor="middle" fill="var(--dim)" font-size="13">103</text><rect x="608.6" y="70" width="126.8" height="50" rx="3" fill="var(--on)" stroke="var(--good)" stroke-width="2"/><text x="672" y="58" text-anchor="middle" fill="var(--dim)" font-size="13">104, 105</text><text x="83" y="101" text-anchor="middle" fill="var(--ink)" font-size="14">«sayaç¦counter»</text><text x="247" y="101" text-anchor="middle" fill="var(--dim)" font-size="14">«boş¦free»</text><text x="410" y="101" text-anchor="middle" fill="var(--ink)" font-size="14" font-family="Consolas, monospace">52 4B</text><text x="508" y="101" text-anchor="middle" fill="var(--ink)" font-size="14" font-family="Consolas, monospace">01</text><text x="574" y="101" text-anchor="middle" fill="var(--ink)" font-size="14" font-family="Consolas, monospace">80</text><text x="672" y="101" text-anchor="middle" fill="var(--ink)" font-size="14" font-family="Consolas, monospace">19 00</text><path d="M410 124L410 140" stroke="var(--accent)" stroke-width="1.5" fill="none" stroke-linejoin="round" stroke-linecap="round"/><text x="410" y="156" text-anchor="middle" fill="var(--accent)" font-size="14">«imza¦signature»</text><path d="M508 124L508 164" stroke="var(--good)" stroke-width="1.5" fill="none" stroke-linejoin="round" stroke-linecap="round"/><text x="508" y="180" text-anchor="middle" fill="var(--good)" font-size="14">«sürüm¦version»</text><path d="M574 124L574 140" stroke="var(--good)" stroke-width="1.5" fill="none" stroke-linejoin="round" stroke-linecap="round"/><text x="574" y="156" text-anchor="middle" fill="var(--good)" font-size="14">«parlaklık¦brightness»</text><path d="M672 124L672 164" stroke="var(--good)" stroke-width="1.5" fill="none" stroke-linejoin="round" stroke-linecap="round"/><text x="672" y="180" text-anchor="middle" fill="var(--good)" font-size="14">«sınır¦limit»</text><text x="380" y="218" text-anchor="middle" fill="var(--dim)" font-size="14">«Sayılar onaltılık: 80 = 128, 19 = 25. Küçük bayt önce gelir.¦The numbers are hexadecimal: 80 = 128, 19 = 25. The low byte comes first.»</text><text x="380" y="240" text-anchor="middle" fill="var(--dim)" font-size="14">«İmza yoksa defter boştur ya da başkasınındır.¦No signature: the notebook is empty or belongs to another program.»</text></svg>
+:::
+
+:::run
+#include <EEPROM.h>
+struct Settings {
+  unsigned int mark;                    // «imza: bu defteri ben yazdım¦signature: I wrote this notebook»
+  byte version;                         // «düzen değişirse artır¦raise it when the layout changes»
+  byte brightness;
+  int limit;
+};
+const unsigned int MARK = 0x4B52;
+const int PLACE = 100;                  // «100. bayttan başla¦start at byte 100»
+Settings s;
+
+void load() {
+  EEPROM.get(PLACE, s);
+  if (s.mark == MARK && s.version == 1) {
+    Serial.print("found:    ");
+  } else {                              // «boş ya da eski düzen: varsayılan¦empty or old layout: defaults»
+    s = {MARK, 1, 128, 25};
+    EEPROM.put(PLACE, s);
+    Serial.print("defaults: ");
+  }
+  Serial.print("brightness ");
+  Serial.print(s.brightness);
+  Serial.print(", limit ");
+  Serial.println(s.limit);
+}
+
+void dump() {                           // «baytları olduğu gibi göster¦show the bytes as they are»
+  for (unsigned int i = 0; i < sizeof(Settings); i++) {
+    byte b = EEPROM.read(PLACE + i);
+    if (b < 16) Serial.print('0');
+    Serial.print(b, HEX);
+    Serial.print(' ');
+  }
+  Serial.println();
+}
+
+void setup() {
+  Serial.begin(9600);
+  load();                               // «ilk açılış¦the first start»
+  dump();
+  s.brightness = 255;                   // «kullanıcı değiştirdi¦the user changed it»
+  EEPROM.put(PLACE, s);
+  load();                               // «sonraki açılış¦the next start»
+  dump();
+}
+
+void loop() { }
+:::
+
+«İlk açılışta `defaults`, ikincisinde `found` yazar. Parlaklık 255 olduğu hâlde karışmaz. Alt satırdaki baytlar resimdeki kutulardır.¦The first start prints `defaults`, the next one `found`. The brightness is 255 and still nothing gets mixed up. The bytes in the lower line are the boxes of the picture.»
+
+| «Komut¦Command» | «Ne yapar¦What it does» |
+|---|
+| `EEPROM.read(i)`, `EEPROM[i]` | «tek bayt okur¦reads one byte» |
+| `EEPROM.write(i, b)` | «tek bayt yazar, aynı olsa da¦writes one byte, even if it is the same» |
+| `EEPROM.update(i, b)` | «yalnız farklıysa yazar¦writes only if it differs» |
+| `EEPROM.get(i, x)`, `EEPROM.put(i, x)` | «her türden değeri okur, yazar; `put` da yalnız değişen baytları¦reads and writes a value of any type; `put` writes changed bytes only» |
+| `EEPROM.length()` | «kaç bayt var: Uno'da 1024¦how many bytes there are: 1024 on an Uno» |
+
+## «Defter eskir¦The notebook wears out»
+«Bir sayfayı durmadan silip yeniden yazarsan kâğıt yırtılır. EEPROM'un bir hücresi en az **100 000** yazmaya dayanır. Çok görünür, ama her saniye yazarsan 28 saatte biter. **Okumak eskitmez.**¦If you keep erasing and rewriting the same page, the paper tears. One cell of the EEPROM stands at least **100,000** writes. That sounds like a lot, but if you write every second it is used up after 28 hours. **Reading does not wear it.**»
+
+:::warn
+«`loop` içinde her turda EEPROM'a yazma. Yalnız değer **değişince** ya da arada bir yaz. `put` ve `update` değer aynıysa yazmaz; `write` her seferinde yazar. Yukarıdaki program her saniye yazar: gerçek kartta açık unutma.¦Do not write to the EEPROM in every round of `loop`. Write only when the value **changes**, or now and then. `put` and `update` do not write when the value is the same; `write` always does. The program above writes every second: do not leave it running on a real board.»
+:::
+
+## «Çok veri: SD kart¦A lot of data: the SD card»
+«Bir yıl boyunca her dakika sıcaklık yazmak istersen EEPROM yetmez. SD kartta **dosya** açar, satır satır yazarsın; kartı bilgisayara takınca tabloyu görürsün. Bir iş daha vardır: yazdığını **kapatmalısın** (`close` ya da `flush`). Yazıların bir bölümü önce RAM'de bekler; elektrik o anda giderse kaybolur.¦If you want to write down the temperature every minute for a year, the EEPROM is too small. On an SD card you open a **file** and write line by line; put the card into your computer and you see the table. One more thing: you must **close** what you wrote (`close` or `flush`). Part of the text waits in RAM first; if the power goes at that moment, it is lost.»
+
+:::warn
+«SD kart 2,7–3,6 V ile çalışır; 5 V onu anında bozar. Yazarken 100 mA'e kadar çekebilir. Uno'nun 3V3 bacağı en çok 50 mA verir. Bu yüzden üstünde kendi düzenleyicisi ve seviye çeviricisi olan bir SD modülü kullan ([besleme dersi](lesson:03-12-supply-pins)).¦An SD card runs at 2.7 to 3.6 V; 5 V destroy it at once. While writing it may draw up to 100 mA. The 3V3 pin of the Uno gives 50 mA at most, so use an SD module with its own regulator and level converter ([lesson on supply pins](lesson:03-12-supply-pins)).»
+:::
+
+:::task
+«Programa bir ayar ekle: 10 numaralı bayta parlaklığı (0 – 255) yaz. Açılışta oku; defter boşsa (255 okunursa) 128 kullan. Parlaklık gerçekten 255 olsaydı ne karışırdı? Boş olduğunu başka nasıl anlayabilirsin?¦Add a setting to the program: keep a brightness (0 to 255) in byte number 10. Read it at the start; if the notebook is empty (you read 255), use 128. What would get mixed up if the brightness really were 255? How else could you tell that the notebook is empty?»
+:::
+
+:::quiz «Program sıcaklığı her 10 saniyede bir aynı EEPROM yerine yazıyor. Ne olur?¦A program writes the temperature to the same place in the EEPROM every 10 seconds. What happens?»
+- [ ] «Hiçbir şey; bellek bunun içindir.¦Nothing; that is what the memory is for.» => «Günde 8640 yazma eder. 100 000 yazma 12 günden kısa sürer.¦That is 8640 writes a day. 100,000 writes last less than 12 days.»
+- [x] «Yaklaşık 12 gün sonra o hücre güvenilmez olur.¦After about 12 days that cell becomes unreliable.» => «Evet. Seyrek yaz, yalnız değişince yaz ya da yerleri sırayla kullan.¦Yes. Write less often, write only on a change, or use the places in turn.»
+- [ ] «EEPROM dolar.¦The EEPROM gets full.» => «Aynı yere yazıldığı için dolmaz; eskir.¦It is the same place, so it does not fill up; it wears out.»
+:::
+
+:::quiz «Fiş çekilince hangisi kaybolur?¦Which one is lost when the plug is pulled?»
+- [ ] «Program¦The program» => «Program Flash'tadır; o da kalıcıdır.¦The program is in Flash, which is persistent too.»
+- [x] «int sayac = 0; diye yapılmış genel değişken¦A global variable made with int count = 0;» => «Doğru. RAM'dedir, açılışta yeniden 0 olur.¦Right. It is in RAM and becomes 0 again at the start.»
+- [ ] «EEPROM.put ile yazılan ayar¦A setting written with EEPROM.put» => «EEPROM elektriksiz de tutar.¦The EEPROM keeps it without power.»
+:::
+
+## «Kısaca¦In short»
+- «RAM unutur; EEPROM, Flash ve SD kart hatırlar.¦RAM forgets; EEPROM, Flash and SD card remember.»
+- «Okumak bedavadır, yazmak eskitir. Yalnız değişince yaz.¦Reading is free, writing wears. Write only when something changed.»
+- «Ayarların önüne imza koy; boş defteri böyle tanırsın.¦Put a signature in front of your settings; that is how you recognise an empty notebook.»
+- «Dosyayı kapatmadan yazdığın kartta sayılmaz.¦What you wrote does not count as saved until the file is closed.»
+
+«Python mu yazıyorsun? Aynı konu MicroPython ile: [Dosyalar, açılış ve ayarlar: elektrik gidince ne kalır?](lesson:14-08-files).¦Do you write Python? The same subject in MicroPython: [Files, start-up and settings: what stays when the power goes?](lesson:14-08-files).»
+
+:::deep «Yazma ömrü ve yıpranmayı dağıtmak¦Endurance and spreading the wear»
+| «Bellek¦Memory» | «Yazma ömrü¦Endurance» | «En küçük birim¦Smallest unit» | «Süre¦Time» |
+|---|
+| «EEPROM (ATmega328P)¦EEPROM (ATmega328P)» | «en az 100 000¦at least 100,000» | «1 bayt¦1 byte» | «yazma 3,3 ms¦write 3.3 ms» |
+| «Flash (ATmega328P)¦Flash (ATmega328P)» | «en az 10 000¦at least 10,000» | «128 baytlık sayfa¦page of 128 bytes» | «silme ve yazma 3,7 – 4,5 ms¦erase and write, 3.7 to 4.5 ms each» |
+
+«Yazma her bayt için 3,3 ms sürer; bu sürede okuma da yapılamaz. `int` yazmak bu yüzden yaklaşık 7 ms'dir. Ömür, aynı hücreye yazma sıklığından çıkar:¦A write keeps the EEPROM busy for 3.3 ms per byte, and it cannot be read meanwhile. Writing an `int` therefore takes about 7 ms. The life follows from how often the same cell is written:»
+
+:::math
+«ömür = N × T       N = 100 000,   T = 1 s → 27,8 saat,     T = 10 dakika → 1,9 yıl¦life = N × T       N = 100,000,   T = 1 s → 27.8 hours,     T = 10 minutes → 1.9 years»
+«S yuvalı halka:   ömür = S × N × T       S = 128 → 128 kat¦ring of S slots:   life = S × N × T       S = 128 → 128 times»
+:::
+
+«**Halka** en yalın yıpranma dağıtmadır. Her kayıt bir sıra numarası ve sağlama taşır; açılışta en yeni geçerli kayıt aranır, yeni kayıt bir sonraki yuvaya yazılır.¦The **ring** is the simplest form of wear levelling. Every record carries a sequence number and a checksum; at the start the newest valid record is searched, and a new one goes into the next slot.»
+
+:::svg
+<svg viewBox="0 0 760 176">
+<g stroke-width="2.5"><rect x="50" y="52" width="150" height="64" rx="8" fill="var(--on)" stroke="var(--good)"/><rect x="220" y="52" width="150" height="64" rx="8" fill="var(--side)" stroke="var(--line)"/><rect x="390" y="52" width="150" height="64" rx="8" fill="var(--side)" stroke="var(--line)"/><rect x="560" y="52" width="150" height="64" rx="8" fill="var(--side)" stroke="var(--line)"/></g>
+<g fill="var(--ink)" font-size="15" text-anchor="middle"><text x="125" y="78">«sıra 5: 24¦seq 5: 24»</text><text x="295" y="78">«sıra 2: 21¦seq 2: 21»</text><text x="465" y="78">«sıra 3: 22¦seq 3: 22»</text><text x="635" y="78">«sıra 4: 23¦seq 4: 23»</text></g>
+<g fill="var(--dim)" font-size="13" text-anchor="middle"><text x="125" y="102">«sağlama tamam¦check ok»</text><text x="295" y="102">«sağlama tamam¦check ok»</text><text x="465" y="102">«sağlama tamam¦check ok»</text><text x="635" y="102">«sağlama tamam¦check ok»</text></g>
+<text x="125" y="36" text-anchor="middle" fill="var(--good)" font-size="14" font-weight="600">«en yeni¦newest»</text><text x="295" y="36" text-anchor="middle" fill="var(--accent)" font-size="14" font-weight="600">«sıradaki yazma buraya¦next write goes here»</text>
+<path d="M635 122V146H125V126M118 134l7-8 7 8" stroke="var(--dim)" stroke-width="2.5" fill="none"/><text x="380" y="168" text-anchor="middle" fill="var(--dim)" font-size="13">«son yuvadan sonra başa dönülür¦after the last slot it starts again»</text>
+</svg>
+:::
+
+:::run
+#include <EEPROM.h>
+
+struct Record { byte seq; int value; byte check; };
+const int SLOTS = 4;
+
+byte checkOf(const Record &r) {
+  return r.seq ^ (r.value & 0xFF) ^ (r.value >> 8) ^ 0x5A;
+}
+bool load(int slot, Record &r) {
+  EEPROM.get(slot * sizeof(Record), r);
+  return checkOf(r) == r.check;                 // «bozuk ya da boş yuva elenir¦drops broken and empty slots»
+}
+int newest(Record &best) {
+  int found = -1;
+  Record r;
+  for (int i = 0; i < SLOTS; i++)
+    if (load(i, r) && (found < 0 || int8_t(r.seq - best.seq) > 0)) {
+      best = r;
+      found = i;
+    }
+  return found;
+}
+void save(int value) {
+  Record r = {0, 0, 0};
+  int next = (newest(r) + 1) % SLOTS;
+  r.seq++;
+  r.value = value;
+  r.check = checkOf(r);
+  EEPROM.put(next * sizeof(Record), r);
+  Serial.print(value); Serial.print(" -> slot "); Serial.println(next);
+}
+
+void setup() {
+  Serial.begin(9600);
+  for (int v = 20; v < 27; v++) save(v);
+}
+
+void loop() {
+}
+:::
+
+«`int8_t(r.seq - best.seq) > 0` sıra numarası 255'ten 0'a dönünce de doğru çalışır; şartı, yuva sayısının 128'den küçük olmasıdır. Buradaki sağlama yalın tutuldu; gerçek üründe [CRC](lesson:05-04-packet-crc) kullan.¦`int8_t(r.seq - best.seq) > 0` also works when the sequence number wraps from 255 to 0, as long as there are fewer than 128 slots. The checksum here is kept simple; use a [CRC](lesson:05-04-packet-crc) in a real product.»
+:::end
+
+:::deep «Yazarken elektrik giderse: yarım kayıt ve dosya sistemi¦If the power goes while writing: the torn record and the file system»
+«Tek bir bayt yazılırken gelen reset, besleme yeterli kaldıkça yazmayı bozmaz; ATmega328P onu tamamlar. Ama **iki** baytlık bir değer iki ayrı yazmadır. Arada elektrik giderse yarısı yeni, yarısı eski kalır:¦A reset that arrives during the write of a single byte does no harm as long as the supply is sufficient; the ATmega328P finishes it. But a value of **two** bytes is two writes. If the power goes in between, one half is new and the other old:»
+
+:::math
+«eski 0x00FF (255), yeni 0x0100 (256)   →   yarım kalmış: 0x0000 (0) ya da 0x01FF (511)¦old 0x00FF (255), new 0x0100 (256)   →   torn: 0x0000 (0) or 0x01FF (511)»
+:::
+
+- «**Çözüm iki parçadır:** yedek ve hata bulma. Eskisinin üstüne yazma, yanına yaz; sağlamayı **en son** yaz. Yarım kalan kayıt sağlamadan geçmez ve bir önceki geçerli olur. Yukarıdaki halka bunu da sağlar. littlefs'in tasarım belgesi aynı ilkeyi söyler: “redundancy and error detection”.¦**The cure has two parts:** a spare copy and error detection. Do not write over the old record but beside it, and write the checksum **last**. A torn record fails the check, and the one before it is used. The ring above gives you this as well. The design document of littlefs names the same principle: “redundancy and error detection”.»
+- «**Düşük gerilim ayrı bir tehlikedir.** Besleme yavaşça düşerken işlemci yanlış komut işleyip EEPROM'u bozabilir. Veri sayfası bunun için düşük gerilim sıfırlayıcısını (BOD) açmayı ister.¦**Low voltage is a danger of its own.** While the supply sinks slowly, the processor may execute wrong instructions and spoil the EEPROM. The data sheet therefore asks you to enable the brown-out detector (BOD).»
+
+| | «Elektrik kesilmesi¦Power cut» | «Yıpranma¦Wear» | «Nerede?¦Where?» |
+|---|
+| FAT | «korumasız: bloklar yerinde yenilenir¦not protected: blocks are rewritten in place» | «dağıtmaz¦not spread» | «SD kart; her bilgisayar okur¦SD card; every computer reads it» |
+| littlefs | «dayanıklı: günlük ve yazarken kopyalama¦resilient: log and copy-on-write» | «dağıtır¦spread» | «kart üstündeki Flash¦Flash on the board» |
+| NVS (ESP32) | «kayıt başına CRC32, toparlanma¦CRC32 per entry, recovery» | «ekleyerek yazar, dağıtır¦appends and spreads» | «ayarlar: ad ve değer¦settings: name and value» |
+
+| «Kartın türü¦Kind of card» | «Boyu¦Size» | «Fabrikadan gelen dosya sistemi¦File system from the factory» |
+|---|
+| SD | «2 GB'a kadar¦up to 2 GB» | FAT12, FAT16 |
+| SDHC | «2 – 32 GB¦2 to 32 GB» | FAT32 |
+| SDXC | «32 GB – 2 TB¦32 GB to 2 TB» | exFAT |
+
+- «**Küçük kart daha az dert çıkarır.** Arduino'nun SD kitaplığı exFAT okumaz; 64 GB'lık yeni bir kart bu yüzden açılmaz. SDHC al ya da büyük kartı FAT32 olarak biçimlendir (içindeki her şey silinir).¦**A small card is less trouble.** The SD library of Arduino does not read exFAT, so a new card of 64 GB does not open. Buy SDHC, or format the large card as FAT32 (this erases everything on it).»
+- «**Yer, küme küme verilir.** 32 768 baytlık kümede 100 baytlık bir dosya 32 768 bayt kaplar; her ölçüme ayrı dosya açan bir kayıtçı kartı üç yüz kat hızlı doldurur. Tek dosyaya ekle.¦**Space is handed out in clusters.** With clusters of 32,768 bytes a file of 100 bytes takes 32,768 bytes; a logger that opens a new file for every reading fills the card three hundred times faster. Append to one file.»
+- «**SD kart seçerken:** Uno'da dosya kitaplığı 512 baytlık bir ara bellek ister; bu, RAM'in dörtte biridir. Kart 3,3 V ile çalışır; 5 V'luk kart ile arasına [seviye çevirici](lesson:03-05-voltage-divider) gerekir.¦**When you choose an SD card:** the file library needs a buffer of 512 bytes on an Uno, a quarter of its RAM. The card runs at 3.3 V; between it and a 5 V board you need a [level converter](lesson:03-05-voltage-divider).»
+- «**Ne sıklıkta `flush`?** Her satırda: en az kayıp, en çok yazma ve gecikme. Hiç: hızlı, ama dosyanın yeni boyu dizine yalnız `flush` ya da `close` ile yazılır; kesintiden sonra son `flush`'tan beri yazdığın her şey eksik görünür. Doğru yanıt gereksinimden çıkar: “en çok kaç dakikalık veri kaybedilebilir?”¦**How often should you `flush`?** After every line: the least loss, the most writes and delay. Never: fast, but the new size of the file is written into the folder only by `flush` or `close`; after a power cut everything you wrote since the last `flush` is missing. The right answer comes from the requirement: “how many minutes of data may be lost at most?”»
+- «**ESP32'de EEPROM yoktur**; `EEPROM` kitaplığı Flash'ta onu taklit eder ve `commit()` ister. Yeni programda NVS (`Preferences`) kullanılır.¦**The ESP32 has no EEPROM**; the `EEPROM` library imitates one in Flash and needs `commit()`. New programs use NVS (`Preferences`).»
+:::end
+
+:::deep «SD karta kayıt: satırdan silme bloğuna¦Logging to an SD card: from a line to an erase block»
+«Saniyede bir satır ekleyen bir kaydedici. Bağlantı: CS → D10, MOSI → D11, MISO → D12, SCK → D13, modülün 5V ve GND'si. (Uno için SD kitaplığı ile derlendi: 11 276 bayt Flash, 871 bayt RAM; gerçek kartta denenmedi.)¦A logger that adds one line per second. Wiring: CS → D10, MOSI → D11, MISO → D12, SCK → D13, and 5V and GND of the module. (Compiled for the Uno with the SD library: 11,276 bytes of Flash, 871 bytes of RAM; not tried with a real card.)»
+
+```
+#include <SPI.h>
+#include <SD.h>
+const int CS = 10;                              // SPI: 11 MOSI, 12 MISO, 13 SCK
+unsigned long next = 0;
+
+void setup() {
+  Serial.begin(9600);
+  if (!SD.begin(CS)) {
+    Serial.println("no card");
+    while (true) { }
+  }
+  if (!SD.exists("LOG.CSV")) {                  // «adlar en çok 8 + 3 harf¦names: at most 8 + 3 letters»
+    File f = SD.open("LOG.CSV", FILE_WRITE);
+    f.println("ms,reading");
+    f.close();
+  }
+}
+
+void loop() {
+  if (millis() - next < 1000) return;
+  next += 1000;
+  File f = SD.open("LOG.CSV", FILE_WRITE);      // «dosyanın sonuna ekler¦adds at the end of the file»
+  if (!f) {
+    Serial.println("cannot open");
+    return;
+  }
+  f.print(millis());
+  f.print(',');
+  f.println(analogRead(A0));
+  f.close();                                    // «şimdi gerçekten kartta¦now it is really on the card»
+}
+```
+
+:::svg
+<svg viewBox="0 0 760 300"><rect x="320" y="40" width="120" height="34" rx="4" fill="var(--on)" stroke="var(--accent)" stroke-width="2"/><text x="380" y="62" text-anchor="middle" fill="var(--ink)" font-size="14" font-weight="600">«13 bayt¦13 bytes»</text><text x="380" y="32" text-anchor="middle" fill="var(--accent)" font-size="14">«senin satırın¦your line»</text><path d="M380 76L380 92" stroke="var(--dim)" stroke-width="2" fill="none" stroke-linejoin="round" stroke-linecap="round"/><path d="M377.12 86.73L380 92L382.88 86.73" stroke="var(--dim)" stroke-width="2" fill="none" stroke-linejoin="round" stroke-linecap="round"/><rect x="255" y="118" width="250" height="34" rx="4" fill="var(--on)" stroke="var(--live)" stroke-width="2"/><text x="380" y="140" text-anchor="middle" fill="var(--ink)" font-size="14" font-weight="600">«512 bayt¦512 bytes»</text><text x="380" y="110" text-anchor="middle" fill="var(--live)" font-size="14">«dosya kitaplığı: tek blokluk ara bellek¦file library: buffer of one block»</text><path d="M380 154L380 170" stroke="var(--dim)" stroke-width="2" fill="none" stroke-linejoin="round" stroke-linecap="round"/><path d="M377.12 164.73L380 170L382.88 164.73" stroke="var(--dim)" stroke-width="2" fill="none" stroke-linejoin="round" stroke-linecap="round"/><rect x="100" y="196" width="560" height="34" rx="4" fill="var(--on)" stroke="var(--bad)" stroke-width="2"/><text x="380" y="218" text-anchor="middle" fill="var(--ink)" font-size="14" font-weight="600">«128 KB ve üstü¦128 KB and more»</text><text x="380" y="188" text-anchor="middle" fill="var(--bad)" font-size="14">«kartın içindeki denetleyici: silme bloğu¦controller inside the card: erase block»</text><text x="380" y="262" text-anchor="middle" fill="var(--dim)" font-size="14">«13 bayt için kart içeride binlercesini yeniden yazabilir;¦For 13 bytes the card may rewrite thousands inside;»</text><text x="380" y="284" text-anchor="middle" fill="var(--dim)" font-size="14">«sık close bu yüzden hem yavaşlatır hem eskitir.¦that is why closing too often is slow and wears the card.»</text></svg>
+:::
+
+| «İş¦Job» | «Kitaplıkta¦In the library» |
+|---|
+| «Var mı?¦Is it there?» | `SD.exists("LOG.CSV")` |
+| «Sonuna ekle, baştan oku¦Add at the end, read from the start» | `SD.open(name, FILE_WRITE)`, `SD.open(name, FILE_READ)` |
+| «Oku¦Read» | `while (f.available()) Serial.write(f.read());` |
+| «Sil, klasör aç¦Delete, make a folder» | `SD.remove(name)`, `SD.mkdir(name)` |
+| «Klasörü listele¦List a folder» | `File e = dir.openNextFile();` «bitince `e` boştur¦`e` is empty at the end» |
+
+«**Satır yazılırken elektrik giderse?** FAT'ta dosyanın kendisi, dizin ve yer tablosu ayrı ayrı yazılır. Kesinti tam araya denk gelirse yalnız son satır değil, kartın bütün dosya düzeni bozulabilir. Tehlikeli süreyi kısaltmak için dosya yalnız yazarken açılır ve hemen kapatılır. Kaybını göze alamadığın veri için beslemeye bir kondansatör ([kesintide son kayıt](lesson:03-06-capacitor-supply)) ya da ikinci bir kopya gerekir.¦**What if the power goes while a line is written?** In a FAT system the file itself, the folder and the table of places are written one after the other. If the cut comes in between, not only the last line but the whole file system of the card may be damaged. To keep the dangerous time short, the file is opened only for writing and closed at once. Data you cannot afford to lose needs a capacitor on the supply ([a last record at the power cut](lesson:03-06-capacitor-supply)) or a second copy.»
+
+«**Ne kadar yer tutar?** 13 baytlık satır, dakikada bir: 13 × 525 600 = 6,8 MB / yıl. 4 GB'lık bir kart yüzyıllarca yeter; sınır yer değil, **zamanlamadır**. Kart bir bloğu yazmayı arada bir içerideki temizlikle geciktirir. Saniyede bir satırda bu hiç duyulmaz; saniyede 1000 örnekte ise biriken veri RAM'e sığmalıdır:¦**How much space?** A line of 13 bytes once a minute: 13 × 525,600 = 6.8 MB a year. A 4 GB card lasts for centuries; the limit is not space but **timing**. Now and then the card delays a block because it tidies up inside. With one line per second nobody notices; with 1000 samples per second the data that piles up must fit into RAM:»
+
+:::math
+«tampon ≥ hız × en uzun gecikme¦buffer ≥ rate × longest delay»
+«1000 örnek/s × 2 bayt × 250 ms (kabul) = 500 bayt, artı kitaplığın 512 baytı¦1000 samples/s × 2 bytes × 250 ms (assumed) = 500 bytes, plus the 512 bytes of the library»
+:::
+
+«Uno'nun 2048 baytında bu ancak sınırda olur; hızlı kayıt için daha çok RAM'li bir kart ve [çift tampon](lesson:06-08-dma) kullanılır. Örnekleri metin yerine ikili (binary) yazmak da yeri ve süreyi yarının altına indirir (`512` ve satır sonu 5 bayt, `int` 2 bayt).¦In the 2048 bytes of an Uno this is borderline at best; fast logging needs a board with more RAM and a [double buffer](lesson:06-08-dma). Writing the samples in binary instead of text also cuts space and time to less than half (`512` and the line end take 5 bytes, an `int` 2).»
+:::end
+
+:::deep «Dışarıya bir defter: I²C EEPROM ve sayfa tuzağı¦A notebook outside: I²C EEPROM and the page trap»
+«1024 bayt yetmezse iki telle bir EEPROM çipi eklenir. 24LC256, 32 KB tutar ve [I²C](lesson:05-02-i2c) ile konuşur. İçteki EEPROM'dan üç yönden ayrılır:¦If 1024 bytes are not enough, you add an EEPROM chip with two wires. A 24LC256 holds 32 KB and talks [I²C](lesson:05-02-i2c). It differs from the EEPROM inside in three ways:»
+
+| | «Uno'nun içinde¦Inside the Uno» | 24LC256 |
+|---|
+| «Boy¦Size» | «1024 bayt¦1024 bytes» | «32 768 bayt¦32,768 bytes» |
+| «Yazma ömrü¦Endurance» | «100 000¦100,000» | «sayfa başına 1 000 000 (25 °C)¦1,000,000 per page (25 °C)» |
+| «Tek yazma¦One write» | «1 bayt, 3,3 ms¦1 byte, 3.3 ms» | «64 bayta kadar bir sayfa, en çok 5 ms¦a page of up to 64 bytes, 5 ms at most» |
+| «64 bayt¦64 bytes» | «64 × 3,3 = 211 ms¦64 × 3.3 = 211 ms» | «67 × 9 / 400 kHz + 5 = 6,5 ms¦67 × 9 / 400 kHz + 5 = 6.5 ms» |
+
+«**Sayfa tuzağı.** Çipin yazma tamponu bir sayfadır ve adres sayacının yalnız alt bitleri ilerler. Sayfanın sonunu geçen yazma sonraki sayfaya değil, **aynı sayfanın başına** döner ve oradaki veriyi ezer. Çip hata vermez. Aşağıdaki model bunu 8 baytlık sayfalarla gösterir; 11 harflik kelimenin ilk üç harfi (TEM) bile kendi sonunun altında kalır:¦**The page trap.** The write buffer of the chip is one page, and only the lower bits of the address counter move on. A write that runs past the end of the page does not go to the next page but back **to the start of the same one**, over the data that was there. The chip reports no error. The model below shows it with pages of 8 bytes; even the first three letters (TEM) of the 11-letter word end up under its own tail:»
+
+:::run
+const int PAGE = 8;                      // «gerçek çipte 64¦64 on the real chip»
+char chip[25] = "........................";
+
+void chipWrite(int at, const char *text, int n) {   // «gerçek çip gibi davranır¦behaves like the real chip»
+  int start = at - at % PAGE;
+  for (int i = 0; i < n; i++) chip[start + (at - start + i) % PAGE] = text[i];
+}
+
+void careful(int at, const char *text, int n) {     // «sayfa sonunda böler¦splits at the end of a page»
+  while (n > 0) {
+    int part = min(n, PAGE - at % PAGE);
+    chipWrite(at, text, part);
+    at += part;
+    text += part;
+    n -= part;
+  }
+}
+
+void show(const char *title) {
+  Serial.print(title);
+  for (int i = 0; i < 24; i++) {
+    if (i % PAGE == 0) Serial.print('|');
+    Serial.print(chip[i]);
+    chip[i] = '.';                       // «sonraki deneme için boşalt¦empty it for the next try»
+  }
+  Serial.println('|');
+}
+
+void setup() {
+  Serial.begin(9600);
+  chipWrite(5, "TEMPERATURE", 11);
+  show("in one go  ");
+  careful(5, "TEMPERATURE", 11);
+  show("split      ");
+}
+
+void loop() { }
+:::
+
+«Gerçek çip için aynı bölme. İkinci bir sınır daha vardır: Uno'nun `Wire` kitaplığı bir seferde 32 bayt taşır. (Uno için derlendi, çiple denenmedi.)¦The same splitting for the real chip. There is a second limit: the `Wire` library of the Uno carries 32 bytes at a time. (Compiled for the Uno, not tried with a chip.)»
+
+```
+#include <Wire.h>
+const byte CHIP = 0x50;                       // «A0, A1, A2 uçları GND'de¦pins A0, A1, A2 at GND»
+
+bool writeBlock(unsigned int at, const byte *data, byte n) {
+  while (n > 0) {
+    byte part = 64 - at % 64;                 // «sayfanın sonuna kadar¦up to the end of the page»
+    if (part > 30) part = 30;                 // «Wire 32 bayt taşır, 2'si adres¦Wire carries 32 bytes, 2 are the address»
+    if (part > n) part = n;
+    Wire.beginTransmission(CHIP);
+    Wire.write(at >> 8);
+    Wire.write(at & 0xFF);
+    Wire.write(data, part);
+    if (Wire.endTransmission() != 0) return false;
+    do Wire.beginTransmission(CHIP);          // «meşgulken yanıt vermez: en çok 5 ms¦no answer while busy: 5 ms at most»
+    while (Wire.endTransmission() != 0);
+    at += part;
+    data += part;
+    n -= part;
+  }
+  return true;
+}
+
+void setup() {
+  Serial.begin(9600);
+  Wire.begin();
+  const byte text[] = "TEMPERATURE";
+  Serial.println(writeBlock(60, text, sizeof(text)) ? "written" : "no chip at 0x50");
+}
+
+void loop() { }
+```
+
+«Yazmanın bitişini `delay(5)` ile beklemek yerine çipe sormak (*acknowledge polling*) çoğu zaman daha çabuktur: meşgulken adresine yanıt vermez. Gerçek üründe bu döngüye bir süre sınırı konur; yoksa çip çıkınca program sonsuza dek bekler.¦Asking the chip whether it is done (*acknowledge polling*) is usually quicker than waiting with `delay(5)`: while busy it does not answer to its address. A real product puts a time limit on this loop; otherwise the program waits for ever once the chip is gone.»
+
+«ESP32, Pico ve STM32F103'te EEPROM yoktur (STM32'nin L0 ve L1 ailelerinde vardır: STM32L053'te 2 KB, STM32L151'de 4 KB); aynı işi programın durduğu Flash'ta yapmanın yolu [ayrı bir derstir](lesson:06-13-flash-as-storage).¦The ESP32, Pico and STM32F103 have no EEPROM (the STM32 families L0 and L1 do: 2 KB in the STM32L053, 4 KB in the STM32L151); how to do the same job in the Flash that holds the program is [a lesson of its own](lesson:06-13-flash-as-storage).»
+:::end
+
+:::deep «Sık yapılan hatalar, alıştırmalar ve yanıtları¦Common mistakes, exercises and answers»
+| «Belirti¦Symptom» | «Neden¦Cause» | «Çare¦Cure» |
+|---|
+| «Güncellemeden sonra ayarlar saçma¦After an update the settings make no sense» | «yapının düzeni değişti, eski baytlar yeni düzenle okunuyor¦the layout of the structure changed and old bytes are read the new way» | «sürüm numarasını artır; eskiyse dönüştür ya da varsayılana dön¦raise the version number; convert old data or fall back to defaults» |
+| «ESP32'de değer kalmıyor¦On an ESP32 the value does not stay» | «`EEPROM.commit()` unutuldu¦`EEPROM.commit()` was forgotten» | «çağır, ya da `Preferences` kullan¦call it, or use `Preferences`» |
+| «SD.begin başarısız¦SD.begin fails» | «CS pini yanlış, kart FAT biçimli değil ya da besleme zayıf¦wrong CS pin, card not formatted with FAT, or a weak supply» | «modülün CS'sine bak, FAT32 biçimlendir, 3,3 V'u ölç¦check CS of the module, format as FAT32, measure the 3.3 V» |
+| «Dosya bilgisayarda boş görünüyor¦The file looks empty on the computer» | «kapatılmadan kart çıkarıldı¦the card was removed before the file was closed» | «`close` ya da `flush`; bir “çıkarabilirsin” düğmesi ekle¦`close` or `flush`; add a “safe to remove” button» |
+
+«**Orta.** Bir cihaz ayarını 10 dakikada bir, 128 yuvalı halkaya yazıyor. Yazma ömrü kaç yıldır? Asıl sınır başka nerede?¦**Middle.** A device writes its state every 10 minutes into a ring of 128 slots. How many years does the endurance last? Where is the real limit?»
+
+:::math
+«128 × 100 000 × 10 dakika = 128 000 000 dakika = 243 yıl¦128 × 100,000 × 10 minutes = 128,000,000 minutes = 243 years»
+:::
+
+«Bundan önce veri kendiliğinden solar: ATmega328P'nin saklama süresi 85 °C'de 20 yıl, 25 °C'de 100 yıl verilir. Sıcak bir kutuda sınır artık yazma değil, sıcaklıktır. Uzun ömürlü cihaz kayıtlarını arada bir okuyup yeniden yazar.¦Before that the data fades by itself: the ATmega328P is specified to keep it for 20 years at 85 °C and 100 years at 25 °C. In a hot case the limit is no longer the writing but the temperature. Devices built to last read their records now and then and write them afresh.»
+
+«**Zor.** Bir elektrik sayacı 10 yıl çalışacak ve fiş çekilince en çok 1 dakikalık tüketim kaybedecek. Kayıt 8 bayttır. Uno'nun EEPROM'unda kaç yuva gerekir? Kayıt süresi ne kadar? Yazma sayısını 1000 kat azaltan başka bir yol var mı?¦**Hard.** An electricity meter must run for 10 years and may lose at most 1 minute of consumption when the power fails. A record has 8 bytes. How many slots does it need in the EEPROM of an Uno? How long does a write take? Is there a way to write 1000 times less often?»
+
+:::math
+«yazma: 10 × 525 600 = 5,26 milyon   →   5,26 milyon / 100 000 = 52,6   →   64 yuva (512 bayt) ✓¦writes: 10 × 525,600 = 5.26 million   →   5.26 million / 100,000 = 52.6   →   64 slots (512 bytes) ✓»
+«süre: 8 × 3,3 = 26 ms¦time: 8 × 3.3 = 26 ms»
+:::
+
+«Öbür yol, yalnız **elektrik giderken** yazmaktır: besleme hattı düşünce kesme gelir ve bir kondansatör kartı 26 ms daha yaşatır ([kondansatör dersindeki](lesson:03-06-capacitor-supply) hesap). Yazma sayısı kesinti sayısına iner, kayıp sıfıra yaklaşır. Bedeli: kondansatörün yaşlandığını ve bu yolun gerçekten çalıştığını düzenli sınamak gerekir. İkisi birlikte de kullanılabilir: saatte bir kayıt ve kesintide son kayıt.¦The other way is to write only **when the power goes**: an interrupt fires as the supply line drops, and a capacitor keeps the board alive for another 26 ms (the sum is in the [lesson on capacitors](lesson:03-06-capacitor-supply)). The number of writes falls to the number of power cuts and the loss to almost nothing. The price: the capacitor ages, and you must test regularly that this path really works. You can also use both: one record per hour and a last one at the power cut.»
+:::end
+
+:::sources
+- Microchip, *ATmega48A/PA/88A/PA/168A/PA/328/P Data Sheet*, DS40002061B, «bölüm 8.2 ve 8.4 (dayanıklılık, bozulmayı önleme, süreler), Tablo 27-6, 28.5 (sayfa)¦sections 8.2 and 8.4 (endurance, preventing corruption, times), Table 27-6, 28.5 (page)» <https://ww1.microchip.com/downloads/en/DeviceDoc/ATmega48A-PA-88A-PA-168A-PA-328-P-DS-DS40002061B.pdf>
+- littlefs, *DESIGN.md*, «gereksinimler, FAT ile karşılaştırma, metadata pairs¦requirements, comparison with FAT, metadata pairs» <https://github.com/littlefs-project/littlefs/blob/master/DESIGN.md>
+- Espressif, *ESP-IDF Programming Guide*, “Non-Volatile Storage Library” <https://docs.espressif.com/projects/esp-idf/en/stable/esp32/api-reference/storage/nvs_flash.html>
+- Espressif, *ESP-IDF Programming Guide*, “SD Pull-up Requirements”, «SD kartın 3,3 V'luk beslemesi¦3.3 V supply of the SD card» <https://docs.espressif.com/projects/esp-idf/en/stable/esp32/api-reference/peripherals/sd_pullup_requirements.html>
+- Arduino, *SD library*, SdFat.h, SdFile.cpp, «512 baytlık önbellek; dosya boyunu dizine `sync` yazar¦512-byte cache; `sync` writes the file size into the folder» <https://github.com/arduino-libraries/SD/tree/master/src/utility>
+- SD Association, *Capacity (SD/SDHC/SDXC/SDUC)*, «boylar ve dosya sistemleri¦sizes and file systems» <https://www.sdcard.org/developers/sd-standard-overview/capacity-sd-sdhc-sdxc-sduc/>
+- ChaN, *FatFs: f_mkfs*, elm-chan.org, «küme boyu, 100 baytlık dosya örneği¦cluster size, the example of the 100-byte file» <https://elm-chan.org/fsw/ff/doc/mkfs.html>
+- Arduino, *ArduinoCore-avr*, EEPROM.h, «get, put, update¦get, put, update» <https://github.com/arduino/ArduinoCore-avr/blob/master/libraries/EEPROM/src/EEPROM.h>
+- ChaN, *How to Use MMC/SDC*, elm-chan.org, «2,7–3,6 V, 5 V'un zararı, yazarken 100 mA, silme bloğu¦2.7 to 3.6 V, harm of 5 V, 100 mA while writing, erase block» <https://elm-chan.org/docs/mmc/mmc_e.html>
+- ChaN, *FatFs Module Application Note*, elm-chan.org, «“Critical Section” (yazarken kesinti)¦“Critical Section” (power cut while writing)» <https://elm-chan.org/fsw/ff/doc/appnote.html>
+- STMicroelectronics, *STM32L053C6/C8/R6/R8*, DS10152, «“2 Kbytes of data EEPROM with ECC”¦“2 Kbytes of data EEPROM with ECC”» <https://www.st.com/resource/en/datasheet/stm32l053c6.pdf>
+- STMicroelectronics, *STM32L151x6/8/B*, «“Up to 4 Kbytes of true EEPROM with ECC”¦“Up to 4 Kbytes of true EEPROM with ECC”» <https://www.st.com/resource/en/datasheet/stm32l151cb.pdf>
+- Microchip, *24AA256/24LC256/24FC256, 256K I²C Serial EEPROM*, DS20001203, «sayfa yazma ve sayfa sonu, 5 ms, 1 000 000 çevrim, yoklama¦page write and page boundary, 5 ms, 1,000,000 cycles, polling» <https://ww1.microchip.com/downloads/en/DeviceDoc/24AA256-24LC256-24FC256-Data-Sheet-20001203W.pdf>
+:::

@@ -1,0 +1,163 @@
+group: «MicroPython: pinler¦MicroPython: pins»
+lang: python
+---
+# Pin
+«Kartın bir bacağını giriş ya da çıkış olarak hazırlar.¦Prepares one leg of the board as input or output.»
+use: Pin(number, Pin.OUT)
+use: Pin(number, Pin.IN, Pin.PULL_UP)
+use: Pin(number, Pin.OUT, value=1)
+param: number = «GPIO numarası; Pico'da `15`, `"GP15"` ya da `"LED"`¦GPIO number; on a Pico `15`, `"GP15"` or `"LED"`»
+param: mode = «`Pin.OUT`: çıkış, `Pin.IN`: giriş, `Pin.OPEN_DRAIN`: yalnız aşağı çeken çıkış¦`Pin.OUT`: output, `Pin.IN`: input, `Pin.OPEN_DRAIN`: output that only pulls down»
+param: pull = «`Pin.PULL_UP` ya da `Pin.PULL_DOWN`: boştaki girişi 1'de ya da 0'da tutan iç direnç¦`Pin.PULL_UP` or `Pin.PULL_DOWN`: resistor inside that holds a free input at 1 or 0»
+param: value = «çıkışın ilk durumu¦first state of an output»
+gives: «Pin nesnesi¦The pin object»
+code:
+from machine import Pin
+import time
+led = Pin(15, Pin.OUT)
+button = Pin(14, Pin.IN, Pin.PULL_UP)
+for i in range(20):
+    led.value(not button.value())
+    time.sleep_ms(50)
+print(led, button)
+:end
+trap: «Numara, kart üstündeki sıra değil GPIO numarasıdır. Pico'da GP15, kartın 20. bacağıdır.¦The number is the GPIO number, not the position on the board. On a Pico, GP15 is leg 20 of the board.»
+trap: «Düğmeyi GND'ye bağlayıp `PULL_UP` yazmazsan giriş boşta kalır ve rastgele değer okunur.¦If a button goes to GND and you leave out `PULL_UP`, the input hangs free and reads random values.»
+trap: «Pinler 3,3 V ile çalışır; 5 V bağlama. LED'i her zaman dirençle bağla (220 Ω uygundur).¦The pins work with 3.3 V; do not connect 5 V. Always connect an LED through a resistor (220 Ω is fine).»
+boards: «Pico: karttaki LED `Pin("LED")`. ESP32: 34-39 yalnız giriştir ve iç dirençleri yoktur; 6, 7, 8, 11, 16 ve 17 flaş bellek içindir. ESP8266: `PULL_DOWN` yoktur.¦Pico: the LED on the board is `Pin("LED")`. ESP32: 34-39 are inputs only and have no resistors inside; 6, 7, 8, 11, 16 and 17 belong to the flash memory. ESP8266: no `PULL_DOWN`.»
+see: Pin.value Pin.irq Pin.init PWM ADC
+lesson: 14-02-pins
+# Pin.value
+«Pini okur ya da ayarlar.¦Reads a pin or sets it.»
+use: pin.value()
+use: pin.value(x)
+param: x = «1 ya da `True`: 3,3 V, 0 ya da `False`: 0 V¦1 or `True`: 3.3 V, 0 or `False`: 0 V»
+gives: «Parantez boşsa 0 ya da 1¦0 or 1 when the brackets are empty»
+code:
+from machine import Pin
+led = Pin(15, Pin.OUT)
+button = Pin(14, Pin.IN, Pin.PULL_UP)
+led.value(1)
+print(led.value())  # 1
+led.value(0)
+if button.value() == 0:
+    print("pressed")
+else:
+    print("free")
+:end
+trap: «`led.value = 1` pini değiştirmez, hata verir. Bu bir işlevdir: `led.value(1)`.¦`led.value = 1` does not set the pin but is an error. It is a function: `led.value(1)`.»
+trap: «Parantezi unutma: `if dugme.value:` işlevin kendisine bakar ve hep doğrudur.¦Do not forget the brackets: `if button.value:` looks at the function itself and is always true.»
+trap: «`PULL_UP` ile basılı düğme 0 okunur.¦With `PULL_UP` a pressed button reads 0.»
+see: Pin Pin.on Pin.off Pin.toggle
+lesson: 14-02-pins
+# Pin.on
+«Çıkış pinini 1 yapar (3,3 V).¦Sets an output pin to 1 (3.3 V).»
+use: pin.on()
+code:
+from machine import Pin
+import time
+led = Pin(15, Pin.OUT)
+led.on()
+print(led.value())  # 1
+time.sleep(1)
+led.off()
+:end
+trap: «Pin `Pin.OUT` olarak açılmadıysa hata gelmez ama pin de değişmez.¦If the pin was not opened as `Pin.OUT`, there is no error, but the pin does not change either.»
+trap: «Bazı ESP kartlarında LED ters bağlıdır: `on()` söndürür, `off()` yakar.¦On some ESP boards the LED is wired the other way round: `on()` switches it off and `off()` on.»
+see: Pin.off Pin.value Pin.toggle
+lesson: 14-02-pins
+# Pin.off
+«Çıkış pinini 0 yapar (0 V).¦Sets an output pin to 0 (0 V).»
+use: pin.off()
+code:
+from machine import Pin
+import time
+led = Pin(15, Pin.OUT, value=1)
+time.sleep_ms(500)
+led.off()
+print(led.value())  # 0
+:end
+trap: «Program bitince pinler kendiliğinden kapanmaz. Isıtıcı ya da motor sürüyorsan `off()` satırını `finally:` içine yaz.¦Pins do not switch off when the program ends. If you drive a heater or motor, put `off()` into `finally:`.»
+see: Pin.on Pin.value
+lesson: 14-02-pins
+# Pin.toggle
+«Çıkış pinini tersine çevirir: 1 ise 0, 0 ise 1 yapar.¦Flips an output pin: from 1 to 0 or from 0 to 1.»
+use: pin.toggle()
+code:
+from machine import Pin
+import time
+led = Pin("LED", Pin.OUT)
+for i in range(6):
+    led.toggle()
+    time.sleep_ms(200)
+print(led.value())  # 0
+:end
+trap: «Tek sayıda çağrı LED'i yanık bırakır. Belirli bir durum istiyorsan `on()` ya da `off()` kullan.¦An odd number of calls leaves the LED on. Use `on()` or `off()` when you want a certain state.»
+boards: «Pico, ESP32 ve ESP8266'da vardır. STM32 kartlarında yoktur; orada `pin.value(not pin.value())` yaz.¦Exists on Pico, ESP32 and ESP8266. STM32 boards do not have it; write `pin.value(not pin.value())` there.»
+see: Pin.value Pin.on
+lesson: 14-02-pins
+# Pin.init
+«Var olan bir pinin yönünü ya da direncini sonradan değiştirir.¦Changes direction or resistor of a pin that exists already.»
+use: pin.init(Pin.IN)
+use: pin.init(Pin.OUT, value=0)
+param: mode = «`Pin.IN`, `Pin.OUT` ya da `Pin.OPEN_DRAIN`¦`Pin.IN`, `Pin.OUT` or `Pin.OPEN_DRAIN`»
+param: pull = «`Pin.PULL_UP`, `Pin.PULL_DOWN` ya da `None`¦`Pin.PULL_UP`, `Pin.PULL_DOWN` or `None`»
+code:
+from machine import Pin
+import time
+line = Pin(16, Pin.OUT, value=0)
+time.sleep_ms(1)
+line.init(Pin.IN, Pin.PULL_UP)
+time.sleep_ms(1)
+print(line.value())  # 1
+:end
+trap: «Aynı numarayla ikinci bir `Pin(...)` açmak da ayarı değiştirir; iki nesne aynı pini sürer.¦Opening a second `Pin(...)` with the same number changes the setting as well; both objects drive the same pin.»
+see: Pin
+# Pin.irq
+«Pin değişince bir işlevi kendiliğinden çağırır (kesme).¦Calls a function by itself when the pin changes (interrupt).»
+use: pin.irq(handler, trigger)
+use: pin.irq(handler, trigger, hard=True)
+param: handler = «çağrılacak işlev; içine pin gelir. `None` kesmeyi kapatır¦function to call; it receives the pin. `None` switches the interrupt off»
+param: trigger = «`Pin.IRQ_FALLING`: 1'den 0'a, `Pin.IRQ_RISING`: 0'dan 1'e; ikisi için arasına `|` koy¦`Pin.IRQ_FALLING`: from 1 to 0, `Pin.IRQ_RISING`: from 0 to 1; put `|` between them for both»
+param: hard = «`True`: hemen çağırır ama işlev bellek ayıramaz¦`True`: calls at once, but the function may not set aside memory»
+code:
+from machine import Pin
+import time
+count = 0
+def changed(pin):
+    global count
+    count += 1
+out = Pin(15, Pin.OUT, value=0)  # an output can cause interrupts too
+out.irq(changed, Pin.IRQ_RISING)
+for i in range(6):
+    out.toggle()
+    time.sleep_ms(10)
+print(count)  # 3
+:end
+trap: «İşlevin adını yaz, çağırma: `irq(degisti)`. `irq(degisti())` işlevi hemen çalıştırır ve sonucunu (`None`) verir.¦Give the name of the function, do not call it: `irq(changed)`. `irq(changed())` runs it at once and passes on its result (`None`).»
+trap: «Düğme sıçrar ve bir basış birkaç kesme verir. Son kesmeden beri geçen süreye bak ve 30 ms'den kısa olanları sayma.¦A button bounces, and one press gives several interrupts. Look at the time since the last one and ignore those within 30 ms.»
+trap: «İşlevi kısa tut: içinde bekleme, `print` ve ağ işi olmasın. Bir değişkeni ayarla, işi ana döngü yapsın.¦Keep the function short: no waiting, no `print`, no network. Set a variable and let the main loop do the work.»
+boards: «Pico'da düzey kesmesi (`IRQ_LOW_LEVEL`) yoktur. ESP8266'da 16 numaralı pin kesme veremez. `hard=True` Pico'da çalışır, ESP32 ve ESP8266'da hata verir.¦The Pico has no interrupt for levels (`IRQ_LOW_LEVEL`). On the ESP8266 pin 16 cannot give interrupts. `hard=True` works on a Pico and is an error on ESP32 and ESP8266.»
+see: Pin time.ticks_diff micropython.schedule Event
+lesson: 14-02-pins
+# machine.time_pulse_us
+«Bir pindeki darbenin kaç mikrosaniye sürdüğünü ölçer.¦Measures how many microseconds a pulse on a pin lasts.»
+use: machine.time_pulse_us(pin, level)
+use: machine.time_pulse_us(pin, level, timeout)
+param: pin = «giriş pini¦input pin»
+param: level = «1: yüksek kaldığı süre, 0: alçak kaldığı süre¦1: time spent high, 0: time spent low»
+param: timeout = «en çok beklenecek mikrosaniye; olağan 1000000¦longest wait in microseconds; normally 1000000»
+gives: «Mikrosaniye; darbe hiç başlamadıysa -2, bitmediyse -1¦Microseconds; -2 when the pulse never started, -1 when it did not end»
+code:
+from machine import Pin, time_pulse_us
+echo = Pin(14, Pin.IN, Pin.PULL_DOWN)
+us = time_pulse_us(echo, 1, 30000)
+if us < 0:
+    print("no pulse:", us)  # no pulse: -2
+else:
+    print(us * 0.0343 / 2, "cm")
+:end
+trap: «Hata eksi sayı olarak gelir. Eksi mi diye bakmadan hesaplarsan mesafe eksi çıkar.¦Errors come as negative numbers. Calculate without checking and you get a negative distance.»
+trap: «Ölçerken program bekler. Süre sınırını küçük tut: 30000 µs yaklaşık 5 m'ye yeter.¦The program waits while it measures. Keep the limit small: 30000 µs are enough for about 5 m.»
+trap: «HC-SR04 gibi 5 V ile çalışan algılayıcıların çıkışını 3,3 V'luk pine doğrudan bağlama; gerilim bölücü kullan.¦Do not connect the output of a sensor that runs on 5 V, such as the HC-SR04, straight to a 3.3 V pin; use a voltage divider.»
+see: Pin time.ticks_us

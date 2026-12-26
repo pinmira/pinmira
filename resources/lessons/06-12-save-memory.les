@@ -1,0 +1,288 @@
+track: inside
+title: «Bellekten tasarruf: ölç, en büyüğü bul, küçült¦Saving memory: measure, find the biggest, shrink»
+goal: «Programının belleği nereye harcadığını ölçebilir ve sonucu değiştirmeden küçültebilirsin.¦You can measure where your program spends its memory and make it smaller without changing what it does.»
+minutes: 20
+words: Flash = «Programın ve sabit yazıların durduğu yer¦The place of the program and of fixed texts»; RAM = «Değişkenlerin durduğu yer; Uno'da 2048 bayt¦The place of the variables; 2048 bytes on an Uno»; F() = «Yazıyı RAM'e kopyalamadan Flash'tan yazdırır¦Prints a text straight from Flash without copying it to RAM»; PROGMEM = «Sabit bir tabloyu Flash'ta bırakan işaret¦A mark that leaves a fixed table in Flash»; «Tampon¦Buffer» = «Verinin sırasını beklediği dizi¦An array where data waits for its turn»
+---
+«Uçağa binerken bavulun ağır çıktı. Diş fırçasını mı çıkarırsın, yoksa kalın kitapları mı? Önce tartar, sonra en ağırını bulursun. Programın belleği de böyledir. Üç adım vardır ve hep aynı sırayla döner:¦At the airport your suitcase turns out to be too heavy. Do you take out the toothbrush or the thick books? First you weigh it, then you look for the heaviest thing. It is the same with the memory of a program. There are three steps, always in the same order:»
+
+:::svg
+<svg viewBox="0 0 760 206"><rect x="20" y="60" width="190" height="84" rx="12" fill="var(--side)" stroke="var(--accent)" stroke-width="2.5"/><circle cx="46" cy="84" r="13" fill="var(--accent)" stroke="var(--accent)" stroke-width="2" fill-opacity="0.25"/><text x="46" y="89" text-anchor="middle" fill="var(--ink)" font-size="15" font-weight="600">1</text><text x="128" y="90" text-anchor="middle" fill="var(--ink)" font-size="17" font-weight="600">«ölç¦measure»</text><text x="115" y="124" text-anchor="middle" fill="var(--dim)" font-size="14">«kaç bayt gidiyor?¦how many bytes?»</text><path d="M214 102L280 102" stroke="var(--ink)" stroke-width="2.5" fill="none" stroke-linejoin="round" stroke-linecap="round"/><path d="M272.1 97.69L280 102L272.1 106.31" stroke="var(--ink)" stroke-width="2.5" fill="none" stroke-linejoin="round" stroke-linecap="round"/><rect x="285" y="60" width="190" height="84" rx="12" fill="var(--side)" stroke="var(--live)" stroke-width="2.5"/><circle cx="311" cy="84" r="13" fill="var(--live)" stroke="var(--live)" stroke-width="2" fill-opacity="0.25"/><text x="311" y="89" text-anchor="middle" fill="var(--ink)" font-size="15" font-weight="600">2</text><text x="393" y="90" text-anchor="middle" fill="var(--ink)" font-size="17" font-weight="600">«en büyüğü¦the biggest»</text><text x="380" y="124" text-anchor="middle" fill="var(--dim)" font-size="14">«en çok yeri kim tutuyor?¦who takes the most?»</text><path d="M479 102L545 102" stroke="var(--ink)" stroke-width="2.5" fill="none" stroke-linejoin="round" stroke-linecap="round"/><path d="M537.1 97.69L545 102L537.1 106.31" stroke="var(--ink)" stroke-width="2.5" fill="none" stroke-linejoin="round" stroke-linecap="round"/><rect x="550" y="60" width="190" height="84" rx="12" fill="var(--side)" stroke="var(--good)" stroke-width="2.5"/><circle cx="576" cy="84" r="13" fill="var(--good)" stroke="var(--good)" stroke-width="2" fill-opacity="0.25"/><text x="576" y="89" text-anchor="middle" fill="var(--ink)" font-size="15" font-weight="600">3</text><text x="658" y="90" text-anchor="middle" fill="var(--ink)" font-size="17" font-weight="600">«küçült¦shrink»</text><text x="645" y="124" text-anchor="middle" fill="var(--dim)" font-size="14">«yalnız onu değiştir¦change only that»</text><path d="M645 148L645 178L115 178L115 150" stroke="var(--dim)" stroke-width="2.5" fill="none" stroke-linejoin="round" stroke-linecap="round"/><path d="M110.69 157.9L115 150L119.31 157.9" stroke="var(--dim)" stroke-width="2.5" fill="none" stroke-linejoin="round" stroke-linecap="round"/><text x="380" y="197" text-anchor="middle" fill="var(--dim)" font-size="14">«yeniden ölç: gerçekten küçüldü mü?¦measure again: did it really shrink?»</text><text x="380" y="34" text-anchor="middle" fill="var(--ink)" font-size="16" font-weight="600">«tahmin etme, tart¦do not guess, weigh it»</text></svg>
+:::
+
+## «Hangi bellek önce biter?¦Which memory runs out first?»
+«Derleme bitince iki sayı görürsün: **Flash** ve **RAM**. Uno'da Flash 32 KB, RAM yalnız 2 KB'dir; bu yüzden çoğu zaman RAM önce biter. RAM'i %100 doldurma: gösterilen sayı yalnız yeri baştan belli olanları sayar, yani fonksiyonların dışındaki değişkenleri ve yazıları. Fonksiyonlar çalışırken [yığın](lesson:06-09-stack-heap) için de yer ister.¦When a build is done you see two numbers: **Flash** and **RAM**. An Uno has 32 KB of Flash but only 2 KB of RAM, so RAM usually runs out first. Do not fill RAM to 100 %: the number you see covers only what has a fixed place from the start, that is, the variables outside functions and the texts. While functions run they also need room for the [stack](lesson:06-09-stack-heap).»
+
+## «Dene: programı kendi tartısına çıkar¦Try it: let the program weigh itself»
+«Program, değişkenlerinin kaç bayt tuttuğunu kendisi yazar. Değiştir, yeniden çalıştır, sayıya bak.¦The program prints how many bytes its own variables take. Change something, run it again and look at the number.»
+
+:::run A0
+extern char __heap_start;              // «değişkenler burada biter¦the variables end here»
+
+int readings[200];                     // «200 kutu, her biri 2 bayt¦200 boxes of 2 bytes each»
+
+void setup() {
+  Serial.begin(9600);
+}
+
+void loop() {
+  static byte place = 0;
+  readings[place] = analogRead(A0);
+  Serial.print("The light sensor in the garden says: ");
+  Serial.println(readings[place]);
+  place = (place + 1) % 200;
+
+  int used = (int)&__heap_start - 0x100;   // «RAM 0x100 adresinde başlar¦RAM starts at address 0x100»
+  Serial.print("My variables take ");
+  Serial.print(used);
+  Serial.println(" of the 2048 bytes of RAM");
+  delay(700);
+}
+:::
+
+:::task
+«Üç değişikliği **sırayla** yap ve her seferinde sayıyı bir kâğıda yaz. (1) Üç yazıyı `F("...")` içine al. (2) `int readings` yerine `byte readings` yaz ve değeri 4'e böl: `analogRead(A0) / 4`. (3) 200 ölçüm yerine 50 ölçüm sakla; 200 programda iki yerde geçer, ikisini de değiştir, yoksa program dizinin dışına yazar. En çok hangisi kazandırdı? Hangisi programın yaptığı işi değiştirdi?¦Make three changes **one after the other** and write down the number each time. (1) Put the three texts into `F("...")`. (2) Write `byte readings` instead of `int readings` and divide the value by 4: `analogRead(A0) / 4`. (3) Keep 50 readings instead of 200; the 200 stands in two places, change both, or the program writes past the end of the array. Which one saved the most? Which ones changed what the program does?»
+:::
+
+## «En çok işe yarayan altı değişiklik¦The six changes that help most»
+1. «**Yazılar:** `Serial.print("...")` yerine `Serial.print(F("..."))`. Tırnak içindeki her yazı yoksa RAM'e de kopyalanır.¦**Texts:** `Serial.print(F("..."))` instead of `Serial.print("...")`. Otherwise every text in quotation marks is copied to RAM as well.»
+2. «**Dizi boyu:** gerçekten kaç ölçüm gerekiyor? 60 yerine 20 yetiyorsa üçte ikisi geri gelir.¦**Size of arrays:** how many readings do you really need? If 20 are enough instead of 60, you get two thirds back.»
+3. «**Tür:** 0 – 255 arası için `byte`. Tek bir kutuda 1 bayt, 200 kutuluk dizide 200 bayt kazandırır. ([Sayı türleri](lesson:02-01-types))¦**Type:** `byte` for 0 to 255. It saves 1 byte in a single box and 200 bytes in an array of 200. ([Number types](lesson:02-01-types))»
+4. «**Sabit tablo:** değişmeyen tabloyu `PROGMEM` ile Flash'ta bırak.¦**Fixed tables:** leave a table that never changes in Flash with `PROGMEM`.»
+5. «**Kitaplık:** kullanmadığın `#include` ve `begin()` satırlarını sil. Kitaplığın tamponları sen kullanmasan da yer tutar.¦**Libraries:** delete `#include` and `begin()` lines you do not use. The buffers of a library take room even if you never use them.»
+6. «**Metin birleştirme:** `String` ile uzun cümle kurmak yerine parçaları art arda yazdır. ([Metin](lesson:02-05-text))¦**Joining text:** print the pieces one after the other instead of building long sentences with `String`. ([Text](lesson:02-05-text))»
+
+:::warn
+«Küçültürken sonucu bozma. `byte` 255'i geçemez; ölçümün 300 olabiliyorsa bu tasarruf bir hatadır. Her adımdan sonra program hâlâ aynı şeyi yazıyor mu diye bak. Yer yetiyorsa da dur: okunur kod, kazanılan on bayttan değerlidir.¦Do not break the result while you shrink. A `byte` cannot go beyond 255; if your reading can be 300, that saving is a bug. After every step check that the program still prints the same. And stop when there is enough room: readable code is worth more than ten bytes.»
+:::
+
+:::quiz «Programında `history` 480 bayt, `Serial` 157 bayt, `curve` 66 bayt, `pins` 8 bayt tutuyor. Nereden başlarsın?¦In your program `history` takes 480 bytes, `Serial` 157, `curve` 66 and `pins` 8. Where do you start?»
+- [ ] «`pins`; değiştirmesi en kolay olan o.¦`pins`; it is the easiest to change.» => «Kolay ama en çok 8 bayt kazandırır. Önce en büyüğe bak.¦Easy, but it saves 8 bytes at most. Look at the biggest first.»
+- [x] «`history`; en büyüğü o.¦`history`; it is the biggest.» => «Doğru. Sor: bu kadar çok ölçüm gerekiyor mu, daha küçük bir tür yeter mi?¦Right. Ask: do I need that many readings, and would a smaller type do?»
+- [ ] «Hepsini aynı anda değiştiririm.¦I change all of them at once.» => «O zaman neyin işe yaradığını ve neyin bozduğunu bilemezsin. Birer birer değiştir ve ölç.¦Then you will not know what helped and what broke something. Change one at a time and measure.»
+:::
+
+:::quiz «Kodunda hiç çağrılmayan 500 baytlık bir fonksiyon var. Silersen Flash'tan ne kazanırsın?¦Your code contains a function of 500 bytes that is never called. How much Flash do you gain by deleting it?»
+- [ ] «500 bayt.¦500 bytes.» => «Zaten çipe yüklenmiyordu: bağlayıcı ulaşılmayan fonksiyonları atar.¦It was never put on the chip: the linker throws away functions nobody reaches.»
+- [x] «Hiçbir şey, ama kod daha okunur olur.¦Nothing, but the code becomes easier to read.» => «Evet. Yer kaplayan, çağrılan ama gerek olmayan koddur; örneğin unutulmuş bir `begin()`.¦Yes. What takes room is code that is called but not needed, such as a forgotten `begin()`.»
+- [ ] «500 bayt RAM.¦500 bytes of RAM.» => «Fonksiyonun kodu Flash'ta durur, RAM'de değil.¦The code of a function is in Flash, not in RAM.»
+:::
+
+:::quiz «`int history[100]` dizisini `byte history[100]` yaptın. Ölçümler 0 ile 400 arasında. Ne oldu?¦You changed `int history[100]` into `byte history[100]`. The readings run from 0 to 400. What happened?»
+- [ ] «100 bayt kazandım, sorun yok.¦I saved 100 bytes and all is well.» => «100 bayt doğru, ama 400 bir `byte`'a sığmaz ve 144 olarak saklanır.¦The 100 bytes are right, but 400 does not fit into a `byte` and is stored as 144.»
+- [x] «100 bayt kazandım ama 255'in üstü yanlış saklanıyor.¦I saved 100 bytes, but values above 255 are stored wrongly.» => «Doğru. Değeri 2'ye bölüp saklarsan hem sığar hem 2'şer adımlık doğruluk kalır.¦Right. If you divide the value by 2 before storing it, it fits, and you keep a precision of steps of 2.»
+- [ ] «Derleyici hata verir.¦The compiler reports an error.» => «Vermez; fazla bitler sessizce atılır.¦It does not; the extra bits are dropped silently.»
+:::
+
+«Python mu yazıyorsun? Aynı konu MicroPython ile: [Bellek ve hız: çöpçü, boşluklar ve üç vites](lesson:14-11-memory-speed).¦Do you write Python? The same subject in MicroPython: [Memory and speed: the dustman, the gaps and three gears](lesson:14-11-memory-speed).»
+
+:::deep «Suçluyu bulmak: hangi ad kaç bayt?¦Finding the culprit: which name takes how many bytes?»
+«Örneğimiz, bu ders için yazılmış ve gerçekten çalışan bir program: bir sera gözcüsü. Dört sıcaklık algılayıcısı okur, ham değeri 33 satırlık bir eğriden dereceye çevirir, son 60 ölçümü saklar, cümle kurup yazar, 30 derecenin üstünde ve 5 derecenin altında uyarır. İlk hâli kolay yoldan yazıldı: `String`, `float`, her yerde `int`. `avr-size` ve `avr-nm` şunu söyledi:¦Our example is a working program written for this lesson: a greenhouse monitor. It reads four temperature sensors, converts the raw value to degrees with a curve of 33 rows, keeps the last 60 readings, builds a sentence and prints it, and warns above 30 and below 5 degrees. The first version was written the easy way: `String`, `float`, `int` everywhere. This is what `avr-size` and `avr-nm` said:»
+
+```
+avr-size program.elf
+   text    data     bss
+   8226     438     842        «Flash = 8226 + 438 = 8664     RAM = 438 + 842 = 1280¦Flash = 8226 + 438 = 8664     RAM = 438 + 842 = 1280»
+
+avr-nm --size-sort -r -S -C program.elf
+000001e0 b history             «480 bayt: 4 algılayıcı × 60 ölçüm × 2¦480 bytes: 4 sensors × 60 readings × 2»
+0000009d b Serial              «157 bayt: iki tamponu 64'er¦157 bytes: two buffers of 64 each»
+00000042 d curve               «66 bayt: 33 × 2¦66 bytes: 33 × 2»
+00000020 b twi_txBuffer        «32 bayt: Wire kitaplığı, dört tampon¦32 bytes: the Wire library, four buffers»
+00000020 b twi_rxBuffer
+00000020 b twi_masterBuffer
+00000020 b TwoWire::rxBuffer
+```
+
+«**Listede görünmeyen suçlu.** `.data` 438 bayttır, ama `curve` (66), iki kitaplık tablosu (36) ve `pins` (8) yalnız 110 eder. Kalan 328 bayt, tırnak içindeki yazılardır. Onların adı yoktur, bu yüzden `avr-nm` göstermez. `.data` beklediğinden büyükse önce yazılara bak.¦**The culprit that is not on the list.** `.data` has 438 bytes, but `curve` (66), two library tables (36) and `pins` (8) make only 110. The other 328 bytes are the texts in quotation marks. They have no name, so `avr-nm` does not show them. If `.data` is larger than you expect, look at the texts first.»
+
+«**Çalışırken ölçmek.** Derleme sayısı yığını ve öbeği bilmez. Uno'da en derin noktayı [boyama](lesson:06-09-stack-heap) gösterir. 32 bitlik kartlarda çekirdekler hazır sayı verir:¦**Measuring at run time.** The number from the build knows nothing about stack and heap. On an Uno [painting](lesson:06-09-stack-heap) shows the deepest point. On 32-bit boards the cores offer ready-made numbers:»
+
+```
+Serial.println(ESP.getFreeHeap());        // «ESP32: şu an boş¦ESP32: free now»
+Serial.println(ESP.getMinFreeHeap());     // «ESP32: bugüne kadarki en az¦ESP32: the lowest so far»
+Serial.println(rp2040.getFreeHeap());     // «Pico (arduino-pico çekirdeği)¦Pico (the arduino-pico core)»
+```
+
+«SAMD, STM32 ve Uno R4 çekirdeklerinde böyle bir komut yoktur; öbeğin ucu ile yığının ucu arasını kendin ölçersin (STM32F103, SAMD21 ve Uno R4 için derlendi):¦The cores for SAMD, STM32 and Uno R4 have no such command; you measure the distance between the end of the heap and the end of the stack yourself (compiled for the STM32F103, the SAMD21 and the Uno R4):»
+
+```
+extern "C" char *sbrk(int);
+
+int gapNow() {
+  char here;                     // «yığının en ucunda durur¦sits at the very end of the stack»
+  return &here - sbrk(0);        // «sbrk(0): öbeğin sonu¦sbrk(0): the end of the heap»
+}
+```
+:::end
+
+:::deep «Adım adım: 1280 bayttan 354 bayta¦Step by step: from 1280 bytes to 354»
+«Her satırda yalnız **bir** şey değişti; program her seferinde yeniden derlendi. “Hiç dokunulmayan” sütunu, benzetilen Uno'da çalışırken yığının da öbeğin de dokunmadığı en uzun boş bölgenin boyudur. Bütün sürümler aynı girdiyle çalıştırıldı ve yazdıkları 4804 harf birebir aynı çıktı.¦In every row just **one** thing was changed, and the program was built again. The column “never touched” gives the length of the longest free region that neither stack nor heap used while the program ran on the simulated Uno. All versions were run with the same input, and the 4804 characters they printed were identical.»
+
+:::svg
+<svg viewBox="0 0 760 316"><text x="232" y="24" fill="var(--dim)" font-size="14">«RAM’deki değişkenler, bayt¦variables in RAM, bytes»</text><path d="M232 36V288" stroke="var(--dim)" stroke-width="1.5" fill="none" stroke-linejoin="round" stroke-linecap="round"/><text x="232" y="304" text-anchor="middle" fill="var(--dim)" font-size="13">0</text><path d="M342 282V288" stroke="var(--dim)" stroke-width="1.5" fill="none" stroke-linejoin="round" stroke-linecap="round"/><text x="342" y="304" text-anchor="middle" fill="var(--dim)" font-size="13">512</text><path d="M452 282V288" stroke="var(--dim)" stroke-width="1.5" fill="none" stroke-linejoin="round" stroke-linecap="round"/><text x="452" y="304" text-anchor="middle" fill="var(--dim)" font-size="13">1024</text><path d="M562 282V288" stroke="var(--dim)" stroke-width="1.5" fill="none" stroke-linejoin="round" stroke-linecap="round"/><text x="562" y="304" text-anchor="middle" fill="var(--dim)" font-size="13">1536</text><path d="M672 282V288" stroke="var(--dim)" stroke-width="1.5" fill="none" stroke-linejoin="round" stroke-linecap="round"/><text x="672" y="304" text-anchor="middle" fill="var(--dim)" font-size="13">2048</text><text x="220" y="58" text-anchor="end" fill="var(--ink)" font-size="14">«başlangıç¦start»</text><path d="M232 44h271.0q4 0 4 4v10q0 4 -4 4h-271.0z" stroke="var(--accent)" stroke-width="0.5" fill="var(--accent)" fill-opacity="0.75" stroke-linejoin="round" stroke-linecap="round"/><text x="515" y="58" fill="var(--ink)" font-size="14" font-weight="600">1280</text><text x="220" y="88" text-anchor="end" fill="var(--ink)" font-size="14">«boş duran kitaplık silindi¦idle library removed»</text><path d="M232 74h231.9q4 0 4 4v10q0 4 -4 4h-231.9z" stroke="var(--accent)" stroke-width="0.5" fill="var(--accent)" fill-opacity="0.75" stroke-linejoin="round" stroke-linecap="round"/><text x="475.9" y="88" fill="var(--ink)" font-size="14">1098</text><text x="220" y="118" text-anchor="end" fill="var(--ink)" font-size="14">«yazılara F()¦F() for the texts»</text><path d="M232 104h185.1q4 0 4 4v10q0 4 -4 4h-185.1z" stroke="var(--accent)" stroke-width="0.5" fill="var(--accent)" fill-opacity="0.75" stroke-linejoin="round" stroke-linecap="round"/><text x="429.06" y="118" fill="var(--ink)" font-size="14">880</text><text x="220" y="148" text-anchor="end" fill="var(--ink)" font-size="14">«tablo Flash’ta¦table in Flash»</text><path d="M232 134h170.9q4 0 4 4v10q0 4 -4 4h-170.9z" stroke="var(--accent)" stroke-width="0.5" fill="var(--accent)" fill-opacity="0.75" stroke-linejoin="round" stroke-linecap="round"/><text x="414.88" y="148" fill="var(--ink)" font-size="14">814</text><text x="220" y="178" text-anchor="end" fill="var(--ink)" font-size="14">«String yerine print¦print, no String»</text><path d="M232 164h144.7q4 0 4 4v10q0 4 -4 4h-144.7z" stroke="var(--accent)" stroke-width="0.5" fill="var(--accent)" fill-opacity="0.75" stroke-linejoin="round" stroke-linecap="round"/><text x="388.67" y="178" fill="var(--ink)" font-size="14">692</text><text x="220" y="208" text-anchor="end" fill="var(--ink)" font-size="14">«daha küçük türler¦smaller types»</text><path d="M232 194h143.4q4 0 4 4v10q0 4 -4 4h-143.4z" stroke="var(--accent)" stroke-width="0.5" fill="var(--accent)" fill-opacity="0.75" stroke-linejoin="round" stroke-linecap="round"/><text x="387.38" y="208" fill="var(--ink)" font-size="14">686</text><text x="220" y="238" text-anchor="end" fill="var(--ink)" font-size="14">«küsuratsız hesap¦no fractions»</text><path d="M232 224h140.8q4 0 4 4v10q0 4 -4 4h-140.8z" stroke="var(--accent)" stroke-width="0.5" fill="var(--accent)" fill-opacity="0.75" stroke-linejoin="round" stroke-linecap="round"/><text x="384.8" y="238" fill="var(--ink)" font-size="14">674</text><text x="220" y="268" text-anchor="end" fill="var(--ink)" font-size="14">«60 değil 20 ölçüm¦20 readings, not 60»</text><path d="M232 254h72.1q4 0 4 4v10q0 4 -4 4h-72.1z" stroke="var(--accent)" stroke-width="0.5" fill="var(--accent)" fill-opacity="0.75" stroke-linejoin="round" stroke-linecap="round"/><text x="316.05" y="268" fill="var(--ink)" font-size="14" font-weight="600">354</text></svg>
+:::
+
+| | «Değişiklik¦Change» | Flash | RAM | «Çalışırken hiç dokunulmayan¦Never touched while running» | «Neden¦Why» |
+|---|
+| 0 | «başlangıç¦start» | 8664 | 1280 | 490 | — |
+| 1 | «boş duran kitaplık silindi¦idle library removed» | 7320 | 1098 | 672 | «eski ekrandan kalan `Wire`; 32 baytlık tamponlarıyla¦`Wire`, left from an old display, with its 32-byte buffers» |
+| 2 | «yazılara F()¦F() for the texts» | 7350 | 880 | 892 | «tırnak içindeki yazılar RAM’e kopyalanmaz¦texts in quotation marks are no longer copied to RAM» |
+| 3 | «tablo Flash’ta¦table in Flash» | 7350 | 814 | 954 | «33 satırlık algılayıcı eğrisi `PROGMEM` oldu¦the sensor curve of 33 rows became `PROGMEM`» |
+| 4 | «String yerine print¦print, no String» | 4744 | 692 | 1255 | «parça parça yazdırma; `String` kodu da gitti¦printing piece by piece; the code of `String` is gone too» |
+| 5 | «daha küçük türler¦smaller types» | 4710 | 686 | 1261 | «pin, sıra ve sayaçlar `byte` oldu¦pins, indexes and counters became `byte`» |
+| 6 | «küsuratsız hesap¦no fractions» | 3244 | 674 | 1286 | «onda bir derecelik `int`; `float` kodu gitti¦`int` in tenths of a degree; the code for `float` is gone» |
+| 7 | «60 değil 20 ölçüm¦20 readings, not 60» | 3242 | 354 | 1606 | «**isteği** değiştirir, önce sor¦changes the **requirement**, so ask first» |
+
+«**Üç şey dikkat çeker.** Birincisi, RAM'i en çok yazılar, boş kitaplık ve ölçüm dizisi tuttu; türleri küçültmek burada yalnız 6 bayt verdi, çünkü değişen kutular tek tekti. İkincisi, `String` RAM'den çok Flash yer: 2606 bayt gitti ve çalışırken 301 bayt daha boş kaldı. Üçüncüsü, `F()` Flash'ı 30 bayt büyüttü; bu bir değiş tokuştur. Son satır ise başka türdendir: ortalama artık son 60 değil son 20 ölçümden çıkar. Yirminci turdan sonra sonuç değişir; bu yüzden isteyene sorulur.¦**Three things stand out.** First, most RAM was held by the texts, the unused library and the array of readings; smaller types gave only 6 bytes here, because the boxes that changed were single ones. Second, `String` costs more Flash than RAM: 2606 bytes went away, and 301 more bytes stayed free while running. Third, `F()` made the Flash 30 bytes bigger; it is a trade. The last row is of another kind: the mean now comes from the last 20 readings instead of 60. After the twentieth round the result changes, so ask whoever wanted it.»
+
+```
+// «önce: yazı RAM'e de kopyalanır; sonra: yalnız Flash'ta¦before: the text is copied to RAM too; after: only in Flash»
+Serial.println("  WARNING: this is too hot");
+Serial.println(F("  WARNING: this is too hot"));
+
+// «önce: tablo RAM'de; sonra: Flash'ta ve özel okuma ile¦before: the table in RAM; after: in Flash, with a special read»
+int curve[33] = { ... };
+const int curve[33] PROGMEM = { ... };
+int from = pgm_read_word(&curve[step]);
+
+// «önce: her += öbekte yeni yer isteyebilir; sonra: parça parça¦before: every += may ask for new room; after: piece by piece»
+String line = "The temperature of the "; line += names[s];
+Serial.print(F("The temperature of the ")); Serial.print(NAME(s));
+```
+
+- «**`float` yerine onda bir.** Sıcaklık 253 olarak saklanır, 25,3 diye yazılır. 1466 bayt Flash kazandırdı. Bedeli: olası 1024 ham değerin 48'inde son basamak, yuvarlamada 0,1 farklı çıkar. Bunu bilerek kabul et ya da etme.¦**Tenths instead of `float`.** The temperature is kept as 253 and printed as 25.3. That saved 1466 bytes of Flash. The price: for 48 of the 1024 possible raw values the last digit differs by 0.1 because of rounding. Accept that knowingly, or do not.»
+- «**`String` şartsa** başta `line.reserve(70)` yaz. Metin büyürken yer değiştirmez ve öbek parçalanmaz; `reserve` 0 döndürürse yer yoktur.¦**If you must use `String`**, begin with `line.reserve(70)`. The text then does not move while it grows, and the heap does not break into pieces; if `reserve` returns 0, there is no room.»
+- «**Durağan ayır.** `malloc` ve `new` yerine en büyük duruma göre sabit dizi kur. Gereken RAM derlemede görünür, gece üçte değil.¦**Allocate statically.** Use fixed arrays for the largest case instead of `malloc` and `new`. You then see the RAM you need when you build, not at three in the morning.»
+- «**Kitaplık tamponları:** Uno'da `Serial`'in iki tamponu 64'er bayttır. Çekirdek bunları `SERIAL_RX_BUFFER_SIZE` ve `SERIAL_TX_BUFFER_SIZE` ile 16'ya indirmeye izin verir: 96 bayt. Programa yazılan bir `#define` yetmez, çünkü çekirdek ayrı derlenir; değer derleme ayarına yazılır (`-DSERIAL_RX_BUFFER_SIZE=16`). Bedeli: 9600 baud'da tampon yaklaşık 16 ms'de dolar; o kadar sürede okumazsan harf kaybolur.¦**Library buffers:** the two buffers of `Serial` on an Uno have 64 bytes each. The core lets you reduce them to 16 with `SERIAL_RX_BUFFER_SIZE` and `SERIAL_TX_BUFFER_SIZE`: 96 bytes. A `#define` in your program is not enough, because the core is compiled separately; the value goes into the build settings (`-DSERIAL_RX_BUFFER_SIZE=16`). The price: at 9600 baud the buffer is full after about 16 ms; if you do not read within that time, letters are lost.»
+
+«Zayıflatılmış program budur. Geriye doğru değiştirirsen tablodaki sayıları kendin bulabilirsin:¦This is the slim program. Change it back step by step and you will find the numbers of the table yourself:»
+
+:::run A0 A1 A2 A3
+const byte SENSORS = 4;
+const byte KEEP = 20;                  // «kaç ölçüm saklansın?¦how many readings to keep?»
+const byte pins[SENSORS] = {A0, A1, A2, A3};
+const char names[SENSORS][11] PROGMEM = {"greenhouse", "soil", "outside", "water tank"};
+// «Flash'taki adı yazdırmak için¦to print a name from Flash»
+#define NAME(i) ((const __FlashStringHelper *)names[i])
+int history[SENSORS][KEEP];            // «onda bir derece: 253 = 25,3¦tenths of a degree: 253 = 25.3»
+const int curve[33] PROGMEM = {
+  3520, 1293, 1016, 866, 763, 685, 621, 567, 519, 477, 438,
+  403, 369, 338, 307, 278, 250, 222, 194, 166, 139, 111, 82,
+  52, 21, -12, -48, -88, -133, -188, -258, -368, -774
+};
+byte next = 0;
+byte filled = 0;
+
+// «iki satırın arasını orantıyla bul¦find the value between two rows by proportion»
+int toTenths(int raw) {
+  byte step = raw / 32;
+  int from = pgm_read_word(&curve[step]), to = pgm_read_word(&curve[step + 1]);
+  return from + (((long)(to - from) * (raw % 32) + 16) >> 5);
+}
+
+void printTenths(int t) {
+  if (t < 0) { Serial.print('-'); t = -t; }
+  Serial.print(t / 10);
+  Serial.print('.');
+  Serial.print(t % 10);
+}
+
+void report(byte sensor, int tenths) {
+  Serial.print(F("The temperature of the "));
+  Serial.print(NAME(sensor));
+  Serial.print(F(" is now "));
+  printTenths(tenths);
+  Serial.println(F(" degrees Celsius"));
+  if (tenths > 300)
+    Serial.println(F("  WARNING: this is too hot, open the window"));
+  if (tenths < 50)
+    Serial.println(F("  WARNING: this is too cold, switch on the heater"));
+}
+
+void printHelp() {
+  Serial.println(F("Greenhouse monitor, version 1"));
+  Serial.println(F("Commands: m = mean of the last readings, h = this help"));
+  Serial.println(F("A warning appears above 30 and below 5 degrees Celsius"));
+}
+
+int mean(byte sensor) {
+  long sum = 0;
+  for (byte i = 0; i < filled; i++) sum += history[sensor][i];
+  return filled ? (sum + (sum < 0 ? -filled / 2 : filled / 2)) / filled : 0;
+}
+
+void setup() {
+  Serial.begin(9600);
+  printHelp();
+}
+
+void loop() {
+  for (byte s = 0; s < SENSORS; s++) {
+    int tenths = toTenths(analogRead(pins[s]));
+    history[s][next] = tenths;
+    report(s, tenths);
+  }
+  next = (next + 1) % KEEP;
+  if (filled < KEEP) filled++;
+
+  if (Serial.available()) {
+    char command = Serial.read();
+    if (command == 'h') printHelp();
+    if (command == 'm') {
+      for (byte s = 0; s < SENSORS; s++) {
+        Serial.print(F("Mean of the "));
+        Serial.print(NAME(s));
+        Serial.print(F(": "));
+        printTenths(mean(s));
+        Serial.println();
+      }
+    }
+  }
+  delay(1000);
+}
+:::
+:::end
+
+:::deep «Derleyicinin payı: -Os, bölüm çöpü ve LTO¦The compiler's share: -Os, section garbage and LTO»
+«Sen bir şey yapmadan da derleyici ve bağlayıcı yer kazanır. Aynı program, çekirdeğiyle birlikte farklı ayarlarla derlendi. İlk satır Uno paketinin kendi ayarıdır:¦The compiler and the linker save space without any help from you. The same program was built together with its core, using different settings. The first row is the setting of the Uno package:»
+
+| «Ayar¦Setting» | Flash | RAM | «Fark (Flash)¦Difference (Flash)» |
+|---|
+| «paketin ayarı: `-Os`, LTO, bölüm çöpü¦setting of the package: `-Os`, LTO, section garbage» | 3244 | 674 | — |
+| «LTO yok¦without LTO» | 3694 | 674 | «+%14¦+14 %» |
+| «LTO yok, `--gc-sections` yok¦without LTO and without `--gc-sections`» | 6618 | 698 | «+%104¦+104 %» |
+| «LTO yok, `-ffunction-sections` yok¦without LTO and without `-ffunction-sections`» | 6576 | 686 | «+%103¦+103 %» |
+| «`-Os` yerine `-O2`¦`-O2` instead of `-Os`» | 3426 | 674 | «+%6¦+6 %» |
+| «`-Os` yerine `-O3`¦`-O3` instead of `-Os`» | 8334 | 674 | «+%157¦+157 %» |
+
+- «**`-Os`** “hızı değil boyu düşün” demektir. `-O3` döngüleri açar, fonksiyonları çağrı yerine kopyalar; kod büyür.¦**`-Os`** means “think of the size, not of the speed”. `-O3` unrolls loops and copies functions into the place of the call; the code grows.»
+- «**Bölüm çöpü.** `-ffunction-sections` her fonksiyona kendi bölümünü verir, `--gc-sections` de `main`'den başlayıp ulaşılamayan bölümleri atar. İkisi birlikte çalışır; biri yoksa öbürü işe yaramaz.¦**Section garbage.** `-ffunction-sections` gives every function a section of its own, and `--gc-sections` starts at `main` and drops the sections it cannot reach. The two work together; one is no use without the other.»
+- «**LTO** (bağlarken eniyileme) dosya sınırını kaldırır: bütün program tek bir dosyaymış gibi yeniden derlenir. Bir kez çağrılan fonksiyon yerine konur, hiç değişmeyen parametre sabit olur. Bedeli: derleme yavaşlar, hata ararken bazı fonksiyonlar listede görünmez.¦**LTO** (link-time optimisation) removes the border between files: the whole program is compiled again as if it were one file. A function called once is put in place, a parameter that never changes becomes a constant. The price: building takes longer, and some functions are missing from the list when you debug.»
+
+«**Neyi atamaz?** Ulaşılabilen ama gereksiz olanı. Kullanılmayan `Wire.begin()` çağrıldığı için kalır: 1344 bayt Flash, 182 bayt RAM. Kesme işlevleri ve kullanılan bir sınıfın sanal fonksiyonları da hep ulaşılabilir sayılır. Küçük bir fiyat listesi (Uno, `-Os` ve LTO ile ölçüldü):¦**What can it not drop?** Whatever can be reached but is not needed. The unused `Wire.begin()` is called, so it stays: 1344 bytes of Flash, 182 bytes of RAM. Interrupt routines and the virtual functions of a class in use always count as reachable too. A small price list (measured on the Uno with `-Os` and LTO):»
+
+| «Programda ne var?¦What is in the program?» | Flash | RAM |
+|---|
+| «boş `setup` ve `loop`¦empty `setup` and `loop`» | 444 | 9 |
+| «`Serial` ile sabit bir yazı¦`Serial` and one fixed text» | 1472 | 184 |
+| «aynısı + `int` yazdırmak¦the same + printing an `int`» | 1752 | 186 |
+| «aynısı + `float` yazdırmak¦the same + printing a `float`» | 2908 | 200 |
+| «aynısı + `String(sayı)`¦the same + `String(number)`» | 2814 | 196 |
+| «aynısı + `snprintf`¦the same + `snprintf`» | 3058 | 190 |
+
+- «**Tablo ile kod arasında seç.** 33 satırlık eğri 66 bayttır. Aynı eğriyi logaritmayla hesaplamak tabloyu siler ama `log()` ve `float` kodunu getirir.¦**Choose between a table and code.** The curve of 33 rows has 66 bytes. Computing it with a logarithm removes the table but brings in the code for `log()` and `float`.»
+- «**Aynı işi iki kez yazma.** Üç yerde kopyalanmış on satır yerine parametreli bir [fonksiyon](lesson:02-03-functions) hem kısa hem tek yerden düzeltilebilir olur.¦**Do not write the same job twice.** Instead of ten lines copied to three places, a [function](lesson:02-03-functions) with a parameter is shorter and can be corrected in one place.»
+- «**32 bitlik kartlarda sıra değişir.** ESP32 ve Pico'da `const` tablolar ve yazılar zaten Flash'tan okunur, `F()` bir şey kazandırmaz. ESP8266 bunun istisnasıdır: yazılar orada RAM'e kopyalanır, `F()` işe yarar. Bu kartlarda RAM'i daha çok ağ tamponları, ekran belleği ve [görev yığınları](lesson:09-07-stack-watch) tutar. ([Mimariler](lesson:06-11-memory-architectures))¦**On 32-bit boards the order changes.** On an ESP32 or a Pico, `const` tables and texts are read from Flash anyway and `F()` gains nothing. The ESP8266 is the exception: there texts are copied to RAM, and `F()` helps. On these boards the RAM goes mostly to network buffers, screen memory and [task stacks](lesson:09-07-stack-watch). ([Architectures](lesson:06-11-memory-architectures))»
+:::end
+
+:::sources
+- GCC, *Using the GNU Compiler Collection*, “Options That Control Optimization”, «-Os, -flto, -ffunction-sections¦-Os, -flto, -ffunction-sections» <https://gcc.gnu.org/onlinedocs/gcc/Optimize-Options.html>
+- GNU, *The GNU linker (ld)*, “Command-line Options”, «--gc-sections¦--gc-sections» <https://sourceware.org/binutils/docs/ld/Options.html>
+- AVR-LibC, *User Manual*, “Data in Program Space”, «PROGMEM, pgm_read_word¦PROGMEM, pgm_read_word» <https://avrdudes.github.io/avr-libc/avr-libc-user-manual/pgmspace.html>
+- Arduino, *ArduinoCore-avr 1.8.8*, platform.txt, HardwareSerial.h, WString.cpp, «derleme ayarları, tampon boyları, reserve¦build settings, buffer sizes, reserve» <https://github.com/arduino/ArduinoCore-avr>
+- Microchip, *ATmega48A/PA/88A/PA/168A/PA/328/P Data Sheet*, DS40002061B, «bölüm 8 (Flash ve SRAM boyu)¦section 8 (size of Flash and SRAM)» <https://ww1.microchip.com/downloads/en/DeviceDoc/ATmega48A-PA-88A-PA-168A-PA-328-P-DS-DS40002061B.pdf>
+- ESP8266 Community, *ESP8266 Arduino Core Documentation*, “Guide to PROGMEM on ESP8266”, «yazıların RAM'e konması¦strings placed in RAM» <https://arduino-esp8266.readthedocs.io/en/latest/PROGMEM.html>
+- Espressif, *Arduino core for ESP32*, Esp.h, «getFreeHeap, getMinFreeHeap¦getFreeHeap, getMinFreeHeap» <https://github.com/espressif/arduino-esp32/blob/master/cores/esp32/Esp.h>
+- E. F. Philhower, *arduino-pico Documentation*, “RP2040 Helper Class”, «getFreeHeap¦getFreeHeap» <https://arduino-pico.readthedocs.io/en/latest/rp2040.html>
+:::

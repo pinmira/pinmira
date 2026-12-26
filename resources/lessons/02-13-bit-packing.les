@@ -1,0 +1,256 @@
+track: language
+title: «Bir bayta çok şey sığdırmak¦Packing many things into one byte»
+goal: «Bir resmi, bir rengi ya da bir saati bitlere yerleştirip geri okuyabilir, sekiz pini tek bakışta görebilirsin.¦You can pack a picture, a colour or a time into bits and read it back, and see eight pins at a single glance.»
+minutes: 17
+words: «Paketlemek¦Packing» = «Birkaç küçük bilgiyi aynı bayta yan yana koymak¦Putting several small values side by side into the same byte»; «Alan¦Field» = «Birlikte tek sayı oluşturan yan yana bitler¦Neighbouring bits that form one number»; BCD = «Onlar ve birler basamağını dörder bitte ayrı tutan yazım¦A way of writing that keeps the tens and the ones apart, four bits each»; «Uç sırası¦Byte order» = «Büyük bir sayının baytlarından hangisinin önce durduğu¦Which byte of a large number comes first»
+---
+«Sekiz yumurtayı sekiz ayrı bavula koyar mısın? Program bunu sık sık yapar. Bir `bool` yalnız “evet” ya da “hayır” tutar; bunun için **bir** hücre yeter. Yine de bellekte bütün bir baytı, yani sekiz hücreyi kaplar. Yumurta kolisi gibi bir bayt ise sekiz cevabı birden taşır.¦Would you put eight eggs into eight suitcases? Programs often do just that. A `bool` holds only “yes” or “no”; **one** cell is enough for it. Still it takes a whole byte in memory, that is, eight cells. A byte used like an egg box carries eight answers at once.»
+
+:::svg
+<svg viewBox="0 0 760 206"><text x="180" y="26" text-anchor="middle" fill="var(--ink)" font-size="16" font-weight="600">«sekiz bool: 8 bayt¦eight bool: 8 bytes»</text><path d="M30 44h18v24h-18zM48 44h18v24h-18zM66 44h18v24h-18zM84 44h18v24h-18zM102 44h18v24h-18zM120 44h18v24h-18zM138 44h18v24h-18z" stroke="var(--line)" stroke-width="1.2" fill="var(--side)" stroke-linejoin="round" stroke-linecap="round"/><path d="M156 44h18v24h-18z" stroke="var(--accent)" stroke-width="1.8" fill="var(--accent)" fill-opacity="0.35" stroke-linejoin="round" stroke-linecap="round"/><text x="165" y="61" text-anchor="middle" fill="var(--ink)" font-size="14" font-weight="600" font-family="Consolas, monospace">1</text><path d="M192 44h18v24h-18zM210 44h18v24h-18zM228 44h18v24h-18zM246 44h18v24h-18zM264 44h18v24h-18zM282 44h18v24h-18zM300 44h18v24h-18z" stroke="var(--line)" stroke-width="1.2" fill="var(--side)" stroke-linejoin="round" stroke-linecap="round"/><path d="M318 44h18v24h-18z" stroke="var(--accent)" stroke-width="1.8" fill="var(--accent)" fill-opacity="0.35" stroke-linejoin="round" stroke-linecap="round"/><text x="327" y="61" text-anchor="middle" fill="var(--ink)" font-size="14" font-weight="600" font-family="Consolas, monospace">0</text><path d="M30 76h18v24h-18zM48 76h18v24h-18zM66 76h18v24h-18zM84 76h18v24h-18zM102 76h18v24h-18zM120 76h18v24h-18zM138 76h18v24h-18z" stroke="var(--line)" stroke-width="1.2" fill="var(--side)" stroke-linejoin="round" stroke-linecap="round"/><path d="M156 76h18v24h-18z" stroke="var(--accent)" stroke-width="1.8" fill="var(--accent)" fill-opacity="0.35" stroke-linejoin="round" stroke-linecap="round"/><text x="165" y="93" text-anchor="middle" fill="var(--ink)" font-size="14" font-weight="600" font-family="Consolas, monospace">1</text><path d="M192 76h18v24h-18zM210 76h18v24h-18zM228 76h18v24h-18zM246 76h18v24h-18zM264 76h18v24h-18zM282 76h18v24h-18zM300 76h18v24h-18z" stroke="var(--line)" stroke-width="1.2" fill="var(--side)" stroke-linejoin="round" stroke-linecap="round"/><path d="M318 76h18v24h-18z" stroke="var(--accent)" stroke-width="1.8" fill="var(--accent)" fill-opacity="0.35" stroke-linejoin="round" stroke-linecap="round"/><text x="327" y="93" text-anchor="middle" fill="var(--ink)" font-size="14" font-weight="600" font-family="Consolas, monospace">1</text><path d="M30 108h18v24h-18zM48 108h18v24h-18zM66 108h18v24h-18zM84 108h18v24h-18zM102 108h18v24h-18zM120 108h18v24h-18zM138 108h18v24h-18z" stroke="var(--line)" stroke-width="1.2" fill="var(--side)" stroke-linejoin="round" stroke-linecap="round"/><path d="M156 108h18v24h-18z" stroke="var(--accent)" stroke-width="1.8" fill="var(--accent)" fill-opacity="0.35" stroke-linejoin="round" stroke-linecap="round"/><text x="165" y="125" text-anchor="middle" fill="var(--ink)" font-size="14" font-weight="600" font-family="Consolas, monospace">0</text><path d="M192 108h18v24h-18zM210 108h18v24h-18zM228 108h18v24h-18zM246 108h18v24h-18zM264 108h18v24h-18zM282 108h18v24h-18zM300 108h18v24h-18z" stroke="var(--line)" stroke-width="1.2" fill="var(--side)" stroke-linejoin="round" stroke-linecap="round"/><path d="M318 108h18v24h-18z" stroke="var(--accent)" stroke-width="1.8" fill="var(--accent)" fill-opacity="0.35" stroke-linejoin="round" stroke-linecap="round"/><text x="327" y="125" text-anchor="middle" fill="var(--ink)" font-size="14" font-weight="600" font-family="Consolas, monospace">0</text><path d="M30 140h18v24h-18zM48 140h18v24h-18zM66 140h18v24h-18zM84 140h18v24h-18zM102 140h18v24h-18zM120 140h18v24h-18zM138 140h18v24h-18z" stroke="var(--line)" stroke-width="1.2" fill="var(--side)" stroke-linejoin="round" stroke-linecap="round"/><path d="M156 140h18v24h-18z" stroke="var(--accent)" stroke-width="1.8" fill="var(--accent)" fill-opacity="0.35" stroke-linejoin="round" stroke-linecap="round"/><text x="165" y="157" text-anchor="middle" fill="var(--ink)" font-size="14" font-weight="600" font-family="Consolas, monospace">1</text><path d="M192 140h18v24h-18zM210 140h18v24h-18zM228 140h18v24h-18zM246 140h18v24h-18zM264 140h18v24h-18zM282 140h18v24h-18zM300 140h18v24h-18z" stroke="var(--line)" stroke-width="1.2" fill="var(--side)" stroke-linejoin="round" stroke-linecap="round"/><path d="M318 140h18v24h-18z" stroke="var(--accent)" stroke-width="1.8" fill="var(--accent)" fill-opacity="0.35" stroke-linejoin="round" stroke-linecap="round"/><text x="327" y="157" text-anchor="middle" fill="var(--ink)" font-size="14" font-weight="600" font-family="Consolas, monospace">0</text><text x="180" y="194" text-anchor="middle" fill="var(--dim)" font-size="14">«64 hücrenin 56’sı boş durur¦56 of the 64 cells stay empty»</text><path d="M372 104L438 104" stroke="var(--accent)" stroke-width="3" fill="none" stroke-linejoin="round" stroke-linecap="round"/><path d="M427.47 98.25L438 104L427.47 109.75" stroke="var(--accent)" stroke-width="3" fill="none" stroke-linejoin="round" stroke-linecap="round"/><text x="600" y="26" text-anchor="middle" fill="var(--ink)" font-size="16" font-weight="600">«bir bayt¦one byte»</text><path d="M480 80h28v44h-28zM510 80h28v44h-28zM540 80h28v44h-28zM570 80h28v44h-28zM600 80h28v44h-28zM630 80h28v44h-28zM660 80h28v44h-28zM690 80h28v44h-28z" stroke="var(--accent)" stroke-width="1.5" fill="var(--accent)" fill-opacity="0.35" stroke-linejoin="round" stroke-linecap="round"/><g fill="var(--ink)" font-size="18" font-weight="600" font-family="Consolas, monospace" text-anchor="middle"><text x="494" y="108.48">1</text><text x="524" y="108.48">0</text><text x="554" y="108.48">1</text><text x="584" y="108.48">1</text><text x="614" y="108.48">0</text><text x="644" y="108.48">0</text><text x="674" y="108.48">1</text><text x="704" y="108.48">0</text></g><text x="600" y="156" text-anchor="middle" fill="var(--good)" font-size="14">«sekiz bilgi, boş hücre yok¦eight answers, no empty cell»</text></svg>
+:::
+
+## «Resim de bitlerden oluşur¦A picture is made of bits too»
+«Siyah beyaz bir resimde her kare ya boyalıdır ya değildir: tek bir bit. Sekiz kareyi yan yana koy, bir bayt eder. 8 × 8'lik bir kalp böylece yalnız **sekiz** bayttır ve onu kodun içinde gözünle görebilirsin.¦In a black and white picture every square is either painted or not: a single bit. Put eight squares side by side and you have a byte. A heart of 8 × 8 squares is then only **eight** bytes, and you can see it with your own eyes in the code.»
+
+:::svg
+<svg viewBox="0 0 760 232"><path d="M60 24h22v22h-22zM126 24h22v22h-22zM148 24h22v22h-22zM214 24h22v22h-22zM60 112h22v22h-22zM214 112h22v22h-22zM60 134h22v22h-22zM82 134h22v22h-22zM192 134h22v22h-22zM214 134h22v22h-22zM60 156h22v22h-22zM82 156h22v22h-22zM104 156h22v22h-22zM170 156h22v22h-22zM192 156h22v22h-22zM214 156h22v22h-22zM60 178h22v22h-22zM82 178h22v22h-22zM104 178h22v22h-22zM126 178h22v22h-22zM148 178h22v22h-22zM170 178h22v22h-22zM192 178h22v22h-22zM214 178h22v22h-22z" stroke="var(--line)" stroke-width="1.2" fill="var(--side)" stroke-linejoin="round" stroke-linecap="round"/><path d="M82 24h22v22h-22zM104 24h22v22h-22zM170 24h22v22h-22zM192 24h22v22h-22zM60 46h22v22h-22zM82 46h22v22h-22zM104 46h22v22h-22zM126 46h22v22h-22zM148 46h22v22h-22zM170 46h22v22h-22zM192 46h22v22h-22zM214 46h22v22h-22zM60 68h22v22h-22zM82 68h22v22h-22zM104 68h22v22h-22zM126 68h22v22h-22zM148 68h22v22h-22zM170 68h22v22h-22zM192 68h22v22h-22zM214 68h22v22h-22zM60 90h22v22h-22zM82 90h22v22h-22zM104 90h22v22h-22zM126 90h22v22h-22zM148 90h22v22h-22zM170 90h22v22h-22zM192 90h22v22h-22zM214 90h22v22h-22zM82 112h22v22h-22zM104 112h22v22h-22zM126 112h22v22h-22zM148 112h22v22h-22zM170 112h22v22h-22zM192 112h22v22h-22zM104 134h22v22h-22zM126 134h22v22h-22zM148 134h22v22h-22zM170 134h22v22h-22zM126 156h22v22h-22zM148 156h22v22h-22z" stroke="var(--line)" stroke-width="1.2" fill="var(--bad)" fill-opacity="0.75" stroke-linejoin="round" stroke-linecap="round"/><g font-family="Consolas, monospace" font-size="17" fill="var(--ink)"><text x="330" y="41">0b01100110</text><text x="330" y="63">0b11111111</text><text x="330" y="85">0b11111111</text><text x="330" y="107">0b11111111</text><text x="330" y="129">0b01111110</text><text x="330" y="151">0b00111100</text><text x="330" y="173">0b00011000</text><text x="330" y="195">0b00000000</text></g><path d="M244 35H316M244 57H316M244 79H316M244 101H316M244 123H316M244 145H316M244 167H316M244 189H316" stroke="var(--dim)" stroke-width="1.2" fill="none" stroke-dasharray="3 5" stroke-linejoin="round" stroke-linecap="round"/><rect x="500" y="44" width="232" height="56" rx="10" fill="var(--side)" stroke="var(--bad)" stroke-width="2"/><text x="616" y="68" text-anchor="middle" fill="var(--ink)" font-size="14">«kare başına bir bayt¦one byte for each square»</text><text x="616" y="90" text-anchor="middle" fill="var(--bad)" font-size="16" font-weight="600">64 «bayt¦bytes»</text><rect x="500" y="118" width="232" height="56" rx="10" fill="var(--side)" stroke="var(--good)" stroke-width="2"/><text x="616" y="142" text-anchor="middle" fill="var(--ink)" font-size="14">«satır başına bir bayt¦one byte for each row»</text><text x="616" y="164" text-anchor="middle" fill="var(--good)" font-size="16" font-weight="600">8 «bayt¦bytes»</text><text x="148" y="222" text-anchor="middle" fill="var(--dim)" font-size="14">«bir satır = bir bayt¦one row = one byte»</text></svg>
+:::
+
+:::run
+const byte BIG[8] = {
+  0b01100110,
+  0b11111111,
+  0b11111111,
+  0b11111111,
+  0b01111110,
+  0b00111100,
+  0b00011000,
+  0b00000000
+};
+const byte SMALL[8] = {
+  0b00000000,
+  0b00100100,
+  0b01111110,
+  0b01111110,
+  0b00111100,
+  0b00011000,
+  0b00000000,
+  0b00000000
+};
+
+void draw(const byte *picture) {
+  for (byte row = 0; row < 8; row++) {
+    for (byte mask = 0b10000000; mask != 0; mask >>= 1) {
+      if (picture[row] & mask) Serial.print("##");   // «bit 1: boya¦bit is 1: paint»
+      else Serial.print("  ");                       // «bit 0: boş bırak¦bit is 0: leave empty»
+    }
+    Serial.println();
+  }
+  delay(300);
+}
+
+void setup() {
+  Serial.begin(115200);
+}
+
+void loop() {
+  draw(BIG);
+  draw(SMALL);
+}
+:::
+
+«Maske soldan sağa adım adım yürür ve her karede “burası 1 mi?” diye sorar. Bunu [bit işlemleri dersinden](lesson:02-12-bit-operations) tanıyorsun. Küçük [ekranlardaki](lesson:03-11-displays) harfler de çoğu zaman böyle saklanır.¦The mask moves one step at a time from left to right and asks at each square: “is there a 1 here?” You know this from the [lesson on bit operations](lesson:02-12-bit-operations). The letters on small [displays](lesson:03-11-displays) are often stored this way too.»
+
+## «Farklı boyda çekmeceler¦Drawers of different sizes»
+«Yalnız “evet, hayır” değil, küçük **sayılar** da paketlenir. 0 ile 5 arası bir sayıya üç bit, 0 ile 9 arasına dört bit yeter. Yan yana duran bu bitlere **alan** denir: bir dolabın farklı boydaki çekmeceleri gibi.¦Not only “yes or no” but small **numbers** can be packed as well. Three bits are enough for a number from 0 to 5, four bits for 0 to 9. Such a group of neighbouring bits is called a **field**: like the drawers of different sizes in one cupboard.»
+
+:::svg
+<svg viewBox="0 0 760 216"><text x="20" y="26" fill="var(--ink)" font-size="15" font-weight="600">«Bir renk: 16 bit¦A colour: 16 bits»</text><path d="M20 40h28v34h-28zM48 40h28v34h-28zM76 40h28v34h-28zM104 40h28v34h-28zM132 40h28v34h-28z" stroke="var(--bad)" stroke-width="1.8" fill="var(--bad)" fill-opacity="0.3" stroke-linejoin="round" stroke-linecap="round"/><g font-family="Consolas, monospace" font-size="16" fill="var(--ink)" text-anchor="middle"><text x="34" y="63">1</text><text x="62" y="63">1</text><text x="90" y="63">1</text><text x="118" y="63">1</text><text x="146" y="63">1</text></g><text x="90" y="94" text-anchor="middle" fill="var(--bad)" font-size="14" font-weight="600">«kırmızı 0–31¦red 0–31»</text><path d="M166 40h28v34h-28zM194 40h28v34h-28zM222 40h28v34h-28zM250 40h28v34h-28zM278 40h28v34h-28zM306 40h28v34h-28z" stroke="var(--good)" stroke-width="1.8" fill="var(--good)" fill-opacity="0.3" stroke-linejoin="round" stroke-linecap="round"/><g font-family="Consolas, monospace" font-size="16" fill="var(--ink)" text-anchor="middle"><text x="180" y="63">1</text><text x="208" y="63">0</text><text x="236" y="63">0</text><text x="264" y="63">0</text><text x="292" y="63">0</text><text x="320" y="63">0</text></g><text x="250" y="94" text-anchor="middle" fill="var(--good)" font-size="14" font-weight="600">«yeşil 0–63¦green 0–63»</text><path d="M340 40h28v34h-28zM368 40h28v34h-28zM396 40h28v34h-28zM424 40h28v34h-28zM452 40h28v34h-28z" stroke="var(--dim)" stroke-width="1.8" fill="var(--dim)" fill-opacity="0.12" stroke-linejoin="round" stroke-linecap="round"/><g font-family="Consolas, monospace" font-size="16" fill="var(--ink)" text-anchor="middle"><text x="354" y="63">0</text><text x="382" y="63">0</text><text x="410" y="63">0</text><text x="438" y="63">0</text><text x="466" y="63">0</text></g><text x="410" y="94" text-anchor="middle" fill="var(--ink)" font-size="14" font-weight="600">«mavi 0–31¦blue 0–31»</text><text x="500" y="63" fill="var(--ink)" font-size="15">«= turuncu¦= orange»</text><text x="20" y="134" fill="var(--ink)" font-size="15" font-weight="600">«Saatin dakikası: 8 bit¦The minutes of a clock: 8 bits»</text><path d="M20 148h28v34h-28z" stroke="var(--line)" stroke-width="1.8" fill="var(--line)" fill-opacity="0.3" stroke-linejoin="round" stroke-linecap="round"/><g font-family="Consolas, monospace" font-size="16" fill="var(--ink)" text-anchor="middle"><text x="34" y="171">0</text></g><text x="34" y="202" text-anchor="middle" fill="var(--dim)" font-size="14" font-weight="600">«boş¦free»</text><path d="M54 148h28v34h-28zM82 148h28v34h-28zM110 148h28v34h-28z" stroke="var(--accent)" stroke-width="1.8" fill="var(--accent)" fill-opacity="0.3" stroke-linejoin="round" stroke-linecap="round"/><g font-family="Consolas, monospace" font-size="16" fill="var(--ink)" text-anchor="middle"><text x="68" y="171">1</text><text x="96" y="171">0</text><text x="124" y="171">0</text></g><text x="96" y="202" text-anchor="middle" fill="var(--accent)" font-size="14" font-weight="600">«onlar 0–5¦tens 0–5»</text><path d="M144 148h28v34h-28zM172 148h28v34h-28zM200 148h28v34h-28zM228 148h28v34h-28z" stroke="var(--live)" stroke-width="1.8" fill="var(--live)" fill-opacity="0.3" stroke-linejoin="round" stroke-linecap="round"/><g font-family="Consolas, monospace" font-size="16" fill="var(--ink)" text-anchor="middle"><text x="158" y="171">0</text><text x="186" y="171">1</text><text x="214" y="171">0</text><text x="242" y="171">1</text></g><text x="200" y="202" text-anchor="middle" fill="var(--live)" font-size="14" font-weight="600">«birler 0–9¦ones 0–9»</text><text x="290" y="171" fill="var(--ink)" font-size="15">«= 4 ve 5 → 45 dakika¦= 4 and 5 → 45 minutes»</text></svg>
+:::
+
+- «Renkli ekranlar bir noktanın rengini çoğu zaman 16 bite sığdırır: kırmızı 5, yeşil 6, mavi 5 bit.¦Colour displays often fit the colour of one dot into 16 bits: 5 bits of red, 6 of green, 5 of blue.»
+- «Birçok saat çipi onlar ve birler basamağını ayrı çekmecelerde tutar. `0x45` okursan saat kırk beşi söylüyordur, altmış dokuzu değil.¦Many clock chips keep the tens and the ones in separate drawers. If you read `0x45`, the clock is saying forty-five, not sixty-nine.»
+
+:::note
+«Tek bir `bool` için paketleme bir şey kazandırmaz: yine bir bayt gider, üstelik kod uzar. Paketleme **çok sayıda** küçük bilgi olduğunda işe yarar: resim, harf, yüzlerce ölçüm, telsizle giden bir mesaj.¦For a single `bool` packing gains nothing: it still takes a byte, and the code gets longer. Packing pays when there are **many** small values: a picture, letters, hundreds of readings, a message sent by radio.»
+:::
+
+:::task
+«Kalbin yerine adının ilk harfini çiz. Sonra yalnız `draw` fonksiyonunu değiştirerek resmi önce baş aşağı çevir, sonra aynadaki gibi ters çevir. Hangisi için satırları, hangisi için maskeyi değiştirdin?¦Draw the first letter of your name instead of the heart. Then change only the function `draw`: first turn the picture upside down, then mirror it. For which of the two did you change the rows, and for which the mask?»
+:::
+
+:::quiz «Yüz tane “evet, hayır” cevabını paketlemek için kaç bayt gerekir?¦How many bytes do you need to pack one hundred “yes or no” answers?»
+- [ ] 100 => «Bu, her cevaba bir `bool` verince olur. Paketleyince bir bayta sekiz cevap girer.¦That is what you get with one `bool` per answer. Packed, eight answers go into one byte.»
+- [ ] 12 => «12 bayt 96 cevap tutar; dördü dışarıda kalır.¦12 bytes hold 96 answers; four are left out.»
+- [x] 13 => «Doğru. 100 / 8 = 12,5; yarım bayt olmadığı için yukarı yuvarlanır.¦Right. 100 / 8 = 12.5; there is no half byte, so round up.»
+:::
+
+:::quiz «Saat çipinden saniye olarak 0x37 okudun. Saniye kaç?¦You read 0x37 as the seconds of a clock chip. How many seconds is that?»
+- [ ] 55 => «0x37'yi tek bir sayı gibi çevirdin: 3 × 16 + 7. Çipte ise iki ayrı basamak var.¦You converted 0x37 as one number: 3 × 16 + 7. But the chip keeps two separate digits.»
+- [x] 37 => «Evet. Üst dört bit 3 (onlar), alt dört bit 7 (birler): 3 × 10 + 7.¦Yes. The upper four bits are 3 (tens), the lower four are 7 (ones): 3 × 10 + 7.»
+- [ ] 10 => «3 + 7 değil; 3 onlar basamağıdır, on ile çarpılır.¦Not 3 + 7; the 3 is the tens digit and is multiplied by ten.»
+:::
+
+:::quiz «Programında tek bir “kapı açık mı?” bilgisi var. Onu paketlemeli misin?¦Your program has a single “is the door open?” value. Should you pack it?»
+- [ ] «Evet, 7 bit kazanırım.¦Yes, it saves me 7 bits.» => «O 7 biti kimse kullanamaz; en küçük kutu bir bayttır.¦Nobody can use those 7 bits; the smallest box is one byte.»
+- [x] «Hayır, `bool` yeter.¦No, a `bool` is fine.» => «Doğru. Kazanç yok, kod ise uzar ve okuması zorlaşır.¦Right. There is nothing to gain, and the code would only get longer and harder to read.»
+- [ ] «Evet, çünkü hızlanır.¦Yes, because it is faster.» => «Tersine: biti ayırmak ek iş ister.¦The other way round: picking out one bit is extra work.»
+:::
+
+:::deep «Sayı paketlemek: 565 renk ve BCD saat¦Packing numbers: 565 colour and BCD clock»
+«Ekranın bir noktasında kırmızı, yeşil ve mavi genellikle 0 – 255 arasıdır; üçü 24 bit eder. **565** biçimi her birinin yalnız üst bitlerini alır. Yeşile bir bit fazla düşer, çünkü 16 bit üçe bölünmez. Paketlemek ve açmak birer satırdır:¦Red, green and blue of a dot usually run from 0 to 255; together they need 24 bits. The **565** format keeps only the upper bits of each. Green gets one bit more because 16 cannot be divided by three. Packing and unpacking are one line each:»
+
+```
+uint16_t pack(uint8_t r, uint8_t g, uint8_t b) {
+  return (uint16_t)(r >> 3) << 11 | (uint16_t)(g >> 2) << 5 | b >> 3;
+}
+uint8_t red(uint16_t c)   { uint8_t v = c >> 11;           return v << 3 | v >> 2; }
+uint8_t green(uint16_t c) { uint8_t v = (c >> 5) & 0x3F;   return v << 2 | v >> 4; }
+uint8_t blue(uint16_t c)  { uint8_t v = c & 0x1F;          return v << 3 | v >> 2; }
+```
+
+:::math
+«(255, 128, 0):   31 × 2¹¹ + 32 × 2⁵ + 0 = 63 488 + 1024 = 64 512 = 0xFC00¦(255, 128, 0):   31 × 2¹¹ + 32 × 2⁵ + 0 = 63,488 + 1024 = 64,512 = 0xFC00»
+«320 × 240 ekran:   × 2 bayt = 153 600 bayt        × 3 bayt = 230 400 bayt¦320 × 240 screen:   × 2 bytes = 153,600 bytes        × 3 bytes = 230,400 bytes»
+:::
+
+- «**Neden `v << 3 | v >> 2`?** Yalnız `v << 3` yazarsan 31, 248 olur ve beyaz hiçbir zaman tam beyaz olmaz. Üst bitleri alta kopyalamak 0'ı 0'a, 31'i 255'e götürür.¦**Why `v << 3 | v >> 2`?** With `v << 3` alone, 31 becomes 248 and white is never quite white. Copying the upper bits to the bottom takes 0 to 0 and 31 to 255.»
+- «**`(uint16_t)` şart mı?** `r >> 3` bir `int`'tir. Uno'da 31 << 11 = 63 488, 16 bitlik `int`'e sığmaz; işaretsiz türe çevirmek bu taşmayı baştan önler.¦**Is the `(uint16_t)` needed?** `r >> 3` is an `int`. On an Uno 31 << 11 = 63,488 does not fit into a 16-bit `int`; converting to an unsigned type avoids that overflow from the start.»
+- «**Bayt sırası.** SSD1351 ve ILI9341 gibi ekran denetleyicileri kırmızının bulunduğu üst baytı **önce** ister. Uno'nun belleğinde alt bayt öndedir. İki baytı ters yollarsan resim görünür ama renkler tutmaz; nedeni aşağıdaki “Uç sırası” bölümündedir.¦**The order of the bytes.** Display controllers such as the SSD1351 and the ILI9341 want the high byte, the one with red, **first**. In the memory of an Uno the low byte comes first. Send the two the wrong way round and the picture appears, but in wrong colours; the section “Byte order” below explains why.»
+
+«**BCD** (ikili kodlanmış onluk) bir baytın iki yarısına birer onluk basamak koyar. Böylece çipin sayacı ile ekrandaki basamak aynı olur, 10'a bölmek gerekmez. Bedeli: bir bayt 256 yerine 100 değer taşır.¦**BCD** (binary-coded decimal) puts one decimal digit into each half of a byte. The counter in the chip then matches the digits on the screen, and nobody has to divide by ten. The price: one byte carries 100 values instead of 256.»
+
+```
+uint8_t fromBcd(uint8_t b) { return (b >> 4) * 10 + (b & 0x0F); }     // 0x45 -> 45
+uint8_t toBcd(uint8_t n)   { return n / 10 << 4 | n % 10; }          // 45 -> 0x45
+int seconds = fromBcd(raw & 0x7F);                                   // PCF8563
+```
+
+«Son satırdaki maskeyi unutursan hata aylar sonra çıkabilir. PCF8563'ün saniye yazmacında 7. bit saniye değildir; “gerilim düştü, saate güvenme” bayrağıdır. O bit 1 olduğunda maskesiz kod 80 fazla gösterir. Boş görünen her biti maskele.¦Forget the mask in the last line and the fault may show up months later. In the seconds register of the PCF8563 bit 7 is not part of the seconds; it is a flag that says “the voltage dropped, do not trust the time”. When it is 1, code without the mask shows 80 too many. Mask every bit that is not yours.»
+:::end
+
+:::deep «Sekiz pin tek bakışta: değişeni bulma, sayma, eşlik¦Eight pins at a glance: finding changes, counting, parity»
+«`digitalRead` pinleri sırayla okur; son pine gelindiğinde ilki değişmiş olabilir. Bağlantı noktasının giriş yazmacı (`PIND`) ise D0 – D7'nin **aynı andaki** fotoğrafıdır. İki fotoğraf arasında `^` değişen düğmeleri verir. Bunu yeni fotoğrafla VE'lersen yeni basılanlar, eskisiyle VE'lersen bırakılanlar kalır:¦`digitalRead` reads the pins one after the other; by the time it reaches the last one, the first may have changed. The input register of the port (`PIND`) is a photograph of D0 to D7 **at the same moment**. Between two photographs `^` gives the buttons that changed. AND that with the new photograph and you get those just pressed, with the old one those just released:»
+
+:::run D2 D3 D4 D5
+const byte BUTTONS = 0b00111100;        // D2, D3, D4, D5
+
+void setup() {
+  Serial.begin(9600);
+  for (byte pin = 2; pin <= 5; pin++) pinMode(pin, INPUT_PULLUP);
+  Serial.println("press the buttons");
+}
+
+void loop() {
+  static byte before = 0;
+  byte now = ~PIND & BUTTONS;           // «basılı düğme 0 okunur, ters çevir¦a pressed button reads 0, so turn it over»
+  byte changed = now ^ before;          // «YA DA: hangileri farklı?¦XOR: which ones differ?»
+  byte pressed = changed & now;         // «değişti ve şimdi 1¦changed and 1 now»
+  byte released = changed & before;     // «değişti ve önce 1'di¦changed and was 1 before»
+  if (changed) {
+    Serial.print("pressed ");      Serial.print(pressed >> 2, BIN);
+    Serial.print("  released ");   Serial.print(released >> 2, BIN);
+    Serial.print("  held: ");      Serial.println(__builtin_popcount(now));
+  }
+  before = now;
+  delay(20);                            // «sıçrama bitsin¦let the bouncing end»
+}
+:::
+
+«Dört düğme için dört ayrı “eski durum” değişkeni, dört `if` yoktur; altı düğmede de (D2 – D7) yalnız maske ile pin aralığı değişir. Bedeli taşınabilirliktir: hangi pinin hangi bitte olduğu karttan karta değişir. ([Yazmaçlar](lesson:06-02-registers-bits), [düğme sıçraması](lesson:04-02-debounce))¦There are no four variables for the old state and no four `if`s; with six buttons (D2 to D7) only the mask and the range of pins change. The price is portability: which pin sits at which bit differs from board to board. ([Registers](lesson:06-02-registers-bits), [button bounce](lesson:04-02-debounce))»
+
+«**Kaç tane 1 var?** `held` bu soruyu yanıtlar; adı popcount'tur. Bir baytta dört yolun darbesi, benzetilen Uno'da ölçüldü (fonksiyon çağrısı çıkarılmıştır):¦**How many 1s are there?** That is what `held` answers; the operation is called popcount. The cycles of four ways for one byte, measured on the simulated Uno (the function call itself is subtracted):»
+
+| «Yol¦Method» | 0x00 | 0x80 | 0xB2 | 0xFF |
+|---|
+| «bitleri tek tek kaydır¦shift out bit by bit» | 5 | 69 | 69 | 69 |
+| `x &= x - 1` | 5 | 13 | 37 | 69 |
+| «16 satırlık tablo, iki yarım¦table of 16 rows, two halves» | 36 | 36 | 36 | 36 |
+| `__builtin_popcount(x)` | 62 | 62 | 62 | 62 |
+
+- «`x &= x - 1` her turda bir tane 1 siler; tur sayısı 1'lerin sayısı kadardır. Az sayıda 1 beklendiğinde en iyisidir.¦`x &= x - 1` removes one 1 per round, so there are as many rounds as there are 1s. It is best when few 1s are expected.»
+- «Derleyicinin hazır işlevi AVR'de bir bayt için hızlı değildir: 16 bitlik sayı için yazılmıştır (`__popcounthi2`), boş üst baytı da sayar ve üç kez alt program çağrılır. Buna karşılık her kartta çalışır; C++20'de standart adı `std::popcount`'tur.¦The compiler's own function is not fast for one byte on an AVR: it is made for 16 bits (`__popcounthi2`), so it counts the empty upper byte as well, and a subroutine is called three times. But it works on every board; since C++20 its standard name is `std::popcount`.»
+- «**Eşlik** “1'lerin sayısı tek mi?” sorusudur ve bütün bitlerin `^`'idir. Baytı ikiye katlayarak bulunur: `x ^= x >> 4; x ^= x >> 2; x ^= x >> 1; x & 1`. Döngüsüz, 12 darbe. [Seri hattın](lesson:05-01-serial-line) eşlik biti budur: tek bir bozuk biti yakalar, iki bozuk biti yakalayamaz.¦**Parity** asks “is the number of 1s odd?” and is the `^` of all bits. You find it by folding the byte: `x ^= x >> 4; x ^= x >> 2; x ^= x >> 1; x & 1`. No loop, 12 cycles. This is the parity bit of a [serial line](lesson:05-01-serial-line): it catches one wrong bit but not two.»
+:::end
+
+:::deep «Uç sırası: hangi bayt önce durur?¦Byte order: which byte comes first?»
+«0x12345678 sayısı dört bayttır. Bellekte hangisi önce gelir? İki düzen vardır. **Küçük uçlu** düzen küçük değerli baytla başlar, **büyük uçlu** düzen bizim yazdığımız gibi büyüğüyle. Adlar Danny Cohen'in 1980'deki yazısından kalmadır; o da Gulliver'in Gezileri'nden almıştır: orada iki ülke, yumurtanın hangi ucundan kırılacağı yüzünden savaşır.¦The number 0x12345678 has four bytes. Which of them comes first in memory? There are two orders. The **little-endian** order starts with the byte of least value, the **big-endian** order with the greatest, as we write it. The names come from an article by Danny Cohen in 1980; he took them from Gulliver's Travels, where two countries are at war over the end at which an egg has to be broken.»
+
+:::svg
+<svg viewBox="0 0 760 206"><text x="300" y="38" text-anchor="end" fill="var(--ink)" font-size="20" font-family="Consolas, monospace">0x</text><text x="318" y="38" text-anchor="middle" fill="var(--bad)" font-size="20" font-weight="600" font-family="Consolas, monospace">12</text><text x="352" y="38" text-anchor="middle" fill="var(--ink)" font-size="20" font-weight="600" font-family="Consolas, monospace">34</text><text x="386" y="38" text-anchor="middle" fill="var(--ink)" font-size="20" font-weight="600" font-family="Consolas, monospace">56</text><text x="420" y="38" text-anchor="middle" fill="var(--good)" font-size="20" font-weight="600" font-family="Consolas, monospace">78</text><text x="318" y="60" text-anchor="end" fill="var(--bad)" font-size="13">«büyük uç¦big end»</text><text x="420" y="60" fill="var(--good)" font-size="13">«küçük uç¦little end»</text><text x="180" y="88" text-anchor="middle" fill="var(--good)" font-size="15" font-weight="600">«küçük uçlu¦little-endian»</text><rect x="50" y="104" width="62" height="40" rx="4" fill="var(--side)" stroke="var(--good)" stroke-width="2.5"/><text x="81" y="130" text-anchor="middle" fill="var(--ink)" font-size="18" font-weight="600" font-family="Consolas, monospace">78</text><text x="81" y="164" text-anchor="middle" fill="var(--dim)" font-size="13">«adres¦addr.» n</text><rect x="116" y="104" width="62" height="40" rx="4" fill="var(--side)" stroke="var(--line)" stroke-width="1.5"/><text x="147" y="130" text-anchor="middle" fill="var(--ink)" font-size="18" font-family="Consolas, monospace">56</text><text x="147" y="164" text-anchor="middle" fill="var(--dim)" font-size="13">n + 1</text><rect x="182" y="104" width="62" height="40" rx="4" fill="var(--side)" stroke="var(--line)" stroke-width="1.5"/><text x="213" y="130" text-anchor="middle" fill="var(--ink)" font-size="18" font-family="Consolas, monospace">34</text><text x="213" y="164" text-anchor="middle" fill="var(--dim)" font-size="13">n + 2</text><rect x="248" y="104" width="62" height="40" rx="4" fill="var(--side)" stroke="var(--line)" stroke-width="1.5"/><text x="279" y="130" text-anchor="middle" fill="var(--ink)" font-size="18" font-family="Consolas, monospace">12</text><text x="279" y="164" text-anchor="middle" fill="var(--dim)" font-size="13">n + 3</text><text x="180" y="192" text-anchor="middle" fill="var(--ink)" font-size="14">Uno, ESP32, Pico</text><text x="576" y="88" text-anchor="middle" fill="var(--bad)" font-size="15" font-weight="600">«büyük uçlu¦big-endian»</text><rect x="446" y="104" width="62" height="40" rx="4" fill="var(--side)" stroke="var(--bad)" stroke-width="2.5"/><text x="477" y="130" text-anchor="middle" fill="var(--ink)" font-size="18" font-weight="600" font-family="Consolas, monospace">12</text><text x="477" y="164" text-anchor="middle" fill="var(--dim)" font-size="13">«adres¦addr.» n</text><rect x="512" y="104" width="62" height="40" rx="4" fill="var(--side)" stroke="var(--line)" stroke-width="1.5"/><text x="543" y="130" text-anchor="middle" fill="var(--ink)" font-size="18" font-family="Consolas, monospace">34</text><text x="543" y="164" text-anchor="middle" fill="var(--dim)" font-size="13">n + 1</text><rect x="578" y="104" width="62" height="40" rx="4" fill="var(--side)" stroke="var(--line)" stroke-width="1.5"/><text x="609" y="130" text-anchor="middle" fill="var(--ink)" font-size="18" font-family="Consolas, monospace">56</text><text x="609" y="164" text-anchor="middle" fill="var(--dim)" font-size="13">n + 2</text><rect x="644" y="104" width="62" height="40" rx="4" fill="var(--side)" stroke="var(--line)" stroke-width="1.5"/><text x="675" y="130" text-anchor="middle" fill="var(--ink)" font-size="18" font-family="Consolas, monospace">78</text><text x="675" y="164" text-anchor="middle" fill="var(--dim)" font-size="13">n + 3</text><text x="576" y="192" text-anchor="middle" fill="var(--ink)" font-size="14">«ağ başlıkları (IP)¦network headers (IP)»</text></svg>
+:::
+
+:::run
+void dump(const char *name, const void *place, byte size) {
+  const byte *p = (const byte *)place;
+  Serial.print(name);
+  for (byte i = 0; i < size; i++) {
+    Serial.print(p[i] < 16 ? " 0" : " ");
+    Serial.print(p[i], HEX);
+  }
+  Serial.println();
+}
+
+void setup() {
+  Serial.begin(9600);
+  unsigned long value = 0x12345678;
+  dump("in memory:", &value, 4);           // «kartın kendi sırası¦the board's own order»
+
+  byte packet[4];                          // «sırayı biz belirliyoruz: büyük uç önce¦we decide the order: big end first»
+  for (byte i = 0; i < 4; i++) packet[i] = value >> (24 - 8 * i);
+  dump("in packet:", packet, 4);
+
+  unsigned long back = 0;
+  for (byte i = 0; i < 4; i++) back = back << 8 | packet[i];
+  Serial.print("read back: ");
+  Serial.println(back, HEX);
+}
+
+void loop() {
+}
+:::
+
+- «**Kartlar:** Uno, ESP8266, ESP32 (Xtensa ve RISC-V) ve RP2040 için derleyicilerin `__BYTE_ORDER__` değerine bakıldı; hepsi küçük uçludur. AVR belleği bayt bayt okur; sırayı orada donanım değil derleyici belirler.¦**The boards:** the `__BYTE_ORDER__` of the compilers for the Uno, the ESP8266, the ESP32 (Xtensa and RISC-V) and the RP2040 was checked; all of them are little-endian. The AVR reads memory byte by byte; there the order is chosen by the compiler, not by the hardware.»
+- «**Ağ:** IP başlıkları büyük uçludur (RFC 791, Ek B). `htons` ve `ntohl` gibi işlevlerin işi bu çeviridir.¦**The network:** IP headers are big-endian (RFC 791, Appendix B). Functions such as `htons` and `ntohl` do this conversion.»
+- «**Güvenli yol, sırayı kaydırmayla yazmaktır.** `value >> 24` bellekteki yeri değil sayının değerini anlatır; aynı satır her kartta aynı baytı verir. `memcpy` ya da `Serial.write((byte *)&value, 4)` ise kartın kendi sırasını dışarı sızdırır.¦**The safe way is to write the order with shifts.** `value >> 24` speaks about the value of the number, not about its place in memory; the same line gives the same byte on every board. `memcpy` or `Serial.write((byte *)&value, 4)` lets the board's own order leak out.»
+- «**Bit sırası ayrı bir konudur.** Bir baytın hangi bitinin telden önce gittiğini protokol söyler: seri hat en küçük bitle başlar. Uç sırası yalnız baytların sırasıdır.¦**The order of the bits is another matter.** Which bit of a byte goes first over the wire is up to the protocol: a serial line starts with the lowest bit. Byte order is only about the order of whole bytes.»
+
+:::quiz «Uno `int` türündeki 258'i bayt bayt yolluyor, alıcı 513 görüyor. Ne oldu?¦An Uno sends the `int` 258 byte by byte, and the receiver shows 513. What happened?»
+- [x] «Alıcı baytları ters sırayla birleştirdi.¦The receiver joined the bytes in the opposite order.» => «Evet. 258 = 0x0102, ters çevrilince 0x0201 = 513.¦Yes. 258 = 0x0102; the other way round it is 0x0201 = 513.»
+- [ ] «Hatta bir bit bozuldu.¦A bit was damaged on the line.» => «Tek bir bozuk bit iki baytı birden yer değiştirmez; 0x0102 ile 0x0201 dört bitte ayrılır.¦One damaged bit does not swap two bytes; 0x0102 and 0x0201 differ in four bits.»
+- [ ] «Sayı taştı.¦The number overflowed.» => «258, 16 bitlik `int`'e rahatça sığar.¦258 fits easily into a 16-bit `int`.»
+:::
+:::end
+
+:::deep «Değer mi? Ölçülen bedel¦Is it worth it? The measured price»
+«Paketleme RAM'i azaltır, kodu ve süreyi artırır. Aşağıda numarası çalışırken belli olan 64 bayrak üç yolla saklandı. Boylar `avr-nm` ile, darbeler benzetilen Uno'da Timer1 ile ölçüldü (çağrı dahil):¦Packing saves RAM and costs code and time. Below, 64 flags whose number is known only at run time are kept in three ways. The sizes come from `avr-nm`, the cycles were measured with Timer1 on the simulated Uno (call included):»
+
+| «64 bayrak¦64 flags» | RAM | «Oku + yaz kodu (Flash)¦Read + write code (Flash)» | «Okuma, darbe¦Reading, cycles» |
+|---|
+| `bool f[64]` | 64 | 12 + 12 = 24 | 18 |
+| «8 bayt, `1 << n`¦8 bytes, `1 << n`» | 8 | 42 + 52 = 94 | «42 (n = 0) … 77 (n = 7)¦42 (n = 0) to 77 (n = 7)» |
+| «8 bayt, maske tablosu¦8 bytes, table of masks» | 8 | 42 + 48 + 8 = 98 | 45 |
+
+- «56 bayt RAM kazanıldı, 70 – 74 bayt Flash harcandı. Uno'da RAM (2048 bayt) Flash'tan (32 768 bayt) çok daha kıttır, bu yüzden 64 bayrakta iyi bir alışveriştir. Sekiz bayrakta kazanç 7 bayta iner.¦56 bytes of RAM were gained for 70 to 74 bytes of Flash. On an Uno RAM (2048 bytes) is much scarcer than Flash (32,768 bytes), so with 64 flags this is a good deal. With eight flags the gain shrinks to 7 bytes.»
+- «Kaydırmalı yolda süre bit numarasına bağlıdır. Her zaman aynı süre gerekiyorsa tablo daha iyidir.¦With shifts the time depends on the number of the bit. If the time must always be the same, the table is better.»
+- «**Kesme de yazıyorsa dikkat:** aynı bayttaki iki bayrağı biri ana programdan, biri kesmeden değiştirmek [yarışa](lesson:02-12-bit-operations) yol açar. Ayrı `bool`'larda bu sorun yoktur.¦**Careful if an interrupt writes too:** changing two flags in the same byte, one from the main program and one from an interrupt, leads to a [race](lesson:02-12-bit-operations). Separate `bool`s do not have this problem.»
+- «**Bit alanı** (`uint8_t mode : 3;`) aynı işi derleyiciye yaptırır ve okunması kolaydır. Yerleşimi derleyici seçtiği için çip yazmacı ya da mesaj biçimi için kaydırma ve maske kullan. ([Struct dersi](lesson:02-07-struct-enum))¦A **bit field** (`uint8_t mode : 3;`) lets the compiler do the same work and is easy to read. Since the compiler chooses the layout, use shifts and masks for a chip register or a message format. ([Lesson on struct](lesson:02-07-struct-enum))»
+
+«**Telsizde kazanç daha büyüktür.** Orada her bayt hem süre hem enerjidir. ([LoRaWAN](lesson:10-10-lorawan)) Sıcaklığı 0,1 °C adımla −40 … +85 °C arasında yollamak 1251 değer eder, yani 11 bit; nem yüzde olarak 7 bit; “pil zayıf” bir bit. Toplam 19 bit, üç bayta sığar. Aynı bilgi metin olarak, `T=21.5 H=48 B=0`, 15 bayttır.¦**On radio the gain is greater.** There every byte costs time and energy. ([LoRaWAN](lesson:10-10-lorawan)) Sending a temperature from −40 to +85 °C in steps of 0.1 °C means 1251 values, that is 11 bits; humidity in per cent takes 7 bits; “battery low” one bit. Together 19 bits, which fit into three bytes. The same as text, `T=21.5 H=48 B=0`, is 15 bytes.»
+
+:::math
+«(85 − (−40)) / 0,1 + 1 = 1251 değer        2¹⁰ = 1024 < 1251 ≤ 2048 = 2¹¹   →   11 bit¦(85 − (−40)) / 0.1 + 1 = 1251 values        2¹⁰ = 1024 < 1251 ≤ 2048 = 2¹¹   →   11 bits»
+:::
+:::end
+
+:::sources
+- D. Cohen, *On Holy Wars and a Plea for Peace*, IEN 137, 1980 <https://www.rfc-editor.org/ien/ien137.txt>
+- J. Postel (ed.), *Internet Protocol*, RFC 791, «Ek B (baytların sırası)¦Appendix B (transmission order)» <https://www.rfc-editor.org/rfc/rfc791.txt>
+- NXP, *PCF8563 Real-Time Clock/Calendar*, «veri sayfası, bölüm 8.4 (BCD yazmaçları, VL biti)¦data sheet, section 8.4 (BCD registers, VL bit)» <https://www.nxp.com/docs/en/data-sheet/PCF8563.pdf>
+- Solomon Systech, *SSD1351*, Rev 1.3, «Tablo 8-8 (65k renkte bayt sırası)¦Table 8-8 (byte order with 65k colours)» <https://cdn-shop.adafruit.com/datasheets/SSD1351-Revision+1.3.pdf>
+- ILI Technology, *ILI9341*, «bölüm 7.6 (RGB 5, 6, 5)¦section 7.6 (RGB 5, 6, 5)» <https://cdn-shop.adafruit.com/datasheets/ILI9341.pdf>
+- S. E. Anderson, *Bit Twiddling Hacks*, Stanford University, “Counting bits set, Brian Kernighan's way” <https://graphics.stanford.edu/~seander/bithacks.html>
+- ISO C++, *Working Draft*, [bit.count], [bit.endian], `std::popcount`, `std::endian` <https://eel.is/c++draft/bit.count>
+- Microchip, *ATmega48A/PA/88A/PA/168A/PA/328/P Data Sheet*, DS40002061B, «bölüm 14 (PINx yazmacı), 8 (bellek boyları)¦sections 14 (PINx register), 8 (memory sizes)» <https://ww1.microchip.com/downloads/en/DeviceDoc/ATmega48A-PA-88A-PA-168A-PA-328-P-DS-DS40002061B.pdf>
+:::

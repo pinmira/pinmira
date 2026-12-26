@@ -1,0 +1,550 @@
+group: «Veri türleri¦Data types»
+---
+# int
+«Tam sayı tutan en yaygın tür.¦The most common type for whole numbers.»
+use: int name = value;
+code:
+void setup() {
+  Serial.begin(9600);
+  int x = 32767;
+  volatile int one = 1;
+  Serial.println(x + one);  // -32768
+  Serial.println(sizeof(int));  // 2
+}
+
+void loop() {
+}
+:end
+trap: «Uno, Nano ve Mega'da yalnız -32768 ile 32767 arasını tutar. Aşınca uyarı vermeden eksiye döner; büyük sayılar için `long` kullan.¦On Uno, Nano and Mega it holds only -32768 to 32767. Beyond that it silently turns negative; use `long` for larger numbers.»
+trap: «Kesri tutmaz: `int x = 2.9;` 2 olur.¦It holds no fraction: `int x = 2.9;` becomes 2.»
+boards: «AVR: 16 bit. ESP32, ESP8266, Pico, Zero, UNO R4: 32 bit (-2147483648 ile 2147483647 arası). Her kartta aynı olsun istiyorsan `int16_t` ya da `int32_t` yaz.¦AVR: 16 bits. ESP32, ESP8266, Pico, Zero, UNO R4: 32 bits (-2147483648 to 2147483647). Write `int16_t` or `int32_t` for the same size on every board.»
+see: long int16_t float unsigned
+lesson: 01-05-variables
+# long
+«`int`'e sığmayan büyük tam sayılar için tür.¦The type for whole numbers too large for `int`.»
+use: long name = value;
+code:
+void setup() {
+  Serial.begin(9600);
+  long day = 24L * 60 * 60;
+  Serial.println(day);  // 86400
+  Serial.println(sizeof(long));  // 4
+}
+
+void loop() {
+}
+:end
+trap: «`long day = 24 * 60 * 60;` Uno'da yanlıştır: hesap `int` ile yapılır, taşar ve sonra saklanır. Sayılardan birine `L` ekle.¦`long day = 24 * 60 * 60;` is wrong on the Uno: the calculation runs in `int`, overflows and is stored afterwards. Add an `L` to one of the numbers.»
+boards: «-2147483648 ile 2147483647 arası; bu kartların hepsinde 32 bittir.¦-2147483648 to 2147483647; 32 bits on all of these boards.»
+see: int UL int32_t unsigned
+lesson: 02-01-types
+# short
+«Her kartta 16 bit olan tam sayı.¦A whole number with 16 bits on every board.»
+use: short name = value;
+code:
+void setup() {
+  Serial.begin(9600);
+  short x = -1200;
+  Serial.println(x);  // -1200
+  Serial.println(sizeof(short));  // 2
+}
+
+void loop() {
+}
+:end
+trap: «Uno'da `int` ile aynıdır, yer kazandırmaz. Az yer için `byte` ya da `int8_t` kullan.¦On the Uno it is the same as `int` and saves nothing. Use `byte` or `int8_t` to save memory.»
+see: int int16_t byte
+# byte
+«0 ile 255 arasında bir sayı; bellekte 1 bayt tutar.¦A number between 0 and 255; takes 1 byte of memory.»
+use: byte name = value;
+code:
+void setup() {
+  Serial.begin(9600);
+  byte level = 250;
+  level += 10;
+  Serial.println(level);  // 4
+  level = -1;
+  Serial.println(level);  // 255
+}
+
+void loop() {
+}
+:end
+trap: «255'ten sonra 0'a, 0'ın altında 255'e döner. Parlaklığı artırırken LED birden sönüyorsa nedeni budur.¦After 255 it starts at 0, and below 0 it jumps to 255. That is why an LED that gets brighter suddenly goes out.»
+trap: «Eksi sayı tutmaz; bunun için `int8_t` vardır.¦It holds no negative numbers; use `int8_t` for those.»
+see: uint8_t int8_t char byte()
+lesson: 01-05-variables
+# char
+«Tek bir karakter tutar; bellekte o karakterin kod numarası durur.¦Holds one character; the memory contains its code number.»
+use: char name = 'A';
+code:
+void setup() {
+  Serial.begin(9600);
+  char c = 'A';
+  Serial.println(c);  // A
+  Serial.println((int)c);  // 65
+  c++;
+  Serial.println(c);  // B
+}
+
+void loop() {
+}
+:end
+trap: «Tek tırnak karakter, çift tırnak yazıdır: `char c = "A";` yanlıştır.¦Single quotes make a character, double quotes a text: `char c = "A";` is wrong.»
+trap: «İçinde küçük sayı saklama: AVR'de -128..127, ESP32, ESP8266 ve Pico'da 0..255 tutar. Sayı için `int8_t` ya da `byte` yaz.¦Do not store small numbers in it: it holds -128..127 on AVR but 0..255 on ESP32, ESP8266 and Pico. Write `int8_t` or `byte` for numbers.»
+trap: «Türkçe harfler (ç, ş, ğ...) tek `char`'a sığmaz; UTF-8'de iki bayttır.¦Letters with accents do not fit into one `char`; in UTF-8 they are two bytes.»
+see: char[] String isAlpha byte
+lesson: 01-05-variables
+# bool
+«Yalnız doğru (`true`) ya da yanlış (`false`) tutar.¦Holds only `true` or `false`.»
+use: bool name = true;
+code:
+void setup() {
+  Serial.begin(9600);
+  bool warm = 23 > 20;
+  Serial.println(warm);  // 1
+  bool five = 5;
+  Serial.println(five);  // 1
+}
+
+void loop() {
+}
+:end
+trap: «`Serial.print` `true` yerine 1, `false` yerine 0 yazar. Sözcük için `warm ? "yes" : "no"` yaz.¦`Serial.print` writes 1 for `true` and 0 for `false`. Write `warm ? "yes" : "no"` for words.»
+see: true false ! boolean
+lesson: 02-01-types
+# boolean
+«`bool` türünün eski adı.¦The old name of the type `bool`.»
+use: boolean name = true;
+trap: «Yalnız Arduino programlarında vardır. Yeni kodda her derleyicinin bildiği `bool` yaz.¦It exists only in Arduino programs. Write `bool` in new code; every compiler knows it.»
+see: bool
+# float
+«Kesirli sayı tutar: 3.14, -0.5.¦Holds numbers with a fraction: 3.14, -0.5.»
+use: float name = 1.5;
+code:
+void setup() {
+  Serial.begin(9600);
+  float volts = 512 * 5.0 / 1024;
+  Serial.println(volts);  // 2.50
+  Serial.println(1.0 / 3, 5);  // 0.33333
+  float big = 16777216;
+  Serial.println(big + 1 == big);  // 1
+}
+
+void loop() {
+}
+:end
+trap: «Yaklaşık 7 basamak doğrudur. 16777216'dan sonra `x + 1` yine `x` olabilir; sayaçları `float` yapma.¦Only about 7 digits are right. Above 16777216, `x + 1` can still be `x`; never use a `float` as a counter.»
+trap: «`float x = 1 / 3;` 0 olur, çünkü bölme tam sayıyla yapılır. `1.0 / 3` yaz.¦`float x = 1 / 3;` is 0, because the division runs with whole numbers. Write `1.0 / 3`.»
+trap: «Ayraç virgül değil noktadır.¦The decimal sign is a point, not a comma.»
+boards: «Uno, ESP8266 ve Pico (RP2040) kesirli hesabı yazılımla yapar ve yavaştır; klasik ESP32 `float` için donanım kullanır.¦Uno, ESP8266 and Pico (RP2040) calculate fractions in software, which is slow; the classic ESP32 has hardware for `float`.»
+see: double / == round
+# double
+«Daha çok basamaklı kesirli sayı.¦A number with a fraction and more digits.»
+use: double name = 1.5;
+code:
+void setup() {
+  Serial.begin(9600);
+  Serial.println(sizeof(double));  // 4
+  double x = 3.14159265358979;
+  Serial.println(x, 9);  // 3.141592741
+}
+
+void loop() {
+}
+:end
+trap: «Uno, Nano ve Mega'da `float` ile **aynıdır**: 4 bayt, yaklaşık 7 basamak. Daha doğru sonuç vermez.¦On Uno, Nano and Mega it is **the same** as `float`: 4 bytes, about 7 digits. It gives no better result.»
+boards: «ESP32, ESP8266, Pico, Zero ve UNO R4'te 8 bayt, yaklaşık 15 basamaktır ve `float`'tan yavaştır.¦On ESP32, ESP8266, Pico, Zero and UNO R4 it has 8 bytes and about 15 digits, and is slower than `float`.»
+see: float
+# unsigned
+«Eksi sayısı olmayan tam sayı; `unsigned int` demektir.¦A whole number without negative values; it means `unsigned int`.»
+use: unsigned int name = value;
+use: unsigned long name = value;
+use: unsigned char name = value;
+code:
+void setup() {
+  Serial.begin(9600);
+  unsigned int x = 40000;
+  Serial.println(x);  // 40000
+  x = 0;
+  x--;
+  Serial.println(x);  // 65535
+}
+
+void loop() {
+}
+:end
+trap: «0'ın altına inince en büyük değere atlar. `if (x - 5 > 0)`, `x` 3 iken bile doğrudur.¦Below 0 it jumps to its largest value. `if (x - 5 > 0)` is true even when `x` is 3.»
+see: uint16_t uint32_t byte
+lesson: 02-01-types
+# unsigned int
+«0'dan başlayan tam sayı: Uno'da 0-65535.¦A whole number from 0 up: 0-65535 on the Uno.»
+use: unsigned int name = value;
+code:
+void setup() {
+  Serial.begin(9600);
+  unsigned int distance = 50000;
+  Serial.println(distance);  // 50000
+}
+
+void loop() {
+}
+:end
+trap: «`millis()` değerini burada tutma: Uno'da 65,5 saniyede başa döner. `unsigned long` gerekir.¦Do not keep `millis()` in it: on the Uno it starts again after 65.5 seconds. You need `unsigned long`.»
+boards: «AVR: 0-65535. 32 bitlik kartlarda: 0-4294967295.¦AVR: 0-65535. On 32-bit boards: 0-4294967295.»
+see: unsigned uint16_t int
+# unsigned long
+«0 ile 4294967295 arasında tam sayı; `millis()` ve `micros()` bunu verir.¦A whole number from 0 to 4294967295; `millis()` and `micros()` give it.»
+use: unsigned long name = value;
+code:
+void setup() {
+  Serial.begin(9600);
+  unsigned long big = 4000000000UL;
+  Serial.println(big);  // 4000000000
+  Serial.println(big + 1000000000UL);  // 705032704
+}
+
+void loop() {
+}
+:end
+trap: «Süre farkını `long` ya da `int` içine koyma; başlangıç, şimdi ve fark hepsi `unsigned long` olsun.¦Do not put a time difference into `long` or `int`; start, now and difference should all be `unsigned long`.»
+see: uint32_t millis UL
+# unsigned char
+«0 ile 255 arasında bir sayı; `byte` ile aynıdır.¦A number between 0 and 255; the same as `byte`.»
+use: unsigned char name = value;
+trap: «`Serial.print` onu karakter değil sayı olarak yazar. Karakter için `char` kullan.¦`Serial.print` writes it as a number, not as a character. Use `char` for characters.»
+see: byte uint8_t char
+# word
+«İki baytlık işaretsiz sayı.¦An unsigned number of two bytes.»
+use: word name = value;
+code:
+void setup() {
+  Serial.begin(9600);
+  word w = 0xBEEF;
+  Serial.println(w, HEX);  // BEEF
+  Serial.println(sizeof(w));  // 2
+}
+
+void loop() {
+}
+:end
+trap: «Her kartta 16 bit değildir: ESP32'de 32 bittir. 16 bit şartsa `uint16_t` yaz.¦It does not have 16 bits everywhere: on ESP32 it has 32. Write `uint16_t` when you need 16.»
+see: uint16_t word() highByte
+# size_t
+«Büyüklükler ve dizi boyları için işaretsiz tür; `sizeof` ve `strlen` bunu verir.¦The unsigned type for sizes and array lengths; `sizeof` and `strlen` give it.»
+use: size_t name = sizeof(array);
+code:
+const char text[] = "Hello";
+
+void setup() {
+  Serial.begin(9600);
+  size_t n = strlen(text);
+  for (size_t i = 0; i < n; i++) Serial.print(text[n - 1 - i]);
+  Serial.println();  // olleH
+}
+
+void loop() {
+}
+:end
+trap: «İşaretsizdir: `for (size_t i = n - 1; i >= 0; i--)` hiç bitmez.¦It is unsigned: `for (size_t i = n - 1; i >= 0; i--)` never ends.»
+boards: «AVR'de 16, 32 bitlik kartlarda 32 bittir.¦16 bits on AVR, 32 bits on 32-bit boards.»
+see: sizeof strlen
+# void
+«“Hiçbir şey” demektir: fonksiyon değer vermiyorsa türü budur.¦Means “nothing”: the type of a function that gives no value.»
+use: void name() { ... }
+use: void *name = address;
+code:
+void line(char c, int n) {
+  for (int i = 0; i < n; i++) Serial.print(c);
+  Serial.println();
+}
+
+void setup() {
+  Serial.begin(9600);
+  line('-', 5);
+  line('=', 3);
+}
+
+void loop() {
+}
+:end
+trap: «`void` bir fonksiyonun sonucunu kullanamazsın: `int x = line('-', 5);` “void value not ignored” hatası verir.¦You cannot use the result of a `void` function: `int x = line('-', 5);` gives the error “void value not ignored”.»
+see: return setup
+lesson: 02-03-functions
+# []
+«Aynı türden değerleri sıra numarasıyla tutan dizi.¦An array: values of the same type, reached by number.»
+use: type name[count];
+use: type name[] = {a, b, c};
+use: name[index]
+param: count = «eleman sayısı; değerleri yazıyorsan boş bırakabilirsin¦number of elements; may be left empty when you list the values»
+param: index = «0'dan başlayan sıra; son eleman `count - 1`¦place counted from 0; the last element is `count - 1`»
+code:
+int leds[] = {3, 5, 6, 9};
+const int count = sizeof(leds) / sizeof(leds[0]);
+
+void setup() {
+  Serial.begin(9600);
+  Serial.println(count);  // 4
+  Serial.println(leds[0]);  // 3
+  for (int i = 0; i < count; i++) pinMode(leds[i], OUTPUT);
+}
+
+void loop() {
+}
+:end
+trap: «`leds[4]` dört elemanlı dizinin dışıdır. Hata gelmez; başka bir değişkeni okur ya da bozarsın ve sorun bambaşka bir yerde görünür.¦`leds[4]` is outside an array of four. There is no error; you read or damage another variable, and the problem appears somewhere else.»
+trap: «Bir diziyi `a = b` ile kopyalayamaz, `a == b` ile karşılaştıramazsın. `memcpy` ve `memcmp` kullan.¦You cannot copy an array with `a = b` or compare with `a == b`. Use `memcpy` and `memcmp`.»
+trap: «Uno'nun RAM'i 2048 bayttır: `int samples[1000]` onu tek başına doldurur.¦The Uno has 2048 bytes of RAM: `int samples[1000]` alone nearly fills it.»
+see: for(:) sizeof char[] memcpy
+lesson: 02-04-arrays
+# char[]
+«Yazıyı karakter dizisi olarak tutar; sonunda görünmeyen bir 0 karakteri vardır.¦Holds text as an array of characters with an invisible 0 at its end.»
+use: char name[] = "text";
+use: char name[size] = "text";
+param: size = «yer sayısı: karakterler + 1¦number of places: characters + 1»
+code:
+void setup() {
+  Serial.begin(9600);
+  char name[] = "Ada";
+  Serial.println(strlen(name));  // 3
+  Serial.println(sizeof(name));  // 4
+  name[0] = 'I';
+  Serial.println(name);  // Ida
+}
+
+void loop() {
+}
+:end
+trap: «Sondaki 0 için yer bırak: 5 harflik yazı 6 yer ister. Yoksa yazdırırken arkadaki bellek de okunur.¦Leave space for the 0 at the end: a text of 5 letters needs 6 places. Otherwise printing runs on into the memory behind it.»
+trap: «Sonradan `name = "Eva";` yazılamaz; `strcpy` ya da `strlcpy` ile kopyalanır. Karşılaştırma `strcmp` ile yapılır.¦You cannot write `name = "Eva";` later; copy with `strcpy` or `strlcpy`. Compare with `strcmp`.»
+see: String strlen strcmp strlcpy \0
+lesson: 02-05-text
+# uint8_t
+«Her kartta tam 8 bit: 0 ile 255 arası.¦Exactly 8 bits on every board: 0 to 255.»
+use: uint8_t name = value;
+code:
+void setup() {
+  Serial.begin(9600);
+  uint8_t x = 200;
+  uint8_t y = 100;
+  uint8_t sum = x + y;
+  Serial.println(sum);  // 44
+  Serial.println(x + y);  // 300
+}
+
+void loop() {
+}
+:end
+trap: «Hesap `int` ile yapılır, sonuç saklanırken kesilir. Ara sonucu daha büyük bir türde tut.¦The calculation runs in `int` and is cut when it is stored. Keep intermediate results in a larger type.»
+see: byte int8_t uint16_t
+lesson: 02-01-types
+# int8_t
+«Her kartta tam 8 bit, işaretli: -128 ile 127 arası.¦Exactly 8 bits with a sign on every board: -128 to 127.»
+use: int8_t name = value;
+code:
+void setup() {
+  Serial.begin(9600);
+  int8_t t = -20;
+  Serial.println(t);  // -20
+  t = 200;
+  Serial.println(t);  // -56
+}
+
+void loop() {
+}
+:end
+trap: «Sensörden gelen işaretli baytı `byte` içine koyarsan -20 yerine 236 görürsün; `int8_t` gerekir.¦If you put a signed byte from a sensor into a `byte`, you see 236 instead of -20; you need `int8_t`.»
+see: uint8_t int16_t char
+# uint16_t
+«Her kartta tam 16 bit: 0 ile 65535 arası.¦Exactly 16 bits on every board: 0 to 65535.»
+use: uint16_t name = value;
+code:
+void setup() {
+  Serial.begin(9600);
+  uint16_t raw = (0x0B << 8) | 0xB8;
+  Serial.println(raw);  // 3000
+}
+
+void loop() {
+}
+:end
+trap: «Uno'da iki `uint16_t` çarpımı 65535'te taşar: `(uint32_t)a * b` yaz.¦On the Uno the product of two `uint16_t` overflows at 65535: write `(uint32_t)a * b`.»
+see: int16_t uint32_t word
+# int16_t
+«Her kartta tam 16 bit, işaretli: -32768 ile 32767 arası.¦Exactly 16 bits with a sign on every board: -32768 to 32767.»
+use: int16_t name = value;
+code:
+void setup() {
+  Serial.begin(9600);
+  byte high = 0xFF, low = 0x38;
+  int16_t raw = (int16_t)((high << 8) | low);
+  Serial.println(raw);  // -200
+}
+
+void loop() {
+}
+:end
+trap: «İki bayttan gelen eksi değer `int` ile Uno'da doğru, ESP32'de 65336 çıkar. Türü `int16_t` yazarsan her kartta doğrudur.¦A negative value made of two bytes is right in an `int` on the Uno, but becomes 65336 on ESP32. With `int16_t` it is right on every board.»
+see: int uint16_t Wire.read
+lesson: 02-01-types
+# uint32_t
+«Her kartta tam 32 bit: 0 ile 4294967295 arası.¦Exactly 32 bits on every board: 0 to 4294967295.»
+use: uint32_t name = value;
+code:
+void setup() {
+  Serial.begin(9600);
+  uint32_t color = (255UL << 16) | (128UL << 8);
+  Serial.println(color, HEX);  // FF8000
+}
+
+void loop() {
+}
+:end
+trap: «Uno'da `255 << 16` anlamsızdır, `128 << 8` ise eksi çıkar, çünkü bu sayılar 16 bitlik `int`'tir. Önce türü büyüt: `255UL << 16` ya da `(uint32_t)x << 16`.¦On the Uno `255 << 16` is meaningless and `128 << 8` is negative, because these numbers are a 16-bit `int`. Make them larger first: `255UL << 16` or `(uint32_t)x << 16`.»
+see: int32_t uint16_t << UL
+lesson: 02-01-types
+# int32_t
+«Her kartta tam 32 bit, işaretli: -2147483648 ile 2147483647 arası.¦Exactly 32 bits with a sign on every board: -2147483648 to 2147483647.»
+use: int32_t name = value;
+code:
+void setup() {
+  Serial.begin(9600);
+  int16_t a = 1000, b = 1000;
+  int32_t area = (int32_t)a * b;
+  Serial.println(area);  // 1000000
+}
+
+void loop() {
+}
+:end
+trap: «Sonucun türü büyük olsa da hesap küçük türle yapılabilir. Çarpmadan önce bir tarafı büyüt.¦Even with a large type for the result, the calculation may run in the small one. Enlarge one side before you multiply.»
+see: uint32_t long
+# uint64_t
+«Her kartta tam 64 bit: 0 ile 18446744073709551615 arası.¦Exactly 64 bits on every board: 0 to 18446744073709551615.»
+use: uint64_t name = value;
+use: int64_t name = value;
+code:
+void setup() {
+  Serial.begin(9600);
+  uint64_t us = 86400ULL * 30 * 1000000;
+  Serial.println((unsigned long)(us / 1000000));  // 2592000
+}
+
+void loop() {
+}
+:end
+trap: «AVR'de `Serial.print` bunu yazdıramaz ve hata verir. Bölüp `unsigned long` olarak yazdır.¦On AVR `Serial.print` cannot print it and gives an error. Divide it and print it as `unsigned long`.»
+trap: «Uno'da 64 bitlik hesap yavaştır ve çok flash kullanır.¦Calculations with 64 bits are slow on the Uno and take a lot of flash.»
+see: uint32_t UL
+# enum
+«Birbirine ait sabitlere ad verir; durum makinelerinde kullanılır.¦Gives names to constants that belong together; used for state machines.»
+use: enum Name { A, B, C };
+use: enum class Name : byte { A, B, C };
+param: A = «ilk ad 0'dır, sonrakiler birer artar; `A = 5` ile değer verilebilir¦the first name is 0, the next ones count up; set a value with `A = 5`»
+code:
+enum class State : byte { Off, Heat, Cool };
+State state = State::Off;
+
+void setup() {
+  Serial.begin(9600);
+}
+
+void loop() {
+  int t = analogRead(A0) / 20;
+  if (t < 18) state = State::Heat;
+  else state = t > 26 ? State::Cool : State::Off;
+  Serial.println((int)state);
+  delay(300);
+}
+:end
+trap: «Düz `enum` adları her yerde geçerlidir ve çakışabilir (`OFF`, `ERROR`). `enum class` adları `State::Off` diye yazılır ve çakışmaz.¦Names of a plain `enum` are valid everywhere and can clash (`OFF`, `ERROR`). Names of an `enum class` are written `State::Off` and never clash.»
+trap: «`enum class` kendiliğinden sayıya dönmez; yazdırmak için `(int)state` gerekir.¦An `enum class` does not turn into a number by itself; you need `(int)state` to print it.»
+see: switch :: const
+lesson: 02-07-struct-enum
+# struct
+«Birbirine ait farklı değerleri tek bir değişkende toplar.¦Collects different values that belong together in one variable.»
+use: struct Name { type a; type b; };
+code:
+struct Reading {
+  unsigned long time;
+  float value;
+};
+
+void setup() {
+  Serial.begin(9600);
+  Reading r = {1500, 21.5};
+  r.value += 0.5;
+  Serial.println(r.value);  // 22.00
+  Serial.println(sizeof(r));  // 8
+}
+
+void loop() {
+}
+:end
+trap: «Kapanış `}` işaretinden sonra `;` gerekir; unutursan hata alttaki satırda görünür.¦A `;` must follow the closing `}`; without it the error appears on the line below.»
+trap: «Yapıyı bayt bayt başka bir karta gönderme: 32 bitlik kartlar aralara boş bayt koyar, `int` boyu da farklıdır.¦Do not send a struct byte by byte to another board: 32-bit boards put empty bytes in between, and `int` has another size.»
+see: class . enum EEPROM.put
+lesson: 02-07-struct-enum
+# class
+«Verileri ve onlarla çalışan fonksiyonları bir arada tutan kendi türünü yapar.¦Makes a type of your own that keeps data and the functions for it together.»
+use: class Name { public: ... private: ... };
+code:
+class Blinker {
+ public:
+  Blinker(byte pin, unsigned int ms) : pin(pin), ms(ms) {}
+  void begin() { pinMode(pin, OUTPUT); }
+  void update() { digitalWrite(pin, millis() / ms % 2); }
+ private:
+  byte pin;
+  unsigned int ms;
+};
+Blinker a(12, 200), b(13, 500);
+void setup() { a.begin(); b.begin(); }
+void loop() { a.update(); b.update(); }
+:end
+trap: «Kurucu fonksiyonda (`Blinker(...)`) `pinMode` ve `Serial` kullanma: `setup`'tan, hatta çekirdek hazırlanmadan önce çalışır. Bu işler için bir `begin()` yaz.¦Do not use `pinMode` or `Serial` in the constructor (`Blinker(...)`): it runs before `setup`, even before the core is ready. Write a `begin()` for that.»
+trap: «`public:` yazmazsan içindekilere dışarıdan ulaşılamaz (“is private within this context”).¦Without `public:` nothing inside can be reached (“is private within this context”).»
+see: struct . ::
+lesson: 02-09-class
+# auto
+«Değişkenin türünü derleyiciye buldurur.¦Lets the compiler find the type of a variable.»
+use: auto name = value;
+code:
+void setup() {
+  Serial.begin(9600);
+  auto a = 7 / 2;
+  auto b = 7 / 2.0;
+  auto start = millis();
+  Serial.println(a);  // 3
+  Serial.println(b);  // 3.50
+  Serial.println(sizeof(start));  // 4
+}
+
+void loop() {
+}
+:end
+trap: «Hesap türünü büyütmez: Uno'da `auto x = 300 * 300;` yine `int`'tir ve taşar.¦It does not enlarge the type of a calculation: on the Uno `auto x = 300 * 300;` is still an `int` and overflows.»
+see: for(:) int
+# typedef
+«Bir türe ikinci bir ad verir.¦Gives a type a second name.»
+use: typedef type Name;
+use: using Name = type;
+code:
+using Celsius = float;
+typedef void (*Action)();
+
+void hello() { Serial.println("hello"); }
+
+void setup() {
+  Serial.begin(9600);
+  Action run = hello;
+  run();
+  Celsius t = 21.5;
+  Serial.println(t);
+}
+
+void loop() {
+}
+:end
+trap: «Yeni bir tür değildir: `Celsius` ile `Fahrenheit` adlı iki `float` yine karışabilir.¦It does not make a new type: two `float` called `Celsius` and `Fahrenheit` can still be mixed up.»
+see: struct enum uint8_t

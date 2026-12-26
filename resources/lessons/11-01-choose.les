@@ -1,0 +1,250 @@
+track: families
+title: «Hangi kart hangi işe?¦Which board for which job?»
+goal: «Bir işin isteklerini sorulara çevirir, uygun kart ailesini gerekçesiyle seçersin.¦You turn the needs of a job into questions and choose a board family with reasons.»
+minutes: 10
+words: «Kart ailesi¦Board family» = «Aynı tür çipi kullanan, birbirine benzeyen kartlar¦Boards that use the same kind of chip and are much alike»; «Mantık gerilimi¦Logic voltage» = «Çipin pinlerinde “var” anlamına gelen gerilim: 5 V ya da 3,3 V¦The voltage that means “on” at the pins: 5 V or 3.3 V»; «Uyku¦Sleep» = «Çipin neredeyse hiç elektrik harcamadan beklemesi¦The chip waits and uses almost no electricity»
+---
+«En iyi ayakkabı hangisidir? Plajda terlik, karda bot. Kartlar da böyledir: **en iyi kart yoktur, işe uygun kart vardır.** Bu yüzden önce kartlara değil, işe bakarız.¦Which shoe is the best one? Sandals on the beach, boots in the snow. Boards are the same: **there is no best board, only one that suits the job.** So we look at the job first, not at the boards.»
+
+## «Dört soru sor¦Ask four questions»
+:::svg
+<svg viewBox="0 0 760 392"><g fill="var(--side)" stroke="var(--line)"><rect x="20" y="12" width="340" height="50" rx="9"/><rect x="20" y="94" width="340" height="50" rx="9"/><rect x="20" y="176" width="340" height="50" rx="9"/><rect x="20" y="258" width="340" height="50" rx="9"/></g><g fill="var(--on)" stroke="var(--accent)"><rect x="480" y="12" width="260" height="50" rx="9"/><rect x="480" y="94" width="260" height="50" rx="9"/><rect x="480" y="176" width="260" height="50" rx="9"/><rect x="480" y="258" width="260" height="50" rx="9"/></g><rect x="20" y="338" width="340" height="44" rx="9" fill="none" stroke="var(--dim)" stroke-dasharray="5 4"/><g fill="var(--ink)" font-size="15" text-anchor="middle"><text x="190" y="42">«Kablosuz ağ (WiFi) gerekiyor mu?¦Do you need a wireless network (WiFi)?»</text><text x="190" y="124">«5 V'luk parçalar doğrudan mı bağlanacak?¦Will 5 V parts be connected directly?»</text><text x="190" y="206">«Alışılmadık, çok hızlı bir sinyal mi var?¦Is there an unusual, very fast signal?»</text><text x="190" y="288">«CAN, motor ya da çok sayıda pin mi gerek?¦CAN, motors or a great many pins?»</text><text x="190" y="365" fill="var(--dim)">«Hepsi hayırsa: elindeki kart yeter¦All no: the board you have is enough»</text><text x="610" y="42">«ESP32 ailesi¦ESP32 family»</text><text x="610" y="124">«AVR ailesi: Uno, Nano, Mega¦AVR family: Uno, Nano, Mega»</text><text x="610" y="206">RP2040, RP2350: Pico</text><text x="610" y="288">«STM32 ailesi¦STM32 family»</text></g><g stroke="var(--accent)" stroke-width="2.5" fill="none"><path d="M362 37H472M466 31l7 6-7 6"/><path d="M362 119H472M466 113l7 6-7 6"/><path d="M362 201H472M466 195l7 6-7 6"/><path d="M362 283H472M466 277l7 6-7 6"/></g><g stroke="var(--dim)" stroke-width="2" fill="none"><path d="M190 63V90M184 84l6 7 6-7"/><path d="M190 145V172M184 166l6 7 6-7"/><path d="M190 227V254M184 248l6 7 6-7"/><path d="M190 309V334M184 328l6 7 6-7"/></g><g font-size="14" fill="var(--accent)" text-anchor="middle"><text x="415" y="28">«evet¦yes»</text><text x="415" y="110">«evet¦yes»</text><text x="415" y="192">«evet¦yes»</text><text x="415" y="274">«evet¦yes»</text></g><g font-size="14" fill="var(--dim)"><text x="206" y="83">«hayır¦no»</text><text x="206" y="165">«hayır¦no»</text><text x="206" y="247">«hayır¦no»</text><text x="206" y="328">«hayır¦no»</text></g></svg>
+:::
+
+«Şema bir başlangıçtır, yasa değildir. Örneğin ESP32 de bir motor sürebilir; ama işin tek zor isteği kablosuz ağ ise soruya oradan başlamak yolu kısaltır.¦The drawing is a start, not a law. An ESP32 can drive a motor too; but if the one hard need is a wireless network, starting there makes the way shorter.»
+
+## «En sık yapılan hata: gerilimi unutmak¦The most common mistake: forgetting the voltage»
+«Uno'nun pinleri 5 V ile konuşur. ESP32, Pico ve STM32 kartları 3,3 V ile konuşur. İnce bir su borusuna yangın hortumu bağlamak gibi düşün: 5 V veren bir parça, 3,3 V bekleyen pini bozabilir. Nasıl uyarlanacağı [gerilim bölücü](lesson:03-05-voltage-divider) dersindedir.¦The pins of an Uno talk with 5 V. ESP32, Pico and STM32 boards talk with 3.3 V. Think of a fire hose on a thin water pipe: a part that gives 5 V can destroy a pin that expects 3.3 V. How to adapt it is in the lesson on the [voltage divider](lesson:03-05-voltage-divider).»
+
+| «İşin isteği¦What the job needs» | «Neye bakarsın¦What you look at» |
+|---|
+| «Pille aylarca çalışsın¦Run on a battery for months» | «uyku akımı¦sleep current» |
+| «Resim, ses, büyük tablo tutsun¦Hold a picture, sound, a big table» | RAM |
+| «İnternete bağlansın¦Go online» | «WiFi, yazılım güncellemesi¦WiFi, software updates» |
+| «Eski 5 V'luk parçalarla konuşsun¦Talk to older 5 V parts» | «mantık gerilimi¦logic voltage» |
+| «Yıllarca üretilsin¦Be made for years» | «çipin bulunabilirliği, yedeği¦supply of the chip, a second choice» |
+
+## «Seçimi program yapsın¦Let a program choose»
+«Aşağıdaki programda her istek bir harftir. Kutuya `ws` yazıp gönder: WiFi **ve** düşük uyku akımı isteyen bir iş. Program iki isteği de karşılayan aileleri bulur.¦In this program every need is a letter. Type `ws` into the box and send it: a job that needs WiFi **and** a low sleep current. The program finds the families that have both.»
+
+:::run
+// «Her istek bir bittir; bir aile bütün istenen bitlere sahipse uygundur.¦Every need is one bit; a family fits when it has all the bits asked for.»
+const byte WIFI = 1, VOLT5 = 2, RAM100K = 4, CANBUS = 8, SLEEP = 16;
+const char letters[] = "w5mcs";                     // «aynı sıra¦the same order»
+
+struct Family { const char *name; byte has; };
+const Family families[] = {
+  { "ATmega328P", VOLT5 | SLEEP },
+  { "ESP32     ", WIFI | RAM100K | CANBUS | SLEEP },
+  { "RP2040    ", RAM100K },
+  { "STM32F103 ", CANBUS | SLEEP },
+};
+
+void choose(byte need) {
+  for (const Family &f : families) {
+    byte missing = need & ~f.has;                   // «istenip de olmayanlar¦asked for but not there»
+    Serial.print(f.name);
+    if (missing == 0) {
+      Serial.println(F("  «uygun¦fits»"));
+      continue;
+    }
+    Serial.print(F("  «eksik:¦missing:» "));
+    for (byte i = 0; i < 5; i++) if (missing & (1 << i)) Serial.print(letters[i]);
+    Serial.println();
+  }
+  Serial.println();
+}
+
+void setup() {
+  Serial.begin(9600);
+  Serial.println(F("w=WiFi 5=5V m=«100 KB ustu RAM¦RAM over 100 KB» c=CAN s=«uykuda 20 uA alti¦sleep under 20 uA»"));
+  Serial.println(F("«Ornek istek: w¦Example need: w»"));
+  choose(WIFI);
+}
+
+void loop() {
+  static byte need = 0;
+  if (!Serial.available()) return;
+  char c = Serial.read();
+  for (byte i = 0; i < 5; i++) if (c == letters[i]) need |= 1 << i;
+  if (c == '\n' && need) {
+    choose(need);
+    need = 0;
+  }
+}
+:::
+
+:::task
+«Kendi işini yaz: önce tek cümle (“Balkondaki çiçekler kuruyunca telefonuma haber gelsin”), sonra o cümleden çıkan harfler. Programa yaz ve sonucu gör. Hiçbir aile uymuyorsa hangi istekten vazgeçerdin?¦Write down your own job: first one sentence (“tell my phone when the flowers on the balcony are dry”), then the letters that follow from it. Give them to the program. If no family fits, which need would you give up?»
+:::
+
+## «Baştan sona bir örnek¦One example from start to end»
+1. «**Cümle:** “Balkondaki çiçek kuruyunca telefonuma haber gelsin; pil bir yaz dayansın.”¦**Sentence:** “Tell my phone when the flower on the balcony is dry; the battery shall last one summer.”»
+2. «**İstekler:** Telefon kablosuz ağ ister (`w`), pil düşük uyku akımı ister (`s`).¦**Needs:** The phone asks for a wireless network (`w`), the battery for a low sleep current (`s`).»
+3. «**Eleme:** Programa `ws` yaz. Yalnız ESP32 kalır.¦**Sieve:** Type `ws` into the program. Only the ESP32 is left.»
+4. «**Kart:** Uyurken ne kadar akım çektiği yazılı olan bir kart seç. Sonra o akımı kendin de ölç ([uyku kipleri](lesson:11-09-sleep-modes)).¦**Board:** Choose a board whose sleep current is stated. Then measure that current yourself ([sleep modes](lesson:11-09-sleep-modes)).»
+
+## «Çip, modül, kart¦Chip, module, board»
+:::svg
+<svg viewBox="0 0 760 256"><rect x="20" y="16" width="440" height="224" rx="12" fill="var(--side)" stroke="var(--line)" stroke-width="2"/><rect x="176" y="56" width="268" height="168" rx="10" fill="var(--on)" stroke="var(--accent)" stroke-width="2"/><rect x="194" y="98" width="116" height="108" rx="6" fill="var(--bg)" stroke="var(--good)" stroke-width="2.5"/><g fill="var(--side)" stroke="var(--dim)"><rect x="330" y="98" width="98" height="28" rx="5"/><rect x="330" y="138" width="98" height="28" rx="5"/><rect x="330" y="178" width="98" height="28" rx="5"/></g><g fill="var(--bg)" stroke="var(--dim)"><rect x="36" y="70" width="122" height="34" rx="5"/><rect x="36" y="122" width="122" height="34" rx="5"/><rect x="36" y="174" width="122" height="34" rx="5"/></g><g font-size="15" font-weight="600" fill="var(--ink)"><text x="36" y="43">«Kart¦Board»</text><text x="194" y="83">«Modül¦Module»</text><text x="252" y="158" text-anchor="middle">«Çip¦Chip»</text></g><g font-size="14" fill="var(--ink)" text-anchor="middle"><text x="379" y="117">Flash</text><text x="379" y="157">«Kristal¦Crystal»</text><text x="379" y="197">«Anten¦Antenna»</text><text x="97" y="92">USB</text><text x="97" y="144">«Regülatör¦Regulator»</text><text x="97" y="196">«Güç ışığı¦Power lamp»</text></g><g stroke-width="3"><path d="M484 74V100" stroke="var(--good)"/><path d="M484 126V152" stroke="var(--accent)"/><path d="M484 178V204" stroke="var(--dim)"/></g><g font-size="14" fill="var(--ink)"><text x="498" y="92">«hesap, RAM, pinler¦arithmetic, RAM, pins»</text><text x="498" y="144">«+ program belleği, saat, anten¦+ program memory, clock, antenna»</text><text x="498" y="196">«+ USB, besleme, ışık¦+ USB, supply, lamp»</text></g></svg>
+:::
+
+«“ESP32” sözüyle insanlar üç ayrı şeyi anlatır. En içte **çip**, çevresinde belleği ve anteniyle **modül**, en dışta USB ucu ve gerilimi düşüren regülatörüyle **kart** vardır. Pini çip belirler, pil ömrünü çoğu zaman kart.¦People say “ESP32” and mean three different things. Innermost is the **chip**, around it the **module** with memory and antenna, outside the **board** with the USB socket and a regulator that lowers the voltage. The chip decides about the pins; the board often decides how long the battery lasts.»
+
+:::quiz «“En hızlı çipi alayım, her işe yeter.” Bu düşüncede ne eksik?¦“I take the fastest chip, it will do for everything.” What is missing here?»
+- [ ] «Hızlı çipler programlanamaz.¦Fast chips cannot be programmed.» => «Programlanır; sorun hız değil, işin öteki istekleridir.¦They can; the trouble is not speed but the other needs of the job.»
+- [x] «Gerilim, uyku akımı ve kablosuz ağ gibi istekler hızla ilgili değildir.¦Needs such as voltage, sleep current and radio have nothing to do with speed.» => «Evet. Pille çalışan bir termometre dakikada birkaç ölçümle yetinir; onun için uyku akımı önemlidir.¦Yes. A thermometer on a battery needs only a few readings a minute; its sleep current matters.»
+- [ ] «Hiçbir şey; hız her şeyi çözer.¦Nothing; speed solves everything.» => «Hız, 5 V'luk bir parçayı 3,3 V'luk pine güvenle bağlamaz.¦Speed does not make it safe to connect a 5 V part to a 3.3 V pin.»
+:::
+
+:::quiz «5 V veren bir algılayıcıyı ESP32'ye doğrudan bağlarsan ne olabilir?¦What can happen if you connect a sensor that gives 5 V straight to an ESP32?»
+- [x] «Pin zarar görebilir; araya seviye çevirici gerekir.¦The pin can be damaged; a level converter is needed in between.» => «Doğru. ESP32 için izin verilen en yüksek besleme ve giriş 3,6 V dolayındadır.¦Right. The highest supply the ESP32 allows is 3.6 V, and its inputs follow it.»
+- [ ] «Hiçbir şey; çip 5 V'u kendisi 3,3 V'a indirir.¦Nothing; the chip turns 5 V into 3.3 V by itself.» => «Karttaki regülatör yalnız **beslemeyi** düşürür, pinlere gelen sinyali değil.¦The regulator on the board lowers only the **supply**, not the signals at the pins.»
+- [ ] «Algılayıcı daha doğru ölçer.¦The sensor measures better.» => «Doğruluk değişmez; pin sınırının üstünde zorlanır.¦Accuracy does not change; the pin is stressed above its limit.»
+:::
+
+## «Kısaca¦In short»
+- «Önce işi tek cümleyle yaz, sonra kart seç.¦First write the job in one sentence, then choose a board.»
+- «Ağ, gerilim ve uyku akımı hızdan önce gelir.¦Network, voltage and sleep current come before speed.»
+- «5 V veren bir parçayı 3,3 V'luk pine doğrudan bağlama.¦Never connect a part that gives 5 V straight to a 3.3 V pin.»
+- «Pilli işte çipe değil, bütün karta bak.¦With a battery look at the whole board, not at the chip.»
+
+«Python mu yazıyorsun? Aynı konu MicroPython ile: [MicroPython: kartla doğrudan konuş](lesson:14-01-first-program).¦Do you write Python? The same subject in MicroPython: [MicroPython: talk to the board directly](lesson:14-01-first-program).»
+
+:::deep «Sık yapılan hatalar¦Common mistakes»
+| «Belirti¦Symptom» | «Neden¦Cause» | «Çare¦Cure» |
+|---|
+| «Pil iki haftada bitti; oysa çip için 10 µA yazıyordu.¦The battery was empty in two weeks although 10 µA are given for the chip.» | «Kartın regülatörü, USB çipi ve ışığı uyumuyor.¦The regulator, USB chip and lamp of the board do not sleep.» | «Bütün kartın akımını uykudayken ölç.¦Measure the current of the whole board while it sleeps.» |
+| «5 V'luk algılayıcıyı bağladın; pin artık doğru okumuyor.¦You connected a 5 V sensor; the pin no longer reads correctly.» | «Pin, sınırının üstünde bir gerilimle zorlandı.¦The pin was stressed above its limit.» | «Seviye çevirici kullan ya da 3,3 V ile çalışan bir algılayıcı al.¦Use a level converter or a sensor that runs on 3.3 V.» |
+| «Uno'nun programı Pico'da derlenmiyor: `'PORTB' was not declared in this scope`.¦The Uno program does not build for a Pico: `'PORTB' was not declared in this scope`.» | «Kod, yalnız AVR çiplerinde bulunan bir yazmaca dokunuyor.¦The code touches a register that only AVR chips have.» | «`digitalWrite` kullan; çok hızlı olması gereken satırları kart başına ayrı dosyaya koy.¦Use `digitalWrite`; keep lines that must be very fast in one file for each board.» |
+| «ESP32'de doğru çıkan hesap Uno'da yanlış çıkıyor.¦A calculation that is right on an ESP32 is wrong on an Uno.» | «Uno'da `int` 16 bittir, öteki üç ailede 32 bit.¦An `int` has 16 bits on an Uno and 32 bits in the other three families.» | «Büyük sayı için `long` ya da `int32_t` yaz (bkz. [türler](lesson:02-01-types)).¦Write `long` or `int32_t` for big numbers (see [types](lesson:02-01-types)).» |
+| «Aldığın kart listede hiç yok.¦The board you bought is not in the list at all.» | «Kartın **paketini** (derleyici, kütüphane, yükleme aracı) üreticisi yayımlıyor; uygulama yerini bilmiyor.¦The **package** of the board (compiler, libraries, upload tool) is published by its maker, and the app does not know where.» | «Üreticinin sitesinde `package_…_index.json` ile biten adresi bul, ayarlardaki “Ek paket adresleri” kutusuna yapıştır, paketi kur. Paket bilgisayarında program çalıştırır: adresi yalnız üreticinin kendi sayfasından al.¦Find the address ending in `package_…_index.json` on the site of the maker, paste it into “Additional package addresses” in the settings and install the package. A package runs programs on your computer: take the address only from the maker's own page.» |
+:::end
+
+:::deep «Dört çip, veri sayfasındaki sayılarla¦Four chips in data sheet numbers»
+«Aşağıdaki sayılar **çipin** değerleridir. Karttaki regülatör, USB çipi ve LED'ler bunların üstüne eklenir; pilli işte belirleyici olan çoğu zaman onlardır. Eksik bir özelliği kartta ikinci bir çip de tamamlayabilir: Pico W'de WiFi'yi RP2040 değil, yanındaki ayrı telsiz çipi (CYW43439) sağlar.¦These are numbers of the **chip**. The regulator, USB chip and LEDs of a board come on top, and with a battery they often decide. A second chip on the board can also add what is missing: on a Pico W the WiFi comes not from the RP2040 but from a separate radio chip beside it (CYW43439).»
+
+| | ATmega328P | ESP32 | RP2040 | STM32F103x8/xB |
+|---|
+| «Çekirdek¦Core» | «8 bit AVR¦8-bit AVR» | «2 × 32 bit LX6 (bazı türlerde 1)¦2 × 32-bit LX6 (1 in some types)» | 2 × Cortex-M0+ | Cortex-M3 |
+| «En yüksek saat¦Highest clock» | «20 MHz (Uno'da 16)¦20 MHz (Uno: 16)» | 240 MHz | «133 MHz (çekirdek gerilimi 1,15 V ise 200)¦133 MHz (200 with a core supply of 1.15 V)» | 72 MHz |
+| RAM | 2 KB | 520 KB | 264 KB | 20 KB |
+| «Besleme¦Supply» | «1,8¦1.8»–«5,5¦5.5» V | «2,3–3,6 V (karta göre 3,3)¦2.3–3.6 V (boards: 3.3)» | «G/Ç 1,8–3,3 V¦I/O 1.8–3.3 V» | «2,0¦2.0»–«3,6¦3.6» V |
+| ADC | 10 bit | 12 bit | 12 bit | 2 × 12 bit, 1 µs |
+| «Uyku, tipik¦Sleep, typical» | «4,2 µA (3 V, bekçi açık)¦4.2 µA (3 V, watchdog on)» | «10 µA (saat ve RTC belleği açık)¦10 µA (timer and RTC memory on)» | «180 µA (DORMANT)¦180 µA (DORMANT)» | «14 µA (Stop, 3,3 V)¦14 µA (Stop, 3.3 V)» |
+| «Ayırt eden¦Special» | «5 V, içte EEPROM¦5 V, EEPROM on chip» | «WiFi, Bluetooth¦WiFi, Bluetooth» | «2 PIO bloğu¦2 PIO blocks» | «CAN, motor PWM'i¦CAN, motor PWM» |
+
+«Çizelgedeki 3,3 V'luk çiplerin pinine 5 V verilmez. Tek istisna STM32F103'tedir: veri sayfasının **FT** ile işaretlediği pinler, iç dirençleri kapalıyken girişte 5 V'a dayanır; aynı çipin öteki pinleri dayanmaz.¦The pins of the 3.3 V chips in the table must not get 5 V. The one exception is in the STM32F103: pins marked **FT** in its data sheet stand 5 V as inputs while their internal resistors are off; the other pins of the same chip do not.»
+
+:::svg
+<svg viewBox="0 0 760 236"><g stroke="var(--line)"><path d="M160 20V186"/><path d="M340 20V186"/><path d="M520 20V186"/><path d="M700 20V186"/></g><g fill="var(--dim)" font-size="13" text-anchor="middle"><text x="160" y="205">1 KB</text><text x="340" y="205">10 KB</text><text x="520" y="205">100 KB</text><text x="700" y="205">1000 KB</text><text x="430" y="229">«Her çizgi öncekinin 10 katı (logaritmik ölçek)¦Every line is 10 times the one before (logarithmic scale)»</text></g><g fill="var(--accent)"><rect x="160" y="28" width="54" height="26" rx="4"/><rect x="160" y="68" width="234" height="26" rx="4"/><rect x="160" y="108" width="436" height="26" rx="4"/><rect x="160" y="148" width="489" height="26" rx="4"/></g><g fill="var(--ink)" font-size="15"><text x="150" y="46" text-anchor="end">ATmega328P</text><text x="150" y="86" text-anchor="end">STM32F103</text><text x="150" y="126" text-anchor="end">RP2040</text><text x="150" y="166" text-anchor="end">ESP32</text><text x="224" y="46">2 KB RAM</text><text x="404" y="86">20 KB</text><text x="606" y="126">264 KB</text><text x="656" y="166" font-size="13">520</text></g></svg>
+:::
+
+«Bellek sorusu hesapla çözülür. 320 × 240 noktalı, nokta başına 2 bayt renk tutan bir ekran görüntüsü:¦The question of memory is solved by arithmetic. One screen of 320 × 240 dots with 2 bytes of colour each:»
+
+:::math
+320 × 240 × 2 = 153 600 «bayt¦bytes» = 150 KB
+:::
+
+«Uno'nun belleğinin 75 katıdır, STM32F103'ün de yedi buçuk katı; RP2040 ve ESP32'ye sığar, ama RP2040'ın RAM'inin yarısından çoğunu alır. Görüntüyü şerit şerit çizmek gereken belleği küçültür; bedeli daha karmaşık yazılımdır.¦It is 75 times the memory of an Uno and 7.5 times that of the STM32F103. It fits into the RP2040 and the ESP32, but takes more than half of the RAM of the RP2040. Drawing strip by strip needs less memory; the price is more complicated software.»
+
+:::warn
+«Veri sayfasında **tipik** değer oda sıcaklığında ortalama bir çiptir, **en yüksek** değer garantidir. ATmega328P'nin uyku akımı 4,2 µA tipik, 8 µA en yüksektir (85 °C'ye kadar). RP2040'ın DORMANT akımında aradaki fark çok daha büyüktür: 0,18 mA tipik, 4,2 mA en yüksek. Ürün tasarımında en yüksek değerle hesap yap.¦In a data sheet **typical** is an average chip at room temperature, **maximum** is what is guaranteed. The sleep current of the ATmega328P is 4.2 µA typical and 8 µA maximum (up to 85 °C). For DORMANT of the RP2040 the gap is far larger: 0.18 mA typical, 4.2 mA maximum. Use the maximum when you design a product.»
+:::
+:::end
+
+:::deep «Örneği sayılarla bitirelim: pil bir yaz yeter mi?¦The example in numbers: will the battery last one summer?»
+«Bir yaz 120 gün, yani 2880 saattir. [Pilli tasarım](lesson:11-06-battery) dersindeki varsayımla, seri bağlı üç AA hücre 2600 mAh'in %80'ini, yani 2080 mAh verir. Kart seçilmeden **önce** izin verilen ortalama akım bulunur:¦A summer is 120 days, that is 2880 hours. With the assumption of the lesson on [battery design](lesson:11-06-battery), three AA cells in series give 80 % of 2600 mAh, that is 2080 mAh. The allowed average current is found **before** a board is chosen:»
+
+:::math
+I_«izin¦allowed» = 2080 mAh / 2880 h = «0,72¦0.72» mA
+:::
+
+«ESP32 saatte bir uyanıp ağa bağlansın. İki sayı **varsayımdır**: bağlanıp göndermek 5 s sürer ve bu sırada ortalama 100 mA çekilir. (Veri sayfası alımda 95–100 mA verir; gönderme darbeleri daha yüksektir.) Uykuda çip 10 µA çeker.¦Let the ESP32 wake once an hour and join the network. Two numbers are **assumed**: joining and sending take 5 s, and the average current meanwhile is 100 mA. (The data sheet gives 95–100 mA for receiving; the bursts while sending are higher.) Asleep the chip draws 10 µA.»
+
+:::math
+«uyanık¦awake»:  5 s × 100 mA = 500 mA·s = «0,139¦0.139» mAh
+«uykuda¦asleep»:  1 h × «0,010¦0.010» mA = «0,010¦0.010» mAh
+I_«ort¦avg» = «0,149¦0.149» mA   ⇒   2080 / «0,149¦0.149» ≈ 14 000 h ≈ 580 «gün¦days»
+:::
+
+«Çip, izin verilenin yaklaşık beşte biriyle yetinir. Geriye 0,57 mA kalır: regülatör, USB çipi, ışık ve algılayıcı uykuda **toplam** bunun altında kalmalıdır. Aynı çipi taşıyan üç kart düşünelim; ilk iki uyku akımı varsayım, üçüncüsü eski tip bir regülatörün (TLV1117) veri sayfasındaki tipik değerdir:¦The chip is content with about a fifth of what is allowed. 0.57 mA are left: regulator, USB chip, lamp and sensor **together** have to stay below that while asleep. Take three boards with the same chip; the first two sleep currents are assumed, the third is the typical value of an old type of regulator (TLV1117):»
+
+| «Kart uykuda¦Board asleep» | «Ortalama¦Average» | «Ömür¦Life» | «Bir yaz?¦One summer?» |
+|---|
+| «0,02¦0.02» mA | «0,16¦0.16» mA | «545 gün¦545 days» | «evet¦yes» |
+| «0,5¦0.5» mA | «0,64¦0.64» mA | «136 gün¦136 days» | «evet, payı az¦yes, with little to spare» |
+| 5 mA | «5,14¦5.14» mA | «17 gün¦17 days» | «hayır¦no» |
+
+«Demek ki “ESP32 mi, değil mi?” sorusu işin yarısıdır; öteki yarısı kartın tek bir ölçümüdür. Program da büyük pay taşır. **Ölçme sıklığını haber verme sıklığından ayır:** her saat 0,3 s uyanıp (40 mA varsayımıyla) yalnız ölçen, günde bir kez de ağa çıkan program, uyanıkken günde 24 × 500 = 12 000 mA·s yerine 24 × 12 + 500 = 788 mA·s harcar. Bu, 15 kat azdır.¦So “ESP32 or not?” is half of the question; the other half is one measurement on the board. The program has a large share too. **Separate how often you measure from how often you report:** a program that wakes every hour for 0.3 s only to measure (40 mA assumed) and goes online once a day spends 24 × 12 + 500 = 788 mA·s a day while awake instead of 24 × 500 = 12,000 mA·s. That is 15 times less.»
+
+«Nem algılayıcısı bir de [analog giriş](lesson:01-08-analog) ister. ESP32'de 18 tane vardır, ama WiFi açıkken yalnız 8'i (ADC1) kullanılabilir ([ESP32 ailesi](lesson:11-03-esp32)). Kart gelince önce USB ile, sonra pille dene.¦The moisture sensor also needs an [analog input](lesson:01-08-analog). The ESP32 has 18, but only 8 of them (ADC1) can be used while WiFi is on ([the ESP32 family](lesson:11-03-esp32)). When the board arrives, try it from USB first, then from the battery.»
+:::end
+
+:::deep «Pin ve birim bütçesi: kart dolmadan önce say¦The budget of pins and units: count before the board is full»
+| | ATmega328P | ESP32 | RP2040 | STM32F103C8 |
+|---|
+| «Pin¦Pins» | 23 | «34 (6'sı yalnız giriş)¦34 (6 of them input only)» | 30 | 37 |
+| «Analog giriş¦Analog inputs» | «6 ya da 8 (kılıfa göre)¦6 or 8 (by package)» | 18 | 4 | 10 |
+| UART | 1 | 3 | 2 | 3 |
+| I2C / SPI | 1 / 1 | 2 / 4 | 2 / 2 | 2 / 2 |
+
+«Bunlar çipin sayılarıdır; kart bir bölümünü kendine ayırır. Uno'da 23 pinin ikisi kristale, biri RESET'e gider. Başlıklara 20 pin çıkar ve onların ikisi (0 ve 1) USB seri hattıdır. Örnek bir veri kaydedici Uno'ya sığar mı?¦These are numbers of the chip; the board keeps some for itself. On an Uno two of the 23 pins go to the crystal and one is RESET. 20 pins reach the headers, and two of them (0 and 1) are the USB serial line. Does an example data logger fit on an Uno?»
+
+:::svg
+<svg viewBox="0 0 760 154"><g stroke-width="2"><g fill="var(--on)" stroke="var(--accent)"><rect x="42" y="40" width="28" height="42" rx="4"/><rect x="76" y="40" width="28" height="42" rx="4"/><rect x="110" y="40" width="28" height="42" rx="4"/><rect x="144" y="40" width="28" height="42" rx="4"/><rect x="178" y="40" width="28" height="42" rx="4"/></g><g fill="var(--side)" stroke="var(--live)"><rect x="212" y="40" width="28" height="42" rx="4"/><rect x="246" y="40" width="28" height="42" rx="4"/></g><g fill="var(--side)" stroke="var(--good)"><rect x="280" y="40" width="28" height="42" rx="4"/><rect x="314" y="40" width="28" height="42" rx="4"/></g><g fill="var(--on)" stroke="var(--dim)"><rect x="348" y="40" width="28" height="42" rx="4"/><rect x="382" y="40" width="28" height="42" rx="4"/><rect x="416" y="40" width="28" height="42" rx="4"/><rect x="450" y="40" width="28" height="42" rx="4"/></g><g fill="var(--side)" stroke="var(--live)"><rect x="484" y="40" width="28" height="42" rx="4"/><rect x="518" y="40" width="28" height="42" rx="4"/></g><g fill="var(--side)" stroke="var(--bad)"><rect x="552" y="40" width="28" height="42" rx="4"/><rect x="586" y="40" width="28" height="42" rx="4"/></g><g fill="none" stroke="var(--dim)" stroke-dasharray="4 4"><rect x="620" y="40" width="28" height="42" rx="4"/><rect x="654" y="40" width="28" height="42" rx="4"/><rect x="688" y="40" width="28" height="42" rx="4"/></g></g><g font-size="14" fill="var(--ink)" text-anchor="middle"><text x="124" y="104">«SPI ekran¦SPI display»</text><text x="243" y="104">«SD kart¦SD card»</text><text x="311" y="104">«saat¦clock»</text><text x="413" y="104">«4 düğme¦4 buttons»</text><text x="515" y="104">«nem, röle¦sensor, relay»</text><text x="583" y="124">USB</text><text x="668" y="104">«boş¦free»</text></g><g font-size="14" fill="var(--dim)" text-anchor="middle"><text x="124" y="28">5</text><text x="243" y="28">2</text><text x="311" y="28">2</text><text x="413" y="28">4</text><text x="515" y="28">2</text><text x="583" y="28">2</text><text x="668" y="28">3</text><text x="380" y="146">«17 pin dolu, 3 pin boş¦17 pins in use, 3 free»</text></g></svg>
+:::
+
+- «**Paylaşılan hat bir kez sayılır.** SD kart, ekranın SCK ve MOSI hatlarını kullanır; yalnız MISO ile kendi seçme bacağını (CS) ekler. (Kart 3,3 V'luktur; Uno'ya ancak seviye çeviricili bir modülle bağlanır.) I2C'de ikinci parça hiç pin istemez.¦**Count a shared line once.** The SD card uses SCK and MOSI of the display and adds only MISO and its own select pin (CS). (The card is a 3.3 V part; on an Uno it needs a module with a level converter.) On I2C a second part needs no pin at all.»
+- «**İki listeyi birlikte tut:** pin sayısı ve özel birim. Uno'da I2C, A4 ile A5'i alır; altı analog girişten dördü kalır. Tek UART da USB'nindir; ikinci bir seri cihaz için pin değil, **birim** eksiktir.¦**Keep two lists:** number of pins and special units. On an Uno, I2C takes A4 and A5, and four of the six analog inputs are left. The only UART belongs to USB; for a second serial device it is not a pin that is missing but a **unit**.»
+- «**Pin yetmezse sıra şudur:** önce paylaş (I2C genişletici, kaydırmalı yazmaç), sonra kart değiştir. Düğmeleri satır ve sütuna dizmek ancak beşten sonra kazandırır: 2 × 2 dizi 4 düğme için yine 4 pin ister, 3 × 3 dizi 9 düğme için 6.¦**If pins run out:** share first (I2C expander, shift register), then change the board. Arranging buttons in rows and columns pays off only beyond five: a 2 × 2 grid still needs 4 pins for 4 buttons, a 3 × 3 grid 6 pins for 9.»
+- «**Pratik kural:** pinlerin beşte birini boş bırak. Örnekte 20 pinden 3'ü, yani %15'i boş; bir iki ek istek kartı doldurur.¦**A rule of thumb:** leave a fifth of the pins free. In the example 3 of 20, that is 15 %, are free; the next wish or two will fill the board.»
+:::end
+
+:::deep «Karar matrisi ve ne kadar güvenilir olduğu¦A decision matrix and how far to trust it»
+«Mühendislikte seçim iki adımda yapılır. Önce **olmazsa olmazlar** adayları eler; tek bir eksik, öteki bütün üstünlükleri siler. Kalanlar **ağırlıklı puanla** sıralanır. NASA'nın sistem mühendisliği el kitabı, farklı birimdeki ölçütleri ortak bir ölçeğe (örneğin 1-3-9) çevirmeyi ve sonucun varsayımlara ne kadar duyarlı olduğunu yazmayı ister.¦Engineers choose in two steps. First the **must-haves** remove candidates; one missing item outweighs every advantage. The rest is ranked by a **weighted score**. The systems engineering handbook of NASA asks for a common scale for criteria with different units (1-3-9, for example) and for a note on how sensitive the result is to the assumptions.»
+
+| «Ölçüt¦Criterion» | «Ağırlık¦Weight» | A | B |
+|---|
+| «Uyku akımı¦Sleep current» | 5 | 9 | 3 |
+| «Ekibin bilgisi¦Knowledge of the team» | 3 | 3 | 9 |
+| «Hız¦Speed» | 2 | 1 | 9 |
+
+:::math
+A = 5×9 + 3×3 + 2×1 = 56
+B = 5×3 + 3×9 + 2×9 = 60
+«Eşitlik¦Equal at»:  9w + 11 = 3w + 45  ⇒  w = 34 / 6 ≈ «5,7¦5.7»
+:::
+
+«B kazandı; ama uyku akımının ağırlığı 5'ten 6'ya çıkınca A kazanır. Demek ki bu iki aday **eşdeğerdir** ve karar puana değil, ağırlığın gerçekten 5 mi 6 mı olduğuna bağlıdır. Matrisin değeri verdiği sayıda değil, tartışmayı bu noktaya getirmesindedir.¦B wins, but with a weight of 6 instead of 5 for the sleep current, A wins. So the two are **equally good**, and the decision hangs on whether that weight is really 5 or 6. The value of the matrix is not its number but that it leads the discussion to this point.»
+
+- «**Ağırlıkları puandan önce yaz.** Sonra yazılırsa insan sevdiği kartı kazandıracak ağırlığı bulur.¦**Write the weights before the scores.** Otherwise people find the weights that let their favourite win.»
+- «**Bağımlı ölçütleri iki kez sayma.** “Hızlı” ve “saat frekansı yüksek” tek ölçüttür.¦**Do not count one thing twice.** “Fast” and “high clock” are one criterion.»
+- «**Geçiş bedelini kat.** Ekibin bildiği aileden çıkmak yeni araç, yeni hata ve yeni test demektir.¦**Include the cost of changing.** Leaving a family the team knows means new tools, new bugs and new tests.»
+:::end
+
+:::deep «Alıştırmalar ve yanıtları¦Exercises and answers»
+«**Orta.** Bir ürün, 240 × 240 noktalı ve nokta başına 2 baytlık bir resim gösterecek. Resmin tamamı dört çipten hangilerinin RAM'ine sığar? STM32F103 çizim için 8 KB ayırabiliyorsa resim kaç şeritte çizilir?¦**Middle.** A product will show a picture of 240 × 240 dots with 2 bytes each. In the RAM of which of the four chips does the whole picture fit? If an STM32F103 can spare 8 KB for drawing, how many strips does it take?»
+
+:::math
+240 × 240 × 2 = 115 200 «bayt¦bytes» = «112,5¦112.5» KB
+«şerit¦strip»:  8192 / (240 × 2) = «17,07¦17.07»  →  17 «satır¦lines»        240 / 17 = «14,1¦14.1»  →  15 «şerit¦strips»
+:::
+
+«**Yanıt.** RP2040'a (264 KB'nin %43'ü) ve ESP32'ye sığar; öteki ikisine sığmaz. Satır sayısı aşağı, şerit sayısı **yukarı** yuvarlanır: son şeritte yalnız 2 satır kalır ama o da çizilir. ESP32'nin 520 KB'si tek parça ve boş değildir; bir bölümünü kod ve WiFi yazılımı kullanır. Bu yüzden gerçek programda boş belleği ölç.¦**Answer.** It fits into the RP2040 (43 % of 264 KB) and the ESP32, not into the other two. Round the lines down and the strips **up**: the last strip has only 2 lines but must be drawn as well. The 520 KB of the ESP32 are not one free piece; code and the WiFi software use a part. So measure the free memory in the real program.»
+
+«**Zor.** Programa altıncı bir istek ekle: `p` = çipte 25'ten çok pin. Kaç yere dokunursun? `cp` ve `mp` isteklerine hangi aileler uyar?¦**Hard.** Add a sixth need to the program: `p` = more than 25 pins on the chip. How many places do you touch? Which families fit `cp` and `mp`?»
+
+«**Yanıt.** Beş yere: yeni sabit (`PINS25 = 32`), harfler (`"w5mcsp"`), aile tablosu (34, 30 ve 37 pinle ESP32, RP2040 ve STM32F103 alır; 23 pinle ATmega328P almaz) ve 5'e kadar sayan **iki** döngü. (Ekrandaki yardım satırına da `p`'yi eklersin.) `cp` için ESP32 ile STM32F103, `mp` için ESP32 ile RP2040 uyar. Tuzak, `loop` içindeki döngüyü unutmaktır: program derlenir, uyarı çıkmaz, `p` harfi sessizce yok sayılır ve sonuç yalnız `c` istenmiş gibi görünür. Döngüleri `sizeof(letters) - 1`'e kadar saydırırsan bu hata bir daha olamaz.¦**Answer.** Five: a new constant (`PINS25 = 32`), the letters (`"w5mcsp"`), the table of families (with 34, 30 and 37 pins the ESP32, RP2040 and STM32F103 get it; the ATmega328P with 23 does not) and **two** loops that count to 5. (Add `p` to the help line on the screen as well.) ESP32 and STM32F103 fit `cp`; ESP32 and RP2040 fit `mp`. The trap is to forget the loop inside `loop`: the program builds without a warning, the letter `p` is ignored silently, and the result looks as if only `c` had been asked for. Let the loops count to `sizeof(letters) - 1`, and this mistake cannot happen again.»
+:::end
+
+:::sources
+- Microchip, *ATmega48A/PA/88A/PA/168A/PA/328/P Data Sheet*, DS40002061B, «“Features” sayfası, Tablo 29-8¦“Features” page, table 29-8» <https://ww1.microchip.com/downloads/en/DeviceDoc/ATmega48A-PA-88A-PA-168A-PA-328-P-DS-DS40002061B.pdf>
+- Espressif, *ESP32 Series Datasheet* v5.3, «“Features” sayfası, bölüm 1, Tablo 4-2, 5-1, 5-4¦“Features” page, chapter 1, tables 4-2, 5-1 and 5-4» <https://www.espressif.com/sites/default/files/documentation/esp32_datasheet_en.pdf>
+- Raspberry Pi, *RP2040 Datasheet*, «bölüm 1, 2.15.3, 5.7.2, Tablo 658¦chapter 1, sections 2.15.3 and 5.7.2, table 658» <https://datasheets.raspberrypi.com/rp2040/rp2040-datasheet.pdf>
+- Raspberry Pi, *Pico-series Microcontrollers*, «“Wireless models” bölümü¦section “Wireless models”» <https://www.raspberrypi.com/documentation/microcontrollers/pico-series.html>
+- STMicroelectronics, *STM32F103x8/xB Datasheet*, DS5319 Rev 20, «Tablo 2, 5 ve 16¦tables 2, 5 and 16» <https://www.st.com/resource/en/datasheet/stm32f103c8.pdf>
+- Texas Instruments, *TLV1117 Adjustable and Fixed Low-Dropout Voltage Regulator*, «“Quiescent current”, eski üretim: tipik 5 mA¦“Quiescent current”, legacy chip: 5 mA typical» <https://www.ti.com/lit/ds/symlink/tlv1117.pdf>
+- NASA, *Systems Engineering Handbook*, «bölüm 6.8, Karar Çözümlemesi¦section 6.8, Decision Analysis» <https://www.nasa.gov/reference/6-8-decision-analysis/>
+- Arduino, *Arduino CLI: Package index JSON specification* <https://arduino.github.io/arduino-cli/latest/package_index_json-specification/>
+:::

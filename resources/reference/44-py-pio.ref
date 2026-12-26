@@ -1,0 +1,141 @@
+group: «MicroPython: PIO (Pico)¦MicroPython: PIO (Pico)»
+lang: python
+---
+# rp2.asm_pio
+«Altındaki işlevi PIO programı yapar: Pico'nun, pinleri işlemciden bağımsız süren küçük devresi için.¦Turns the function below into a program for the PIO: the small circuit of the Pico that drives pins without the processor.»
+use: @rp2.asm_pio(set_init=rp2.PIO.OUT_LOW)
+param: set_init = «`set(pins, ...)` ile sürülen pinin ilk durumu; birden çok pin için demet¦first state of the pin driven by `set(pins, ...)`; a tuple for several pins»
+param: autopull = «`True`: gönderilecek veri kendiliğinden çekilir¦`True`: data to send is fetched by itself»
+code:
+import rp2
+from machine import Pin
+@rp2.asm_pio(set_init=rp2.PIO.OUT_LOW)
+def square():
+    set(pins, 1) [31]  # 1 cycle of work, 31 of waiting
+    set(pins, 0) [31]
+machine = rp2.StateMachine(0, square, freq=64000, set_base=Pin(15))
+machine.active(1)
+print("1000 Hz on GP15, and Python is free")
+:end
+trap: «Bu işlevin içi Python değildir; yalnız dokuz PIO komutu bilinir (`set`, `out`, `in_`, `jmp`, `mov`, `wait`, `push`, `pull`, `irq`).¦What stands inside is not Python; only the nine PIO instructions are known (`set`, `out`, `in_`, `jmp`, `mov`, `wait`, `push`, `pull`, `irq`).»
+trap: «Bir PIO bloğuna en çok 32 komut sığar; aynı bloktaki programlar bu yeri paylaşır.¦One PIO block holds 32 instructions at most, shared by all programs in the block.»
+see: StateMachine PIO
+lesson: 14-11-memory-speed
+# StateMachine
+«Bir PIO programını çalıştıran makineyi kurar.¦Sets up the machine that runs a PIO program.»
+use: rp2.StateMachine(number, program, freq=hz, set_base=pin)
+param: number = «0-7; 0-3 birinci, 4-7 ikinci PIO bloğunda¦0-7; 0-3 are in the first PIO block, 4-7 in the second»
+param: program = «`@rp2.asm_pio` ile yazılmış işlev¦function written with `@rp2.asm_pio`»
+param: freq = «saniyede komut; 125 MHz hızda en az 1908¦instructions per second; at least 1908 at 125 MHz»
+param: set_base = «`set` komutunun ilk pini; `out_base`, `in_base` ve `sideset_base` de vardır¦first pin for `set`; there are also `out_base`, `in_base` and `sideset_base`»
+gives: «Makine nesnesi; durmuş olarak gelir¦The machine object; it is not running yet»
+code:
+import rp2
+from machine import Pin
+@rp2.asm_pio(set_init=rp2.PIO.OUT_LOW)
+def slow():
+    set(pins, 1) [31]
+    set(pins, 0) [31]
+sm = rp2.StateMachine(0, slow, freq=1920, set_base=Pin(15))
+sm.active(1)
+print("30 Hz")
+try:
+    rp2.StateMachine(1, slow, freq=1000, set_base=Pin(16))
+except ValueError:
+    print("1000 is too slow")  # 1000 is too slow
+:end
+trap: «Kurmak yetmez; `active(1)` çağrılana kadar hiçbir şey olmaz.¦Setting it up is not enough; nothing happens until you call `active(1)`.»
+trap: «Çok yavaş bir iş için frekansı düşüremezsin. Komutların sonuna `[31]` gibi bekleme ekle ya da döngü yaz.¦You cannot lower the frequency for very slow work. Add waiting such as `[31]` to the instructions or write a loop.»
+see: rp2.asm_pio StateMachine.active StateMachine.put
+lesson: 14-11-memory-speed
+# StateMachine.active
+«PIO makinesini başlatır ya da durdurur.¦Starts or stops a PIO machine.»
+use: sm.active(1)
+use: sm.active(0)
+use: sm.active()
+gives: «Çalışıyor mu (`True` ya da `False`)¦Whether it is running (`True` or `False`)»
+code:
+import rp2, time
+from machine import Pin
+@rp2.asm_pio(set_init=rp2.PIO.OUT_LOW)
+def square():
+    set(pins, 1) [31]
+    set(pins, 0) [31]
+sm = rp2.StateMachine(0, square, freq=64000, set_base=Pin(15))
+sm.active(1)
+print(sm.active())  # True
+time.sleep_ms(500)
+sm.active(0)
+print(sm.active())  # False
+:end
+trap: «Durunca pin son durumunda kalır; 1'de de kalabilir. Kapatmak için `sm.exec("set(pins, 0)")` ekle.¦When it stops, the pin stays as it was, perhaps at 1. Add `sm.exec("set(pins, 0)")` to switch it off.»
+trap: «Program bitse de makine sürer; kapatmak sana düşer.¦The machine goes on when your program ends; stopping it is up to you.»
+see: StateMachine
+lesson: 14-11-memory-speed
+# StateMachine.put
+«PIO programına bir sayı gönderir.¦Sends a number to a PIO program.»
+use: sm.put(value)
+use: sm.put(value, shift)
+param: value = «32 bitlik sayı ya da dizi¦number of 32 bits or an array»
+param: shift = «önce sola kaç bit kaydırılacağı¦how many bits to shift it left first»
+code:
+import rp2, time
+from machine import Pin
+@rp2.asm_pio(set_init=rp2.PIO.OUT_LOW)
+def pulses():
+    pull(block)  # wait for a number
+    mov(x, osr)
+    label("next")
+    set(pins, 1) [15]
+    set(pins, 0) [14]
+    jmp(x_dec, "next")
+sm = rp2.StateMachine(0, pulses, freq=32000, set_base=Pin(15))
+sm.active(1)
+sm.put(9)  # 10 pulses: the loop runs once more than x
+time.sleep_ms(50)
+print(sm.tx_fifo(), "numbers waiting")
+:end
+trap: «Kuyruk dört sayı alır. Doluysa `put` yer açılana kadar bekler; makine duruyorsa sonsuza kadar bekler.¦The queue holds four numbers. When it is full, `put` waits for room, and for ever if the machine is stopped.»
+see: StateMachine.get StateMachine rp2.asm_pio
+# StateMachine.get
+«PIO programının gönderdiği sayıyı alır.¦Gets a number that a PIO program has sent.»
+use: sm.get()
+use: sm.rx_fifo()
+gives: «32 bitlik sayı; `rx_fifo()` kaç sayının beklediğini söyler¦A number of 32 bits; `rx_fifo()` tells how many are waiting»
+code:
+import rp2, time
+@rp2.asm_pio()
+def echo():
+    pull(block)
+    mov(isr, invert(osr))
+    push(block)
+sm = rp2.StateMachine(0, echo)
+sm.active(1)
+sm.put(0)
+time.sleep_ms(5)
+if sm.rx_fifo():
+    print(hex(sm.get()))  # 0xffffffff
+else:
+    print("nothing came")
+:end
+trap: «Kuyruk boşsa `get` bekler ve program durur. Önce `rx_fifo()` ile bak.¦`get` waits when the queue is empty, and the program stands still. Check with `rx_fifo()` first.»
+see: StateMachine.put
+# PIO
+«PIO programlarında kullanılan sabitleri taşır.¦Holds the constants used in PIO programs.»
+use: rp2.PIO.OUT_LOW
+use: rp2.PIO.OUT_HIGH
+use: rp2.PIO.IN_LOW
+use: rp2.PIO.SHIFT_LEFT
+use: rp2.PIO.SHIFT_RIGHT
+param: OUT_LOW = «pin çıkış olarak 0 ile başlar; `OUT_HIGH` 1 ile¦the pin starts as an output at 0; at 1 with `OUT_HIGH`»
+param: SHIFT_RIGHT = «önce sağdaki (küçük) bit gider; `SHIFT_LEFT` soldan başlar¦the lowest bit goes first; `SHIFT_LEFT` starts with the highest»
+code:
+import rp2
+@rp2.asm_pio(out_init=rp2.PIO.OUT_LOW, out_shiftdir=rp2.PIO.SHIFT_RIGHT, autopull=True, pull_thresh=8)
+def send_byte():
+    out(pins, 1)
+print(len(send_byte[0]), "instruction")  # 1 instruction
+:end
+trap: «Yön yanlışsa bitler ters sırada çıkar: 0b00000001 yerine 0b10000000 görürsün.¦With the wrong direction the bits come out in reverse: 0b10000000 instead of 0b00000001.»
+see: rp2.asm_pio StateMachine
+lesson: 14-11-memory-speed

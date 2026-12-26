@@ -1,0 +1,599 @@
+group: «String sınıfı¦String class»
+---
+# String
+«Uzayıp kısalabilen yazı; birleştirmek, aramak ve kesmek için hazır komutları vardır.¦Text that can grow and shrink, with ready commands to join, search and cut.»
+use: String name = "text";
+use: String(value)
+use: String(value, base)
+use: String(value, decimals)
+param: value = «yazı, karakter ya da sayı¦text, character or number»
+param: base = «tam sayı için `DEC`, `HEX` ya da `BIN`¦`DEC`, `HEX` or `BIN` for whole numbers»
+param: decimals = «kesirli sayıda virgülden sonraki basamak (olağan 2)¦number of decimals for fractions (default 2)»
+code:
+void setup() {
+  Serial.begin(9600);
+  String name = "Ada";
+  String line = "Hello " + name + ", " + String(3.14159, 3);
+  Serial.println(line);  // Hello Ada, 3.142
+  Serial.println(String(255, HEX));  // ff
+}
+
+void loop() {
+}
+:end
+trap: «`loop` içinde durmadan `String` birleştirmek belleği parçalar; Uno saatler sonra takılabilir ya da yazılar boş gelir. Uzun çalışacak programda `char` dizisi ve `snprintf` kullan ya da önceden `reserve` çağır.¦Joining `String` again and again in `loop` breaks memory into pieces; after hours an Uno may hang or texts come out empty. Use a `char` array with `snprintf` in programs that run for long, or call `reserve` first.»
+trap: «Yer kalmazsa hata gelmez, yazı sessizce eksik ya da boş kalır.¦When memory runs out there is no error; the text silently stays incomplete or empty.»
+see: char[] String+ String.reserve String.c_str snprintf
+lesson: 02-05-text
+# String.length
+«Yazının kaç karakter olduğunu verir.¦Gives the number of characters in the text.»
+use: text.length()
+gives: «Karakter sayısı (`unsigned int`)¦The number of characters (`unsigned int`)»
+code:
+void setup() {
+  Serial.begin(9600);
+  String text = "Hello";
+  Serial.println(text.length());  // 5
+}
+
+void loop() {
+}
+:end
+trap: «Bayt sayar: Türkçe harfler iki bayttır, bu yüzden “ışık” için 4 değil 7 çıkar.¦It counts bytes: letters with accents take two, so “café” gives 5, not 4.»
+trap: «Sonuç işaretsizdir: boş yazıda `text.length() - 1` Uno'da 65535 olur.¦The result is unsigned: for an empty text `text.length() - 1` is 65535 on the Uno.»
+see: strlen String.charAt
+# String.charAt
+«Yazının verilen yerindeki karakteri verir.¦Gives the character at one place of the text.»
+use: text.charAt(n)
+param: n = «sıra; ilk karakter 0¦place; the first character is 0»
+gives: «Karakter; sıra yazının dışındaysa 0¦The character; 0 when the place is outside the text»
+code:
+void setup() {
+  Serial.begin(9600);
+  String text = "Hello";
+  Serial.println(text.charAt(1));  // e
+  Serial.println((int)text.charAt(9));  // 0
+}
+
+void loop() {
+}
+:end
+trap: «Son karakter `length()` değil `length() - 1` yerindedir.¦The last character is at `length() - 1`, not at `length()`.»
+see: String[] String.setCharAt String.substring
+# String.setCharAt
+«Yazının verilen yerindeki karakteri değiştirir.¦Changes the character at one place of the text.»
+use: text.setCharAt(n, c)
+param: n = «sıra; ilk karakter 0¦place; the first character is 0»
+param: c = «yeni karakter¦new character»
+code:
+void setup() {
+  Serial.begin(9600);
+  String text = "cat";
+  text.setCharAt(0, 'h');
+  Serial.println(text);  // hat
+}
+
+void loop() {
+}
+:end
+trap: «Yazıyı uzatamaz: sıra yazının dışındaysa hiçbir şey yapmaz.¦It cannot make the text longer: outside the text it does nothing.»
+see: String.charAt String.replace
+# String.substring
+«Yazının bir parçasını verir.¦Gives a part of the text.»
+use: text.substring(from)
+use: text.substring(from, to)
+param: from = «ilk karakterin sırası¦place of the first character»
+param: to = «bitiş; bu sıradaki karakter **alınmaz**¦end; the character at this place is **not** taken»
+gives: «Yeni bir `String`; asıl yazı değişmez¦A new `String`; the original stays the same»
+code:
+void setup() {
+  Serial.begin(9600);
+  String t = "12:34:56";
+  Serial.println(t.substring(0, 2));  // 12
+  Serial.println(t.substring(3, 5));  // 34
+  Serial.println(t.substring(6));  // 56
+}
+
+void loop() {
+}
+:end
+trap: «İkinci değer uzunluk değil **bitiştir**: `substring(3, 2)` 2 karakter vermez; sınırlar yer değiştirir ve 1 karakter gelir.¦The second value is the **end**, not a length: `substring(3, 2)` does not give 2 characters; the limits are swapped and 1 comes.»
+see: String.indexOf String.charAt String.remove
+# String.indexOf
+«Bir karakterin ya da yazının ilk geçtiği yeri bulur.¦Finds the first place of a character or text.»
+use: text.indexOf(what)
+use: text.indexOf(what, from)
+param: what = «aranan karakter ya da yazı¦character or text to look for»
+param: from = «aramanın başlayacağı sıra¦place to start searching»
+gives: «Sıra; bulunamazsa -1¦The place; -1 when not found»
+code:
+void setup() {
+  Serial.begin(9600);
+  String line = "speed=120";
+  int at = line.indexOf('=');
+  Serial.println(at);  // 5
+  if (at >= 0) Serial.println(line.substring(at + 1).toInt());  // 120
+  Serial.println(line.indexOf("km"));  // -1
+}
+
+void loop() {
+}
+:end
+trap: «`if (text.indexOf("on"))` yanlıştır: başta bulununca 0 (yanlış), bulunmayınca -1 (doğru) gelir. `>= 0` ile karşılaştır.¦`if (text.indexOf("on"))` is wrong: at the start it gives 0 (false), and when missing -1 (true). Compare with `>= 0`.»
+see: String.lastIndexOf String.substring String.startsWith
+# String.lastIndexOf
+«Bir karakterin ya da yazının son geçtiği yeri bulur.¦Finds the last place of a character or text.»
+use: text.lastIndexOf(what)
+use: text.lastIndexOf(what, from)
+param: what = «aranan karakter ya da yazı¦character or text to look for»
+param: from = «bu sıradan başlayıp **geriye** arar¦searches **backwards** from this place»
+gives: «Sıra; bulunamazsa -1¦The place; -1 when not found»
+code:
+void setup() {
+  Serial.begin(9600);
+  String path = "/data/log.txt";
+  Serial.println(path.lastIndexOf('/'));  // 5
+  Serial.println(path.substring(path.lastIndexOf('/') + 1));  // log.txt
+}
+
+void loop() {
+}
+:end
+trap: «Sonuç yine baştan sayılan sıradır, sondan uzaklık değil.¦The result is still counted from the start, not from the end.»
+see: String.indexOf String.substring
+# String.startsWith
+«Yazının verilen yazıyla başlayıp başlamadığını söyler.¦Tells whether the text starts with another text.»
+use: text.startsWith(start)
+use: text.startsWith(start, from)
+param: start = «aranan başlangıç¦the start to look for»
+param: from = «bakılacak sıra; olağan 0¦place to look at; default 0»
+gives: «Başlıyorsa `true`¦`true` when it does»
+code:
+void setup() {
+  Serial.begin(9600);
+  String command = "led 1";
+  if (command.startsWith("led ")) {
+    Serial.println(command.substring(4).toInt());  // 1
+  }
+}
+
+void loop() {
+}
+:end
+trap: «Büyük-küçük harfe bakar: `"LED"`, `"led"` ile başlamaz. Önce `toLowerCase()` çağır.¦Capital letters matter: `"LED"` does not start with `"led"`. Call `toLowerCase()` first.»
+see: String.endsWith String.indexOf
+# String.endsWith
+«Yazının verilen yazıyla bitip bitmediğini söyler.¦Tells whether the text ends with another text.»
+use: text.endsWith(end)
+param: end = «aranan son¦the end to look for»
+gives: «Bitiyorsa `true`¦`true` when it does»
+code:
+void setup() {
+  Serial.begin(9600);
+  String file = "photo.jpg";
+  Serial.println(file.endsWith(".jpg"));  // 1
+}
+
+void loop() {
+}
+:end
+trap: «Seri porttan gelen yazının sonunda görünmeyen `\r` ya da `\n` varsa sonuç yanlış çıkar. Önce `trim()` çağır.¦If a text from the serial port has an invisible `\r` or `\n` at its end, the result is wrong. Call `trim()` first.»
+see: String.startsWith String.trim
+# String.equals
+«İki yazının aynı olup olmadığını söyler; `==` ile aynı işi yapar.¦Tells whether two texts are the same; does the same as `==`.»
+use: text.equals(other)
+param: other = «öbür yazı¦the other text»
+gives: «Aynıysa `true`¦`true` when they are the same»
+code:
+void setup() {
+  Serial.begin(9600);
+  String a = "on";
+  Serial.println(a.equals("on"));  // 1
+  Serial.println(a.equals("ON"));  // 0
+}
+
+void loop() {
+}
+:end
+trap: «Sondaki bir boşluk ya da satır sonu bile farklı sayılır.¦Even a space or line end at the end makes them different.»
+see: String== String.equalsIgnoreCase String.trim
+# String.equalsIgnoreCase
+«İki yazıyı büyük-küçük harf farkına bakmadan karşılaştırır.¦Compares two texts without regard to capital letters.»
+use: text.equalsIgnoreCase(other)
+param: other = «öbür yazı¦the other text»
+gives: «Aynıysa `true`¦`true` when they are the same»
+code:
+void setup() {
+  Serial.begin(9600);
+  String a = "Start";
+  Serial.println(a.equalsIgnoreCase("START"));  // 1
+}
+
+void loop() {
+}
+:end
+trap: «Yalnız A-Z için çalışır; `Ş` ile `ş` farklı sayılır.¦It works only for A-Z; `É` and `é` count as different.»
+see: String.equals String.toLowerCase
+# String.compareTo
+«İki yazıyı alfabe sırasına göre karşılaştırır.¦Compares two texts by alphabetical order.»
+use: text.compareTo(other)
+param: other = «öbür yazı¦the other text»
+gives: «Aynıysa 0, `text` önce geliyorsa eksi, sonra geliyorsa artı sayı¦0 when equal, a negative number when `text` comes first, a positive one when it comes later»
+code:
+void setup() {
+  Serial.begin(9600);
+  String a = "apple";
+  Serial.println(a.compareTo("pear") < 0 ? "a first" : "b first");  // a first
+  Serial.println(a.compareTo("apple"));  // 0
+}
+
+void loop() {
+}
+:end
+trap: «Eşitlikte 0 verir: `if (a.compareTo(b))` yazılar **farklıysa** çalışır.¦It gives 0 for equal texts: `if (a.compareTo(b))` runs when they are **different**.»
+trap: «Karakter kodlarına bakar: bütün büyük harfler küçüklerden önce gelir ve `"10"`, `"9"` yazısından önce sıralanır.¦It compares character codes: all capitals come before small letters, and `"10"` comes before `"9"`.»
+see: String< strcmp
+# String.concat
+«Yazının sonuna başka bir değer ekler; `+=` ile aynı işi yapar.¦Adds another value to the end of the text; does the same as `+=`.»
+use: text.concat(value)
+param: value = «yazı, karakter ya da sayı¦text, character or number»
+gives: «Eklendiyse `true`; bellek yetmediyse `false`¦`true` when it was added; `false` when memory was short»
+code:
+void setup() {
+  Serial.begin(9600);
+  String text = "T=";
+  if (text.concat(23)) Serial.println(text);  // T=23
+}
+
+void loop() {
+}
+:end
+trap: «`+=` bellek yetmediğini söylemez, bu komut söyler. Uzun yazılarda sonucuna bak.¦`+=` does not tell you that memory was short, but this command does. Check its result with long texts.»
+see: String+= String.reserve
+# String.replace
+«Yazıda geçen bir karakteri ya da parçayı her yerde değiştirir.¦Replaces a character or part everywhere in the text.»
+use: text.replace(find, with)
+param: find = «aranan karakter ya da yazı¦character or text to look for»
+param: with = «yerine konacak¦what to put in its place»
+code:
+void setup() {
+  Serial.begin(9600);
+  String value = "3,14";
+  value.replace(",", ".");
+  Serial.println(value.toFloat());  // 3.14
+}
+
+void loop() {
+}
+:end
+trap: «Yazının kendisini değiştirir ve bir değer vermez: `b = a.replace(...)` hata verir.¦It changes the text itself and gives nothing: `b = a.replace(...)` is an error.»
+trap: «Yerine konan daha uzunsa ve bellek yetmezse hiçbir şey değişmez.¦When the new part is longer and memory is short, nothing changes.»
+see: String.remove String.toFloat
+# String.remove
+«Yazıdan karakter siler.¦Deletes characters from the text.»
+use: text.remove(from)
+use: text.remove(from, count)
+param: from = «ilk silinecek karakterin sırası¦place of the first character to delete»
+param: count = «kaç karakter; yazmazsan sona kadar¦how many characters; to the end when left out»
+code:
+void setup() {
+  Serial.begin(9600);
+  String text = "abcdef";
+  text.remove(1, 2);
+  Serial.println(text);  // adef
+  text.remove(3);
+  Serial.println(text);  // ade
+}
+
+void loop() {
+}
+:end
+trap: «İkinci değer bitiş değil **sayıdır**; `substring`'de ise bitiştir. İkisi sık karıştırılır.¦The second value is a **count**, not an end; in `substring` it is the end. The two are often mixed up.»
+see: String.substring String.replace
+# String.reserve
+«Yazı için baştan yer ayırır; sonradan büyürken bellek parçalanmaz.¦Sets memory aside for the text, so that growing later does not break memory into pieces.»
+use: text.reserve(size)
+param: size = «en çok kaç karakter olacağı¦largest number of characters»
+gives: «Yer ayrıldıysa `true`¦`true` when the memory was found»
+code:
+String line;
+
+void setup() {
+  Serial.begin(9600);
+  if (!line.reserve(60)) Serial.println("no memory");
+  for (int i = 0; i < 5; i++) line += i;
+  Serial.print("line: ");
+  Serial.println(line);
+}
+
+void loop() {
+}
+:end
+trap: «`setup` içinde bir kez, genel bir `String` için çağır. `loop` içinde her turda yeniden oluşan yazıda işe yaramaz.¦Call it once in `setup` for a global `String`. It is useless for a text that is made anew every turn of `loop`.»
+see: String String+= String.concat
+lesson: 02-05-text
+# String.toInt
+«Yazının başındaki tam sayıyı verir.¦Gives the whole number at the start of the text.»
+use: text.toInt()
+gives: «Sayı (`long`); sayıyla başlamıyorsa 0¦The number (`long`); 0 when the text does not start with one»
+code:
+void setup() {
+  Serial.begin(9600);
+  String a = "42 km", b = "km 42";
+  Serial.println(a.toInt());  // 42
+  Serial.println(b.toInt());  // 0
+}
+
+void loop() {
+}
+:end
+trap: «0 dönmesi “yazı 0” ya da “sayı yok” demek olabilir. Önce `isDigit(text.charAt(0))` ile bak.¦0 can mean “the text is 0” or “no number”. Check `isDigit(text.charAt(0))` first.»
+trap: «Uno'da sonucu `int` içine koyarsan 32767'den büyük sayı bozulur; `long` kullan.¦On the Uno a number above 32767 is spoilt in an `int`; use `long`.»
+see: String.toFloat atoi strtol
+lesson: 02-05-text
+# String.toFloat
+«Yazının başındaki kesirli sayıyı verir.¦Gives the number with a fraction at the start of the text.»
+use: text.toFloat()
+gives: «Sayı (`float`); sayıyla başlamıyorsa 0¦The number (`float`); 0 when the text does not start with one»
+code:
+void setup() {
+  Serial.begin(9600);
+  String a = "21.5C";
+  Serial.println(a.toFloat());  // 21.50
+}
+
+void loop() {
+}
+:end
+trap: «Virgülü tanımaz: `"21,5"` için 21 gelir. Önce `text.replace(",", ".")` çağır.¦It does not know the comma: `"21,5"` gives 21. Call `text.replace(",", ".")` first.»
+see: String.toInt String.toDouble atof
+# String.toDouble
+«Yazının başındaki kesirli sayıyı `double` olarak verir.¦Gives the number at the start of the text as a `double`.»
+use: text.toDouble()
+gives: «Sayı (`double`); sayıyla başlamıyorsa 0¦The number (`double`); 0 when the text does not start with one»
+code:
+void setup() {
+  Serial.begin(9600);
+  String a = "-0.125";
+  Serial.println(a.toDouble(), 3);  // -0.125
+}
+
+void loop() {
+}
+:end
+trap: «Uno'da `double` ile `float` aynıdır; `toFloat`'tan daha doğru değildir.¦On the Uno `double` is the same as `float`; it is no more exact than `toFloat`.»
+see: String.toFloat double
+# String.toLowerCase
+«Yazının bütün harflerini küçük yapar.¦Turns all letters of the text into lower case.»
+use: text.toLowerCase()
+code:
+void setup() {
+  Serial.begin(9600);
+  String text = "LED On";
+  text.toLowerCase();
+  Serial.println(text);  // led on
+}
+
+void loop() {
+}
+:end
+trap: «Yazının kendisini değiştirir, bir değer vermez: `if (text.toLowerCase() == "on")` derlenmez. İki satır yaz.¦It changes the text itself and gives no value: `if (text.toLowerCase() == "on")` does not compile. Write two lines.»
+trap: «Türkçe harfleri çevirmez.¦Letters with accents are not converted.»
+see: String.toUpperCase String.equalsIgnoreCase
+# String.toUpperCase
+«Yazının bütün harflerini büyük yapar.¦Turns all letters of the text into upper case.»
+use: text.toUpperCase()
+code:
+void setup() {
+  Serial.begin(9600);
+  String text = "led on";
+  text.toUpperCase();
+  Serial.println(text);  // LED ON
+}
+
+void loop() {
+}
+:end
+trap: «Yalnız a-z çevrilir: `i` harfi `I` olur, `ş` olduğu gibi kalır.¦Only a-z are converted; letters with accents stay small.»
+see: String.toLowerCase toUpperCase
+# String.trim
+«Yazının başındaki ve sonundaki boşlukları, sekmeleri ve satır sonlarını siler.¦Removes spaces, tabs and line ends from the start and end of the text.»
+use: text.trim()
+code:
+void setup() {
+  Serial.begin(9600);
+  String text = "  on \r\n";
+  text.trim();
+  Serial.println(text == "on");  // 1
+}
+
+void loop() {
+}
+:end
+trap: «Yazının kendisini değiştirir, bir değer vermez: `b = a.trim()` derlenmez.¦It changes the text itself and gives no value: `b = a.trim()` does not compile.»
+trap: «Aradaki boşluklara dokunmaz. Onlar için `text.replace(" ", "")` kullan.¦It leaves spaces in the middle. Use `text.replace(" ", "")` for those.»
+see: Serial.readStringUntil isSpace
+# String.c_str
+«Yazıyı, `const char *` isteyen komutlara verir.¦Gives the text to commands that want a `const char *`.»
+use: text.c_str()
+gives: «Yazının ilk karakterinin adresi; sonunda 0 vardır¦The address of the first character; the text ends with a 0»
+code:
+void setup() {
+  Serial.begin(9600);
+  String name = "Ada";
+  char line[20];
+  snprintf(line, sizeof(line), "Hello %s", name.c_str());
+  Serial.println(line);  // Hello Ada
+}
+
+void loop() {
+}
+:end
+trap: «Adres, `String` değişince ya da yok olunca geçersizdir. `const char *p = (a + b).c_str();` satırından sonra `p` geri verilmiş bir yeri gösterir.¦The address is invalid once the `String` changes or disappears. After `const char *p = (a + b).c_str();` `p` points to freed memory.»
+trap: «Bu adresten yazıyı değiştirme; `setCharAt` ya da `replace` kullan.¦Do not change the text through this address; use `setCharAt` or `replace`.»
+see: String.toCharArray snprintf Serial.printf
+# String.toCharArray
+«Yazıyı bir karakter dizisine kopyalar.¦Copies the text into an array of characters.»
+use: text.toCharArray(buffer, size)
+use: text.toCharArray(buffer, size, from)
+param: buffer = «hedef dizi¦target array»
+param: size = «dizinin boyu: `sizeof(buffer)`¦size of the array: `sizeof(buffer)`»
+param: from = «başlanacak sıra; olağan 0¦place to start; default 0»
+code:
+void setup() {
+  Serial.begin(9600);
+  String text = "temperature";
+  char buffer[5];
+  text.toCharArray(buffer, sizeof(buffer));
+  Serial.println(buffer);  // temp
+}
+
+void loop() {
+}
+:end
+trap: «En çok `size - 1` karakter kopyalanır, son yer 0 içindir. `length()` verirsen son harf eksik kalır; `length() + 1` gerekir.¦At most `size - 1` characters are copied; the last place is for the 0. With `length()` the last letter is missing; you need `length() + 1`.»
+see: String.c_str String.getBytes
+# String.getBytes
+«Yazıyı bir bayt dizisine kopyalar.¦Copies the text into an array of bytes.»
+use: text.getBytes(buffer, size)
+use: text.getBytes(buffer, size, from)
+param: buffer = «hedef dizi (`byte`)¦target array (`byte`)»
+param: size = «dizinin boyu¦size of the array»
+param: from = «başlanacak sıra; olağan 0¦place to start; default 0»
+code:
+void setup() {
+  Serial.begin(9600);
+  String text = "Hi!";
+  byte data[4];
+  text.getBytes(data, sizeof(data));
+  Serial.println(data[0]);  // 72
+  Serial.println(data[3]);  // 0
+}
+
+void loop() {
+}
+:end
+trap: «Burada da sona 0 konur; dizi yazıdan bir yer büyük olmalıdır.¦Here too a 0 is added at the end; the array must be one place larger than the text.»
+see: String.toCharArray
+# String+
+«Yazıları ve sayıları birleştirip yeni bir yazı yapar.¦Joins texts and numbers into a new text.»
+use: a + b
+gives: «Yeni bir `String`¦A new `String`»
+code:
+void setup() {
+  Serial.begin(9600);
+  int t = 21;
+  String line = String("t = ") + t + " C";
+  Serial.println(line);  // t = 21 C
+}
+
+void loop() {
+}
+:end
+trap: «Baştaki iki değerden biri `String` olmalıdır: `"t = " + t` ya da `"a" + "b"` birleştirmez. `String("t = ") + t` yaz.¦One of the first two values must be a `String`: `"t = " + t` or `"a" + "b"` does not join. Write `String("t = ") + t`.»
+trap: «Her `+` bellekte yer ister. Yalnız yazdıracaksan arka arkaya `Serial.print` daha ucuzdur.¦Every `+` needs memory. If you only print the text, several `Serial.print` are cheaper.»
+see: String+= String + snprintf
+# String+=
+«Yazının sonuna ekler.¦Adds to the end of the text.»
+use: text += value;
+param: value = «yazı, karakter ya da sayı¦text, character or number»
+code:
+void setup() {
+  Serial.begin(9600);
+  String text = "1";
+  text += 2;
+  text += '3';
+  text += " go";
+  Serial.println(text);  // 123 go
+}
+
+void loop() {
+}
+:end
+trap: «`text += byte(65)` `A` değil `65` ekler. Karakter için `char(65)` yaz.¦`text += byte(65)` adds `65`, not `A`. Write `char(65)` for the character.»
+trap: «Seri porttan harf harf toplarken üst sınır koy; hiç bitmeyen bir satır bütün belleği yer.¦Set a limit when you collect characters from the serial port; a line that never ends eats up all memory.»
+see: String.concat String.reserve
+# String==
+«İki yazının aynı olup olmadığını sorar.¦Asks whether two texts are the same.»
+use: text == other
+gives: «Aynıysa `true`¦`true` when they are the same»
+code:
+void setup() {
+  Serial.begin(9600);
+  String text = "stop";
+  if (text == "stop") Serial.println("stopping");  // stopping
+}
+
+void loop() {
+}
+:end
+trap: «En az bir taraf `String` olmalıdır. İki karakter dizisi `==` ile karşılaştırılamaz; `strcmp` gerekir.¦At least one side must be a `String`. Two character arrays cannot be compared with `==`; you need `strcmp`.»
+see: String!= String.equals strcmp
+# String!=
+«İki yazının farklı olup olmadığını sorar.¦Asks whether two texts are different.»
+use: text != other
+gives: «Farklıysa `true`¦`true` when they differ»
+code:
+void setup() {
+  Serial.begin(9600);
+  String password = "1234";
+  Serial.println(password != "1243" ? "wrong" : "right");  // wrong
+}
+
+void loop() {
+}
+:end
+trap: «Görünmeyen bir satır sonu da fark sayılır; önce `trim()` çağır.¦An invisible line end counts as a difference too; call `trim()` first.»
+see: String== String.trim
+# String<
+«Soldaki yazının alfabede önce gelip gelmediğini sorar.¦Asks whether the left text comes first in the alphabet.»
+use: text < other
+gives: «Önce geliyorsa `true`¦`true` when it comes first»
+code:
+void setup() {
+  Serial.begin(9600);
+  String a = "9", b = "10";
+  Serial.println(a < b);  // 0
+  Serial.println(a.toInt() < b.toInt());  // 1
+}
+
+void loop() {
+}
+:end
+trap: «Sayı gibi değil karakter karakter karşılaştırır: `"9"` ile `"10"` arasında `"10"` önce gelir. Sayılar için önce `toInt()` kullan.¦It compares character by character, not as numbers: of `"9"` and `"10"`, `"10"` comes first. Use `toInt()` first for numbers.»
+see: String.compareTo String> String.toInt
+# String>
+«Soldaki yazının alfabede sonra gelip gelmediğini sorar.¦Asks whether the left text comes later in the alphabet.»
+use: text > other
+gives: «Sonra geliyorsa `true`¦`true` when it comes later»
+trap: «Küçük harfler bütün büyük harflerden sonradır: `a`, `Z`'den sonra gelir.¦Small letters come after all capitals: `a` comes after `Z`.»
+see: String< String.compareTo
+# String<=
+«Soldaki yazının alfabede önce gelip gelmediğini ya da aynı olup olmadığını sorar.¦Asks whether the left text comes first in the alphabet or is the same.»
+use: text <= other
+gives: «Önceyse ya da aynıysa `true`¦`true` when it comes first or is the same»
+see: String< String== String.compareTo
+# String>=
+«Soldaki yazının alfabede sonra gelip gelmediğini ya da aynı olup olmadığını sorar.¦Asks whether the left text comes later in the alphabet or is the same.»
+use: text >= other
+gives: «Sonraysa ya da aynıysa `true`¦`true` when it comes later or is the same»
+see: String> String== String.compareTo
+# String[]
+«Yazının bir karakterini okur ya da değiştirir.¦Reads or changes one character of the text.»
+use: text[n]
+param: n = «sıra; ilk karakter 0¦place; the first character is 0»
+gives: «Karakter; sıra yazının dışındaysa 0¦The character; 0 when the place is outside the text»
+code:
+void setup() {
+  Serial.begin(9600);
+  String text = "bat";
+  text[0] = 'c';
+  Serial.println(text);  // cat
+  Serial.println(text[2]);  // t
+}
+
+void loop() {
+}
+:end
+trap: «`text[0] = "c"` yanlıştır; karakter tek tırnakla yazılır.¦`text[0] = "c"` is wrong; a character is written in single quotes.»
+see: String.charAt String.setCharAt

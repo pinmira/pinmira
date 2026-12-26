@@ -1,0 +1,328 @@
+track: start
+title: «Tekrar et: for ve while¦Repeat: for and while»
+goal: «Bir işi istediğin sayıda ya da bir şey olana kadar tekrarlatabilirsin.¦You can have a job repeated a chosen number of times, or until something happens.»
+minutes: 12
+words: «Döngü¦Loop» = «Aynı satırların tekrar tekrar yapılması¦The same lines done again and again»; for = «Kaç kez yapılacağı belli olan döngü¦A loop with a known number of rounds»; while = «Koşul doğru olduğu sürece dönen döngü¦A loop that goes on as long as its condition is true»
+---
+«Öğretmen “sahada üç tur at” dediğinde üç ayrı emir vermez; bir iş söyler, bir de kaç kez yapılacağını. Sen de içinden sayarsın: bir, iki, üç, bitti. **`for`** döngüsü tam olarak bunu yapar.¦When the teacher says “run three laps”, she does not give three separate orders. She names one job and how often to do it, and you count: one, two, three, done. A **`for`** loop does exactly this.»
+
+:::svg
+<svg viewBox="0 0 760 290">
+<g stroke-width="2"><rect x="20" y="106" width="136" height="56" rx="10" fill="var(--side)" stroke="var(--line)"/><rect x="236" y="106" width="140" height="56" rx="10" fill="var(--on)" stroke="var(--accent)"/><rect x="500" y="106" width="180" height="56" rx="10" fill="var(--side)" stroke="var(--live)"/><rect x="372" y="216" width="130" height="50" rx="10" fill="var(--side)" stroke="var(--line)"/></g>
+<g fill="var(--ink)" font-size="17" text-anchor="middle" font-family="Consolas, monospace"><text x="88" y="140">int i = 1</text><text x="306" y="140">i &lt;= 3 ?</text><text x="437" y="247">i++</text></g>
+<text x="590" y="140" text-anchor="middle" fill="var(--ink)" font-size="15">«iş: LED'i yak, söndür¦job: LED on, LED off»</text>
+<g stroke="var(--dim)" stroke-width="2.5" fill="none"><path d="M158 134H228M220 127l8 7-8 7"/></g>
+<g stroke="var(--good)" stroke-width="3" fill="none"><path d="M378 134H492M484 127l8 7-8 7"/><path d="M590 164V241H510M518 234l-8 7 8 7"/><path d="M370 241H306V170M299 178l7-8 7 8"/></g>
+<path d="M306 104V50H470M462 43l8 7-8 7" stroke="var(--bad)" stroke-width="3" fill="none"/>
+<text x="435" y="124" text-anchor="middle" fill="var(--good)" font-size="15" font-weight="600">«evet¦yes»</text><text x="318" y="82" fill="var(--bad)" font-size="15" font-weight="600">«hayır¦no»</text>
+<text x="482" y="55" fill="var(--ink)" font-size="15">«döngü biter, sonraki satıra geçilir¦the loop ends, on to the next line»</text>
+<g fill="var(--dim)" font-size="13" text-anchor="middle"><text x="88" y="96">«1. başla (bir kez)¦1. start (once)»</text><text x="250" y="96">«2. sor¦2. ask»</text><text x="590" y="96">«3. yap¦3. do»</text><text x="437" y="208">«4. say¦4. count»</text></g>
+</svg>
+:::
+
+«Bu dört adım tek satıra yazılır:¦These four steps are written in one line:»
+
+```
+for (int i = 1; i <= 3; i++) {
+  ...
+}
+```
+
+- «`int i = 1` **başla**: sayacı kur. Yalnız bir kez yapılır.¦`int i = 1` **start**: set up the counter. Done only once.»
+- «`i <= 3` **sor**: her turdan **önce** sorulur. Yanıt “hayır” olunca döngü biter.¦`i <= 3` **ask**: asked **before** every round. The answer “no” ends the loop.»
+- «`i++` **say**: her turun sonunda sayacı 1 artırır.¦`i++` **count**: adds 1 to the counter after every round.»
+
+:::svg
+<svg viewBox="0 0 760 116">
+<g stroke-width="2"><rect x="20" y="40" width="160" height="58" rx="10" fill="var(--side)" stroke="var(--good)"/><rect x="206" y="40" width="160" height="58" rx="10" fill="var(--side)" stroke="var(--good)"/><rect x="392" y="40" width="160" height="58" rx="10" fill="var(--side)" stroke="var(--good)"/><rect x="578" y="40" width="160" height="58" rx="10" fill="none" stroke="var(--bad)"/></g>
+<g fill="var(--ink)" font-size="17" text-anchor="middle" font-weight="600"><text x="100" y="26">i = 1</text><text x="286" y="26">i = 2</text><text x="472" y="26">i = 3</text><text x="658" y="26">i = 4</text></g>
+<g fill="var(--ink)" font-size="15" text-anchor="middle"><text x="100" y="74">1 ≤ 3: «yap¦do it»</text><text x="286" y="74">2 ≤ 3: «yap¦do it»</text><text x="472" y="74">3 ≤ 3: «yap¦do it»</text><text x="658" y="74">«4 ≤ 3 değil: çık¦4 ≤ 3? no: leave»</text></g>
+</svg>
+:::
+
+## «Dene¦Try it»
+
+:::run
+void setup() {
+  pinMode(13, OUTPUT);
+  Serial.begin(9600);
+}
+
+void loop() {
+  for (int i = 1; i <= 3; i++) {   // «üç kez¦three times»
+    Serial.println(i);
+    digitalWrite(13, HIGH);
+    delay(150);
+    digitalWrite(13, LOW);
+    delay(150);
+  }
+  Serial.println("«mola¦break»");       // «döngüden sonra bir kez¦once, after the loop»
+  delay(1000);
+}
+:::
+
+«`loop` da bir döngüdür: kartı besleyen elektrik kesilene kadar döner. `for` onun içinde dönen küçük döngüdür.¦`loop` is a loop too: it turns until the power of the board is cut. The `for` is a small loop turning inside it.»
+
+## «Kaç tur olduğunu bilmiyorsan: while¦When you do not know how many rounds: while»
+«“Otobüs gelene kadar bekle” derken tur sayısı bilinmez, yalnız koşul bilinir. **`while`** yalnız sorar ve yapar. Bu program düğmeye basılana kadar nokta yazar:¦“Wait until the bus comes” has no number of rounds, only a condition. **`while`** just asks and does. This program writes dots until you press the button:»
+
+:::run D2
+void setup() {
+  pinMode(2, INPUT_PULLUP);
+  Serial.begin(9600);
+}
+
+void loop() {
+  while (digitalRead(2) == HIGH) {   // «basılı olmadığı sürece¦as long as it is not pressed»
+    Serial.print(".");
+    delay(200);
+  }
+  Serial.println(" «geldi¦here it is»!");
+  delay(500);
+}
+:::
+
+:::warn
+«Döngünün içinde koşulu değiştiren bir şey olmalıdır. Yoksa döngü hiç bitmez ve kart donmuş gibi görünür. `while` ile beklerken kart başka hiçbir iş yapmaz; beklerken başka iş yapmanın yolu [millis](lesson:04-01-millis) dersindedir.¦Something inside the loop must be able to change the condition. Otherwise the loop never ends and the board seems frozen. While it waits in a `while`, the board does nothing else; the lesson [millis](lesson:04-01-millis) shows how to do other work while waiting.»
+:::
+
+## «Döngü içinde döngü¦A loop inside a loop»
+«Bir duvar ören ustayı düşün: bir **sıra** için tek tek tuğla koyar, sıra bitince üst sıraya geçer. Dıştaki döngü sıraları, içteki döngü o sıradaki tuğlaları sayar.¦Think of someone building a wall: brick by brick for one **row**, and when the row is full, on to the next one. The outer loop counts the rows, the inner loop counts the bricks of that row.»
+
+:::svg
+<svg viewBox="0 0 760 216">
+<g fill="var(--on)" stroke="var(--accent)" stroke-width="2"><rect x="230" y="30" width="56" height="34" rx="5"/><rect x="230" y="72" width="56" height="34" rx="5"/><rect x="294" y="72" width="56" height="34" rx="5"/><rect x="230" y="114" width="56" height="34" rx="5"/><rect x="294" y="114" width="56" height="34" rx="5"/><rect x="358" y="114" width="56" height="34" rx="5"/><rect x="230" y="156" width="56" height="34" rx="5"/><rect x="294" y="156" width="56" height="34" rx="5"/><rect x="358" y="156" width="56" height="34" rx="5"/><rect x="422" y="156" width="56" height="34" rx="5"/></g>
+<g fill="var(--ink)" font-size="16" text-anchor="middle"><text x="258" y="53">1</text><text x="258" y="95">1</text><text x="322" y="95">2</text><text x="258" y="137">1</text><text x="322" y="137">2</text><text x="386" y="137">3</text><text x="258" y="179">1</text><text x="322" y="179">2</text><text x="386" y="179">3</text><text x="450" y="179">4</text></g>
+<g fill="var(--live)" font-size="16" font-weight="600" text-anchor="end"><text x="212" y="53">«sira = 1¦row = 1»</text><text x="212" y="95">«sira = 2¦row = 2»</text><text x="212" y="137">«sira = 3¦row = 3»</text><text x="212" y="179">«sira = 4¦row = 4»</text></g>
+<path d="M110 40V182M103 174l7 9 7-9" stroke="var(--live)" stroke-width="2.5" fill="none"/><path d="M500 173H556M548 166l9 7-9 7" stroke="var(--accent)" stroke-width="2.5" fill="none"/>
+<text x="96" y="115" text-anchor="end" fill="var(--ink)" font-size="14">«dış döngü¦outer loop»</text><text x="566" y="178" fill="var(--ink)" font-size="14">«iç döngü: her sırada baştan¦inner loop: anew in every row»</text>
+</svg>
+:::
+
+:::run
+void setup() {
+  Serial.begin(9600);
+  for (int «sira¦row» = 1; «sira¦row» <= 4; «sira¦row»++) {          // «dört sıra¦four rows»
+    for (int «tugla¦brick» = 1; «tugla¦brick» <= «sira¦row»; «tugla¦brick»++) {  // «sıra kadar tuğla¦as many bricks as the row number»
+      Serial.print("# ");
+    }
+    Serial.println();                              // «sıra bitti¦the row is complete»
+  }
+}
+
+void loop() {
+}
+:::
+
+:::task
+«Roket fırlat: 5'ten 1'e doğru say, her sayıda LED bir kez kısa yansın, sonunda “KALKIS” yaz ve LED'i 1 saniye yak. İpucu: `i--` sayacı 1 azaltır.¦Launch a rocket: count down from 5 to 1 with a short flash of the LED for every number, then write “LIFT OFF” and light the LED for 1 second. Hint: `i--` takes 1 away from the counter.»
+:::
+
+:::quiz «for (int i = 0; i < 5; i++) kaç tur döner ve i hangi değerleri alır?¦How many rounds does for (int i = 0; i < 5; i++) make, and which values does i take?»
+- [ ] «6 tur: 0, 1, 2, 3, 4, 5¦6 rounds: 0, 1, 2, 3, 4, 5» => «i 5 olunca soru `5 < 5` olur, yanıt hayırdır; o tur yapılmaz.¦When i is 5, the question is `5 < 5` and the answer is no; that round is not done.»
+- [ ] «5 tur: 1, 2, 3, 4, 5¦5 rounds: 1, 2, 3, 4, 5» => «Tur sayısı doğru ama saymaya 0'dan başlanır.¦The number of rounds is right, but counting starts at 0.»
+- [x] «5 tur: 0, 1, 2, 3, 4¦5 rounds: 0, 1, 2, 3, 4» => «Doğru. 0'dan başlayıp `<` ile bitirmek, tur sayısını doğrudan okutur.¦Right. Starting at 0 and ending with `<` lets you read the number of rounds directly.»
+:::
+
+:::quiz «for (int i = 0; i < 3; i++); satırının sonuna yanlışlıkla ; koydun. Altındaki { LED'i yak söndür } bloğu kaç kez çalışır?¦You put a ; by mistake at the end of for (int i = 0; i < 3; i++);. How often does the block { LED on, LED off } below it run?»
+- [ ] «3 kez¦3 times» => «Noktalı virgül “boş iş” demektir; döngü o boş işi üç kez yapar.¦The semicolon is an “empty job”; the loop does that empty job three times.»
+- [x] «1 kez¦Once» => «Evet. Blok artık döngüye ait değildir, döngü bitince bir kez çalışır. Uno'nun derleyicisi bunun için uyarı bile vermez; gözle bulman gerekir.¦Yes. The block no longer belongs to the loop and runs once after it. The compiler of the Uno does not even warn; you have to spot it yourself.»
+- [ ] «Hiç; program hata verir.¦Never; the program is an error.» => «Yazım kurallara uygundur; program derlenir ve çalışır.¦It is valid; the program is built and runs.»
+:::
+
+:::quiz «Dış döngü 3 kez, içindeki döngü her seferinde 4 kez dönüyor. En içteki satır kaç kez çalışır?¦The outer loop makes 3 rounds, the loop inside it 4 rounds each time. How often does the innermost line run?»
+- [ ] «7 kez¦7 times» => «Turlar toplanmaz. İç döngü, dış döngünün **her** turunda baştan başlar.¦The rounds are not added. The inner loop starts anew in **every** round of the outer one.»
+- [x] «12 kez¦12 times» => «Doğru: 3 × 4. Üç sıra, her sırada dört tuğla.¦Right: 3 × 4. Three rows with four bricks each.»
+- [ ] «4 kez¦4 times» => «Bu, yalnız ilk sıradır.¦That is only the first row.»
+:::
+
+## «Sık yapılan hatalar¦Common mistakes»
+| «Ne görüyorsun?¦What do you see?» | «Neden?¦Why?» | «Çare¦Cure» |
+|---|
+| «Döngü bir tur fazla ya da eksik dönüyor.¦The loop makes one round too many or too few.» | «`<` ile `<=` karışmış.¦`<` and `<=` were mixed up.» | «0'dan başla ve `<` kullan: `i < 5` beş turdur.¦Start at 0 and use `<`: `i < 5` is five rounds.» |
+| `expected ';' before '<'` | «Üç bölüm virgülle ayrılmış.¦The three parts are separated by commas.» | «`for (int i = 0; i < 3; i++)`: araya `;` gelir.¦`for (int i = 0; i < 3; i++)`: they need `;` between them.» |
+| «İş yalnız bir kez yapılıyor.¦The job is done only once.» | «`for (…);` satırının sonunda `;` var.¦There is a `;` at the end of `for (…);`.» | «O `;` işaretini sil.¦Delete that `;`.» |
+| `'i' was not declared` | «`i` döngüden sonra kullanılmış; kutu döngüyle birlikte yok olur.¦`i` was used after the loop; the box vanishes with the loop.» | «Gerekiyorsa kutuyu döngüden önce yap.¦If you need it later, make the box before the loop.» |
+| «Kart dondu.¦The board is frozen.» | «`while` koşulunu değiştiren bir şey yok.¦Nothing changes the condition of the `while`.» | «Döngünün içine bak: ne zaman bitecek?¦Look inside the loop: when will it end?» |
+
+## «Kısaca¦In short»
+- «`for`: tur sayısını biliyorsan. Başla, sor, yap, say.¦`for`: when you know the number of rounds. Start, ask, do, count.»
+- «`while`: yalnız koşulu biliyorsan.¦`while`: when you know only the condition.»
+- «İçteki döngü, dıştakinin her turunda baştan başlar.¦An inner loop starts anew in every round of the outer one.»
+- «Her döngüye sor: seni ne bitirecek?¦Ask every loop: what will end you?»
+
+:::deep «Karmaşıklık: veri büyüyünce süre nasıl büyür?¦Complexity: how does the time grow with the data?»
+«Bir döngünün süresi iki şeye bağlıdır: bir turun kaç darbe tuttuğuna ve kaç tur döndüğüne. n uzunluğunda bir listede üç iş simüle edilen Uno'da Timer1 ile ölçüldü (avr-gcc 7.3, `-Os`, 16 MHz):¦The time of a loop depends on two things: the cycles of one round and the number of rounds. Three jobs on a list of length n were measured with Timer1 on the simulated Uno (avr-gcc 7.3, `-Os`, 16 MHz):»
+
+| n | «yarıya bölerek arama, O(log n)¦halving search, O(log n)» | «toplama, O(n)¦sum, O(n)» | «her çifti karşılaştırma, O(n²)¦comparing every pair, O(n²)» |
+|---|
+| 10 | «67 darbe¦67 cycles» | 132 | 797 |
+| 20 | 87 | 252 | «2 882¦2,882» |
+| 50 | 124 | 612 | «16 937¦16,937» |
+| 100 | «143 (8,9 µs)¦143 (8.9 µs)» | «1 212 (76 µs)¦1,212 (76 µs)» | «66 362 (4,1 ms)¦66,362 (4.1 ms)» |
+
+:::svg
+<svg viewBox="0 0 760 300">
+<path d="M80 250V24M80 250H716" stroke="var(--dim)" stroke-width="2" fill="none"/>
+<g stroke="var(--line)" stroke-width="1"><path d="M80 197.6H700M80 145.2H700M80 92.8H700M80 40.4H700"/></g>
+<g fill="var(--dim)" font-size="13" text-anchor="end"><text x="72" y="254">0</text><text x="72" y="202">1 ms</text><text x="72" y="150">2 ms</text><text x="72" y="97">3 ms</text><text x="72" y="45">4 ms</text></g>
+<g fill="var(--dim)" font-size="13" text-anchor="middle"><text x="142" y="270">10</text><text x="204" y="270">20</text><text x="390" y="270">50</text><text x="700" y="270">100</text><text x="545" y="270">n</text></g>
+<path d="M142 247.4L204 240.6L266 230.4L328 215.2L390 194.5L452 171.7L514 143.5L576 110.9L638 73.9L700 32.7" stroke="var(--bad)" stroke-width="3" fill="none"/>
+<path d="M142 249.6L390 248L700 246" stroke="var(--good)" stroke-width="3" fill="none"/>
+<g fill="var(--bad)"><circle cx="142" cy="247.4" r="4"/><circle cx="204" cy="240.6" r="4"/><circle cx="390" cy="194.5" r="4"/><circle cx="700" cy="32.7" r="4"/></g>
+<text x="540" y="84" text-anchor="end" fill="var(--bad)" font-size="15">«her çift: n iki katına çıkınca süre 4 kat¦every pair: twice the n, four times the time»</text>
+<text x="700" y="236" text-anchor="end" fill="var(--good)" font-size="15">«toplama: n iki katına çıkınca süre 2 kat¦sum: twice the n, twice the time»</text>
+<text x="390" y="292" text-anchor="middle" fill="var(--dim)" font-size="13">«Noktalar ölçülen değerlerdir.¦Dots are measured values.»</text>
+</svg>
+:::
+
+:::math
+«toplama:   t ≈ (12 n + 12) / f   →   n = 100:  1212 / 16 MHz = 75,8 µs¦sum:   t ≈ (12 n + 12) / f   →   n = 100:  1212 / 16 MHz = 75.8 µs»
+«çift sayısı = n (n − 1) / 2   →   n = 100:  4950 çift, çift başına ≈ 13,4 darbe¦pairs = n (n − 1) / 2   →   n = 100:  4950 pairs, ≈ 13.4 cycles each»
+:::
+
+«**Büyük O** gösterimi sabit çarpanları atar, yalnız büyüme biçimini söyler: O(n²) bir iş yeterince büyük n için her O(n) işten yavaştır. Küçük n için ise çarpan belirleyicidir; 10 elemanlı listeyi yarıya bölerek aramak düz aramaya göre çok şey kazandırmaz. Yarıya bölmenin ayrıca bir şartı vardır: liste **sıralı** olmalıdır.¦**Big O** notation drops constant factors and names only the shape of the growth: for a large enough n, an O(n²) job is slower than every O(n) job. For a small n the factor decides; searching 10 entries by halving gains little over a plain search. Halving also has a condition: the list must be **sorted**.»
+:::end
+
+:::deep «Bitmeyen döngü: üç neden, bir kural¦The loop that never ends: three causes, one rule»
+«**1. Sayaç türü küçük.** `byte` 0 ile 255 arasını tutar. Şu iki döngü hiç bitmez; `-Wextra` ikisi için de “comparison is always true” uyarısı verir:¦**1. The type of the counter is too small.** A `byte` holds 0 to 255. These two loops never end; `-Wextra` warns “comparison is always true” for both:»
+
+```
+for (byte i = 0; i < 300; i++)    // 255 + 1 becomes 0
+for (byte i = 9; i >= 0; i--)     // 0 - 1 becomes 255
+```
+
+«**2. Derleyici değişkenin değiştiğini görmez.** Bir kesmenin değiştirdiği `ready` için `while (!ready) {}` yazılırsa, avr-gcc 7.3 onu **bir kez** okur ve sonra kendi üstüne atlayan tek bir komut üretir. `volatile bool ready` yazınca her turda yeniden okur.¦**2. The compiler does not see the variable change.** For a `ready` that an interrupt sets, avr-gcc 7.3 turns `while (!ready) {}` into **one** reading and then a single instruction that jumps to itself. With `volatile bool ready` it reads in every round.»
+
+```
+without volatile:   lds r24, ready         with volatile:   L: lds  r24, ready
+                    cpse r24, r1                               and  r24, r24
+                    rjmp END                                   breq L
+                    L: rjmp L
+                    END:
+```
+
+«Bunu yapmaya hakkı vardır: döngünün içinde `ready`'yi değiştiren bir şey yoktur ve sıradan bir değişkeni okumak gözlenebilir davranış değildir. Standart daha ileri gider; her iş parçacığının sonunda biteceğini, giriş çıkış ya da eşzamanlama yapacağını veya `volatile` bir nesneye erişeceğini varsaymaya izin verir ([intro.progress]). Derleyici böyle bir döngüyü tümüyle silebilir de. `while (true) {}` gibi açıkça bitmeyen boş döngüyü güncel taslak bu varsayımın dışında tutar ([stmt.iter.general]); C++11'de bu istisna yazmaz, ama avr-gcc onu yine de silmez.¦It has the right to do so: nothing inside the loop changes `ready`, and reading an ordinary variable is not observable behaviour. The standard goes further and allows the assumption that every thread will at some point end, do input or output, synchronise, or access a `volatile` object ([intro.progress]). The compiler may even remove such a loop altogether. The current draft exempts a plainly endless empty loop such as `while (true) {}` ([stmt.iter.general]); C++11 has no such exemption, but avr-gcc keeps the loop all the same.»
+
+«**3. Beklenen olay hiç gelmez.** Kablo çıkmıştır, algılayıcı bozuktur. Meslekte kural şudur: dış dünyayı bekleyen her döngünün **zaman sınırı** olur.¦**3. The awaited event never comes.** A cable is loose, a sensor is broken. The professional rule: every loop that waits for the outside world has a **time limit**.»
+
+```
+unsigned long start = millis();
+while (!sensorReady()) {
+  if (millis() - start > 100) return false;   // give up after 100 ms
+}
+```
+
+«Kartın `loop`'u da böyle çalışır: çekirdeğin `main` fonksiyonu `for (;;)` içinde `loop()` çağırır. Gömülü programda bitmeyen ana döngü hata değil, tasarımdır; tehlikeli olan içerideki sınırsız beklemedir.¦The `loop` of the board works the same way: the `main` function of the core calls `loop()` inside a `for (;;)`. In an embedded program the endless main loop is design, not a mistake; the danger is the unlimited waiting inside it.»
+:::end
+
+:::deep «for, while, do-while; break ve continue'nun tuzağı¦for, while, do-while; and the trap in continue»
+«Her `for`, bir `while` olarak yazılabilir. Soldaki ile sağdaki aynı işi yapar. İki küçük fark vardır: `for`'daki `i` döngüyle birlikte yok olur; öbürü, aşağıdaki `continue`'dur:¦Every `for` can be written as a `while`. Left and right do the same. There are two small differences: the `i` of the `for` vanishes with the loop, and the other one is `continue`, further down:»
+
+```
+for (int i = 0; i < 5; i++) {        int i = 0;
+  job(i);                            while (i < 5) {
+}                                      job(i);
+                                       i++;
+                                     }
+```
+
+| «Döngü¦Loop» | «Ne zaman sorar?¦When does it ask?» | «En az kaç tur?¦Fewest rounds» | «Nerede?¦Where?» |
+|---|
+| `for` | «turdan önce¦before the round» | 0 | «sayı belli¦the number is known» |
+| `while` | «turdan önce¦before the round» | 0 | «bir olay beklenir¦waiting for an event» |
+| `do { … } while (…);` | «turdan sonra¦after the round» | 1 | «önce ölç, sonra bak: yeniden mi?¦measure first, then ask: again?» |
+
+- «**`break`** döngüden hemen çıkar. Aradığını bulunca aramayı bitirir.¦**`break`** leaves the loop at once. It ends a search when the thing is found.»
+- «**`continue`** turun kalanını atlar. `for`'da sayaç yine artar, çünkü `i++` döngünün başlığındadır. `while`'da ise `i++` gövdededir ve o da **atlanır**:¦**`continue`** skips the rest of the round. In a `for` the counter still goes up, because `i++` stands in the head of the loop. In a `while` the `i++` is in the body and is **skipped as well**:»
+
+```
+int i = 0;
+while (i < 5) {
+  if (i == 2) continue;   // i stays 2 for ever: the loop never ends
+  Serial.println(i);
+  i++;
+}
+```
+
+«Denendi: 0 ve 1 yazar, sonra donar. `for` ile yazılınca 0, 1, 3, 4 çıkar ve biter. İç içe iki döngüde `break` yalnız **içtekinden** çıkar; ikisinden birden çıkmanın düzenli yolu, döngüleri bir [işleve](lesson:02-03-functions) koyup `return` demektir.¦Tried: it prints 0 and 1 and freezes. Written with `for` it prints 0, 1, 3, 4 and ends. With two nested loops `break` leaves only the **inner** one; the tidy way out of both is to put them into a [function](lesson:02-03-functions) and `return`.»
+:::end
+
+:::deep «Derleyici döngünü siler mi?¦Can the compiler delete your loop?»
+«Eski kitaplarda şu “bekleme” yazar: `for (long i = 0; i < 1000000; i++);`. Uno'da ölçünce **0 darbe** sürer. avr-gcc 7.3 döngünün hiçbir etkisi olmadığını görür ve onu bütünüyle siler; geriye tek bir `ret` komutu kalır. Bir döngünün **gözlenebilir** bir etkisi yoksa derleyici onu yapmak zorunda değildir ([değişken](lesson:01-05-variables) dersindeki kural).¦Old books show this “delay”: `for (long i = 0; i < 1000000; i++);`. Measured on an Uno it takes **0 cycles**. avr-gcc 7.3 sees that the loop has no effect and deletes it altogether; all that remains is a single `ret`. If a loop has no **observable** effect, the compiler need not carry it out (the rule from the lesson on [variables](lesson:01-05-variables)).»
+
+| «Kaynak kod¦Source code» | «Simülatörde ölçülen¦Measured in the simulator» |
+|---|
+| «1 000 000 boş tur¦1,000,000 empty rounds» | «0 darbe: silindi¦0 cycles: deleted» |
+| «1'den 100'e kadar topla¦add 1 to 100» | «6 darbe: sonuç (5050) derlerken hesaplandı¦6 cycles: the result (5050) was worked out during the build» |
+| «1000 tur, `volatile` kutuya `i` yaz¦1000 rounds, write `i` into a `volatile` box» | «11 001 darbe: tur başına 11¦11,001 cycles: 11 per round» |
+| «1000 tur, sayaç aşağı doğru¦1000 rounds, counting down» | «8 001 darbe: tur başına 8¦8,001 cycles: 8 per round» |
+| «1000 tur, sayacın kendisi `volatile`¦1000 rounds, the counter itself `volatile`» | «19 029 darbe: tur başına 19¦19,029 cycles: 19 per round» |
+
+- «**Beklemek için** `delay`, `delayMicroseconds` ya da [millis](lesson:04-01-millis) kullan; boş döngünün süresi derleyiciye, ayarına ve karta göre değişir.¦**To wait**, use `delay`, `delayMicroseconds` or [millis](lesson:04-01-millis); the time of an empty loop depends on the compiler, its settings and the board.»
+- «**Hız ölçerken** aynı kural seni aldatır: sonucu hiç kullanmazsan ölçtüğün iş silinmiş olabilir. Sonucu yazdır ya da `volatile` bir kutuya koy.¦**When you measure speed** the same rule fools you: if you never use the result, the job you measure may have been deleted. Print the result or put it into a `volatile` box.»
+- «**Aşağı saymak** burada daha ucuzdur, çünkü eksiltme sıfıra varınca bayrağı kendi kurar; ayrıca karşılaştırma gerekmez. Kazanç, tur çok kısa olduğunda önemlidir. Okunabilirliği bozuyorsa değmez.¦**Counting down** is cheaper here, because the subtraction sets the flag itself when it reaches zero; no extra comparison is needed. The gain matters only when a round is very short. If it makes the code harder to read, it is not worth it.»
+:::end
+
+:::deep «Alıştırmalar ve yanıtları¦Exercises and answers»
+«**Orta.** 1'den 100'e kadar sayıları topla. Sonra dersteki çift sayısı formülüne benzer kısa bir yol bul ve iki sonucu karşılaştır.¦**Middle.** Add the numbers from 1 to 100. Then find a short way, like the formula for pairs in this lesson, and compare the two results.»
+
+```
+int sum = 0;
+for (int i = 1; i <= 100; i++) sum += i;      // 5050
+int quick = 100 * 101 / 2;                    // 5050
+```
+
+«Neden: sayıları ucundan eşle: 1 + 100, 2 + 99, 3 + 98… 50 çift, her biri 101. Genel olarak n (n + 1) / 2. Tuzak: n = 181'den başlayarak ara sonuç `int`'e sığmaz (181 × 182 = 32 942, sınır 32 767); o zaman `(long)n * (n + 1) / 2` yazılır.¦Why: pair the numbers from both ends: 1 + 100, 2 + 99, 3 + 98… 50 pairs of 101. In general n (n + 1) / 2. The trap: from n = 181 on, the result on the way does not fit into an `int` (181 × 182 = 32,942, the limit is 32,767); then write `(long)n * (n + 1) / 2`.»
+
+«**Zor.** 2'den 50'ye kadar **asal** sayıları yazdır (yalnız 1'e ve kendine bölünenler). Kaç bölme yaptığını da say. Sonra bölme sayısını en az onda birine indir. İpucu: 36 = 4 × 9; bölenlerden küçük olanı hiçbir zaman karekökten büyük olamaz.¦**Hard.** Print the **prime** numbers from 2 to 50 (those that only 1 and themselves divide). Count how many divisions you make. Then cut that number to a tenth or less. Hint: 36 = 4 × 9; the smaller one of two divisors is never larger than the square root.»
+
+:::run
+int countDivisions(bool clever) {
+  int divisions = 0;
+  for (int n = 2; n <= 50; n++) {
+    bool prime = true;
+    for (int d = 2; clever ? d * d <= n : d < n; d++) {   // «akıllı: karekökte dur¦clever: stop at the root»
+      divisions++;
+      if (n % d == 0) {                                   // «kalan 0: bölündü¦remainder 0: it divides»
+        prime = false;
+        if (clever) break;                                // «bir bölen yeter¦one divisor is enough»
+      }
+    }
+    if (prime && clever) {
+      Serial.print(n);
+      Serial.print(' ');
+    }
+  }
+  return divisions;
+}
+
+void setup() {
+  Serial.begin(9600);
+  int all = countDivisions(false);
+  int clever = countDivisions(true);
+  Serial.println();
+  Serial.print("«butun bolmeler: ¦all divisions: »");
+  Serial.println(all);
+  Serial.print("«akilli yol: ¦clever way: »");
+  Serial.println(clever);
+}
+
+void loop() {
+}
+:::
+
+:::math
+«hepsi:  0 + 1 + 2 + … + 48 = 48 × 49 / 2 = 1176        akıllı:  95        oran 12¦all:  0 + 1 + 2 + … + 48 = 48 × 49 / 2 = 1176        clever:  95        ratio 12»
+:::
+
+«İki ayrı kazanç birleşti: `break` asal olmayanları ilk bölende bırakır, karekök sınırı asalları erken bitirir. Daha hızlı bir işlemci iki yolu da aynı oranda hızlandırırdı. Daha iyi bir döngü ise işin kendisini 12'de birine indirdi ve n büyüdükçe bu kazanç artar.¦Two gains came together: `break` drops the others at their first divisor, and the limit at the root ends the primes early. A faster processor would speed up both ways by the same factor. A better loop cut the work itself to one twelfth, and this gain grows with n.»
+:::end
+
+:::sources
+- ISO C++, *Working Draft*, [stmt.iter], «döngüler ve bitmeyen boş döngü¦loops and the trivial infinite loop» <https://eel.is/c++draft/stmt.iter>
+- ISO C++, *Working Draft*, [intro.progress], «ilerleme varsayımı¦forward progress» <https://eel.is/c++draft/intro.progress>
+- Pat Morin, *Open Data Structures (C++)*, 1.3.3, «büyük O gösterimi¦asymptotic notation» <https://opendatastructures.org/ods-cpp/1_3_Mathematical_Background.html>
+- NIST, *Dictionary of Algorithms and Data Structures*, “binary search”, «yarıya bölerek arama, sıralı liste şartı¦halving search, sorted list» <https://xlinux.nist.gov/dads/HTML/binarySearch.html>
+- Arduino, *ArduinoCore-avr*, main.cpp, «loop'u çağıran döngü¦the loop that calls loop» <https://github.com/arduino/ArduinoCore-avr/blob/master/cores/arduino/main.cpp>
+:::

@@ -1,0 +1,241 @@
+group: «WiFi¦WiFi»
+---
+# WiFi
+«Kartın WiFi'sini yöneten nesne.¦The object that controls the WiFi of the board.»
+use: #include <WiFi.h>
+use: WiFi.begin(name, password)
+trap: «`#include <WiFi.h>` ESP32 içindir; ESP8266'da `#include <ESP8266WiFi.h>` yazılır. “No such file” hatası çoğunlukla bundan gelir.¦`#include <WiFi.h>` is for ESP32; on ESP8266 write `#include <ESP8266WiFi.h>`. The error “No such file” usually comes from this.»
+see: WiFi.begin WiFi.status WiFi.mode WiFiClient
+lesson: 10-01-wifi
+# WiFi.begin
+«Kartı bir WiFi ağına bağlamaya başlar.¦Starts connecting the board to a WiFi network.»
+use: WiFi.begin(name, password)
+param: name = «ağın adı (SSID)¦name of the network (SSID)»
+param: password = «ağın şifresi; açık ağda yazılmaz¦password; left out for an open network»
+code:
+#include <WiFi.h>
+
+void setup() {
+  Serial.begin(115200);
+  WiFi.begin("name", "password");
+  while (WiFi.status() != WL_CONNECTED) {
+    delay(250);
+    Serial.print('.');
+  }
+  Serial.println(WiFi.localIP());
+}
+
+void loop() {
+}
+:end
+trap: «Komut bağlanmayı beklemez; `WiFi.status()` `WL_CONNECTED` olana kadar ağ kullanılamaz.¦The command does not wait; you cannot use the network until `WiFi.status()` is `WL_CONNECTED`.»
+trap: «ESP8266 ve klasik ESP32 yalnız 2,4 GHz ağları görür. Yalnız 5 GHz yayın yapan ağa bağlanamaz.¦ESP8266 and the classic ESP32 see only 2.4 GHz networks. They cannot join a network that sends only on 5 GHz.»
+trap: «Şifreyi paylaşacağın dosyaya yazma. Ayrı bir `secrets.h` dosyasına koy ve onu paylaşma.¦Do not write the password into a file you share. Put it into a separate `secrets.h` and keep that file to yourself.»
+boards: «ESP32: `#include <WiFi.h>`, ESP8266: `#include <ESP8266WiFi.h>`. Uno ve Nano'da WiFi yoktur.¦ESP32: `#include <WiFi.h>`, ESP8266: `#include <ESP8266WiFi.h>`. Uno and Nano have no WiFi.»
+see: WiFi.status WiFi.localIP WiFi.mode
+lesson: 10-01-wifi
+# WiFi.status
+«WiFi bağlantısının durumunu verir.¦Gives the state of the WiFi connection.»
+use: WiFi.status()
+gives: «`WL_CONNECTED`: bağlı, `WL_DISCONNECTED`: bağlı değil, `WL_NO_SSID_AVAIL`: ağ bulunamadı, `WL_CONNECT_FAILED`: bağlanamadı, `WL_CONNECTION_LOST`: koptu¦`WL_CONNECTED`: connected, `WL_DISCONNECTED`: not connected, `WL_NO_SSID_AVAIL`: network not found, `WL_CONNECT_FAILED`: failed, `WL_CONNECTION_LOST`: lost»
+code:
+#include <WiFi.h>
+
+void setup() {
+  Serial.begin(115200);
+  WiFi.begin("name", "password");
+}
+
+void loop() {
+  Serial.println(WiFi.status() == WL_CONNECTED ? "online" : "offline");
+  delay(1000);
+}
+:end
+trap: «`while (WiFi.status() != WL_CONNECTED);` ağ yoksa sonsuza kadar bekler. Süre sınırı koy ve ağsız da çalışacak yolu düşün.¦`while (WiFi.status() != WL_CONNECTED);` waits for ever without the network. Add a time limit and plan what the board does offline.»
+see: WiFi.begin WiFi.disconnect
+# WiFi.localIP
+«Kartın ağdaki adresini verir.¦Gives the address of the board in the network.»
+use: WiFi.localIP()
+gives: «IP adresi; bağlı değilken 0.0.0.0¦The IP address; 0.0.0.0 while not connected»
+code:
+#include <WiFi.h>
+
+void setup() {
+  Serial.begin(115200);
+  WiFi.begin("name", "password");
+}
+
+void loop() {
+  if (WiFi.status() == WL_CONNECTED) Serial.println(WiFi.localIP());
+  delay(2000);
+}
+:end
+trap: «Adres her açılışta değişebilir. Sabit olması için modemde bu karta adres ayır.¦The address can change at every start. Reserve one for the board in your router to keep it fixed.»
+see: WiFi.begin WiFi.softAP
+# WiFi.RSSI
+«Bağlı olunan ağın sinyal gücünü verir.¦Gives the signal strength of the connected network.»
+use: WiFi.RSSI()
+gives: «dBm olarak eksi bir sayı; 0'a yakın olan daha güçlüdür¦A negative number in dBm; the closer to 0, the stronger»
+code:
+#include <WiFi.h>
+
+void setup() {
+  Serial.begin(115200);
+  WiFi.begin("name", "password");
+}
+
+void loop() {
+  if (WiFi.status() == WL_CONNECTED) Serial.println(WiFi.RSSI());
+  delay(1000);
+}
+:end
+trap: «-50, -80'den **güçlüdür**. Eksi işareti yüzünden karşılaştırmayı ters yazma.¦-50 is **stronger** than -80. Do not turn the comparison around because of the minus sign.»
+trap: «ESP32'de bağlantı yokken 0 verir; bu en güçlü sinyal demek değildir. Önce `WiFi.status()` ile bak.¦On ESP32 it gives 0 without a connection, which does not mean the best signal. Check `WiFi.status()` first.»
+see: WiFi.status WiFi.scanNetworks
+# WiFi.mode
+«WiFi'nin nasıl çalışacağını seçer: ağa bağlanan, ağ kuran, ikisi birden ya da kapalı.¦Chooses how WiFi works: joins a network, makes one, both, or off.»
+use: WiFi.mode(mode)
+param: mode = «`WIFI_STA`: ağa bağlan, `WIFI_AP`: ağ kur, `WIFI_AP_STA`: ikisi, `WIFI_OFF`: kapat¦`WIFI_STA`: join a network, `WIFI_AP`: make a network, `WIFI_AP_STA`: both, `WIFI_OFF`: off»
+gives: «Başarılıysa `true`¦`true` when it worked»
+code:
+#include <WiFi.h>
+
+void setup() {
+  Serial.begin(115200);
+  WiFi.mode(WIFI_STA);
+  WiFi.begin("name", "password");
+}
+
+void loop() {
+}
+:end
+trap: «`WiFi.begin` açık olan kipe eklenir: daha önce `softAP` çağırdıysan kart kendi ağını yayınlamayı sürdürür. Yalnız ağa bağlanmak için `WIFI_STA` seç.¦`WiFi.begin` adds to the mode that is on: after `softAP` the board goes on sending out its own network. Choose `WIFI_STA` when it should only join one.»
+see: WiFi.begin WiFi.softAP
+# WiFi.softAP
+«Kartın kendi WiFi ağını kurar; telefon doğrudan karta bağlanır.¦Lets the board make its own WiFi network; a phone can connect to the board directly.»
+use: WiFi.softAP(name)
+use: WiFi.softAP(name, password)
+param: name = «kurulacak ağın adı¦name of the new network»
+param: password = «en az 8 karakter; yazmazsan ağ açıktır¦at least 8 characters; without it the network is open»
+gives: «Başarılıysa `true`¦`true` when it worked»
+code:
+#include <WiFi.h>
+
+void setup() {
+  Serial.begin(115200);
+  if (WiFi.softAP("my-board", "12345678")) {
+    Serial.println(WiFi.softAPIP());
+  }
+}
+
+void loop() {
+}
+:end
+trap: «8 karakterden kısa şifrede ağ kurulmaz ve `false` döner.¦With a password shorter than 8 characters no network appears and you get `false`.»
+trap: «Bu ağda internet yoktur; telefon bu yüzden mobil veriye geçebilir.¦This network has no internet, so a phone may switch back to mobile data.»
+see: WiFi.mode WiFi.localIP
+# WiFi.disconnect
+«Ağ bağlantısını keser.¦Leaves the network.»
+use: WiFi.disconnect()
+use: WiFi.disconnect(off)
+param: off = «`true`: WiFi'yi de kapatır¦`true`: also switches WiFi off»
+gives: «Başarılıysa `true`¦`true` when it worked»
+code:
+#include <WiFi.h>
+
+void setup() {
+  Serial.begin(115200);
+  WiFi.begin("name", "password");
+  delay(5000);
+  WiFi.disconnect(true);
+  Serial.println("WiFi off");
+}
+
+void loop() {
+}
+:end
+trap: «Bağlantı kendiliğinden kopunca buna gerek yoktur: ESP32 olağan ayarda yeniden bağlanır.¦You do not need it after a lost connection: an ESP32 connects again by itself by default.»
+see: WiFi.begin WiFi.mode
+# WiFi.scanNetworks
+«Çevredeki WiFi ağlarını arar.¦Searches for WiFi networks nearby.»
+use: WiFi.scanNetworks()
+use: WiFi.SSID(i)
+use: WiFi.RSSI(i)
+param: i = «bulunan ağın sırası, 0'dan başlar¦number of the network found, counted from 0»
+gives: «Bulunan ağ sayısı¦The number of networks found»
+code:
+#include <WiFi.h>
+
+void setup() {
+  Serial.begin(115200);
+  WiFi.mode(WIFI_STA);
+  int n = WiFi.scanNetworks();
+  for (int i = 0; i < n; i++) {
+    Serial.printf("%s %d\n", WiFi.SSID(i).c_str(), (int)WiFi.RSSI(i));
+  }
+}
+
+void loop() {
+}
+:end
+trap: «Arama birkaç saniye sürer ve program o sırada bekler.¦The search takes some seconds, and the program waits meanwhile.»
+see: WiFi.begin WiFi.RSSI
+# WiFiClient
+«Ağdaki bir sunucuyla konuşan bağlantı; `Serial` gibi okunur ve yazılır.¦A connection to a server; you read and write it like `Serial`.»
+use: client.connect(host, port)
+use: client.print(text)
+use: client.available()
+use: client.stop()
+param: host = «sunucunun adı ya da IP adresi¦name or IP address of the server»
+param: port = «kapı numarası; web için 80¦port number; 80 for the web»
+gives: «`connect`: bağlandıysa 0'dan farklı¦`connect`: not 0 when it is connected»
+code:
+#include <WiFi.h>
+void setup() {
+  Serial.begin(115200);
+  WiFi.begin("name", "password");
+  while (WiFi.status() != WL_CONNECTED) delay(100);
+  WiFiClient client;
+  if (!client.connect("example.com", 80)) return;
+  client.print("GET / HTTP/1.0\r\nHost: example.com\r\n\r\n");
+  while (client.connected() || client.available()) {
+    if (client.available()) Serial.write(client.read());
+  }
+  client.stop();
+}
+void loop() {
+}
+:end
+trap: «Cevap parça parça gelir. `available()` 0 ise bitmiş sayma; `connected()` ile birlikte bak.¦The answer arrives in pieces. 0 from `available()` does not mean the end; check `connected()` too.»
+trap: «Bu bağlantı şifresizdir; şifre ve anahtar gönderme. Bunun için `NetworkClientSecure` (ESP8266: `WiFiClientSecure`) kullan.¦This connection is not encrypted; do not send passwords or keys. Use `NetworkClientSecure` (ESP8266: `WiFiClientSecure`) for that.»
+see: WiFi.begin Stream HTTPClient
+# HTTPClient
+«Bir web adresinden veri alır ya da ona gönderir.¦Gets data from a web address or sends data to it.»
+use: http.begin(url)
+use: http.GET()
+use: http.getString()
+use: http.end()
+param: url = «adres, `"http://..."`¦address, `"http://..."`»
+gives: «`GET`: sunucunun cevap kodu (200 = tamam); eksi sayı bağlantı hatası¦`GET`: the code of the server (200 = fine); a negative number is a connection error»
+code:
+#include <WiFi.h>
+#include <HTTPClient.h>
+void setup() {
+  Serial.begin(115200);
+  WiFi.begin("name", "password");
+  while (WiFi.status() != WL_CONNECTED) delay(100);
+  HTTPClient http;
+  http.begin("http://example.com/");
+  int code = http.GET();
+  Serial.println(code);
+  if (code == HTTP_CODE_OK) Serial.println(http.getString());
+  http.end();
+}
+void loop() {
+}
+:end
+trap: «Kodu denetlemeden metni okuma: 404 sayfası da bir metindir.¦Do not read the text without checking the code: a 404 page is a text too.»
+trap: «`getString()` cevabın tamamını RAM'e alır. Büyük cevapları `http.getStream()` ile parça parça oku.¦`getString()` puts the whole answer into RAM. Read large answers piece by piece with `http.getStream()`.»
+boards: «ESP8266'da `#include <ESP8266HTTPClient.h>` ve `http.begin(client, url)` yazılır.¦On ESP8266 write `#include <ESP8266HTTPClient.h>` and `http.begin(client, url)`.»
+see: WiFiClient WiFi.status
+lesson: 10-02-ip-tcp-http

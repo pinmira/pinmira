@@ -1,0 +1,288 @@
+track: families
+title: «Hangi pil? Kapasite, güç, sızıntı, soğuk¦Which battery? Capacity, strength, leakage, cold»
+goal: «İşine uyan pili seçebilir, ne kadar süreceğini sızıntısıyla birlikte hesaplayabilir ve pil bitmeden kartına haber verdirebilirsin.¦You can choose a battery that fits the job, work out its life including its own leakage, and let your board warn you before it is empty.»
+minutes: 19
+words: «Kapasite¦Capacity» = «Pilin verebildiği toplam yük, mAh ile yazılır¦All the charge a battery can give, written in mAh»; «İç direnç¦Internal resistance» = «Pilin kendi içindeki direnç; akım artınca gerilimi düşürür¦The resistance inside the battery itself; it lowers the voltage when the current rises»; «Kendi kendine boşalma¦Self-discharge» = «Pilin rafta dururken de azalması¦A battery getting emptier even on the shelf»; «Koruma devresi¦Protection circuit» = «Lityum pili aşırı dolmaktan, boşalmaktan ve kısa devreden ayıran küçük devre¦A small circuit that disconnects a lithium cell when it is overcharged, too empty or shorted»
+---
+«Yola çıkarken su şişesi seçiyorsun. Büyüklüğüne bakarsın, ama yalnız ona değil: ağzı dar mı, sızdırıyor mu, soğukta donar mı? Pil de böyle seçilir. Üstünde yazan sayı yalnız **büyüklüktür**.¦You choose a water bottle for a trip. You look at its size, but not only at that: is the mouth narrow, does it leak, will it freeze? A battery is chosen the same way. The number printed on it is only its **size**.»
+
+:::svg
+<svg viewBox="0 0 760 226">
+<g fill="var(--ink)" font-size="16" font-weight="600" text-anchor="middle"><text x="95" y="24">«büyüklük¦size»</text><text x="285" y="24">«ağız¦mouth»</text><text x="475" y="24">«sızıntı¦leak»</text><text x="665" y="24">«soğuk¦cold»</text></g>
+<g fill="var(--live)" fill-opacity="0.75"><rect x="33" y="84" width="60" height="94" rx="8"/><rect x="117" y="138" width="36" height="40" rx="6"/><rect x="215" y="96" width="56" height="82" rx="8"/><rect x="299" y="96" width="56" height="82" rx="8"/><rect x="445" y="112" width="60" height="66" rx="8"/><rect x="635" y="140" width="60" height="38" rx="8"/></g>
+<rect x="635" y="96" width="60" height="42" rx="5" fill="var(--dim)" fill-opacity="0.55"/>
+<g fill="none" stroke="var(--ink)" stroke-width="2.5"><path d="M55 44V62Q33 66 33 80V170Q33 178 41 178H85Q93 178 93 170V80Q93 66 71 62V44Z"/><path d="M129 108V120Q117 123 117 132V172Q117 178 123 178H147Q153 178 153 172V132Q153 123 141 120V108Z"/><path d="M239 44V62Q215 66 215 80V170Q215 178 223 178H263Q271 178 271 170V80Q271 66 247 62V44Z"/><path d="M307 44V62Q299 66 299 80V170Q299 178 307 178H347Q355 178 355 170V80Q355 66 347 62V44Z"/><path d="M467 44V62Q445 66 445 80V170Q445 178 453 178H497Q505 178 505 170V80Q505 66 483 62V44Z"/><path d="M657 44V62Q635 66 635 80V170Q635 178 643 178H687Q695 178 695 170V80Q695 66 673 62V44Z"/></g>
+<g fill="var(--live)"><circle cx="517" cy="150" r="4"/><circle cx="522" cy="164" r="4"/><circle cx="526" cy="178" r="4"/></g>
+<g fill="var(--dim)" font-size="14" text-anchor="middle"><text x="95" y="204">«kapasite, mAh¦capacity, mAh»</text><text x="285" y="204">«en büyük akım¦highest current»</text><text x="475" y="204">«rafta azalma¦loss on the shelf»</text><text x="665" y="204">«soğukta zayıflar¦weak in the cold»</text></g>
+</svg>
+:::
+
+| «Pil¦Battery» | «Gerilim, kapasite¦Voltage, capacity» | «İyi olduğu iş¦Good for» | «Dikkat¦Careful» |
+|---|
+| «Düğme pil CR2032¦Coin cell CR2032» | 3 V, 225 mAh | «küçük, çok az akım çeken işler¦tiny things that draw very little» | «ağzı çok dar; **çocuktan uzak**¦a very narrow mouth; **keep away from children**» |
+| «2 × AA alkalin¦2 × AA alkaline» | «3 V, 2500 mAh dolayında¦3 V, about 2500 mAh» | «aylarca uyuyan kart; her yerde bulunur¦a board that sleeps for months; sold everywhere» | «gerilimi yavaş yavaş düşer¦its voltage falls slowly all the time» |
+| «2 × AA şarjlı (NiMH)¦2 × AA rechargeable (NiMH)» | «2,4 V; kapasite üstünde yazar¦2.4 V; capacity printed on it» | «oyuncak, motor: sık kullanılan işler¦toys, motors: things used often» | «rafta çabuk azalır¦loses charge quickly on the shelf» |
+| «Lityum iyon hücre¦Lithium-ion cell» | «3,6 V; 18650 boyunda 3350 mAh¦3.6 V; 3350 mAh in size 18650» | «WiFi'li kart, şarj edilen ürün¦a board with WiFi, rechargeable products» | «koruma devresi ve kendi şarj çipi **şart**¦needs a protection circuit and its own charger chip» |
+| «AA lityum (Li-SOCl₂)¦AA lithium (Li-SOCl₂)» | «3,6 V, 2600 mAh¦3.6 V, 2600 mAh» | «dışarıda yıllarca duran ölçer¦a meter that stays outdoors for years» | «şarj edilmez; büyük akım veremez¦not rechargeable; cannot give large currents» |
+
+:::warn
+«**Lityum pil:** kısa devre yapma, delme, ezme, ısıtma; yalnız ona uygun şarj devresiyle doldur. Şişmiş ya da kendi kendine ısınan pile dokunma, bir büyüğü çağır. **Düğme pil yutulursa hemen acile gidilir:** boğazda takılan pil 2 saat içinde ağır hasar verebilir. Pil yuvasının kapağı vidalı olsun.¦**Lithium cells:** never short, pierce, crush or heat them; charge them only with a circuit made for them. Do not touch a cell that is swollen or gets hot by itself; call an adult. **If a coin cell is swallowed, go to the emergency room at once:** a cell stuck in the gullet can do severe damage within 2 hours. Close the battery case with a screw.»
+:::
+
+## «Pilin gerilimi sabit durmaz¦The voltage of a battery does not stand still»
+«Pil boşaldıkça gerilimi düşer. Kartın bir alt sınırı vardır; oraya gelince kart durur. Pilde kalan ise **işe yaramaz**, hâlâ dolu görünse bile.¦As a battery empties, its voltage falls. A board has a lower limit; when the voltage gets there, the board stops. What is left in the battery is then **of no use**, even if it does not look empty.»
+
+:::svg
+<svg viewBox="0 0 760 276">
+<path d="M70 22V230H740" stroke="var(--dim)" stroke-width="1.5" fill="none"/>
+<g stroke="var(--bad)" stroke-width="2" stroke-dasharray="7 5"><path d="M70 131H738"/><path d="M70 210H738"/></g>
+<path d="M70 55L89 60L128 65L167 70L206 74L264 79L313 84L361 88L410 92L458 95L507 98L555 101L614 107L652 113L682 120L701 128L711 134L720 146L730 164" stroke="var(--good)" stroke-width="3.5" fill="none" stroke-linejoin="round"/>
+<path d="M70 118L78 128L98 138L139 147L208 155L276 161L345 164L414 168L483 171L551 176L620 183L661 190L689 198L716 213L730 223" stroke="var(--accent)" stroke-width="3.5" fill="none" stroke-linejoin="round"/>
+<g font-size="15" font-weight="600"><text x="300" y="66" fill="var(--good)">«1 lityum iyon hücre¦1 lithium-ion cell»</text><text x="300" y="190" fill="var(--accent)">«2 AA alkalin, art arda¦2 AA alkaline in series»</text></g>
+<g fill="var(--bad)" font-size="14"><text x="250" y="125">«ESP32 modülünün alt sınırı: 3,0 V¦lower limit of an ESP32 module: 3.0 V»</text><text x="90" y="204">«Uno'nun çipi: 1,8 V¦chip of the Uno: 1.8 V»</text></g>
+<g fill="var(--dim)" font-size="14"><text x="62" y="70" text-anchor="end">4 V</text><text x="62" y="136" text-anchor="end">3 V</text><text x="62" y="202" text-anchor="end">2 V</text><text x="70" y="250">«dolu¦full»</text><text x="400" y="250" text-anchor="middle">«yarısı kullanıldı¦half used»</text><text x="738" y="250" text-anchor="end">«boş¦empty»</text></g>
+<text x="400" y="272" text-anchor="middle" fill="var(--dim)" font-size="13">«Üretici eğrilerinden okundu: hücre 0,65 A, alkalin 0,1 A, oda sıcaklığı.¦Read from the makers' curves: cell at 0.65 A, alkaline at 0.1 A, room temperature.»</text>
+</svg>
+:::
+
+«Çizimdeki turuncu eğri ilk saatte 3 voltun altına iner: iki AA pil bir ESP32'yi **doğrudan** besleyemez (3,3 V'luk belleği olan türleri en az 3,0 V ister). Aynı piller Uno'nun çipini (tek başına, 4 MHz'te) neredeyse son damlaya kadar besler.¦The orange curve falls below 3 volts within the first hour: two AA cells cannot feed an ESP32 **directly** (the versions with 3.3 V memory need at least 3.0 V). The same cells feed the bare chip of the Uno (at 4 MHz) almost to the last drop.»
+
+## «Dene: pil bekçisi¦Try it: the battery guard»
+«**A0** pilin dinlenirkenki gerilimidir. **D2**'yi basılı tutunca telsiz çalışır ve çok akım çeker. Yarı dolu bir pilde ne değişiyor?¦**A0** is the voltage of the resting battery. While you hold **D2**, the radio works and draws a lot. What changes with a half-empty battery?»
+
+:::run A0 D2
+const float LOW_V = 2.2;         // «altında: pil zayıf¦below: battery low»
+const float OK_V  = 2.5;         // «üstünde: yeniden iyi¦above: good again»
+bool low = false;
+
+void setup() {
+  Serial.begin(9600);
+  pinMode(2, INPUT_PULLUP);
+  pinMode(13, OUTPUT);
+}
+
+void loop() {
+  float rest = 1.8 + analogRead(A0) * 1.4 / 1023;       // 1.8 ... 3.2 V
+  float ohms = 1.2 - 0.9 * (rest - 1.8) / 1.4;          // «iç direnç, boşaldıkça büyür (varsayım)¦internal resistance, grows as it empties (assumed)»
+  float amps = digitalRead(2) == LOW ? 0.3 : 0.005;     // «telsiz açık / kapalı¦radio on / off»
+  float volt = rest - amps * ohms;                      // «kartın gördüğü¦what the board sees»
+
+  if (volt < LOW_V) low = true;                         // «iki eşik: karar titremesin¦two limits: no dithering»
+  if (volt > OK_V)  low = false;
+  digitalWrite(13, low);
+
+  Serial.print(F("«dinlenirken¦resting» "));
+  Serial.print(rest);
+  Serial.print(F(" V | «simdi¦now» "));
+  Serial.print(volt);
+  Serial.println(low ? F(" V  «PIL ZAYIF¦BATTERY LOW»") : F(" V  «iyi¦good»"));
+  delay(400);
+}
+:::
+
+:::note
+«Dinlenen pil seni kandırır. Gerilimi **yük altındayken** ölç: telsiz gönderirken ya da hemen ardından. Program iki eşik kullanır, çünkü telsiz susunca gerilim geri zıplar ([histerezis](lesson:08-01-onoff)). Kartın kendi beslemesini parça eklemeden nasıl ölçtüğü [besleme dersinin](lesson:03-12-supply-pins) derin bölümündedir.¦A resting battery fools you. Measure **under load**: while the radio sends or right after it. The program uses two limits because the voltage jumps back when the radio goes silent ([hysteresis](lesson:08-01-onoff)). How a board measures its own supply without extra parts is in the in-depth part of the [lesson on supply pins](lesson:03-12-supply-pins).»
+:::
+
+:::task
+«Düğmeye basmadan sürgüyü `PIL ZAYIF` yazana kadar indir ve gerilimi not et. Sonra sürgüyü en sağa al, D2'yi basılı tutarak aynısını yap. İki sayı arasındaki fark nereden geliyor? Düğmeyi bırakınca uyarı neden hemen kaybolmuyor?¦Without pressing the button, lower the slider until it says `BATTERY LOW` and note the voltage. Then move the slider all the way to the right and do the same while holding D2. Where does the difference between the two numbers come from? Why does the warning not go away at once when you let go?»
+:::
+
+:::quiz «Saatte bir ölçen, çok az akım çeken küçük bir ölçer 5 yıl dışarıda duracak. Sıradan NiMH mi, alkalin mi?¦A small meter measures once an hour, draws very little and shall stay outdoors for 5 years. Ordinary NiMH or alkaline?»
+- [ ] «NiMH; yeniden doldurulur, daha iyidir.¦NiMH; it can be recharged, so it is better.» => «Bu piller yüklerinin beşte biri ile yarısı arasını bir yılda kendileri kaybeder; ölçer çok az çekse de biterler.¦Such cells lose between a fifth and a half of their charge in a year all by themselves; they end up empty however little the meter draws.»
+- [x] «Alkalin ya da uzun ömürlü bir lityum pil; kendileri az sızdırır.¦Alkaline or a long-life lithium cell; they leak little.» => «Doğru. Az akım çeken işte belirleyici olan sızıntı ve soğuktur, şarj edilebilmek değil.¦Right. For a job with little current, leakage and cold decide, not whether you can recharge.»
+- [ ] «Fark etmez; kapasiteleri benzer.¦It does not matter; the capacities are similar.» => «Şişenin boyu benzer ama birinin altı sızdırıyor.¦The bottles are of similar size, but one of them has a leak.»
+:::
+
+:::quiz «ESP32'li kartı CR2032 ile çalıştırmak istedin. WiFi açılırken kart hep yeniden başlıyor. Pil yeni. Neden?¦You run an ESP32 board from a CR2032. It restarts whenever WiFi comes on. The cell is new. Why?»
+- [ ] «Pilin kapasitesi yetmiyor.¦Its capacity is too small.» => «Kapasite, ne kadar **süreceğini** söyler. Kart ilk saniyede duruyor; sorun o an verilebilen akımdır.¦Capacity says how **long** it lasts. The board stops in the first second; the problem is the current it can give at that moment.»
+- [x] «Pilin iç direnci büyüktür; WiFi'nin akımında gerilim çöker.¦Its internal resistance is large; at the current of WiFi the voltage collapses.» => «Evet. Ağzı dar bir şişeden bir anda bir bardak su alamazsın.¦Yes. You cannot pour a glass at once from a bottle with a narrow mouth.»
+- [ ] «Pil ters takılmıştır.¦The cell is the wrong way round.» => «O zaman kart hiç açılmazdı.¦Then the board would not start at all.»
+:::
+
+:::quiz «Lityum iyon hücreyi, NiMH pil için yapılmış bir şarj aletine takabilir misin?¦May you put a lithium-ion cell into a charger made for NiMH cells?»
+- [ ] «Evet, ikisi de şarjlı pildir.¦Yes, both are rechargeable.» => «Doldurma biçimleri farklıdır. Lityum hücre 4,20 V'ta durdurulmazsa ısınır ve yanabilir.¦They are charged in different ways. A lithium cell that is not stopped at 4.20 V heats up and may catch fire.»
+- [x] «Hayır; lityum hücrenin kendi şarj devresi olmalıdır.¦No; a lithium cell needs its own kind of charger.» => «Doğru. Önce sabit akım, sonra tam 4,20 V'ta sabit gerilim ister ve 0 °C'nin altında doldurulmaz.¦Right. It wants a constant current first, then a constant 4.20 V, and it must not be charged below 0 °C.»
+:::
+
+:::deep «Kapasite tek bir sayı değildir¦Capacity is not one single number»
+«Bir pilin mAh'i, **hangi akımda**, **hangi gerilime kadar** ve **hangi sıcaklıkta** ölçüldüğü söylenmeden anlamsızdır. Aynı AA alkalin pil, 21 °C'de:¦The mAh of a battery mean nothing unless you say **at what current**, **down to what voltage** and **at what temperature** they were measured. The same AA alkaline cell at 21 °C:»
+
+| «Koşul¦Condition» | «Kapasite¦Capacity» | |
+|---|
+| «25 mA, 0,8 V'a kadar¦25 mA, down to 0.8 V» | ≈ 2800 mAh | «grafikten okundu¦read from the chart» |
+| «100 mA, 0,8 V'a kadar¦100 mA, down to 0.8 V» | 2500 mAh | 100 mA × 25 h |
+| «100 mA, **1,2 V**'a kadar¦100 mA, down to **1.2 V**» | 1500 mAh | «kartın erken durursa %40'ı pilde kalır¦if your board stops early, 40% stays in the cell» |
+| «500 mA, 0,8 V'a kadar¦500 mA, down to 0.8 V» | ≈ 1400 mAh | «grafikten okundu¦read from the chart» |
+
+«Farklı gerilimli pilleri mAh ile karşılaştırma; **enerjiye** (Wh = V × Ah) bak:¦Do not compare batteries of different voltage by mAh; look at the **energy** (Wh = V × Ah):»
+
+:::math
+«CR2032:     3 V × 0,225 Ah = 0,7 Wh¦CR2032:     3 V × 0.225 Ah = 0.7 Wh»
+«AA alkalin:   1,2 V (ortalama, varsayım) × 2,5 Ah = 3,0 Wh¦AA alkaline:   1.2 V (average, assumed) × 2.5 Ah = 3.0 Wh»
+«AA Li-SOCl₂:  3,6 V × 2,6 Ah = 9,4 Wh¦AA Li-SOCl₂:  3.6 V × 2.6 Ah = 9.4 Wh»
+«18650 Li-iyon: 3,6 V × 3,35 Ah = 12 Wh¦18650 Li-ion: 3.6 V × 3.35 Ah = 12 Wh»
+:::
+
+«**Soğuk** kapasiteyi yok etmez, ulaşılmaz kılar: tepkimeler yavaşlar, iç direnç büyür. Taze bir AA alkalinin iç direnci 20 °C'de yaklaşık 0,15 Ω, 0 °C'de 0,23 Ω, −20 °C'de 0,4 Ω'dur (Şekil 11'den okundu). Bir 18650 hücre 1C akımda 25 °C'de yaklaşık 3300 mAh, −20 °C'de 2200 mAh verir. Isınınca kalan geri gelir.¦**Cold** does not destroy capacity, it puts it out of reach: the reactions slow down and the internal resistance grows. A fresh AA alkaline cell has about 0.15 Ω at 20 °C, 0.23 Ω at 0 °C and 0.4 Ω at −20 °C (read from figure 11). An 18650 cell at a current of 1C gives about 3300 mAh at 25 °C and 2200 mAh at −20 °C. The rest comes back when it warms up.»
+
+:::warn
+«Lityum iyon hücre soğukta **boşalabilir** ama 0 °C'nin altında **şarj edilmez** (veri sayfası: şarj 0…45 °C, boşalma −20…60 °C). Güneş panelli kutu yapıyorsan şarjı sıcaklık ölçerek kes.¦A lithium-ion cell may be **discharged** in the cold but must **not be charged** below 0 °C (data sheet: charge 0 to 45 °C, discharge −20 to 60 °C). If you build a box with a solar panel, measure the temperature and stop charging.»
+:::
+:::end
+
+:::deep «Sızıntıyı hesaba kat: ömür formülü¦Count the leak: the formula for the life»
+«Pilin yükü Q iki yoldan azalır: kartın çektiği I ve pilin kendi kaybı. Kayıp, içinde kalanla orantılıdır (yılda s oranında):¦The charge Q of a battery shrinks in two ways: the current I of the board and its own loss. The loss is proportional to what is left (a share s per year):»
+
+:::math
+dQ/dt = −I − s·Q        →        t = (1/s) × ln(1 + s × η × C / I)
+«NiMH, η·C = 1600 mAh, s = 0,43 / yıl, I = 30 µA = 263 mAh / yıl:¦NiMH, η·C = 1600 mAh, s = 0.43 / year, I = 30 µA = 263 mAh / year:»
+«t = (1 / 0,43) × ln(1 + 0,43 × 6,1) = 3,0 yıl      (sızıntısız hesap: 6,1 yıl)¦t = (1 / 0.43) × ln(1 + 0.43 × 6.1) = 3.0 years      (without the leak: 6.1 years)»
+:::
+
+| «Pil¦Battery» | «Üreticinin verdiği¦What the maker says» | s | «Eşdeğer akım, s × C¦Equivalent current, s × C» |
+|---|
+| CR2032 | «yılda yaklaşık %1¦about 1% a year» | «0,01¦0.01» | «0,3 µA¦0.3 µA» |
+| AA Li-SOCl₂ | «ilk yılda %1'den az (20 °C)¦less than 1% in the first year (20 °C)» | «0,01¦0.01» | «3 µA¦3 µA» |
+| «AA alkalin¦AA alkaline» | «10 yılda %80'i kalır¦80% left after 10 years» | «0,02¦0.02» | «6 µA¦6 µA» |
+| AA NiMH | «12 ayda %50 – 80'i kalır¦50 to 80% left after 12 months» | «0,43 (%65 için)¦0.43 (for 65%)» | «98 µA (2000 mAh)¦98 µA (2000 mAh)» |
+
+- «Eşdeğer akım, uykuyu nereye kadar kısmanın anlamlı olduğunu söyler: NiMH'de 10 µA ile 5 µA arasında uğraşmak boşunadır. Başka üreticilerin sayıları farklıdır; [pil dersindeki](lesson:11-06-battery) alkalin şartnamesi ilk yılda %10 kayıp yazar. Az sızdıran (*low self-discharge*) NiMH türleri de vardır; “12 ay sonra kalan” satırına bak.¦The equivalent current tells you how far it makes sense to push the sleep current down: with NiMH, fighting for 5 µA instead of 10 µA is wasted effort. Other makers give other numbers; the alkaline specification in the [lesson on batteries](lesson:11-06-battery) allows a loss of 10% in the first year. There are also NiMH types with low self-discharge; look for the line “left after 12 months”.»
+- «**Lityum iyon hücrenin kendisi az sızdırır.** NASA'nın yıllar süren ölçümünde dolu 18650 hücreler 25 °C'de ayda 1,7 mV, %30 dolu olanlar yalnız 0,2 mV kaybetti. Üstündeki koruma devresi (bir örnekte 4 µA) ve şarj çipi ise hiç durmaz. Uzun süre saklayacaksan yaklaşık %30 dolu ve serin tut.¦**The lithium-ion cell itself leaks little.** In a NASA test that ran for years, full 18650 cells lost 1.7 mV a month at 25 °C, and cells charged to 30% only 0.2 mV. But the protection circuit on top (4 µA in one example) and the charger chip never stop. For long storage keep the cell at about 30% and cool.»
+
+«Program beş pili senin akımınla karşılaştırır. **A0** ortalama akımdır; **D2** basılıyken kart WiFi de kullanır (240 mA'lik darbeler).¦The program compares five batteries with your current. **A0** is the average current; while **D2** is held, the board also uses WiFi (pulses of 240 mA).»
+
+:::run A0 D2
+struct Cell { const char *name; int mAh; float lossPerYear; int maxMa; };
+
+const Cell CELLS[] = {
+  { "CR2032        ",  225, 0.01,   20 },     // «0,3 V düşüş / 15 ohm¦0.3 V of drop / 15 ohms»
+  { "2x AA «alkalin ¦alkaline»", 2500, 0.02,  500 },
+  { "2x AA NiMH    ", 2000, 0.43, 2000 },
+  { "AA Li-SOCl2   ", 2600, 0.01,   70 },     // «sürekli sınır; 0,1 s darbede 280 mA¦continuous limit; 280 mA for 0.1 s»
+  { "18650 Li-ion  ", 3350, 0.24, 3250 },     // «ayda %2 varsayım: koruma devresi dahil¦2 % a month assumed, protection circuit included»
+};
+const int MICROAMPS[] = { 5, 10, 30, 100, 300, 1000, 3000 };
+const float USABLE = 0.8;                    // «varsayım¦assumed»
+
+void setup() {
+  Serial.begin(9600);
+  pinMode(2, INPUT_PULLUP);
+}
+
+void loop() {
+  int uA = MICROAMPS[analogRead(A0) * 7L / 1024];
+  int pulse = digitalRead(2) == LOW ? 240 : 10;
+
+  Serial.print(uA);
+  Serial.print(F(" uA, «darbe¦pulses» "));
+  Serial.print(pulse);
+  Serial.println(F(" mA"));
+  for (const Cell &c : CELLS) {
+    float perYear = uA * 8.76;               // «mAh / yıl¦mAh per year»
+    float years = log(1 + c.lossPerYear * USABLE * c.mAh / perYear) / c.lossPerYear;
+    Serial.print(F("  "));
+    Serial.print(c.name);
+    if (pulse > c.maxMa) Serial.println(F("  «olmaz: akim fazla¦no: too much current»"));
+    else { Serial.print(F("  ")); Serial.print(years, 1); Serial.println(F(" «yil¦years»")); }
+  }
+  delay(1500);
+}
+:::
+
+«On yılı aşan sonuçlara inanma: contalar, kutuplar ve kartın kendisi de yaşlanır. CR2032 satırı da iyimserdir: çok az akımla boşalınca iç direnci erken büyür (sonraki bölüm). Üretici CR2032 için 10 – 12 yıl raf ömrü verir.¦Do not trust results beyond ten years: seals, contacts and the board itself age too. The line of the CR2032 is optimistic as well: emptied with a very small current, its internal resistance rises early (next part). The maker of the CR2032 gives a shelf life of 10 to 12 years.»
+:::end
+
+:::deep «İç direnç, darbeler ve yardımcı kondansatör¦Internal resistance, pulses and the helping capacitor»
+:::svg
+<svg viewBox="0 0 760 232">
+<g font-size="16" font-weight="600" text-anchor="middle" fill="var(--ink)"><text x="215" y="22">«CR2032, yarı dolu: 16 Ω¦CR2032, half used: 16 Ω»</text><text x="590" y="22">«2 × AA alkalin, yarı dolu: 0,5 Ω¦2 × AA alkaline, half used: 0.5 Ω»</text></g>
+<g stroke="var(--dim)" stroke-width="1.5" fill="none"><path d="M60 40V196H370"/><path d="M440 40V196H746"/></g>
+<path d="M60 85H140V126Q150 138 170 142H230V100Q240 88 262 85H366" stroke="var(--bad)" stroke-width="3.5" fill="none"/>
+<path d="M440 124H520V125.5H610V124H742" stroke="var(--good)" stroke-width="3.5" fill="none"/>
+<g fill="var(--live)" fill-opacity="0.45"><rect x="140" y="180" width="90" height="16"/><rect x="520" y="180" width="90" height="16"/></g>
+<g fill="var(--ink)" font-size="14" text-anchor="middle"><text x="185" y="172">30 mA</text><text x="565" y="172">30 mA</text></g>
+<g font-size="15" font-weight="600"><text x="186" y="116" text-anchor="middle" fill="var(--bad)">«−0,48 V¦−0.48 V»</text><text x="565" y="108" text-anchor="middle" fill="var(--good)">«−0,015 V¦−0.015 V»</text></g>
+<g fill="var(--dim)" font-size="14"><text x="52" y="90" text-anchor="end">«2,9 V¦2.9 V»</text><text x="52" y="146" text-anchor="end">«2,4 V¦2.4 V»</text><text x="432" y="129" text-anchor="end">«2,5 V¦2.5 V»</text></g>
+<text x="380" y="222" text-anchor="middle" fill="var(--dim)" font-size="14">«Aynı darbe, iki pil: düşen gerilim = akım × iç direnç.¦Same pulse, two batteries: lost voltage = current × internal resistance.»</text>
+</svg>
+:::
+
+:::math
+ΔV = I × R_«iç¦int»        «CR2032:  30 mA × 16 Ω = 0,48 V;   240 mA × 16 Ω = 3,8 V → olanaksız¦CR2032:  30 mA × 16 Ω = 0.48 V;   240 mA × 16 Ω = 3.8 V → impossible»
+:::
+
+«Üreticinin 30 mA'lik darbelerle çizdiği eğride CR2032'nin iç direnci 10 Ω dolayında başlar, 150 mAh'ten sonra hızla büyür. Hep uyuyan kartta durum daha kötüdür: aynı üretici, 3 µA ile boşalan pilde 50 mAh'te yaklaşık 23 Ω, 90 mAh'te 100 Ω gösterir. Bu yüzden düğme pilli bir ürün, kapasitesi bitmeden **darbe altında** biter. Ömrü hesaplarken son gerilimi darbedeki değere göre al.¦In the curve that the maker drew with pulses of 30 mA, the internal resistance of a CR2032 starts at about 10 Ω and rises steeply after 150 mAh. A board that sleeps nearly all the time fares worse: for a cell emptied with 3 µA the same maker shows about 23 Ω at 50 mAh and 100 Ω at 90 mAh. So a product with a coin cell dies **during a pulse** before its capacity is used up. When you calculate the life, take the final voltage during the pulse.»
+
+«**Kondansatör yardım eder:** darbeyi o verir, pil iki darbe arasında yavaşça doldurur.¦**A capacitor helps:** it delivers the pulse, and the battery refills it slowly in between.»
+
+:::math
+C = I × t / ΔV
+«kısa telsiz darbesi: 10 mA, 3 ms, ΔV = 0,1 V  →  300 µF;    dolma: 16 Ω × 300 µF ≈ 5 ms¦short radio pulse: 10 mA, 3 ms, ΔV = 0.1 V  →  300 µF;    refill: 16 Ω × 300 µF ≈ 5 ms»
+«WiFi: 240 mA, 10 ms, ΔV = 0,3 V  →  8000 µF;    ama bir WiFi bağlantısı saniyeler sürer¦WiFi: 240 mA, 10 ms, ΔV = 0.3 V  →  8000 µF;    but a WiFi connection lasts for seconds»
+:::
+
+- «Kondansatör de sızdırır: elektrolitikte bu, uyku akımından büyük olabilir ([ölçüm dersi](lesson:11-10-measure-current)). Düşük sızıntılı ya da seramik tür seç.¦The capacitor leaks too: in an electrolytic this may exceed the sleep current ([lesson on measuring](lesson:11-10-measure-current)). Choose a low-leakage or ceramic type.»
+- «**Kendin ölç:** pili küçük bir yükle dinlendir, sonra bilinen bir direnci 0,1 s bağla. R_iç = gerilim farkı / akım farkı. Üretici AA alkalin için 5 mA → 505 mA adımında 0,107 V / 0,5 A = 0,214 Ω bulur.¦**Measure it yourself:** let the battery rest with a small load, then connect a known resistor for 0.1 s. R_int = change of voltage / change of current. For an AA alkaline cell the maker finds 0.107 V / 0.5 A = 0.214 Ω with a step from 5 mA to 505 mA.»
+- «**Uzun süre bekleyen lityum hücrede** elektrot üstünde ince bir tabaka oluşur; ilk darbede gerilim beklenenden çok düşer, sonra toparlar. Yıllarca susup birden konuşacak cihazda ilk darbeyi küçük tut.¦**A lithium cell that rests for years** grows a thin layer on its electrode; at the first pulse the voltage drops more than expected and then recovers. In a device that is silent for years and then suddenly speaks, keep the first pulse small.»
+:::end
+
+:::deep «Düzenleyici, son nokta ve örnek bütçe¦Regulator, end point and an example budget»
+«Pilin gerilimi kartın aralığına uyuyorsa **en iyi düzenleyici, olmayandır**. ATmega328P 1,8 – 5,5 V arasında (4 MHz'e kadar) iki AA'ya doğrudan bağlanır. Uymuyorsa iki yol var; 3,7 V'luk hücreden 3,3 V için verimleri:¦If the voltage of the battery fits the range of the board, **the best regulator is none**. An ATmega328P works directly from two AA cells, between 1.8 and 5.5 V (up to 4 MHz). If it does not fit, there are two ways. Their efficiency for 3.3 V from a cell at 3.7 V:»
+
+| «Düzenleyici¦Regulator» | «Kendi akımı¦Its own current» | «10 µA'de (uyku)¦at 10 µA (asleep)» | «100 mA'de¦at 100 mA» |
+|---|
+| «LDO (doğrusal, az düşümlü), MCP1700 türü¦LDO (linear, low dropout), such as the MCP1700» | «1,6 µA¦1.6 µA» | «%77¦77%» | «%89¦89%» |
+| «Eski tip doğrusal (TLV1117)¦Old linear type (TLV1117)» | 5 mA | «olmaz: çıkıştan 1,1 V fazlasını ister¦impossible: needs 1.1 V more than its output» | «olmaz; kendine de 5 mA harcar¦impossible; and spends 5 mA on itself» |
+| «Anahtarlamalı, indirir ve yükseltir (TPS63802)¦Switching, steps down and up (TPS63802)» | 11 µA | «en çok %45¦45% at most» | «%91 dolayında (grafik)¦about 91% (chart)» |
+
+:::math
+η_LDO = (V_out / V_in) × I_out / (I_out + I_Q) = (3«,¦.»3 / 3«,¦.»7) × 10 / 11«,¦.»6 = «%77¦77%»
+η_«anahtarlamalı¦switching» ≤ V_out·I_out / (V_out·I_out + V_in·I_Q) = 33 / (33 + 40«,¦.»7) µW = «%45¦45%»
+:::
+
+- «Bu hücrede iki yol yükte birbirine yakındır; asıl fark **sondadır**. LDO, çıkışından en az 0,18 V fazla ister (250 mA'de tipik): 3,48 V'un altında 3,3 V'u tutamaz ve eğriye göre yükün yaklaşık %30'u o noktadan sonra gelir. Yükselten tür sonuna kadar kullanır.¦For this cell the two are close under load; the real difference is **at the end**. An LDO needs at least 0.18 V more than its output (typical at 250 mA): below 3.48 V it cannot hold 3.3 V, and according to the curve about 30% of the charge comes after that point. A type that steps up uses it all.»
+- «**Dolu pile de bak.** Li-SOCl₂ hücre boşta 3,67 V verir; ESP32 için önerilen üst sınır 3,6 V'tur. “3,6 V pil doğrudan olur” sözü burada tutmaz.¦**Look at the full battery too.** A Li-SOCl₂ cell gives 3.67 V without load, while the recommended upper limit of an ESP32 is 3.6 V. “A 3.6 V cell fits directly” is not true here.»
+
+«**Son nokta üç kattır:** 1) Uyarı eşiği: kart haber verir. 2) Kapanma eşiği: telsizi ve yazmayı bırakır, durumunu [kalıcı belleğe](lesson:06-10-storage) yazar, derin uykuya geçer. 3) Koruma devresi: uyuyan kart da akım çektiği için hücreyi 2,5 V dolayında **donanım** ayırmalıdır. Yazılım bu katın yerini tutmaz.¦**The end point has three stages:** 1) A warning limit: the board tells you. 2) A shutdown limit: it stops the radio and all writing, stores its state in [permanent memory](lesson:06-10-storage) and goes into deep sleep. 3) The protection circuit: since a sleeping board still draws current, **hardware** must disconnect the cell at about 2.5 V. Software cannot replace this stage.»
+
+«**Örnek bütçe:** bahçede 2 yıl duracak nem ölçer; 10 dakikada bir ölçüp kısa bir telsiz iletisi gönderiyor. Akımlar bu örnek için varsayılmıştır:¦**Example budget:** a moisture meter that shall stay in the garden for 2 years; every 10 minutes it measures and sends a short radio message. The currents are assumed for this example:»
+
+| «Kalem¦Item» | «Hesap¦Sum» | «Ortalama¦Average» |
+|---|
+| «uyku¦sleep» | «sürekli¦always» | «8,0 µA¦8.0 µA» |
+| «algılayıcı¦sensor» | «5 mA × 0,5 s / 600 s¦5 mA × 0.5 s / 600 s» | «4,2 µA¦4.2 µA» |
+| «telsiz¦radio» | «45 mA × 0,1 s / 600 s¦45 mA × 0.1 s / 600 s» | «7,5 µA¦7.5 µA» |
+| «düzenleyici¦regulator» | «sürekli¦always» | «1,6 µA¦1.6 µA» |
+| «**toplam**¦**total**» | «× 17 520 h¦× 17,520 h» | «21,3 µA → 373 mAh¦21.3 µA → 373 mAh» |
+
+:::math
+«gereken = (373 + 100 kendi kaybı) / 0,5 = 946 mAh      (0,5: soğuk ve son gerilim payı, varsayım)¦needed = (373 + 100 own loss) / 0.5 = 946 mAh      (0.5: allowance for cold and final voltage, assumed)»
+:::
+
+«İki AA alkalin (2500 mAh) 2,6 kat payla yeter. CR2032 iki kez elenir: 225 mAh azdır ve 45 mA'lik telsiz darbesi 16 Ω üstünde 0,72 V düşürür. Bu karar kâğıt üstündedir; prototipin ortalama akımı [ölçülünce](lesson:11-10-measure-current) kesinleşir.¦Two AA alkaline cells (2500 mAh) are enough with a margin of 2.6. The CR2032 fails twice: 225 mAh are too few, and the 45 mA of the radio lose 0.72 V across 16 Ω. This is a decision on paper; it becomes final when the average current of the prototype has been [measured](lesson:11-10-measure-current).»
+
+- «Art arda bağlı pillerde eskiyle yeniyi, farklı türleri karıştırma: en zayıf olan önce biter ve diğerleri onu ters yönde zorlar. Lityum hücreleri kendin art arda ya da yan yana bağlama; koruma devresi içinde olan hazır paket al.¦In a series of cells never mix old and new ones or different types: the weakest is empty first, and the others then force current through it the wrong way. Do not join lithium cells in series or in parallel yourself; buy a finished pack with its protection circuit inside.»
+- «**Yol ve çöp:** uçakta yedek lityum pil yalnız el bagajında taşınır, uçları bantlanır; şişmiş ya da hasarlı pille yola çıkılmaz. Biten lityum pil ev çöpüne atılmaz, pil toplama noktasına verilir.¦**Travel and waste:** on an aeroplane spare lithium cells go only into the hand luggage, with tape over their contacts; do not travel with a swollen or damaged one. A used lithium cell does not go into the household rubbish but to a battery collection point.»
+- «Pilin çıkışına, tellerden önce bir sigorta koy. Bir 18650 hücre iki amperi kolayca verir; kısa devrede çok daha fazlasını. Ayrıntısı [koruma dersinde](lesson:03-13-protection).¦Put a fuse at the battery, before the wires. An 18650 cell delivers two amperes with ease, and far more into a short circuit. Details are in the [lesson on protection](lesson:03-13-protection).»
+:::end
+
+:::sources
+- Energizer, *Alkaline Manganese Dioxide Handbook and Application Manual*, 2018, «Şekil 10 – 13, “Internal Resistance”, “Capacity”¦Figures 10 to 13, “Internal Resistance”, “Capacity”» <https://data.energizer.com/pdfs/alkaline_appman.pdf>
+- Energizer, *Primary Lithium Coin Handbook and Application Manual*, «“Internal Resistance”, “Passivation”, “Shelf Life”, “Safety”¦“Internal Resistance”, “Passivation”, “Shelf Life”, “Safety”» <https://data.energizer.com/wp-content/uploads/2026/05/Lithium-Coin-app-manual-0526.pdf>
+- Energizer, *Nickel Metal Hydride Handbook and Application Manual*, «kendi kendine boşalma, alkalinle karşılaştırma¦self-discharge, comparison with alkaline» <https://data.energizer.com/wp-content/uploads/2020/11/nimhhandbook_ver2-2.pdf>
+- Panasonic, *CR2032 Coin-type Lithium Battery* <https://energy.panasonic.com/dam/master/pdf/en/datasheet/lithium/CR2032_Datasheet_EN.pdf>
+- Panasonic, *NCR18650B*, «boşalma eğrileri, sıcaklık sınırları¦discharge curves, temperature limits» <https://www.batteryspace.com/prod-specs/NCR18650B.pdf>
+- Saft, *LS 14500*, 2008 <https://media.elv.com/file/111947_ls14500_data.pdf>
+- S. Russell, E. Darcy, *Calendar Life Aging of Two Models of 18650 Lithium Ion Cells*, NASA Johnson Space Center, 2018, «sayfa 15 ve 16¦pages 15 and 16» <https://ntrs.nasa.gov/api/citations/20180003308/downloads/20180003308.pdf>
+- National Capital Poison Center, *Swallowed a Button Battery?* <https://www.poison.org/battery>
+- IATA, *Safe Travel with Lithium Batteries* <https://www.iata.org/en/youandiata/travelers/batteries/>
+- US EPA, *Used Lithium-Ion Batteries* <https://www.epa.gov/recycle/used-lithium-ion-batteries>
+- Texas Instruments, *BQ2970 … Battery Protector for Li-Ion/Li-Polymer Cells*, «I_NORMAL, 4 µA¦I_NORMAL, 4 µA» <https://www.ti.com/lit/ds/symlink/bq2970.pdf>
+- Microchip, *MCP73831/2 Li-Polymer/Li-Ion Charge Management Controller*, DS20001984H, «sabit akım, sabit gerilim¦constant current, constant voltage» <https://ww1.microchip.com/downloads/en/DeviceDoc/MCP73831-Family-Data-Sheet-DS20001984H.pdf>
+- Microchip, *MCP1700 Low Quiescent Current LDO*, DS20001826E <https://ww1.microchip.com/downloads/en/DeviceDoc/MCP1700-Low-Quiescent-Current-LDO-20001826E.pdf>
+- Texas Instruments, *TPS63802 Buck-Boost Converter*, «ilk sayfadaki verim eğrisi, I_Q¦efficiency curve on the first page, I_Q» <https://www.ti.com/lit/ds/symlink/tps63802.pdf>
+- Texas Instruments, *TLV1117*, «kendi akımı (eski çip, tipik 5 mA), düşüm gerilimi (100 mA'de tipik 1,1 V)¦quiescent current (legacy chip, 5 mA typical), dropout voltage (1.1 V typical at 100 mA)» <https://www.ti.com/lit/ds/symlink/tlv1117.pdf>
+- Espressif, *ESP32 Series Datasheet*, v5.3, «Tablo 5-2 ve 5-4¦Tables 5-2 and 5-4» <https://www.espressif.com/sites/default/files/documentation/esp32_datasheet_en.pdf>
+- Microchip, *ATmega48A/PA/88A/PA/168A/PA/328/P Data Sheet*, DS40002061B, «bölüm 29.3¦section 29.3» <https://ww1.microchip.com/downloads/en/DeviceDoc/ATmega48A-PA-88A-PA-168A-PA-328-P-DS-DS40002061B.pdf>
+:::

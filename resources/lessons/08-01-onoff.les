@@ -1,0 +1,256 @@
+track: control
+title: «Aç kapa denetim: buzdolabı nasıl karar verir?¦On-off control: how does a fridge decide?»
+goal: «Bir sıcaklığı iki eşikle sabit tutan programı yazabilir ve tek eşiğin neden yetmediğini anlatabilirsin.¦You can write a program that holds a temperature with two limits and explain why one limit is not enough.»
+minutes: 12
+words: «Hedef¦Target» = «Olmasını istediğimiz değer¦The value we want»; «Eşik¦Limit» = «Geçilince karar değişen değer¦A value that changes the decision when it is crossed»; «Histerezis¦Hysteresis» = «Açma ve kapama eşiği arasında bilerek bırakılan aralık¦The gap left on purpose between the switch-on and switch-off limits»; «Röle¦Relay» = «Küçük bir akımla büyük bir akımı açıp kapatan parça¦A part that uses a small current to switch a large one»
+---
+«Buzdolabının motorunu dinle: bir süre çalışır, susar, sonra yine çalışır. İçerisi hep aynı sıcaklıkta kalsın diye böyle yapar. Isınınca açılır, soğuyunca kapanır. Ütü, fırın ve kombi de aynı fikri kullanır. Buna **aç kapa denetim** denir.¦Listen to the motor of a fridge: it runs for a while, goes quiet, then runs again. It does so to keep the inside at the same temperature. When it gets warm the motor goes on, when it is cold enough it goes off. An iron, an oven and a boiler use the same idea. This is called **on-off control**.»
+
+:::svg
+<svg viewBox="0 0 760 300"><path d="M120 200 120 205" stroke="var(--dim)" stroke-width="1.5" fill="none" stroke-linejoin="round"/><text x="120" y="220" text-anchor="middle" fill="var(--dim)" font-size="13">0</text><path d="M245 200 245 205" stroke="var(--dim)" stroke-width="1.5" fill="none" stroke-linejoin="round"/><text x="245" y="220" text-anchor="middle" fill="var(--dim)" font-size="13">10</text><path d="M370 200 370 205" stroke="var(--dim)" stroke-width="1.5" fill="none" stroke-linejoin="round"/><text x="370" y="220" text-anchor="middle" fill="var(--dim)" font-size="13">20</text><path d="M495 200 495 205" stroke="var(--dim)" stroke-width="1.5" fill="none" stroke-linejoin="round"/><text x="495" y="220" text-anchor="middle" fill="var(--dim)" font-size="13">30</text><path d="M620 200 620 205" stroke="var(--dim)" stroke-width="1.5" fill="none" stroke-linejoin="round"/><text x="620" y="220" text-anchor="middle" fill="var(--dim)" font-size="13">40 s</text><path d="M120 30 120 200 620 200" stroke="var(--dim)" stroke-width="1.5" fill="none" stroke-linejoin="round"/><text x="120" y="21" text-anchor="start" fill="var(--dim)" font-size="13">«sıcaklık¦temperature»</text><path d="M120 67.8 620 67.8" stroke="var(--bad)" stroke-width="1.5" fill="none" stroke-linejoin="round" stroke-dasharray="6 5"/><path d="M120 105.6 620 105.6" stroke="var(--live)" stroke-width="1.5" fill="none" stroke-linejoin="round" stroke-dasharray="6 5"/><path d="M120 181.1 152 150.2 185 121 218.7 93.6 253.7 67.7 278.5 87.1 304 105.7 328.7 86.3 354.2 67.7 379 87 404.5 105.7 429.2 86.3 454.7 67.7 479.5 87 505 105.7 529.7 86.3 555.2 67.7 580 87 605.5 105.6 619.8 94.4" stroke="var(--accent)" stroke-width="3" fill="none" stroke-linejoin="round"/><text x="632" y="72.8" text-anchor="start" fill="var(--bad)" font-size="14">«üst eşik: kapat¦upper limit: off»</text><text x="632" y="110.6" text-anchor="start" fill="var(--ink)" font-size="14">«alt eşik: aç¦lower limit: on»</text><text x="110" y="72.8" text-anchor="end" fill="var(--dim)" font-size="13">52 °C</text><text x="110" y="110.6" text-anchor="end" fill="var(--dim)" font-size="13">48 °C</text><rect x="120" y="245" width="500" height="22" rx="0" fill="var(--side)" stroke="var(--line)" stroke-width="1.5"/><rect x="120" y="245" width="133.7" height="22" rx="0" fill="var(--live)"/><rect x="304" y="245" width="50.2" height="22" rx="0" fill="var(--live)"/><rect x="404.5" y="245" width="50.2" height="22" rx="0" fill="var(--live)"/><rect x="505" y="245" width="50.3" height="22" rx="0" fill="var(--live)"/><rect x="605.5" y="245" width="14.3" height="22" rx="0" fill="var(--live)"/><text x="110" y="261" text-anchor="end" fill="var(--ink)" font-size="14">«ısıtıcı¦heater»</text><text x="370" y="290" text-anchor="middle" fill="var(--dim)" font-size="13">«dolu: ısıtıcı açık¦filled: heater on»</text></svg>
+:::
+
+## «Neden iki eşik var?¦Why two limits?»
+«Bir fırını 50 °C'de tutmak istiyorsun. İlk akla gelen kural şudur: “50'nin altında aç, üstünde kapat.” Ama ölçüm hiç durmadan biraz oynar: 49,9 … 50,1 … 49,8. Program da her oynamada fikrini değiştirir, ısıtıcı durmadan açılıp kapanır.¦You want to hold an oven at 50 °C. The first rule that comes to mind is: “below 50 on, above 50 off.” But a reading always wobbles a little: 49.9 … 50.1 … 49.8. The program changes its mind at every wobble, and the heater goes on and off without a rest.»
+
+«Çözüm, arada bir boşluk bırakmaktır: 48'in altında aç, 52'nin üstünde kapat, **arada hiçbir şeyi değiştirme**. Bu boşluğa **histerezis** denir.¦The cure is to leave a gap: below 48 on, above 52 off, and **in between change nothing**. This gap is called **hysteresis**.»
+
+:::svg
+<svg viewBox="0 0 760 245"><text x="195" y="25" text-anchor="middle" fill="var(--ink)" font-size="15" font-weight="600">«tek eşik: durmadan aç kapa¦one limit: on and off all the time»</text><rect x="30" y="45" width="330" height="130" rx="4" fill="var(--side)" stroke="var(--line)" stroke-width="1.5"/><path d="M30 110 360 110" stroke="var(--bad)" stroke-width="1.5" fill="none" stroke-linejoin="round" stroke-dasharray="6 5"/><path d="M30 140 35.5 131.8 41 135.3 46.5 123.8 52 114.3 57.5 114.4 63 100 68.5 125.5 74 112.9 79.5 115.2 85 111.6 90.5 102.1 96 103 101.5 105.6 107 109.2 112.5 98.6 118 114.7 123.5 131.6 129 111.6 134.5 114.4 140 109.2 145.5 97.8 151 115.4 156.5 126 162 102.1 167.5 111.6 173 115 178.5 108.5 184 110.3 189.5 100.8 195 108.7 200.5 108.7 206 97.8 211.5 124.9 217 120.6 222.5 111.4 228 95.4 233.5 115.4 239 92.5 244.5 120.7 250 113.9 255.5 101.2 261 112.6 266.5 106.2 272 101.3 277.5 103.3 283 112.9 288.5 111.9 294 93.5 299.5 106.1 305 115.9 310.5 99 316 121.7 321.5 108.1 327 108.1 332.5 118.3 338 118.8 343.5 106.4 349 118.4 354.5 114.6 360 113.9" stroke="var(--accent)" stroke-width="2" fill="none" stroke-linejoin="round"/><rect x="30" y="190" width="330" height="20" rx="0" fill="var(--side)" stroke="var(--line)" stroke-width="1.5"/><rect x="30" y="190" width="33" height="20" rx="0" fill="var(--live)"/><rect x="68.5" y="190" width="22" height="20" rx="0" fill="var(--live)"/><rect x="118" y="190" width="22" height="20" rx="0" fill="var(--live)"/><rect x="151" y="190" width="11" height="20" rx="0" fill="var(--live)"/><rect x="167.5" y="190" width="11" height="20" rx="0" fill="var(--live)"/><rect x="184" y="190" width="5.5" height="20" rx="0" fill="var(--live)"/><rect x="211.5" y="190" width="16.5" height="20" rx="0" fill="var(--live)"/><rect x="233.5" y="190" width="5.5" height="20" rx="0" fill="var(--live)"/><rect x="244.5" y="190" width="11" height="20" rx="0" fill="var(--live)"/><rect x="261" y="190" width="5.5" height="20" rx="0" fill="var(--live)"/><rect x="283" y="190" width="11" height="20" rx="0" fill="var(--live)"/><rect x="305" y="190" width="5.5" height="20" rx="0" fill="var(--live)"/><rect x="316" y="190" width="5.5" height="20" rx="0" fill="var(--live)"/><rect x="332.5" y="190" width="11" height="20" rx="0" fill="var(--live)"/><rect x="349" y="190" width="11" height="20" rx="0" fill="var(--live)"/><text x="195" y="235" text-anchor="middle" fill="var(--bad)" font-size="14">«ısıtıcı 14 kez açıldı¦the heater was switched on 14 times»</text><text x="565" y="25" text-anchor="middle" fill="var(--ink)" font-size="15" font-weight="600">«iki eşik: sakin¦two limits: calm»</text><rect x="400" y="45" width="330" height="130" rx="4" fill="var(--side)" stroke="var(--line)" stroke-width="1.5"/><path d="M400 77.5 730 77.5" stroke="var(--bad)" stroke-width="1.5" fill="none" stroke-linejoin="round" stroke-dasharray="6 5"/><path d="M400 142.5 730 142.5" stroke="var(--live)" stroke-width="1.5" fill="none" stroke-linejoin="round" stroke-dasharray="6 5"/><path d="M400 140 405.5 131.8 411 135.3 416.5 123.8 422 114.3 427.5 114.4 433 100 438.5 116.9 444 104.3 449.5 106.7 455 103.1 460.5 93.7 466 85.9 471.5 80 477 75.1 482.5 64.7 488 81.1 493.5 106.9 499 95.7 504.5 107.3 510 110.8 515.5 99.3 521 116.9 526.5 136.2 532 120.9 537.5 130.3 543 142.2 548.5 144.2 554 137.1 559.5 127.4 565 126.5 570.5 117.7 576 98 581.5 116.5 587 112.3 592.5 103.1 598 87.2 603.5 98.6 609 75.8 614.5 104 620 106.1 625.5 102 631 113.4 636.5 115.7 642 110.7 647.5 112.7 653 122.2 658.5 129.8 664 120 669.5 132.4 675 142.1 680.5 133.6 686 156.1 691.5 142.3 697 133.4 702.5 134.7 708 135.1 713.5 122.6 719 125.9 724.5 122 730 121.3" stroke="var(--accent)" stroke-width="2" fill="none" stroke-linejoin="round"/><rect x="400" y="190" width="330" height="20" rx="0" fill="var(--side)" stroke="var(--line)" stroke-width="1.5"/><rect x="400" y="190" width="77" height="20" rx="0" fill="var(--live)"/><rect x="548.5" y="190" width="60.5" height="20" rx="0" fill="var(--live)"/><rect x="686" y="190" width="44" height="20" rx="0" fill="var(--live)"/><text x="565" y="235" text-anchor="middle" fill="var(--good)" font-size="14">«ısıtıcı 2 kez açıldı¦the heater was switched on 2 times»</text></svg>
+:::
+
+## «Dene¦Try it»
+«Elinde fırın olmadığı için program bir fırını taklit ediyor: ısıtıcı açıkken sıcaklık yükselir, kapalıyken düşer. **D13** ısıtıcıdır. **A0** sürgüsüyle hedefi değiştir. Satırdaki `|` hedefi, `#` işaretleri sıcaklığı gösterir.¦You have no oven here, so the program imitates one: the temperature rises while the heater is on and falls while it is off. **D13** is the heater. Move the **A0** slider to change the target. In each line `|` marks the target and the `#` signs show the temperature.»
+
+:::run A0
+const float «PAY¦MARGIN» = 2.0;       // «hedefin iki yanında bırakılan boşluk¦gap on both sides of the target»
+float «sicaklik¦temperature» = 40.0;
+bool «isitici¦heater» = false;
+
+void setup() {
+  Serial.begin(9600);
+  pinMode(13, OUTPUT);
+}
+
+void loop() {
+  float «hedef¦target» = map(analogRead(A0), 0, 1023, 30, 70);
+
+  if («sicaklik¦temperature» < «hedef¦target» - «PAY¦MARGIN») «isitici¦heater» = true;    // «alt eşik: aç¦lower limit: on»
+  if («sicaklik¦temperature» > «hedef¦target» + «PAY¦MARGIN») «isitici¦heater» = false;   // «üst eşik: kapat¦upper limit: off»
+  digitalWrite(13, «isitici¦heater»);                     // «arada kalırsa eski karar sürer¦in between the old decision stays»
+
+  // «Fırının taklidi. Gerçek işte burada algılayıcı okunur.¦The imitated oven. In real work a sensor is read here.»
+  float «sonDeger¦endValue» = «isitici¦heater» ? 80.0 : 20.0;
+  «sicaklik¦temperature» += («sonDeger¦endValue» - «sicaklik¦temperature») * 0.5 / 30.0;
+
+  Serial.print(«sicaklik¦temperature», 1);
+  Serial.print(«isitici¦heater» ? " «acik¦on»   " : " «kapali¦off» ");
+  for (int i = 25; i < 75; i++) Serial.print(i == (int)«hedef¦target» ? '|' : i < «sicaklik¦temperature» ? '#' : ' ');
+  Serial.println();
+  delay(100);
+}
+:::
+
+- «İki `if` arasında `else` yoktur. Sıcaklık aradaysa ikisi de çalışmaz ve `isitici` eski değerini korur. Histerezis tam olarak budur.¦There is no `else` between the two `if` lines. If the temperature is in between, neither runs and `heater` keeps its old value. That is exactly what hysteresis is.»
+- «`isitici` bu yüzden `loop` dışında tanımlıdır; içeride olsa her turda unutulurdu.¦That is why `heater` is defined outside `loop`; inside, it would be forgotten on every turn.»
+
+:::task
+«`PAY` değerini 0,2 yap ve LED'i izle. Sonra 6 yap. Birinde ısıtıcı çok sık açılıp kapanır, ötekinde sıcaklık çok gezinir. Kendin için iyi bir ara değer bul.¦Set `MARGIN` to 0.2 and watch the LED. Then set it to 6. In one case the heater switches very often, in the other the temperature wanders a lot. Find a good value in between.»
+:::
+
+:::warn
+«Şebeke gerilimine bağlı bir ısıtıcıyı karta kendin bağlama. Bu derste yalnız LED kullanıyoruz.¦Do not connect a mains-powered heater to a board yourself. In this lesson we only use the LED.»
+:::
+
+## «Sık yapılan hatalar¦Common mistakes»
+
+| «Ne görürsün?¦What you see» | «Neden?¦Why?» | «Çare¦Cure» |
+|---|
+| «ısıtıcı durmadan açılıp kapanıyor¦the heater goes on and off all the time» | «boşluk, ölçümün oynamasından küçük¦the gap is smaller than the wobble of the reading» | «önce oynamayı ölç, `PAY` ondan büyük olsun¦measure the wobble first and make `MARGIN` larger» |
+| «sıcaklık hedefte değil, alt eşikte geziniyor¦the temperature hovers at the lower limit, not around the target» | «`isitici` `loop` içinde tanımlı; her turda `false` olur¦`heater` is defined inside `loop` and becomes `false` on every turn» | «tanımı `loop` dışına al¦move the definition out of `loop`» |
+| «ısıtıcı fırın soğukken kapalı, sıcakken açık¦the heater is off while the oven is cold and on while it is hot» | «`<` ile `>` yer değiştirmiş¦`<` and `>` have been swapped» | «önce LED ile dene, ısıtıcıyı sonra bağla¦test with the LED first, connect the heater later» |
+| «ısıtıcı hiç kapanmıyor¦the heater never goes off» | «algılayıcının teli kopmuş, program hep “soğuk” okuyor¦the wire of the sensor is broken, and the program always reads “cold”» | «olamayacak değerleri yakala ve ısıtıcıyı kapat¦catch impossible values and switch the heater off» |
+
+:::quiz «Alt eşik 48, üst eşik 52. Sıcaklık 50 ve ısıtıcı açık. Program ne yapar?¦The lower limit is 48, the upper one 52. It is 50 °C and the heater is on. What does the program do?»
+- [ ] «Kapatır, çünkü hedef 50'dir.¦It switches off, because the target is 50.» => «Program hedefe değil eşiklere bakar. Üst eşik 52'dir.¦The program looks at the limits, not at the target. The upper limit is 52.»
+- [x] «Açık bırakır.¦It leaves it on.» => «Doğru. Aradayken eski karar sürer, sıcaklık 52'ye kadar çıkar.¦Right. In between, the old decision stays, and the temperature rises to 52.»
+- [ ] «Karar veremez, hata verir.¦It cannot decide and reports an error.» => «İki koşul da yanlış olunca hiçbir satır çalışmaz; bu bir hata değildir.¦If both conditions are false, no line runs; that is not an error.»
+:::
+
+:::quiz «Boşluğu (histerezisi) büyütürsen ne olur?¦What happens if you make the gap (the hysteresis) larger?»
+- [ ] «Sıcaklık hedefe daha yakın kalır.¦The temperature stays closer to the target.» => «Tersi olur: ısıtıcı daha geç karar değiştirir, sıcaklık daha çok gezinir.¦The opposite: the heater changes its mind later and the temperature wanders more.»
+- [x] «Isıtıcı daha seyrek açılıp kapanır ama sıcaklık daha çok gezinir.¦The heater switches less often, but the temperature wanders more.» => «Evet. Rahatlık ile parçanın ömrü arasında bir seçim yaparsın.¦Yes. You choose between comfort and the life of the part.»
+- [ ] «Hiçbir şey değişmez, yalnız ölçüm düzelir.¦Nothing changes, only the reading gets better.» => «Boşluk ölçümü düzeltmez; ölçümdeki oynamanın kararı bozmasını önler.¦The gap does not improve the reading; it stops the wobble from upsetting the decision.»
+:::
+
+## «Kısaca¦In short»
+- «Soğuyunca aç, ısınınca kapat: buna aç kapa denetim denir.¦On when it is cold, off when it is warm: that is on-off control.»
+- «Tek eşik titrer. İki eşik arasında eski karar sürer; bu boşluğun adı histerezistir.¦One limit chatters. Between two limits the old decision stays; this gap is called hysteresis.»
+- «Dar boşluk: sıcaklık düzgün, parça çabuk yorulur. Geniş boşluk: parça rahat, sıcaklık gezinir.¦Narrow gap: steady temperature, tired parts. Wide gap: relaxed parts, wandering temperature.»
+- «Program eski kararını hatırlamak zorundadır.¦The program has to remember its last decision.»
+
+:::deep «Salınımın süresi ve röle ömrü nasıl hesaplanır?¦How long is one cycle, and how long does the relay last?»
+«Aç kapa denetimde sistem hiç durulmaz; iki eşik arasında sürekli gidip gelir. Buna **sınır çevrimi** denir. Süresini bulmak için fırını birinci dereceden bir sistem sayalım: ısıtıcı açıkken sıcaklık T₁'e, kapalıyken T₀'a doğru, τ zaman sabitiyle ilerler.¦With on-off control the system never settles; it keeps moving between the two limits. This is called a **limit cycle**. To find its period, treat the oven as a first-order system: with the heater on, the temperature moves towards T₁, with it off towards T₀, both with the time constant τ.»
+
+:::math
+«t_açık   = τ · ln( (T₁ − T_alt) / (T₁ − T_üst) )¦t_on  = τ · ln( (T₁ − T_low) / (T₁ − T_high) )»
+«t_kapalı = τ · ln( (T_üst − T₀) / (T_alt − T₀) )¦t_off = τ · ln( (T_high − T₀) / (T_low − T₀) )»
+
+«T₁ = 80, T₀ = 20, τ = 30 s, eşikler 48 ve 52 °C:¦T₁ = 80, T₀ = 20, τ = 30 s, limits 48 and 52 °C:»
+«t_açık = 30 · ln(32/28) = 4,0 s      t_kapalı = 30 · ln(32/28) = 4,0 s      çevrim = 8,0 s¦t_on = 30 · ln(32/28) = 4.0 s      t_off = 30 · ln(32/28) = 4.0 s      cycle = 8.0 s»
+:::
+
+«Şimdi röleyi düşün. Örnek bir güç rölesinin veri sayfası, 10 A dirençli yükte (120 V AC) **en az 100 000** açma kapama söz verir; mekanik ömrü ise 10 milyondur. Aradaki farkı kontaktaki ark yapar.¦Now think of the relay. The data sheet of one typical power relay promises **at least 100,000** operations with a resistive load of 10 A (120 V AC), while its mechanical life is 10 million. The difference is made by the arc at the contacts.»
+
+:::math
+«8 s'lik çevrim:      100 000 × 8 s = 800 000 s ≈ 9,3 gün¦cycle of 8 s:        100,000 × 8 s = 800,000 s ≈ 9.3 days»
+«10 yıl dayansın:     10 × 365 × 86 400 s / 100 000 ≈ 3150 s ≈ 53 dakikalık çevrim¦to last 10 years:    10 × 365 × 86,400 s / 100,000 ≈ 3150 s ≈ a cycle of 53 minutes»
+:::
+
+«Bu yüzden hızlı ısınan küçük yüklerde röle yerine yarı iletken anahtar kullanılır ya da programa **en kısa açık ve kapalı kalma süresi** eklenir.¦That is why small loads that heat up quickly use a semiconductor switch instead of a relay, or the program gets a **minimum on and off time**.»
+:::end
+
+:::deep «Baştan sona örnek: 43 °C'lik su banyosu¦A worked example: a water bath at 43 °C»
+«Yoğurt için 1 litre suyu 43 °C'de tutmak istiyorsun. Elinde 12 V'luk, 30 W'lık yalıtımlı bir ısıtıcı ped var, oda 20 °C. Kabın her derece fark için 1 W kaybettiğini **varsayalım**; bunu birazdan ölçeceğiz.¦You want to keep 1 litre of water at 43 °C to make yoghurt. You have an insulated 12 V heating pad of 30 W, and the room is at 20 °C. Let us **assume** that the pot loses 1 W for every degree of difference; we will measure this in a moment.»
+
+1. «**Güç yeter mi?** Isıtıcı hiç kapanmazsa su 20 + 30/1 = 50 °C'de dengelenir. Bu, 43'ün üstünde; demek ki yeter. Program donup ısıtıcıyı açık bıraksa bile su bu hesaba göre 50 °C'de kalır. Isıtıcıyı bu kadar küçük seçmek iyi bir ilk güvenliktir ama tek başına yetmez: kayıp 1 değil 0,6 W/°C çıkarsa su 20 + 30/0,6 = 70 °C'ye varır.¦**Is the power enough?** If the heater never goes off, the water settles at 20 + 30/1 = 50 °C. That is above 43, so it is enough. Even if the program freezes with the heater on, the water stays at 50 °C by this calculation. Choosing the heater this small is a good first safety, but not enough alone: if the loss is 0.6 W/°C instead of 1, the water gets to 20 + 30/0.6 = 70 °C.»
+2. «**Ne kadar yavaş?** 1 litre su, 1 °C ısınmak için yaklaşık 4186 J ister. Zaman sabiti, ısı sığasının kayba oranıdır.¦**How slow is it?** 1 litre of water needs about 4186 J to get 1 °C warmer. The time constant is this heat capacity divided by the loss.»
+3. «**Eşikler:** 42,5 ve 43,5 °C.¦**Limits:** 42.5 and 43.5 °C.»
+
+:::math
+τ = 4186 J/K / 1 W/K = 4186 s ≈ «70 dk¦70 min»
+«t_açık   = 4186 · ln( (50 − 42,5) / (50 − 43,5) ) = 599 s ≈ 10 dk¦t_on  = 4186 · ln( (50 − 42.5) / (50 − 43.5) ) = 599 s ≈ 10 min»
+«t_kapalı = 4186 · ln( (43,5 − 20) / (42,5 − 20) ) = 182 s ≈ 3 dk¦t_off = 4186 · ln( (43.5 − 20) / (42.5 − 20) ) = 182 s ≈ 3 min»
+«çevrim ≈ 13 dk   →   günde 110 açma   →   100 000 açmalık röle ≈ 2,5 yıl¦cycle ≈ 13 min   →   110 times a day   →   a relay for 100,000 operations ≈ 2.5 years»
+«sağlama:  açık kalma payı = 599 / 781 = %77        kayıp / güç = 23 W / 30 W = %77  ✓¦check:  share of on time = 599 / 781 = 77 %        loss / power = 23 W / 30 W = 77 %  ✓»
+:::
+
+«Açık ve kapalı süreler eşit değildir: su, kendi sınırı olan 50 °C'ye yakın çalıştığı için yavaş ısınır. Kendi benzetimimizde ped ile algılayıcı arasına 1 dakikalık gecikme koyunca su 42,2 ile 43,6 °C arasında gezindi ve çevrim 18 dakikaya uzadı.¦The two times are not equal: the water works close to its own limit of 50 °C and therefore warms up slowly. In our simulation, a delay of 1 minute between pad and sensor made the water wander between 42.2 and 43.6 °C, and the cycle grew to 18 minutes.»
+
+«**Kaybı ölçmek:** Isıtıcıyı kapat ve soğumayı izle. Farkın %63'ünün kaybolduğu süre τ'dur: 43 °C'den başlayan su o anda 20 + 23 · 0,37 ≈ 28,5 °C'dir. Sonra kayıp = 4186/τ. Tahmin yerine ölçüm koyduğun an hesap senin kabının hesabı olur.¦**Measuring the loss:** Switch the heater off and watch the water cool. The time in which 63 % of the difference disappears is τ: water that started at 43 °C is then at 20 + 23 · 0.37 ≈ 28.5 °C. The loss is 4186/τ. As soon as a measurement replaces the guess, the calculation is about your own pot.»
+
+:::warn
+«30 W, 12 V'ta 2,5 A eder. Bu akım pinden değil, ayrı kaynaktan ve bir [MOSFET](lesson:03-07-transistor-motor) üzerinden gelir; kaynağın hemen yanına bir [sigorta](lesson:03-13-protection) koy. Suyun yanında yalnız küçük gerilimle (12 V) çalış, pedi kabın dışına koy; şebekeye bağlı bir ısıtıcıyı bu iş için kullanma. Kap boşken pedi çalıştırma: ısısını alacak su yoktur. Pede programdan bağımsız bir sıcaklık sigortası tak ve açıkken başından ayrılma. Suyu elinle değil termometreyle ölç: 49 °C'lik su bile beş dakikada ağır yanık yapabilir.¦30 W at 12 V is 2.5 A. This current comes from a separate supply through a [MOSFET](lesson:03-07-transistor-motor), not from a pin; put a [fuse](lesson:03-13-protection) right at the supply. Near water, work only with a low voltage (12 V) and put the pad outside the pot; do not use a mains-powered heater for this. Do not run the pad with an empty pot: there is no water to take its heat. Fit a thermal fuse that is independent of the program, and do not leave it alone while it is on. Check the water with a thermometer, not with your hand: even water of 49 °C can cause severe burns within five minutes.»
+:::
+:::end
+
+:::deep «Ölü zaman, boşluk seçimi ve çipin içindeki histerezis¦Dead time, choosing the gap, and hysteresis inside the chip»
+:::svg
+<svg viewBox="0 0 760 250"><path d="M170 205 170 36" stroke="var(--dim)" stroke-width="2" fill="none" stroke-linejoin="round"/><path d="M170 30L174.5 39L165.5 39Z" fill="var(--dim)"/><path d="M170 205 634 205" stroke="var(--dim)" stroke-width="2" fill="none" stroke-linejoin="round"/><path d="M640 205L631 209.5L631 200.5Z" fill="var(--dim)"/><text x="158" y="40" text-anchor="end" fill="var(--dim)" font-size="13">«çıkış¦output»</text><text x="640" y="236" text-anchor="end" fill="var(--dim)" font-size="13">«sıcaklık¦temperature»</text><text x="158" y="85" text-anchor="end" fill="var(--ink)" font-size="14">«açık¦on»</text><text x="158" y="200" text-anchor="end" fill="var(--ink)" font-size="14">«kapalı¦off»</text><path d="M172 80 500 80 500 195 620 195" stroke="var(--bad)" stroke-width="3" fill="none" stroke-linejoin="round"/><path d="M610 191 300 191 300 84 172 84" stroke="var(--good)" stroke-width="3" fill="none" stroke-linejoin="round"/><path d="M420 80L407 86.5L407 73.5Z" fill="var(--bad)"/><path d="M500 145L493.5 132L506.5 132Z" fill="var(--bad)"/><path d="M380 191L393 184.5L393 197.5Z" fill="var(--good)"/><path d="M300 125L306.5 138L293.5 138Z" fill="var(--good)"/><text x="300" y="228" text-anchor="middle" fill="var(--ink)" font-size="14">48 °C</text><text x="500" y="228" text-anchor="middle" fill="var(--ink)" font-size="14">52 °C</text><text x="512" y="120" text-anchor="start" fill="var(--bad)" font-size="14">«ısınırken kapanır¦switches off while warming»</text><text x="290" y="145" text-anchor="end" fill="var(--good)" font-size="14">«soğurken açılır¦on while cooling»</text></svg>
+:::
+
+«Çıkış yalnız şimdiki sıcaklığa bağlı değildir; oraya **hangi yönden** geldiğine de bağlıdır. Yani denetleyicinin bir bitlik belleği vardır (`isitici` değişkeni). Şekildeki halka bunu gösterir.¦The output does not depend on the present temperature alone, but also on **the side it came from**. So the controller has one bit of memory (the variable `heater`). The loop in the drawing shows this.»
+
+«Gerçekte ısı algılayıcıya geç ulaşır. Bu **ölü zaman** θ süresince sistem eski yönünde gider ve eşikleri aşar:¦In reality the heat reaches the sensor late. During this **dead time** θ the system keeps going in the old direction and overshoots the limits:»
+
+:::math
+«aşma = (T₁ − T_üst) · (1 − e^(−θ/τ))¦overshoot = (T₁ − T_high) · (1 − e^(−θ/τ))»
+«θ = 3 s:   28 · (1 − e^(−0,1)) ≈ 2,7 °C   →   48…52 yerine yaklaşık 45,3…54,7 °C¦θ = 3 s:   28 · (1 − e^(−0.1)) ≈ 2.7 °C   →   about 45.3…54.7 °C instead of 48…52»
+:::
+
+:::svg
+<svg viewBox="0 0 760 296"><path d="M120 220 120 225" stroke="var(--dim)" stroke-width="1.5" fill="none" stroke-linejoin="round"/><text x="120" y="240" text-anchor="middle" fill="var(--dim)" font-size="13">0</text><path d="M245 220 245 225" stroke="var(--dim)" stroke-width="1.5" fill="none" stroke-linejoin="round"/><text x="245" y="240" text-anchor="middle" fill="var(--dim)" font-size="13">10</text><path d="M370 220 370 225" stroke="var(--dim)" stroke-width="1.5" fill="none" stroke-linejoin="round"/><text x="370" y="240" text-anchor="middle" fill="var(--dim)" font-size="13">20</text><path d="M495 220 495 225" stroke="var(--dim)" stroke-width="1.5" fill="none" stroke-linejoin="round"/><text x="495" y="240" text-anchor="middle" fill="var(--dim)" font-size="13">30</text><path d="M620 220 620 225" stroke="var(--dim)" stroke-width="1.5" fill="none" stroke-linejoin="round"/><text x="620" y="240" text-anchor="middle" fill="var(--dim)" font-size="13">40 s</text><path d="M120 30 120 220 620 220" stroke="var(--dim)" stroke-width="1.5" fill="none" stroke-linejoin="round"/><text x="120" y="21" text-anchor="start" fill="var(--dim)" font-size="13">«sıcaklık¦temperature»</text><rect x="199.8" y="30" width="37.5" height="190" rx="0" fill="var(--on)"/><text x="243.2" y="46" text-anchor="start" fill="var(--ink)" font-size="14">«3 s geç¦3 s late»</text><path d="M120 93.3 620 93.3" stroke="var(--bad)" stroke-width="1.5" fill="none" stroke-linejoin="round" stroke-dasharray="6 5"/><path d="M120 156.7 620 156.7" stroke="var(--live)" stroke-width="1.5" fill="none" stroke-linejoin="round" stroke-dasharray="6 5"/><path d="M120 198.6 148.2 158.8 177.2 120.9 207 85 237.5 51 265.8 90.9 294.8 128.8 324.5 164.7 355.2 199 383.5 159.1 412.5 121.2 442.3 85.3 473 51 501.2 90.9 530.2 128.8 560 164.7 590.8 199 619.8 158.1" stroke="var(--accent)" stroke-width="3" fill="none" stroke-linejoin="round"/><text x="110" y="98.3" text-anchor="end" fill="var(--dim)" font-size="13">52 °C</text><text x="110" y="161.7" text-anchor="end" fill="var(--dim)" font-size="13">48 °C</text><text x="632" y="52.6" text-anchor="start" fill="var(--ink)" font-size="14">«en çok 54,7 °C¦at most 54.7 °C»</text><text x="632" y="204.4" text-anchor="start" fill="var(--ink)" font-size="14">«en az 45,3 °C¦at least 45.3 °C»</text><rect x="120" y="262" width="500" height="22" rx="0" fill="var(--side)" stroke="var(--line)" stroke-width="1.5"/><rect x="120" y="262" width="117.5" height="22" rx="0" fill="var(--live)"/><rect x="355.2" y="262" width="117.8" height="22" rx="0" fill="var(--live)"/><rect x="590.8" y="262" width="29.2" height="22" rx="0" fill="var(--live)"/><text x="110" y="278" text-anchor="end" fill="var(--ink)" font-size="14">«ısıtıcı¦heater»</text></svg>
+:::
+
+«Çizim bu fırının benzetimidir: algılayıcı 3 saniye geç gördüğü için karar da geç verilir. Eşikler 48 ve 52 olduğu hâlde fırın 45,3 ile 54,7 arasında gezinir, çevrim de 8 saniyeden 19 saniyeye uzar.¦The drawing is a simulation of this oven: the sensor sees everything 3 seconds late, so the decision comes late as well. Although the limits are 48 and 52, the oven wanders between 45.3 and 54.7, and the cycle grows from 8 to 19 seconds.»
+
+- «**Alt sınır:** boşluk, ölçüm gürültüsünün tepeden tepeye değerinden büyük olmalıdır; yoksa titreme sürer.¦**Lower bound:** the gap must be larger than the peak-to-peak noise of the reading, or the chatter goes on.»
+- «**Üst sınır:** izin verilen sıcaklık aralığından, ölü zamanın **iki yanda** eklediği aşma çıkarılır; geriye kalan boşluk olabilir.¦**Upper bound:** take the allowed temperature range and subtract the overshoot that the dead time adds **on both sides**; what is left may be the gap.»
+- «**Ölü bölge ile karıştırma:** ölü bölgede çıkış sıfırlanır (ne ısıt ne soğut), histerezisde eski değer korunur.¦**Do not confuse it with a dead zone:** in a dead zone the output is zero (neither heat nor cool), with hysteresis the old value is kept.»
+
+«Aynı çözüm donanımda da vardır. ATmega328P'nin besleme gerilimi düşünce çipi sıfırlayan devresinin (brown-out) tipik 50 mV histerezisi bulunur; sıfırlama eşiğin 25 mV altında başlar, 25 mV üstünde biter. Böylece gerilim eşikte titrerken çip art arda sıfırlanmaz.¦The same cure exists in hardware. The circuit of the ATmega328P that resets the chip when its supply drops (brown-out) has a typical hysteresis of 50 mV: the reset starts 25 mV below the level and ends 25 mV above it. So the chip is not reset again and again while the voltage trembles around the level.»
+
+«Giriş pinleri de böyledir. 0'dan 1'e geçiş, 1'den 0'a geçişten daha yüksek bir gerilimde olur; bu devreye **Schmitt tetikleyici** denir. Yavaş değişen ya da gürültülü bir sinyal, pini bu yüzden kolayca titretemez.¦Input pins are built the same way. The change from 0 to 1 happens at a higher voltage than the change from 1 to 0; this circuit is called a **Schmitt trigger**. That is why a slow or noisy signal cannot easily make a pin flicker.»
+
+| «Çip¦Chip» | «Pin girişinin histerezisi¦Hysteresis of a pin input» | «Kapatılabilir mi?¦Can it be switched off?» |
+|---|
+| ATmega328P (Uno) | «5 V'ta yaklaşık 0,5 V (tipik eğri)¦about 0.5 V at 5 V (typical curve)» | «hayır¦no» |
+| RP2040 (Pico) | «3,3 V'ta en az 0,2 V¦at least 0.2 V at 3.3 V» | «evet, her pin için ayrı¦yes, for each pin» |
+| STM32F103 | «en az 0,2 V; 5 V'a dayanıklı pinlerde en az beslemenin %5'i¦at least 0.2 V; on 5 V tolerant pins at least 5 % of the supply» | «hayır¦no» |
+
+«Analog giriş (`analogRead`) bunun dışındadır: orada histerezisi programa sen yazarsın.¦The analog input (`analogRead`) is different: there you write the hysteresis into the program yourself.»
+:::end
+
+:::deep «En kısa süre kuralı: ikinci koruma¦The minimum time rule: a second guard»
+«Buzdolabının kompresörü durur durmaz yeniden çalıştırılmaz. Bir sıcaklık denetleyicisinin belgesi nedenini yazar: borulardaki basınç eşitlensin diye röle, seçilen süre dolmadan yeniden açılmaz; “soğut” emri gelse bile bekler. Bu, histerezisten ayrı bir kuraldır: histerezis **sıcaklığa** bakar, bu kural **saate** bakar.¦The compressor of a fridge is not started again right after it stops. The document of one temperature controller gives the reason: the relay stays off until a chosen time has passed, so that the pressure in the pipes can equalize; it waits even if the order “cool” arrives. This rule is separate from hysteresis: hysteresis looks at the **temperature**, this rule looks at the **clock**.»
+
+«Aşağıdaki programda boşluk bilerek çok dar (±0,3 °C), gürültü ise büyüktür (±1 °C). Yine de ısıtıcı sakindir, çünkü 1,5 saniye geçmeden fikir değiştiremez. **D2**'ye basılı tutunca süre kuralı kalkar; son saniyedeki açma kapama sayısına bak.¦In the program below the gap is very narrow on purpose (±0.3 °C) and the noise is large (±1 °C). The heater is calm all the same, because it may not change its mind before 1.5 seconds have passed. While you hold **D2**, the time rule is off; look at how often it switched in the last second.»
+
+:::run D2
+const float «PAY¦MARGIN» = 0.3;                 // «bilerek gürültüden küçük¦smaller than the noise, on purpose»
+const unsigned long «EN_AZ¦MIN_TIME» = 1500;      // «en az 1,5 s açık ya da kapalı kal¦stay on or off for at least 1.5 s»
+float «sicaklik¦temperature» = 50.0;
+bool «isitici¦heater» = false;
+unsigned long «sonDegisim¦lastChange» = 0;
+unsigned int «degisim¦changes» = 0, «satir¦lineNo» = 0;
+
+void setup() {
+  Serial.begin(9600);
+  pinMode(2, INPUT_PULLUP);
+  pinMode(13, OUTPUT);
+}
+
+void loop() {
+  bool «kural¦rule» = digitalRead(2) == HIGH;     // «D2 basılıyken süre kuralı kapalı¦holding D2 switches the time rule off»
+  float «olculen¦reading» = «sicaklik¦temperature» + random(-10, 11) / 10.0;     // «±1 derece gürültü¦±1 degree of noise»
+
+  bool «istek¦wanted» = «isitici¦heater»;
+  if («olculen¦reading» < 50 - «PAY¦MARGIN») «istek¦wanted» = true;
+  if («olculen¦reading» > 50 + «PAY¦MARGIN») «istek¦wanted» = false;
+
+  bool «bekledi¦waited» = millis() - «sonDegisim¦lastChange» >= «EN_AZ¦MIN_TIME»;
+  bool «cokSicak¦tooHot» = «olculen¦reading» > 60;             // «güvenlik önce gelir: burada bekleme yok¦safety comes first: never wait here»
+  if («istek¦wanted» != «isitici¦heater» && («bekledi¦waited» || !«kural¦rule» || «cokSicak¦tooHot»)) {
+    «isitici¦heater» = «istek¦wanted»;
+    «sonDegisim¦lastChange» = millis();
+    «degisim¦changes»++;
+  }
+  digitalWrite(13, «isitici¦heater»);
+  «sicaklik¦temperature» += ((«isitici¦heater» ? 80.0 : 20.0) - «sicaklik¦temperature») * 0.1 / 30.0;
+
+  if (++«satir¦lineNo» % 10 == 0) {
+    Serial.print(«kural¦rule» ? "«sure kurali acik  ¦time rule on   »" : "«sure kurali kapali¦time rule off  »");
+    Serial.print(" ");
+    Serial.print(«sicaklik¦temperature», 1);
+    Serial.print("«  son saniyede degisim: ¦  switched in the last second: »");
+    Serial.println(«degisim¦changes»);
+    «degisim¦changes» = 0;
+  }
+  delay(100);
+}
+:::
+
+- «**Sonuç** (benzeticide): kural varken saniyede 0 ya da 1 değişim; kural yokken çoğu zaman 2 ile 5 arası, ara sıra 7'ye kadar.¦**Result** (in the simulator): 0 or 1 change per second with the rule; without it mostly 2 to 5, now and then up to 7.»
+- «**Bedeli:** bekleme süresince sıcaklık yoluna devam eder. Fırın 50 °C'de saniyede (80 − 50)/30 = 1 °C ısınır; 1,5 saniyelik bekleme en çok 1,5 °C'lik ek sapma demektir.¦**The price:** while waiting, the temperature goes on. At 50 °C the oven warms up by (80 − 50)/30 = 1 °C per second, so waiting 1.5 seconds means up to 1.5 °C of extra error.»
+- «**İstisna:** aşırı sıcaklıkta kapatmak hiçbir kuralı beklemez. Gerçek ısıtıcıya programdan **bağımsız** bir sıcaklık sigortası da konmalıdır; program donarsa akımı o keser.¦**The exception:** switching off when it is far too hot waits for no rule. A real heater also needs a thermal fuse that is **independent** of the program; if the program freezes, the fuse cuts the current.»
+:::end
+
+:::deep «Alıştırmalar ve yanıtları¦Exercises and answers»
+«**Orta.** İlk programdaki fırın için `PAY = 1` yap. Bir çevrim fırının saatiyle kaç saniye sürer? Önce formülle hesapla, sonra ekrandaki satırları say (bir satır fırında yarım saniyedir).¦**Medium.** Set `MARGIN = 1` for the oven in the first program. How many seconds does one cycle take on the clock of the oven? Calculate first, then count the lines on the screen (one line is half a second in the oven).»
+
+:::math
+«t_açık = t_kapalı = 30 · ln(31/29) = 2,0 s   →   çevrim 4,0 s, yani 8 satır¦t_on = t_off = 30 · ln(31/29) = 2.0 s   →   cycle 4.0 s, that is 8 lines»
+«ekranda sayılan: 10 satır = 5,0 s¦counted on the screen: 10 lines = 5.0 s»
+:::
+
+«*Yanıt:* Formül yanlış değildir; program sıcaklığa yalnız yarım saniyede bir bakar. Eşik iki bakış arasında geçilirse karar bir sonraki bakışa kalır. Her geçişte 0 ile 0,5 saniye arası eklenir; çevrimde iki geçiş vardır. Seyrek ölçmek de bir ölü zamandır.¦*Answer:* The formula is not wrong; the program looks at the temperature only every half second. If the limit is crossed between two looks, the decision waits for the next one. Each crossing adds between 0 and 0.5 seconds, and there are two crossings per cycle. Measuring rarely is a dead time as well.»
+
+«**Zor.** Aynı fırında ölü zaman 3 s. Sıcaklık hiçbir zaman 48-52 °C dışına çıkmasın istiyorsun. Eşikleri ne yapmalısın?¦**Hard.** The same oven has a dead time of 3 s. You want the temperature never to leave 48 to 52 °C. Which limits do you need?»
+
+:::math
+«üst eşik:   80 − (80 − T_üst) · e^(−0,1) = 52   →   T_üst = 80 − 28 · e^0,1 = 49,06 °C¦upper limit:   80 − (80 − T_high) · e^(−0.1) = 52   →   T_high = 80 − 28 · e^0.1 = 49.06 °C»
+«alt eşik:     20 + (T_alt − 20) · e^(−0,1) = 48   →   T_alt = 20 + 28 · e^0,1 = 50,94 °C¦lower limit:   20 + (T_low − 20) · e^(−0.1) = 48   →   T_low = 20 + 28 · e^0.1 = 50.94 °C»
+:::
+
+«*Yanıt:* Üst eşik alt eşiğin altında çıktı; böyle bir çift yoktur. Eşiklerin ikisini de 50 yapsan bile fırın ±2,9 °C gezinir: 30 · (1 − e^(−0,1)) = 2,85. Yani istek bu fırında aç kapa denetimle **karşılanamaz** ve bunu hiçbir eşik ayarı düzeltmez. Önce donanıma bak: algılayıcıyı ısıtıcıya yaklaştır (θ küçülür) ya da gücü azalt. T₁ = 60 °C'lik daha zayıf ısıtıcıyla üst eşik 51,16, alt eşik 50,94 olur; benzetimde sıcaklık tam 48,0 ile 52,0 arasında kaldı. Üçüncü yol, gücü kademeli vermektir: [PID](lesson:08-03-pid).¦*Answer:* The upper limit came out below the lower one; there is no such pair. Even with both limits at 50 the oven wanders by ±2.9 °C: 30 · (1 − e^(−0.1)) = 2.85. So the wish **cannot be met** by on-off control of this oven, and no setting of the limits changes that. Look at the hardware first: move the sensor closer to the heater (smaller θ) or reduce the power. With a weaker heater of T₁ = 60 °C the upper limit is 51.16 and the lower one 50.94; in our simulation the temperature then stayed exactly between 48.0 and 52.0. The third way is to give the power in steps instead of all or nothing: [PID](lesson:08-03-pid).»
+:::end
+
+:::sources
+- K. J. Åström, R. M. Murray, *Feedback Systems*, «2. baskı (24 Temmuz 2020), bölüm 1.6 "On-Off Control", şekil 1.14¦2nd edition (24 July 2020), section 1.6 "On-Off Control", figure 1.14» <https://www.cds.caltech.edu/~murray/books/AM08/pdf/fbs-public_24Jul2020.pdf>
+- OMRON, *G5LE PCB Power Relay*, Cat. No. K100-E1-08, «"Ratings" ve "Characteristics" (Durability)¦"Ratings" and "Characteristics" (Durability)» <https://omronfs.omron.com/en_US/ecb/products/pdf/en-g5le.pdf>
+- Microchip, *ATmega48A/PA/88A/PA/168A/PA/328/P Data Sheet*, DS40002061B, «bölüm "Brown-out Detection" ve "System and Reset Characteristics"¦"Brown-out Detection" and "System and Reset Characteristics"», «şekil 31-358¦figure 31-358» <https://ww1.microchip.com/downloads/en/DeviceDoc/ATmega48A-PA-88A-PA-168A-PA-328-P-DS-DS40002061B.pdf>
+- Johnson Controls (PENN), *A421 Series Standard Electronic Temperature Controls, Product Bulletin*, LIT-12011972, «"Anti-short cycle delay"¦"Anti-short cycle delay"» <https://docs.johnsoncontrols.com/bas/r/PENN-Controls/en-US/A421-Series-Standard-Electronic-Temperature-Controls-with-and-without-Power-Cords-Product-Bulletin/Anti-short-cycle-delay>
+- U.S. Consumer Product Safety Commission, *Avoiding Tap Water Scalds*, «yayın 5098¦publication 5098» <https://www.cpsc.gov/s3fs-public/5098-Tap-Water-Scalds.pdf>
+- Raspberry Pi, *RP2040 Datasheet*, «bölüm 5.5.3 "Pin Specifications" (V_HYS)¦section 5.5.3 "Pin Specifications" (V_HYS)» <https://datasheets.raspberrypi.com/rp2040/rp2040-datasheet.pdf>
+- STMicroelectronics, *STM32F103x8/xB Datasheet*, DS5319, «"I/O port characteristics" (V_hys)¦"I/O port characteristics" (V_hys)» <https://www.st.com/resource/en/datasheet/stm32f103c8.pdf>
+:::

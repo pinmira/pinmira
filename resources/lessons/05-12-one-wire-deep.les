@@ -1,0 +1,381 @@
+track: talk
+title: «1-Wire'ın derinine: arama, parazit besleme, uzun kablo¦1-Wire in depth: search, parasite power, long cables»
+goal: «Bir telde kaç algılayıcı olduğunu ve numaralarını karta buldurabilir, hepsini aynı anda ölçtürebilir, direnci ve kablo boyunu hesaplayabilirsin.¦You can let the board find out which sensors hang on a wire, make them all measure at once, and work out the resistor and the length of the cable.»
+minutes: 18
+words: «ROM numarası¦ROM number» = «Fabrikada algılayıcının içine yazılan 64 bitlik numara¦The 64-bit number written into a sensor in the factory»; «Çatal¦Fork» = «Aramada hem 0 hem 1 diyenlerin olduğu basamak¦A digit of the search where some say 0 and some say 1»; «Parazit besleme¦Parasite power» = «Algılayıcının elektriğini veri telinden alması¦A sensor taking its electricity from the data wire»
+---
+«[Tek telli hatlar](lesson:05-08-one-wire) dersinde aynı tele birçok termometre bağladın; her birinin kendi numarası vardı. Peki numarayı kim biliyor? Termometrenin üstünde yazmaz. Kart onu **sorarak** bulur.¦In the lesson about [one-wire lines](lesson:05-08-one-wire) you put many thermometers on the same wire, each with a number of its own. But who knows the number? It is not printed on the thermometer. The board finds it by **asking**.»
+
+## «Karanlık odada yoklama¦A roll call in the dark»
+«Oda karanlık. İçeride birkaç çocuk var, her birinin aklında 0 ve 1'lerden oluşan bir numara. Sen soruyorsun: “İlk basamağı 0 olan **hop** desin!” Sonra: “İlk basamağı 1 olan hop desin!” Kaç kişinin söylediğini anlayamazsın; yalnız “ses var” ya da “ses yok” bilirsin. Tel de böyledir: bir algılayıcı da çekse on tanesi de çekse aynı görünür.¦The room is dark. A few children are inside, and each has a number made of 0s and 1s in mind. You ask: “Whoever has 0 as the first digit, say **hop**!” Then: “Whoever has 1 as the first digit, say hop!” You cannot tell how many answer, only “a sound” or “no sound”. The wire is the same: one sensor pulling looks just like ten.»
+
+«İki soruya da ses geldiyse yol **çatallanır**. Bir yönü seçersin, öteki yöndekiler susar. Son basamağa gelince geriye tek kişi kalır: numarasını buldun. Sonra çatala döner, bu kez öteki yöne gidersin.¦If both questions got a sound, the way **forks**. You pick one direction, and those on the other side fall silent. At the last digit only one is left: you have found a number. Then you go back to the fork and take the other direction.»
+
+:::svg
+<svg viewBox="0 0 760 312"><path d="M380 34L200 96" fill="none" stroke="var(--dim)" stroke-width="2"/><path d="M380 34L560 96" fill="none" stroke="var(--dim)" stroke-width="2"/><path d="M200 96L200 158" fill="none" stroke="var(--dim)" stroke-width="2"/><path d="M200 158L100 220" fill="none" stroke="var(--dim)" stroke-width="2"/><path d="M200 158L300 220" fill="none" stroke="var(--dim)" stroke-width="2"/><path d="M100 220L100 282" fill="none" stroke="var(--dim)" stroke-width="2"/><path d="M300 220L300 282" fill="none" stroke="var(--dim)" stroke-width="2"/><path d="M560 96L560 158" fill="none" stroke="var(--dim)" stroke-width="2"/><path d="M560 158L560 220" fill="none" stroke="var(--dim)" stroke-width="2"/><path d="M560 220L560 282" fill="none" stroke="var(--dim)" stroke-width="2"/><rect x="183" y="82" width="34" height="28" rx="14" fill="var(--side)" stroke="var(--line)" stroke-width="2"/><text x="200" y="101" text-anchor="middle" fill="var(--ink)" font-size="14" font-weight="600">0</text><rect x="543" y="82" width="34" height="28" rx="14" fill="var(--side)" stroke="var(--line)" stroke-width="2"/><text x="560" y="101" text-anchor="middle" fill="var(--ink)" font-size="14" font-weight="600">1</text><rect x="83" y="206" width="34" height="28" rx="14" fill="var(--side)" stroke="var(--line)" stroke-width="2"/><text x="100" y="225" text-anchor="middle" fill="var(--ink)" font-size="14" font-weight="600">0</text><rect x="283" y="206" width="34" height="28" rx="14" fill="var(--side)" stroke="var(--line)" stroke-width="2"/><text x="300" y="225" text-anchor="middle" fill="var(--ink)" font-size="14" font-weight="600">1</text><rect x="543" y="144" width="34" height="28" rx="14" fill="var(--side)" stroke="var(--line)" stroke-width="2"/><text x="560" y="163" text-anchor="middle" fill="var(--ink)" font-size="14" font-weight="600">1</text><rect x="543" y="206" width="34" height="28" rx="14" fill="var(--side)" stroke="var(--line)" stroke-width="2"/><text x="560" y="225" text-anchor="middle" fill="var(--ink)" font-size="14" font-weight="600">0</text><rect x="353" y="20" width="54" height="28" rx="14" fill="var(--on)" stroke="var(--bad)" stroke-width="2"/><text x="380" y="39" text-anchor="middle" fill="var(--ink)" font-size="14" font-weight="600">«çatal¦fork»</text><rect x="173" y="144" width="54" height="28" rx="14" fill="var(--on)" stroke="var(--bad)" stroke-width="2"/><text x="200" y="163" text-anchor="middle" fill="var(--ink)" font-size="14" font-weight="600">«çatal¦fork»</text><rect x="58" y="268" width="84" height="30" rx="8" fill="var(--on)" stroke="var(--good)" stroke-width="2"/><text x="100" y="288" text-anchor="middle" fill="var(--ink)" font-size="15" font-weight="600">0100</text><rect x="258" y="268" width="84" height="30" rx="8" fill="var(--on)" stroke="var(--good)" stroke-width="2"/><text x="300" y="288" text-anchor="middle" fill="var(--ink)" font-size="15" font-weight="600">0110</text><rect x="518" y="268" width="84" height="30" rx="8" fill="var(--on)" stroke="var(--good)" stroke-width="2"/><text x="560" y="288" text-anchor="middle" fill="var(--ink)" font-size="15" font-weight="600">1101</text><text x="744" y="101" text-anchor="end" fill="var(--dim)" font-size="13">«1. basamak¦digit 1»</text><text x="744" y="163" text-anchor="end" fill="var(--dim)" font-size="13">«2. basamak¦digit 2»</text><text x="744" y="225" text-anchor="end" fill="var(--dim)" font-size="13">«3. basamak¦digit 3»</text><text x="744" y="287" text-anchor="end" fill="var(--dim)" font-size="13">«4. basamak¦digit 4»</text></svg>
+:::
+
+:::run
+const char *SENSORS[] = {"0100", "0110", "1101"};   // «sırayla söylenen basamaklar¦digits in the order they are said»
+const int DIGITS = 4;
+int questions = 0;
+
+bool anyone(const char *path, int at, char digit) { // «yola uyanlardan bu basamağı söyleyen var mı?¦does anybody on this path say this digit?»
+  questions++;
+  for (const char *s : SENSORS)
+    if (strncmp(s, path, at) == 0 && s[at] == digit) return true;
+  return false;
+}
+
+void follow(char *path, int at) {
+  if (at == DIGITS) { Serial.print("  ** «bulundu¦found»: "); Serial.println(path); return; }
+  bool zero = anyone(path, at, '0'), one = anyone(path, at, '1');
+  Serial.print(at ? path : "-");
+  Serial.print("  0? ");
+  Serial.print(zero ? "hop" : "...");
+  Serial.print("  1? ");
+  Serial.print(one ? "hop" : "...");
+  Serial.println(zero && one ? "   «CATAL¦FORK»" : "");
+  if (zero) { path[at] = '0'; path[at + 1] = 0; follow(path, at + 1); }
+  if (one)  { path[at] = '1'; path[at + 1] = 0; follow(path, at + 1); }
+}
+
+void setup() {
+  Serial.begin(9600);
+  char path[DIGITS + 1] = "";
+  follow(path, 0);
+  Serial.print("«soru sayisi¦questions»: ");
+  Serial.println(questions);
+}
+
+void loop() {}
+:::
+
+:::task
+«Listeye `"0100"` numarasını ikinci kez ekle. Kaç algılayıcı bulundu? Neden? Sonra eklediğini `"0101"` yap ve yeniden dene.¦Add the number `"0100"` to the list a second time. How many sensors are found? Why? Then change the one you added to `"0101"` and try again.»
+:::
+
+«Aynı numara iki kez olsaydı kart iki algılayıcıyı ayıramazdı. Bu yüzden üretici her birine başka bir numara yazar.¦If the same number existed twice, the board could not tell the two sensors apart. That is why the maker writes a different number into each one.»
+
+## «Üç tel mi, iki tel mi?¦Three wires or two?»
+«Algılayıcı da elektrik ister. En rahatı üçüncü bir teldir: 5 V. Ama birçok 1-Wire parçası iki telle de yaşar: veri teli yüksekken içindeki küçük depoyu doldurur, tel alçakken depodan yer. Buna **parazit besleme** denir.¦A sensor needs electricity too. The easy way is a third wire with 5 V. But many 1-Wire parts can live with two wires: while the data wire is high they fill a small store inside, and while it is low they eat from the store. This is called **parasite power**.»
+
+:::svg
+<svg viewBox="0 0 760 226"><text x="180" y="24" text-anchor="middle" fill="var(--ink)" font-size="15" font-weight="600">«Üç tel: ayrı besleme¦Three wires: own supply»</text><rect x="6" y="44" width="92" height="150" rx="10" fill="var(--side)" stroke="var(--accent)" stroke-width="2"/><text x="34" y="146" text-anchor="middle" fill="var(--ink)" font-size="14" font-weight="600">«Kart¦Board»</text><rect x="262" y="44" width="92" height="150" rx="10" fill="var(--side)" stroke="var(--good)" stroke-width="2"/><text x="92" y="71" text-anchor="end" fill="var(--dim)" font-size="13">5 V</text><text x="92" y="123" text-anchor="end" fill="var(--dim)" font-size="13">D2</text><text x="92" y="177" text-anchor="end" fill="var(--dim)" font-size="13">GND</text><text x="268" y="123" fill="var(--dim)" font-size="13">DQ</text><text x="268" y="177" fill="var(--dim)" font-size="13">GND</text><path d="M98 118L262 118" fill="none" stroke="var(--live)" stroke-width="3"/><path d="M98 172L262 172" fill="none" stroke="var(--dim)" stroke-width="3"/><path d="M150 66L150 78" fill="none" stroke="var(--bad)" stroke-width="2.5"/><rect x="142" y="78" width="16" height="28" rx="2" fill="var(--bg)" stroke="var(--ink)" stroke-width="2"/><path d="M150 106L150 118" fill="none" stroke="var(--live)" stroke-width="2.5"/><circle cx="150" cy="118" r="4" fill="var(--live)"/><text x="166" y="97" fill="var(--ink)" font-size="13">«4,7 kΩ¦4.7 kΩ»</text><path d="M98 66L262 66" fill="none" stroke="var(--bad)" stroke-width="3"/><circle cx="150" cy="66" r="4" fill="var(--bad)"/><text x="268" y="71" fill="var(--dim)" font-size="13">VDD</text><text x="308" y="146" text-anchor="middle" fill="var(--ink)" font-size="14" font-weight="600">«Algılayıcı¦Sensor»</text><text x="564" y="24" text-anchor="middle" fill="var(--ink)" font-size="15" font-weight="600">«İki tel: parazit besleme¦Two wires: parasite power»</text><rect x="390" y="44" width="92" height="150" rx="10" fill="var(--side)" stroke="var(--accent)" stroke-width="2"/><text x="418" y="146" text-anchor="middle" fill="var(--ink)" font-size="14" font-weight="600">«Kart¦Board»</text><rect x="646" y="44" width="92" height="150" rx="10" fill="var(--side)" stroke="var(--good)" stroke-width="2"/><text x="476" y="71" text-anchor="end" fill="var(--dim)" font-size="13">5 V</text><text x="476" y="123" text-anchor="end" fill="var(--dim)" font-size="13">D2</text><text x="476" y="177" text-anchor="end" fill="var(--dim)" font-size="13">GND</text><text x="652" y="123" fill="var(--dim)" font-size="13">DQ</text><text x="652" y="177" fill="var(--dim)" font-size="13">GND</text><path d="M482 118L646 118" fill="none" stroke="var(--live)" stroke-width="3"/><path d="M482 172L646 172" fill="none" stroke="var(--dim)" stroke-width="3"/><path d="M534 66L534 78" fill="none" stroke="var(--bad)" stroke-width="2.5"/><rect x="526" y="78" width="16" height="28" rx="2" fill="var(--bg)" stroke="var(--ink)" stroke-width="2"/><path d="M534 106L534 118" fill="none" stroke="var(--live)" stroke-width="2.5"/><circle cx="534" cy="118" r="4" fill="var(--live)"/><text x="550" y="97" fill="var(--ink)" font-size="13">«4,7 kΩ¦4.7 kΩ»</text><path d="M482 66L534 66" fill="none" stroke="var(--bad)" stroke-width="3"/><text x="732" y="71" text-anchor="end" fill="var(--dim)" font-size="13">VDD</text><path d="M738 66H752V214H606V172" fill="none" stroke="var(--dim)" stroke-width="3"/><circle cx="606" cy="172" r="4" fill="var(--dim)"/><path d="M676 118H710V132" fill="none" stroke="var(--live)" stroke-width="2"/><path d="M698 132L722 132" fill="none" stroke="var(--ink)" stroke-width="3"/><path d="M698 139L722 139" fill="none" stroke="var(--ink)" stroke-width="3"/><path d="M710 139V172H686" fill="none" stroke="var(--dim)" stroke-width="2"/><text x="692" y="98" text-anchor="middle" fill="var(--ink)" font-size="13">«küçük depo¦small store»</text></svg>
+:::
+
+:::warn
+«Bacakların adı: VDD besleme, GND toprak, DQ veri. Sıralarını parçanın belgesinden oku; 5 V ile GND yer değiştirirse algılayıcı bozulabilir. İki telli bağlantıda VDD bacağını boşta bırakma, GND'ye bağla. Teli takıp sökerken kartın beslemesini kapat.¦The names of the pins: VDD is the supply, GND is ground, DQ is the data. Read their order in the document of your part; if 5 V and GND are swapped the sensor may be destroyed. With two wires do not leave the VDD pin open, connect it to GND. Switch the board off while you change the wires.»
+:::
+
+## «Hepsi aynı anda ölçsün¦Let everybody measure at once»
+«Ölçmek 750 milisaniyeye kadar sürer, okumak yalnız 10. Dört termometreye sırayla “ölç, bekle, oku” dersen 3 saniye geçer. Oysa “**herkes** ölçsün!” diyebilirsin; bir kez beklersin, sonra tek tek okursun.¦Measuring takes up to 750 milliseconds, reading only 10. If you tell four thermometers “measure, wait, read” in turn, 3 seconds pass. But you can say “**everybody** measure!”, wait once, and then read them one by one.»
+
+:::svg
+<svg viewBox="0 0 760 198"><text x="140" y="45" text-anchor="end" fill="var(--ink)" font-size="14" font-weight="600">«sırayla¦in turn»</text><text x="140" y="125" text-anchor="end" fill="var(--ink)" font-size="14" font-weight="600">«hep birden¦all at once»</text><rect x="150" y="28" width="142" height="26" rx="4" fill="var(--on)" stroke="var(--accent)" stroke-width="1.5"/><text x="221" y="46" text-anchor="middle" fill="var(--ink)" font-size="12">«1. ölçer¦1 measures»</text><rect x="295.5" y="28" width="142" height="26" rx="4" fill="var(--on)" stroke="var(--accent)" stroke-width="1.5"/><text x="366.5" y="46" text-anchor="middle" fill="var(--ink)" font-size="12">«2. ölçer¦2 measures»</text><rect x="441.1" y="28" width="142" height="26" rx="4" fill="var(--on)" stroke="var(--accent)" stroke-width="1.5"/><text x="512.1" y="46" text-anchor="middle" fill="var(--ink)" font-size="12">«3. ölçer¦3 measures»</text><rect x="586.6" y="28" width="142" height="26" rx="4" fill="var(--on)" stroke="var(--accent)" stroke-width="1.5"/><text x="657.6" y="46" text-anchor="middle" fill="var(--ink)" font-size="12">«4. ölçer¦4 measures»</text><rect x="150" y="80" width="142.5" height="14" rx="3" fill="var(--on)" stroke="var(--accent)" stroke-width="1.5"/><text x="221" y="91.5" text-anchor="middle" fill="var(--ink)" font-size="11">1</text><rect x="293" y="80" width="2.2" height="14" rx="0" fill="var(--good)"/><rect x="150" y="98" width="142.5" height="14" rx="3" fill="var(--on)" stroke="var(--accent)" stroke-width="1.5"/><text x="221" y="109.5" text-anchor="middle" fill="var(--ink)" font-size="11">2</text><rect x="295.6" y="98" width="2.2" height="14" rx="0" fill="var(--good)"/><rect x="150" y="116" width="142.5" height="14" rx="3" fill="var(--on)" stroke="var(--accent)" stroke-width="1.5"/><text x="221" y="127.5" text-anchor="middle" fill="var(--ink)" font-size="11">3</text><rect x="298.2" y="116" width="2.2" height="14" rx="0" fill="var(--good)"/><rect x="150" y="134" width="142.5" height="14" rx="3" fill="var(--on)" stroke="var(--accent)" stroke-width="1.5"/><text x="221" y="145.5" text-anchor="middle" fill="var(--ink)" font-size="11">4</text><rect x="300.8" y="134" width="2.2" height="14" rx="0" fill="var(--good)"/><path d="M150 168L744 168" fill="none" stroke="var(--line)" stroke-width="1.5"/><path d="M150 164L150 172" fill="none" stroke="var(--dim)" stroke-width="1.5"/><text x="150" y="188" text-anchor="middle" fill="var(--dim)" font-size="13">0</text><path d="M340 164L340 172" fill="none" stroke="var(--dim)" stroke-width="1.5"/><text x="340" y="188" text-anchor="middle" fill="var(--dim)" font-size="13">1 s</text><path d="M530 164L530 172" fill="none" stroke="var(--dim)" stroke-width="1.5"/><text x="530" y="188" text-anchor="middle" fill="var(--dim)" font-size="13">2 s</text><path d="M720 164L720 172" fill="none" stroke="var(--dim)" stroke-width="1.5"/><text x="720" y="188" text-anchor="middle" fill="var(--dim)" font-size="13">3 s</text><text x="316" y="125" fill="var(--good)" font-size="13">«yeşil: sırayla okuma, tanesi 10 ms¦green: reading in turn, 10 ms each»</text></svg>
+:::
+
+:::quiz «Kart bir basamakta “0 var” ve “1 var” cevabını birlikte aldı. Bu ne demek?¦At one digit the board gets both “there is a 0” and “there is a 1”. What does that mean?»
+- [ ] «Bir algılayıcı bozuk, iki cevap veriyor.¦One sensor is broken and gives two answers.» => «Hiçbiri bozuk değil; farklı algılayıcılar farklı cevap verdi.¦None is broken; different sensors gave different answers.»
+- [x] «Yola uyan en az iki algılayıcı var ve bu basamakta ayrılıyorlar.¦At least two sensors fit the path, and here they differ.» => «Doğru. Kart bir yönü seçer, öteki yöne sonra döner.¦Right. The board picks one direction and comes back for the other.»
+- [ ] «Hatta kimse yok.¦Nobody is on the wire.» => «Kimse olmasaydı iki soruya da ses gelmezdi.¦Then neither question would get a sound.»
+:::
+
+:::quiz «“Herkes ölçsün” dedikten sonra neden “herkes sonucunu söylesin” demiyoruz?¦After “everybody measure”, why do we not say “everybody tell me your result”?»
+- [ ] «Sonuçlar 750 ms sonra silinir.¦The results are deleted after 750 ms.» => «Sonuç algılayıcıda durur; yeni bir ölçüme kadar okuyabilirsin.¦The result stays in the sensor; you can read it until the next measurement.»
+- [x] «Hepsi aynı anda konuşur, tel karışık bir sayı gösterir.¦All would talk at once and the wire would show a mixed-up number.» => «Evet. Komutu hep birlikte dinlerler, ama tek tek konuşmaları gerekir.¦Yes. They can all listen together, but have to talk one at a time.»
+- [ ] «Tel bu kadar akımı taşımaz.¦The wire cannot carry so much current.» => «Sorun akım değil, seslerin üst üste binmesidir.¦The problem is not the current but the voices on top of each other.»
+:::
+
+:::quiz «Masada iki metre kabloyla çalışan termometre, bahçede 80 metreyle susuyor. İlk neye bakarsın?¦A thermometer works on your desk with two metres of cable and is silent in the garden with 80. What do you look at first?»
+- [ ] «Numarası uzakta değişmiştir, yeniden aratırım.¦Its number changed far away, I search again.» => «Numara fabrikada yazılır, kabloyla değişmez.¦The number is written in the factory; a cable does not change it.»
+- [x] «Telin yükselme hızına: uzun kabloda direnç teli zamanında kaldıramıyor olabilir.¦At how fast the wire rises: with a long cable the resistor may not lift it in time.» => «Doğru. Hesabı aşağıda, “Direnç, kablo ve 15 mikrosaniye” bölümünde.¦Right. The calculation is below, under “The resistor, the cable and 15 microseconds”.»
+- [ ] «Elektrik 80 metreyi geçemez, daha yüksek gerilim veririm.¦Electricity cannot cross 80 metres, I use a higher voltage.» => «Yüksek gerilim hem pini hem algılayıcıyı bozar; algılayıcı en çok 5,5 V ile çalışır.¦A higher voltage destroys both the pin and the sensor; the sensor works with 5.5 V at most.»
+:::
+
+:::deep «Parazit beslemenin akım hesabı¦The currents of parasite power»
+«Hat boştayken direnç teli 5 V'ta tutar ve algılayıcının içindeki kondansatörü doldurur. Konuşma sırasında bu yeter. Ama DS18B20 sıcaklık ölçerken ve ayarını kalıcı belleğe yazarken 1,5 mA'e kadar çeker. Bunu 4,7 kΩ'dan geçirmeyi dene:¦While the bus rests, the resistor holds the wire at 5 V and fills the capacitor inside the sensor. That is enough for talking. But while it measures and while it writes its settings to lasting memory, a DS18B20 draws up to 1.5 mA. Try to push that through 4.7 kΩ:»
+
+:::math
+U_R = «1,5¦1.5» mA · «4,7¦4.7» kΩ = 7 V   >   5 V          «olanaksız: tel çöker¦impossible: the wire collapses»
+«pin teli doğrudan 5 V'a çekerse¦if the pin drives the wire to 5 V»:   U ≥ «4,2¦4.2» V  (20 mA)          20 mA / «1,5¦1.5» mA = «13 algılayıcı¦13 sensors»
+:::
+
+«Bu yüzden ölçme komutundan sonra tele **güçlü** bir besleme gerekir: pin çıkış yapılıp yükseğe çekilir ya da bir MOSFET araya girer. Belge bunun en geç **10 µs** içinde olmasını ister ve ölçüm bitene kadar hatta başka hiçbir şey yapılamaz.¦So after the command to measure, the wire needs a **strong** supply: the pin becomes an output and goes high, or a MOSFET steps in. The data sheet wants this within **10 µs**, and until the measurement is over nothing else may happen on the bus.»
+
+| | «Ayrı besleme (3 tel)¦Own supply (3 wires)» | «Parazit (2 tel)¦Parasite (2 wires)» |
+|---|
+| VDD | «3,0¦3.0»–«5,5¦5.5» V | «GND'ye bağlı¦tied to GND» |
+| «Ölçüm bitti mi?¦Is it finished?» | «okuma dilimi aç: 0 = sürüyor, 1 = bitti¦open read slots: 0 = busy, 1 = done» | «sorulamaz, 750 ms bekle¦cannot be asked, wait 750 ms» |
+| «Ölçerken hat¦Bus while measuring» | «serbest¦free» | «kilitli¦locked» |
+| «Hepsi birden ölçerse¦If all measure at once» | «besleme taşır¦the supply carries it» | «akımlar toplanır: 10 tanesi 15 mA¦the currents add up: 15 mA for 10» |
+| «100 °C'nin üstü¦Above 100 °C» | «olur, 125 °C'ye kadar¦yes, up to 125 °C» | «önerilmez, sızıntı artar¦not recommended, leakage grows» |
+
+- «**Çakışmaya dikkat.** Pin 5 V basarken bir algılayıcı teli çekerse iki sürücü karşı karşıya kalır. Algılayıcının anahtarı yaklaşık 100 Ω, pinin iç direnci en çok (5 − 4,2) V / 20 mA = 40 Ω'dur: akım en az 5 V / 140 Ω = 36 mA olur. Pin sürekli 20 mA içindir, bozulma sınırı 40 mA'dir. Güçlü beslemeyi yeni reset darbesinden **önce** kapat.¦**Beware of a fight.** If a sensor pulls the wire while the pin drives 5 V, two drivers face each other. The switch of the sensor has about 100 Ω, the pin at most (5 − 4.2) V / 20 mA = 40 Ω: the current is at least 5 V / 140 Ω = 36 mA. A pin is meant for 20 mA, and 40 mA is the limit of damage. Switch the strong supply off **before** the next reset pulse.»
+- «**Reset 960 µs'yi geçmesin.** Tel daha uzun alçak kalırsa parazit beslemeli algılayıcı kapanıp yeniden açılabilir; o zaman ölçülen değer gider, +85 °C okursun.¦**Keep the reset below 960 µs.** If the wire stays low for longer, a parasite-powered sensor may go off and on again; then the measured value is gone and you read +85 °C.»
+- «**Hatta kim var?** `B4h` komutundan sonra bir okuma dilimi aç: parazit beslemeli olanlar 0 der. Bir tanesi bile varsa güçlü besleme şarttır.¦**Who is on the bus?** Open a read slot after the command `B4h`: those on parasite power say 0. If there is even one, the strong supply is a must.»
+:::end
+
+:::deep «Komutlar ve arama algoritması¦The commands and the search algorithm»
+«Her konuşma üç adımdır: **reset**, sonra **kime** (ROM komutu), sonra **ne** (işlev komutu). Sıra bozulursa algılayıcı susar.¦Every talk has three steps: **reset**, then **to whom** (ROM command), then **what** (function command). If the order is broken the sensor keeps silent.»
+
+| «Kod¦Code» | «Kime?¦To whom?» | «Kod¦Code» | «Ne? (DS18B20)¦What? (DS18B20)» |
+|---|
+| `CCh` | «herkese¦everybody» | `44h` | «ölç¦measure» |
+| `55h` | «ardından gelen 64 bitlik numaraya¦the 64-bit number that follows» | `BEh` | «dokuz baytını söyle¦say your nine bytes» |
+| `33h` | «tek kişi varsa: numaranı söyle¦if there is only one: say your number» | `4Eh` | «alarm sınırlarını ve çözünürlüğü al¦take alarm limits and resolution» |
+| `F0h` | «numara araması başlat¦start the search for numbers» | `48h` | «ayarları kalıcı belleğe yaz (en az 50 000 kez)¦write the settings to lasting memory (at least 50,000 times)» |
+| `ECh` | «yalnız alarmı olanlar arasında ara¦search only among those with an alarm» | `B4h` | «beslemen nasıl?¦how are you powered?» |
+
+«`ECh` az bilinir ama yararlıdır: elli dolaptan yalnız sınırı aşanlar cevap verir, elli ayrı okuma yapmazsın.¦`ECh` is little known but useful: of fifty fridges only those beyond their limit answer, and you save fifty readings.»
+
+«**Aramanın dili.** 64 basamağın her biri için üç dilim açılır: kart biti okur, tersini okur, seçtiği yönü yazar. Telde bir tek 0 bile herkesi bastırır; bu yüzden iki okuma her şeyi söyler:¦**The language of the search.** Each of the 64 digits takes three slots: the board reads the bit, reads its opposite and writes the direction it chose. On the wire a single 0 beats everybody, so the two readings say everything:»
+
+| «bit¦bit» | «tersi¦opposite» | «anlamı¦meaning» | «kart ne yazar?¦the board writes» |
+|---|
+| 0 | 1 | «hepsinde 0¦all have 0» | 0 |
+| 1 | 0 | «hepsinde 1¦all have 1» | 1 |
+| 0 | 0 | «çatal: ikisi de var¦a fork: both exist» | «aşağıdaki kurala göre¦by the rule below» |
+| 1 | 1 | «kimse yok ya da hat koptu¦nobody there, or the line broke» | «aramayı bitirir¦ends the search» |
+
+«Yukarıdaki kısa program çatala geri dönüyordu. Gerçek hatta geri dönmek yoktur; her tur resetle baştan başlar. Kart bu yüzden son bulduğu numarayı ve **tek bir sayı** hatırlar: son turda 0'a saptığı **en derin çatalın** yeri. Yeni turda:¦The short program above went back to the fork. On a real bus there is no way back; every pass starts again with a reset. So the board remembers the number it found last and **one single figure**: the place of the **deepest fork** where it chose 0 in the last pass. In the next pass:»
+
+1. «O yerden önceki çatallarda son numaranın yolunu tekrarla.¦At forks before that place, repeat the path of the last number.»
+2. «Tam o yerde bu kez 1'e sap.¦Exactly at that place, turn to 1 this time.»
+3. «Sonraki çatallarda 0'a sap ve yerini not et.¦At forks after it, turn to 0 and note the place.»
+
+«Not edilecek çatal kalmadıysa liste bitmiştir. Her tur tam bir algılayıcı bulur. Aşağıdaki program bunu gerçek uzunlukta numaralarla yapar; hatta dört sanal algılayıcı vardır.¦When no fork is left to note, the list is complete. Every pass finds exactly one sensor. The program below does it with numbers of real length; there are four virtual sensors on the wire.»
+
+:::run
+const int COUNT = 4;
+byte roms[COUNT][8] = {                         // «aile, 6 bayt seri no; CRC'yi setup hesaplar¦family, 6 bytes serial number; setup works out the CRC»
+  {0x28, 0x4F, 0x1C, 0x07, 0xD6, 0x01, 0x3C},
+  {0x28, 0x9B, 0x1C, 0x07, 0xD6, 0x01, 0x3C},
+  {0x10, 0x33, 0x02, 0x08, 0x00, 0x08, 0x00},
+  {0x28, 0x4F, 0x1C, 0x07, 0xD6, 0x01, 0x7C},
+};
+bool awake[COUNT];
+unsigned int slots = 0;
+byte rom[8];                                    // «bulunan numara¦the number found»
+int fork = -1;                                  // «0'a sapılan en derin çatal¦deepest fork where 0 was chosen»
+
+bool bitOf(const byte *p, int i) { return p[i / 8] >> (i % 8) & 1; }
+
+byte crc(const byte *p, int n) {
+  byte c = 0;
+  while (n--) {
+    c ^= *p++;
+    for (int i = 0; i < 8; i++) c = c & 1 ? c >> 1 ^ 0x8C : c >> 1;
+  }
+  return c;
+}
+
+bool look(int i, bool opposite) {               // «tek bir 0 teli aşağı çeker¦a single 0 pulls the wire down»
+  slots++;
+  for (int s = 0; s < COUNT; s++)
+    if (awake[s] && bitOf(roms[s], i) == opposite) return false;
+  return true;
+}
+
+void go(int i, bool way) {                      // «uymayanlar susar¦those that do not fit fall silent»
+  slots++;
+  for (int s = 0; s < COUNT; s++)
+    if (bitOf(roms[s], i) != way) awake[s] = false;
+}
+
+bool findNext() {
+  int newFork = -1;
+  slots += 8;                                   // «F0h komutu¦the command F0h»
+  for (int s = 0; s < COUNT; s++) awake[s] = true;
+  for (int i = 0; i < 64; i++) {
+    bool a = look(i, false), b = look(i, true);
+    if (a && b) return false;                   // «kimse yok¦nobody there»
+    bool way = a != b ? a : i < fork ? bitOf(rom, i) : i == fork;
+    if (a == b && !way) newFork = i;
+    bitWrite(rom[i / 8], i % 8, way);
+    go(i, way);
+  }
+  fork = newFork;
+  return true;
+}
+
+void setup() {
+  Serial.begin(9600);
+  for (int s = 0; s < COUNT; s++) roms[s][7] = crc(roms[s], 7);
+  int passes = 0;
+  do {
+    if (!findNext()) break;
+    passes++;
+    for (byte b : rom) { if (b < 16) Serial.print('0'); Serial.print(b, HEX); Serial.print(' '); }
+    Serial.print(crc(rom, 8) == 0 ? "«CRC tamam¦CRC ok»" : "«CRC HATALI¦CRC WRONG»");
+    Serial.print("   «son catal¦last fork» ");
+    Serial.println(fork);
+  } while (fork >= 0);
+  Serial.print(passes);
+  Serial.print(" «tur, dilim¦passes, slots» ");
+  Serial.print(slots);
+  Serial.print(", ms ");
+  Serial.println((passes * 960UL + slots * 61UL) / 1000.0, 1);
+}
+
+void loop() {}
+:::
+
+«İlk bayt **ailedir**: `28h` DS18B20, `10h` DS18S20, `22h` DS1822. Aile, dokuz baytın nasıl okunacağını da söyler: DS18S20'de ham sayının birimi 1/16 değil 1/2 derecedir. Buna bakmayan bir program 25 °C yerine 3 °C gösterir (50 / 16). Sekizinci bayt ilk yedinin [CRC'sidir](lesson:05-04-packet-crc): numara yanlış okunduysa ele verir.¦The first byte is the **family**: `28h` DS18B20, `10h` DS18S20, `22h` DS1822. It also tells you how to read the nine bytes: in the DS18S20 the unit of the raw number is 1/2 degree, not 1/16. A program that ignores this shows 3 °C instead of 25 °C (50 / 16). The eighth byte is the [CRC](lesson:05-04-packet-crc) of the first seven: it gives a wrongly read number away.»
+
+:::math
+«bir tur¦one pass» = 960 µs + (8 + 64 · 3) · 61 µs = «13,2¦13.2» ms          «10 algılayıcı¦10 sensors»: 132 ms
+«bütün seri numaralarını denemek¦trying every serial number»:   2⁴⁸ · «10,2¦10.2» ms = «2,9¦2.9» · 10¹² s ≈ «91 000 yıl¦91,000 years»
+:::
+
+«(61 µs, en kısa dilim ile en kısa aranın toplamıdır; 10,2 ms ise reset, numara, komut ve dokuz baytlık cevaptır.) Numara, algılayıcının **nerede** olduğunu söylemez. Pratik yol: tek tek elinle ısıt, hangi numaranın yükseldiğine bak ve numara ile yerini [kalıcı belleğe](lesson:06-10-storage) yaz.¦(61 µs is the shortest slot plus the shortest pause; 10.2 ms is reset, number, command and an answer of nine bytes.) The number does not say **where** the sensor is. In practice: warm them one by one with your hand, see which number goes up, and store number and place in [lasting memory](lesson:06-10-storage).»
+:::end
+
+:::deep «Direnç, kablo ve 15 mikrosaniye¦The resistor, the cable and 15 microseconds»
+«Yaygın OneWire kitaplığı teli 3 µs çeker, bırakır ve 10 µs sonra bakar. Direncin iki sınırı vardır. **Çok küçük olamaz:** algılayıcının anahtarı, 0,4 V'un altında kalmayı ancak 4 mA'e kadar garanti eder. **Çok büyük olamaz:** kablo bir kondansatördür ve direnç onu bakış anına kadar doldurmalıdır.¦The common OneWire library pulls the wire for 3 µs, lets go and looks 10 µs later. The resistor has two limits. **It cannot be too small:** the switch of the sensor promises to stay below 0.4 V only up to 4 mA. **It cannot be too large:** the cable is a capacitor, and the resistor has to fill it before the look.»
+
+:::math
+R_min = (U − «0,4¦0.4» V) / 4 mA          5 V: 1150 Ω          «3,3¦3.3» V: 725 Ω
+R_max = t / («1,2¦1.2» · C)          t = 13 µs − 3 µs = 10 µs          C = «kablo + algılayıcı başına 25 pF¦cable + 25 pF per sensor»
+:::
+
+:::svg
+<svg viewBox="0 0 720 220"><path d="M70 190L690 190" fill="none" stroke="var(--dim)" stroke-width="1.5"/><path d="M70 190L70 28" fill="none" stroke="var(--dim)" stroke-width="1.5"/><path d="M70 190L70 195" fill="none" stroke="var(--dim)" stroke-width="1.5"/><text x="70" y="211" text-anchor="middle" fill="var(--dim)" font-size="13">0</text><path d="M170 190L170 195" fill="none" stroke="var(--dim)" stroke-width="1.5"/><text x="170" y="211" text-anchor="middle" fill="var(--dim)" font-size="13">5</text><path d="M270 190L270 195" fill="none" stroke="var(--dim)" stroke-width="1.5"/><text x="270" y="211" text-anchor="middle" fill="var(--dim)" font-size="13">10</text><path d="M370 190L370 195" fill="none" stroke="var(--dim)" stroke-width="1.5"/><text x="370" y="211" text-anchor="middle" fill="var(--dim)" font-size="13">15</text><path d="M470 190L470 195" fill="none" stroke="var(--dim)" stroke-width="1.5"/><text x="470" y="211" text-anchor="middle" fill="var(--dim)" font-size="13">20</text><path d="M570 190L570 195" fill="none" stroke="var(--dim)" stroke-width="1.5"/><text x="570" y="211" text-anchor="middle" fill="var(--dim)" font-size="13">25</text><path d="M670 190L670 195" fill="none" stroke="var(--dim)" stroke-width="1.5"/><text x="670" y="211" text-anchor="middle" fill="var(--dim)" font-size="13">30 µs</text><text x="62" y="195" text-anchor="end" fill="var(--dim)" font-size="13">0 V</text><text x="62" y="105" text-anchor="end" fill="var(--dim)" font-size="13">3 V</text><text x="62" y="45" text-anchor="end" fill="var(--dim)" font-size="13">5 V</text><path d="M70 100L690 100" fill="none" stroke="var(--line)" stroke-width="1.5" stroke-dasharray="6 5"/><path d="M70 190L130 190L140 174.9L150 161.3L160 149L170 138L180 128.1L190 119.2L200 111.2L210 104L220 97.6L230 91.8L240 86.5L250 81.8L260 77.6L270 73.8L280 70.4L290 67.3L300 64.6L310 62.1L320 59.9L330 57.9L340 56.1L350 54.4L360 53L370 51.7L380 50.5L390 49.4L400 48.5L410 47.6L420 46.9L430 46.2L440 45.5L450 45L460 44.5L470 44L480 43.6L490 43.3L500 42.9L510 42.6L520 42.4L530 42.1L540 41.9L550 41.7L560 41.5L570 41.4L580 41.3L590 41.1L600 41L610 40.9L620 40.8L630 40.7L640 40.7L650 40.6L660 40.5L670 40.5" fill="none" stroke="var(--good)" stroke-width="3"/><path d="M70 190L130 190L140 180.3L150 171.3L160 162.8L170 154.9L180 147.5L190 140.5L200 134.1L210 128L220 122.3L230 117L240 112L250 107.4L260 103.1L270 99L280 95.2L290 91.6L300 88.3L310 85.2L320 82.3L330 79.5L340 77L350 74.6L360 72.4L370 70.3L380 68.3L390 66.5L400 64.8L410 63.2L420 61.7L430 60.3L440 59L450 57.8L460 56.6L470 55.5L480 54.5L490 53.6L500 52.7L510 51.9L520 51.1L530 50.4L540 49.8L550 49.1L560 48.5L570 48L580 47.5L590 47L600 46.5L610 46.1L620 45.7L630 45.4L640 45L650 44.7L660 44.4L670 44.1" fill="none" stroke="var(--accent)" stroke-width="3"/><path d="M70 190L130 190L140 186.8L150 183.8L160 180.7L170 177.8L180 174.9L190 172L200 169.2L210 166.5L220 163.9L230 161.3L240 158.7L250 156.2L260 153.8L270 151.4L280 149L290 146.7L300 144.5L310 142.3L320 140.1L330 138L340 135.9L350 133.9L360 132L370 130L380 128.1L390 126.3L400 124.5L410 122.7L420 120.9L430 119.2L440 117.6L450 115.9L460 114.3L470 112.8L480 111.2L490 109.7L500 108.3L510 106.8L520 105.4L530 104L540 102.7L550 101.4L560 100.1L570 98.8L580 97.6L590 96.4L600 95.2L610 94L620 92.9L630 91.8L640 90.7L650 89.6L660 88.6L670 87.5" fill="none" stroke="var(--bad)" stroke-width="3"/><path d="M330 30L330 190" fill="none" stroke="var(--live)" stroke-width="2" stroke-dasharray="5 4"/><text x="338" y="182" fill="var(--live)" font-size="13">«bakış anı¦the look»</text><text x="222" y="52" text-anchor="end" fill="var(--good)" font-size="13">«4,7 kΩ, 20 m¦4.7 kΩ, 20 m»</text><text x="420" y="78" fill="var(--accent)" font-size="13">«1,5 kΩ, 100 m¦1.5 kΩ, 100 m»</text><text x="500" y="130" fill="var(--bad)" font-size="13">«4,7 kΩ, 100 m¦4.7 kΩ, 100 m»</text></svg>
+:::
+
+«Kesikli yatay çizgi, 5 V'la çalışan ATmega328P'nin kesin 1 saydığı en düşük gerilimdir (0,6 · 5 V = 3 V). Kırmızı eğri bakış anında 1,7 V'tadır: 1 yerine 0 okunabilir ve CRC tutmaz. Kabloyu 50 pF/m ve on algılayıcı ile hesaplayalım. Formüldeki 1,2, teli 0,7 · 5 V'a kadar götürür; küçük bir pay bırakır.¦The dashed horizontal line is the lowest voltage that an ATmega328P at 5 V surely takes as 1 (0.6 · 5 V = 3 V). At the moment of the look the red curve is at 1.7 V: a 0 may be read instead of a 1, and the CRC fails. Let us take 50 pF/m of cable and ten sensors. The 1.2 in the formula takes the wire to 0.7 · 5 V and leaves a little margin.»
+
+| R | «en çok C¦largest C» | «toplam kablo, en çok (hesap)¦cable in total, at most (calculated)» | «tel alçakken akım¦current while low» |
+|---|
+| «4,7¦4.7» kΩ | «1,8¦1.8» nF | 30 m | «1,1¦1.1» mA |
+| «2,2¦2.2» kΩ | «3,8¦3.8» nF | 71 m | «2,3¦2.3» mA |
+| «1,5¦1.5» kΩ | «5,6¦5.6» nF | 106 m | «3,3¦3.3» mA |
+
+- «**Toplam**, bütün dalların toplamıdır; yıldız biçiminde beş kola ayrılan 20'şer metre 100 metredir.¦The **total** is the sum of all branches; a star with five arms of 20 metres each is 100 metres.»
+- «Bu yalnız dolma hesabıdır. Gerçek kabloda yankı, uğultu ve kötü bağlantı da vardır. Hesabın epey altında kal, mantık çözümleyici ya da osiloskopla kenara bak ([hangisi neyi görür?](lesson:12-13-instruments)) ve CRC hatalarını say.¦This is only the filling. A real cable also brings echoes, hum and bad contacts. Stay well below the calculated length, look at the edge with a logic analyser or an oscilloscope ([which one sees what?](lesson:12-13-instruments)), and count the CRC errors.»
+- «**Pinin kendi pull-up'ı yetmez.** Uno'da 20–50 kΩ'dur. Bir metre kablo ve bir algılayıcıyla (75 pF) tel 1,8–4,5 µs'de kalkar ve “çalışıyor” dersin; on metrede (525 pF) 13–32 µs ister ve susar. Masada çalışıp sahada susan hatların bir nedeni budur.¦**The pull-up inside the pin is not enough.** On the Uno it has 20 to 50 kΩ. With one metre of cable and one sensor (75 pF) the wire rises in 1.8 to 4.5 µs and you say “it works”; with ten metres (525 pF) it needs 13 to 32 µs and falls silent. This is one reason for “fine on the desk, dead in the field”.»
+:::end
+
+:::deep «Süreleri kim tutsun? Gerçek hat için program¦Who keeps the time? A program for a real bus»
+| «Yol¦Way» | «Nasıl?¦How?» | «Bedeli¦The price» |
+|---|
+| «Pini elle sürmek¦Driving a pin by hand» | «program bekler ve bakar; yaygın kitaplıkların yolu¦the program waits and looks, as the usual libraries do» | «“0 yaz” diliminde kesmeler 65 µs kapalı¦interrupts are off for 65 µs in a “write 0” slot» |
+| UART | «her bit için bir bayt yollanır¦one byte is sent per bit» | «iki pin ve açık uçlu sürücü¦two pins and an open-drain driver» |
+| «Köprü çipi (DS2482)¦Bridge chip (DS2482)» | «I2C'den komut alır, dilimleri o açar¦takes orders over I2C and makes the slots» | «bir çip daha¦one more chip» |
+| «Linux'lu küçük bilgisayar¦Small computer with Linux» | «çekirdekteki `w1-gpio` sürücüsü; sonuç bir dosyadan okunur¦the kernel driver `w1-gpio`; the result is read from a file» | «koca bir işletim sistemi¦a whole operating system» |
+
+«**UART hilesi** güzeldir. 115200 baud'da bir bit 8,7 µs sürer. `FFh` yollarsan yalnız başlangıç biti alçaktır: 8,7 µs'lik bir “1 yaz ya da oku” dilimi. `00h` dokuz biti alçak tutar: 78 µs, yani “0 yaz”. Algılayıcı teli tutarsa geri gelen bayt `FFh` olmaz. Reset için hızı 9600'e düşür:¦The **UART trick** is a nice one. At 115200 baud one bit lasts 8.7 µs. Send `FFh` and only the start bit is low: a slot of 8.7 µs for “write 1 or read”. `00h` keeps nine bits low: 78 µs, a “write 0”. If a sensor holds the wire, the byte that comes back is not `FFh`. For the reset go down to 9600:»
+
+:::math
+F0h, 9600 baud:   «5 alçak bit¦5 low bits» · 104 µs = 521 µs («reset¦the reset»)          «5 yüksek bit¦5 high bits» = 521 µs («cevap süresi¦time for the answer»)
+:::
+
+«Aşağıdaki program kitaplık kullanmaz. Gerçek kartta D2 ile 5 V arasına 4,7 kΩ, algılayıcıların VDD'sine 5 V, GND'sine GND, DQ'suna D2 bağla (üç telli düzen). Önce herkese ölçtürür, bitince numaraları arar ve okur. Simülatörde algılayıcı yoktur: “kimse cevap vermiyor” der. D2 düğmesine basılı tutmak hattı toprağa kısa devre eder; program bunu da söyler.¦The program below uses no library. On a real board put 4.7 kΩ between D2 and 5 V, and connect the sensors: VDD to 5 V, GND to GND, DQ to D2 (the arrangement with three wires). It lets everybody measure, then searches the numbers and reads them. In the simulator there is no sensor: it says “nobody answers”. Holding the button D2 shorts the bus to ground; the program tells you that as well.»
+
+:::run D2
+const int LINE = 2;
+byte rom[8];
+int fork = -1;
+
+int reset() {                                   // «1: cevap var, 0: kimse yok, -1: tel hep alçak¦1: an answer, 0: nobody, -1: the wire stays low»
+  pinMode(LINE, INPUT);
+  delayMicroseconds(10);
+  if (!digitalRead(LINE)) return -1;
+  pinMode(LINE, OUTPUT);                        // «çıkış değeri 0: teli çek¦the output is 0: pull»
+  delayMicroseconds(500);
+  pinMode(LINE, INPUT);                         // «bırak, direnç kaldırsın¦let go, the resistor lifts it»
+  delayMicroseconds(70);
+  bool here = !digitalRead(LINE);
+  delayMicroseconds(430);
+  return here;
+}
+
+bool slot(bool one) {                           // «bir dilim: bit yazar ve tele bakar¦one slot: writes a bit and looks at the wire»
+  noInterrupts();
+  pinMode(LINE, OUTPUT);
+  if (!one) delayMicroseconds(62);
+  pinMode(LINE, INPUT);
+  delayMicroseconds(7);                         // «bakış 13. µs'ye denk gelir¦puts the look at 13 µs»
+  bool level = digitalRead(LINE);
+  interrupts();
+  delayMicroseconds(one ? 55 : 2);
+  return level;
+}
+
+void send(byte b) { for (int i = 0; i < 8; i++) slot(b >> i & 1); }
+
+bool findNext() {
+  int newFork = -1;
+  if (reset() < 1) return false;
+  send(0xF0);
+  for (int i = 0; i < 64; i++) {
+    bool a = slot(1), b = slot(1);
+    if (a && b) return false;
+    bool way = a != b ? a : i < fork ? bitRead(rom[i / 8], i % 8) : i == fork;
+    if (a == b && !way) newFork = i;
+    bitWrite(rom[i / 8], i % 8, way);
+    slot(way);
+  }
+  fork = newFork;
+  return true;
+}
+
+void readOne() {
+  byte data[9], crc = 0;
+  reset();
+  send(0x55);                                   // «yalnız bu numara¦only this number»
+  for (byte b : rom) send(b);
+  send(0xBE);                                   // «dokuz baytını söyle¦say your nine bytes»
+  for (byte &b : data) {
+    b = 0;
+    for (int i = 0; i < 8; i++) b |= slot(1) << i;
+    crc ^= b;
+    for (int i = 0; i < 8; i++) crc = crc & 1 ? crc >> 1 ^ 0x8C : crc >> 1;
+  }
+  for (byte b : rom) { if (b < 16) Serial.print('0'); Serial.print(b, HEX); }
+  Serial.print("  ");
+  if (crc || !data[4]) { Serial.println("«okuma hatali¦reading failed»"); return; }
+  int raw = data[1] << 8 | data[0];
+  Serial.print(rom[0] == 0x10 ? raw / 2.0 : raw / 16.0, 2);
+  Serial.println(" C");
+}
+
+void setup() { Serial.begin(9600); }
+
+void loop() {
+  int state = reset();
+  if (state < 1) {
+    Serial.println(state ? "«tel hep alcak: kisa devre ya da direnc eksik¦the wire stays low: short circuit or no resistor»" : "«kimse cevap vermiyor¦nobody answers»");
+    delay(1000);
+    return;
+  }
+  send(0xCC);                                   // «herkes...¦everybody...»
+  send(0x44);                                   // «... ölçsün¦... measure»
+  unsigned long start = millis();
+  while (!slot(1) && millis() - start < 800) { }   // «0: biri hâlâ ölçüyor¦0: somebody is still measuring»
+  Serial.print("«olcum suresi¦measured in» ms: ");
+  Serial.println(millis() - start);
+  do {
+    if (!findNext() || !rom[0]) { Serial.println("«arama yarida kaldi¦the search broke off»"); fork = -1; break; }
+    readOne();
+  } while (fork >= 0);
+  delay(1000);
+}
+:::
+
+- «Bekleme döngüsü boş dönmek zorunda değil: arada [başka iş](lesson:04-01-millis) yap, süre dolunca dön.¦The waiting loop does not have to idle: do [other work](lesson:04-01-millis) and come back when the time is up.»
+- «Hepsi 0 gelirse CRC de 0 çıkar ve hata gizlenir. `!data[4]` bunu yakalar: bu iki algılayıcıda beşinci bayt hiçbir zaman 0 değildir.¦If only zeros arrive, the CRC is 0 as well and hides the fault. `!data[4]` catches it: with these two sensors the fifth byte is never 0.»
+- «DS18B20'nin çözünürlüğünü `4Eh` ile 9 bite indirirsen ölçüm en çok 94 ms sürer, adım 0,5 °C olur. Bazı taklit çipler 12 bitte takılı kalır; ayarı yazdıktan sonra geri oku.¦With `4Eh` you can take a DS18B20 down to 9 bits: the measurement takes 94 ms at most and the step is 0.5 °C. Some counterfeit chips are stuck at 12 bits; read the setting back after writing it.»
+- «Bu program, üç DS18B20 ve bir DS18S20 gibi davranan yazılımdan bir hatla sınandı; gerçek bir hatta denenmedi.¦This program was tested with a bus made of software that behaves like three DS18B20 and one DS18S20; it was not tried on a real bus.»
+:::end
+
+:::sources
+- Maxim Integrated, *DS18B20 Programmable Resolution 1-Wire Digital Thermometer*, 2008, «“Powering the DS18B20”, “ROM Commands”, “Function Commands”, “1-Wire Signaling” ve elektriksel değerler¦“Powering the DS18B20”, “ROM Commands”, “Function Commands”, “1-Wire Signaling” and the electrical characteristics» <https://cdn-shop.adafruit.com/datasheets/DS18B20.pdf>
+- Maxim Integrated, *DS18S20 High-Precision 1-Wire Digital Thermometer*, «aile kodu 10h, 0,5 °C'lik adım ve bellek haritası¦family code 10h, steps of 0.5 °C and the memory map» <https://community.nxp.com/pwmxy87654/attachments/pwmxy87654/lpc/14146/2/DS18S20_0.pdf>
+- Texas Instruments, *Implementing Enumeration for 1-Wire Protocol with TMP1826 and TM4C129x Microcontrollers*, SPMA057E, 2025, «bölüm 1.1 ve 4.1 (arama ağacı)¦sections 1.1 and 4.1 (search tree)» <https://www.ti.com/lit/an/spma057e/spma057e.pdf>
+- Microchip, *AVR318: Dallas 1-Wire Master on tinyAVR and megaAVR*, 2579B, 2016, «tablo 1-1 (UART ile sinyaller)¦table 1-1 (signals made by a UART)» <https://ww1.microchip.com/downloads/en/AppNotes/Atmel-2579-Dallas-1Wire-Master-on-tinyAVR-and-megaAVR_ApplicationNote_AVR318.pdf>
+- Microchip, *ATmega48A/PA/88A/PA/168A/PA/328/P Data Sheet*, DS40002061B, «bölüm 30.1 ve tablo 30-1 (V_IH, V_OH, R_PU)¦section 30.1 and table 30-1 (V_IH, V_OH, R_PU)» <https://ww1.microchip.com/downloads/en/DeviceDoc/ATmega48A-PA-88A-PA-168A-PA-328-P-DS-DS40002061B.pdf>
+- P. Stoffregen, *OneWire*, OneWire.cpp, «`read_bit` (3 µs + 10 µs) ve kesmelerin kapanması¦`read_bit` (3 µs + 10 µs) and switching interrupts off» <https://github.com/PaulStoffregen/OneWire/blob/master/OneWire.cpp>
+- *The Linux Kernel documentation*, “Kernel driver w1_therm”, “ds2482”, “w1-gpio” («aile kodları, taklit çipler¦family codes, counterfeit chips») <https://docs.kernel.org/w1/slaves/w1_therm.html>
+- Texas Instruments, *The RS-485 Design Guide*, SLLA272D, «bölüm 10 (kablo sığası 40–70 pF/m)¦section 10 (cable capacitance 40–70 pF/m)» <https://www.ti.com/lit/an/slla272d/slla272d.pdf>
+:::

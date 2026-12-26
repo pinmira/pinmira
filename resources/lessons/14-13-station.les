@@ -1,0 +1,416 @@
+track: python
+title: «Proje: hava ve bitki istasyonu¦Project: a weather and plant station»
+goal: «Bir fikri istek listesine, küçük modüllere, testlere ve teslim edilebilir bir MicroPython programına dönüştürebilirsin.¦You can turn an idea into a list of requirements, small modules, tests and a MicroPython program that is ready to be delivered.»
+minutes: 19
+words: «İstek¦Requirement» = «Sınanabilen, içinde sayı olan tek cümle¦One sentence with a number in it that can be tested»; «Modül¦Module» = «Tek işi olan dosya¦A file with one job»; «Kabul sınaması¦Acceptance test» = «Teslimden önce, isteklerin tek tek gösterilmesi¦Showing every requirement, one by one, before delivery»; None = «Bu projede “ölçemedim” demek¦In this project it means “I could not measure”»
+---
+«Pencerendeki çiçek konuşamaz. Ona bir ses yapalım: kart toprağın nemini ve havanın sıcaklığını ölçsün, susayınca lamba yaksın, her şeyi deftere yazsın. Bu derste önceki derslerin parçaları tek bir işte buluşuyor. Kart gerekmez; iki kaydırıcı algılayıcıların, bir ışık da lambanın yerini tutar. (Aynı yolun C++ ile, pompalı ve yedi derslik hâli: [sera](lesson:13-01-idea).)¦The flower on your window sill cannot talk. Let us give it a voice: the board measures the moisture of the soil and the temperature of the air, lights a lamp when the plant is thirsty, and writes everything down. In this lesson the pieces of the earlier ones meet in one job. You need no board; two sliders play the sensors, and a light plays the lamp. (The same road in C++, with a pump and in seven lessons: the [greenhouse](lesson:13-01-idea).)»
+
+:::svg
+<svg viewBox="0 0 760 118">
+<g fill="var(--side)" stroke-width="2.5"><rect x="16" y="20" width="112" height="58" rx="10" stroke="var(--live)"/><rect x="170" y="20" width="112" height="58" rx="10" stroke="var(--accent)"/><rect x="324" y="20" width="112" height="58" rx="10" stroke="var(--accent)"/><rect x="478" y="20" width="112" height="58" rx="10" stroke="var(--accent)"/><rect x="632" y="20" width="112" height="58" rx="10" stroke="var(--good)"/></g>
+<g fill="var(--ink)" font-size="15" font-weight="600" text-anchor="middle"><text x="72" y="54">«fikir¦idea»</text><text x="226" y="54">«8 istek¦requirements»</text><text x="380" y="54">«modüller¦modules»</text><text x="534" y="54">«testler¦tests»</text><text x="688" y="54">«teslim¦delivery»</text></g>
+<g stroke="var(--ink)" stroke-width="2.5" fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="M134 49H162M155 43l7 6-7 6"/><path d="M288 49H316M309 43l7 6-7 6"/><path d="M442 49H470M463 43l7 6-7 6"/><path d="M596 49H624M617 43l7 6-7 6"/></g>
+<path d="M534 84V102H380V86" stroke="var(--bad)" stroke-width="2" fill="none" stroke-dasharray="5 4"/><path d="M374 91l6-7 6 7" stroke="var(--bad)" stroke-width="2" fill="none"/><text x="548" y="106" fill="var(--bad)" font-size="13">«test kalırsa geri dön¦a test fails: go back»</text>
+</svg>
+:::
+
+## «1. İstekler: ne zaman “oldu” diyeceğiz?¦1. Requirements: when do we say “done”?»
+«“Çiçeğe baksın” sınanamaz. Aşağıdakiler sınanır, çünkü her birinde bir sayı var ([istek yazmak](lesson:12-01-requirements)).¦“It should look after the flower” cannot be tested. These can, because there is a number in each of them ([writing requirements](lesson:12-01-requirements)).»
+
+| No | «İstek¦Requirement» |
+|---|
+| S1 | «Toprak ve hava saniyede bir ölçülmeli (gerçekte dakikada bir); tek bir parazit iğnesi sonucu değiştirmemeli.¦Soil and air shall be measured once a second (once a minute in reality); a single spike of noise shall not change the result.» |
+| S2 | «Nem %30'un altına inince lamba 2 s içinde yanmalı, %50'ye ulaşınca 2 s içinde sönmeli.¦When moisture falls below 30 %, the lamp shall go on within 2 s; when it reaches 50 %, off within 2 s.» |
+| S3 | «Algılayıcının teli koparsa lamba 2 s içinde yanıp sönmeye başlamalı; hiçbir yerde uydurma sayı görünmemeli.¦If the wire of the sensor breaks, the lamp shall start blinking within 2 s, and no invented number shall appear anywhere.» |
+| S4 | «Her durum değişimi ve her 10. ölçüm günlüğe yazılmalı; günlük 4100 baytı geçmemeli.¦Every change of state and every 10th reading shall be logged; the log shall not exceed 4100 bytes.» |
+| S5 | «Düğmeye basınca 0,5 s içinde özet görünmeli: şimdiki değerler, en düşük ve en yüksek sıcaklık.¦A press of the button shall show a summary within 0.5 s: present values, lowest and highest temperature.» |
+| S6 | «Elektrik kesilirse ayarlar ve günlüğün bitmiş satırları kalmalı.¦After a power cut the settings and the finished lines of the log shall still be there.» |
+| S7 | «Bir görev ölür ya da takılırsa kart en geç 12 s içinde yeniden başlamalı.¦If a task dies or hangs, the board shall restart within 12 s.» |
+| S8 | «Kart her açılışta kendini 1 s içinde sınamalı.¦The board shall test itself within 1 s at every start.» |
+
+## «2. Modüller: her dosyanın tek işi var¦2. Modules: every file has one job»
+
+:::svg
+<svg viewBox="0 0 760 254">
+<g fill="var(--side)" stroke-width="2.5"><rect x="306" y="14" width="148" height="48" rx="9" stroke="var(--live)"/><rect x="306" y="98" width="148" height="48" rx="9" stroke="var(--accent)"/><rect x="16" y="186" width="164" height="54" rx="9" stroke="var(--good)"/><rect x="204" y="186" width="164" height="54" rx="9" stroke="var(--good)"/><rect x="392" y="186" width="164" height="54" rx="9" stroke="var(--accent)"/><rect x="580" y="98" width="164" height="48" rx="9" stroke="var(--dim)"/></g>
+<g fill="var(--ink)" font-size="15" font-weight="600" text-anchor="middle" font-family="Consolas, monospace"><text x="380" y="34">main.py</text><text x="380" y="118">app.py</text><text x="98" y="208">sensors.py</text><text x="286" y="208">logic.py</text><text x="474" y="208">store.py</text><text x="662" y="118">test_station.py</text></g>
+<g fill="var(--dim)" font-size="13" text-anchor="middle"><text x="380" y="53">«başlat, düşerse kaldır¦start, pick up»</text><text x="380" y="137">«pinler ve görevler¦pins and tasks»</text><text x="98" y="229">«ham sayı → değer¦raw number → value»</text><text x="286" y="229">«karar verir¦decides»</text><text x="474" y="229">«ayar ve günlük¦settings and log»</text><text x="662" y="137">«sorar, karşılaştırır¦asks, compares»</text></g>
+<g stroke="var(--ink)" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="M380 66V92M374 85l6 7 6-7"/><path d="M340 150L130 180M138 173l-8 7 10 3"/><path d="M366 150L306 180M311 172l-5 8 9 0"/><path d="M404 150L456 180M447 180l9 0-5-8"/><path d="M460 122H574M567 116l7 6-7 6"/></g>
+<text x="650" y="196" text-anchor="middle" fill="var(--good)" font-size="14">«yeşil: pin bilmez,¦green: knows no pin,»</text><text x="650" y="215" text-anchor="middle" fill="var(--good)" font-size="14">«bilgisayarda da sınanır¦tested on a computer too»</text>
+</svg>
+:::
+
+«Kural basittir: **pin bilen dosya karar vermez, karar veren dosya pin bilmez.** O zaman kararı masada, kart olmadan sınarsın ([katmanlar](lesson:12-02-architecture)).¦The rule is simple: **a file that knows pins does not decide, a file that decides knows no pins.** Then you can test the decision at your desk without a board ([layers](lesson:12-02-architecture)).»
+
+## «3. İstasyon¦3. The station»
+«Burada bütün modüller tek dosyada, araları çizgiyle ayrılmış durumda. Açılışta kendini sınar, sonra [dört küçük görev](lesson:14-09-asyncio) çalışır. **A0** topraktır: düşük gerilim ıslak, yüksek gerilim kuru. **A1** havadır. Bitkiyi susat, teli kopar (A0'ı en sona it), **GP14** ile özet iste.¦Here all modules stand in one file, separated by lines. At the start it tests itself, then [four small tasks](lesson:14-09-asyncio) run. **A0** is the soil: low voltage is wet, high voltage dry. **A1** is the air. Make the plant thirsty, break the wire (push A0 to the end), ask for a summary with **GP14**.»
+
+:::py A0 A1 GP14
+# «İstasyon 1.0¦Station 1.0»
+import asyncio, json, os, time
+import machine
+from machine import ADC, Pin
+
+# «---- sensors.py: ham sayı girer, değer çıkar; None = ölçemedim ----¦---- sensors.py: raw number in, value out; None = could not measure ----»
+def soil_percent(raw):
+    if not 3000 <= raw <= 62000:            # «bunun dışı: tel kopuk ya da kısa devre¦outside: the wire is broken or shorted»
+        return None
+    return min(100, max(0, (52000 - raw) * 100 // 40000))   # «kuru 52000, ıslak 12000¦dry 52000, wet 12000»
+
+def air_tenths(raw):                        # «0 derecede 0,5 V, derece başına 10 mV (varsayım)¦0.5 V at 0 degrees, 10 mV per degree (assumed)»
+    millivolts = raw * 3300 // 65535
+    return millivolts - 500 if 100 <= millivolts <= 1500 else None
+
+def median(values):                         # «iğneyi atar¦throws a spike out»
+    return sorted(values)[len(values) // 2]
+
+# «---- logic.py: karar verir, pin bilmez ----¦---- logic.py: decides, knows no pin ----»
+class Plant:
+    def __init__(self, dry, wet):
+        self.dry, self.wet, self.state = dry, wet, 'ok'
+    def step(self, soil):                   # «True: durum değişti¦True: the state has changed»
+        before = self.state
+        if soil is None:
+            self.state = 'fault'
+        elif soil < self.dry:
+            self.state = 'thirsty'
+        elif soil >= self.wet or before == 'fault':
+            self.state = 'ok'
+        return self.state != before
+
+# «---- store.py: ayar ve günlük ----¦---- store.py: settings and log ----»
+def load(defaults):
+    settings = dict(defaults)
+    try:
+        with open('settings.json') as f:
+            new = json.load(f)
+        for key in defaults:
+            if isinstance(new.get(key), int):    # «yanlış ayar istasyonu durduramaz¦a wrong setting must not stop the station»
+                settings[key] = new[key]
+    except (OSError, ValueError, AttributeError):
+        pass
+    return settings
+
+def log(text):
+    print(text)
+    with open('log.csv', 'a') as f:
+        f.write(text + '\n')
+        size = f.tell()
+    if size > 2000:
+        os.rename('log.csv', 'log.old')
+
+# «---- test_station.py: kart olmadan da çalışır ----¦---- test_station.py: runs without a board too ----»
+def self_test():
+    p, walk = Plant(30, 50), []
+    for soil in (60, 40, 29, 49, 50, None, 40):
+        p.step(soil)
+        walk.append(p.state)
+    checks = (
+        ('S1', median([40, 41, 990, 42, 39]), 41),
+        ('S1', (soil_percent(32000), soil_percent(60000), soil_percent(5000)), (50, 0, 100)),
+        ('S1', air_tenths(14197), 214),
+        ('S2', walk[:5], ['ok', 'ok', 'thirsty', 'thirsty', 'ok']),
+        ('S3', (soil_percent(0), soil_percent(65535)), (None, None)),
+        ('S3', walk[5:], ['fault', 'ok']),
+    )
+    wrong = [(name, got) for name, got, want in checks if got != want]
+    print(len(checks), '«test, yanlis:¦tests, wrong:»', wrong)
+    return not wrong
+
+# «---- app.py: pinler ve dört görev ----¦---- app.py: pins and four tasks ----»
+settings = load({'dry': 30, 'wet': 50, 'every_ms': 1000, 'log_every': 10})
+soil_pin, air_pin = ADC(26), ADC(27)
+lamp = Pin(15, Pin.OUT, value=0)
+button = Pin(14, Pin.IN, Pin.PULL_UP)
+plant = Plant(settings['dry'], settings['wet'])
+now, seen, signed = {'soil': None, 'air': None}, [], {}
+started = time.time()
+
+def line():
+    return '%d,%s,%s,%s' % (time.time() - started, now['soil'], now['air'], plant.state)
+
+async def measure():
+    n = 0
+    while True:
+        now['soil'] = soil_percent(median([soil_pin.read_u16() for _ in range(5)]))
+        now['air'] = air_tenths(median([air_pin.read_u16() for _ in range(5)]))
+        if now['air'] is not None:
+            seen[:] = [min(seen + [now['air']]), max(seen + [now['air']])]
+        if plant.step(now['soil']) or n % settings['log_every'] == 0:
+            log(line())                     # S4
+        n += 1
+        signed['measure'] = time.ticks_ms()
+        await asyncio.sleep_ms(settings['every_ms'])
+
+async def show():
+    while True:                             # «arıza: yanıp sön¦fault: blink»
+        lamp.value({'ok': 0, 'thirsty': 1}.get(plant.state, not lamp.value()))
+        signed['show'] = time.ticks_ms()
+        await asyncio.sleep_ms(200)
+
+async def report():
+    before = 1
+    while True:
+        level = button.value()
+        if before and not level:            # S5
+            print('«ozet:¦summary:»', line(), '«en dusuk, en yuksek:¦lowest, highest:»', seen)
+        before = level
+        signed['report'] = time.ticks_ms()
+        await asyncio.sleep_ms(30)
+
+async def guard(dog):                       # «S7: hepsi imzaladıysa besle¦S7: feed it if all have signed»
+    while True:
+        await asyncio.sleep_ms(500)
+        t = time.ticks_ms()
+        late = [k for k in signed if time.ticks_diff(t, signed[k]) > 3000]
+        if late:
+            print('«imza yok:¦no signature:»', late)
+        else:
+            dog.feed()
+
+async def main():
+    for name, job in (('measure', measure), ('show', show), ('report', report)):
+        signed[name] = time.ticks_ms()
+        asyncio.create_task(job())
+    await guard(machine.WDT(timeout=8000))  # «gerçek bekçi: 8 s beslenmezse kart yeniden başlar¦a real watchdog: without food for 8 s the board restarts»
+
+print('«acilis, neden:¦start, cause:»', machine.reset_cause())     # «1: elektrik, 3: bekçi ya da reset¦1: power on, 3: watchdog or reset»
+print('«saniye,nem,sicaklik (onda bir),durum¦second,moisture,temperature (tenths),state»')
+if self_test():
+    asyncio.run(main())
+:::
+
+:::task
+«Üç arıza dene ve her birinde istasyonun ne yaptığını yaz: (1) A0'ı en sona it. (2) `soil < self.dry` yerine `soil <= self.dry` yaz ve çalıştır; test yakaladı mı? Yakalamadıysa hangi değer eksik? (3) `show` içindeki `await` satırını sil ve kart kendini yeniden başlatana kadar bekle. Hangi istek bozuldu, hangisi kurtardı?¦Try three faults and write down what the station does: (1) Push A0 to the end. (2) Write `soil <= self.dry` instead of `soil < self.dry` and run it; did a test catch it? If not, which value is missing? (3) Delete the `await` line in `show` and wait until the board restarts itself. Which requirement is broken, and which one came to the rescue?»
+:::
+
+## «4. Teslim listesi¦4. The delivery checklist»
+1. «**Algılayıcını kendi toprağında [ölç](lesson:14-05-adc-pwm):** kuru ve ıslak ham sayıyı yaz, 52000 ve 12000'in yerine koy.¦**[Measure](lesson:14-05-adc-pwm) your sensor in your own soil:** write down the raw numbers for dry and wet and put them in place of 52000 and 12000.»
+2. «**Bağla:** algılayıcıların beslemesi 3V3 ve GND, çıkışları GP26 ve GP27; lamba GP15'te, direnciyle. Pico'nun pinine 3,3 V'tan fazlası verilmez.¦**Wire it:** the sensors get 3V3 and GND, their outputs go to GP26 and GP27; the lamp is on GP15 with its resistor. No pin of a Pico may get more than 3.3 V.»
+3. «**Dosyaları yükle:** *Karta yaz*; sonra **Karttaki dosyalar** listesinden denetle.¦**Load the files:** *Write to board*, then check them in the list **Files on the board**.»
+4. «**`every_ms` 60 000 olsun** (`settings.json`). S7 için `measure` uyurken de imza atmalı; nasıl, aşağıda (“Bütçe”).¦**Set `every_ms` to 60,000** (`settings.json`). For S7 `measure` then has to sign while it sleeps; how, see below (“The budget”).»
+5. «**Kabul sınaması:** S1 – S8'i kartta tek tek göster, ölçtüğün süreyi yanına yaz.¦**Acceptance test:** show S1 to S8 on the board one by one and write the time you measured beside each.»
+6. «**Fişini üç kez rastgele çek.** Günlük hâlâ okunuyor mu?¦**Pull the plug three times at random moments.** Can the log still be read?»
+7. «**Bir gün izle, sonra teslim et.** Sürüm numarası, dosyaların bir kopyası ve bir sayfalık kullanım notu yanında gider.¦**Watch it for a day, then hand it over.** The version number, a copy of the files and one page of instructions go with it.»
+
+:::warn
+«**Su ve elektrik.** Bu istasyon bilgisayarın ya da belgeli bir adaptörün 5 V'uyla çalışır; öyle kalsın. Kart ve bağlantılar saksıdan **yukarıda** ve uzakta dursun, toprağa algılayıcının yalnız ucu girsin, sulamadan önce kabloyu çek. Pompa eklemek istersen onu pine bağlama: kendi beslemesi, bir MOSFET ve en uzun çalışma süresi gerekir; bidona da taşsa zarar vermeyecek kadar su koy ([sera devresi](lesson:13-02-circuit)). Prize takılan bir pompayı, ısıtıcıyı ya da lambayı bu devreye **bağlama**; şebeke gerilimi öldürür.¦**Water and electricity.** This station runs on the 5 V of a computer or of a certified adapter; keep it that way. Board and connectors stay **above** the pot and away from it, only the tip of the sensor goes into the soil, and you unplug the cable before you water. If you want to add a pump, do not connect it to a pin: it needs a supply of its own, a MOSFET and a longest running time; and put only so much water into the can that a flood does no harm ([circuit of the greenhouse](lesson:13-02-circuit)). Do **not** connect a pump, heater or lamp that plugs into the wall to this circuit; mains voltage kills.»
+:::
+
+:::quiz «İstasyon teli kopuk algılayıcı için neden 0 değil de `None` yazıyor?¦Why does the station write `None` and not 0 for a sensor with a broken wire?»
+- [ ] «0 daha çok yer tutar.¦0 takes more room.» => «Yerle ilgisi yok.¦It has nothing to do with room.»
+- [x] «0 “kupkuru” demektir; “bilmiyorum” başka bir şeydir.¦0 means “bone dry”; “I do not know” is something else.» => «Doğru. Ayrı bir değer olmasaydı lamba “sula” derdi ve sen teli değil, bitkiyi suçlardın.¦Right. Without a separate value the lamp would say “water me”, and you would blame the plant instead of the wire.»
+- [ ] «Python 0'ı dosyaya yazamaz.¦Python cannot write 0 to a file.» => «Yazar; sorun anlamın karışmasıdır.¦It can; the trouble is the mixed-up meaning.»
+:::
+
+:::quiz «Nem %40. Lamba yanıyor mu?¦Moisture is 40 %. Is the lamp on?»
+- [ ] «Evet, 50'nin altında.¦Yes, it is below 50.» => «50 yalnız söndürme sınırıdır.¦50 is only the limit for going off.»
+- [ ] «Hayır, 30'un üstünde.¦No, it is above 30.» => «30 yalnız yakma sınırıdır.¦30 is only the limit for going on.»
+- [x] «Önceki duruma bağlı: 30 ile 50 arasında ne yapıyorsa onu sürdürür.¦It depends on what was before: between 30 and 50 it goes on with what it was doing.» => «Evet. Bu boşluğun adı [histerezis](lesson:13-04-decision); olmasaydı lamba sınırda sürekli yanıp sönerdi.¦Yes. The gap is called [hysteresis](lesson:13-04-decision); without it the lamp would flicker at the limit.»
+:::
+
+:::quiz «Bütün testler bilgisayarda geçti. Neden bir de kartta kabul sınaması yapıyoruz?¦All tests passed on the computer. Why do we still do an acceptance test on the board?»
+- [x] «Testler hesabı sınar; pinleri, kabloyu, beslemeyi ve süreyi sınamaz.¦The tests check the calculation; they do not check pins, wires, supply and times.» => «Doğru. İki sınama birbirinin yerine geçmez.¦Right. One does not replace the other.»
+- [ ] «Bilgisayar yanlış hesaplamış olabilir.¦The computer may have calculated wrongly.» => «Aynı kod aynı sonucu verir; eksik olan dış dünyadır.¦The same code gives the same result; what is missing is the outside world.»
+- [ ] «Gerek yok, yalnızca alışkanlık.¦There is no need, it is only a habit.» => «Ters bağlanmış bir algılayıcıyı hiçbir masa testi bulamaz.¦No test at the desk finds a sensor that is wired the wrong way round.»
+:::
+
+## «Sık yapılan hatalar¦Common mistakes»
+| «Ne görürsün?¦What you see» | «Neden?¦Why?» | «Çare¦Cure» |
+|---|
+| «Nem ters: sulayınca düşüyor.¦The moisture is upside down: it falls when you water.» | «Algılayıcın ıslakta büyük sayı veriyor.¦Your sensor gives a large number when wet.» | «Kuru ve ıslak sayının yerini değiştir; formül yine çalışır.¦Swap the numbers for dry and wet; the formula still works.» |
+| «Çıplak `except:` koydun, istasyon sessizce ölçmüyor.¦You put in a bare `except:`, and the station silently stops measuring.» | «Hata yutuldu, görev boş dönüyor.¦The error is swallowed, and the task goes round doing nothing.» | «Hatayı günlüğe yaz ya da bırak görev ölsün; nöbetçi görür.¦Write the error to the log, or let the task die; the guard notices.» |
+| «Kart yaklaşık 11 saniyede bir yeniden başlıyor.¦The board restarts about every 11 seconds.» | «Bir görev imzalamıyor, çünkü bekleme süresi imza sınırından uzun.¦A task does not sign because it waits longer than the limit for signatures.» | «Uzun beklemeyi böl, her parçada imzala.¦Cut the long wait and sign in every piece.» |
+| «Günlükte 1, 2, 3 diye saniyeler var, tarih yok.¦The log has seconds 1, 2, 3 but no date.» | «Kartın takvimi yok.¦The board has no calendar.» | «WiFi varsa `ntptime`, yoksa pilli saat çipi ([RTC](lesson:10-05-time)).¦`ntptime` with WiFi, a clock chip with a battery without ([RTC](lesson:10-05-time)).» |
+
+## «Kısaca¦In short»
+- «Önce sayılı istekler, sonra kod.¦First requirements with numbers, then code.»
+- «Karar veren dosya pin bilmez; bu yüzden masada sınanır.¦The file that decides knows no pin; that is why it can be tested at the desk.»
+- «Bilmediğini uydurma: `None`, yanıp sönen lamba, günlükte bir satır.¦Do not invent what you do not know: `None`, a blinking lamp, a line in the log.»
+- «Her istek kartta gösterilince iş biter.¦The job is done when every requirement has been shown on the board.»
+
+:::deep «Tek dosyadan altı dosyaya¦From one file to six»
+«Çizgilerin arasını ayrı dosyalara taşı; her dosya yalnız kendi gereksindiğini `import` eder. Hangi satırlar eklenir?¦Move what stands between the lines into separate files; every file imports only what it needs itself. Which lines are added?»
+
+| «Dosya¦File» | «Başındaki satırlar¦Lines at the top» | «Kaç bayt?¦How many bytes?» |
+|---|
+| `sensors.py` | — | 611 |
+| `logic.py` | — | 739 |
+| `store.py` | `import json, os` | 635 |
+| `test_station.py` | `from sensors import ...`, `from logic import ...` | 1232 |
+| `app.py` | `import asyncio, gc, sys, time, machine` «ve dört modül¦and the four modules» | 2920 |
+
+```
+# main.py: «kısa kalsın; hata olursa iz bırakıp yeniden başlatır¦keep it short; on an error it leaves a trace and restarts»
+import sys, time
+from machine import reset
+
+try:
+    import app
+    app.main()
+except Exception as e:                  # «Ctrl+C değil: o >>> satırına götürür¦not Ctrl+C: that leads to the >>> line»
+    with open('crash.txt', 'w') as f:
+        sys.print_exception(e, f)
+    sys.print_exception(e)
+    time.sleep(2)
+    reset()
+```
+
+- «**Denendi:** altı dosyalı sürüm benzetilen Pico'da açılıştan başlayarak çalıştırıldı. `sensors.py`, `logic.py` ve `test_station.py` hiç değiştirilmeden masaüstü Python 3 ile de sınandı: iki yerde de “10 tests, 0 wrong”.¦**Tried:** the version with six files was run on the simulated Pico from a real start. `sensors.py`, `logic.py` and `test_station.py` were also tested with desktop Python 3 without any change: “10 tests, 0 wrong” in both places.»
+- «**`if __name__ == '__main__': run()`** satırını test dosyasının sonuna koy. Dosyayı doğrudan çalıştırınca test yapar, `import` edilince yalnız işlevini verir.¦**`if __name__ == '__main__': run()`** goes to the end of the test file. Run the file directly, and it tests; import it, and it only offers its function.»
+- «**Bağımlılık tek yönlüdür:** `app` ötekileri bilir, hiçbiri `app`'i bilmez. `logic.py`'ye `from app import lamp` yazdığın gün masada test etmek biter.¦**Dependencies go one way:** `app` knows the others, none of them knows `app`. The day you write `from app import lamp` in `logic.py`, testing at your desk is over.»
+:::end
+
+:::deep «Arızayı kendin üret: ölçülen tepkiler ve bulduğumuz delik¦Make the faults yourself: measured responses, and the hole we found»
+«İstekler, arızalar altı dosyalı sürüme bilerek sokularak sınandı. Süreler benzeticidendir:¦The requirements were tested by putting faults into the version with six files on purpose. The times are from the simulator:»
+
+| «Yapılan¦What was done» | «İstek¦Requirement» | «Ölçülen¦Measured» | «En kötü (hesap)¦Worst case (calculated)» |
+|---|
+| «nem %50'den %20'ye indi¦moisture fell from 50 to 20 %» | S2: 2 s | «0,94 s sonra lamba yandı¦lamp on after 0.94 s» | «1,0 + 0,2 = 1,2 s¦1.0 + 0.2 = 1.2 s» |
+| «nem %50'ye çıktı¦moisture rose to 50 %» | S2: 2 s | «0,94 s sonra söndü¦off after 0.94 s» | «1,2 s¦1.2 s» |
+| «A0 = 3,3 V: tel kopuk¦A0 = 3.3 V: broken wire» | S3: 2 s | «0,90 s; günlükte `None`¦0.90 s; `None` in the log» | «1,2 s¦1.2 s» |
+| «düğmeye basıldı¦button pressed» | «S5: 0,5 s¦S5: 0.5 s» | «0,02 s¦0.02 s» | «0,03 s¦0.03 s» |
+| «ölçüm görevi `OSError` verdi¦the measuring task raised an `OSError`» | S7: 12 s | «2,5 s sonra “no signature”, 10,2 s sonra yeniden açıldı¦“no signature” after 2.5 s, running again after 10.2 s» | «3 + 0,5 + 8 = 11,5 s¦3 + 0.5 + 8 = 11.5 s» |
+| «ölçüm görevi sonsuza dek bekledi¦the measuring task waited for ever» | S7: 12 s | «2,5 s sonra “no signature”, 10,2 s sonra yeniden açıldı¦“no signature” after 2.5 s, running again after 10.2 s» | «11,5 s¦11.5 s» |
+| «görev `while True: pass` içinde işlemciyi bırakmadı¦a task kept the processor in `while True: pass`» | S7: 12 s | «7,7 s sonra yeniden açıldı¦running again after 7.7 s» | «8 s¦8 s» |
+| «fiş çekildi: 901 Flash komutunun her birinde, önce ve tam yarısında¦the plug pulled: at each of 901 Flash commands, before it and halfway through» | S6 | «`store.py` ile: 1802 açılışta ayar ve bitmiş her satır yerindeydi¦with `store.py`: in 1802 starts the settings and every finished line were there» | — |
+| «açılış ve kendi kendine test¦start and self-test» | S8: 1 s | «0,2 s¦0.2 s» | — |
+
+:::svg
+<svg viewBox="0 0 760 140">
+<g fill-opacity="0.35" stroke-width="2"><rect x="60" y="44" width="174" height="36" fill="var(--live)" stroke="var(--live)"/><rect x="234" y="44" width="29" height="36" fill="var(--accent)" stroke="var(--accent)"/><rect x="263" y="44" width="464" height="36" fill="var(--bad)" stroke="var(--bad)"/></g>
+<g fill="var(--ink)" font-size="14" text-anchor="middle"><text x="147" y="67">«imza bayatlar: 3 s¦signature stale: 3 s»</text><text x="495" y="67">«bekçi aç: 8 s¦dog hungry: 8 s»</text><text x="248" y="34">«bakış: 0,5 s¦look: 0.5 s»</text></g>
+<g stroke="var(--dim)" stroke-width="1.5"><path d="M60 92V102M727 92V102M60 97H727"/></g><text x="393" y="122" text-anchor="middle" fill="var(--ink)" font-size="15">«görev takıldı → kart yeniden başlar: en çok 11,5 s¦task hangs → board restarts: 11.5 s at most»</text>
+</svg>
+:::
+
+- «**Bulduğumuz delik.** İlk sürümde görev, imza listesine ilk ölçümünden **sonra** giriyordu. Ayar dosyasına `"dry": "a"` yazınca görev daha ilk adımda öldü; listede adı hiç olmadığı için nöbetçi eksikliğini fark etmedi ve bekçiyi beslemeyi sürdürdü. Çare tek satırdır: ad, görev başlamadan listeye yazılır. Böyle bir delik okurken görünmez, arıza sokunca hemen çıkar.¦**The hole we found.** In the first version a task entered the list of signatures only **after** its first measurement. With `"dry": "a"` in the settings file the task died at its very first step; its name was never on the list, so the guard did not miss it and went on feeding the dog. The cure is one line: the name is on the list before the task starts. You do not see such a hole when reading; put in a fault, and it shows at once.»
+- «**İkinci çare aynı olaydan:** `load` artık yalnız tanıdığı adları ve tam sayıları alıyor.¦**A second cure from the same event:** `load` now accepts only names it knows and whole numbers.»
+- «**Bekçi kurtarır, onarmaz.** Arıza kalıcıysa kart durmadan yeniden başlar. Günlükteki arka arkaya “start” satırları bunu gösterir; ürününde bunları say ve birkaç denemeden sonra dur ([kurtarma döngüsü](lesson:12-07-watchdog)).¦**The watchdog rescues, it does not repair.** If the fault is permanent, the board restarts again and again. Lines with “start” one after the other in the log show it; in a product, count them and stop after a few attempts ([the rescue loop](lesson:12-07-watchdog)).»
+- «**Sınanmayan:** bütün bunlar benzeticide ölçüldü ([fiş deneyi](lesson:14-08-files) de). Gerçek kartı, gerçek toprağı, ıslak kabloyu ve gerilimi yavaşça düşen bir beslemeyi hiçbiri göstermez. Teslim listesinin 5., 6. ve 7. maddesi bunun içindir.¦**Not tested:** all of this was measured in the simulator, [the plug](lesson:14-08-files) as well. None of it shows the real board, real soil, a wet cable or a supply whose voltage falls slowly. Points 5, 6 and 7 of the checklist are there for that.»
+:::end
+
+:::deep «Bütçe: bellek, Flash ve dakikada bir ölçüm¦The budget: memory, Flash, and one reading a minute»
+«**Bellek.** Saniyede on ölçümle 200 saniye, yani 2000 ölçüm çalıştırıldı; temizlikten sonra boş kalan yer beş ölçümde de 220 384 bayttı. Çizgi düz: sızıntı yok. Her turda büyüyen bir liste burada hemen görünürdü.¦**Memory.** It ran with ten readings a second for 200 seconds, that is, 2000 readings; after a cleaning 220,384 bytes were free, five times out of five. The line is flat: no leak. A list that grows in every round would show up here at once.»
+
+«**Flash.** Dakikada bir ölçüm ve her onuncuda bir kayıt:¦**Flash.** With one reading a minute and a record at every tenth:»
+
+:::math
+«günde 1440 / 10 = 144 satır   →   yılda 52 560 satır × 1,05 silme / 351 blok = 157 silme/blok     (söz: 100 000)¦1440 / 10 = 144 lines a day   →   52,560 lines a year × 1.05 erases / 351 blocks = 157 erases per block     (promised: 100,000)»
+«bir satır yaklaşık 17 bayt   →   2000 / 17 = 117 satır   →   geçmiş: en az 0,8, en çok 1,6 gün¦a line is about 17 bytes   →   2000 / 17 = 117 lines   →   history: at least 0.8, at most 1.6 days»
+:::
+
+«Yıpranma sorun değil, geçmiş ise kısa. Bir ay istiyorsan sınırı 2000'den 75 000'e çıkar: 30 × 144 × 17 = 73 440 bayt; iki dosya birlikte 1408 KB'lik alanın onda birini tutar. O zaman S4'teki 4100 sayısı da değişir: önce isteği değiştir, sonra kodu.¦Wear is no problem, but the history is short. If you want a month, raise the limit from 2000 to 75,000: 30 × 144 × 17 = 73,440 bytes; the two files together take a tenth of the 1408 KB. Then the number 4100 in S4 changes too: change the requirement first, then the code.»
+
+«**Dakikada bir ölçüm ve imza.** `measure` 60 saniye uyursa 3 saniyelik imza sınırını aşar ve kart durmadan yeniden başlar. Uzun uykuyu böl:¦**One reading a minute, and the signature.** If `measure` sleeps for 60 seconds, it breaks the limit of 3 seconds, and the board restarts again and again. Cut the long sleep:»
+
+```
+async def sleep_signed(name, ms):           # «uyurken de “buradayım” der¦says “I am here” while sleeping»
+    while ms > 0:
+        signed[name] = time.ticks_ms()
+        await asyncio.sleep_ms(min(ms, 1000))
+        ms -= 1000
+
+# «measure içinde, son iki satırın yerine:¦in measure, instead of the last two lines:»
+        await sleep_signed('measure', settings['every_ms'])
+```
+
+«Denendi: `every_ms` 5000 iken eski biçim “no signature” dedi, yenisi demedi. Yalnız süreyi 70 saniyeye çıkarmak da olurdu, ama o zaman ölmüş bir görev bir dakika fark edilmezdi.¦Tried: with `every_ms` at 5000 the old form reported “no signature”, the new one did not. Raising the limit to 70 seconds would work too, but then a dead task would go unnoticed for a minute.»
+:::end
+
+:::deep «Ağa bağlamak: hangi satırlar değişir?¦Going online: which lines change?»
+«Pico W'de istasyona iki görev eklenir: biri WiFi'yi ayakta tutar, öteki yollar. İyi haber: öteki dosyaların hiçbiri değişmez. Ölçüm ağı beklemez; son satırı bir kuyruğa bırakır ([asyncio](lesson:14-09-asyncio)), yollama kendi hızında gider ([ağ](lesson:14-10-network)).¦On a Pico W the station gets two more tasks: one keeps the WiFi up, the other sends. The good news: none of the other files changes. The measurement does not wait for the network; it drops its line into a queue ([asyncio](lesson:14-09-asyncio)), and the sending goes at its own pace ([network](lesson:14-10-network)).»
+
+```
+# net.py      «Queue: 14-09'daki sınıf; WiFi'yi 14-10'daki stay_online görevi ayakta tutar¦Queue: the class from 14-09; the task stay_online from 14-10 keeps the WiFi up»
+import asyncio
+from umqtt.simple import MQTTClient, MQTTException
+
+async def send(wlan, queue, sign, broker):
+    client = None
+    while True:
+        sign('send')
+        try:
+            if not wlan.isconnected():
+                raise OSError('no wifi')
+            if client is None:
+                client = MQTTClient('station-1', broker, keepalive=900)   # «satır 10 dakikada bir¦a line every 10 minutes»
+                client.connect(timeout=2)       # «beklerken herkes durur: sınırı kısa tut¦everybody waits meanwhile: keep the limit short»
+            while queue.items:
+                client.sock.settimeout(2)       # «kitaplık bu sınırı her yanıttan sonra kaldırır¦the library drops this limit after every answer»
+                client.publish('station/1/data', queue.items[0], qos=1)   # «“aldım” yanıtını bekler¦waits for “got it”»
+                queue.items.pop(0)              # «ancak ulaştıysa sil¦remove it only when it has arrived»
+                sign('send')
+                await asyncio.sleep_ms(0)       # «her satırdan sonra sırayı ver¦hand over the turn after every line»
+        except (OSError, MQTTException) as e:   # «ikincisi: aracı reddetti, örneğin parola yanlış¦the second: refused by the broker, a wrong password for example»
+            print('send:', repr(e))
+            client = None                       # «bir dahaki turda baştan¦start again in the next round»
+        await asyncio.sleep(2)
+```
+
+- «**Denetim:** sözdizimi MicroPython 1.29 ile, akışı kitaplığın gerçek kodu ve taklit bir soketle denendi: iki satır yollandı; bağlantı koptu, “aldım” yanıtı gelmedi, aracı parolayı reddetti, üçünde de üçüncü satır kuyrukta kaldı ve sonraki turda gitti. Radyoyla denenmedi.¦**Check:** the syntax was tested with MicroPython 1.29, the flow with the real code of the library over a stand-in socket: two lines were sent; then the connection broke, the “got it” did not come, the broker refused the password, and each time the third line stayed in the queue and went out in a later round. It was not tried with a radio.»
+- «**Neden `qos=1`?** `qos=0` ile `publish` yalnız “yola çıktı” demektir: ölmüş bir bağlantıya yazılan satır hata vermeden kaybolabilir ve kuyruktan da silinmiş olurdu.¦**Why `qos=1`?** With `qos=0`, `publish` only means “it is on its way”: a line written to a dead connection can be lost without an error, and it would be gone from the queue as well.»
+- «**Bu sürümün zayıf yanı:** `connect` ve `publish` aracıyı beklerken bütün görevler durur; `stay_online` ise beklerken sırayı verir. Sınırlar bu yüzden 2'şer saniyedir, imza sınırının (3 s) altında; ikisi arka arkaya gelirse nöbetçi bir turu atlar, 8 saniyelik pay bunu taşır. Aracının adı bir sayı değil de adsa, adresin sorulması bu sınıra dâhil değildir.¦**The weak point of this version:** while `connect` and `publish` wait for the broker, all tasks stand still; `stay_online` hands over the turn while it waits. That is why the limits are 2 seconds each, below the limit for signatures (3 s); if both come in a row, the guard skips one feeding, and the margin of 8 seconds carries that. If the broker is given by name and not by number, asking for its address is not covered by this limit.»
+- «**Saat:** ağ gelince `ntptime.settime()` çağır ve günlüğe saniye yerine tarih yaz. Parola ve aracının adresi `wifi.json` ile `mqtt.json`'da durur, projeyle paylaşılmaz.¦**The clock:** when the network is there, call `ntptime.settime()` and log dates instead of seconds. The password and the address of the broker stay in `wifi.json` and `mqtt.json` and are not shared with the project.»
+:::end
+
+:::deep «Alıştırmalar ve yanıtları¦Exercises and answers»
+«**Görevin yanıtı.** (1) Lamba yanıp söner, günlüğe `None ... fault` düşer. (2) Hayır: hiçbir test tam 30'u sormuyor. Eksik değer 30'dur; `Plant(30, 50).step(30)` sonrası durum `ok` olmalı. (3) `show` sırayı hiç geri vermez; ne ölçüm ne nöbetçi çalışır. S1, S2, S5 bozulur. Kurtaran S7'dir: nöbetçi de besleyemediği için kart 8 saniye sonra yeniden başlar ve `neden: 3` yazar; hata satırda durduğu için sonra yine.¦**The answer to the task.** (1) The lamp blinks, and `None ... fault` goes to the log. (2) No: no test asks about exactly 30. The missing value is 30; after `Plant(30, 50).step(30)` the state must be `ok`. (3) `show` never hands the turn back; neither the measurement nor the guard runs. S1, S2 and S5 are broken. S7 comes to the rescue: the guard cannot feed either, so after 8 seconds the board restarts and prints `cause: 3`; and again later, because the mistake is still in the line.»
+
+«**Orta.** Yeni istek, S9: “Hava 3 °C'nin altına inince günlüğe bir kez `frost` yazılmalı; 5 °C'nin üstüne çıkmadan yeniden yazılmamalı.” Önce testi, sonra kodu yaz.¦**Medium.** A new requirement, S9: “When the air falls below 3 °C, `frost` shall be logged once; it shall not be logged again before the air has risen above 5 °C.” Write the test first, then the code.»
+
+```
+class Frost:                                # logic.py
+    def __init__(self):
+        self.armed = True
+
+    def step(self, tenths):                 # «True: şimdi haber ver¦True: tell it now»
+        if tenths is None:                  # «ölçemedik: hiçbir şeyi değiştirme¦could not measure: change nothing»
+            return False
+        if self.armed and tenths < 30:
+            self.armed = False
+            return True
+        if tenths > 50:
+            self.armed = True
+        return False
+
+# test_station.py
+frost = Frost()
+got = [frost.step(x) for x in (80, 30, 29, 10, None, 40, 20, 51, 29)]
+want = [False, False, True, False, False, False, False, False, True]
+```
+
+«*Yanıt:* Denendi, `got == want`. Test dizisi sınırların iki yanını da sorar: 30 (daha değil), 29 (şimdi), 40'a çıkıp 20'ye inmek (yeniden yazma), 51 (kur). `measure` içine iki satır eklenir: `if frost.step(now['air']): log('frost,' + line())`.¦*Answer:* We tried it, `got == want`. The test asks about both sides of the limits: 30 (not yet), 29 (now), up to 40 and down to 20 (do not repeat), 51 (arm it again). Two lines go into `measure`: `if frost.step(now['air']): log('frost,' + line())`.»
+
+«**Zor.** Kart bahçede; günlüğü okumak için dosya listesini açmak istemiyorsun. Seri monitörden `log` yazılınca iki dosyayı da eskiden yeniye döken bir görev ekle. Öteki görevler aksamasın.¦**Hard.** The board is in the garden, and you do not want to open the list of files to read the log. Add a task that prints both files, oldest first, when `log` is typed in the serial monitor. The other tasks must not be disturbed.»
+
+```
+async def commands():
+    keys = asyncio.StreamReader(sys.stdin)
+    while True:
+        word = (await keys.readline()).strip()
+        if word != b'log':
+            continue
+        for name in ('log.old', 'log.csv'):
+            try:
+                with open(name) as f:
+                    for text in f:
+                        print(text.rstrip())
+                        await asyncio.sleep_ms(0)   # «her satırda sırayı ver¦hand over the turn after every line»
+            except OSError:
+                pass                                # «dosya daha yok¦the file does not exist yet»
+```
+
+«*Yanıt:* Denendi: 270 satırlık döküm sürerken lamba en çok 2 ms gecikti. Bu göreve **imza verme**: günlerce komut beklemesi olağandır, nöbetçi onu takılmış sanırdı. Kim imzalar, kim imzalamaz sorusu da böylece isteklerin bir parçası olur. Bir de tuzak: döküm sırasında günlük dönerse (`log.csv` → `log.old`) açık dosyanın okunması sürer, ama birkaç satır iki kez ya da hiç görünmeyebilir; önemliyse dökerken yazmayı beklet (`asyncio.Lock`).¦*Answer:* We tried it: during a printout of 270 lines the lamp was 2 ms late at most. Do **not** let this task sign: it is normal for it to wait for days, and the guard would think it is stuck. So the question who signs and who does not becomes part of the requirements. One trap: if the log turns over during the printout (`log.csv` → `log.old`), the open file can still be read, but some lines may appear twice or not at all; if that matters, hold back the writing meanwhile (`asyncio.Lock`).»
+:::end
+
+:::sources
+- MicroPython, *Documentation 1.29*, “asyncio”, «create_task, StreamReader, set_exception_handler¦create_task, StreamReader, set_exception_handler» <https://docs.micropython.org/en/v1.29.0/library/asyncio.html>
+- MicroPython, *Documentation 1.29*, “class WDT”, «beslemeden önce her şeyi denetle; en çok 8388 ms¦check everything before feeding; 8388 ms at most» <https://docs.micropython.org/en/v1.29.0/library/machine.WDT.html>
+- MicroPython, *Documentation 1.29*, “Reset and Boot Sequence”, «main.py'yi kısa tutmak¦keeping main.py short» <https://docs.micropython.org/en/v1.29.0/reference/reset_boot.html>
+- micropython-lib, *umqtt.simple*, «`connect`, `publish`, `MQTTException`, soketin zaman sınırı¦`connect`, `publish`, `MQTTException`, the time limit of the socket» <https://github.com/micropython/micropython-lib>
+- Raspberry Pi, *RP2040 Datasheet*, «bölüm 4.7 (bekçi), 4.9 (ADC)¦sections 4.7 (watchdog), 4.9 (ADC)» <https://datasheets.raspberrypi.com/rp2040/rp2040-datasheet.pdf>
+- Winbond, *W25Q16JV*, «100 000 silme¦100,000 erases» <https://www.winbond.com/resource-files/w25q16jv%20spi%20revh%2004082019%20plus.pdf>
+- NASA, *Systems Engineering Handbook*, «ek C: istek yazmak¦appendix C: writing requirements» <https://www.nasa.gov/reference/appendix-c-how-to-write-a-good-requirement/>
+:::

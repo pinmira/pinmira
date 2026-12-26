@@ -1,0 +1,246 @@
+group: «MicroPython: zaman¦MicroPython: time»
+lang: python
+---
+# time.sleep
+«Programı verilen saniye kadar bekletir.¦Makes the program wait for a number of seconds.»
+use: time.sleep(seconds)
+param: seconds = «saniye; 0.5 gibi ondalıklı olabilir¦seconds; may have decimals, such as 0.5»
+code:
+import time
+print("one")
+time.sleep(0.5)
+print("half a second later")
+:end
+trap: «Beklerken düğmeye bakılmaz, ekran yenilenmez. Aynı anda iş yapmak için `ticks_ms`, `Timer` ya da `asyncio` kullan.¦While it waits no button is read and no display updated. Use `ticks_ms`, a `Timer` or `asyncio` to do things at the same time.»
+trap: «`asyncio` görevinde `time.sleep` bütün görevleri durdurur; orada `await asyncio.sleep_ms()` yaz.¦Inside an `asyncio` task `time.sleep` stops all tasks; write `await asyncio.sleep_ms()` there.»
+see: time.sleep_ms time.ticks_ms asyncio.sleep_ms Timer
+lesson: 14-06-ticks-irq
+# time.sleep_ms
+«Programı milisaniye olarak bekletir.¦Makes the program wait for milliseconds.»
+use: time.sleep_ms(ms)
+param: ms = «milisaniye, tam sayı; 1000 = 1 saniye¦milliseconds, whole number; 1000 = 1 second»
+code:
+from machine import Pin
+import time
+led = Pin("LED", Pin.OUT)
+for i in range(5):
+    led.on()
+    time.sleep_ms(100)
+    led.off()
+    time.sleep_ms(100)
+print("done")
+:end
+trap: «En az bu kadar bekler; araya giren işler süreyi uzatabilir. Döngüde her turda küçük gecikmeler birikir; düzenli ritim için `ticks_add` kullan.¦It waits at least this long; other work can make it longer. In a loop small delays add up; use `ticks_add` for a steady rhythm.»
+see: time.sleep time.sleep_us time.ticks_add
+lesson: 14-06-ticks-irq
+# time.sleep_us
+«Programı mikrosaniye olarak bekletir.¦Makes the program wait for microseconds.»
+use: time.sleep_us(us)
+param: us = «mikrosaniye, tam sayı; 1000 = 1 milisaniye¦microseconds, whole number; 1000 = 1 millisecond»
+code:
+from machine import Pin
+import time
+trigger = Pin(3, Pin.OUT, value=0)
+trigger.on()
+time.sleep_us(10)
+trigger.off()
+start = time.ticks_us()
+time.sleep_us(500)
+print(time.ticks_diff(time.ticks_us(), start) >= 500)  # True
+:end
+trap: «Her Python satırı da birkaç mikrosaniye sürer; birkaç mikrosaniyelik darbeler bu yüzden tam tutmaz. Kesin darbe için PWM ya da Pico'da PIO kullan.¦Every line of Python takes a few microseconds itself, so very short pulses are never exact. Use PWM, or PIO on a Pico, for exact pulses.»
+see: time.sleep_ms time.ticks_us rp2.asm_pio
+# time.ticks_ms
+«Milisaniye sayan sayacı okur; geçen süreyi ölçmek için kullanılır.¦Reads a counter of milliseconds; used to measure how much time has passed.»
+use: time.ticks_ms()
+gives: «Bir tam sayı; tek başına anlamı yoktur, iki okumayı `ticks_diff` ile karşılaştır¦A whole number with no meaning of its own; compare two readings with `ticks_diff`»
+code:
+from machine import Pin
+import time
+led = Pin("LED", Pin.OUT)
+last = begin = time.ticks_ms()
+while time.ticks_diff(time.ticks_ms(), begin) < 2000:
+    if time.ticks_diff(time.ticks_ms(), last) >= 250:
+        last = time.ticks_ms()
+        led.toggle()
+        print("tick")
+:end
+trap: «İki okumayı `-` ile çıkarma ve `<` ile karşılaştırma. Sayaç yaklaşık 12,4 günde bir (2 üzeri 30 ms) sıfıra döner; `ticks_diff` bunu doğru hesaplar.¦Do not subtract two readings with `-` or compare them with `<`. The counter returns to zero about every 12.4 days (2 to the power of 30 ms); `ticks_diff` handles that.»
+trap: «Bu bir saat değildir: günün saatini `time.localtime()` verir.¦This is not a clock: `time.localtime()` gives the time of day.»
+see: time.ticks_diff time.ticks_add time.ticks_us
+lesson: 14-06-ticks-irq
+# time.ticks_us
+«Mikrosaniye sayan sayacı okur.¦Reads a counter of microseconds.»
+use: time.ticks_us()
+gives: «Bir tam sayı; iki okumayı `ticks_diff` ile karşılaştır¦A whole number; compare two readings with `ticks_diff`»
+code:
+import time
+start = time.ticks_us()
+total = sum(range(1000))
+us = time.ticks_diff(time.ticks_us(), start)
+print(total, "in", us, "us")
+:end
+trap: «Yaklaşık 18 dakikada bir sıfıra döner ve `ticks_diff` en çok bunun yarısını, 9 dakikayı ölçebilir. Uzun süreler için `ticks_ms` kullan.¦It returns to zero about every 18 minutes, and `ticks_diff` can measure half of that at most, 9 minutes. Use `ticks_ms` for long times.»
+see: time.ticks_diff time.ticks_ms machine.time_pulse_us
+lesson: 14-06-ticks-irq
+# time.ticks_diff
+«İki sayaç okuması arasındaki süreyi hesaplar.¦Calculates the time between two readings of a counter.»
+use: time.ticks_diff(later, earlier)
+param: later = «sonraki okuma¦the later reading»
+param: earlier = «önceki okuma¦the earlier reading»
+gives: «Fark, okumanın biriminde; `later` daha eskiyse eksi¦The difference in the unit of the readings; negative when `later` is the older one»
+code:
+import time
+start = time.ticks_ms()
+time.sleep_ms(120)
+print(time.ticks_diff(time.ticks_ms(), start) >= 120)  # True
+near_end = time.ticks_add(0, -5)  # 5 ms before the counter turns over
+print(time.ticks_diff(10, near_end))  # 15
+:end
+trap: «Sıra çıkarma işlemindeki gibidir: önce yeni, sonra eski okuma. Tersinde sonuç eksi çıkar.¦The order is as in a subtraction: the new reading first, then the old one. The other way round the result is negative.»
+trap: «İki okuma arasında 6,2 günden (2 üzeri 29 ms) uzun süre varsa sonuç yanlıştır.¦When more than 6.2 days (2 to the power of 29 ms) lie between the readings, the result is wrong.»
+see: time.ticks_ms time.ticks_add
+lesson: 14-06-ticks-irq
+# time.ticks_add
+«Bir sayaç okumasına süre ekler; bir işin ne zaman yapılacağını saklamak için kullanılır.¦Adds a time to a reading of the counter; used to note when something is due.»
+use: time.ticks_add(ticks, delta)
+param: ticks = «`ticks_ms()` ya da `ticks_us()` okuması¦a reading of `ticks_ms()` or `ticks_us()`»
+param: delta = «eklenecek süre; eksi olabilir¦time to add; may be negative»
+gives: «Yeni sayaç değeri¦The new counter value»
+code:
+import time
+due = time.ticks_ms()
+for i in range(4):
+    print("beat", i)
+    time.sleep_ms(30)  # some work
+    due = time.ticks_add(due, 250)
+    time.sleep_ms(max(0, time.ticks_diff(due, time.ticks_ms())))
+print("four beats in one second")
+:end
+trap: «`ticks_ms() + 250` yazma: sayaç sıfıra döndüğünde sonuç geçersiz olur.¦Do not write `ticks_ms() + 250`: when the counter turns over, the result is not valid.»
+see: time.ticks_diff time.ticks_ms
+lesson: 14-06-ticks-irq
+# time.time
+«Bugünkü tarihi saniye olarak verir.¦Gives the present date in seconds.»
+use: time.time()
+gives: «Tam sayı saniye; Pico'da 1.1.1970'ten, ESP32 ve ESP8266'da 1.1.2000'den beri¦Whole seconds; since 1 Jan 1970 on a Pico, since 1 Jan 2000 on ESP32 and ESP8266»
+code:
+import time
+now = time.time()
+tomorrow = time.localtime(now + 24 * 3600)
+print("tomorrow:", tomorrow[0:3])
+print("epoch:", time.gmtime(0)[0])  # epoch: 1970
+:end
+trap: «Kart saati ayarlanmadıysa sonuç gerçek zamanı göstermez. Önce `ntptime.settime()` ya da `RTC().datetime(...)` ile ayarla.¦Until the clock of the board is set, the result is not the real time. Set it with `ntptime.settime()` or `RTC().datetime(...)` first.»
+trap: «Süre ölçmek için kullanma: saniyeden incesi yoktur ve saat ayarlanınca sıçrar. Onun için `ticks_ms` vardır.¦Do not measure durations with it: it knows only whole seconds and jumps when the clock is set. Use `ticks_ms` for that.»
+see: time.localtime RTC.datetime ntptime.settime time.ticks_ms
+lesson: 14-06-ticks-irq
+# time.localtime
+«Tarihi ve saati yıl, ay, gün, saat olarak verir.¦Gives date and time as year, month, day, hour and so on.»
+use: time.localtime()
+use: time.localtime(seconds)
+param: seconds = «`time.time()` biçiminde saniye; yazılmazsa şimdi¦seconds as from `time.time()`; now when left out»
+gives: «(yıl, ay, gün, saat, dakika, saniye, haftanın günü, yılın günü); pazartesi 0¦(year, month, day, hour, minute, second, day of the week, day of the year); Monday is 0»
+code:
+import time
+y, m, d, h, mi, s, weekday, _ = time.localtime()
+print(f"{y}-{m:02}-{d:02} {h:02}:{mi:02}:{s:02}")
+print(("Mo", "Tu", "We", "Th", "Fr", "Sa", "Su")[weekday])
+:end
+trap: «Saat dilimini bilmez: `localtime` ile `gmtime` aynı sonucu verir. Farkı kendin ekle: `time.localtime(time.time() + 3 * 3600)`.¦It knows no time zones: `localtime` and `gmtime` give the same. Add the difference yourself: `time.localtime(time.time() + 3 * 3600)`.»
+see: time.time RTC.datetime
+# Timer
+«Bir işlevi belirli aralıkla ya da bir kez, arka planda çağırır.¦Calls a function at an interval or once, in the background.»
+use: Timer(period=ms, callback=function)
+use: Timer(mode=Timer.ONE_SHOT, period=ms, callback=function)
+param: period = «milisaniye; yerine `freq=hertz` yazılabilir¦milliseconds; `freq=hertz` works instead»
+param: callback = «çağrılacak işlev; içine zamanlayıcı gelir¦function to call; it receives the timer»
+param: mode = «`Timer.PERIODIC` sürekli (olağan), `Timer.ONE_SHOT` bir kez¦`Timer.PERIODIC` again and again (normal), `Timer.ONE_SHOT` once»
+gives: «Zamanlayıcı nesnesi¦The timer object»
+code:
+from machine import Pin, Timer
+import time
+led = Pin("LED", Pin.OUT)
+timer = Timer(period=250, callback=lambda t: led.toggle())
+for i in range(3):
+    print("the loop does other work", i)
+    time.sleep(1)
+timer.deinit()
+:end
+trap: «İşlev bir değer alır: `def yap(t):`. Boş parantezle yazarsan her çağrıda TypeError gelir.¦The function takes one value: `def work(t):`. With empty brackets you get a TypeError at every call.»
+trap: «İşlevi kısa tut; içinde uzun beklemek ana programı da bekletir.¦Keep the function short; a long wait inside makes the main program wait too.»
+trap: «Zamanlayıcıyı bir değişkende tut: `t = Timer(...)`. Yoksa Pico'da bellek toplanınca silinir ve sessizce durur.¦Keep the timer in a variable: `t = Timer(...)`. Otherwise a Pico removes it when it collects memory, and it stops without a word.»
+trap: «Program bitse de zamanlayıcı sürer. Durdurmak için `deinit()` çağır.¦The timer goes on when the program ends. Call `deinit()` to stop it.»
+boards: «Pico: numara yazılmaz ya da -1 yazılır. ESP32: `Timer(0)` ile `Timer(3)` arası; numarasız biçim 1.29 sürümünden beri çalışır. ESP8266: önce `t = Timer(-1)`, sonra ayarlar `t.init(...)` ile.¦Pico: no number, or -1. ESP32: `Timer(0)` to `Timer(3)`; without a number since version 1.29. ESP8266: first `t = Timer(-1)`, then the settings with `t.init(...)`.»
+see: Timer.init Timer.deinit time.ticks_ms asyncio.create_task
+lesson: 14-06-ticks-irq
+# Timer.init
+«Zamanlayıcıyı başlatır ya da ayarını değiştirir.¦Starts a timer or changes its setting.»
+use: timer.init(period=ms, callback=function)
+use: timer.init(mode=Timer.ONE_SHOT, period=ms, callback=function)
+param: period = «milisaniye¦milliseconds»
+param: freq = «hertz; ikisi de yazılırsa bu geçerlidir¦hertz; wins when both are given»
+param: callback = «çağrılacak işlev¦function to call»
+code:
+from machine import Timer
+import time
+timer = Timer()
+timer.init(mode=Timer.ONE_SHOT, period=500, callback=lambda t: print("ring!"))
+print("waiting")
+time.sleep(1)
+print("over")
+:end
+trap: «`callback` unutulursa zamanlayıcı iş yapmaz: Pico hiç ses çıkarmaz, başka kartlar “'NoneType' object isn't callable” hatası verebilir.¦Without `callback` the timer does nothing: a Pico says no word about it, other boards may report “'NoneType' object isn't callable”.»
+see: Timer Timer.deinit
+# Timer.deinit
+«Zamanlayıcıyı durdurur.¦Stops a timer.»
+use: timer.deinit()
+code:
+from machine import Timer
+import time
+count = 0
+def tick(t):
+    global count
+    count += 1
+    if count == 3:
+        t.deinit()  # it can stop itself
+timer = Timer(period=100, callback=tick)
+time.sleep(1)
+print(count)  # 3
+:end
+trap: «REPL'de denerken eski zamanlayıcı arkada çalışmayı sürdürebilir. Ona ulaşamıyorsan Ctrl+D ile yeniden başlat.¦When you try things in the REPL an old timer may still be running. If you cannot reach it any more, restart with Ctrl+D.»
+see: Timer Timer.init
+lesson: 14-06-ticks-irq
+# RTC
+«Kartın takvimli saatini açar.¦Opens the clock and calendar of the board.»
+use: RTC()
+gives: «Saat nesnesi; `datetime()` ile okunur ve ayarlanır¦The clock object; read and set it with `datetime()`»
+code:
+from machine import RTC
+import time
+rtc = RTC()
+rtc.datetime((2027, 1, 1, 0, 23, 59, 58, 0))
+time.sleep(3)
+print(time.localtime()[3:6] >= (0, 0, 0))  # True
+print(rtc.datetime()[0:3])  # (2027, 1, 2)
+:end
+trap: «Elektrik gidince saat sıfırlanır. Kalıcı saat için DS3231 gibi pilli bir modül ya da internet (`ntptime`) gerekir.¦The clock is lost without power. A lasting clock needs a module with a battery, such as the DS3231, or the internet (`ntptime`).»
+boards: «ESP32 ve ESP8266'da `RTC().memory(baytlar)` ile derin uykuda kalan küçük bir bellek vardır (2048 ve 492 bayt).¦On ESP32 and ESP8266 `RTC().memory(data)` is a small memory that survives deep sleep (2048 and 492 bytes).»
+see: RTC.datetime time.localtime ntptime.settime machine.deepsleep
+# RTC.datetime
+«Kartın saatini okur ya da ayarlar.¦Reads or sets the clock of the board.»
+use: rtc.datetime()
+use: rtc.datetime((year, month, day, weekday, hour, minute, second, 0))
+gives: «Sekiz sayı: yıl, ay, gün, haftanın günü (pazartesi 0), saat, dakika, saniye, kesir¦Eight numbers: year, month, day, day of the week (Monday 0), hour, minute, second, fraction»
+code:
+from machine import RTC
+rtc = RTC()
+rtc.datetime((2026, 12, 24, 0, 10, 30, 0, 0))
+now = rtc.datetime()
+print(now[0:3])  # (2026, 12, 24)
+print(now[4], now[5])  # 10 30
+print("weekday", now[3])  # weekday 3
+:end
+trap: «Haftanın günü dördüncü sıradadır; `time.localtime()` içinde ise yedinci. Sıraları karıştırma.¦The day of the week is in fourth place here, but in seventh place in `time.localtime()`. Do not mix them up.»
+trap: «Tek bir demet ister, bu yüzden iki parantez vardır: `rtc.datetime((...))`.¦It takes one tuple, hence the double brackets: `rtc.datetime((...))`.»
+see: RTC time.localtime

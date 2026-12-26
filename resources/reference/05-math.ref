@@ -1,0 +1,519 @@
+group: «Matematik¦Mathematics»
+---
+# abs
+«Bir sayının işaretsiz büyüklüğünü verir: -5 için 5.¦Gives a number without its sign: 5 for -5.»
+use: abs(x)
+param: x = «sayı¦number»
+gives: «0 ya da artı bir sayı¦0 or a positive number»
+code:
+void setup() {
+  Serial.begin(9600);
+  int before = 520, now = 480;
+  Serial.println(abs(now - before));  // 40
+  Serial.println(abs(-3.5));  // 3.50
+}
+
+void loop() {
+}
+:end
+trap: «AVR'de bir makrodur ve içindekini iki kez hesaplar. `abs(x++)` ya da `abs(Serial.read())` yazma; değeri önce bir değişkene koy.¦On AVR it is a macro and evaluates its argument twice. Do not write `abs(x++)` or `abs(Serial.read())`; put the value into a variable first.»
+trap: «Uno'da `abs(-32768)` yine -32768'dir, çünkü 32768 `int` türüne sığmaz.¦On the Uno, `abs(-32768)` is still -32768, because 32768 does not fit into an `int`.»
+see: constrain - fmod
+# constrain
+«Bir sayıyı iki sınırın arasında tutar.¦Keeps a number between two limits.»
+use: constrain(x, low, high)
+param: x = «sayı¦number»
+param: low = «en küçük değer¦smallest value»
+param: high = «en büyük değer¦largest value»
+gives: «`x`; küçükse `low`, büyükse `high`¦`x`, or `low` when it is smaller, or `high` when it is larger»
+code:
+void setup() {
+  Serial.begin(9600);
+  Serial.println(constrain(300, 0, 255));  // 255
+  Serial.println(constrain(-20, 0, 255));  // 0
+  Serial.println(constrain(90, 0, 255));  // 90
+}
+
+void loop() {
+}
+:end
+trap: «`x` değişkenini değiştirmez, sonucu verir. `x = constrain(x, 0, 255);` diye geri yaz.¦It does not change `x` but gives a result. Store it: `x = constrain(x, 0, 255);`.»
+trap: «Makrodur; `constrain(Serial.read(), 0, 9)` her sınır için ayrı bir harf okuyabilir.¦It is a macro: `constrain(Serial.read(), 0, 9)` may read a new character for each limit.»
+see: map min max
+# map
+«Bir sayıyı bir aralıktan başka bir aralığa orantıyla taşır.¦Moves a number from one range to another in proportion.»
+use: map(x, fromLow, fromHigh, toLow, toHigh)
+param: x = «sayı¦number»
+param: fromLow = «eski aralığın başı¦start of the old range»
+param: fromHigh = «eski aralığın sonu¦end of the old range»
+param: toLow = «yeni aralığın başı¦start of the new range»
+param: toHigh = «yeni aralığın sonu; başından küçük olabilir¦end of the new range; may be smaller than its start»
+gives: «Yeni aralıktaki tam sayı (`long`)¦A whole number in the new range (`long`)»
+code:
+void setup() {
+  Serial.begin(9600);
+  Serial.println(map(512, 0, 1023, 0, 255));  // 127
+  Serial.println(map(1022, 0, 1023, 0, 10));  // 9
+  Serial.println(map(1200, 0, 1023, 0, 255));  // 299
+  Serial.println(map(0, 0, 1023, 180, 0));  // 180
+}
+
+void loop() {
+}
+:end
+trap: «Tam sayıyla hesaplar: kesir atılır ve en büyük değer yalnız tam uçta çıkar. `map(x, 0, 1023, 0, 10)` 1022 için hâlâ 9'dur. Kesir gerekiyorsa `float` ile kendin hesapla.¦It uses whole numbers: fractions are dropped, and the largest value appears only at the very end. `map(x, 0, 1023, 0, 10)` is still 9 for 1022. Calculate with `float` yourself when you need fractions.»
+trap: «Önce çarpar, sonra böler. (x - başlangıç) × yeni aralık 2147483647'yi geçerse taşar ve anlamsız bir sayı çıkar: 0-1023'ü 0-5000000'a taşıyamazsın.¦It multiplies first and divides afterwards. When (x - start) × new range exceeds 2147483647, it overflows and the result is nonsense: you cannot map 0-1023 to 0-5000000.»
+trap: «Aralığın dışını kesmez: 1200 verirsen 299 alırsın. Sınır için `constrain` ekle.¦It does not cut off at the ends: 1200 gives 299. Add `constrain` for that.»
+boards: «ESP8266'da sonuç yuvarlanır, bu yüzden 1 fark edebilir. ESP32'de eski aralık boşsa (başı ve sonu aynı) -1 döner.¦On ESP8266 the result is rounded and can differ by 1. ESP32 gives -1 when the old range is empty (start equals end).»
+see: constrain analogRead analogWrite
+lesson: 01-08-analog
+# max
+«İki sayının büyük olanını verir.¦Gives the larger of two numbers.»
+use: max(a, b)
+param: a = «birinci sayı¦first number»
+param: b = «ikinci sayı¦second number»
+gives: «Büyük olan¦The larger one»
+code:
+void setup() {
+  Serial.begin(9600);
+  int peak = 0;
+  int values[] = {12, 47, 31};
+  for (int v : values) peak = max(peak, v);
+  Serial.println(peak);  // 47
+}
+
+void loop() {
+}
+:end
+trap: «`max(x, 100)` değeri en çok 100 yapmaz, **en az** 100 yapar. Üst sınır için `min(x, 100)` gerekir.¦`max(x, 100)` does not limit the value to 100, it makes it **at least** 100. For an upper limit you need `min(x, 100)`.»
+trap: «AVR'de makrodur: `max(n++, 5)` içinde `n` iki kez artabilir.¦On AVR it is a macro: `n` can go up twice in `max(n++, 5)`.»
+boards: «ESP32 ve ESP8266'da iki değerin türü aynı olmalıdır. Türleri aynı yaz ya da `max<long>(x, 0)` kullan.¦On ESP32 and ESP8266 both values need the same type. Write the types alike, or use `max<long>(x, 0)`.»
+see: min constrain
+# min
+«İki sayının küçük olanını verir.¦Gives the smaller of two numbers.»
+use: min(a, b)
+param: a = «birinci sayı¦first number»
+param: b = «ikinci sayı¦second number»
+gives: «Küçük olan¦The smaller one»
+code:
+void setup() {
+  Serial.begin(9600);
+  int speed = 340;
+  speed = min(speed, 255);
+  Serial.println(speed);  // 255
+}
+
+void loop() {
+}
+:end
+trap: «Üst sınır için `min`, alt sınır için `max` kullanılır; ikisi sık karıştırılır.¦`min` sets an upper limit and `max` a lower one; the two are often mixed up.»
+trap: «AVR'de makrodur: `min(analogRead(A0), 500)` iki kez ölçer ve sonuç 500'ü geçebilir. Ölçümü önce değişkene koy.¦On AVR it is a macro: `min(analogRead(A0), 500)` measures twice, and the result can exceed 500. Put the reading into a variable first.»
+boards: «ESP32 ve ESP8266'da iki değerin türü aynı olmalıdır.¦On ESP32 and ESP8266 both values need the same type.»
+see: max constrain
+# pow
+«Bir sayının kuvvetini alır.¦Raises a number to a power.»
+use: pow(base, exponent)
+param: base = «taban¦base»
+param: exponent = «üs; kesirli olabilir¦exponent; may be a fraction»
+gives: «Kesirli sayı (`double`)¦A number with a fraction (`double`)»
+code:
+void setup() {
+  Serial.begin(9600);
+  Serial.println(pow(1.5, 2));  // 2.25
+  volatile int n = 2;
+  int hundred = pow(10, n);
+  Serial.println(hundred);  // 99
+  Serial.println(round(pow(10, n)));  // 100
+}
+
+void loop() {
+}
+:end
+trap: «Uno'da n 2 iken `int x = pow(10, n)` 99 verir: sonuç 99,999992'dir ve `int` kesri atar. `round(pow(...))` yaz ya da döngüyle çarp.¦On the Uno, `int x = pow(10, n)` gives 99 for n = 2: the result is 99.999992 and `int` drops the fraction. Write `round(pow(...))` or multiply in a loop.»
+trap: «`10 ^ 2` kuvvet değildir; `^` bitleri karşılaştırır ve sonuç 8'dir.¦`10 ^ 2` is not a power; `^` compares bits and gives 8.»
+see: sq sqrt round ^
+# sq
+«Bir sayıyı kendisiyle çarpar.¦Multiplies a number by itself.»
+use: sq(x)
+param: x = «sayı¦number»
+gives: «Karesi; türü `x` ile aynı¦Its square, in the type of `x`»
+code:
+void setup() {
+  Serial.begin(9600);
+  Serial.println(sq(12));  // 144
+  Serial.println(sq(200L));  // 40000
+  Serial.println(sq(2.5));  // 6.25
+}
+
+void loop() {
+}
+:end
+trap: «Uno'da `int` olan 181'den büyük sayıların karesi taşar: 200'ün karesi -25536 çıkar. `sq((long)x)` yaz.¦On the Uno the square of an `int` above 181 overflows: 200 gives -25536. Write `sq((long)x)`.»
+trap: «Makrodur, içindekini iki kez hesaplar. `sq(analogRead(A0))` iki ayrı ölçümü çarpar.¦It is a macro and evaluates its argument twice. `sq(analogRead(A0))` multiplies two different readings.»
+see: pow sqrt
+# sqrt
+«Bir sayının karekökünü verir.¦Gives the square root of a number.»
+use: sqrt(x)
+param: x = «0 ya da daha büyük bir sayı¦0 or a larger number»
+gives: «Karekök (`double`); `x` eksiyse `nan`¦The square root (`double`); `nan` when `x` is negative»
+code:
+void setup() {
+  Serial.begin(9600);
+  float side = sqrt(3.0 * 3.0 + 4.0 * 4.0);
+  Serial.println(side);  // 5.00
+  Serial.println(sqrt(2), 4);  // 1.4142
+}
+
+void loop() {
+}
+:end
+trap: «İki `int` karesinin toplamı daha `sqrt` çalışmadan taşabilir. `sqrt((float)a * a + (float)b * b)` yaz.¦The sum of two `int` squares can overflow before `sqrt` even runs. Write `sqrt((float)a * a + (float)b * b)`.»
+see: sq pow isnan
+# round
+«Kesirli sayıyı en yakın tam sayıya yuvarlar.¦Rounds a number with a fraction to the nearest whole number.»
+use: round(x)
+param: x = «sayı¦number»
+gives: «En yakın tam sayı; tam ortadaysa 0'dan uzak olan¦The nearest whole number; from the middle, away from 0»
+code:
+void setup() {
+  Serial.begin(9600);
+  Serial.println(round(2.4));  // 2
+  Serial.println(round(2.5));  // 3
+  Serial.println(round(-2.5));  // -3
+  Serial.println((int)2.9);  // 2
+}
+
+void loop() {
+}
+:end
+trap: «`int x = 2.9;` yuvarlamaz, kesri atar ve 2 olur. Yuvarlamak için `round` gerekir.¦`int x = 2.9;` does not round; it drops the fraction and gives 2. You need `round` for rounding.»
+trap: «Virgülden sonra iki basamağa yuvarlamak için `round(x * 100) / 100.0` yaz. Yalnız yazdıracaksan `Serial.print(x, 2)` yeter.¦To round to two decimals write `round(x * 100) / 100.0`. `Serial.print(x, 2)` is enough when you only print it.»
+boards: «AVR'de sonuç `long`, ESP32 ve ESP8266'da kesirli türdür ve `3.00` diye yazılır.¦The result is a `long` on AVR; on ESP32 and ESP8266 it keeps the fractional type and prints as `3.00`.»
+see: floor ceil int()
+lesson: 02-02-arithmetic
+# floor
+«Bir sayının altındaki en yakın tam sayıyı verir.¦Gives the nearest whole number below a number.»
+use: floor(x)
+param: x = «sayı¦number»
+gives: «`x`'ten büyük olmayan en büyük tam sayı (`double`)¦The largest whole number that is not above `x` (`double`)»
+code:
+void setup() {
+  Serial.begin(9600);
+  Serial.println(floor(2.9));  // 2.00
+  Serial.println(floor(-2.1));  // -3.00
+}
+
+void loop() {
+}
+:end
+trap: «Eksi sayılarda `(int)` ile aynı değildir: `floor(-2.1)` -3, `(int)-2.1` ise -2'dir.¦For negative numbers it is not the same as `(int)`: `floor(-2.1)` is -3, but `(int)-2.1` is -2.»
+see: ceil round int()
+# ceil
+«Bir sayının üstündeki en yakın tam sayıyı verir.¦Gives the nearest whole number above a number.»
+use: ceil(x)
+param: x = «sayı¦number»
+gives: «`x`'ten küçük olmayan en küçük tam sayı (`double`)¦The smallest whole number that is not below `x` (`double`)»
+code:
+void setup() {
+  Serial.begin(9600);
+  Serial.println(ceil(2.1));  // 3.00
+  Serial.println(ceil(7 / 2));  // 3.00
+  Serial.println(ceil(7 / 2.0));  // 4.00
+}
+
+void loop() {
+}
+:end
+trap: «`ceil(7 / 2)` 4 değil 3 verir: tam sayı bölmesi kesri `ceil` görmeden atar. `7 / 2.0` yaz.¦`ceil(7 / 2)` gives 3, not 4: the division of whole numbers drops the fraction before `ceil` sees it. Write `7 / 2.0`.»
+see: floor round /
+# fmod
+«Kesirli iki sayının bölümünden kalanı verir.¦Gives the remainder of dividing two numbers with fractions.»
+use: fmod(a, b)
+param: a = «bölünen¦number to divide»
+param: b = «bölen¦number to divide by»
+gives: «Kalan (`double`); işareti `a` ile aynıdır¦The remainder (`double`), with the sign of `a`»
+code:
+void setup() {
+  Serial.begin(9600);
+  Serial.println(fmod(7.5, 2));  // 1.50
+  Serial.println(fmod(370.0, 360));  // 10.00
+  Serial.println(fmod(-90.0, 360));  // -90.00
+}
+
+void loop() {
+}
+:end
+trap: «`%` kesirli sayılarda derlenmez; bu komut onun yerine geçer.¦`%` does not compile with fractions; this command takes its place.»
+trap: «Açıyı 0-360 arasına getirmek için tek başına yetmez: eksi açı eksi kalır. Sonuç eksiyse 360 ekle.¦It is not enough to bring an angle into 0-360: a negative angle stays negative. Add 360 when the result is below 0.»
+see: %
+# log
+«Bir sayının doğal logaritmasını verir (tabanı 2,718...).¦Gives the natural logarithm of a number (base 2.718...).»
+use: log(x)
+use: log10(x)
+param: x = «0'dan büyük sayı¦number above 0»
+gives: «Logaritma (`double`)¦The logarithm (`double`)»
+code:
+void setup() {
+  Serial.begin(9600);
+  Serial.println(log(10));  // 2.30
+  Serial.println(log10(1000));  // 3.00
+  float t = 1 / (1 / 298.15 + log(0.5) / 3950.0);
+  Serial.println(t - 273.15, 1);  // 41.5
+}
+
+void loop() {
+}
+:end
+trap: «Hesap makinesindeki `log` tuşu çoğunlukla 10 tabanlıdır; onun karşılığı burada `log10`'dur. Termistör formülünde doğal logaritma, yani `log` kullanılır.¦The `log` key of most calculators uses base 10; that is `log10` here. Thermistor formulas use the natural logarithm, which is `log`.»
+see: exp pow
+# exp
+«2,718... sayısının (e) kuvvetini alır.¦Raises the number 2.718... (e) to a power.»
+use: exp(x)
+param: x = «üs¦exponent»
+gives: «e üzeri x (`double`)¦e to the power of x (`double`)»
+code:
+void setup() {
+  Serial.begin(9600);
+  Serial.println(exp(1), 4);  // 2.7183
+  float percent = 100 * (1 - exp(-1.0));
+  Serial.println(percent, 1);  // 63.2
+}
+
+void loop() {
+}
+:end
+trap: «Büyük üslerde sonuç hızla büyür: AVR'de 89 ve üstü `inf` verir.¦The result grows very fast: on AVR, 89 and above give `inf`.»
+see: log pow
+# isnan
+«Bir hesabın sonucunun “sayı değil” (NaN) olup olmadığını söyler.¦Tells whether the result of a calculation is “not a number” (NaN).»
+use: isnan(x)
+param: x = «kesirli sayı¦number with a fraction»
+gives: «Sayı değilse 0'dan farklı, sayıysa 0¦Not 0 when it is no number, 0 when it is one»
+code:
+void setup() {
+  Serial.begin(9600);
+  float bad = sqrt(-1.0);
+  Serial.println(bad);  // nan
+  Serial.println(bad == bad);  // 0
+  Serial.println(isnan(bad) ? "bad" : "good");  // bad
+}
+
+void loop() {
+}
+:end
+trap: «`if (x == NAN)` hiç doğru olmaz, çünkü NaN kendisine bile eşit değildir. Sensör kütüphaneleri okuma hatasını çoğu zaman NaN ile bildirir; `isnan` ile bak.¦`if (x == NAN)` is never true, because NaN is not even equal to itself. Sensor libraries often report a failed reading as NaN; check with `isnan`.»
+see: sqrt float
+# random
+«Her çağrıda önceden bilinmeyen bir tam sayı verir.¦Gives a different whole number each time.»
+use: random(max)
+use: random(min, max)
+param: min = «çıkabilecek en küçük sayı; yazmazsan 0¦smallest number that can come; 0 when left out»
+param: max = «üst sınır; bu sayının kendisi **çıkmaz**¦upper limit; this number itself **never** comes»
+gives: «`min` ile `max - 1` arasında bir sayı (`long`)¦A number between `min` and `max - 1` (`long`)»
+code:
+void setup() {
+  Serial.begin(9600);
+  randomSeed(analogRead(A0));
+}
+
+void loop() {
+  int dice = random(1, 7);
+  Serial.println(dice);
+  delay(500);
+}
+:end
+trap: «Zar için `random(1, 6)` yazarsan 6 hiç gelmez. `random(1, 7)` yaz.¦With `random(1, 6)` a dice never shows a 6. Write `random(1, 7)`.»
+trap: «AVR'de `randomSeed` olmadan kart her açılışta aynı sayıları aynı sırayla verir.¦On AVR, without `randomSeed` the board gives the same numbers in the same order after every start.»
+boards: «ESP32 ve ESP8266 olağan durumda donanımın rastgele kaynağını kullanır; `randomSeed` çağırırsan tekrarlanan diziye geçer.¦ESP32 and ESP8266 use a random source in the hardware by default; calling `randomSeed` switches to a sequence that repeats.»
+see: randomSeed
+# randomSeed
+«Rastgele sayı dizisinin nereden başlayacağını seçer.¦Chooses where the sequence of random numbers starts.»
+use: randomSeed(seed)
+param: seed = «başlangıç sayısı (`unsigned long`); 0 yok sayılır¦starting number (`unsigned long`); 0 is ignored»
+code:
+void setup() {
+  Serial.begin(9600);
+  randomSeed(42);
+  long first = random(1000);
+  randomSeed(42);
+  Serial.println(first == random(1000) ? "same" : "different");  // same
+}
+
+void loop() {
+}
+:end
+trap: «Boştaki bir analog pin (`randomSeed(analogRead(A0))`) her zaman yeterince değişmez ve en çok 1024 farklı başlangıç verir. Kullanıcı bir düğmeye bastığında `randomSeed(micros())` daha iyidir.¦An open analog pin (`randomSeed(analogRead(A0))`) does not always change enough and gives at most 1024 different starts. `randomSeed(micros())` at the moment somebody presses a button is better.»
+trap: «Şifre ya da anahtar üretmek için kullanma: aynı başlangıç hep aynı diziyi verir.¦Do not use it to make passwords or keys: the same seed always gives the same sequence.»
+see: random micros
+# sin
+«Bir açının sinüsünü verir. Açı radyan olarak yazılır.¦Gives the sine of an angle. The angle is in radians.»
+use: sin(angle)
+param: angle = «radyan; derece için `radians(derece)` yaz¦radians; write `radians(degrees)` for degrees»
+gives: «-1 ile 1 arasında bir sayı (`double`)¦A number between -1 and 1 (`double`)»
+code:
+void setup() {
+  Serial.begin(9600);
+  Serial.println(sin(radians(30)));  // 0.50
+  Serial.println(sin(PI / 2));  // 1.00
+  Serial.println(sin(90));  // 0.89
+}
+
+void loop() {
+}
+:end
+trap: «`sin(90)` 1 vermez: 90 derece değil 90 radyan sayılır ve 0,89 çıkar.¦`sin(90)` is not 1: it is read as 90 radians, not degrees, and gives 0.89.»
+trap: «Uno kesirli sayıları yazılımla hesaplar. Hızlı bir dalga için değerleri önceden bir tabloya koy.¦The Uno calculates fractions in software. For a fast wave, put the values into a table beforehand.»
+see: cos tan radians PI
+# cos
+«Bir açının kosinüsünü verir. Açı radyan olarak yazılır.¦Gives the cosine of an angle. The angle is in radians.»
+use: cos(angle)
+param: angle = «radyan¦radians»
+gives: «-1 ile 1 arasında bir sayı (`double`)¦A number between -1 and 1 (`double`)»
+code:
+void setup() {
+  Serial.begin(9600);
+  Serial.println(cos(radians(60)));  // 0.50
+  Serial.println(cos(PI));  // -1.00
+}
+
+void loop() {
+}
+:end
+trap: «Sonucu `int` içine koyarsan yalnız -1, 0 ya da 1 kalır. `float` kullan ya da önce büyüt: `int(100 * cos(a))`.¦In an `int` only -1, 0 or 1 is left of the result. Use `float`, or scale it first: `int(100 * cos(a))`.»
+see: sin tan acos radians
+# tan
+«Bir açının tanjantını verir. Açı radyan olarak yazılır.¦Gives the tangent of an angle. The angle is in radians.»
+use: tan(angle)
+param: angle = «radyan¦radians»
+gives: «Herhangi bir sayı (`double`)¦Any number (`double`)»
+code:
+void setup() {
+  Serial.begin(9600);
+  float distance = 20.0;
+  float height = distance * tan(radians(35));
+  Serial.println(height, 1);  // 14.0
+}
+
+void loop() {
+}
+:end
+trap: «90 derecede tanjant sonsuzdur ama hesap çok büyük, işareti bile yanlış olabilen bir sayı verir. Açıyı önceden sınırla.¦At 90 degrees the tangent is infinite, but the calculation gives a huge number, even with the wrong sign. Limit the angle beforehand.»
+see: sin cos atan2 radians
+# asin
+«Sinüsü bilinen açıyı bulur.¦Finds the angle whose sine you know.»
+use: asin(x)
+param: x = «-1 ile 1 arasında bir sayı¦number between -1 and 1»
+gives: «Radyan olarak açı, -π/2 ile π/2 arası; `x` aralık dışındaysa `nan`¦The angle in radians, -π/2 to π/2; `nan` when `x` is out of range»
+code:
+void setup() {
+  Serial.begin(9600);
+  Serial.println(degrees(asin(0.5)));  // 30.00
+}
+
+void loop() {
+}
+:end
+trap: «Ölçümden gelen değer 1'i azıcık geçerse sonuç `nan` olur. Önce `constrain(x, -1.0, 1.0)` uygula.¦When a measured value is slightly above 1, the result is `nan`. Apply `constrain(x, -1.0, 1.0)` first.»
+see: sin acos atan2 degrees
+# acos
+«Kosinüsü bilinen açıyı bulur.¦Finds the angle whose cosine you know.»
+use: acos(x)
+param: x = «-1 ile 1 arasında bir sayı¦number between -1 and 1»
+gives: «Radyan olarak açı, 0 ile π arası; `x` aralık dışındaysa `nan`¦The angle in radians, 0 to π; `nan` when `x` is out of range»
+code:
+void setup() {
+  Serial.begin(9600);
+  Serial.println(degrees(acos(0.5)));  // 60.00
+}
+
+void loop() {
+}
+:end
+trap: «Sonuç radyandır; derece istiyorsan `degrees` ile çevir.¦The result is in radians; convert it with `degrees` when you want degrees.»
+see: cos asin degrees
+# atan
+«Tanjantı bilinen açıyı bulur.¦Finds the angle whose tangent you know.»
+use: atan(x)
+param: x = «sayı¦number»
+gives: «Radyan olarak açı, -π/2 ile π/2 arası¦The angle in radians, -π/2 to π/2»
+code:
+void setup() {
+  Serial.begin(9600);
+  Serial.println(degrees(atan(1)));  // 45.00
+}
+
+void loop() {
+}
+:end
+trap: «`atan(y / x)` yönün yarısını kaybeder ve `x` 0 olunca bozulur. Bir noktanın yönü için `atan2(y, x)` kullan.¦`atan(y / x)` loses half of the directions and fails when `x` is 0. Use `atan2(y, x)` for the direction of a point.»
+see: atan2 tan degrees
+# atan2
+«Bir noktanın yönünü, yani açısını dört bölgede de doğru bulur.¦Finds the direction of a point as an angle, right in all four quarters.»
+use: atan2(y, x)
+param: y = «dikey uzaklık¦distance up»
+param: x = «yatay uzaklık¦distance to the right»
+gives: «Radyan olarak açı, -π ile π arası¦The angle in radians, -π to π»
+code:
+void setup() {
+  Serial.begin(9600);
+  Serial.println(degrees(atan2(1, 1)));  // 45.00
+  Serial.println(degrees(atan2(1, -1)));  // 135.00
+  Serial.println(degrees(atan2(-1, 0)));  // -90.00
+}
+
+void loop() {
+}
+:end
+trap: «Önce `y`, sonra `x` yazılır. Ters yazarsan açı 45 derecelik çizgiye göre aynalanır.¦`y` comes first, then `x`. Swapped, the angle is mirrored at the 45 degree line.»
+trap: «Pusulada eksi açı istemezsin: sonuç 0'dan küçükse 360 ekle.¦A compass has no negative angles: add 360 when the result is below 0.»
+see: atan degrees
+# radians
+«Dereceyi radyana çevirir.¦Converts degrees to radians.»
+use: radians(degrees)
+param: degrees = «derece¦degrees»
+gives: «Radyan; 180 derece π eder¦Radians; 180 degrees are π»
+code:
+void setup() {
+  Serial.begin(9600);
+  Serial.println(radians(180), 4);  // 3.1416
+  Serial.println(sin(radians(90)));  // 1.00
+}
+
+void loop() {
+}
+:end
+trap: «Açıyı iki kez çevirme: `sin`, `cos` ve `tan` radyan ister, `asin`, `acos` ve `atan2` radyan verir.¦Do not convert twice: `sin`, `cos` and `tan` want radians; `asin`, `acos` and `atan2` give radians.»
+see: degrees sin PI
+# degrees
+«Radyanı dereceye çevirir.¦Converts radians to degrees.»
+use: degrees(radians)
+param: radians = «radyan¦radians»
+gives: «Derece; π 180 derece eder¦Degrees; π are 180 degrees»
+code:
+void setup() {
+  Serial.begin(9600);
+  Serial.println(degrees(PI / 2));  // 90.00
+}
+
+void loop() {
+}
+:end
+trap: «Değişkenine `degrees` adını verme: bu ad bir makrodur ve parantezle yazınca karışır.¦Do not name a variable `degrees`: the name is a macro and gets mixed up when brackets follow it.»
+see: radians atan2 PI
+# PI
+«π sayısı: 3,1415926...¦The number π: 3.1415926...»
+use: PI
+code:
+void setup() {
+  Serial.begin(9600);
+  float r = 2.5;
+  Serial.println(PI * r * r);  // 19.63
+  Serial.println(TWO_PI * r);  // 15.71
+  Serial.println(HALF_PI, 4);  // 1.5708
+}
+
+void loop() {
+}
+:end
+trap: «Uno'da `float` ve `double` yaklaşık 7 basamak tutar; `PI`'nin gerisi hesaba girmez.¦On the Uno, `float` and `double` keep about 7 digits; the rest of `PI` is not used.»
+see: radians sin float

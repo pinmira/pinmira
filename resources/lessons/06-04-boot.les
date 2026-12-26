@@ -1,0 +1,241 @@
+track: inside
+title: «Açılışta ne olur?¦What happens at start-up?»
+goal: «Elektrik geldikten sonra `setup`'a kadar olan basamakları sırayla anlatabilir ve çipin neden yeniden başladığını programa söyletebilirsin.¦You can describe the steps between power-on and `setup` in order, and let the program report why the chip restarted.»
+minutes: 16
+words: Reset = «Çipin en baştan başlaması¦The chip starting from the very beginning»; «Reset vektörü¦Reset vector» = «Çipin ilk komutu aradığı adres¦The address where the chip looks for its first instruction»; «Önyükleyici (bootloader)¦Boot loader» = «Yeni programı seri hattan alıp Flash'a yazan küçük program¦A small program that takes a new program from the serial line and writes it to Flash»; «Fuse (ayar biti)¦Fuse bit» = «Programdan ayrı duran, çipin temel ayarını tutan kalıcı bit¦A lasting bit outside the program that holds a basic setting of the chip»
+---
+«Sabah uyanınca hemen derse başlamazsın. Gözünü açar, giyinir, çantanı toplarsın. Çip de öyledir. Senin `setup`'ın ilk satırı çalışmadan önce bir dizi hazırlık yapılır. Hepsi göz açıp kapayana kadar biter ama sırası hep aynıdır.¦In the morning you do not start your lessons at once. You open your eyes, get dressed and pack your bag. A chip does the same. Before the first line of your `setup` runs, a series of preparations takes place. All of it is over in the blink of an eye, but the order is always the same.»
+
+:::svg
+<svg viewBox="0 0 760 330"><rect x="20" y="20" width="250" height="38" rx="5" fill="var(--side)" stroke="var(--accent)" stroke-width="2.5"/><text x="32" y="44" fill="var(--accent)" font-size="14" font-weight="600">1. «elektrik gelir¦power arrives»</text><text x="284" y="44" fill="var(--dim)" font-size="14">«gerilim yeterli mi diye bekler¦waits until the voltage is high enough»</text><rect x="60" y="62" width="250" height="38" rx="5" fill="var(--side)" stroke="var(--accent)" stroke-width="2.5"/><text x="72" y="86" fill="var(--accent)" font-size="14" font-weight="600">2. «saat oturur¦clock settles»</text><text x="324" y="86" fill="var(--dim)" font-size="14">«yaklaşık 66 ms¦about 66 ms»</text><rect x="100" y="104" width="250" height="38" rx="5" fill="var(--side)" stroke="var(--live)" stroke-width="2.5"/><text x="112" y="128" fill="var(--live)" font-size="14" font-weight="600">3. «önyükleyici bakar¦boot loader checks»</text><text x="364" y="128" fill="var(--dim)" font-size="14">«yeni program geliyor mu?¦is a new program coming?»</text><rect x="140" y="146" width="250" height="38" rx="5" fill="var(--side)" stroke="var(--good)" stroke-width="2.5"/><text x="152" y="170" fill="var(--good)" font-size="14" font-weight="600">4. «değişkenler hazırlanır¦variables get ready»</text><text x="404" y="170" fill="var(--dim)" font-size="14">«ilk değerler kopyalanır, gerisi 0¦first values copied, the rest set to 0»</text><rect x="180" y="188" width="250" height="38" rx="5" fill="var(--side)" stroke="var(--good)" stroke-width="2.5"/><text x="192" y="212" fill="var(--good)" font-size="14" font-weight="600">5. «kart hazırlanır¦board gets ready»</text><text x="444" y="212" fill="var(--dim)" font-size="14">«millis, PWM, ADC kurulur¦millis, PWM, ADC set up»</text><rect x="220" y="230" width="250" height="38" rx="5" fill="var(--side)" stroke="var(--bad)" stroke-width="2.5"/><text x="232" y="254" fill="var(--bad)" font-size="14" font-weight="600">6. setup()</text><text x="484" y="254" fill="var(--dim)" font-size="14">«bir kez: senin kodun¦once: your code»</text><rect x="260" y="272" width="250" height="38" rx="5" fill="var(--side)" stroke="var(--bad)" stroke-width="2.5"/><text x="272" y="296" fill="var(--bad)" font-size="14" font-weight="600">7. loop()</text><text x="524" y="296" fill="var(--dim)" font-size="14">«durmadan¦again and again»</text></svg>
+:::
+
+## «Dene: neden yeniden başladın?¦Try it: why did you restart?»
+«Çip, yeniden başlama nedenini küçük bir yazmaçta tutar. Program bunu okuyup yazar. Ayrıca bir nesnenin hazırlığının `setup`'tan **önce** yapıldığını gösterir. Üç saniye sonra program takılmış gibi yapar; [bekçi](lesson:12-07-watchdog) (watchdog) onu yeniden başlatır.¦The chip keeps the reason of a restart in a small register. The program reads and prints it. It also shows that an object is prepared **before** `setup`. After three seconds the program pretends to hang and the [watchdog](lesson:12-07-watchdog) restarts it.»
+
+:::run
+#include <avr/wdt.h>
+
+byte cause;                               // «yeniden başlama nedeni¦reason of the restart»
+int order = 0;
+
+struct Part {
+  int number;
+  Part() { number = ++order; }            // «setup'tan önce çalışır¦runs before setup»
+} part;
+
+void setup() {
+  cause = MCUSR;                          // «nedeni oku¦read the reason»
+  MCUSR = 0;                              // «sonraki sefere temizle¦clear it for the next time»
+  wdt_disable();
+  int mine = ++order;
+
+  Serial.begin(9600);
+  if (cause & _BV(WDRF)) Serial.println("restarted by the watchdog");
+  else Serial.println("fresh start");
+  Serial.print("object prepared as number ");
+  Serial.print(part.number);
+  Serial.print(", setup runs as number ");
+  Serial.println(mine);
+}
+
+void loop() {
+  if (millis() < 3000) return;
+  Serial.println("oops, I hang ...");
+  wdt_enable(WDTO_500MS);
+  while (true) {}                         // «takıldı: bekçi yarım saniye sonra başlatır¦stuck: the watchdog restarts it in half a second»
+}
+:::
+
+:::note
+«Gerçek Uno'da bu program hep “fresh start” yazabilir: karttaki önyükleyici nedeni senden önce okur ve siler. Derin bölümde nasıl aşılacağı var.¦On a real Uno this program may always print “fresh start”: the boot loader of the board reads the reason before you and erases it. The in-depth part shows the way around it.»
+:::
+
+## «Program yüklerken ne oluyor?¦What happens during an upload?»
+1. «Bilgisayar seri portu açar; bu, RESET ucuna kısa bir darbe verir ve kart yeniden başlar.¦The computer opens the serial port; this sends a short pulse to the RESET pin and the board restarts.»
+2. «Önyükleyici bir saniye kadar “yeni program var mı?” diye bekler.¦The boot loader waits for about a second: “is there a new program?”»
+3. «Varsa parça parça Flash'a yazar. Yoksa eski programı başlatır.¦If there is, it writes it to Flash piece by piece. If not, it starts the old one.»
+
+«Seri monitörü açınca kartın baştan başlamasının nedeni de budur.¦That is also why the board starts over when you open the serial monitor.»
+
+:::task
+«İkinci bir nesne ekle: `} part;` yerine `} part, second;` yaz. Çalıştırmadan önce tahmin et: `setup` artık kaçıncı sırada? Sonra `Part()` içine `delay(100);` ekle ve yeniden çalıştır. Program neden hiç yazmıyor? İpucu: `millis` saati hangi basamakta kuruluyor?¦Add a second object: write `} part, second;` instead of `} part;`. Guess before you run it: which number is `setup` now? Then add `delay(100);` inside `Part()` and run it again. Why does the program print nothing at all? Hint: at which step is the clock of `millis` set up?»
+:::
+
+## «Sık yapılan hatalar¦Common mistakes»
+| «Belirti¦What you see» | «Neden¦Cause» | «Çare¦Cure» |
+|---|
+| «Seri monitörü açınca sayaç sıfırlanıyor¦Opening the serial monitor resets the counter» | «port açılınca kart yeniden başlar, RAM hazırlanır¦opening the port restarts the board, and RAM is prepared again» | «saklanacak sayıyı [EEPROM'a](lesson:06-03-memory-map) yaz¦keep the number in the [EEPROM](lesson:06-03-memory-map)» |
+| «Yüklerken “not in sync” hatası¦“not in sync” while uploading» | «önyükleyici duyulmuyor: yanlış port ya da kart, D0 ve D1'e bağlı bir parça¦the boot loader is not heard: wrong port or board, or a part connected to D0 and D1» | «portu ve kartı denetle, D0 ile D1'i boşalt¦check port and board, free D0 and D1» |
+| «Açılışta motor bir an dönüyor¦The motor turns for a moment at power-on» | «`setup`'a kadar pin ne açık ne kapalıdır¦until `setup` the pin is neither on nor off» | «kapıya aşağı çeken direnç¦a pull-down resistor at the gate» |
+| «Program `setup`'tan önce takılıyor¦The program hangs before `setup`» | «kurucuda `delay` ya da donanım işi¦`delay` or hardware work in a constructor» | «işi `begin()` içine al¦move it into `begin()`» |
+
+:::quiz «Bir genel nesnenin kurucusunda delay(100) çağırdın ve program orada takıldı. En olası neden?¦You call delay(100) in the constructor of a global object and the program hangs there. What is the most likely reason?»
+- [ ] «100 ms çok uzun.¦100 ms is too long.» => «Süre sorun değil; sayan saat henüz çalışmıyor.¦The length is not the problem; the clock that counts is not running yet.»
+- [x] «Kurucular, millis saati kurulmadan önce çalışır.¦Constructors run before the clock of millis is set up.» => «Doğru. 4. basamaktasın, saat 5. basamakta kurulur. Donanım işini `begin()` içine koy.¦Right. You are at step 4, and the clock is set up at step 5. Put hardware work into `begin()`.»
+- [ ] «Kurucularda döngü yasaktır.¦Loops are forbidden in constructors.» => «Dil böyle bir şey yasaklamaz.¦The language forbids no such thing.»
+:::
+
+:::quiz «Önyükleyicisi silinmiş bir çipte program çalışır mı?¦Does a program run on a chip whose boot loader was erased?»
+- [x] «Evet, ama yüklemek için ayrı bir programlayıcı gerekir.¦Yes, but you need a separate programmer to upload it.» => «Doğru. Önyükleyici yalnız yüklemeyi kolaylaştırır.¦Right. The boot loader only makes uploading easy.»
+- [ ] «Hayır, çip ölür.¦No, the chip is dead.» => «Çip sağlamdır; Flash'ı programlayıcıyla yazılır.¦The chip is fine; a programmer can write its Flash.»
+- [ ] «Yalnız RAM kadar yer kalır.¦Only as much space as RAM is left.» => «Tersine: önyükleyicinin 512 baytı da programa kalır.¦The opposite: the 512 bytes of the boot loader become free for the program.»
+:::
+
+:::quiz «int x; genel değişkeni setup'ta kaçtır?¦What is the value of the global variable int x; in setup?»
+- [x] 0 => «Evet. 4. basamak, ilk değeri olmayanları sıfırlar.¦Yes. Step 4 clears everything that has no first value.»
+- [ ] «Rastgele.¦Random.» => «Bu, fonksiyon **içindeki** ilk değersiz değişken için doğrudur.¦That is true for a variable **inside** a function without a first value.»
+:::
+
+## «Kısaca¦In short»
+- «Çip her açılışta aynı basamakları aynı sırayla iner; `setup` altıncıdır.¦At every start the chip goes down the same steps in the same order; `setup` is the sixth.»
+- «Önyükleyici yalnız yüklemeyi kolaylaştıran küçük bir programdır.¦The boot loader is only a small program that makes uploading easy.»
+- «Değişkenler `setup`'tan önce hazırlanır; `millis` saati ondan da sonra kurulur.¦The variables are prepared before `setup`; the clock of `millis` is set up even later than that.»
+- «Çip neden yeniden başladığını bir yazmaçta söyler.¦The chip tells the reason of a restart in a register.»
+
+:::deep «Reset nedenleri, vektör ve fuse'lar¦Reset causes, the vector and the fuses»
+«ATmega328P'de dört reset kaynağı vardır; her biri MCUSR'de kendi bitini kurar: açılış (PORF), RESET ucu (EXTRF), gerilim düşmesi (BORF), bekçi (WDRF). Bitler program silene kadar kalır (elektriğin yeniden gelmesi PORF dışındakileri siler); okuyup sıfırlamak programın işidir. WDRF kurulu kaldıkça bekçi kapatılamaz, bu yüzden açılışta önce MCUSR temizlenir.¦The ATmega328P has four sources of reset, each with its own bit in MCUSR: power-on (PORF), RESET pin (EXTRF), brown-out (BORF), watchdog (WDRF). The bits stay until the program clears them (a new power-on clears all but PORF); reading and clearing them is the job of the program. While WDRF is set the watchdog cannot be switched off, so MCUSR is cleared first.»
+
+«Reset bitince PC, **reset vektörüne** gider. Neresi olduğunu bir fuse seçer:¦When the reset ends the PC goes to the **reset vector**. A fuse selects where that is:»
+
+:::svg
+<svg viewBox="0 0 760 230"><rect x="40" y="70" width="560" height="60" rx="3" fill="var(--side)" stroke="var(--line)" stroke-width="2"/><rect x="40" y="70" width="46" height="60" rx="0" fill="var(--accent)" stroke="var(--accent)" stroke-width="1.5" fill-opacity="0.5"/><rect x="86" y="70" width="200" height="60" rx="0" fill="var(--good)" stroke="var(--good)" stroke-width="1.5" fill-opacity="0.3"/><rect x="540" y="70" width="60" height="60" rx="0" fill="var(--live)" stroke="var(--live)" stroke-width="1.5" fill-opacity="0.5"/><text x="63" y="150" text-anchor="middle" fill="var(--accent)" font-size="14">«vektörler¦vectors»</text><text x="186" y="105" text-anchor="middle" fill="var(--ink)" font-size="15" font-weight="600">«senin programın¦your program»</text><text x="412" y="105" text-anchor="middle" fill="var(--dim)" font-size="15">«boş¦free»</text><text x="570" y="150" text-anchor="middle" fill="var(--live)" font-size="14">«önyükleyici¦boot loader»</text><text x="40" y="172" fill="var(--dim)" font-size="13">0x0000</text><text x="540" y="172" fill="var(--dim)" font-size="13">0x7E00</text><text x="608" y="105" fill="var(--ink)" font-size="15" font-weight="600">Flash</text><path d="M570 30L570 66" stroke="var(--live)" stroke-width="3" fill="none" stroke-linejoin="round" stroke-linecap="round"/><path d="M566.16 58.98L570 66L573.84 58.98" stroke="var(--live)" stroke-width="3" fill="none" stroke-linejoin="round" stroke-linecap="round"/><text x="560" y="24" text-anchor="end" fill="var(--live)" font-size="14" font-weight="600">«BOOTRST = 0: reset buraya (Uno)¦BOOTRST = 0: reset lands here (Uno)»</text><path d="M540 64C420 30 180 30 66 62" stroke="var(--ink)" stroke-width="2" fill="none" stroke-dasharray="6 5"/><path d="M78 57L64 64" stroke="var(--ink)" stroke-width="2" fill="none" stroke-linejoin="round" stroke-linecap="round"/><path d="M68.56 57.43L64 64L71.99 64.29" stroke="var(--ink)" stroke-width="2" fill="none" stroke-linejoin="round" stroke-linecap="round"/><text x="300" y="212" text-anchor="middle" fill="var(--dim)" font-size="14">«sonra 0x0000’a atlar: jmp __ctors_end¦then it jumps to 0x0000: jmp __ctors_end»</text></svg>
+:::
+
+| «Fuse, Uno değeri¦Fuse, value on the Uno» | «Anlamı¦Meaning» |
+|---|
+| «Düşük 0xFF¦Low 0xFF» | «8–16 MHz kristal/rezonatör, saat 8'e bölünmez, en uzun bekleme: 16K darbe + 65 ms¦8–16 MHz crystal/resonator, no division by 8, longest delay: 16K cycles + 65 ms» |
+| «Yüksek 0xDE¦High 0xDE» | «SPI ile programlama açık; önyükleyici 256 kelime (512 bayt); BOOTRST = 0¦programming over SPI enabled; boot loader of 256 words (512 bytes); BOOTRST = 0» |
+| «Ek 0xFD¦Extended 0xFD» | «gerilim gözcüsü 2,7 V¦brown-out detector at 2.7 V» |
+
+:::math
+«bekleme = 16 384 / 16 MHz + 65 ms = 1,0 + 65 = 66 ms¦delay = 16,384 / 16 MHz + 65 ms = 1.0 + 65 = 66 ms»
+:::
+
+:::warn
+«AVR'de fuse biti **0 iken etkindir** (“programmed”). Yanlış saat seçimi çipi susturur; XTAL1 ucuna dışarıdan saat vermek çoğu zaman onu geri getirir. RSTDISBL ise reset ucunu kapatır ve olağan programlayıcı bir daha bağlanamaz; o zaman yalnız yüksek gerilimli programlama kurtarır. Yazmadan önce eski üç baytı oku ve kaydet.¦On the AVR a fuse is **active when it is 0** (“programmed”). A wrong clock setting silences the chip; a clock fed into the pin XTAL1 from outside usually brings it back. RSTDISBL turns off the reset pin so that an ordinary programmer can never connect again, and then only high-voltage programming helps. Read and save the three old bytes before you write.»
+:::
+:::end
+
+:::deep «Önyükleyici ve C++ çalışma ortamı: setup'tan önceki 327 µs¦The boot loader and the C++ runtime: the 327 µs before setup»
+«**Uno'nun önyükleyicisi** (optiboot 4.4 kaynağı) ilk iş MCUSR'yi okuyup sıfırlar. EXTRF kurulu **değilse** beklemeden programa geçer. Yani elektrik verince gecikme yoktur; bir saniyelik bekleme yalnız RESET ucundan gelen resette olur. Süreyi bekçi sayar: bayt gelmezse bekçi çipi yeniden başlatır ve bu kez EXTRF olmadığı için program çalışır. Yükleme 115200 baud ile yapılır.¦**The boot loader of the Uno** (source of optiboot 4.4) first reads MCUSR and clears it. If EXTRF is **not** set it goes straight to the program. So there is no delay at power-on; the one-second wait happens only after a reset through the RESET pin. The watchdog measures that time: if no byte arrives it restarts the chip, and because EXTRF is now absent the program runs. The upload uses 115200 baud.»
+
+«Bu sürüm nedeni programa iletmez. Nedeni bilmek istiyorsan bekçi yerine kendi izini bırak: `.noinit` bölümüne bir imza ve hata kodu yaz, açılışta oku.¦This version does not pass the reason on. If you need it, leave a trace of your own: write a signature and an error code into the section `.noinit` and read them at the start.»
+
+«**Sonra çalışma ortamı.** 0x0000'daki `jmp`'ten `setup`'ın ilk satırına kadar geçen süre, 46 bayt .data ve 768 bayt .bss kullanan bir programda simülatörde sayıldı:¦**Then the runtime.** The time from the `jmp` at 0x0000 to the first line of `setup`, counted in the simulator for a program with 46 bytes of .data and 768 bytes of .bss:»
+
+| «Adım¦Step» | «Bölüm¦Section» | «Darbe¦Cycles» |
+|---|
+| «vektör, r1 = 0, yığın işaretçisi = 0x08FF¦vector, r1 = 0, stack pointer = 0x08FF» | .init2 | 9 |
+| «.data'yı Flash'tan RAM'e kopyala¦copy .data from Flash to RAM» | .init4 | 424 |
+| «.bss'i sıfırla¦clear .bss» | .init4 | 4616 |
+| «genel nesnelerin kurucuları¦constructors of global objects» | .init6 | 106 |
+| «main → init(): zamanlayıcılar, ADC, kesmeler¦main → init(): timers, ADC, interrupts» | .init9 | 73 |
+| «toplam¦total» | | «5228 = 327 µs¦5228 = 327 µs» |
+
+- «Bayt başına kopya yaklaşık 9, sıfırlama 6 darbedir; 2 KB'lık bir .bss 0,8 ms sürer. Tek satır kodun yokken bile Flash'ta yer tutan şey budur.¦Copying costs about 9 cycles per byte, clearing 6; a .bss of 2 KB takes 0.8 ms. This is what fills Flash even when you have not written a single line.»
+- «**Kurucu sırası** aynı dosyada yazılış sırasıdır; farklı dosyalar arasında **belirsizdir**. Bir genel nesnenin kurucusu başka dosyadaki bir genel nesneyi kullanmamalı.¦**The order of constructors** within one file is the order of writing; between different files it is **not defined**. The constructor of a global object must not use a global object of another file.»
+- «**Daha erken girmek:** `__attribute__((naked, used, section(".init3")))` ile yazılan işlev .data kopyalanmadan önce çalışır. Güvenlik için çıkışları kapatmak gibi bir iki yazmaç işi dışında bir şey yapma.¦**Getting in earlier:** a function with `__attribute__((naked, used, section(".init3")))` runs before .data is copied. Do nothing there beyond one or two register writes, such as switching outputs off for safety.»
+- «**Güç uçları:** hemen bütün pinler bu süre boyunca giriştir ve boştadır; önyükleyici yalnız D13'ü yakıp söndürür ve seri hattı (D0, D1) kullanır. Motor kapısındaki [aşağı çeken direnç](lesson:03-04-pull-resistors) asıl bu 66 ms + 1 s içindir.¦**Power outputs:** during all this time nearly every pin is an input and floats; the boot loader only blinks D13 and uses the serial line (D0, D1). The [pull-down resistor](lesson:03-04-pull-resistors) at the gate of a motor is there for exactly these 66 ms + 1 s.»
+:::end
+
+:::deep «Gerilim yetişmeden: BOD neyi korur, neyi korumaz?¦Before the voltage is there: what does the BOD protect, and what not?»
+«Besleme bir anda 5 V olmaz; kondansatörler dolarken yükselir. Bu arada çip çalışmaya kalkarsa yanlış komut okuyabilir. **Gerilim gözcüsü** (BOD) eşiğin altında çipi resette tutar. Uno'da eşik 2,7 V'tur. Ama 16 MHz'te çalışabilmek için gereken gerilim daha yüksektir: veri sayfası en yüksek hızı 2,7 V'ta 10 MHz, 4,5 V'ta 20 MHz verir ve arasını düz çizgi sayar (bölüm 29.3).¦The supply does not jump to 5 V; it rises while the capacitors fill. If the chip starts to work in the meantime, it may read wrong instructions. The **brown-out detector** (BOD) holds the chip in reset below a threshold. On the Uno the threshold is 2.7 V. But running at 16 MHz needs more: the data sheet gives the highest speed as 10 MHz at 2.7 V and 20 MHz at 4.5 V, with a straight line between (section 29.3).»
+
+:::math
+«V(16 MHz) = 2,7 + (16 − 10) / (20 − 10) × (4,5 − 2,7) = 3,78 V¦V(16 MHz) = 2.7 + (16 − 10) / (20 − 10) × (4.5 − 2.7) = 3.78 V»
+:::
+
+:::svg
+<svg viewBox="0 0 760 270">
+<rect x="90" y="87" width="620" height="40" fill="var(--bad)" fill-opacity="0.22"/>
+<path d="M90 24V226H716M84 32l6-8 6 8M708 219l8 7-8 7" stroke="var(--dim)" stroke-width="2" fill="none"/>
+<g stroke-width="2" stroke-dasharray="7 5"><path d="M90 87H710" stroke="var(--live)"/><path d="M90 127H710" stroke="var(--accent)"/></g>
+<path d="M90 226C150 150 190 60 260 42H430C470 42 480 105 520 105C560 105 566 42 610 42H710" stroke="var(--ink)" stroke-width="3" fill="none"/>
+<g fill="var(--dim)" font-size="14" text-anchor="end"><text x="82" y="46">5 V</text><text x="82" y="92" fill="var(--ink)">«3,78¦3.78»</text><text x="82" y="132" fill="var(--accent)">«2,7¦2.7»</text><text x="82" y="230">0</text></g>
+<g font-size="14"><text x="258" y="66" fill="var(--good)">«güvenli: 16 MHz söz verilmiş¦safe: 16 MHz is promised»</text><text x="200" y="112" fill="var(--bad)">«çalışır ama söz yok¦runs, but no promise»</text><text x="300" y="180" fill="var(--accent)">«BOD resette tutar¦the BOD holds it in reset»</text><text x="520" y="121" text-anchor="middle" fill="var(--ink)" font-size="13">«motor kalktı¦motor starts»</text></g>
+<text x="710" y="246" text-anchor="end" fill="var(--dim)" font-size="14">«zaman¦time»</text>
+</svg>
+:::
+
+- «**Aradaki şerit tehlikelidir.** Motor kalkarken gerilim 3,3 V'a inerse BOD ses çıkarmaz (eşiği 2,5 – 2,9 V), ama 16 MHz artık güvence altında değildir. Belirtisi, nedeni bulunamayan ara sıra hatalardır.¦**The band between is dangerous.** If the voltage drops to 3.3 V while a motor starts, the BOD stays silent (its threshold is 2.5 to 2.9 V), but 16 MHz is no longer guaranteed. The symptom is a rare fault that nobody can explain.»
+- «**Üç çare:** beslemeyi ve [kondansatörü](lesson:03-06-capacitor-supply) düzelt; motorun beslemesini ayır (GND ortak kalsın); kendi kartında BODLEVEL'i 4,3 V seç (4,1 – 4,5 V). USB'den 4,5 V'a yakın beslenen kartta bu son seçenek gereksiz resetler doğurabilir.¦**Three cures:** improve the supply and its [capacitor](lesson:03-06-capacitor-supply); give the motor a supply of its own (with a common GND); on your own board choose 4.3 V for BODLEVEL (4.1 to 4.5 V). On a board fed from USB with little more than 4.5 V the last one may cause needless resets.»
+- «**EEPROM için de geçerlidir:** düşük gerilimde yazılan göz bozulabilir. BOD açık olmasaydı ayarlar her pil bitişinde tehlikeye girerdi.¦**It matters for the EEPROM too:** a cell written at a low voltage may be corrupted. Without the BOD your settings would be at risk every time a battery runs down.»
+:::end
+
+:::deep «Yükleme ne kadar sürer? Baştan sona hesap¦How long does an upload take? The sum from start to end»
+«optiboot programı 128 baytlık sayfalar hâlinde alır. Kaynak koduna göre bir sayfa için hattan geçen baytlar:¦optiboot takes the program in pages of 128 bytes. According to its source code these bytes travel for one page:»
+
+| «İş¦Job» | «Giden¦To the board» | «Dönen¦Back» |
+|---|
+| «adresi söyle (`U`)¦tell the address (`U`)» | 4 | 2 |
+| «sayfayı gönder (`d`)¦send the page (`d`)» | 4 + 128 + 1 = 133 | 2 |
+| «doğrulamak için adres (`U`)¦address again, to verify (`U`)» | 4 | 2 |
+| «sayfayı geri oku (`t`)¦read the page back (`t`)» | 5 | 1 + 128 + 1 = 130 |
+
+:::math
+«hat = 282 bayt × 10 bit / 115 200 = 24,5 ms        Flash'a yazma ≤ 4,5 ms        sayfa ≈ 29 ms¦line = 282 bytes × 10 bits / 115,200 = 24.5 ms        writing to Flash ≤ 4.5 ms        page ≈ 29 ms»
+«1776 baytlık program: ⌈1776 / 128⌉ = 14 sayfa → 0,41 s        dolu Flash (32 256 bayt): 252 sayfa → 7,3 s¦program of 1776 bytes: ⌈1776 / 128⌉ = 14 pages → 0.41 s        full Flash (32,256 bytes): 252 pages → 7.3 s»
+:::
+
+- «**Silme bedavaya gelir:** önyükleyici sayfayı, baytlar daha gelirken siler. Alış 11 ms, silme en çok 4,5 ms sürdüğü için beklenmez. (0x7000'den sonraki sayfalarda çip silerken duraklar; orada silme, alıştan sonra yapılır.)¦**Erasing is free:** the boot loader erases the page while its bytes are still arriving. Receiving takes 11 ms, erasing 4.5 ms at most, so nobody waits. (In the pages from 0x7000 on the chip stops while it erases; there erasing comes after receiving.)»
+- «**Bu bir alt sınırdır.** Bilgisayar her sorudan sonra yanıtı bekler; USB'nin bekleme payları ve kartın yeniden başlaması eklenir. “Yükleme uzun sürdü” diyorsan suçlu çoğu zaman derlemedir, hat değil.¦**This is a lower limit.** After every question the computer waits for the answer; the waiting times of USB and the restart of the board come on top. When “the upload took long”, it was usually the build, not the line.»
+- «**Bir şey ters giderse** önyükleyici zarar görmez: kilit bitleri (Uno'da 0x0F) onun 512 baytına yazmayı yasaklar. Bu yüzden yarıda kesilen bir yüklemenin çaresi, yeniden yüklemektir.¦**If something goes wrong** the boot loader is not harmed: the lock bits (0x0F on an Uno) forbid writing to its 512 bytes. So the cure for an interrupted upload is to upload again.»
+:::end
+
+:::deep «Başka kartlarda açılış¦Start-up on other boards»
+«32 bitlik kartlarda ilk kod çipin içine kazınmış **ROM**'dadır; silinemez. Bu yüzden hatalı bir program yükleme yolunu kapatamaz; ROM yine oradadır. (Bilerek yazılan kilit bitleri ve eFuse'lar ayrı konudur.)¦On 32-bit boards the first code is in a **ROM** etched into the chip and cannot be erased. So a faulty program cannot close the way for uploading; the ROM is still there. (Lock bits and eFuses that are written on purpose are another matter.)»
+
+| | «İlk kod¦First code» | «Sonra¦Then» | «Yükleme kipi¦Upload mode» |
+|---|
+| «Uno (ATmega328P)¦Uno (ATmega328P)» | «optiboot, Flash'ın sonunda¦optiboot, at the end of Flash» | «0 adresine atlar¦jumps to address 0» | «RESET, sonra 1 s¦RESET, then 1 s» |
+| RP2040 | «ROM; Flash'tan 256 bayt alır, CRC32'sine bakar¦ROM; takes 256 bytes from Flash, checks their CRC32» | «ikinci basamak hızlı Flash okumayı kurar¦the second stage sets up fast reading of Flash» | «BOOTSEL basılıyken: USB belleği gibi görünür¦with BOOTSEL held: appears as a USB drive» |
+| STM32F103 | «0 adresinden yığın işaretçisi, 4 adresinden ilk komutun yeri¦stack pointer from address 0, place of the first instruction from address 4» | «0'da ne olduğunu BOOT0 seçer¦BOOT0 selects what is at 0» | «BOOT0 = 1: fabrikada yazılmış yükleyici¦BOOT0 = 1: the loader written at the factory» |
+| ESP32 | «ROM; 0x1000'den ikinci basamağı yükler¦ROM; loads the second stage from 0x1000» | «0x8000'deki bölüm tablosuna bakıp programı seçer¦looks at the partition table at 0x8000 and picks the program» | «GPIO0 = 0 iken reset¦reset while GPIO0 = 0» |
+
+«Neden yeniden başladığını sormak bu kartlarda hazır bir fonksiyondur (ikisi de kart paketinin derleyicisi ve başlıklarıyla derlendi, kartta denenmedi):¦On these boards asking for the reason of the restart is a ready-made function (both were compiled with the compiler and headers of the board package but not tried on a board):»
+
+```
+#include "esp_system.h"                                   // ESP32
+if (esp_reset_reason() == ESP_RST_BROWNOUT) Serial.println("voltage dropped");
+if (esp_reset_reason() == ESP_RST_PANIC)    Serial.println("the program crashed");
+
+#include "hardware/watchdog.h"                            // Pico
+if (watchdog_enable_caused_reboot()) Serial.println("restarted by the watchdog");
+```
+
+- «**ESP32'nin bölüm tablosu** iki programı yan yana tutabilir; [uzaktan güncellemenin](lesson:10-07-ota) geri dönüş yolu budur.¦**The partition table of the ESP32** can hold two programs side by side; that is the way back in an [update over the air](lesson:10-07-ota).»
+- «**STM32'nin 0 ve 4 adresi** gerçek komut değil, iki adrestir. Kendi önyükleyicini yazıyorsan programa geçerken bu ikisini senin yüklemen ve vektör tablosunun yerini değiştirmen gerekir.¦**Addresses 0 and 4 of the STM32** hold two addresses, not instructions. If you write a boot loader of your own, you must load both yourself when you jump to the program, and move the vector table.»
+- «**Saat henüz yavaştır:** STM32F103 reset sonrası 8 MHz'lik iç RC ile başlar; 72 MHz'e program geçirir ([saat](lesson:06-05-clock)).¦**The clock is still slow:** after a reset the STM32F103 starts on its internal 8 MHz RC; the program takes it to 72 MHz ([clock](lesson:06-05-clock)).»
+:::end
+
+:::deep «Alıştırmalar ve yanıtları¦Exercises and answers»
+«**Orta.** Programına `byte buffer[1500];` ekledin. `setup` ne kadar geç başlar? Dizi `static` ya da genel değil de `setup`'ın içinde olsaydı?¦**Middle.** You added `byte buffer[1500];` to your program. How much later does `setup` start? And if the array were inside `setup` instead of global or `static`?»
+
+:::math
+«1500 × 6 darbe = 9000 darbe = 562,5 µs¦1500 × 6 cycles = 9000 cycles = 562.5 µs»
+:::
+
+«**Yanıt.** Yaklaşık 0,56 ms geç. `setup`'ın içindeyse hiç gecikmez, çünkü yığındaki diziyi kimse sıfırlamaz; içinde ne varsa o kalır. Simülatörde bu programın ilk `pinMode` satırı 10 489. darbede çalıştı: 656 µs.¦**Answer.** About 0.56 ms later. Inside `setup` there is no delay, because nobody clears an array on the stack; it holds whatever was there. In the simulator the first `pinMode` line of this program ran at cycle 10,489: 656 µs.»
+
+«**Zor.** D8'e bağlı bir röle sürücüsü, pin 0'a çekilene kadar belirsiz kalıyor. 656 µs'yi kısalt: çıkışı `.data` ve `.bss` hazırlanmadan önce kapat. Bu, aşağı çeken direncin yerini tutar mı?¦**Hard.** A relay driver on D8 stays undefined until the pin is pulled to 0. Shorten those 656 µs: switch the output off before `.data` and `.bss` are prepared. Does this replace the pull-down resistor?»
+
+```
+void safeOutputs() __attribute__((naked, used, section(".init3")));
+void safeOutputs() {
+  DDRB  |=  _BV(0);        // D8 is an output
+  PORTB &= ~_BV(0);        // and low.  No return, no variables, no function calls here
+}
+```
+
+«**Yanıt.** Aynı ölçümde pin 11. darbede çıkış oldu: 0,7 µs. Direncin yerini **tutmaz**: ondan önceki 66 ms'lik saat beklemesinde ve RESET'ten sonraki bir saniyelik önyükleyici süresinde senin kodun hiç çalışmaz. Yazılım kısaltır, donanım kapatır. Röle modülün 0 ile çekiyorsa her şey terstir: önce `PORTB |= _BV(0)`, sonra çıkış, dirençse yukarı.¦**Answer.** In the same measurement the pin became an output at cycle 11: 0.7 µs. It does **not** replace the resistor: during the 66 ms of waiting for the clock before it, and during the one second of the boot loader after a RESET, your code does not run at all. Software shortens the gap, hardware closes it. If your relay module switches on with 0, everything is the other way round: first `PORTB |= _BV(0)`, then the output, and a pull-up resistor.»
+:::end
+
+:::sources
+- Microchip, *ATmega48A/PA/88A/PA/168A/PA/328/P Data Sheet*, DS40002061B, «Tablo 9-3 ve 9-4 (açılış süreleri), bölüm 11 (reset, MCUSR), 12.4 (vektörler), Tablo 27-3 (kilit bitleri), 27-6 (Flash yazma süresi), 27-13 (önyükleyici boyu), 28.2 (fuse), 29.3 (gerilim ve hız), Tablo 29-12 (BODLEVEL)¦Tables 9-3 and 9-4 (start-up times), section 11 (reset, MCUSR), 12.4 (vectors), Tables 27-3 (lock bits), 27-6 (Flash write time), 27-13 (boot size), 28.2 (fuses), 29.3 (voltage and speed), Table 29-12 (BODLEVEL)» <https://ww1.microchip.com/downloads/en/DeviceDoc/ATmega48A-PA-88A-PA-168A-PA-328-P-DS-DS40002061B.pdf>
+- Arduino, *ArduinoCore-avr 1.8.8*, bootloaders/optiboot/optiboot.c (4.4), boards.txt, wiring.c <https://github.com/arduino/ArduinoCore-avr/blob/master/bootloaders/optiboot/optiboot.c>
+- AVR-LibC, *User Manual: Memory Sections*, «.initN bölümleri¦.initN sections» <https://avrdudes.github.io/avr-libc/avr-libc-user-manual/mem_sections.html>
+- Raspberry Pi, *RP2040 Datasheet*, «bölüm 2.8.1 (açılış sırası)¦section 2.8.1 (boot sequence)» <https://datasheets.raspberrypi.com/rp2040/rp2040-datasheet.pdf>
+- STMicroelectronics, *RM0008: STM32F10xxx reference manual*, «bölüm 3.4 (BOOT uçları), 7.2 (reset sonrası saat)¦sections 3.4 (BOOT pins), 7.2 (clock after reset)» <https://www.st.com/resource/en/reference_manual/rm0008-stm32f101xx-stm32f102xx-stm32f103xx-stm32f105xx-and-stm32f107xx-advanced-armbased-32bit-mcus-stmicroelectronics.pdf>
+- Espressif, *ESP-IDF Programming Guide*, “Application Startup Flow” <https://docs.espressif.com/projects/esp-idf/en/stable/esp32/api-guides/startup.html>
+:::

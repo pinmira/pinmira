@@ -1,0 +1,305 @@
+track: language
+title: «Şablon ve lambda: boşluklu kalıp, elden verilen iş¦Templates and lambdas: a form with a blank, a job you hand over»
+goal: «Bir fonksiyonu her sayı türüyle çalışacak biçimde yazabilir ve ona yapacağı işi parametre olarak verebilirsin.¦You can write a function that works with every type of number, and hand it the job to do as a parameter.»
+minutes: 16
+words: «Şablon¦Template» = «Türü boş bırakılmış kalıp: boşluğu derleyici doldurur¦A pattern with the type left blank: the compiler fills it in»; Lambda = «Adı olmayan, yerinde yazılan küçük fonksiyon¦A small function without a name, written where it is needed»; «Yakalamak¦To capture» = «Lambdanın dışarıdaki bir kutuyu yanına alması¦A lambda taking a box from outside along with it»
+---
+«Doğum günü kartı düşün: “Sevgili ______, iyi ki doğdun!” Kart bir kez basılır, boşluğa herkesin adı yazılabilir. **Şablon** böyle bir karttır; boşluğa ad değil, **tür** yazılır.¦Think of a birthday card: “Dear ______, happy birthday!” It is printed once, and any name fits into the blank. A **template** is such a card; what goes into the blank is not a name but a **type**.»
+
+:::svg
+<svg viewBox="0 0 760 220">
+<rect x="20" y="58" width="300" height="104" rx="12" fill="var(--side)" stroke="var(--accent)" stroke-width="2.5"/>
+<g font-family="Consolas, monospace" font-size="17"><rect x="38" y="82" width="34" height="26" rx="4" fill="var(--on)" stroke="var(--live)" stroke-width="2" stroke-dasharray="4 3"/><text x="55" y="101" text-anchor="middle" fill="var(--ink)">T</text><text x="80" y="101" fill="var(--ink)">«buyuk¦larger»(</text><rect x="152" y="82" width="34" height="26" rx="4" fill="var(--on)" stroke="var(--live)" stroke-width="2" stroke-dasharray="4 3"/><text x="169" y="101" text-anchor="middle" fill="var(--ink)">T</text><text x="192" y="101" fill="var(--ink)">a,</text><rect x="220" y="82" width="34" height="26" rx="4" fill="var(--on)" stroke="var(--live)" stroke-width="2" stroke-dasharray="4 3"/><text x="237" y="101" text-anchor="middle" fill="var(--ink)">T</text><text x="260" y="101" fill="var(--ink)">b)</text></g>
+<text x="170" y="140" text-anchor="middle" fill="var(--dim)" font-size="14">«T: tür boşluğu¦T: the blank for the type»</text><text x="170" y="44" text-anchor="middle" fill="var(--accent)" font-size="16" font-weight="600">«şablon, bir kez yazılır¦template, written once»</text>
+<g stroke="var(--dim)" stroke-width="2.5" fill="none"><path d="M326 98L432 62M423 58l9 4-5 9"/><path d="M326 122L432 158M427 149l5 9-9 4"/></g>
+<g fill="var(--side)" stroke="var(--good)" stroke-width="2.5"><rect x="442" y="34" width="298" height="50" rx="10"/><rect x="442" y="136" width="298" height="50" rx="10"/></g>
+<g font-family="Consolas, monospace" font-size="15" fill="var(--ink)" text-anchor="middle"><text x="591" y="64">int «buyuk¦larger»(int a, int b)</text><text x="591" y="166">double «buyuk¦larger»(double a, double b)</text></g>
+<g font-size="14" fill="var(--dim)"><text x="591" y="22" text-anchor="middle">«buyuk¦larger»(3, 8)</text><text x="591" y="124" text-anchor="middle">«buyuk¦larger»(2.5, 1.5)</text><text x="591" y="210" text-anchor="middle">«kopyaları derleyici yazar¦the compiler writes the copies»</text></g>
+</svg>
+:::
+
+```
+template <typename T>
+T «buyuk¦larger»(T a, T b) {
+  if (a > b) return a;
+  return b;
+}
+```
+
+## «Lambda: işi elden vermek¦Lambda: handing over a job»
+«Bir arkadaşına “şunu üç kez yap” dersin; **şu**, her seferinde başka bir iş olabilir: zıpla, alkışla, dön. Programda da bir fonksiyona sayı verdiğin gibi **iş** verebilirsin. Kısa işi, adını koymadan, tam orada yazmaya **lambda** denir.¦You tell a friend “do this three times”, and **this** can be a different job each time: jump, clap, turn. In a program you can hand a function a **job**, just as you hand it a number. A short job written right there, without giving it a name, is a **lambda**.»
+
+:::svg
+<svg viewBox="0 0 760 150">
+<g font-family="Consolas, monospace" font-size="24" text-anchor="middle"><text x="110" y="56" fill="var(--accent)">[ ]</text><text x="290" y="56" fill="var(--good)">(int i)</text><text x="560" y="56" fill="var(--ink)">{ Serial.println(i); }</text></g>
+<g stroke-width="2" fill="none"><path d="M110 68V92" stroke="var(--accent)"/><path d="M290 68V92" stroke="var(--good)"/><path d="M560 68V92" stroke="var(--ink)"/></g>
+<g font-size="15" text-anchor="middle" fill="var(--ink)"><text x="110" y="112">«yanına aldıkları¦what it takes along»</text><text x="290" y="112">«içine girenler¦what goes in»</text><text x="560" y="112">«yapacağı iş¦the job»</text></g><text x="110" y="134" text-anchor="middle" fill="var(--dim)" font-size="13">«boş: hiçbir şey¦empty: nothing»</text>
+</svg>
+:::
+
+:::run
+template <typename T>
+T «buyuk¦larger»(T a, T b) {
+  if (a > b) return a;
+  return b;
+}
+
+template <typename «Is¦Job»>
+void «tekrarla¦repeat»(int «kez¦times», «Is¦Job» «is¦job») {        // «is: elden verilen iş¦job: the job handed over»
+  for (int i = 1; i <= «kez¦times»; i++) «is¦job»(i);
+}
+
+void setup() {
+  pinMode(13, OUTPUT);
+  Serial.begin(9600);
+  Serial.println(«buyuk¦larger»(3, 8));        // «T = int¦T = int»
+  Serial.println(«buyuk¦larger»(2.5, 1.5));    // «T = double¦T = double»
+}
+
+void loop() {
+  «tekrarla¦repeat»(3, [](int i) { Serial.println(i); });     // «iş 1: say¦job 1: count»
+  «tekrarla¦repeat»(4, [](int i) {                            // «iş 2: yak, söndür¦job 2: on, off»
+    digitalWrite(13, i % 2);
+    delay(200);
+  });
+}
+:::
+
+- «`buyuk` bir kez yazıldı, iki türle kullanıldı. Boşluğu derleyici, verdiğin sayılara bakarak doldurdu.¦`larger` was written once and used with two types. The compiler filled the blank by looking at the numbers you gave.»
+- «`tekrarla` ne yapacağını bilmez, yalnız kaç kez yapacağını bilir. İşi sen verirsin.¦`repeat` does not know what to do, only how often. You hand it the job.»
+
+## «Baştan sona bir örnek: aynı sıralama, başka kural¦An example from start to end: the same sorting, another rule»
+«Kitaplarını boyuna göre de dizebilirsin, adına göre de. Elin aynı işi yapar: al, karşılaştır, araya sok. Değişen yalnız **karşılaştırma kuralıdır**. [Sıralama](lesson:02-04-arrays) fonksiyonunu bir kez yazar, kuralı lambda ile verirsin.¦You can put your books in order by size or by name. Your hands do the same work: take one, compare, slip it in. Only the **rule for comparing** changes. Write the [sorting](lesson:02-04-arrays) function once and hand it the rule as a lambda.»
+
+:::svg
+<svg viewBox="0 0 760 236">
+<rect x="250" y="84" width="230" height="80" rx="12" fill="var(--on)" stroke="var(--accent)" stroke-width="3"/><text x="365" y="118" text-anchor="middle" fill="var(--ink)" font-size="18" font-weight="600" font-family="Consolas, monospace">«sirala¦sortBy»</text><text x="365" y="144" text-anchor="middle" fill="var(--dim)" font-size="14">«bir kez yazıldı¦written once»</text>
+<g fill="var(--side)" stroke="var(--line)" stroke-width="2"><rect x="20" y="102" width="170" height="44" rx="8"/><rect x="550" y="58" width="190" height="44" rx="8" stroke="var(--good)"/><rect x="550" y="146" width="190" height="44" rx="8" stroke="var(--live)"/></g>
+<g fill="var(--ink)" font-size="17" text-anchor="middle"><text x="105" y="130">42 7 99 15 63</text><text x="645" y="86">7 15 42 63 99</text><text x="645" y="174">99 63 42 15 7</text></g>
+<g font-size="16" text-anchor="middle" font-family="Consolas, monospace"><text x="290" y="34" fill="var(--good)">x &lt; y</text><text x="440" y="34" fill="var(--ink)">x &gt; y</text></g><text x="365" y="34" text-anchor="middle" fill="var(--dim)" font-size="14">«ya da¦or»</text>
+<g stroke-width="2.5" fill="none"><path d="M196 124H242M234 117l8 7-8 7" stroke="var(--dim)"/><path d="M290 44V78M283 70l7 8 7-8" stroke="var(--good)"/><path d="M440 44V78M433 70l7 8 7-8" stroke="var(--live)"/><path d="M486 112L542 84M531 82l11 2-6 9" stroke="var(--good)"/><path d="M486 136L542 164M536 155l6 9-11 2" stroke="var(--live)"/></g>
+<text x="365" y="218" text-anchor="middle" fill="var(--dim)" font-size="14">«Kural dışarıdan gelir; içerideki iş hiç değişmez.¦The rule comes from outside; the work inside never changes.»</text>
+</svg>
+:::
+
+:::run
+template <typename T, typename «Kural¦Rule»>
+void «sirala¦sortBy»(T *a, int n, «Kural¦Rule» «once¦before») {       // «once(x, y): x önce mi gelsin?¦before(x, y): should x come first?»
+  for (int i = 1; i < n; i++) {
+    T x = a[i];
+    int k = i;
+    while (k > 0 && «once¦before»(x, a[k - 1])) {
+      a[k] = a[k - 1];
+      k--;
+    }
+    a[k] = x;
+  }
+}
+
+int «sayi¦number»[5] = {42, 7, 99, 15, 63};
+
+void «yaz¦show»() {
+  for (int x : «sayi¦number») { Serial.print(x); Serial.print(' '); }
+  Serial.println();
+}
+
+void setup() {
+  Serial.begin(9600);
+  «sirala¦sortBy»(«sayi¦number», 5, [](int x, int y) { return x < y; });             // «küçük önce¦small first»
+  «yaz¦show»();
+  «sirala¦sortBy»(«sayi¦number», 5, [](int x, int y) { return x > y; });             // «büyük önce¦large first»
+  «yaz¦show»();
+  «sirala¦sortBy»(«sayi¦number», 5, [](int x, int y) { return x % 10 < y % 10; });   // «son basamağa göre¦by the last digit»
+  «yaz¦show»();
+}
+
+void loop() {
+}
+:::
+
+:::note
+«Bunlar ileri araçlardır. Aynı fonksiyonu ikinci kez, yalnız türü değiştirerek yazdığını fark ettiğin gün şablona ihtiyacın var demektir; daha önce değil.¦These are advanced tools. You need a template on the day you notice that you are writing the same function a second time with only the type changed, and not before.»
+:::
+
+:::task
+«`tekrarla`'ya bir iş daha ver: her turda `i`'nin karesini yazdırsın. Sonra `T sinirla(T x, T en_az, T en_cok)` şablonunu yaz ve hem `int` hem `float` ile dene.¦Hand `repeat` one more job: print the square of `i` in every round. Then write the template `T limit(T x, T lowest, T highest)` and try it with both `int` and `float`.»
+:::
+
+## «Sık yapılan hatalar¦Common mistakes»
+| «Derleyici ne diyor?¦What does the compiler say?» | «Neden¦Cause» | «Çare¦Cure» |
+|---|
+| 'pin' is not captured | «lambda dışarıdaki kutuyu yanına almamış: `[]`¦the lambda did not take the box from outside along: `[]`» | `[pin](int v) { … }` |
+| cannot convert 'setup()::<lambda()>' to 'void (*)()' | «kutu yakalayan lambda, sıradan fonksiyon bekleyen yere verilmiş¦a lambda that captures was given where a plain function is expected» | «hiçbir şey yakalatma; genel bir değişken kullan¦capture nothing; use a global variable» |
+| no match for 'operator>' … required from here | «şablon, `>` bilmeyen bir türle kullanılmış (örneğin bir `struct`)¦the template was used with a type that has no `>` (such as a `struct`)» | «“required from here” satırına git: hata şablonda değil, çağrıdadır¦go to the line “required from here”: the mistake is not in the template but in the call» |
+
+:::quiz «buyuk(3, 2.5) yazdın. Derleyici ne yapar?¦You write larger(3, 2.5). What does the compiler do?»
+- [ ] «3 yazar; 3'ü küsuratlı yapar.¦It gives 3; it turns 3 into a number with a fraction.» => «Şablonda T tek bir tür olmalıdır. Biri int, öbürü double derse derleyici seçim yapmaz.¦In the template T must be one type. If one says int and the other double, the compiler does not choose.»
+- [x] «Hata verir: T için iki farklı yanıt çıktı.¦It reports an error: there are two different answers for T.» => «Evet: “deduced conflicting types for parameter 'T'”. Türü sen söylersin: `buyuk<float>(3, 2.5)`.¦Yes: “deduced conflicting types for parameter 'T'”. You say the type yourself: `larger<float>(3, 2.5)`.»
+- [ ] «İki türlü de çalışan üçüncü bir kopya yazar.¦It writes a third copy that takes both types.» => «Bunu ancak iki boşluklu (T ve U) bir şablon yazarsan yapar.¦It does that only if you write a template with two blanks (T and U).»
+:::
+
+:::quiz «Hiç çağrılmayan bir şablon fonksiyon bellekte ne kadar yer tutar?¦How much memory does a template function take that is never called?»
+- [x] «Hiç¦None» => «Doğru. Şablon koddan önceki kalıptır; ancak kullanılınca kopyası üretilir.¦Right. A template is the pattern before the code; a copy is made only when it is used.»
+- [ ] «Her olası tür için bir kopya¦One copy for every possible type» => «Derleyici yalnız gerçekten kullandığın türler için kopya yapar.¦The compiler makes copies only for the types you really use.»
+- [ ] «Tek kopya, sonradan türe uyarlanır¦One copy that is adapted to the type later» => «Kart çalışırken tür diye bir şey kalmaz; her kopya derlenirken bitirilir.¦While the board runs, types no longer exist; every copy is finished during the build.»
+:::
+
+## «Kısaca¦In short»
+- «Şablon, türü boş bırakılmış kalıptır; boşluğu derleyici doldurur.¦A template is a pattern with the type left blank; the compiler fills it in.»
+- «Her tür için ayrı bir kopya üretilir; kullanılmayan şablon yer tutmaz.¦A separate copy is made for every type; an unused template takes no room.»
+- «Lambda, yerinde yazılan adsız bir iştir; fonksiyona elden verilir.¦A lambda is a job without a name, written on the spot and handed to a function.»
+- «Dışarıdaki bir kutuyu kullanacaksa adını `[ ]` içine yaz.¦If it needs a box from outside, write its name into `[ ]`.»
+
+:::deep «Tür çıkarımı ve kod boyu¦Type deduction and code size»
+«Çağrıdaki her parametre T'yi **ayrı ayrı** belirler ([temp.deduct.call]); yanıtlar aynı değilse çağrı geçersizdir, dönüştürme denenmez. `T` değer olarak alınınca referans ve `const` düşer, dizi işaretçiye iner. `auto` da aynı kurallarla çalışır ([dcl.spec.auto]): `auto x = a / b;` iki `int` için yine `int`'tir.¦Every argument of the call settles T **separately** ([temp.deduct.call]); if the answers differ, the call is invalid and no conversion is tried. When `T` is taken by value, references and `const` are dropped and an array becomes a pointer. `auto` follows the same rules ([dcl.spec.auto]): `auto x = a / b;` is still an `int` for two `int`.»
+
+«Her yeni tür makine kodunda **yeni bir fonksiyondur**. `larger` için ölçülen boylar (avr-gcc 7.3, `-Os`):¦Every new type is **a new function** in machine code. Measured sizes of `larger` (avr-gcc 7.3, `-Os`):»
+
+| T | «Flash, bayt¦Flash, bytes» |
+|---|
+| `uint8_t` | 8 |
+| `int` | 10 |
+| `long` | 16 |
+| `float` | «64 (karşılaştırma işlevi hariç)¦64 (without the comparison routine)» |
+
+- «Şablon hızın, kopya sayısı Flash'ın bedelidir. Büyük bir şablonda türe bağlı olmayan kısmı sıradan bir fonksiyona taşı.¦A template pays for speed with Flash, once per copy. In a large template, move the part that does not depend on the type into an ordinary function.»
+- «**Boşluğa sayı da yazılabilir.** Pin numarası derlenirken bilinirse `PinB<5>::high()` tek komuta (`sbi 0x05, 5`, 2 darbe) iner; `digitalWrite` aynı iş için [onlarca darbe](lesson:01-02-output) harcar.¦**The blank can take a number too.** When the pin number is known during the build, `PinB<5>::high()` becomes one instruction (`sbi 0x05, 5`, 2 cycles); `digitalWrite` spends [dozens of cycles](lesson:01-02-output) on the same job.»
+
+```
+template <uint8_t Bit>
+struct PinB {
+  static void high() { PORTB |= _BV(Bit); }
+  static void low()  { PORTB &= ~_BV(Bit); }
+};
+
+template <typename T, uint8_t N>          // a queue with its size in the type: no heap
+class Ring {
+  static_assert(N && (N & (N - 1)) == 0, "N must be a power of two");
+ public:
+  bool push(T x) {
+    if (uint8_t(head - tail) == N) return false;
+    data[head++ & (N - 1)] = x;
+    return true;
+  }
+ private:
+  T data[N];
+  uint8_t head = 0, tail = 0;
+};
+```
+
+«Şablonun tanımı kullanıldığı yerde **görünür** olmalıdır; bu yüzden `.h` dosyasına yazılır. `.cpp`'ye konursa bağlayıcı [“undefined reference”](lesson:02-10-files) der.¦The definition of a template must be **visible** where it is used, so it is written in the `.h` file. Put it into a `.cpp`, and the linker says [“undefined reference”](lesson:02-10-files).»
+:::end
+
+:::deep «Lambda içeride nedir? Yakalama ve ömür¦What is a lambda inside? Capture and lifetime»
+«Derleyici her lambda için adsız bir sınıf yazar ([expr.prim.lambda.closure]); yakalananlar üyeleri, gövde `operator()` işlevidir. AVR'de ölçülen boylar:¦For every lambda the compiler writes a class without a name ([expr.prim.lambda.closure]); what it captures becomes members, and the body becomes the function `operator()`. Sizes measured on the AVR:»
+
+| Lambda | `sizeof` |
+|---|
+| `[] { … }` | 1 |
+| `[a] { … }` , `int a` | 2 |
+| `[a, b] { … }` , `int a; long b` | 6 |
+| `[&a, &b] { … }` | «4 (iki adres)¦4 (two addresses)» |
+
+- «**Hiçbir şey yakalamayan** lambda sıradan bir işlev işaretçisine dönüşür. Bu yüzden kesmeye doğrudan verilebilir: `attachInterrupt(digitalPinToInterrupt(2), [] { count++; }, FALLING);`¦A lambda that captures **nothing** converts to an ordinary function pointer. So it can be given to an interrupt directly: `attachInterrupt(digitalPinToInterrupt(2), [] { count++; }, FALLING);`»
+- «**Yakalayan** lambda dönüşmez, çünkü yanında taşıdığı veriye yer gerekir. Ya şablon parametresi olarak alınır ya da nesne saklanır. AVR paketinde `std::function` yoktur; ESP32 ve RP2040'ta vardır.¦A lambda that **captures** does not convert, because the data it carries needs room. Either take it as a template parameter or store the object. The AVR package has no `std::function`; ESP32 and RP2040 have it.»
+- «**`[&]` ömür tuzağıdır.** Yerel değişkeni referansla yakalayıp sonradan çalışacak bir yere (zamanlayıcı, kesme, kuyruk) verirsen [adres kalır, ev yıkılır](lesson:02-08-reference-pointer). Kural (F.52, F.53): hemen çağrılacaksa `[&]`, saklanacaksa değerle, adını yazarak `[a]`.¦**`[&]` is a lifetime trap.** Capture a local variable by reference and hand the lambda to something that runs later (a timer, an interrupt, a queue), and [the address stays while the house is gone](lesson:02-08-reference-pointer). The rule (F.52, F.53): `[&]` if it is called at once, by value and by name, `[a]`, if it is stored.»
+- «**Hız:** `tekrarla(100, lambda)` hem şablonla hem işlev işaretçisiyle 1002 darbe sürdü; derleyici ikisinde de çağrıyı yok etmişti. Fark, işaretçinin değeri derlenirken bilinmediğinde ortaya çıkar.¦**Speed:** `repeat(100, lambda)` took 1002 cycles both as a template and with a function pointer; the compiler had removed the call in both. The difference appears when the value of the pointer is not known during the build.»
+:::end
+
+:::deep «Kuralı vermenin üç yolu: ölçüm¦Three ways to hand over a rule: measured»
+«C dilinin `qsort`'u da kural alır, ama işlev adresi olarak ve türü bilmeden (`void *`). 100 rastgele `int`'i üç yolla sıraladık (simüle edilen Uno, kart paketinin kendi bayrakları):¦The `qsort` of the C language takes a rule too, but as the address of a function and without knowing the type (`void *`). We sorted 100 random `int` in three ways (simulated Uno, the flags of the board package):»
+
+| | «Süre¦Time» | «Eklenen Flash¦Flash added» |
+|---|
+| «şablon + lambda¦template + lambda» | 2«,¦.»7 ms | «62 bayt¦62 bytes» |
+| «şablon + işlev işaretçisi¦template + function pointer» | 7«,¦.»0 ms | «106 bayt¦106 bytes» |
+| `qsort` | 3«,¦.»4 ms | «1064 bayt¦1064 bytes» |
+
+- «**Neden fark var?** İlk ikisi aynı kaynak kodudur. Lambdanın türü tektir; derleyici hangi gövdenin çağrılacağını bilir ve onu yerine koyar. İşaretçinin değeri ise ancak çalışırken bellidir; her karşılaştırma gerçek bir çağrı olur (burada yaklaşık 2500 kez).¦**Why the difference?** The first two are the same source code. A lambda has a type of its own, so the compiler knows which body is called and puts it in place. The value of a pointer is known only at run time; every comparison becomes a real call (about 2500 of them here).»
+- «**`qsort` daha akıllı ama daha ağırdır.** Yöntemi hızlı sıralamadır (quicksort), ortalama O(n log n); n büyüdükçe öne geçer. 100 elemanda henüz geçemedi ve 1 KB istedi.¦**`qsort` is cleverer but heavier.** Its method is quicksort, O(n log n) on average, and it wins as n grows. With 100 elements it has not caught up yet, and it asked for 1 KB.»
+- «**Kopya bedeli:** ikinci bir lambda ile ikinci sıralama 92 bayt daha ekledi; şablon baştan üretildi. On ayrı kural gerekiyorsa işaretçi daha küçük olur.¦**The price of copies:** a second sort with a second lambda added another 92 bytes; the template was generated again. If you need ten different rules, a pointer is smaller.»
+- «**ESP32 ve RP2040'ta** bunun hazırı `std::sort`'tur ([alg.sort]) ve aynı nedenle lambdayla hızlıdır.¦**On ESP32 and RP2040** the ready-made form is `std::sort` ([alg.sort]), and it is fast with lambdas for the same reason.»
+:::end
+
+:::deep «Boşluğa sayı: Fixed<8> ile küsurat¦A number in the blank: fractions with Fixed<8>»
+«[Hesap dersinde](lesson:02-02-arithmetic) küsuratı 256 ile çarpıp tam sayıda taşımıştık. Orada her çarpmanın kaydırmasını elle yazıyorduk ve kaç bit kaydıracağımızı unutabilirdik. Şablon bu sayıyı **türün parçası** yapar; `Fixed<8>` ile `Fixed<4>` toplanamaz, derleyici durdurur:¦In the [arithmetic lesson](lesson:02-02-arithmetic) we multiplied fractions by 256 and carried them in whole numbers. There we wrote the shift of every multiplication by hand and could forget how many bits. The template makes that number **part of the type**; a `Fixed<8>` and a `Fixed<4>` cannot be added, the compiler stops you:»
+
+:::run
+template <byte F>                               // «F: kesir biti sayısı¦F: number of fraction bits»
+struct Fixed {
+  int16_t raw;
+  static Fixed from(float x) { return {(int16_t)(x * (1 << F) + (x < 0 ? -0.5f : 0.5f))}; }
+  float value() const { return raw / (float)(1 << F); }
+};
+
+template <byte F>
+Fixed<F> operator+(Fixed<F> a, Fixed<F> b) { return {(int16_t)(a.raw + b.raw)}; }
+
+template <byte F>
+Fixed<F> operator*(Fixed<F> a, Fixed<F> b) {
+  return {(int16_t)(((int32_t)a.raw * b.raw + (1L << (F - 1))) >> F)};
+}
+
+void setup() {
+  Serial.begin(9600);
+  auto celsius = Fixed<8>::from(21.5f);
+  auto fahrenheit = celsius * Fixed<8>::from(1.8f) + Fixed<8>::from(32);
+  Serial.println(fahrenheit.value(), 3);        // «70.719; tam değer 70.700¦70.719; the exact value is 70.700»
+  Serial.println(sizeof(celsius));              // 2
+}
+
+void loop() {
+}
+:::
+
+- «**Hatanın kaynağı:** 1,8 yazılamaz; en yakını 461 / 256 = 1,80078'dir. 21,5 ile çarpılınca 0,017 °F eder; kalan 0,002 çarpımın yuvarlanmasıdır. 0,1'lik gösterge için yeterlidir.¦**Where the error comes from:** 1.8 cannot be written; the nearest is 461 / 256 = 1.80078. Multiplied by 21.5 that makes 0.017 °F; the remaining 0.002 is the rounding of the product. Good enough for a display with steps of 0.1.»
+- «**Hız:** bir `Fixed<8>` çarpması bellekten okuma ve yazma dahil 63 darbe, `float` çarpması 155. Elle yazılan sürüm de 63 darbeydi: sınıfın ve işleçlerin bedeli yoktur.¦**Speed:** one `Fixed<8>` multiplication takes 63 cycles including reading and writing memory, a `float` one 155. The version written by hand took 63 cycles too: the class and its operators cost nothing.»
+- «**Sınır:** `Fixed<8>` −128 ile 127,996 arasını tutar. 60 °C'yi Fahrenheit'a çevirmek (140) taşar; orada `Fixed<6>` gerekir. Tür, taşmayı senin yerine düşünmez.¦**The limit:** a `Fixed<8>` holds −128 to 127.996. Turning 60 °C into Fahrenheit (140) overflows; that needs a `Fixed<6>`. The type does not think about overflow for you.»
+:::end
+
+:::deep «Hangi kart hangi C++'ı konuşur? Alıştırmalar¦Which board speaks which C++? Exercises»
+«Dilin kuralları kart paketinin derleyici bayrağıyla seçilir. Bir kitaplık Uno'da derlenmiyorsa neden çoğu zaman budur:¦The rules of the language are chosen by a compiler flag of the board package. If a library does not build for an Uno, this is often the reason:»
+
+| «Paket¦Package» | «Bayrak¦Flag» | «Örnek: neler açılır?¦For example, what does it open?» |
+|---|
+| Uno (arduino:avr 1.8.8) | `-std=gnu++11` | «lambda, `auto` değişken, `constexpr` tek `return` ile¦lambda, `auto` variables, `constexpr` with a single `return`» |
+| ESP8266 3.1.2, STM32 3.1.0 | `-std=gnu++17` | «+ `[](auto x)`, `if constexpr`, döngülü `constexpr`¦+ `[](auto x)`, `if constexpr`, `constexpr` with loops» |
+| ESP32 4.0.0 | `-std=gnu++2a` | «C++20: + kavramlar (concepts)¦C++20: + concepts» |
+| RP2040 6.5.0 | `-std=gnu++23` | «+ C++23¦+ C++23» |
+
+«ESP32 paketinin bayrak dosyasında önce `-std=gnu++26`, daha sonra `-std=gnu++2a` yazar; derleyici **sonuncuya** uyar. Şüphedeysen `__cplusplus` değerini yazdır: orada 202002, Uno'da 201103 çıkar.¦In the flag file of the ESP32 package `-std=gnu++26` comes first and `-std=gnu++2a` later; the compiler obeys the **last** one. If in doubt, print the value of `__cplusplus`: it is 202002 there and 201103 on an Uno.»
+
+«**Orta.** `larger(3, 2.5)` hata verir, çünkü T tek türdür. Bir çağrıda iki ayrı türü kabul eden sürümü yaz; sonuç hangi türden olmalı?¦**Middle.** `larger(3, 2.5)` is an error, because T is one type. Write a version that accepts two different types in one call; which type should the result have?»
+
+```
+template <typename A, typename B>
+auto larger(A a, B b) -> decltype(true ? A() : B()) {   // the common type of both
+  return a > b ? a : b;
+}
+larger(3, 2.5);        // double: 3.00
+```
+
+«C++14'ten beri `-> decltype(…)` yazmadan da olur; Uno'nun C++11'i onu ister. İlk akla gelen `decltype(a > b ? a : b)` bir tuzaktır: iki tür aynıysa sonucu `int &` çıkar, yani dönünce yok olan `a` ya da `b` kutusunun [adresi](lesson:02-08-reference-pointer). avr-gcc 7.3 bunu uyarmadan derledi. `A()` ve `B()` ise yalnız değerdir.¦Since C++14 it works without `-> decltype(…)`; the C++11 of the Uno wants it. The first idea, `decltype(a > b ? a : b)`, is a trap: if both types are the same it yields `int &`, the [address](lesson:02-08-reference-pointer) of the box `a` or `b`, which is gone after the return. avr-gcc 7.3 compiled it without a warning. `A()` and `B()` are plain values.»
+
+«**Zor.** 10! sayısını (1'den 10'a kadar olan sayıların çarpımını) karta hiç hesaplatmadan yazdır. C++11'de `constexpr` işlevde döngü yasaktır; ne yaparsın? Kartın hesaplamadığını nasıl kanıtlarsın?¦**Hard.** Print 10! (the product of 1 to 10) without letting the board calculate it. In C++11 a `constexpr` function may not contain a loop; what do you do? How do you prove that the board does not calculate?»
+
+```
+constexpr unsigned long fact(byte n) { return n < 2 ? 1 : n * fact(n - 1); }   // recursion instead of a loop
+static_assert(fact(10) == 3628800, "checked during the build");
+constexpr unsigned long answer = fact(10);      // must be known now
+```
+
+«**Yanıt.** `static_assert` yalnız derleme sırasında bilinen değeri kabul eder; geçtiyse hesap bitmiştir. Özyineleme burada yığın harcamaz, çünkü karta hiç gitmez. 13! `unsigned long`'a sığmaz.¦**Answer.** `static_assert` accepts only a value known during the build; if it passes, the sum is already done. The recursion takes no stack here, because it never reaches the board. 13! does not fit into an `unsigned long`.»
+:::end
+
+:::sources
+- ISO C++, *Working Draft*, [temp.deduct.call], «tür çıkarımı¦type deduction» <https://eel.is/c++draft/temp.deduct.call>
+- ISO C++, *Working Draft*, [temp.inst], «kopyanın ne zaman üretildiği¦when a copy is made» <https://eel.is/c++draft/temp.inst>
+- ISO C++, *Working Draft*, [dcl.spec.auto] <https://eel.is/c++draft/dcl.spec.auto>
+- ISO C++, *Working Draft*, [expr.prim.lambda], «kapanış türü, yakalama, işaretçiye dönüşme¦closure type, capture, conversion to a pointer» <https://eel.is/c++draft/expr.prim.lambda>
+- ISO C++, *Working Draft*, [alg.sort] <https://eel.is/c++draft/alg.sort>
+- AVR-LibC, *User Manual*, “<stdlib.h>: General utilities”, qsort <https://avrdudes.github.io/avr-libc/avr-libc-user-manual/group__avr__stdlib.html>
+- Arduino, *ArduinoCore-avr 1.8.8*, platform.txt, -std=gnu++11 <https://github.com/arduino/ArduinoCore-avr/blob/master/platform.txt>
+- E. F. Philhower, *arduino-pico 6.5.0*, platform.txt, -std=gnu++23 <https://github.com/earlephilhower/arduino-pico/blob/master/platform.txt>
+- B. Stroustrup, H. Sutter (ed.), *C++ Core Guidelines*, F.50, F.52, F.53, T.1 <https://isocpp.github.io/CppCoreGuidelines/CppCoreGuidelines>
+:::

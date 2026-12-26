@@ -1,0 +1,431 @@
+track: signals
+title: «Eğitimin düğmeleri: adım, yığın, tur¦The knobs of training: step, batch, rounds»
+goal: «Öğrenme adımını, yığını ve tur sayısını seçebilir, eğitimin ne zaman durması gerektiğini eğriden okuyabilirsin.¦You can choose the learning step, the batch and the number of rounds, and read from a curve when training should stop.»
+minutes: 24
+words: «Adım (öğrenme hızı)¦Step (learning rate)» = «Her düzeltmede ağırlıkların ne kadar değiştiği¦How much the weights change at each correction»; «Yığın¦Batch» = «Bir düzeltmeden önce birlikte bakılan örnekler¦The examples looked at together before one correction»; «Tur (epok)¦Round (epoch)» = «Bütün öğrenme örneklerinin bir kez görülmesi¦Seeing all learning examples once»; «Erken durdurma¦Early stopping» = «Doğrulama kötüleşmeye başlayınca eğitimi kesmek¦Ending the training when validation starts to get worse»
+---
+«Dart atıyorsun. İlk ok hedefin soluna saplandı. Şimdi ne kadar sağa nişan alırsın? Bir parmak mı, bir kol boyu mu? Her oktan sonra mı düzeltirsin, yoksa üç ok atıp ortalamasına mı bakarsın? Peki ne zaman “tamam, öğrendim” dersin? Bir model de **aynı üç soruyla** eğitilir.¦You are throwing darts. The first one lands left of the target. How far to the right do you aim now? By a finger, by an arm's length? Do you correct after every dart, or throw three and look at their average? And when do you say “I have got it”? A model is trained with **the same three questions**.»
+
+:::svg
+<svg viewBox="0 0 760 292"><rect x="8" y="8" width="240" height="276" rx="10" fill="var(--side)" stroke="var(--line)" stroke-width="1.5"/><text x="128" y="36" text-anchor="middle" fill="var(--accent)" font-size="18" font-weight="600">«Adım¦Step»</text><text x="128" y="57" text-anchor="middle" fill="var(--dim)" font-size="13">«ne kadar düzeltiyorsun?¦how much do you correct?»</text><rect x="259" y="8" width="240" height="276" rx="10" fill="var(--side)" stroke="var(--line)" stroke-width="1.5"/><text x="379" y="36" text-anchor="middle" fill="var(--live)" font-size="18" font-weight="600">«Yığın¦Batch»</text><text x="379" y="57" text-anchor="middle" fill="var(--dim)" font-size="13">«kaç karttan sonra düzeltiyorsun?¦after how many cards?»</text><rect x="510" y="8" width="240" height="276" rx="10" fill="var(--side)" stroke="var(--line)" stroke-width="1.5"/><text x="630" y="36" text-anchor="middle" fill="var(--good)" font-size="18" font-weight="600">«Tur¦Round»</text><text x="630" y="57" text-anchor="middle" fill="var(--dim)" font-size="13">«desteyi kaç kez baştan alıyorsun?¦how often through the pack?»</text><path d="M208 84L208 250" fill="none" stroke="var(--good)" stroke-width="2.5" stroke-dasharray="5 4"/><text x="208" y="272" text-anchor="middle" fill="var(--good)" font-size="13">«doğru yer¦right place»</text><path d="M28 108L46 108" fill="none" stroke="var(--live)" stroke-width="2.5"/><path d="M39.7 105L46 108L39.7 111" fill="none" stroke="var(--live)" stroke-width="2.5"/><path d="M46 108L64 108" fill="none" stroke="var(--live)" stroke-width="2.5"/><path d="M57.7 105L64 108L57.7 111" fill="none" stroke="var(--live)" stroke-width="2.5"/><path d="M64 108L82 108" fill="none" stroke="var(--live)" stroke-width="2.5"/><path d="M75.7 105L82 108L75.7 111" fill="none" stroke="var(--live)" stroke-width="2.5"/><path d="M82 108L100 108" fill="none" stroke="var(--live)" stroke-width="2.5"/><path d="M93.7 105L100 108L93.7 111" fill="none" stroke="var(--live)" stroke-width="2.5"/><text x="24" y="96" fill="var(--live)" font-size="13">«küçük: geç varır¦small: arrives late»</text><path d="M28 160L118 160" fill="none" stroke="var(--good)" stroke-width="2.5"/><path d="M111.7 157L118 160L111.7 163" fill="none" stroke="var(--good)" stroke-width="2.5"/><path d="M118 160L173 160" fill="none" stroke="var(--good)" stroke-width="2.5"/><path d="M166.7 157L173 160L166.7 163" fill="none" stroke="var(--good)" stroke-width="2.5"/><path d="M173 160L198 160" fill="none" stroke="var(--good)" stroke-width="2.5"/><path d="M191.7 157L198 160L191.7 163" fill="none" stroke="var(--good)" stroke-width="2.5"/><text x="24" y="148" fill="var(--good)" font-size="13">«uygun¦fitting»</text><path d="M28 212L238 212" fill="none" stroke="var(--bad)" stroke-width="2.5"/><path d="M231.7 209L238 212L231.7 215" fill="none" stroke="var(--bad)" stroke-width="2.5"/><path d="M238 221L158 221" fill="none" stroke="var(--bad)" stroke-width="2.5"/><path d="M164.3 224L158 221L164.3 218" fill="none" stroke="var(--bad)" stroke-width="2.5"/><path d="M158 230L244 230" fill="none" stroke="var(--bad)" stroke-width="2.5"/><path d="M237.7 227L244 230L237.7 233" fill="none" stroke="var(--bad)" stroke-width="2.5"/><text x="24" y="200" fill="var(--bad)" font-size="13">«büyük: zıplar¦large: keeps jumping»</text><rect x="279" y="84" width="26" height="36" rx="4" fill="var(--on)" stroke="var(--live)" stroke-width="1.8"/><rect x="309" y="84" width="26" height="36" rx="4" fill="var(--on)" stroke="var(--live)" stroke-width="1.8"/><rect x="339" y="84" width="26" height="36" rx="4" fill="var(--on)" stroke="var(--live)" stroke-width="1.8"/><rect x="369" y="84" width="26" height="36" rx="4" fill="var(--on)" stroke="var(--live)" stroke-width="1.8"/><path d="M403 102L427 102" fill="none" stroke="var(--live)" stroke-width="2.5"/><path d="M419.8 98.5L427 102L419.8 105.5" fill="none" stroke="var(--live)" stroke-width="2.5"/><text x="431" y="107" fill="var(--ink)" font-size="14" font-weight="600">«düzelt¦correct»</text><rect x="279" y="146" width="26" height="36" rx="4" fill="var(--on)" stroke="var(--live)" stroke-width="1.8"/><rect x="309" y="146" width="26" height="36" rx="4" fill="var(--on)" stroke="var(--live)" stroke-width="1.8"/><rect x="339" y="146" width="26" height="36" rx="4" fill="var(--on)" stroke="var(--live)" stroke-width="1.8"/><rect x="369" y="146" width="26" height="36" rx="4" fill="var(--on)" stroke="var(--live)" stroke-width="1.8"/><path d="M403 164L427 164" fill="none" stroke="var(--live)" stroke-width="2.5"/><path d="M419.8 160.5L427 164L419.8 167.5" fill="none" stroke="var(--live)" stroke-width="2.5"/><text x="431" y="169" fill="var(--ink)" font-size="14" font-weight="600">«düzelt¦correct»</text><rect x="279" y="208" width="26" height="36" rx="4" fill="var(--on)" stroke="var(--live)" stroke-width="1.8"/><rect x="309" y="208" width="26" height="36" rx="4" fill="var(--on)" stroke="var(--live)" stroke-width="1.8"/><rect x="339" y="208" width="26" height="36" rx="4" fill="var(--on)" stroke="var(--live)" stroke-width="1.8"/><rect x="369" y="208" width="26" height="36" rx="4" fill="var(--on)" stroke="var(--live)" stroke-width="1.8"/><path d="M403 226L427 226" fill="none" stroke="var(--live)" stroke-width="2.5"/><path d="M419.8 222.5L427 226L419.8 229.5" fill="none" stroke="var(--live)" stroke-width="2.5"/><text x="431" y="231" fill="var(--ink)" font-size="14" font-weight="600">«düzelt¦correct»</text><text x="379" y="272" text-anchor="middle" fill="var(--dim)" font-size="13">«burada yığın 4 kart¦here a batch is 4 cards»</text><rect x="534" y="96" width="26" height="36" rx="4" fill="var(--bg)" stroke="var(--line)" stroke-width="1.8"/><rect x="564" y="96" width="26" height="36" rx="4" fill="var(--bg)" stroke="var(--line)" stroke-width="1.8"/><rect x="594" y="96" width="26" height="36" rx="4" fill="var(--bg)" stroke="var(--line)" stroke-width="1.8"/><rect x="624" y="96" width="26" height="36" rx="4" fill="var(--bg)" stroke="var(--line)" stroke-width="1.8"/><rect x="534" y="140" width="26" height="36" rx="4" fill="var(--bg)" stroke="var(--line)" stroke-width="1.8"/><rect x="564" y="140" width="26" height="36" rx="4" fill="var(--bg)" stroke="var(--line)" stroke-width="1.8"/><rect x="594" y="140" width="26" height="36" rx="4" fill="var(--bg)" stroke="var(--line)" stroke-width="1.8"/><rect x="624" y="140" width="26" height="36" rx="4" fill="var(--bg)" stroke="var(--line)" stroke-width="1.8"/><rect x="534" y="184" width="26" height="36" rx="4" fill="var(--bg)" stroke="var(--line)" stroke-width="1.8"/><rect x="564" y="184" width="26" height="36" rx="4" fill="var(--bg)" stroke="var(--line)" stroke-width="1.8"/><rect x="594" y="184" width="26" height="36" rx="4" fill="var(--bg)" stroke="var(--line)" stroke-width="1.8"/><rect x="624" y="184" width="26" height="36" rx="4" fill="var(--bg)" stroke="var(--line)" stroke-width="1.8"/><path d="M664 116C736 120 736 206 670 206" fill="none" stroke="var(--good)" stroke-width="3"/><path d="M680 206L666 206" fill="none" stroke="var(--good)" stroke-width="3"/><path d="M673.2 209.5L666 206L673.2 202.5" fill="none" stroke="var(--good)" stroke-width="3"/><text x="630" y="252" text-anchor="middle" fill="var(--dim)" font-size="13">«12 kart, yığın 4: turda 3 düzeltme¦12 cards, batch 4: 3 corrections»</text><text x="630" y="272" text-anchor="middle" fill="var(--dim)" font-size="13">«her turda deste karıştırılır¦the pack is shuffled every round»</text></svg>
+:::
+
+- «**Adım:** Yanılınca ağırlıkları ne kadar değiştireceğiz? [Vadiye inen topu](lesson:07-10-machine-learning) hatırla: küçük adım geç varır, büyük adım karşı yamaca zıplar. Kitaplardaki adı **öğrenme hızıdır**.¦**Step:** how much do we change the weights after a mistake? Remember [the ball going down into the valley](lesson:07-10-machine-learning): a small step arrives late, a large one jumps to the other slope. Books call it the **learning rate**.»
+- «**Yığın:** Kaç örneğe baktıktan sonra düzelteceğiz? Tek örnek telaşlıdır, bütün örnekler ağırkanlıdır.¦**Batch:** after how many examples do we correct? A single example is nervous, all of them together are slow.»
+- «**Tur:** Bütün örnekleri kaç kez göstereceğiz? Az olursa öğrenmez, çok olursa ezberler.¦**Round:** how often do we show all the examples? Too few and it does not learn, too many and it learns by heart.»
+
+«Bunlara **ayar** diyoruz. Ağırlıkları model kendi bulur; ayarları sen seçersin.¦We call these **settings**. The model finds the weights itself; you choose the settings.»
+
+## «Adımı kendin ayarla¦Set the step yourself»
+«Kart, 12 [vantilatörün](lesson:07-13-ai-tasks) 36 penceresiyle öğreniyor; yığın 1, yani her pencereden sonra düzeltiyor. Her turun sonunda, öğrenmede kullanılmayan 24 pencereyle doğruluyor. Çubuk **yanılgıdır**: kısa olan iyidir. `A0` sürgüsü adımı seçer; soldan sağa 0,001 – 0,01 – 0,1 – 1 – 10. Sürgüyü oynatınca eğitim baştan başlar.¦The board learns from 36 windows of 12 [fans](lesson:07-13-ai-tasks); the batch is 1, so it corrects after every window. At the end of each round it checks with 24 windows it did not learn from. The bar is the **loss**: shorter is better. The slider `A0` chooses the step; from left to right 0.001 – 0.01 – 0.1 – 1 – 10. When you move it, the training starts again.»
+
+:::run A0
+// «--- sanal vantilatör: bu bölümü okumadan geçebilirsin ---¦--- the virtual fan: you may skip this part ---»
+const int N = 64;                          // «bir pencere: 0,32 saniyede 64 ölçüm¦one window: 64 readings in 0.32 seconds»
+int x[N], f[4];                            // «ölçümler ve onların özeti¦the readings and their summary»
+unsigned dice;
+enum { GOOD, GUM, RUB };
+
+int noise(int most) {                      // -most ... +most
+  dice ^= dice << 7;  dice ^= dice >> 9;  dice ^= dice << 8;
+  return (int)(dice % (2 * most + 1)) - most;
+}
+void roll(unsigned start) { dice = start ? start : 1;  noise(1);  noise(1); }
+int wave(unsigned turn) {                  // «dalga: 65536 = bir tur¦a wave: 65536 = one turn»
+  int t = turn >> 8, y = (t & 127) * (128 - (t & 127)) / 32;
+  return t < 128 ? y : -y;
+}
+
+void record(int fan, int state, int number) {      // «x'i doldurur¦fills x»
+  roll(fan * 7919u + 1);
+  int gain = 100 + noise(40), tilt = noise(200), rest = 30 + noise(20), hiss = 50 + noise(30);
+  unsigned bell = 22000 + noise(7000);
+  roll(fan * 331u + state * 5003u + number * 97u + 7);
+  unsigned step = 6550 + noise(1600), turn = dice, ring = 0;
+  int gum = 55 + noise(30), knock = 75 + noise(50), hit = 0;
+  long swing = (long)(rest + (state == GUM ? gum : 0)) * (step / 32) * (step / 32) / 40000;
+  for (int n = 0; n < N; n++) {
+    unsigned before = turn;
+    turn += step;
+    if (state == RUB && turn < before) { hit = knock;  ring = 16384; }
+    else { hit -= hit / 4;  ring += bell; }
+    long v = swing * wave(turn) + rest / 2 * wave(3 * turn) + (long)hit * wave(ring);
+    x[n] = tilt + v / 32 * gain / 100 + noise(hiss);
+  }
+}
+
+void features() {                          // «64 sayıdan 4 sayı¦4 numbers out of 64»
+  long sum = 0, squares = 0, jumps = 0;
+  for (int n = 0; n < N; n++) sum += x[n];
+  int mean = sum / N;
+  f[1] = f[3] = 0;
+  for (int n = 0; n < N; n++) {
+    int d = x[n] - mean;
+    squares += (long)d * d;
+    f[1] = max(f[1], abs(d));
+    if (n) { jumps += abs(x[n] - x[n - 1]);  f[3] += (d >= 0) != (x[n - 1] - mean >= 0); }
+  }
+  f[0] = sqrt(squares / N);
+  f[2] = jumps / (N - 1);
+}
+
+// «--- eğitim ---¦--- the training ---»
+const int LEARN = 36, CHECK = 24;
+int data_[LEARN + CHECK][4];               // «ölçeklenmiş özetler, 100 katı¦scaled summaries, times 100»
+const int MEAN[] = {199, 357, 151, 18}, SPREAD[] = {115, 189, 83, 7};
+const float RATE[] = {0.001, 0.01, 0.1, 1, 10};
+float w[3][5], p[3];                       // «15 ağırlık ve üç durumun olasılığı¦15 weights and the probability of the three states»
+int round_ = 0, chosen = -1;
+
+void guess(const int *d) {
+  float top = -1e9, all = 0;
+  for (int k = 0; k < 3; k++) {
+    p[k] = w[k][4];
+    for (int j = 0; j < 4; j++) p[k] += w[k][j] * d[j] / 100;
+    top = max(top, p[k]);
+  }
+  for (float &q : p) all += q = exp(q - top);
+  for (float &q : p) q /= all;
+}
+
+void teach(int from, int to, float rate) {
+  for (int i = from; i < to; i++) {
+    guess(data_[i]);
+    for (int k = 0; k < 3; k++) {
+      float step = rate * (p[k] - (k == i % 3));       // «adım × (tahmin − doğru)¦step × (guess − truth)»
+      for (int j = 0; j < 4; j++) w[k][j] -= step * data_[i][j] / 100;
+      w[k][4] -= step;
+    }
+  }
+}
+
+float loss(int from, int to, int &right) { // «ortalama yanılgı ve doğru sayısı¦mean loss and number of right answers»
+  float sum = 0;
+  right = 0;
+  for (int i = from; i < to; i++) {
+    guess(data_[i]);
+    sum -= log(max(p[i % 3], 1e-9f));
+    right += p[i % 3] > p[(i + 1) % 3] && p[i % 3] > p[(i + 2) % 3];
+  }
+  return sum / (to - from);
+}
+
+void setup() {
+  Serial.begin(9600);
+  for (int i = 0; i < LEARN + CHECK; i++) {            // «36 öğrenme: vantilatör 1-12; 24 doğrulama: 25-32¦36 for learning: fans 1-12; 24 for validation: 25-32»
+    record((i < LEARN ? 1 : 13) + i / 3, i % 3, i < LEARN ? 2 : 1);
+    features();
+    for (int j = 0; j < 4; j++) data_[i][j] = 100L * (f[j] - MEAN[j]) / SPREAD[j];
+  }
+}
+
+void loop() {
+  int now = analogRead(A0) / 205;
+  if (now != chosen) {                                 // «yeni adım: her şeyi unut¦new step size: forget everything»
+    chosen = now;
+    round_ = 0;
+    memset(w, 0, sizeof w);
+    Serial.print("«--- adim¦--- step» ");
+    Serial.println(RATE[now], 3);
+  }
+  if (round_ == 20) return;
+  teach(0, LEARN, RATE[chosen]);
+  int right;
+  float l = loss(LEARN, LEARN + CHECK, right);
+  Serial.print("«tur¦round» ");
+  Serial.print(++round_);
+  Serial.print(round_ < 10 ? "   " : "  ");
+  for (int i = 0; i < min(l * 25, 40.0f); i++) Serial.print('#');
+  Serial.print(' ');
+  Serial.print(l, 2);
+  Serial.print("   ");
+  Serial.print(right);
+  Serial.println("/24");
+  delay(150);
+}
+:::
+
+:::task
+«Beş adımı da dene ve 20. turdaki yanılgıyı yaz. En kısa çubuğu hangisi veriyor? 10'da çubuklar neden düzenli kısalmıyor?¦Try all five steps and write down the loss after round 20. Which one gives the shortest bar? Why do the bars not shrink steadily at 10?»
+:::
+
+«Gördüğün gibi doğru adım bir **aralıktır**, tek bir sayı değildir. Ararken 0,1 – 0,2 – 0,3 diye değil, 0,01 – 0,1 – 1 diye **katlayarak** ilerle.¦As you see, the right step is a **range**, not one number. When you search, do not go 0.1 – 0.2 – 0.3 but **multiply**: 0.01 – 0.1 – 1.»
+
+## «Ne zaman durmalı?¦When to stop?»
+«Öğrenme yanılgısı çoğunlukla azalmaya devam eder; ona bakarak duramazsın. Bir gözün **doğrulama** örneklerinde olsun. İkisi önce birlikte iner. Bir an gelir, doğrulama dönüp yükselir: model artık kuralı değil, örnekleri öğreniyor. İşte orada dur ve o anki ağırlıkları sakla. Buna **erken durdurma** denir.¦The learning loss mostly keeps falling; you cannot use it to decide when to stop. Keep an eye on the **validation** examples. At first both fall together. Then a moment comes when validation turns and rises: the model is now learning the examples, not the rule. Stop there and keep the weights of that moment. This is called **early stopping**.»
+
+:::svg
+<svg viewBox="0 0 760 270"><path d="M62 214L542 214" fill="none" stroke="var(--line)" stroke-width="1"/><text x="55" y="219" text-anchor="end" fill="var(--dim)" font-size="12">«0¦0»</text><path d="M62 154L542 154" fill="none" stroke="var(--line)" stroke-width="1"/><text x="55" y="159" text-anchor="end" fill="var(--dim)" font-size="12">«0,4¦0.4»</text><path d="M62 94L542 94" fill="none" stroke="var(--line)" stroke-width="1"/><text x="55" y="99" text-anchor="end" fill="var(--dim)" font-size="12">«0,8¦0.8»</text><path d="M62 34L542 34" fill="none" stroke="var(--line)" stroke-width="1"/><text x="55" y="39" text-anchor="end" fill="var(--dim)" font-size="12">«1,2¦1.2»</text><path d="M348.2 216L348.2 34" fill="none" stroke="var(--good)" stroke-width="2" stroke-dasharray="5 4"/><path d="M62 63.5L120.3 85.6L154.5 101.6L178.7 114.3L197.4 122.6L212.8 128.7L225.8 133.1L237 136.5L246.9 140.1L255.8 142.9L263.8 145.1L271.1 147.2L277.9 149.1L284.1 150.8L295.3 153.6L300.4 154.8L309.8 156.6L318.2 159.9L325.9 162.4L332.9 164.5L342.4 168.7L351 173L358.8 176.3L365.9 179.3L374.5 181.6L382.3 183.9L389.5 186.8L397.7 188.7L406.6 189.5L414.6 192.4L421.9 193.6L429.7 193.4L437.8 195.8L446.1 196.5L453.7 198.5L462 198.9L470.3 198.9L477.9 199.9L485.9 200.1L494.2 200.8L502.2 200.9L510 201.6L518.2 202L526 202L534.1 201.3L542 202.8" fill="none" stroke="var(--accent)" stroke-width="3"/><path d="M62 63.5L120.3 82.2L154.5 102.6L178.7 119L197.4 129.6L212.8 137L225.8 143.8L237 148.2L246.9 146.4L255.8 147.6L263.8 147.9L271.1 149.1L277.9 150.3L284.1 153.5L295.3 154.5L300.4 152.5L309.8 157.1L318.2 154.6L325.9 157.2L332.9 155.7L342.4 156.1L351 154L358.8 153.3L365.9 149.8L374.5 150.6L382.3 139.3L389.5 132.9L397.7 125.8L406.6 115.3L414.6 115.9L421.9 116.7L429.7 116.1L437.8 107.1L446.1 85.7L453.7 87.3L462 80.8L470.3 75.6L477.9 71.9L485.9 71.8L494.2 77.2L502.2 65.5L510 70.7L518.2 57.3L526 71.9L534.1 39.2L542 53.9" fill="none" stroke="var(--bad)" stroke-width="3"/><circle cx="348.2" cy="159.2" r="6" fill="var(--good)"/><text x="348.2" y="26" text-anchor="middle" fill="var(--good)" font-size="14" font-weight="600">«burada dur¦stop here»</text><text x="62" y="234" text-anchor="middle" fill="var(--dim)" font-size="13">1</text><text x="154.5" y="234" text-anchor="middle" fill="var(--dim)" font-size="13">3</text><text x="255.8" y="234" text-anchor="middle" fill="var(--dim)" font-size="13">10</text><text x="348.2" y="234" text-anchor="middle" fill="var(--dim)" font-size="13">30</text><text x="449.5" y="234" text-anchor="middle" fill="var(--dim)" font-size="13">100</text><text x="542" y="234" text-anchor="middle" fill="var(--dim)" font-size="13">300</text><text x="302" y="256" text-anchor="middle" fill="var(--dim)" font-size="13">«tur¦round»</text><text x="552" y="58.9" fill="var(--bad)" font-size="14" font-weight="600">«doğrulama: kötüleşiyor¦validation: gets worse»</text><text x="552" y="200.8" fill="var(--accent)" font-size="14" font-weight="600">«öğrenme: iyileşiyor¦learning: gets better»</text><text x="14" y="24" fill="var(--dim)" font-size="13">«yanılgı¦loss»</text></svg>
+:::
+
+«(Bu eğriler elle çizilmedi; sanal vantilatörle yapılmış bir deneyin sonucudur: 403 ağırlıklı bir ağ, yalnız iki vantilatörün 60 penceresi, altısı yanlış etiketli.)¦(These curves were not drawn by hand; they are the result of an experiment with the virtual fan: a network with 403 weights, only 60 windows of two fans, six of them labelled wrongly.)»
+
+| «Gördüğün¦What you see» | «Anlamı¦Meaning» | «Yapılacak¦What to do» |
+|---|
+| «İkisi de yüksek kalıyor¦Both stay high» | «az öğrenmiş¦underfitting» | «adımı büyüt, tur ekle, daha iyi özet ver¦larger step, more rounds, better features» |
+| «Birlikte inip düzleşiyor¦Both fall and level off» | «yerinde¦just right» | «dur¦stop» |
+| «Öğrenme iniyor, doğrulama çıkıyor¦Learning falls, validation rises» | «ezberliyor¦overfitting» | «erken dur, çeşitli veri ekle, modeli küçült¦stop early, add varied data, smaller model» |
+| «İkisi de zıplıyor¦Both jump» | «adım büyük¦step too large» | «adımı üçe, ona böl¦divide the step by three or ten» |
+
+:::quiz «Yanılgı turdan tura 0,4 – 2,1 – 0,3 – 3,0 diye zıplıyor. İlk neyi denersin?¦From round to round the loss jumps 0.4 – 2.1 – 0.3 – 3.0. What do you try first?»
+- [ ] «Daha çok tur¦More rounds» => «Top vadinin iki yanı arasında zıplıyor; daha uzun zıplamak onu indirmez.¦The ball jumps between the two slopes; jumping longer does not bring it down.»
+- [x] «Daha küçük adım¦A smaller step» => «Evet. Önce ona böl, sonra gerekirse biraz büyüt.¦Yes. Divide it by ten first, then raise it a little if needed.»
+- [ ] «Daha büyük model¦A larger model» => «Sorun modelin boyu değil, adımın boyu.¦The problem is not the size of the model but the size of the step.»
+:::
+
+:::quiz «600 örneğin var, yığın 30. Bir turda ağırlıklar kaç kez düzeltilir?¦You have 600 examples and a batch of 30. How often are the weights corrected in one round?»
+- [ ] 30 => «30, her düzeltmeden önce bakılan örnek sayısı.¦30 is the number of examples looked at before each correction.»
+- [x] 20 => «Evet: 600 / 30. Yığını 60 yaparsan düzeltme sayısı yarıya iner.¦Yes: 600 / 30. With a batch of 60 there are only half as many.»
+- [ ] 600 => «Yığın 1 olsaydı öyle olurdu.¦That would be so with a batch of 1.»
+:::
+
+:::quiz «Erken durdurmada hangi ağırlıkları saklarsın?¦Which weights do you keep with early stopping?»
+- [ ] «Son turunkileri¦Those of the last round» => «Kötüleşmeyi ancak birkaç tur sonra anlarsın; son ağırlıklar en iyisi değildir.¦You notice the turn only some rounds later; the last weights are not the best ones.»
+- [x] «Doğrulama yanılgısı en küçükken olanları¦Those with the smallest validation loss» => «Doğru. Bu yüzden program eğitirken en iyi hâlin bir kopyasını tutar.¦Right. That is why the program keeps a copy of the best state while training.»
+- [ ] «Öğrenme yanılgısı en küçükken olanları¦Those with the smallest learning loss» => «O, çoğunlukla en çok ezberlediği andır.¦That is mostly the moment it has learnt most by heart.»
+:::
+
+:::deep «Adım ve yığın: hesabı ve ölçümü¦Step and batch: calculation and measurement»
+«Yığındaki B örneğin [gradyanları](lesson:07-10-machine-learning) ortalanır ve ağırlıklar bir kez düzeltilir:¦The [gradients](lesson:07-10-machine-learning) of the B examples in the batch are averaged, and the weights are corrected once:»
+
+:::math
+g = (1/B) · Σ ∂Lᵢ/∂w          w ← w − η·g
+«bir turda düzeltme¦corrections per round» = N / B:          1440 / 32 = 45
+:::
+
+«Yığın, gerçek gradyanın bir **tahminidir**; hatası σ/√B'dir. Yığını 100 kat büyütmek 100 kat hesap ister, hatayı yalnız 10 kat küçültür. Bu yüzden küçük yığınla sık düzeltmek çoğunlukla kazançlıdır; Goodfellow ve arkadaşları tipik aralığı 32–256 diye verir. Vantilatör verisinde (1440 pencere, 4–8–3 ağı) 10 tur sonra doğrulama yanılgısı:¦The batch gives an **estimate** of the true gradient with the error σ/√B. A batch 100 times larger costs 100 times the calculation and only makes the error 10 times smaller. That is why correcting often with small batches usually pays; Goodfellow et al. give 32–256 as the typical range. With the fan data (1440 windows, network 4–8–3) the validation loss after 10 rounds is:»
+
+| «Yığın B¦Batch B» | 1 | 8 | 32 | 128 | 1440 |
+|---|
+| «10 turda düzeltme¦Corrections in 10 rounds» | 14 400 | 1800 | 450 | 120 | 10 |
+| «adım hep 0,1¦step always 0.1» | «0,15¦0.15» | «0,10¦0.10» | «0,27¦0.27» | «0,45¦0.45» | «0,89¦0.89» |
+| «kendi en iyi adımıyla¦with its own best step» | «0,10¦0.10» | «0,10¦0.10» | «0,11¦0.11» | «0,15¦0.15» | «0,44¦0.44» |
+| «en iyi adım¦best step» | «0,03¦0.03» | «0,1¦0.1» | «0,3¦0.3» | 1 | ≥ 3 |
+
+«İki şey birlikte okunur: büyük yığın daha az gürültülü olduğu için **daha büyük adımı** kaldırır, ama o adımla bile az düzeltmeyi telafi edemez. Yığını değiştirdiğinde adımı da yeniden ara. (Denenen adımlar: 0,003 – 0,01 – 0,03 – 0,1 – 0,3 – 1 – 3.)¦Two things belong together: a large batch is less noisy and so stands a **larger step**, but even with it cannot make up for fewer corrections. If you change the batch, search for the step again. (Steps tried: 0.003 – 0.01 – 0.03 – 0.1 – 0.3 – 1 – 3.)»
+
+«Yığın 32 iken adımın etkisi:¦The effect of the step with a batch of 32:»
+
+:::svg
+<svg viewBox="0 0 760 262"><path d="M62 206L622 206" fill="none" stroke="var(--line)" stroke-width="1"/><text x="55" y="211" text-anchor="end" fill="var(--dim)" font-size="12">«0¦0»</text><path d="M62 120L622 120" fill="none" stroke="var(--line)" stroke-width="1"/><text x="55" y="125" text-anchor="end" fill="var(--dim)" font-size="12">«0,7¦0.7»</text><path d="M62 34L622 34" fill="none" stroke="var(--line)" stroke-width="1"/><text x="55" y="39" text-anchor="end" fill="var(--dim)" font-size="12">«1,4¦1.4»</text><rect x="381.7" y="34" width="174.5" height="172" rx="0" fill="var(--on)"/><path d="M78 92.8L210 148L342 187L405 195.4L474 194.7L537 192L606 42.6" fill="none" stroke="var(--accent)" stroke-width="3"/><circle cx="78" cy="92.8" r="5" fill="var(--accent)"/><text x="78" y="226" text-anchor="middle" fill="var(--dim)" font-size="13">«0,001¦0.001»</text><circle cx="210" cy="148" r="5" fill="var(--accent)"/><text x="210" y="226" text-anchor="middle" fill="var(--dim)" font-size="13">«0,01¦0.01»</text><circle cx="342" cy="187" r="5" fill="var(--accent)"/><text x="342" y="226" text-anchor="middle" fill="var(--dim)" font-size="13">«0,1¦0.1»</text><circle cx="405" cy="195.4" r="5" fill="var(--accent)"/><text x="405" y="226" text-anchor="middle" fill="var(--dim)" font-size="13">«0,3¦0.3»</text><circle cx="474" cy="194.7" r="5" fill="var(--accent)"/><text x="474" y="226" text-anchor="middle" fill="var(--dim)" font-size="13">«1¦1»</text><circle cx="537" cy="192" r="5" fill="var(--accent)"/><text x="537" y="226" text-anchor="middle" fill="var(--dim)" font-size="13">«3¦3»</text><circle cx="606" cy="42.6" r="5" fill="var(--accent)"/><text x="606" y="226" text-anchor="middle" fill="var(--dim)" font-size="13">«10¦10»</text><text x="469" y="54" text-anchor="middle" fill="var(--good)" font-size="14" font-weight="600">«işe yarayan aralık¦the range that works»</text><text x="342" y="250" text-anchor="middle" fill="var(--dim)" font-size="13">«adım η (logaritmik eksen)¦step η (logarithmic axis)»</text><text x="14" y="24" fill="var(--dim)" font-size="13">«20 tur sonra doğrulama yanılgısı¦validation loss after 20 rounds»</text><text x="92" y="86.8" fill="var(--bad)" font-size="13">«çok yavaş¦too slow»</text><text x="616" y="47.6" fill="var(--bad)" font-size="13">«dağılıyor¦falls apart»</text></svg>
+:::
+
+«Vadinin sağ yamacı diktir: biraz fazla adım her şeyi dağıtır. (Çizim tek bir başlangıçtandır; adım 3 ile beş başlangıçtan ikisi dağıldı.) Bu yüzden işe yarayan aralığın ortasından ya da hafif solundan seç. İstersen sona doğru adımı küçült: büyük adım hızlı yaklaştırır, küçüğü dibe oturtur.¦The right slope of the valley is steep: a little too much and everything falls apart. (The drawing shows a single start; with a step of 3 two of five starts fell apart.) So choose from the middle of the working range or slightly left of it. You may also make the step smaller towards the end: a large step approaches fast, a small one settles at the bottom.»
+:::end
+
+:::deep «Gradyan yöntemleri: SGD, momentum, Adam¦Gradient methods: SGD, momentum, Adam»
+«Yukarıdaki düz yöntem **SGD**'dir. İki yaygın geliştirme, geçmiş gradyanları da kullanır. **Momentum**, [üstel ortalamadaki](lesson:07-05-exponential) gibi bir hız biriktirir; dar vadide sağa sola gidişler birbirini götürür, dibe doğru gidiş birikir. **Adam** ayrıca her ağırlığın adımını, o ağırlığın gradyanının tipik büyüklüğüne böler:¦The plain method above is **SGD**. Two common improvements also use past gradients. **Momentum** collects a speed, like an [exponential average](lesson:07-05-exponential); in a narrow valley the swings to left and right cancel while the way down adds up. **Adam** also divides the step of every weight by the typical size of its own gradient:»
+
+:::math
+«momentum¦momentum»:   v ← «0,9¦0.9»·v + g          w ← w − η·v
+Adam:   m ← «0,9¦0.9»·m + «0,1¦0.1»·g          s ← «0,999¦0.999»·s + «0,001¦0.001»·g²          w ← w − η · m̂ / (√ŝ + 10⁻⁸)
+m̂ = m / (1 − «0,9¦0.9»ᵏ)          ŝ = s / (1 − «0,999¦0.999»ᵏ)          («k: kaçıncı düzeltme¦k: number of the correction»)
+:::
+
+«Sabit bir gradyanda momentumun hızı g/(1 − 0,9) = 10·g'ye varır. Yani momentum, on kat büyük adım gibi davranmalıdır. Ölçtük: doğrulama yanılgısının 0,10'un altına inmesi kaç tur sürüyor (beş başlangıcın ortancası, yığın 32; –: denenmedi, ×: çoğu 120 turda inemedi)?¦With a constant gradient the speed of momentum reaches g/(1 − 0.9) = 10·g. So momentum should act like a step ten times larger. We measured how many rounds it takes until the validation loss falls below 0.10 (median of five starts, batch 32; –: not tried, ×: most did not get there in 120 rounds):»
+
+| «Adım¦Step» | «0,001¦0.001» | «0,01¦0.01» | «0,03¦0.03» | «0,1¦0.1» | «0,3¦0.3» | 1 |
+|---|
+| SGD | – | – | 97 | 30 | 11 | 5 |
+| «momentum 0,9¦momentum 0.9» | – | 29 | 11 | 6 | 6 | × |
+| Adam | 92 | 11 | 7 | 6 | 5 | 10 |
+
+- «10 kat kuralı tutuyor: SGD 0,1 → 30 tur, momentum 0,01 → 29 tur; SGD 0,3 → 11, momentum 0,03 → 11.¦The rule of ten holds: SGD 0.1 → 30 rounds, momentum 0.01 → 29; SGD 0.3 → 11, momentum 0.03 → 11.»
+- «Adımı iyi seçilince **üçü de** 5–6 turda bitiriyor. Bu küçük ve iyi ölçeklenmiş soruda yöntemin üstünlüğü yok; adımın var.¦With a well-chosen step **all three** finish in 5 to 6 rounds. In this small, well-scaled problem no method is superior; the step is what matters.»
+- «Adam'ın kazancı hoşgörüdür. Beş başlangıcın hepsini en geç 16 turda bitiren adımlar SGD'de 0,3–1, momentumda 0,03–0,3, Adam'da 0,01–0,3 arasıdır. Yazarların önerdiği başlangıç 0,001'dir; bizim 45 düzeltmelik kısa turlarımız için yavaş kaldı.¦What Adam gains is tolerance. The steps that bring all five starts there within 16 rounds are 0.3 to 1 for SGD, 0.03 to 0.3 for momentum and 0.01 to 0.3 for Adam. Its authors suggest 0.001 as a start; for our short rounds of 45 corrections that was slow.»
+- «Bedeli bellektir: momentum ağırlık başına 1, Adam 2 ek sayı tutar. Bilgisayarda önemsizdir. Kartta eğiteceksen 67 ağırlık SGD'yle 268, Adam'la 804 bayt RAM ister.¦The price is memory: momentum keeps 1 more number per weight, Adam 2. On a computer that is nothing. If you train on the board, 67 weights take 268 bytes of RAM with SGD and 804 with Adam.»
+:::end
+
+:::deep «Ezberin izi ve ilaçları¦The trace of overfitting and its remedies»
+:::svg
+<svg viewBox="0 0 760 268"><path d="M34 214L240 214" fill="none" stroke="var(--line)" stroke-width="1"/><text x="27" y="219" text-anchor="end" fill="var(--dim)" font-size="12">«0¦0»</text><path d="M34 139L240 139" fill="none" stroke="var(--line)" stroke-width="1"/><text x="27" y="144" text-anchor="end" fill="var(--dim)" font-size="12">«0,6¦0.6»</text><path d="M34 64L240 64" fill="none" stroke="var(--line)" stroke-width="1"/><text x="27" y="69" text-anchor="end" fill="var(--dim)" font-size="12">«1,2¦1.2»</text><path d="M34 64L65 64L83.1 74.2L96 82.6L106 89.1L114.1 94.4L121 98.8L127 102.6L132.3 105.9L137 109L141.3 111.7L148.7 116.6L152.1 118.7L158 122.6L163.3 126L168 129L172.3 131.7L178 135.1L183.1 138L189 141.2L193 143.2L199 145.9L204.3 148L209 149.8L214.1 151.5L219.3 153.2L224.7 154.8L229.5 156.3L234.8 157.9L240 159.5" fill="none" stroke="var(--accent)" stroke-width="2.6"/><path d="M34 64L65 66.4L83.1 77.2L96 85.1L106 91.1L114.1 96L121 100.2L127 103.9L132.3 107.3L137 110.3L141.3 113L148.7 117.9L152.1 120.2L158 124.2L163.3 127.7L168 130.7L172.3 133.5L178 136.9L183.1 139.8L189 143L193 144.9L199 147.5L204.3 149.5L209 151.1L214.1 152.8L219.3 154.3L224.7 155.8L229.5 157.1L234.8 158.5L240 160" fill="none" stroke="var(--bad)" stroke-width="2.6"/><text x="137" y="20" text-anchor="middle" fill="var(--live)" font-size="16" font-weight="600">«Az öğrenmiş¦Underfitting»</text><text x="137" y="40" text-anchor="middle" fill="var(--dim)" font-size="13">«ikisi de yüksek¦both are high»</text><text x="34" y="233" text-anchor="middle" fill="var(--dim)" font-size="12">1</text><text x="137" y="233" text-anchor="middle" fill="var(--dim)" font-size="12">10</text><text x="240" y="233" text-anchor="middle" fill="var(--dim)" font-size="12">100</text><path d="M286 214L492 214" fill="none" stroke="var(--line)" stroke-width="1"/><text x="279" y="219" text-anchor="end" fill="var(--dim)" font-size="12">«0¦0»</text><path d="M286 139L492 139" fill="none" stroke="var(--line)" stroke-width="1"/><text x="279" y="144" text-anchor="end" fill="var(--dim)" font-size="12">«0,6¦0.6»</text><path d="M286 64L492 64" fill="none" stroke="var(--line)" stroke-width="1"/><text x="279" y="69" text-anchor="end" fill="var(--dim)" font-size="12">«1,2¦1.2»</text><path d="M286 158.6L317 169.4L335.1 179.2L348 186.6L358 192.5L366.1 195.4L373 198.5L379 200.4L384.3 201.7L389 202.6L393.3 203.1L400.7 204.8L404.1 204.4L410 202L415.3 206.2L420 206.3L424.3 207.3L430 207.6L435.1 207.8L441 208.1L445 207.1L451 208.3L456.3 208.7L461 208.7L466.1 207.7L471.3 208.4L476.7 209L481.5 208.8L486.8 208.8L492 209.2" fill="none" stroke="var(--accent)" stroke-width="2.6"/><path d="M286 160.4L317 166.8L335.1 177.3L348 183.4L358 189L366.1 193.1L373 195.6L379 198.1L384.3 200.1L389 199.9L393.3 200.6L400.7 202.8L404.1 202.9L410 200.6L415.3 204.2L420 203.3L424.3 205.2L430 205.5L435.1 205.7L441 206.3L445 205.3L451 206.3L456.3 207L461 206.2L466.1 203.2L471.3 207L476.7 206.8L481.5 206.3L486.8 205.5L492 206.6" fill="none" stroke="var(--bad)" stroke-width="2.6"/><text x="389" y="20" text-anchor="middle" fill="var(--good)" font-size="16" font-weight="600">«Yerinde¦Just right»</text><text x="389" y="40" text-anchor="middle" fill="var(--dim)" font-size="13">«ikisi de alçak, yakın¦both low and close»</text><text x="286" y="233" text-anchor="middle" fill="var(--dim)" font-size="12">1</text><text x="389" y="233" text-anchor="middle" fill="var(--dim)" font-size="12">10</text><text x="492" y="233" text-anchor="middle" fill="var(--dim)" font-size="12">100</text><path d="M538 214L744 214" fill="none" stroke="var(--line)" stroke-width="1"/><text x="531" y="219" text-anchor="end" fill="var(--dim)" font-size="12">«0¦0»</text><path d="M538 139L744 139" fill="none" stroke="var(--line)" stroke-width="1"/><text x="531" y="144" text-anchor="end" fill="var(--dim)" font-size="12">«0,6¦0.6»</text><path d="M538 64L744 64" fill="none" stroke="var(--line)" stroke-width="1"/><text x="531" y="69" text-anchor="end" fill="var(--dim)" font-size="12">«1,2¦1.2»</text><path d="M538 88.6L563 107L577.7 120.3L588.1 130.9L596.1 137.9L602.7 142.9L608.3 146.6L613.1 149.4L621.2 154.7L624.6 156.6L630.6 159.9L635.8 162.7L640.3 164.7L646.2 167.8L651.2 171L657 175.2L662 179.9L666.4 183.6L672.1 187L677.1 189.5L682.1 192.9L687.6 194L692.5 197L697.6 198.5L702.8 199.4L708.1 200.9L713.2 201.4L718.2 201.9L723.5 203L728.6 203.5L733.8 204L738.8 204.2L744 204.7" fill="none" stroke="var(--accent)" stroke-width="2.6"/><path d="M538 88.6L563 104.2L577.7 121.1L588.1 134.8L596.1 143.7L602.7 149.8L608.3 155.5L613.1 159.2L621.2 158.7L624.6 158.9L630.6 160.9L635.8 162.6L640.3 162.7L646.2 164.3L651.2 166.7L657 166.8L662 164L666.4 159.7L672.1 161.2L677.1 156.9L682.1 140.5L687.6 127.9L692.5 132.9L697.6 127.5L702.8 107.1L708.1 109.9L713.2 98.7L718.2 109.4L723.5 100L728.6 88.2L733.8 83.4L738.8 88.7L744 80.5" fill="none" stroke="var(--bad)" stroke-width="2.6"/><text x="641" y="20" text-anchor="middle" fill="var(--bad)" font-size="16" font-weight="600">«Ezberlemiş¦Overfitting»</text><text x="641" y="40" text-anchor="middle" fill="var(--dim)" font-size="13">«ara açılıyor¦the gap opens»</text><text x="538" y="233" text-anchor="middle" fill="var(--dim)" font-size="12">1</text><text x="621.2" y="233" text-anchor="middle" fill="var(--dim)" font-size="12">10</text><text x="704.3" y="233" text-anchor="middle" fill="var(--dim)" font-size="12">100</text><path d="M250 256L276 256" fill="none" stroke="var(--accent)" stroke-width="3"/><text x="284" y="261" fill="var(--ink)" font-size="13">«öğrenme¦learning»</text><path d="M390 256L416 256" fill="none" stroke="var(--bad)" stroke-width="3"/><text x="424" y="261" fill="var(--ink)" font-size="13">«doğrulama¦validation»</text></svg>
+:::
+
+«Üç eğri de aynı sorunun: solda adım çok küçük (0,003), ortada uygun (0,3) ve bol veri, sağda az ve kısmen yanlış etiketli veriyle büyük ağ. Aynı şeyi kartta izle: 67 ağırlıklı bir ağ, yalnız **iki** vantilatörün 24 penceresi, üç etiket bilerek yanlış. Doğrulama sekiz başka vantilatörle. (Bu ikiliyi ve başlangıcı, etki açık görünsün diye seçtik; 72 değişik denemenin 56'sında doğrulama yanılgısı sonda en iyi hâlinin 1,3 katını geçti.)¦All three belong to the same problem: on the left the step is too small (0.003), in the middle it fits (0.3) with plenty of data, on the right a large network with few data, some labelled wrongly. Watch it on the board: a network of 67 weights, only 24 windows of **two** fans, three labels wrong on purpose. Validation uses eight other fans. (We chose this pair and this start to show the effect clearly; in 56 of 72 different trials the validation loss at the end was more than 1.3 times its best value.)»
+
+:::run
+// «--- sanal vantilatör: bu bölümü okumadan geçebilirsin ---¦--- the virtual fan: you may skip this part ---»
+const int N = 64;                          // «bir pencere: 0,32 saniyede 64 ölçüm¦one window: 64 readings in 0.32 seconds»
+int x[N], f[4];                            // «ölçümler ve onların özeti¦the readings and their summary»
+unsigned dice;
+enum { GOOD, GUM, RUB };
+
+int noise(int most) {                      // -most ... +most
+  dice ^= dice << 7;  dice ^= dice >> 9;  dice ^= dice << 8;
+  return (int)(dice % (2 * most + 1)) - most;
+}
+void roll(unsigned start) { dice = start ? start : 1;  noise(1);  noise(1); }
+int wave(unsigned turn) {                  // «dalga: 65536 = bir tur¦a wave: 65536 = one turn»
+  int t = turn >> 8, y = (t & 127) * (128 - (t & 127)) / 32;
+  return t < 128 ? y : -y;
+}
+
+void record(int fan, int state, int number) {      // «x'i doldurur¦fills x»
+  roll(fan * 7919u + 1);
+  int gain = 100 + noise(40), tilt = noise(200), rest = 30 + noise(20), hiss = 50 + noise(30);
+  unsigned bell = 22000 + noise(7000);
+  roll(fan * 331u + state * 5003u + number * 97u + 7);
+  unsigned step = 6550 + noise(1600), turn = dice, ring = 0;
+  int gum = 55 + noise(30), knock = 75 + noise(50), hit = 0;
+  long swing = (long)(rest + (state == GUM ? gum : 0)) * (step / 32) * (step / 32) / 40000;
+  for (int n = 0; n < N; n++) {
+    unsigned before = turn;
+    turn += step;
+    if (state == RUB && turn < before) { hit = knock;  ring = 16384; }
+    else { hit -= hit / 4;  ring += bell; }
+    long v = swing * wave(turn) + rest / 2 * wave(3 * turn) + (long)hit * wave(ring);
+    x[n] = tilt + v / 32 * gain / 100 + noise(hiss);
+  }
+}
+
+void features() {                          // «64 sayıdan 4 sayı¦4 numbers out of 64»
+  long sum = 0, squares = 0, jumps = 0;
+  for (int n = 0; n < N; n++) sum += x[n];
+  int mean = sum / N;
+  f[1] = f[3] = 0;
+  for (int n = 0; n < N; n++) {
+    int d = x[n] - mean;
+    squares += (long)d * d;
+    f[1] = max(f[1], abs(d));
+    if (n) { jumps += abs(x[n] - x[n - 1]);  f[3] += (d >= 0) != (x[n - 1] - mean >= 0); }
+  }
+  f[0] = sqrt(squares / N);
+  f[2] = jumps / (N - 1);
+}
+
+// «--- az veri, çok ağırlık ---¦--- few data, many weights ---»
+const int LEARN = 24, CHECK = 24, H = 8;
+const float RATE = 0.1;
+int data_[LEARN + CHECK][4];
+byte label[LEARN + CHECK];
+const int MEAN[] = {199, 357, 151, 18}, SPREAD[] = {115, 189, 83, 7};
+struct Net { float in[H][5], out[3][H + 1]; } net, best;       // «8·5 + 3·9 = 67 ağırlık¦8·5 + 3·9 = 67 weights»
+float h[H], p[3];
+
+void guess(const int *d) {
+  float top = -1e9, all = 0;
+  for (int i = 0; i < H; i++) {
+    h[i] = net.in[i][4];
+    for (int j = 0; j < 4; j++) h[i] += net.in[i][j] * d[j] / 100;
+    h[i] = max(h[i], 0.0f);                                    // ReLU
+  }
+  for (int k = 0; k < 3; k++) {
+    p[k] = net.out[k][H];
+    for (int i = 0; i < H; i++) p[k] += net.out[k][i] * h[i];
+    top = max(top, p[k]);
+  }
+  for (float &q : p) all += q = exp(q - top);
+  for (float &q : p) q /= all;
+}
+
+void teach(int n) {
+  guess(data_[n]);
+  float back[H] = {0};
+  for (int k = 0; k < 3; k++) {
+    float d = p[k] - (k == label[n]);
+    for (int i = 0; i < H; i++) { back[i] += d * net.out[k][i];  net.out[k][i] -= RATE * d * h[i]; }
+    net.out[k][H] -= RATE * d;
+  }
+  for (int i = 0; i < H; i++) if (h[i] > 0) {
+    for (int j = 0; j < 4; j++) net.in[i][j] -= RATE * back[i] * data_[n][j] / 100;
+    net.in[i][4] -= RATE * back[i];
+  }
+}
+
+float loss(int from, int to, int &right) {
+  float sum = 0;
+  right = 0;
+  for (int n = from; n < to; n++) {
+    guess(data_[n]);
+    sum -= log(max(p[label[n]], 1e-9f));
+    right += p[label[n]] == max(max(p[0], p[1]), p[2]);
+  }
+  return sum / (to - from);
+}
+
+void setup() {
+  Serial.begin(9600);
+  for (int n = 0; n < LEARN + CHECK; n++) {          // «öğrenme: yalnız 2 vantilatör; doğrulama: 8 başka vantilatör¦learning: only 2 fans; validation: 8 other fans»
+    label[n] = n % 3;
+    record(n < LEARN ? 5 + n / 12 : 17 + n / 3, label[n], n < LEARN ? n % 12 / 3 : 1);
+    features();
+    for (int j = 0; j < 4; j++) data_[n][j] = 100L * (f[j] - MEAN[j]) / SPREAD[j];
+  }
+  const byte WRONG[] = {3, 10, 17};
+  for (byte n : WRONG) label[n] = (label[n] + 1) % 3;     // «üç yanlış etiket¦three wrong labels»
+  roll(4);
+  float *w = (float *)&net;
+  for (unsigned i = 0; i < sizeof net / sizeof(float); i++) w[i] = noise(100) / 100.0;
+  Serial.println("«tur   ogrenme        dogrulama¦round learning       validation»");
+}
+
+void loop() {
+  static int round_ = 0, bestRound = 0, r1, r2;
+  static float lowest = 1e9;
+  if (round_ == 100) return;
+  round_++;
+  for (int n = 0; n < LEARN; n++) teach(n);
+  float a = loss(0, LEARN, r1), b = loss(LEARN, LEARN + CHECK, r2);
+  if (b < lowest) { lowest = b;  bestRound = round_;  best = net; }       // «en iyisini sakla¦keep the best one»
+  if (round_ == 1 || round_ == 2 || round_ == 5 || round_ % 10 == 0) {
+    Serial.print(round_);
+    Serial.print('\t');  Serial.print(a, 2);  Serial.print("  ");  Serial.print(r1);  Serial.print("/24");
+    Serial.print('\t');  Serial.print(b, 2);  Serial.print("  ");  Serial.print(r2);  Serial.println("/24");
+  }
+  if (round_ == 100) {
+    net = best;
+    Serial.print("«sakladigimiz tur¦the round we kept»: ");
+    Serial.print(bestRound);
+    Serial.print(",  «yanilgi¦loss» ");
+    Serial.println(loss(LEARN, LEARN + CHECK, r2), 2);
+  }
+}
+:::
+
+«Yirminci turda doğrulama 24'te 22 biliyor. Yüzüncü turda öğrenme yanılgısı üçte birine inmiş, doğrulama yanılgısı iki katına çıkmış ve 18'e düşmüş. Yanılgının doğru sayısından daha hızlı bozulduğuna dikkat et: model yanıldığı yerde giderek daha **emin** oluyor.¦At round 20 validation gets 22 of 24. At round 100 the learning loss has fallen to a third, the validation loss has doubled, and only 18 are right. Notice that the loss gets worse faster than the number of right answers: where the model is wrong, it becomes more and more **certain**.»
+
+«Hangi ilaç ne kadar işe yarar? 403 ağırlıklı ağı (4–16–16–3) sekiz ayrı vantilatör ikilisinin 60'ar penceresiyle, altı yanlış etiketle, 300 tur eğittik (çok verili iki satırda düzeltme sayısı aynı kalsın diye 50 ve 75 tur). Sayılar 16 yeni vantilatördeki başarının ortalaması:¦Which remedy helps how much? We trained the network with 403 weights (4–16–16–3) on 60 windows each of eight different pairs of fans, six labels wrong, for 300 rounds (50 and 75 rounds in the two rows with more data, so that the number of corrections stays the same). The figures are the mean success on 16 new fans:»
+
+| «İlaç¦Remedy» | «sona kadar eğit¦train to the end» | «en iyi turu sakla¦keep the best round» |
+|---|
+| «hiçbiri¦none» | «%80¦80%» | «%85¦85%» |
+| «ağırlık cezası λ = 0,01¦weight penalty λ = 0.01» | «%86¦86%» | «%87¦87%» |
+| «çoğaltma: 5 değişik kopya¦augmentation: 5 changed copies» | «%87¦87%» | «%88¦88%» |
+| «küçük ağ (4–3–3, 27 ağırlık)¦small network (4–3–3, 27 weights)» | «%87¦87%» | «%88¦88%» |
+| «dört kat veri: 8 vantilatör¦four times the data: 8 fans» | «%94¦94%» | «%95¦95%» |
+
+- «**Ağırlık cezası (L2):** yanılgıya (λ/2)·Σw² eklenir, her düzeltme ağırlığı biraz sıfıra çeker: w ← w − η·(g + λ·w). Büyük ağırlık keskin sınır demektir; ceza sınırı yumuşatır. λ fazlaysa model hiç öğrenemez (bizde 0,1'de başarı %66–83'e düştü).¦**Weight penalty (L2):** (λ/2)·Σw² is added to the loss, so every correction pulls the weights a little towards zero: w ← w − η·(g + λ·w). Large weights mean sharp borders; the penalty softens them. With too large a λ the model cannot learn at all (with 0.1 our success fell to 66–83%).»
+- «**Seyreltme (dropout):** eğitimde her düzeltmede birimlerin rastgele bir bölümü kapatılır; hiçbir birim tek bir komşuya güvenemez. Çıkarımda hepsi açıktır, kartta bedeli yoktur. Birkaç birimlik ağlarda kapatacak pek birim yoktur; bu yüzden burada denemedik.¦**Dropout:** in every correction a random share of the units is switched off, so no unit can rely on a single neighbour. For inference all are on, and it costs nothing on the board. With only a few units there is little to switch off, so we did not try it here.»
+- «**Erken durdurma** bedava bir ilaçtır ama doğrulama verisi ister. Tek bir kötü turda durma; “en iyiden beri 10 tur geçti” gibi bir **sabır** koy.¦**Early stopping** is a free remedy, but it needs validation data. Do not stop after a single bad round; set a **patience** such as “10 rounds since the best”.»
+- «**En güçlü ilaç veri**, özellikle çeşitli veridir. Ötekiler yokluğunu hafifletir.¦**The strongest medicine is data**, varied data above all. The others soften the lack of it.»
+:::end
+
+:::deep «Ayar ararken kendini kandırma¦Do not fool yourself while tuning»
+«Adım, yığın, birim sayısı, λ… Izgara gibi her birleşimi denemek hızla çoğalır: 5 ayarın 4'er değeri 4⁵ = 1024 eğitim eder. **Rastgele arama** daha verimlidir: her denemede bütün ayarları rastgele çek, adım ve λ gibi katlarla değişenleri logaritmik ölçekte (10⁻³ … 10⁻¹). Önemsiz bir ayar varsa ızgara aynı önemli değeri tekrar tekrar dener, rastgele arama her seferinde yenisini.¦Step, batch, number of units, λ… Trying every combination like a grid grows fast: 4 values of 5 settings make 4⁵ = 1024 trainings. **Random search** is more efficient: draw all settings at random in each trial, those that change by factors, such as step and λ, on a logarithmic scale (10⁻³ … 10⁻¹). If one setting does not matter, a grid tries the same value of the important one again and again, while random search tries a new one each time.»
+
+«Ama ne kadar çok denersen, doğrulama verisi o kadar “görülmüş” olur. Kırk rastgele ayarla (120 öğrenme, 48 doğrulama penceresi) denedik:¦But the more you try, the more the validation data have been “seen”. We tried forty random settings (120 windows for learning, 48 for validation):»
+
+| | «doğrulama¦validation» | «sınama (960 pencere)¦test (960 windows)» |
+|---|
+| «40 ayarın ortalaması¦mean of 40 settings» | «%88¦88%» | «%87¦87%» |
+| «doğrulamada birinci olan üç ayar¦the three settings that came first» | «%100, %100, %100¦100%, 100%, 100%» | «%97, %96, %96¦97%, 96%, 96%» |
+
+«Ortalamada iki sütun aynıdır; **kazananlarda** doğrulama 3–4 puan iyimserdir, çünkü onları biraz da şanslarıyla seçtin. Raporlanacak sayı sınamanınkidir ve bir kez bakılır. Berabere kalanlardan **en küçük** modeli al.¦On average both columns agree; for the **winners** validation is 3 to 4 points too optimistic, because you chose them partly for their luck. The number to report is the one of the test, and you look at it once. Of settings that tie, take the **smallest** model.»
+
+1. «Önce en küçük modelle ve varsayılan ayarlarla uçtan uca çalıştır. Birkaç örneği ezberleyebiliyor mu? Ezberleyemiyorsa programda büyük olasılıkla hata vardır.¦First run everything end to end with the smallest model and default settings. Can it learn a handful of examples by heart? If not, there is most likely a bug.»
+2. «Adımı bul. Goodfellow ve arkadaşları (bölüm 11.4.1), tek bir ayara vaktin varsa onun öğrenme hızı olmasını öğütler.¦Find the step. Goodfellow et al. (section 11.4.1) advise that if you have time for one setting only, it should be the learning rate.»
+3. «Eğrilere bak: az öğrenme mi, ezber mi? İlacını ona göre seç.¦Look at the curves: underfitting or overfitting? Choose the remedy accordingly.»
+4. «Her denemenin ayarını, tohumunu ve veri sürümünü yaz. Aynı ayar başka tohumla kaç puan oynuyor? Ondan küçük farkı kazanç sayma.¦Write down settings, seed and version of the data for every trial. How many points does the same setting move with another seed? Do not count smaller differences as a gain.»
+
+«**Hazır ağdan başlamak** (aktarmalı öğrenme): resim ve seste, büyük bir veriyle eğitilmiş ağın ilk katmanları kenar, doku, tını gibi genel özetler çıkarır. Onları dondurup yalnız son katmanı kendi örneklerinle eğitirsen, sıfırdan başlamaktan çok daha az örnek gerekir. Titreşim gibi sinyallerde uygun bir hazır ağ bulamayabilirsin; orada elle seçilmiş [özellikler](lesson:07-15-features) benzer bir iş görür.¦**Starting from a trained network** (transfer learning): for pictures and sound, the first layers of a network trained on a large data set work out general summaries such as edges, textures and tones. If you freeze them and train only the last layer with your own examples, you need far fewer examples than when starting from nothing. For signals such as vibration you may not find a suitable network; there [features](lesson:07-15-features) chosen by hand do a similar job.»
+
+«**Nerede eğitmeli?** Bilgisayarda ya da bulutta. Kart da yapabilir, yukarıda gördün, ama ağırlık, gradyan ve örnekleri RAM'de tutmak ister ve yanlış öğrenirse kimse görmez. Karta giden, sınanmış ve dondurulmuş modeldir.¦**Where to train?** On a computer or in the cloud. The board can do it too, as you saw above, but it has to keep weights, gradients and examples in RAM, and if it learns something wrong nobody notices. What goes onto the board is a model that has been tested and frozen.»
+:::end
+
+:::sources
+- I. Goodfellow, Y. Bengio, A. Courville, *Deep Learning*, MIT Press, 2016, «bölüm 7.1.1 (L2 cezası), 7.8 (erken durdurma), 7.12 (dropout)¦sections 7.1.1 (L2 penalty), 7.8 (early stopping), 7.12 (dropout)» <https://www.deeplearningbook.org/contents/regularization.html>
+- I. Goodfellow, Y. Bengio, A. Courville, *Deep Learning*, «bölüm 8.1.3 (yığın), 8.3 (SGD, momentum), 8.5.3 (Adam)¦sections 8.1.3 (batches), 8.3 (SGD, momentum), 8.5.3 (Adam)» <https://www.deeplearningbook.org/contents/optimization.html>
+- I. Goodfellow, Y. Bengio, A. Courville, *Deep Learning*, «bölüm 11.4 (ayar arama)¦section 11.4 (choosing settings)» <https://www.deeplearningbook.org/contents/guidelines.html>
+- I. Goodfellow, Y. Bengio, A. Courville, *Deep Learning*, «bölüm 15.2 (aktarmalı öğrenme)¦section 15.2 (transfer learning)» <https://www.deeplearningbook.org/contents/representation.html>
+- D. P. Kingma, J. Ba, *Adam: A Method for Stochastic Optimization*, ICLR 2015, «algoritma 1¦algorithm 1» <https://arxiv.org/abs/1412.6980>
+:::

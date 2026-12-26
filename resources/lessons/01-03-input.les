@@ -1,0 +1,291 @@
+track: start
+title: «Düğme oku: pin dinliyor¦Read a button: the pin listens»
+goal: «Bir düğmenin basılı olup olmadığını okuyabilir ve basılıyken neden LOW okunduğunu açıklayabilirsin.¦You can read whether a button is pressed and explain why a pressed button reads LOW.»
+minutes: 10
+words: «Giriş¦Input» = «Gerilimi dinleyen, kendisi vermeyen pin¦A pin that listens to a voltage and gives none»; INPUT_PULLUP = «Giriş, ama içindeki direnç pini HIGH'da tutar¦An input that a resistor inside the chip holds at HIGH»; «Direnç¦Resistor» = «Elektriğin geçmesini zorlaştıran parça: az elektrik geçirir¦A part that makes it hard for electricity to pass: only a little gets through»; GND = «0 volt: elektriğin geri döndüğü uç¦0 volts: the contact where the electricity returns»
+---
+«Önceki derste pin **konuşuyordu**: gerilim verip LED'i yaktı. Bu derste pin **dinliyor**. Üzerinde gerilim var mı, yok mu, yalnız ona bakar. Varsa `HIGH`, yoksa `LOW` der.¦In the last lesson the pin was **talking**: it gave a voltage and lit the LED. In this lesson the pin **listens**. It only looks whether there is a voltage on it. If there is, it says `HIGH`; if not, `LOW`.»
+
+## «Düğme nasıl anlaşılır?¦How does the pin notice the button?»
+«Yaylı bir kapı düşün. Kimse itmezse yay kapıyı hep aynı yerde tutar. Sen itince kapı açılır, bırakınca yay geri getirir. Çipin içinde pini `HIGH`'da tutan böyle bir yay vardır: 5 volta bağlı bir **direnç**. Direnç zayıf çeker. Düğmeye basınca pin doğrudan 0 volta (GND) bağlanır ve bu bağlantı dirençten çok daha güçlüdür.¦Think of a door with a spring. If nobody pushes, the spring always keeps the door in the same place. You push and it opens; you let go and the spring brings it back. The chip has such a spring that keeps the pin at `HIGH`: a **resistor** connected to 5 volts. It pulls only weakly. When you press the button, the pin is connected straight to 0 volts (GND), and that connection is much stronger than the resistor.»
+
+:::svg
+<svg viewBox="0 0 760 312">
+<text x="185" y="24" text-anchor="middle" fill="var(--ink)" font-size="17" font-weight="600">«Basılı değil¦Not pressed»</text>
+<text x="565" y="24" text-anchor="middle" fill="var(--ink)" font-size="17" font-weight="600">«Basılı¦Pressed»</text>
+<g fill="var(--side)" stroke="var(--line)" stroke-width="2"><rect x="15" y="40" width="225" height="256" rx="12"/><rect x="395" y="40" width="225" height="256" rx="12"/></g>
+<text x="30" y="64" fill="var(--dim)" font-size="14">«çipin içi¦inside the chip»</text><text x="410" y="64" fill="var(--dim)" font-size="14">«çipin içi¦inside the chip»</text>
+<g fill="none" stroke="var(--live)" stroke-width="4"><path d="M85 108V122M85 166V200H315V212"/><path d="M465 108V122"/></g>
+<g fill="none" stroke="var(--dim)" stroke-width="4"><path d="M465 166V200H695V268"/><path d="M315 244V268"/></g>
+<g fill="var(--on)" stroke="var(--accent)" stroke-width="2"><rect x="76" y="122" width="18" height="44" rx="3"/><rect x="456" y="122" width="18" height="44" rx="3"/></g>
+<text x="85" y="100" text-anchor="middle" fill="var(--live)" font-size="16" font-weight="600">5 V</text><text x="465" y="100" text-anchor="middle" fill="var(--live)" font-size="16" font-weight="600">5 V</text>
+<text x="104" y="149" fill="var(--ink)" font-size="14">«direnç: zayıf yay¦resistor: weak spring»</text><text x="484" y="149" fill="var(--ink)" font-size="14">«direnç: zayıf yay¦resistor: weak spring»</text>
+<g fill="var(--accent)"><rect x="232" y="191" width="18" height="18" rx="3"/><rect x="612" y="191" width="18" height="18" rx="3"/></g>
+<text x="262" y="188" fill="var(--ink)" font-size="15" font-weight="600">D2</text><text x="642" y="188" fill="var(--ink)" font-size="15" font-weight="600">D2</text>
+<g fill="var(--ink)"><circle cx="315" cy="214" r="5"/><circle cx="315" cy="244" r="5"/><circle cx="695" cy="214" r="5"/><circle cx="695" cy="244" r="5"/></g>
+<path d="M315 244L338 218" stroke="var(--ink)" stroke-width="4"/><path d="M695 244V214" stroke="var(--good)" stroke-width="7"/>
+<text x="302" y="236" text-anchor="end" fill="var(--ink)" font-size="14">«düğme¦button»</text><text x="682" y="236" text-anchor="end" fill="var(--ink)" font-size="14">«düğme¦button»</text>
+<g stroke="var(--dim)" stroke-width="3"><path d="M301 269H329M306 276H324M311 283H319"/><path d="M681 269H709M686 276H704M691 283H699"/></g>
+<text x="336" y="286" fill="var(--dim)" font-size="14">GND</text><text x="716" y="286" fill="var(--dim)" font-size="14">GND</text>
+<text x="127" y="256" text-anchor="middle" fill="var(--ink)" font-size="15">«pin 5 V görür¦the pin sees 5 V»</text><text x="127" y="280" text-anchor="middle" fill="var(--live)" font-size="18" font-weight="700">HIGH</text>
+<text x="507" y="256" text-anchor="middle" fill="var(--ink)" font-size="15">«pin 0 V görür¦the pin sees 0 V»</text><text x="507" y="280" text-anchor="middle" fill="var(--ink)" font-size="18" font-weight="700">LOW</text>
+</svg>
+:::
+
+- «Düğme **basılı değil**: pini yalnız direnç çeker, pin `HIGH` okur.¦Button **not pressed**: only the resistor pulls the pin, and it reads `HIGH`.»
+- «Düğme **basılı**: GND kazanır, pin `LOW` okur.¦Button **pressed**: GND wins, and the pin reads `LOW`.»
+
+«Yani basılı düğme `LOW` demektir. Ters gibi görünür ama nedeni bu kadar basittir.¦So a pressed button means `LOW`. It looks upside down, but the reason is this simple.»
+
+## «Dene¦Try it»
+«`Çalıştır`'a bas, sonra **Bas: D2** düğmesini basılı tut. LED'in ne zaman söndüğüne bak.¦Press `Run`, then hold the **Press D2** button. Watch when the LED goes out.»
+
+:::run D2
+void setup() {
+  pinMode(2, INPUT_PULLUP);          // «pin 2 dinler, içindeki direnç açık¦pin 2 listens, its resistor is on»
+  pinMode(13, OUTPUT);               // «pin 13 LED'i sürer¦pin 13 drives the LED»
+}
+
+void loop() {
+  digitalWrite(13, digitalRead(2));  // «pin 2'de ne okursan pin 13'e onu yaz¦write to pin 13 what you read on pin 2»
+}
+:::
+
+- «`pinMode(2, INPUT_PULLUP)` pini giriş yapar ve içindeki direnci açar.¦`pinMode(2, INPUT_PULLUP)` makes the pin an input and switches on the resistor inside.»
+- «`digitalRead(2)` o anda pine bakar ve `HIGH` ya da `LOW` verir.¦`digitalRead(2)` looks at the pin right now and gives `HIGH` or `LOW`.»
+- «İçteki parantez önce yapılır: önce oku, sonra yaz. `loop` durmadan döndüğü için pin saniyede binlerce kez okunur.¦The inner bracket is done first: read, then write. Because `loop` never stops, the pin is read thousands of times per second.»
+
+:::note
+«Gerçek kartta düğmenin bir ucunu **D2**'ye, öbür ucunu **GND**'ye tak. Başka parça gerekmez, çünkü direnç çipin içindedir. Gerçek düğme basılırken kısa bir an titrer; basışları sayacaksan [düğme sıçraması](lesson:04-02-debounce) dersine bak.¦On a real board connect one side of the button to **D2** and the other side to **GND**. No other part is needed, because the resistor is inside the chip. A real button trembles for a moment when it is pressed; if you want to count presses, see [button bounce](lesson:04-02-debounce).»
+:::
+
+## «Yay olmasaydı?¦What if there were no spring?»
+«`INPUT_PULLUP` yerine yalnız `INPUT` yazarsan direnç kapalı kalır. Düğme basılı değilken pin hiçbir yere bağlı olmaz; “havada” kalır. O zaman yakındaki kabloların ve elinin etkisiyle bazen `HIGH`, bazen `LOW` okur. Yaysız kapının rüzgârda sallanması gibi.¦If you write only `INPUT` instead of `INPUT_PULLUP`, the resistor stays off. While the button is not pressed, the pin is connected to nothing; it “floats”. Cables nearby or your hand then make it read sometimes `HIGH`, sometimes `LOW`, like a door without a spring that swings in the wind.»
+
+:::task
+«Programda `!` işareti “tersi” demektir. `digitalRead(2)` önüne `!` koy: `digitalWrite(13, !digitalRead(2));` Çalıştırmadan önce ne olacağını söyle, sonra dene.¦In a program the sign `!` means “the opposite”. Put `!` in front of `digitalRead(2)`: `digitalWrite(13, !digitalRead(2));` Say what will happen before you run it, then try.»
+:::
+
+:::quiz «Düğme D2 ile GND arasında, pin INPUT_PULLUP. Düğme basılıyken digitalRead(2) ne verir?¦The button is between D2 and GND, the pin is INPUT_PULLUP. What does digitalRead(2) give while the button is pressed?»
+- [ ] «HIGH, çünkü düğmeye basmak “açmak” demektir.¦HIGH, because pressing a button means “on”.» => «Pin “basıldı” diye bir şey bilmez, yalnız gerilime bakar. Basınca GND'ye, yani 0 volta bağlanır.¦The pin knows nothing about “pressed”; it only looks at the voltage. Pressing connects it to GND, which is 0 volts.»
+- [x] «LOW, çünkü pin doğrudan 0 volta bağlanır.¦LOW, because the pin is connected straight to 0 volts.» => «Doğru. İçteki direnç zayıf çektiği için GND kazanır.¦Right. The resistor inside pulls only weakly, so GND wins.»
+- [ ] «Bazen HIGH, bazen LOW.¦Sometimes HIGH, sometimes LOW.» => «Bu, dirençsiz ve hiçbir yere bağlı olmayan pinde olur. Burada pin her an bir yere bağlıdır.¦That happens on a pin without a resistor that is connected to nothing. Here the pin always has a connection.»
+:::
+
+:::quiz «Pin INPUT ayarında ve ucunda hiçbir şey yok. Ne okursun?¦A pin is set to INPUT and nothing is connected to it. What do you read?»
+- [ ] «Hep LOW; gerilim veren bir şey yok.¦Always LOW; nothing gives it a voltage.» => «LOW için pinin 0 volta **bağlı** olması gerekir. Boş uç 0 volt değildir, belirsizdir.¦For LOW the pin must be **connected** to 0 volts. An open contact is not 0 volts; it is undefined.»
+- [x] «Belli olmaz; değer rastgele değişebilir.¦You cannot know; the value may change at random.» => «Evet. Bu yüzden girişte hep bir yay, yani direnç bulunur.¦Yes. That is why an input always gets a spring, that is, a resistor.»
+- [ ] «Program hata verir.¦The program reports an error.» => «Derleyici pine ne bağladığını bilemez. Bu yüzden bu hata sessizdir ve zor bulunur.¦The compiler cannot know what you connected to the pin. That is why this mistake is silent and hard to find.»
+:::
+
+:::quiz «Pin INPUT_PULLUP ayarında ve ucunda hiçbir şey yok. Ne okursun?¦A pin is set to INPUT_PULLUP and nothing is connected to it. What do you read?»
+- [x] «Hep HIGH.¦Always HIGH.» => «Doğru. Yay pini 5 volta çeker ve karşısında kimse yoktur. Takılı olmayan bir düğme, basılmamış bir düğme gibi görünür.¦Right. The spring pulls the pin to 5 volts and nothing works against it. A button that is not there looks like a button that is not pressed.»
+- [ ] «Hep LOW.¦Always LOW.» => «LOW için pinin GND'ye bağlanması gerekir; burada GND'ye giden bir yol yok.¦For LOW the pin must be connected to GND; here there is no way to GND.»
+- [ ] «Rastgele bir değer.¦A random value.» => «Bu, yaysız pinde, yani yalnız `INPUT` yazınca olur.¦That happens without the spring, when you write only `INPUT`.»
+:::
+
+## «Sık yapılan hatalar¦Common mistakes»
+| «Ne görüyorsun?¦What do you see?» | «Neden?¦Why?» | «Çare¦Cure» |
+|---|
+| «Düğmeye basıyorsun, hiçbir şey değişmiyor.¦You press the button and nothing changes.» | «Düğmenin öbür ucu GND yerine 5V'a takılı. Pin her iki durumda da `HIGH` okur.¦The other side of the button goes to 5V instead of GND. The pin reads `HIGH` in both cases.» | «O ucu GND'ye tak.¦Connect that side to GND.» |
+| «Elini yaklaştırınca LED titriyor.¦The LED flickers when your hand comes near.» | «`INPUT` yazılmış; pin havada kalmış.¦It says `INPUT`; the pin is floating.» | «`INPUT_PULLUP` yaz.¦Write `INPUT_PULLUP`.» |
+| «Hiç basmadan hep basılı okuyor.¦It always reads “pressed”.» | «Dört ayaklı küçük düğmede ayaklar ikişer ikişer içeriden bağlıdır; iki kabloyu aynı çifte takmışsın.¦The legs of a small four-legged button are joined inside in pairs, and both wires sit on the same pair.» | «Düğmeyi çeyrek tur döndür.¦Turn the button by a quarter.» |
+| «Basınca yanacağına sönüyor.¦The LED goes out instead of on.» | «Basılı düğme `LOW`'dur.¦A pressed button is `LOW`.» | «Önüne `!` koy.¦Put a `!` in front.» |
+
+## «Kısaca¦In short»
+- «Giriş pini yalnız dinler: gerilim varsa `HIGH`, 0 voltsa `LOW`.¦An input pin only listens: `HIGH` for a voltage, `LOW` for 0 volts.»
+- «Her düğmeye bir yay gerekir. `INPUT_PULLUP` çipin içindekini açar.¦Every button needs a spring. `INPUT_PULLUP` switches on the one inside the chip.»
+- «Düğme D2 ile GND arasında durur; basılıyken `LOW` okunur.¦The button sits between D2 and GND; while it is pressed you read `LOW`.»
+- «Boştaki pine güvenilmez.¦Never trust a pin that is connected to nothing.»
+
+«Python mu yazıyorsun? Aynı konu MicroPython ile: [Pinler: ışık yak, düğme oku](lesson:14-02-pins).¦Do you write Python? The same subject in MicroPython: [Pins: light a lamp, read a button](lesson:14-02-pins).»
+
+:::deep «İç direnç kaç ohm, ne kadar akım geçer?¦How big is the internal resistor and how much current flows?»
+«ATmega328P'nin veri sayfası iç direnç için tek bir sayı değil, bir aralık verir: **20 kΩ ile 50 kΩ** arası. Düğmeye basılıyken dirençten geçen akım Ohm yasasıyla bulunur:¦The data sheet of the ATmega328P gives not one value for the internal resistor but a range: **20 kΩ to 50 kΩ**. Ohm's law gives the current through it while the button is pressed:»
+
+:::math
+I = V / R
+«5 V / 20 kΩ = 0,25 mA¦5 V / 20 kΩ = 0.25 mA»
+«5 V / 50 kΩ = 0,10 mA¦5 V / 50 kΩ = 0.10 mA»
+:::
+
+«Pin yazmaçlarla ayarlanır: `DDRx` biti 0 (giriş) ve `PORTx` biti 1 olunca direnç açılır. `INPUT` ayarında `PORTx` biti de 0'dır.¦Registers set up the pin: the resistor is on when the `DDRx` bit is 0 (input) and the `PORTx` bit is 1. With `INPUT` the `PORTx` bit is 0 as well.»
+
+«**Ne kadar kaçak kaldırır?** Nemli bir kablo pinden GND'ye kaçak direnç R oluşturursa iç direnç R_PU ile bir gerilim bölücü kurar. Pinin kesin `HIGH` okuması için en az 0,6 × V_CC gerekir:¦**How much leakage can it stand?** If a damp cable forms a leakage resistance R from the pin to GND, it makes a voltage divider with the internal resistor R_PU. A guaranteed `HIGH` needs at least 0.6 × V_CC:»
+
+:::math
+R / (R + R_PU) ≥ «0,6¦0.6»   →   R ≥ «1,5¦1.5» × R_PU
+«R_PU = 50 kΩ için R ≥ 75 kΩ¦for R_PU = 50 kΩ:  R ≥ 75 kΩ»
+:::
+
+«Kaçak bundan küçükse, uzun kabloda ya da ıslak yerde, iç direnç yetmez; dışarıya daha küçük bir [direnç](lesson:03-04-pull-resistors) konur. Bedeli, düğmeye basılıyken daha çok akım çekmesidir. Pinin kendi giriş kaçağı en çok 1 µA'dir: 50 kΩ üzerinde yalnız 50 mV düşürür, önemsizdir.¦If the leakage resistance is lower, on long cables or in wet places, the internal resistor is not enough and a smaller [resistor](lesson:03-04-pull-resistors) is added outside. The price is more current while the button is pressed. The input leakage of the pin itself is at most 1 µA; across 50 kΩ that is only 50 mV and does not matter.»
+:::end
+
+:::deep «HIGH kaç voltta başlar? V_IL, V_IH ve histerezis¦At how many volts does HIGH begin? V_IL, V_IH and hysteresis»
+«Çip için iki sınır vardır. **V_IL** altındaki her gerilim kesin `LOW`, **V_IH** üstündeki her gerilim kesin `HIGH` okunur. Aradaki bölge için veri sayfası söz vermez.¦The chip has two limits. Every voltage below **V_IL** is guaranteed to read `LOW`, every voltage above **V_IH** is guaranteed to read `HIGH`. For the region between them the data sheet makes no promise.»
+
+:::svg
+<svg viewBox="0 0 760 356">
+<rect x="70" y="30" width="60" height="96" fill="var(--live)" fill-opacity="0.45"/><rect x="70" y="126" width="60" height="72" fill="var(--bad)" fill-opacity="0.3"/><rect x="70" y="198" width="60" height="72" fill="var(--line)"/>
+<rect x="70" y="30" width="60" height="240" fill="none" stroke="var(--ink)" stroke-width="1.5"/>
+<g fill="var(--ink)" font-size="14" text-anchor="end"><text x="60" y="35">5 V</text><text x="60" y="131">«3,0 V¦3.0 V»</text><text x="60" y="203">«1,5 V¦1.5 V»</text><text x="60" y="275">0 V</text></g>
+<g fill="var(--ink)" font-size="15"><text x="142" y="83">«kesin HIGH¦surely HIGH»</text><text x="142" y="167">«belirsiz¦no promise»</text><text x="142" y="239">«kesin LOW¦surely LOW»</text></g>
+<text x="142" y="126" fill="var(--dim)" font-size="13">V_IH</text><text x="142" y="203" fill="var(--dim)" font-size="13">V_IL</text>
+<path d="M330 270V30M330 270H735" stroke="var(--dim)" stroke-width="1.5" fill="none"/>
+<path d="M330 144H725M330 169H725" stroke="var(--dim)" stroke-width="1.5" stroke-dasharray="5 5" fill="none"/>
+<path d="M345 270L535 30L725 270" stroke="var(--accent)" stroke-width="3" fill="none"/>
+<text x="338" y="137" fill="var(--ink)" font-size="14">«2,6 V¦2.6 V» ↑</text><text x="722" y="162" text-anchor="end" fill="var(--ink)" font-size="14">«2,1 V¦2.1 V» ↓</text>
+<text x="535" y="20" text-anchor="middle" fill="var(--accent)" font-size="14">«pindeki gerilim¦voltage on the pin»</text>
+<circle cx="444.8" cy="144" r="5" fill="var(--good)"/><circle cx="645" cy="169" r="5" fill="var(--good)"/>
+<path d="M444.8 151V297M645 176V297" stroke="var(--good)" stroke-width="1.5" stroke-dasharray="3 4"/>
+<path d="M345 336H444.8V304H645V336H725" stroke="var(--good)" stroke-width="3" fill="none"/>
+<text x="335" y="326" text-anchor="end" fill="var(--good)" font-size="14">digitalRead</text><text x="545" y="327" text-anchor="middle" fill="var(--ink)" font-size="14">HIGH</text><text x="395" y="326" text-anchor="middle" fill="var(--ink)" font-size="14">LOW</text><text x="688" y="326" text-anchor="middle" fill="var(--ink)" font-size="14">LOW</text>
+</svg>
+:::
+
+| | «Veri sayfası (V_CC 2,4–5,5 V)¦Data sheet (V_CC 2.4–5.5 V)» | «5 V ile¦At 5 V» |
+|---|
+| «V_IL, en çok¦V_IL, maximum» | «0,3 × V_CC¦0.3 × V_CC» | «1,5 V¦1.5 V» |
+| «V_IH, en az¦V_IH, minimum» | «0,6 × V_CC¦0.6 × V_CC» | «3,0 V¦3.0 V» |
+| «Tipik geçiş, yükselirken¦Typical switching point, rising» | «eğri, Şekil 31-356¦curve, Figure 31-356» | «yaklaşık 2,6 V¦about 2.6 V» |
+| «Tipik geçiş, düşerken¦Typical switching point, falling» | «eğri, Şekil 31-357¦curve, Figure 31-357» | «yaklaşık 2,1 V¦about 2.1 V» |
+
+«İki geçiş noktası arasındaki yaklaşık 0,5 V'a **histerezis** denir. Yavaş değişen ya da gürültülü bir gerilim eşikte titrerse giriş durmadan değer değiştirmez. Tasarımda bu tipik eğriye değil, tablodaki sınırlara güvenilir; eğriler söz değil, ölçüm örneğidir.¦The gap of about 0.5 V between the two switching points is called **hysteresis**. If a slow or noisy voltage trembles around the threshold, the input does not flicker. A design relies on the limits in the table, not on the typical curves; those are sample measurements, not promises.»
+
+«**Gürültü payı:** Bir çıkış 5 V'ta ve 20 mA altında `LOW` iken en çok 0,9 V, `HIGH` iken en az 4,2 V verir (85 °C'ye kadar). Girişin sınırlarıyla aradaki fark, hattın kaldırabildiği gürültüdür:¦**Noise margin:** at 5 V and 20 mA an output gives at most 0.9 V for `LOW` and at least 4.2 V for `HIGH` (up to 85 °C). The distance to the limits of the input is the noise the line can stand:»
+
+:::math
+«LOW payı  = V_IL − V_OL = 1,5 − 0,9 = 0,6 V¦LOW margin  = V_IL − V_OL = 1.5 − 0.9 = 0.6 V»
+«HIGH payı = V_OH − V_IH = 4,2 − 3,0 = 1,2 V¦HIGH margin = V_OH − V_IH = 4.2 − 3.0 = 1.2 V»
+:::
+
+«**Gecikme:** Pin değeri, saatle uyumlu hâle getiren iki basamaktan geçer. Bu, okumayı ½ ile 1½ saat darbesi geciktirir (16 MHz'te en çok 94 ns) ama kenarın saate denk gelmesinden doğan kararsızlığı (metastability) önler. `digitalRead` ise pin numarasını yazmaca çevirdiği için bunun çok üstündedir: simülatörde Timer1 ile ölçünce yaklaşık 60 darbe, yani 4 µs sürdü. `PIND & _BV(2)` aynı pini birkaç darbede okur.¦**Delay:** the pin value passes two stages that line it up with the clock. This delays a reading by ½ to 1½ clock cycles (at most 94 ns at 16 MHz) but prevents metastability when an edge falls on the clock. `digitalRead` takes far longer because it looks up the register for the pin number: measured with Timer1 in the simulator it took about 60 cycles, or 4 µs. `PIND & _BV(2)` reads the same pin in a few cycles.»
+:::end
+
+:::deep «Bir kart öbürünü duyabilir mi? Dört çipin eşikleri¦Can one board hear another? The thresholds of four chips»
+«Her çip `HIGH` ve `LOW` sınırını kendi beslemesine göre koyar. 3,3 V'luk kartlarda bütün sınırlar aşağıdadır. Bir kartın çıkışını öbürünün girişine bağlamadan önce iki sayıya bakılır: gönderenin söz verdiği en düşük `HIGH` (V_OH) ve dinleyenin istediği en düşük `HIGH` (V_IH).¦Every chip sets its limits for `HIGH` and `LOW` by its own supply. On 3.3 V boards all of them lie lower. Before you connect the output of one board to the input of another, compare two numbers: the lowest `HIGH` the sender promises (V_OH) and the lowest `HIGH` the listener asks for (V_IH).»
+
+:::svg
+<svg viewBox="0 0 760 292">
+<g fill="var(--line)"><rect x="70" y="178" width="56" height="60"/><rect x="250" y="205" width="56" height="33"/><rect x="430" y="206" width="56" height="32"/><rect x="610" y="191.8" width="56" height="46.2"/></g>
+<g fill="var(--bad)" fill-opacity="0.3"><rect x="70" y="118" width="56" height="60"/><rect x="250" y="139" width="56" height="66"/><rect x="430" y="158" width="56" height="48"/><rect x="610" y="152.2" width="56" height="39.6"/></g>
+<g fill="var(--live)" fill-opacity="0.45"><rect x="70" y="38" width="56" height="80"/><rect x="250" y="106" width="56" height="33"/><rect x="430" y="106" width="56" height="52"/><rect x="610" y="106" width="56" height="46.2"/></g>
+<g fill="none" stroke="var(--ink)" stroke-width="1.5"><rect x="70" y="38" width="56" height="200"/><rect x="250" y="106" width="56" height="132"/><rect x="430" y="106" width="56" height="132"/><rect x="610" y="106" width="56" height="132"/></g>
+<g fill="var(--ink)" font-size="14"><text x="134" y="43">5 V</text><text x="134" y="123">«3,0 V¦3.0 V»</text><text x="134" y="183">«1,5 V¦1.5 V»</text><text x="314" y="110">«3,3 V¦3.3 V»</text><text x="314" y="144">«2,48 V¦2.48 V»</text><text x="314" y="210">«0,83 V¦0.83 V»</text><text x="494" y="110">«3,3 V¦3.3 V»</text><text x="494" y="163">«2,0 V¦2.0 V»</text><text x="494" y="211">«0,8 V¦0.8 V»</text><text x="674" y="110">«3,3 V¦3.3 V»</text><text x="674" y="157">«2,15 V¦2.15 V»</text><text x="674" y="197">«1,16 V¦1.16 V»</text></g>
+<g fill="var(--ink)" font-size="15" font-weight="600" text-anchor="middle"><text x="98" y="260">Uno</text><text x="278" y="260">ESP32</text><text x="458" y="260">RP2040</text><text x="638" y="260">STM32F103</text></g>
+<g fill="var(--dim)" font-size="13"><text x="212" y="34">«üstte: kesin HIGH  ·  ortada: söz yok  ·  altta: kesin LOW¦top: surely HIGH  ·  middle: no promise  ·  bottom: surely LOW»</text></g>
+</svg>
+:::
+
+| «Gönderen → dinleyen¦Sender → listener» | V_OH | V_IH | «Sonuç¦Result» |
+|---|
+| Uno → Uno | «4,2 V¦4.2 V» | «3,0 V¦3.0 V» | «1,2 V pay¦margin 1.2 V» |
+| RP2040 → ESP32 | «2,62 V¦2.62 V» | «2,48 V¦2.48 V» | «0,14 V pay: kısa telde olur¦margin 0.14 V: fine on a short wire» |
+| RP2040 → Uno | «2,62 V¦2.62 V» | «3,0 V¦3.0 V» | «söz yok¦no promise» |
+| Uno → RP2040 | «5 V'a kadar¦up to 5 V» | «2,0 V¦2.0 V» | «duyar ama **zarar görebilir**: mutlak sınır 3,8 V¦it hears, but **can be damaged**: the absolute limit is 3.8 V» |
+
+«V_OH, pinden anma akımı çekilirken geçerlidir. Bir girişten başka yükü olmayan çıkış beslemesine çok yakın durur; bu yüzden 3,3 V'luk kart Uno'ya çoğu zaman yine de duyurur: 3,3 − 3,0 = 0,3 V pay kalır. “Çoğu zaman” ise bir tasarım değildir; doğru çözüm [düzey çevirici](lesson:03-05-voltage-divider).¦V_OH holds while the rated current is drawn from the pin. An output that feeds nothing but an input stays very close to its supply, so a 3.3 V board usually does reach the Uno: 3.3 − 3.0 = 0.3 V of margin. “Usually” is not a design, though; the proper way is a [level converter](lesson:03-05-voltage-divider).»
+
+- «ESP32'nin GPIO34 – 39 pinlerinde iç direnç **yoktur**; orada `INPUT_PULLUP` yazmak bir şey açmaz.¦Pins GPIO34 to 39 of the ESP32 have **no** internal resistors; writing `INPUT_PULLUP` there switches on nothing.»
+- «ESP32, RP2040 ve STM32F103'te aşağı çeken bir iç direnç de vardır (`INPUT_PULLDOWN`); Uno'da yoktur. Değerler [pull-up ve pull-down](lesson:03-04-pull-resistors) dersindedir.¦ESP32, RP2040 and STM32F103 also have an internal resistor that pulls down (`INPUT_PULLDOWN`); the Uno does not. The values are in the lesson on [pull-up and pull-down](lesson:03-04-pull-resistors).»
+:::end
+
+:::deep «Sekiz pini aynı anda okumak¦Reading eight pins at the same moment»
+«İki `digitalRead` art arda çalışır; arada yaklaşık 60 darbe, yani 4 µs vardır. İki işaret tam bu arada **birlikte** değişirse, ilki eski, ikincisi yeni değerle okunur ve dışarıda hiç var olmamış bir durum görürsün:¦Two calls of `digitalRead` run one after the other, about 60 cycles or 4 µs apart. If two signals change **together** in between, the first is read with its old value and the second with its new one, and you see a state that never existed outside:»
+
+:::svg
+<svg viewBox="0 0 760 214">
+<path d="M80 44H360V78H720" stroke="var(--accent)" stroke-width="3" fill="none"/><path d="M80 144H360V110H720" stroke="var(--good)" stroke-width="3" fill="none"/>
+<g fill="var(--ink)" font-size="15" text-anchor="end"><text x="68" y="66">D2</text><text x="68" y="132">D3</text></g>
+<path d="M300 30V160M420 30V160" stroke="var(--bad)" stroke-width="2" stroke-dasharray="6 5"/>
+<g fill="var(--bad)"><circle cx="300" cy="44" r="6"/><circle cx="420" cy="110" r="6"/></g>
+<g fill="var(--bad)" font-size="14"><text x="292" y="24" text-anchor="end">digitalRead(2) = 1</text><text x="428" y="24">digitalRead(3) = 1</text></g>
+<g fill="var(--dim)" font-size="14" text-anchor="middle"><text x="190" y="184">«gerçek: 1 ve 0¦real: 1 and 0»</text><text x="570" y="184">«gerçek: 0 ve 1¦real: 0 and 1»</text></g>
+<text x="380" y="206" text-anchor="middle" fill="var(--bad)" font-size="14">«okunan: 1 ve 1, hiç olmayan bir durum¦read: 1 and 1, a state that never was»</text>
+</svg>
+:::
+
+«Çözüm, bütün portu tek komutla okumaktır. `PIND` yazmacında D0 – D7'nin sekizi birden durur. Aşağıdaki program üç pini böyle okur; bu kez sonuç ekrana yazılır (yazının nasıl geldiği [bir sonraki ders](lesson:01-04-serial)).¦The cure is to read the whole port with one instruction. The register `PIND` holds all eight of D0 to D7. The program below reads three pins this way; this time the result is written to the screen (how the text gets there is the [next lesson](lesson:01-04-serial)).»
+
+:::run D2 D3 D4
+byte before = 255;
+
+void setup() {
+  Serial.begin(9600);
+  pinMode(2, INPUT_PULLUP);
+  pinMode(3, INPUT_PULLUP);
+  pinMode(4, INPUT_PULLUP);
+}
+
+void loop() {
+  byte all = PIND;                 // «sekiz pin, tek an¦eight pins, one moment»
+  byte three = (all >> 2) & 7;     // «yalnız D2, D3 ve D4 kalsın¦keep only D2, D3 and D4»
+  if (three != before) {           // «değiştiyse yaz¦write it when it has changed»
+    before = three;
+    Serial.print("D4 D3 D2 = ");
+    Serial.print(three >> 2 & 1);
+    Serial.print(three >> 1 & 1);
+    Serial.println(three & 1);
+  }
+}
+:::
+
+- «Simülatörde ölçüldü: iki `digitalRead` 123 darbe, `PIND` okumak ve saklamak 3 darbe.¦Measured in the simulator: two calls of `digitalRead` take 123 cycles, reading and storing `PIND` takes 3.»
+- «Bedeli taşınabilirliktir. `PIND` yalnız AVR'de vardır ve hangi pinin hangi bit olduğu karttan karta değişir: D2, Uno'da PD2, Mega'da PE4'tür. Bitlerle çalışma [yazmaçlar](lesson:06-02-registers-bits) dersindedir.¦The price is portability. `PIND` exists only on AVR chips, and which pin is which bit differs between boards: D2 is PD2 on the Uno but PE4 on the Mega. Working with bits is in the lesson on [registers](lesson:06-02-registers-bits).»
+- «Bu yanılgı düğmede önemsizdir; dönme sayan bir [enkoderde](lesson:08-07-encoder) ya da ikili sayı taşıyan pinlerde önemlidir.¦For a button this error does not matter; for an [encoder](lesson:08-07-encoder) that counts turns, or for pins that carry a binary number, it does.»
+:::end
+
+:::deep «Alıştırmalar ve yanıtları¦Exercises and answers»
+«**Orta.** Bir kâğıt keseceği yalnız **iki düğmeye birden** basılınca çalışmalıdır; böylece iki el de bıçaktan uzakta olur. Düğmeler D2 ve D3'te, kesici yerine D13'ün LED'i var. İpucu: `&&` “ve” demektir.¦**Middle.** A paper cutter must run only while **both buttons** are pressed, so that both hands are away from the blade. The buttons are on D2 and D3, the LED of D13 stands for the cutter. Hint: `&&` means “and”.»
+
+```
+void setup() {
+  pinMode(2, INPUT_PULLUP);
+  pinMode(3, INPUT_PULLUP);
+  pinMode(13, OUTPUT);
+}
+
+void loop() {
+  digitalWrite(13, !digitalRead(2) && !digitalRead(3));
+}
+```
+
+«`!` olmadan yazsaydın (`digitalRead(2) && digitalRead(3)`) kesici, kimse düğmelere dokunmazken çalışırdı. Gerçek makinede ayrıca şu düşünülür: düğmelerden biri bantlanıp hep basılı bırakılırsa? Bu program onu fark etmez; bir oyuncaktır, koruma değildir.¦Without the `!` (`digitalRead(2) && digitalRead(3)`) the cutter would run while nobody touches the buttons. On a real machine one also asks: what if someone tapes one button down for good? This program does not notice; it is a toy, not a protection.»
+
+«**Zor.** Dört düğmeyi dört pine değil, iki satır (D8, D9) ve iki sütun (D2, D3) teline bağla: her düğme bir satırı bir sütuna değdirir. Hangisine basıldığını bul. İpucu: bir anda yalnız bir satır GND olsun. (Listeler ve `for`, [diziler](lesson:02-04-arrays) ile [döngüler](lesson:01-07-loops) dersinde.)¦**Hard.** Connect four buttons not to four pins but to two row wires (D8, D9) and two column wires (D2, D3): each button joins one row to one column. Find out which one is pressed. Hint: let only one row be GND at a time. (Lists and `for` are in the lessons on [arrays](lesson:02-04-arrays) and [loops](lesson:01-07-loops).)»
+
+```
+const byte ROW[] = { 8, 9 }, COLUMN[] = { 2, 3 };
+
+void setup() {
+  Serial.begin(9600);
+  pinMode(COLUMN[0], INPUT_PULLUP);
+  pinMode(COLUMN[1], INPUT_PULLUP);
+}
+
+void loop() {
+  for (byte r = 0; r < 2; r++) {
+    pinMode(ROW[r], OUTPUT);              // this row is GND now
+    digitalWrite(ROW[r], LOW);
+    for (byte c = 0; c < 2; c++) {
+      if (digitalRead(COLUMN[c]) == LOW) {
+        Serial.print("button ");
+        Serial.println(r * 2 + c + 1);
+      }
+    }
+    pinMode(ROW[r], INPUT);               // let go of it again
+  }
+  delay(200);
+}
+```
+
+«Program, düğmelerin bir modeliyle simülatörde denendi: dört düğme 1, 2, 3, 4 yazdırdı, 1 ile 4 birlikte basılınca ikisi de görüldü. Sırası gelmeyen satır neden `HIGH` çıkış değil de giriş yapılır? Aynı sütundaki iki düğmeye birlikte basılırsa `HIGH` ile `LOW` veren iki satır **kısa devre** olurdu. Kazanç, tuş sayısıyla büyür: 16 tuş 16 yerine 4 + 4 = 8 pin ister. Bedeli: 1, 2 ve 3 birlikte basılıyken akım bu üç düğmeden dolaşır ve 4 de basılı görünür. Bunu her tuşa eklenen bir diyot önler.¦The program was tried in the simulator with a model of the buttons: the four of them printed 1, 2, 3 and 4, and 1 and 4 pressed together were both seen. Why is a row that has to wait turned into an input and not into a `HIGH` output? If two buttons of the same column were pressed together, a row giving `HIGH` and a row giving `LOW` would be **shorted**. The gain grows with the number of keys: 16 keys need 4 + 4 = 8 pins instead of 16. The price: while 1, 2 and 3 are held together, the current finds a way through these three and 4 seems pressed too. A diode at every key prevents this.»
+:::end
+
+:::sources
+- Microchip, *ATmega48A/PA/88A/PA/168A/PA/328/P Data Sheet*, DS40002061B, «bölüm 14.2.1 ve 14.2.4 (pin ayarı, okuma), 30.2 Tablo 30-1 (R_PU, V_IL, V_IH, V_OL, V_OH, kaçak), 31.8.9 Şekil 31-356 – 31-358¦sections 14.2.1 and 14.2.4 (pin setup, reading), 30.2 Table 30-1 (R_PU, V_IL, V_IH, V_OL, V_OH, leakage), 31.8.9 Figures 31-356 to 31-358» <https://ww1.microchip.com/downloads/en/DeviceDoc/ATmega48A-PA-88A-PA-168A-PA-328-P-DS-DS40002061B.pdf>
+- Arduino, *ArduinoCore-avr*, wiring_digital.c, «pinMode ve digitalRead¦pinMode and digitalRead» <https://github.com/arduino/ArduinoCore-avr/blob/master/cores/arduino/wiring_digital.c>
+- Espressif, *ESP32 Series Datasheet* v5.3, «Tablo 5-3 (V_IH, V_IL, V_OH), bölüm 2 (yalnız giriş pinleri)¦Table 5-3 (V_IH, V_IL, V_OH), chapter 2 (input-only pins)» <https://www.espressif.com/sites/default/files/documentation/esp32_datasheet_en.pdf>
+- Raspberry Pi, *RP2040 Datasheet*, «Tablo 643 ve 646 (en yüksek pin gerilimi, V_IH, V_IL, V_OH)¦Tables 643 and 646 (highest pin voltage, V_IH, V_IL, V_OH)» <https://datasheets.raspberrypi.com/rp2040/rp2040-datasheet.pdf>
+- STMicroelectronics, *STM32F103x8/xB Datasheet*, DS5319 Rev 20, «Tablo 36¦Table 36» <https://www.st.com/resource/en/datasheet/stm32f103c8.pdf>
+:::

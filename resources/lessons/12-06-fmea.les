@@ -1,0 +1,276 @@
+track: professional
+title: «Arıza türleri: “ya bozulursa?” sorusu (FMEA)¦Failure modes: asking “what if it breaks?” (FMEA)»
+goal: «Bir cihazın bozulma yollarını listeler, en tehlikelisinden başlayarak önlem seçersin.¦You list the ways a device can fail and choose measures, starting with the most dangerous one.»
+minutes: 15
+words: «Arıza türü¦Failure mode» = «Bir parçanın bozulma biçimi: koptu, yapıştı, yanlış sayı verdi¦The way a part fails: broken wire, stuck, wrong number»; «Etki¦Effect» = «O bozulma yüzünden olan şey¦What happens because of that failure»; «Önlem¦Measure» = «Bozulmayı seyrekleştiren, fark eden ya da zararını azaltan şey¦Something that makes the failure rarer, noticed or less harmful»
+---
+«Tatile çıkarken “ya lastik patlarsa?” diye düşünüp yedek lastik alırsın. Patlamasını beklemezsin. **FMEA** bunun düzenli hâlidir: cihazın her parçası için sırayla “nasıl bozulur, o zaman ne olur, fark eder miyiz?” diye sorarsın. Kâğıt ve kalem yeter.¦Before a holiday you think “what if a tyre goes flat?” and pack a spare one. You do not wait for it to happen. **FMEA** is the tidy form of this: for every part you ask in turn “how can it fail, what happens then, would we notice?”. Pencil and paper are enough.»
+
+:::svg
+<svg viewBox="0 0 760 214"><g fill="var(--on)" stroke-width="2"><rect x="16" y="56" width="160" height="60" rx="9" stroke="var(--live)"/><rect x="212" y="56" width="160" height="60" rx="9" stroke="var(--live)"/><rect x="408" y="56" width="160" height="60" rx="9" stroke="var(--accent)"/><rect x="604" y="56" width="140" height="60" rx="9" stroke="var(--bad)"/></g><g font-size="15" fill="var(--ink)" text-anchor="middle"><text x="96" y="91">«tel kopar¦a wire breaks»</text><text x="292" y="82">«ölçüm: “kupkuru”¦reading:»</text><text x="292" y="103">«(yanlış!)¦“bone dry” (wrong!)»</text><text x="488" y="91">«pompa hiç durmaz¦the pump never stops»</text><text x="674" y="91">«evi su basar¦a flood»</text></g><g font-size="13" fill="var(--dim)" text-anchor="middle"><text x="96" y="40">«arıza türü¦failure mode»</text><text x="292" y="40">«yakın etki¦local effect»</text><text x="488" y="40">«bir üst etki¦next effect»</text><text x="674" y="40">«son etki¦end effect»</text></g><g stroke="var(--dim)" stroke-width="2.5" fill="none"><path d="M178 86H206M200 80l7 6-7 6"/><path d="M374 86H402M396 80l7 6-7 6"/><path d="M570 86H598M592 80l7 6-7 6"/></g><path d="M389 122V150M383 129l6-8 6 8" stroke="var(--good)" stroke-width="2.5" fill="none"/><text x="389" y="172" text-anchor="middle" font-size="15" fill="var(--good)">«Zinciri burada kes: ölçüm olanaksız bir sayıysa pompa çalışmasın.¦Cut the chain here: no pumping when the reading is impossible.»</text><text x="389" y="200" text-anchor="middle" font-size="13" fill="var(--dim)">«FMEA aşağıdan yukarı ilerler: küçük parçadan son etkiye.¦FMEA goes from the bottom up: from the small part to the end effect.»</text></svg>
+:::
+
+## «Üç soru, üç puan¦Three questions, three marks»
+«Her arıza için 1 ile 5 arasında puan verilir: **Z** zararı ne kadar büyük, **S** ne kadar sık olur, **F** fark edilmesi ne kadar zor. Üçü çarpılınca kabaca bir öncelik çıkar. Program saksı sulayan bir cihazın listesini sıralar; **D2**'ye her bastığında bir önlem eklenir ve liste yeniden sıralanır.¦Each failure gets marks from 1 to 5: **S** how bad is the damage, **O** how often does it occur, **D** how hard is it to detect. Multiplied, they give a rough priority. The program sorts the list of a plant waterer; each press of **D2** adds a measure and the list is sorted again.»
+
+:::run D2
+struct Failure { const char *name; byte s, o, d; };   // «zarar, sıklık, fark edilmezlik (1-5)¦severity, occurrence, detection (1-5)»
+
+Failure list[] = {
+  { "«algilayici teli koptu ¦sensor wire broken    »", 5, 3, 4 },
+  { "«role yapisti          ¦relay stuck           »", 5, 2, 5 },
+  { "«depo bos              ¦tank empty            »", 3, 4, 2 },
+  { "«program takildi       ¦program hangs         »", 5, 2, 3 },
+  { "«pil zayif             ¦battery low           »", 2, 4, 1 },
+};
+const byte COUNT = sizeof(list) / sizeof(list[0]);
+
+// «Bir önlem, tek bir arızanın bir puanını düşürür.¦A measure lowers one mark of one failure.»
+struct Measure { const char *name; byte failure; char mark; byte value; };
+const Measure measures[] = {
+  { "«olanaksiz olcumde pompa durur¦no pumping on impossible readings»", 0, 'd', 1 },
+  { "«ikinci, bagimsiz kesici¦a second, independent cut-off»", 1, 'o', 1 },
+  { "«bekci kopegi¦watchdog»", 3, 'd', 1 },
+};
+byte used = 0;
+
+int priority(const Failure &f) { return f.s * f.o * f.d; }
+
+void printSorted() {
+  bool done[COUNT] = { false };
+  for (byte n = 0; n < COUNT; n++) {
+    int best = -1;
+    for (byte i = 0; i < COUNT; i++)
+      if (!done[i] && (best < 0 || priority(list[i]) > priority(list[best]))) best = i;
+    done[best] = true;
+    Serial.print(list[best].name);
+    Serial.print(list[best].s); Serial.print(F(" x "));
+    Serial.print(list[best].o); Serial.print(F(" x "));
+    Serial.print(list[best].d); Serial.print(F(" = "));
+    Serial.println(priority(list[best]));
+  }
+  Serial.println();
+}
+
+void setup() {
+  Serial.begin(115200);
+  pinMode(2, INPUT_PULLUP);
+  printSorted();
+}
+
+void loop() {
+  static bool before = HIGH;
+  bool now = digitalRead(2);
+  if (before == HIGH && now == LOW && used < 3) {
+    const Measure &m = measures[used++];
+    Failure &f = list[m.failure];
+    if (m.mark == 'd') f.d = m.value; else f.o = m.value;
+    Serial.print(F("+ «onlem: ¦measure: »"));
+    Serial.println(m.name);
+    printSorted();
+  }
+  before = now;
+  delay(20);
+}
+:::
+
+«İkinci önleme dikkat et: kesici, rölenin yapışmasını önlemez. Ama evi su basması için artık **ikisinin birden** bozulması gerekir; o satırda S'yi bu yüzden düşürdük.¦Look at the second measure: the cut-off does not keep the relay from sticking. But for a flood **both** have to fail now; that is why O went down in that line.»
+
+:::warn
+«Zararı 5 olan bir satırı, çarpımı küçük diye geçme. “Algılayıcı teli koptu” önlemden sonra “depo boş” satırının bile altına iner; ama önlem çalışmazsa evi yine su basar. Büyük zararlar tek tek konuşulur, sıralamaya bırakılmaz.¦Do not skip a line with severity 5 because its product is small. After its measure, “sensor wire broken” falls even below “tank empty”; but if the measure fails, the house is flooded all the same. Great damage is discussed one by one, not left to a ranking.»
+:::
+
+:::task
+«Bisikletinin freni için beş satırlık bir FMEA yap: parça, nasıl bozulur, ne olur, Z, S, F. En yüksek satır için bir önlem yaz ve hangi puanı neden düşürdüğünü söyle.¦Make an FMEA of five lines for the brakes of your bicycle: part, how it fails, what happens, S, O, D. Write a measure for the highest line and say which mark it lowers and why.»
+:::
+
+## «Sık yapılan hatalar¦Common mistakes»
+| «Belirti¦Symptom» | «Neden¦Cause» | «Çare¦Cure» |
+|---|
+| «Önlem sütununda hep “dikkat edilecek” yazıyor.¦The column of measures says “be careful” everywhere.» | «Önlem insanın dikkatine bırakılmış.¦The measure relies on people paying attention.» | «Devrenin ya da programın yaptığı bir önlem yaz: “tel kopunca pompa durur”.¦Write one that the circuit or program carries out: “the pump stops when the wire breaks”.» |
+| «Puan düştü, ama önlemi kimse denemedi.¦The marks went down, but nobody tried the measure.» | «İnandığın önlem, çalışan önlem sayıldı.¦A measure you believe in was counted as one that works.» | «Arızayı bilerek yap: teli çek, röleyi köprüle, sonra puanı düşür.¦Cause the failure on purpose: pull the wire, bridge the relay; only then lower the mark.» |
+| «Listede kablo, kullanıcı ve yazılım yok.¦Cables, users and software are not on the list.» | «Yalnız satın alınan parçalar yazıldı.¦Only parts that were bought were written down.» | «Her bağlantıya, her düğmeye ve her karara da bir satır aç.¦Give every connection, every button and every decision a line too.» |
+
+:::quiz «Algılayıcının teli koptuğunda pompanın durmasını istiyoruz. Bu önlem neyi değiştirir?¦We want the pump to stop when the sensor wire breaks. What does this measure change?»
+- [ ] «Telin kopma sıklığını¦How often the wire breaks» => «Tel yine aynı sıklıkta kopar; daha sağlam kablo bunu değiştirirdi.¦The wire breaks as often as before; a stronger cable would change that.»
+- [x] «Kopmanın fark edilmesini¦That the break is noticed» => «Evet. Arıza zinciri, su basmadan önce kesilir.¦Yes. The chain of effects is cut before the flood.»
+- [ ] «Hiçbir şeyi¦Nothing» => «Sonuç bütünüyle değişir: ev yerine yalnız çiçek susuz kalır.¦The outcome changes completely: a thirsty flower instead of a flooded house.»
+:::
+
+:::quiz «FMEA ne zaman yapılırsa en çok işe yarar?¦When is an FMEA most useful?»
+- [x] «Devre ve kod henüz kâğıttayken¦While circuit and code are still on paper» => «Doğru. Değişiklik o zaman silgiyle yapılır; sonra yeni kart ister.¦Right. Then a change needs an eraser; later it needs a new board.»
+- [ ] «Müşteri şikâyet edince¦When a customer complains» => «O zaman yalnız olan arızayı bilirsin; olabilecekleri değil.¦Then you know only the failure that happened, not those that could.»
+- [ ] «Yalnız uçak yaparken¦Only when building aircraft» => «Yöntem küçük işlerde de aynı; yalnız tablo kısalır.¦The method is the same for small jobs; only the table is shorter.»
+:::
+
+## «Kısaca¦In short»
+- «Her parçaya üç soru sor: nasıl bozulur, ne olur, fark eder miyiz?¦Ask three questions about every part: how does it fail, what happens, would we notice?»
+- «Büyük zararı olan satırı puanı küçük diye geçme.¦Do not skip a line with great damage because its product is small.»
+- «Önlemi, arızayı bilerek yaparak sına.¦Test a measure by causing the failure on purpose.»
+- «Listeyi iş kâğıttayken yap; o zaman değiştirmek bedavadır.¦Make the list while the work is on paper; changes are free then.»
+
+:::deep «Yöntemin adımları ve çarpımın tuzağı¦The steps, and the trap in the product»
+1. «**Kapsamı yaz:** hangi parçalar, hangi çalışma durumu, insan hatası içinde mi?¦**State the scope:** which parts, which mode of operation, is human error included?»
+2. «**Blok çizimini çıkar** ve en alttan başla; arayüzleri (kablo, veri hattı) ayrı satır yap.¦**Draw the blocks** and start at the bottom; give interfaces (cables, data lines) lines of their own.»
+3. «**Her satır için** tür, yakın etki, son etki, neden, nasıl fark edilir, ne yapılır.¦**For each line:** mode, local effect, end effect, cause, how it is detected, what is done.»
+4. «**Önlemden sonra yeniden bak:** düzeltme yeni bir arıza getirdi mi?¦**Look again after the measure:** did the correction bring a new failure?»
+
+«Yazılım da satırdır: “değişken eskimiş kaldı”, “komut iki kez geldi”, “sayı taştı”. Farkı şudur: yazılım yıpranmaz; ya doğrudur ya da **zaten bozuktur** ama henüz kimse görmemiştir. Bu yüzden yazılım satırında “sıklık” yerine hatayı ortaya çıkaran koşulun sıklığı puanlanır.¦Software gets lines too: “variable is out of date”, “command came twice”, “number overflowed”. There is one difference: software does not wear out; it is correct, or it is **already broken** and nobody has seen it. So for software, “occurrence” means how often the condition that brings out the fault appears.»
+
+«**Çarpım neden yanıltır?** Puanlar sıradır, ölçü değildir: 4, 2'nin iki katı kötü demek değildir. Aynı çarpım bambaşka durumlardan çıkar:¦**Why does the product mislead?** The marks are ranks, not quantities: 4 is not twice as bad as 2. The same product comes from quite different cases:»
+
+:::math
+5 × 1 × 4 = 20   («ölümcül, seyrek, gizli¦deadly, rare, hidden»)        2 × 5 × 2 = 20   («can sıkıcı, sık, belli¦annoying, frequent, visible»)
+«1–10 ölçeğinde 1000 bileşim yalnız 120 farklı sayı verir.¦On a 1–10 scale 1000 combinations give only 120 different numbers.»
+:::
+
+«Bu yüzden otomotivin 2019 el kitabı (AIAG/VDA) çarpımı bırakıp “önlem önceliği” tablosuna geçti. El kitabı ücretlidir; onu inceleyen bir makaleye göre tabloda en ağır basan zarar, sonra sıklık, en hafifi fark edilmedir. NASA'nın yazılım FMEA'sı da sayı yerine sözcük kullanır: felaket, kritik, sınırda, önemsiz.¦That is why the automotive handbook of 2019 (AIAG/VDA) replaced the product by a table of “action priority”. The handbook is sold; according to a paper that studied it, severity weighs most in the table, then occurrence, and detection least. The software FMEA of NASA uses words instead of numbers: catastrophic, critical, marginal, negligible.»
+:::end
+
+:::deep «IEC 61508'in fikri: rastgele arıza, sistematik arıza, SIL¦The idea of IEC 61508: random and systematic failures, SIL»
+«IEC 61508, elektronik ve yazılımla yapılan **güvenlik işlevleri** için temel standarttır (ör. “kapak açılınca motor 0,5 s içinde dursun”). İki tür arızayı ayırır:¦IEC 61508 is the basic standard for **safety functions** carried out by electronics and software (“when the lid opens, the motor stops within 0.5 s”). It separates two kinds of failure:»
+
+| | «Rastgele¦Random» | «Sistematik¦Systematic» |
+|---|
+| «Örnek¦Example» | «direnç koptu, röle yapıştı¦a resistor opened, a relay stuck» | «yanlış istek, yazılım hatası¦wrong requirement, bug» |
+| «Nasıl ele alınır¦How it is handled» | «sayılır: saat başına olasılık¦counted: probability per hour» | «sayılamaz: süreçle önlenir (inceleme, test, kurallar)¦not countable: prevented by the process (review, test, rules)» |
+| «Yedek parça yeter mi?¦Does a second unit help?» | «çoğu zaman evet; ama ortak bir neden (ısı, besleme) ikisini birden bozabilir¦mostly yes; but a common cause (heat, supply) can hit both at once» | «hayır, aynı yazılım aynı hatayı yapar¦no, the same software makes the same mistake» |
+
+«Gereken risk azaltma ne kadar büyükse, işlevden istenen **SIL** (güvenlik bütünlüğü düzeyi) o kadar yüksektir. Sürekli çalışan işlevde tehlikeli arıza sınırı:¦The more the risk has to be reduced, the higher the **SIL** (safety integrity level) asked of the function. Limits for dangerous failures of a function in continuous use:»
+
+| SIL | «Saat başına tehlikeli arıza¦Dangerous failures per hour» |
+|---|
+| 1 | 10⁻⁶ … 10⁻⁵ |
+| 2 | 10⁻⁷ … 10⁻⁶ |
+| 3 | 10⁻⁸ … 10⁻⁷ |
+| 4 | 10⁻⁹ … 10⁻⁸ |
+
+«Örnek: on yılda bir tehlikeli biçimde bozulan bir devre ve bu bozulmaların %99'unu yakalayan bir öz denetim:¦Example: a circuit that fails dangerously once in ten years, with a self-test that catches 99 % of these failures:»
+
+:::math
+λ = 1 / (10 × 8760 h) = «1,1¦1.1» × 10⁻⁵ /h
+λ_«gizli¦hidden» = λ × (1 − «0,99¦0.99») = «1,1¦1.1» × 10⁻⁷ /h
+:::
+
+:::warn
+«Bu sayı SIL 2 aralığına düşer, ama cihazı **SIL 2 yapmaz**. Standart ayrıca mimari koşullar, sistematik yeterlik, belgeli bir geliştirme süreci ve bağımsız değerlendirme ister. İnsana zarar verebilecek bir işlevi bir geliştirme kartıyla tek başına üstlenme; onaylı güvenlik rölesi ya da denetleyicisi kullan.¦The number falls into the range of SIL 2, but it does **not make** the device SIL 2. The standard also asks for architecture, systematic capability, a documented process and independent assessment. Never let a development board alone carry a function that can hurt people; use a certified safety relay or controller.»
+:::
+:::end
+
+:::deep «Hata ağacı: yukarıdan aşağı bakmak ve ikinci kesicinin gerçek kazancı¦The fault tree: looking from the top, and what a second cut-off really gains»
+«FMEA parçadan başlar ve her satırda **tek** arıza düşünür. İki arıza birlikte olunca ne olacağını görmez. *Hata ağacı* (FTA) ters yönden gider: en kötü olayı tepeye yazar ve “bunun için ne gerekir?” diye iner. **VEYA** kapısında dallardan biri yeter; **VE** kapısında hepsi gerekir:¦An FMEA starts at the part and thinks of a **single** failure per line. It does not see what two failures do together. A *fault tree* (FTA) goes the other way: it puts the worst event at the top and asks “what does it take?”. At an **OR** gate one branch is enough; an **AND** gate needs all of them:»
+
+:::svg
+<svg viewBox="0 0 760 300"><g stroke="var(--dim)" stroke-width="2" fill="none"><path d="M380 56V72M380 100V114H205V128M380 114H585V128M205 170V186M205 214V226H80V240M205 226V240M205 226H330V240"/></g><rect x="280" y="14" width="200" height="42" rx="8" fill="var(--on)" stroke="var(--bad)" stroke-width="2.5"/><rect x="350" y="72" width="60" height="28" rx="14" fill="var(--side)" stroke="var(--good)" stroke-width="2"/><rect x="85" y="128" width="240" height="42" rx="8" fill="var(--on)" stroke="var(--accent)" stroke-width="2"/><rect x="460" y="128" width="250" height="42" rx="8" fill="var(--on)" stroke="var(--accent)" stroke-width="2"/><rect x="170" y="186" width="70" height="28" rx="14" fill="var(--side)" stroke="var(--live)" stroke-width="2"/><g fill="var(--side)" stroke="var(--line)" stroke-width="1.5"><rect x="20" y="240" width="118" height="42" rx="8"/><rect x="146" y="240" width="118" height="42" rx="8"/><rect x="272" y="240" width="118" height="42" rx="8"/></g><g font-size="15" fill="var(--ink)" text-anchor="middle"><text x="380" y="41">«evi su basar¦a flood»</text><text x="205" y="154">«pompa boşuna çalışır¦the pump runs needlessly»</text><text x="585" y="154">«ikinci kesici durdurmaz¦the second cut-off fails»</text></g><g font-size="14" fill="var(--ink)" text-anchor="middle"><text x="79" y="266">«röle yapıştı¦relay stuck»</text><text x="205" y="266">«program takıldı¦program hangs»</text><text x="331" y="266">«tel koptu¦wire broken»</text><text x="380" y="91" font-weight="600">«VE¦AND»</text><text x="205" y="205" font-weight="600">«VEYA¦OR»</text></g><text x="585" y="198" text-anchor="middle" font-size="13" fill="var(--dim)">«ikisi birden olmadan su basmaz¦no flood unless both happen»</text></svg>
+:::
+
+«VE kapısı olasılıkları **çarpar**; ikinci kesicinin gücü buradan gelir. Ama yalnız dallar gerçekten bağımsızsa! Aynı türden iki röle aynı nemden, aynı aşırı akımdan, aynı üretim partisinden birlikte bozulabilir. NASA'nın kılavuzundaki *beta* modeli arızaların β kadarını “ortak nedenli” sayar. Yılda q = 0,02 olasılıkla yapışan iki eş röle için (q ve β = 0,1 örnek değerlerdir):¦An AND gate **multiplies** probabilities; that is where the power of a second cut-off comes from. But only if the branches are really independent! Two relays of one type can fail together from the same damp, the same overcurrent, the same faulty batch. The *beta* model in the guide of NASA counts a share β of the failures as having a common cause. For two equal relays that stick with a probability of q = 0.02 a year (q and β = 0.1 are example values):»
+
+:::math
+«saf çarpım¦plain product»:  q² = «0,0004¦0.0004»
+β = «0,1¦0.1»:   Q = ((1 − β) × q)² + β × q = «0,000324¦0.000324» + «0,002¦0.002» = «0,0023¦0.0023»
+«farklı türden, β = 0,02¦of different types, β = 0.02»:   Q = «0,000384¦0.000384» + «0,0004¦0.0004» = «0,0008¦0.0008»
+:::
+
+- «**Kazanç 50 kat değil, 9 kattır.** Sonucun neredeyse tamamı ortak nedenden gelir; üçüncü bir eş röle hemen hiçbir şey kazandırmaz.¦**The gain is a factor of 9, not 50.** Almost all of the result comes from the common cause; a third equal relay would gain next to nothing.»
+- «**Farklılık, sayıdan değerlidir.** Röle + MOSFET, yazılım sınırı + mekanik şamandıra gibi başka türden iki kesici β'yı düşürür: burada bir 3 kat daha.¦**Being different is worth more than being many.** Two cut-offs of different kinds, relay + MOSFET or software limit + mechanical float, lower β: another factor of 3 here.»
+- «**β'yı nereden bilirsin?** Kılavuz, ayrıntı bilinmiyorsa ortak neden payı için 0,05–0,10 arasında genel değerler verir; topladığı verilerde β'nın ortalaması 0,1'dir. Sayının kendisinden önemli olan, “bu ikisini birlikte ne bozar?” sorusunu listeye yazmaktır: besleme, ısı, su, aynı yazılım, aynı teknisyen.¦**Where does β come from?** For cases without details the guide gives general values from 0.05 to 0.10 for the share of common causes; the average β of its data is 0.1. More important than the number is to write the question “what breaks both at once?” on the list: supply, heat, water, the same software, the same technician.»
+:::end
+
+:::deep «Gizli arıza: hiç kullanılmayan kesici, bozulduğunu söylemez¦Hidden failure: a cut-off that is never used does not tell you it is broken»
+«Pompa rölesi yapışınca bunu görürsün: su akar. İkinci kesici bozulunca **hiçbir şey olmaz**; ta ki ona gereksinim duyana kadar. Bu arıza gizlidir ve tek çaresi düzenli sınamaktır. Program 4000 yıllık kullanımı canlandırır: hem röle hem kesici ortalama 10 yılda bir bozulur (örnek değer). Beş bakım planı yarışıyor; sonuç yaklaşık on saniyede tamamlanır:¦When the pump relay sticks you notice: water flows. When the second cut-off fails, **nothing happens**, until you need it. This failure is hidden, and the only cure is to test regularly. The program acts out 4000 years of use: relay and cut-off each fail once in 10 years on average (an example value). Five maintenance plans compete; the result is complete after about ten seconds:»
+
+:::run
+const int YEARS = 4000;
+const unsigned int RARE = 546;              // «ayda 1/120 olasilik = 10 yilda bir (65536 / 120)¦1/120 a month = once in 10 years (65536 / 120)»
+const byte PLAN[] = { 0, 24, 12, 6, 1 };    // «kac ayda bir sinaniyor (0 = hic)¦tested every how many months (0 = never)»
+
+unsigned long noise = 1;
+bool happens() {                            // «hizli rastgele sayi (xorshift)¦fast random numbers (xorshift)»
+  noise ^= noise << 13; noise ^= noise >> 17; noise ^= noise << 5;
+  return (noise >> 16) < RARE;
+}
+
+int floods(byte testEvery) {
+  int count = 0;
+  bool guardOk = true;
+  byte sinceTest = 0;
+  for (int year = 0; year < YEARS; year++)
+    for (byte month = 0; month < 12; month++) {
+      if (happens()) guardOk = false;                        // «kesici sessizce bozulur¦the cut-off fails silently»
+      if (testEvery && ++sinceTest >= testEvery) { sinceTest = 0; guardOk = true; }   // «sinandi, gerekirse onarildi¦tested, repaired if needed»
+      if (happens()) {                                       // «pompa rolesi yapisti¦the pump relay sticks»
+        if (!guardOk) count++;
+        guardOk = true;
+      }
+    }
+  return count;
+}
+
+void setup() {
+  Serial.begin(115200);
+  Serial.println(F("«4000 yilda su baskini¦floods in 4000 years of use»"));
+  for (byte every : PLAN) {
+    if (every) {
+      Serial.print(F("«sinama araligi, ay: ¦tested every, months: »"));
+      Serial.print(every);
+    } else Serial.print(F("«hic sinanmiyor¦never tested»"));
+    Serial.print(F("  ->  "));
+    int n = floods(every);
+    Serial.print(n);
+    Serial.print(' ');
+    for (int i = 0; i < n; i += 5) Serial.print('#');
+    Serial.println();
+  }
+}
+
+void loop() {}
+:::
+
+«Hesap aynı şeyi söyler. T aralığıyla sınanan bir kesici, λ·T küçükse zamanın ortalama λT/2'sinde bozuktur:¦Calculation says the same. A cut-off tested every T is broken, for small λ·T, during a share of λT/2 of the time on average:»
+
+:::math
+PFD = λ × T / 2        «baskın¦floods» = 4000 × λ_«röle¦relay» × PFD
+T = 1 «yıl¦year»:  PFD = «0,1¦0.1» × 1 / 2 = «0,05¦0.05»    →    4000 × «0,1¦0.1» × «0,05¦0.05» = 20     («benzetim¦simulation»: 22)
+T = 2 «yıl¦years»:  40  («benzetim¦simulation»: 34)        T = 6 «ay¦months»:  10  («benzetim¦simulation»: 9)
+:::
+
+«Son satırdaki 0 seni yanıltmasın: program zamanı ay ay sayar ve ayda bir sınanan kesiciyi, röleye bakmadan önce onarmış olur. Hesap 4000 yılda yaklaşık 1,7 baskın der. Her model bir yerde kabadır.¦Do not be misled by the 0 in the last line: the program counts time in whole months, and a cut-off tested monthly has been repaired before the relay is looked at. Calculation gives about 1.7 floods in 4000 years. Every model is rough somewhere.»
+
+- «**Sınama ucuz bir çarpandır.** Yılda bir yerine ayda bir sınamak riski 12'ye böler ve yeni parça istemez. Kart bunu kendisi de yapabilir: her gece kesiciyi açar, pompaya kısa bir komut verir ve akımın **kesik kaldığını** ölçer.¦**Testing is a cheap factor.** Testing monthly instead of yearly divides the risk by 12 and needs no new part. The board can do it by itself: every night it opens the cut-off, gives the pump a short command and measures that the current **stays off**.»
+- «**Sınama tam olmalı.** Yalnız “röle tık etti” sesini dinlemek, kontağın yapıştığını göstermez. Zinciri sonuna kadar, yani suyun ya da akımın kesildiğini görerek sına.¦**The test must be complete.** Hearing the relay click does not show that its contact is not welded. Test the chain to its end: see that the water or the current really stops.»
+- «**Sayılara değil, orana güven.** Gerçek λ değerleri belirsizdir; ama “hangi plan kaç kat iyi?” sorusunun yanıtı bu belirsizlikten pek etkilenmez.¦**Trust the ratio rather than the numbers.** Real values of λ are uncertain, but the answer to “how many times better is this plan?” hardly depends on them.»
+:::end
+
+:::deep «Alıştırmalar ve yanıtları¦Exercises and answers»
+«**Orta.** Bir yazılım satırı yaz: sera programında “nem yüzdesi” değişkeni bir saattir güncellenmiyor. Tür, yakın etki, son etki, neden, nasıl fark edilir, önlem?¦**Middle.** Write a line for software: in the greenhouse program the variable “moisture percent” has not been updated for an hour. Mode, local effect, end effect, cause, detection, measure?»
+
+| «Alan¦Field» | «Yanıt¦Answer» |
+|---|
+| «Tür¦Mode» | «değer eskimiş ama geçerli görünüyor (ör. %28)¦the value is out of date but looks valid (28 %, say)» |
+| «Yakın etki¦Local effect» | «karar katı toprağı hâlâ kuru sanıyor¦the decision still takes the soil for dry» |
+| «Son etki¦End effect» | «pompa çalışmayı sürdürüyor, su basıyor¦the pump goes on running, a flood» |
+| «Neden¦Cause» | «algılayıcı görevi yanıt beklerken takıldı¦the sensor task hangs while waiting for an answer» |
+| «Fark edilme¦Detection» | «şu anda yok: ekrandaki sayı normal görünüyor¦none now: the number on the display looks normal» |
+| «Önlem¦Measure» | «her değerin yanında zamanını tut; 10 saniyeden eskiyse “geçersiz” say ve pompayı durdur¦keep the time with every value; if it is older than 10 seconds, treat it as invalid and stop the pump» |
+
+«En sinsi arızalardan biri budur: sıfır ya da -1 gelse fark ederdik, ama 28 inandırıcıdır. Bu yüzden “eski değer” satırı her ölçüm için yazılır.¦This is one of the most treacherous kinds: we would notice zero or -1, but 28 is believable. That is why every measured value gets a line “out of date”.»
+
+«**Zor.** Hedefin, cihaz başına 1000 yılda en çok bir su baskını (yılda 0,001). Röle de kesici de yılda 0,1 olasılıkla bozuluyor. Kesiciyi ne sıklıkta sınamalısın? Arızaların %5'i ikisini birden vuruyorsa yanıtın ne olur?¦**Hard.** Your target is at most one flood per device in 1000 years (0.001 a year). Relay and cut-off each fail with a probability of 0.1 a year. How often must you test the cut-off? And what if 5 % of the failures hit both?»
+
+:::math
+«0,1¦0.1» × («0,1¦0.1» × T / 2) ≤ «0,001¦0.001»   ⇒   T ≤ «0,2 yıl¦0.2 years» ≈ «2,4 ay¦2.4 months»
+«ortak neden¦common cause»:  «0,05¦0.05» × «0,1¦0.1» = «0,005¦0.005»  >  «0,001¦0.001»
+:::
+
+«**Yanıt.** İki ayda bir sınamak yeter; ortak neden yoksa. Arızaların %5'i ikisini birden vuruyorsa yalnız bu pay hedefin **beş katıdır** ve hiçbir sınama sıklığı onu azaltmaz. O zaman çare bakım planı değil, tasarımdır: kesiciyi başka türden yap, ayrı besle, suyun ulaşmayacağı yere koy; ya da zararı küçült: pompayı küçük bir depodan besle ki en kötü durumda yalnız 2 litre su boşalsın. Zararı sınırlamak çoğu zaman olasılığı düşürmekten ucuzdur.¦**Answer.** Testing every two months is enough, if there is no common cause. If 5 % of the failures hit both, that share alone is **five times** the target, and no test interval reduces it. Then the cure is not the maintenance plan but the design: make the cut-off of a different kind, give it its own supply, put it where water cannot reach it. Or make the damage smaller: feed the pump from a small tank, so that in the worst case only 2 litres run out. Limiting the damage is often cheaper than lowering the probability.»
+:::end
+
+:::sources
+- NASA, *Software Engineering Handbook*, «konu 8.05, SW Failure Modes and Effects Analysis¦topic 8.05, SW Failure Modes and Effects Analysis» <https://swehb.nasa.gov/display/SWEHBVD/8.05+-+SW+Failure+Modes+and+Effects+Analysis>
+- MTL Instruments, *An introduction to Functional Safety and IEC 61508*, AN9025, «bölüm 3.6–3.9 (SIL: Tablo 1) ve 6.5 (PFDavg)¦sections 3.6–3.9 (SIL: table 1) and 6.5 (PFDavg)» <https://docenti.ing.unipi.it/~a008669/didattica/Anno-2018-19/Dependability/AN9025.pdf>
+- NASA, *Probabilistic Risk Assessment Procedures Guide for NASA Managers and Practitioners*, NASA/SP-2011-3421, «bölüm 7.4 (beta modeli), 7.6.2 ve 7.8 (genel değerler)¦sections 7.4 (beta model), 7.6.2 and 7.8 (general values)» <https://ntrs.nasa.gov/api/citations/20120001369/downloads/20120001369.pdf>
+- NASA, *Software Engineering Handbook*, «konu 8.07, Software Fault Tree Analysis¦topic 8.07, Software Fault Tree Analysis» <https://swehb.nasa.gov/display/SWEHBVD/8.07+-+Software+Fault+Tree+Analysis>
+- IEC, *IEC 61508-1:2010*, «yayın sayfası¦publication page» <https://webstore.iec.ch/en/publication/5515>
+- M. Barsalou, *Investigation into a Potential Reduction of FMEA Efforts Using Action Priority*, Management and Production Engineering Review 13(4), 2022, 59–71 <https://journals.pan.pl//Content/125641/PDF/6_833_int.pdf>
+:::

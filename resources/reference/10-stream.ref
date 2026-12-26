@@ -1,0 +1,114 @@
+group: «Stream ve Print¦Stream and Print»
+---
+# Stream
+«Bayt bayt okunan her şeyin ortak adı: `Serial`, `Wire`, ağ bağlantısı, dosya. Hepsi aynı okuma komutlarını bilir.¦The common name for everything that is read byte by byte: `Serial`, `Wire`, a network connection, a file. They all know the same reading commands.»
+use: void readFrom(Stream &in) { ... }
+param: in = «bu türden herhangi bir nesne¦any object of this kind»
+code:
+long readNumber(Stream &in) {
+  in.setTimeout(50);
+  return in.parseInt();
+}
+
+void setup() {
+  Serial.begin(9600);
+}
+
+void loop() {
+  if (Serial.available()) Serial.println(readNumber(Serial));
+}
+:end
+trap: «`&` işaretini unutma. `Stream in` derlenmez, çünkü nesnenin kendisi değil ona giden bir yol verilmelidir.¦Do not forget the `&`. `Stream in` does not compile, because the function needs a reference to the object, not a copy.»
+see: Print Serial Serial.read Wire.read
+# Print
+«Yazılabilen her şeyin ortak adı: `Serial`, ekran, dosya, ağ bağlantısı. `print` ve `println` buradan gelir.¦The common name for everything you can print to: `Serial`, a display, a file, a network connection. `print` and `println` come from here.»
+use: void show(Print &out) { ... }
+param: out = «bu türden herhangi bir nesne¦any object of this kind»
+code:
+void report(Print &out, float volts) {
+  out.print("U = ");
+  out.print(volts, 1);
+  out.println(" V");
+}
+
+void setup() {
+  Serial.begin(9600);
+  report(Serial, 4.96);
+}
+
+void loop() {
+}
+:end
+trap: «Aynı metni hem seri porta hem ekrana yazmak için iki fonksiyon yazma; tek fonksiyona `Print &` ver.¦Do not write two functions to send the same text to the serial port and to a display; give one function a `Print &`.»
+see: Stream Serial.print
+# Stream.available
+«Okunmayı bekleyen bayt sayısını verir.¦Gives the number of bytes that wait to be read.»
+use: stream.available()
+gives: «Bayt sayısı¦The number of bytes»
+trap: «Ağ bağlantısında 0, “bitti” değil “şu an veri yok” demek olabilir.¦For a network connection, 0 can mean “nothing right now” and not “finished”.»
+see: Serial.available Wire.available
+# Stream.read
+«Bekleyen baytlardan birini okur ve kuyruktan alır.¦Reads one waiting byte and takes it out of the queue.»
+use: stream.read()
+gives: «0-255; bekleyen yoksa -1¦0-255; -1 when nothing waits»
+see: Serial.read Stream.peek
+# Stream.peek
+«Sıradaki baytı kuyruktan almadan gösterir.¦Shows the next byte without taking it out of the queue.»
+use: stream.peek()
+gives: «0-255; bekleyen yoksa -1¦0-255; -1 when nothing waits»
+see: Serial.peek
+# Stream.flush
+«Yazılanların gönderilmesini bekler.¦Waits until everything written has been sent.»
+use: stream.flush()
+trap: «Ne yaptığı nesneye göre değişir: AVR'de `Wire.flush()` boştur ve hiçbir şey yapmaz.¦What it does depends on the object: on AVR `Wire.flush()` is empty and does nothing.»
+see: Serial.flush
+# Stream.find
+«Gelen veride bir yazıyı arar.¦Searches the incoming data for a text.»
+use: stream.find(target)
+gives: «Bulunduysa `true`¦`true` when found»
+see: Serial.find
+# Stream.findUntil
+«Bir yazıyı arar; bitiş yazısı önce gelirse vazgeçer.¦Searches for a text, but gives up when an end text comes first.»
+use: stream.findUntil(target, end)
+gives: «Aranan bulunduysa `true`¦`true` when the target was found»
+see: Serial.findUntil
+# Stream.parseInt
+«Gelen verideki ilk tam sayıyı bulur.¦Finds the first whole number in the incoming data.»
+use: stream.parseInt()
+gives: «Sayı (`long`); gelmezse bekleme süresinden sonra 0¦The number (`long`); 0 after the timeout»
+see: Serial.parseInt
+# Stream.parseFloat
+«Gelen verideki ilk kesirli sayıyı bulur.¦Finds the first number with a fraction in the incoming data.»
+use: stream.parseFloat()
+gives: «Sayı (`float`); gelmezse bekleme süresinden sonra 0¦The number (`float`); 0 after the timeout»
+see: Serial.parseFloat
+# Stream.readBytes
+«Verilen sayıda baytı bir diziye okur.¦Reads a given number of bytes into an array.»
+use: stream.readBytes(buffer, length)
+gives: «Okunan bayt sayısı¦The number of bytes read»
+see: Serial.readBytes
+# Stream.readBytesUntil
+«Verilen karaktere kadar gelen baytları bir diziye okur.¦Reads bytes into an array up to a given character.»
+use: stream.readBytesUntil(end, buffer, length)
+gives: «Okunan bayt sayısı¦The number of bytes read»
+see: Serial.readBytesUntil
+# Stream.readString
+«Gelen her şeyi `String` olarak okur.¦Reads everything that arrives into a `String`.»
+use: stream.readString()
+gives: «Okunan yazı¦The text»
+see: Serial.readString
+# Stream.readStringUntil
+«Verilen karaktere kadar gelen yazıyı `String` olarak okur.¦Reads the text up to a given character into a `String`.»
+use: stream.readStringUntil(end)
+gives: «Okunan yazı¦The text»
+see: Serial.readStringUntil
+# Stream.setTimeout
+«Bekleyen okuma komutlarının en çok ne kadar bekleyeceğini ayarlar; olağan 1000 ms.¦Sets how long the reading commands wait at most; default 1000 ms.»
+use: stream.setTimeout(ms)
+trap: «Her nesnenin süresi ayrıdır: `Serial.setTimeout(50)` ağ bağlantısını değiştirmez.¦Every object has its own time: `Serial.setTimeout(50)` does not change a network connection.»
+see: Serial.setTimeout
+# Stream.getTimeout
+«Okuma komutlarının bekleme süresini verir.¦Gives the waiting time of the reading commands.»
+use: stream.getTimeout()
+gives: «Milisaniye¦Milliseconds»
+see: Serial.getTimeout

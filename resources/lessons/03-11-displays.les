@@ -1,0 +1,313 @@
+track: electronics
+title: «Ekranlar nasıl çalışır?¦How displays work»
+goal: «Karakter LCD, OLED ve LED matris arasındaki farkı anlatabilir, az telle çok noktanın nasıl yakıldığını açıklayabilirsin.¦You can tell a character LCD, an OLED and an LED matrix apart, and explain how a few wires light many dots.»
+minutes: 16
+words: «Piksel¦Pixel» = «Ekrandaki tek bir nokta¦One dot of the display»; «Tarama¦Scanning» = «Satırları tek tek, çok hızlı yakmak¦Lighting the rows one after another, very fast»; «Görüntü belleği¦Frame buffer» = «Hangi noktanın yanacağını tutan bellek¦The memory that holds which dots are on»
+---
+«Kartın sana bir şey göstermesi için bilgisayar şart değildir. Küçük bir ekran da olur. Üç tür çok kullanılır ve üçü de yazıyı **noktalarla** çizer.¦The board can show you something without a computer. A small display will do. Three kinds are common, and all three draw letters out of **dots**.»
+
+:::svg
+<svg viewBox="0 0 760 232">
+<g fill="var(--side)" stroke="var(--line)" stroke-width="2.5"><rect x="20" y="40" width="220" height="110" rx="10"/><rect x="280" y="40" width="200" height="110" rx="10"/><rect x="530" y="40" width="200" height="110" rx="10"/></g>
+<rect x="36" y="58" width="188" height="74" rx="4" fill="var(--good)" fill-opacity="0.35"/>
+<g fill="none" stroke="var(--dim)" stroke-width="1"><path d="M59 58V132M82 58V132M105 58V132M130 58V132M153 58V132M177 58V132M200 58V132M36 95H224"/></g>
+<g fill="var(--ink)" font-size="19" font-family="Consolas, monospace" text-anchor="middle"><text x="47" y="83">«S¦H»</text><text x="70" y="83">«E¦E»</text><text x="94" y="83">«L¦L»</text><text x="118" y="83">«A¦L»</text><text x="142" y="83">«M¦O»</text><text x="47" y="120">2</text><text x="70" y="120">1</text><text x="94" y="120">C</text></g>
+<rect x="294" y="54" width="172" height="82" fill="var(--bg)" stroke="var(--line)"/><path d="M304 118L330 96L356 104L382 72L408 84L434 64L456 78" stroke="var(--live)" stroke-width="3" fill="none"/><path d="M304 126H456" stroke="var(--live)" stroke-width="1.5"/>
+<g fill="var(--bad)"><circle cx="588" cy="72" r="7"/><circle cx="672" cy="72" r="7"/><circle cx="567" cy="93" r="7"/><circle cx="693" cy="93" r="7"/><circle cx="588" cy="114" r="7"/><circle cx="609" cy="130" r="7"/><circle cx="630" cy="130" r="7"/><circle cx="651" cy="130" r="7"/><circle cx="672" cy="114" r="7"/></g>
+<g fill="var(--ink)" font-size="16" font-weight="600" text-anchor="middle"><text x="130" y="28">«Karakter LCD¦Character LCD»</text><text x="380" y="28">OLED</text><text x="630" y="28">«LED matris¦LED matrix»</text></g>
+<g fill="var(--dim)" font-size="13" text-anchor="middle"><text x="130" y="174">«harf kutuları, yalnız yazı¦letter boxes, text only»</text><text x="130" y="194">«ışığı geçirir ya da keser¦lets light through or blocks it»</text><text x="380" y="174">«her nokta ayrı¦every dot by itself»</text><text x="380" y="194">«noktalar kendisi parlar¦the dots shine by themselves»</text><text x="630" y="174">«büyük LED'ler¦large LEDs»</text><text x="630" y="194">«uzaktan görünür¦seen from far away»</text></g>
+<text x="380" y="222" text-anchor="middle" fill="var(--ink)" font-size="14">«Karakter LCD harf ister, öbür ikisi nokta ister.¦The character LCD wants letters, the other two want dots.»</text>
+</svg>
+:::
+
+## «Hile: hepsini aynı anda yakma¦The trick: do not light them all at once»
+«8 × 8'lik matriste 64 LED vardır. Her birine ayrı tel çeksek 64 tel gerekirdi. Oysa yalnız **16 tel** yeter: 8 satır, 8 sütun. Kart bir anda yalnız **bir satırı** yakar, sonra ötekine geçer. Bunu o kadar hızlı yapar ki gözün hepsini birlikte yanıyor sanır.¦An 8 × 8 matrix has 64 LEDs. One wire for each would mean 64 wires. But **16 wires** are enough: 8 rows and 8 columns. The board lights only **one row** at a time and then moves on to the next. It does this so fast that your eye believes they are all on together.»
+
+:::svg
+<svg viewBox="0 0 760 206">
+<g fill="none" stroke="var(--line)" stroke-width="2"><rect x="20" y="40" width="110" height="110" rx="6"/><rect x="156" y="40" width="110" height="110" rx="6"/><rect x="292" y="40" width="110" height="110" rx="6"/><rect x="428" y="40" width="110" height="110" rx="6"/><rect x="622" y="40" width="110" height="110" rx="6" stroke="var(--good)"/></g>
+<g fill="var(--live)"><circle cx="61" cy="58" r="9"/><circle cx="89" cy="58" r="9"/><circle cx="170" cy="83" r="9"/><circle cx="252" cy="83" r="9"/><circle cx="306" cy="108" r="9"/><circle cx="388" cy="108" r="9"/><circle cx="469" cy="133" r="9"/><circle cx="497" cy="133" r="9"/></g>
+<g fill="var(--live)" fill-opacity="0.6"><circle cx="663" cy="58" r="9"/><circle cx="691" cy="58" r="9"/><circle cx="636" cy="83" r="9"/><circle cx="718" cy="83" r="9"/><circle cx="636" cy="108" r="9"/><circle cx="718" cy="108" r="9"/><circle cx="663" cy="133" r="9"/><circle cx="691" cy="133" r="9"/></g>
+<path d="M554 95H606M597 87l9 8-9 8" stroke="var(--dim)" stroke-width="3" fill="none"/>
+<g fill="var(--ink)" font-size="14" text-anchor="middle"><text x="75" y="28">«1. satır¦row 1»</text><text x="211" y="28">«2. satır¦row 2»</text><text x="347" y="28">«3. satır¦row 3»</text><text x="483" y="28">«4. satır¦row 4»</text><text x="677" y="28" fill="var(--good)" font-weight="600">«gözün gördüğü¦what you see»</text></g>
+<text x="279" y="180" text-anchor="middle" fill="var(--dim)" font-size="14">«kart sırayla yakar, durmadan¦the board lights them in turn, again and again»</text><text x="677" y="180" text-anchor="middle" fill="var(--dim)" font-size="14">«daire, biraz sönük¦a ring, a little dimmer»</text>
+</svg>
+:::
+
+## «Dene: yavaştan hızlıya¦Try it: from slow to fast»
+«Bu program üç LED'i **sırayla** yakar; hiçbir zaman ikisi birden yanmaz. **A0** sürgüsünü sola çek: hızlandıkça üçü de sürekli yanıyor gibi görünür, ama her biri zamanın üçte birinde açıktır; bu yüzden sönüktür.¦This program lights three LEDs **in turn**; two are never on together. Pull the **A0** slider to the left: as it gets faster, all three seem to be on all the time, but each is on for only a third of the time, so it is dimmer.»
+
+:::run A0
+const int pins[3] = {11, 12, 13};
+
+void setup() {
+  for (int p : pins) pinMode(p, OUTPUT);
+  Serial.begin(9600);
+  Serial.println("«A0'i 0 volta cek¦pull A0 to 0 volts»");
+}
+
+void loop() {
+  int «bekle¦pause» = 1 + analogRead(A0) / 4;     // «1 ... 256 ms¦1 ... 256 ms»
+  for (int p : pins) {
+    digitalWrite(p, HIGH);                 // «yalnız biri¦only one»
+    delay(«bekle¦pause»);
+    digitalWrite(p, LOW);
+  }
+}
+:::
+
+## «Harfi kim çizer?¦Who draws the letters?»
+- «**Karakter LCD:** içindeki çip harfleri tanır. “S” dersin, noktaları kendisi seçer. Kolaydır, ama yalnız kendi harflerini bilir; Türkçe ş ve ğ çoğu zaman yoktur.¦**Character LCD:** the chip inside knows the letters. You say “H”, and it chooses the dots. That is easy, but it knows only its own letters; accents and other scripts are often missing.»
+- «**OLED:** çip harf bilmez, yalnız nokta bilir. Harfi **senin kartın** (bir kitaplık) çizer. Bu yüzden resim de çizebilirsin.¦**OLED:** the chip knows no letters, only dots. **Your board** (a library) draws the letters. That is why you can draw pictures too.»
+
+## «Hangi ekran, hangi iş?¦Which display for which job?»
+| | «Karakter LCD¦Character LCD» | OLED (128 × 64) | «LED matris¦LED matrix» | «Renkli TFT¦Colour TFT» |
+|---|
+| «Ne gösterir¦Shows» | «yazı, 8 özel işaret¦text, 8 symbols of your own» | «yazı, çizim, grafik¦text, drawings, graphs» | «büyük, az noktalı yazı¦large text of few dots» | «fotoğraf, renkli arayüz¦photos, colour screens» |
+| «Tel sayısı¦Wires» | «6 işaret (I²C ek kartıyla 2)¦6 signals (2 with an I²C adapter)» | «2 (I²C)¦2 (I²C)» | «3 (sürücü çiple)¦3 (with a driver chip)» | «5 (SPI)¦5 (SPI)» |
+| «Kartın belleği¦Memory of the board» | «gerekmez¦none» | 1024 «bayt¦bytes» | 8 «bayt¦bytes» | «153 600 bayt; Uno'ya sığmaz¦153,600 bytes; too much for an Uno» |
+| «Karanlıkta, güneşte¦In the dark, in the sun» | «karanlıkta arka ışık ister; koyu harfli türü güneşte iyi okunur¦needs a backlight in the dark; the kind with dark letters is good in the sun» | «karanlıkta çok iyi, güneşte zayıf¦very good in the dark, weak in the sun» | «uzaktan görünür¦seen from far away» | «arka ışık hep açık¦backlight always on» |
+
+## «Karakter LCD'yi bağlamak¦Connecting a character LCD»
+:::svg
+<svg viewBox="0 0 760 330"><rect x="30" y="40" width="150" height="250" rx="8" fill="var(--side)" stroke="var(--ink)" stroke-width="2"/><text x="105" y="28" text-anchor="middle" fill="var(--ink)" font-size="15" font-weight="600">Uno</text><rect x="470" y="40" width="250" height="250" rx="8" fill="var(--side)" stroke="var(--ink)" stroke-width="2"/><text x="595" y="28" text-anchor="middle" fill="var(--ink)" font-size="15" font-weight="600">«Karakter LCD¦Character LCD»</text><path d="M180 70L470 70" stroke="var(--bad)" stroke-width="2.5" fill="none" stroke-linejoin="round" stroke-linecap="round"/><text x="168" y="75" text-anchor="end" fill="var(--bad)" font-size="15" font-weight="600">5V</text><text x="484" y="75" fill="var(--bad)" font-size="15" font-weight="600">VDD</text><path d="M180 100L470 100" stroke="var(--ink)" stroke-width="2.5" fill="none" stroke-linejoin="round" stroke-linecap="round"/><text x="168" y="105" text-anchor="end" fill="var(--ink)" font-size="15" font-weight="600">GND</text><text x="484" y="105" fill="var(--ink)" font-size="15" font-weight="600">VSS, RW</text><path d="M180 150L470 150" stroke="var(--accent)" stroke-width="2.5" fill="none" stroke-linejoin="round" stroke-linecap="round"/><text x="168" y="155" text-anchor="end" fill="var(--accent)" font-size="15" font-weight="600">D12</text><text x="484" y="155" fill="var(--accent)" font-size="15" font-weight="600">RS</text><path d="M180 180L470 180" stroke="var(--live)" stroke-width="2.5" fill="none" stroke-linejoin="round" stroke-linecap="round"/><text x="168" y="185" text-anchor="end" fill="var(--live)" font-size="15" font-weight="600">D11</text><text x="484" y="185" fill="var(--live)" font-size="15" font-weight="600">E</text><path d="M180 215L470 215" stroke="var(--good)" stroke-width="7" fill="none" stroke-linejoin="round" stroke-linecap="round"/><text x="168" y="220" text-anchor="end" fill="var(--good)" font-size="15" font-weight="600">D5 – D2</text><text x="484" y="220" fill="var(--good)" font-size="15" font-weight="600">D4 – D7</text><text x="325" y="142" text-anchor="middle" fill="var(--dim)" font-size="13">«harf mi, emir mi?¦letter or command?»</text><text x="325" y="172" text-anchor="middle" fill="var(--dim)" font-size="13">«şimdi oku!¦read now!»</text><text x="325" y="204" text-anchor="middle" fill="var(--dim)" font-size="13">«dört bitlik parçalar¦pieces of four bits»</text><text x="484" y="262" fill="var(--ink)" font-size="15" font-weight="600">V0</text><path d="M470 257L420 257" stroke="var(--ink)" stroke-width="2" fill="none" stroke-linejoin="round" stroke-linecap="round"/><text x="410" y="262" text-anchor="end" fill="var(--ink)" font-size="13">«10 kΩ potansiyometrenin ortası¦middle of a 10 kΩ potentiometer»</text><text x="580" y="262" fill="var(--dim)" font-size="13">«karşıtlık (kontrast)¦contrast»</text><text x="380" y="318" text-anchor="middle" fill="var(--dim)" font-size="14">«Arka ışığın (A, K) kendi direnci olmalı; modülünde yoksa 220 Ω ekle.¦The backlight (A, K) needs a resistor; add 220 Ω if the module has none.»</text></svg>
+:::
+
+«**Ekran boş mu, yoksa bir satır dolu kare mi görüyorsun?** İkisi de çoğu zaman bozukluk değildir: V0'daki potansiyometreyi yavaşça çevir. Kareler görünüyor ama yazı gelmiyorsa ekran elektrik alıyor, emir almıyordur; RS, E ve D4–D7 tellerine bak.¦**Is the display empty, or do you see a row of solid boxes?** Mostly neither means that it is broken: turn the potentiometer at V0 slowly. If you see boxes but no text, the display has power but gets no commands; check the wires RS, E and D4 to D7.»
+
+:::task
+«Bir kareli kâğıda 8 × 8'lik bir yüz çiz. Her satırı 0 ve 1'lerle yaz: boş kare 0, dolu kare 1. Aşağıdaki derin bölümde bu sayılarla yüzü ekrana yazdıran bir program var; sayıları seninkilerle değiştir.¦Draw a face of 8 × 8 squares on squared paper. Write every row as zeros and ones: 0 for an empty square, 1 for a filled one. The in-depth part below has a program that prints a face from such numbers; replace them with yours.»
+:::
+
+:::quiz «Tarama yapan bir matriste bir LED neden daha sönük görünür?¦Why does an LED look dimmer in a scanned matrix?»
+- [ ] «Gerilim satırlara bölünür.¦The voltage is divided among the rows.» => «Yanan satır tam gerilim alır; öbürleri o anda hiç almaz.¦The lit row gets the full voltage; the others get none at that moment.»
+- [x] «Zamanın yalnız bir bölümünde yanar.¦It is on for only part of the time.» => «Evet. 8 satırda her satır zamanın sekizde birinde açıktır. Göz ortalamayı görür.¦Yes. With 8 rows each is on for one eighth of the time. The eye sees the average.»
+- [ ] «Matriste kullanılan LED'ler zayıftır.¦The LEDs used in a matrix are weak.» => «Aynı LED sürekli yakılırsa tam parlar.¦The same LED is fully bright when it stays on.»
+:::
+
+:::quiz «128 × 64 noktalı, tek renkli bir ekranın bütün noktalarını tutmak için kaç bayt gerekir?¦How many bytes hold all the dots of a one-colour display with 128 × 64 dots?»
+- [ ] 8192 => «Bu nokta sayısıdır. Tek renkte bir nokta bir bittir; bir bayta 8 nokta sığar.¦That is the number of dots. In one colour a dot is one bit; a byte holds 8 dots.»
+- [x] 1024 => «Doğru: 8192 / 8. Uno'nun RAM'inin **yarısı** eder.¦Right: 8192 / 8. That is **half** of the RAM of an Uno.»
+- [ ] 128 => «Bu yalnız 8 satırlık bir şerittir.¦That is only a strip of 8 rows.»
+:::
+
+## «Kısaca¦In short»
+- «Bütün ekranlar noktalardan oluşur; satırlar sırayla, çok hızlı yakılır.¦All displays are made of dots; the rows are lit in turn, very fast.»
+- «Karakter LCD harf ister, OLED ve matris nokta ister.¦A character LCD wants letters, an OLED and a matrix want dots.»
+- «Boş LCD'de önce karşıtlığı (V0) ayarla.¦With an empty LCD, adjust the contrast (V0) first.»
+- «Ekranı silip baştan yazma; eskinin üstüne yaz, titremez.¦Do not clear and write again; write over the old text and it will not flicker.»
+
+«Python mu yazıyorsun? Aynı konu MicroPython ile: [Kabloyla konuşan parçalar: I2C, SPI, UART ve sürücü](lesson:14-07-wires).¦Do you write Python? The same subject in MicroPython: [Parts that talk on wires: I2C, SPI, UART and a driver](lesson:14-07-wires).»
+
+:::deep «Görüntü belleği: bir bayt, sekiz nokta¦The frame buffer: one byte, eight dots»
+
+:::run
+const byte face[8] = {
+  0b00111100,
+  0b01000010,
+  0b10100101,
+  0b10000001,
+  0b10100101,
+  0b10011001,
+  0b01000010,
+  0b00111100
+};
+
+void setup() {
+  Serial.begin(9600);
+  for (int row = 0; row < 8; row++) {
+    for (int column = 7; column >= 0; column--) {
+      bool on = (face[row] >> column) & 1;     // «tek bir biti seç¦pick out one bit»
+      Serial.print(on ? "# " : ". ");
+    }
+    Serial.println();
+  }
+}
+
+void loop() {
+}
+:::
+
+«SSD1306 sürücüsünün belleği 128 × 64 bittir ve sekiz **sayfaya** bölünür. Bir bayt yatay değil, **dikey** sekiz noktadır; D0 en üsttedir:¦The memory of the SSD1306 driver has 128 × 64 bits and is divided into eight **pages**. One byte is eight dots not side by side but **on top of each other**; D0 is the top one:»
+
+:::svg
+<svg viewBox="0 0 760 226">
+<rect x="30" y="34" width="420" height="168" fill="none" stroke="var(--line)" stroke-width="2"/><path d="M30 55H450M30 76H450M30 97H450M30 118H450M30 139H450M30 160H450M30 181H450" stroke="var(--line)" stroke-width="1"/><rect x="30" y="34" width="420" height="21" fill="var(--on)" stroke="var(--accent)" stroke-width="2"/><rect x="194" y="34" width="8" height="21" fill="var(--live)"/>
+<g fill="var(--dim)" font-size="13"><text x="458" y="50">«sayfa 0¦page 0»</text><text x="458" y="197">«sayfa 7¦page 7»</text></g><text x="240" y="24" text-anchor="middle" fill="var(--dim)" font-size="13">«128 sütun¦128 columns»</text>
+<path d="M204 44L578 30M204 50L578 206" stroke="var(--live)" stroke-width="1.5" stroke-dasharray="4 4"/>
+<g stroke="var(--line)" stroke-width="1.5"><rect x="582" y="30" width="34" height="22" fill="var(--live)"/><rect x="582" y="52" width="34" height="22" fill="none"/><rect x="582" y="74" width="34" height="22" fill="none"/><rect x="582" y="96" width="34" height="22" fill="var(--live)"/><rect x="582" y="118" width="34" height="22" fill="none"/><rect x="582" y="140" width="34" height="22" fill="none"/><rect x="582" y="162" width="34" height="22" fill="none"/><rect x="582" y="184" width="34" height="22" fill="none"/></g>
+<g fill="var(--ink)" font-size="14"><text x="626" y="46">D0 = 1</text><text x="626" y="112">D3 = 1</text><text x="626" y="200">D7 = 0</text></g><text x="626" y="156" fill="var(--dim)" font-size="13">«bayt = 0x09¦byte = 0x09»</text>
+</svg>
+:::
+
+:::math
+«bayt = x + (y / 8) × 128,     bit = y mod 8¦byte = x + (y / 8) × 128,     bit = y mod 8»
+«x = 50, y = 3:   bayt 50, bit 3¦x = 50, y = 3:   byte 50, bit 3»
+:::
+
+- «**Neden kopya tutulur?** [I2C](lesson:05-02-i2c) bağlantısında ekrandan geri okunamaz; tek noktayı değiştirmek için kart aynı 1024 baytı kendi RAM'inde tutar. Uno'da bu, RAM'in yarısıdır. Çare: belleği sayfa sayfa çizmek (128 bayt) ya da yalnız yazı basmak.¦**Why keep a copy?** Over [I2C](lesson:05-02-i2c) the display cannot be read back; to change a single dot, the board keeps the same 1024 bytes in its own RAM. On an Uno that is half of it. The way out: draw page by page (128 bytes), or print text only.»
+- «**Yenileme hızını hat sınırlar.** Her bayt 8 bit ve onay, yani 9 saattir:¦**The line limits the refresh.** Every byte takes 8 bits and an acknowledge, 9 clocks:»
+
+:::math
+«400 kHz:   1024 × 9 / 400 000 = 23 ms   →   saniyede en çok 43 görüntü¦400 kHz:   1024 × 9 / 400,000 = 23 ms   →   at most 43 pictures per second»
+«100 kHz:   1024 × 9 / 100 000 = 92 ms   →   saniyede 10¦100 kHz:   1024 × 9 / 100,000 = 92 ms   →   10 per second»
+:::
+
+«Aynı sürücü [SPI](lesson:05-03-spi) ile de bağlanır. Onay biti yoktur ve Uno'nun SPI'ı 8 MHz'e çıkar: 1024 × 8 / 8 000 000 = 1 ms.¦The same driver can also be connected by [SPI](lesson:05-03-spi). There is no acknowledge bit, and the SPI of the Uno goes up to 8 MHz: 1024 × 8 / 8,000,000 = 1 ms.»
+
+«HD44780 ise harf saklar: 80 baytlık DDRAM'de harf kodları, ROM'da harf biçimleri durur; CGRAM'e 5 × 8 noktalı **8 özel harf** (ş, ğ gibi) yazabilirsin. Bir harf 37 µs, ekranı silmek 1,52 ms sürer (270 kHz iç saatle). Kart bu süreleri beklemezse sonraki komut kaybolur. Her turda `clear()` çağıran programın yazısı titrer, çünkü ekran silme ile yeni yazı arasında boş kalır. Silmek yerine eskisinin üstüne yaz.¦The HD44780 stores letters instead: the codes are in an 80-byte DDRAM, the shapes in ROM, and you can put **8 characters of your own**, 5 × 8 dots each, into CGRAM. A letter takes 37 µs, clearing the display 1.52 ms (with the 270 kHz internal clock). If the board does not wait that long, the next command is lost. A program that calls `clear()` in every round flickers, because the display is empty between the clearing and the new text. Write over the old text instead of clearing.»
+:::end
+
+:::deep «Tarama ve akım hesabı¦Scanning and the sum of the currents»
+«N satır taranıyorsa her satır zamanın 1/N'inde açıktır. Aynı ortalama parlaklık için o anda N kat akım gerekir:¦If N rows are scanned, each is on for 1/N of the time. For the same average brightness the current at that moment must be N times as high:»
+
+:::math
+«I_tepe = N × I_ortalama       N = 8, ortalama 5 mA   →   LED başına 40 mA tepe¦I_peak = N × I_average       N = 8, average 5 mA   →   40 mA peak per LED»
+«bütün satır yanıyorsa ortak uçta:   8 × 40 mA = 320 mA¦with the whole row on, in the common line:   8 × 40 mA = 320 mA»
+:::
+
+«Uno'nun bir pininden sürekli en çok 20 mA istenir (40 mA mutlak sınırdır); ortak ucu doğrudan süremez. Bunun için sürücü çipler vardır. MAX7219 tam bu sayılarla çalışır: sekiz basamağı tipik 800 Hz ile tarar (en az 500), parçayı 40 mA'e kadar sürer, basamak ucu 320 mA çeker. Taramayı kendi programın yapıyorsa dikkat: program donarsa bir satır sürekli tepe akımıyla yanar ve LED'ler zarar görebilir.¦A pin of the Uno should give no more than 20 mA for long (40 mA is the absolute limit); it cannot drive the common line. That is what driver chips are for. The MAX7219 works with exactly these numbers: it scans eight digits at typically 800 Hz (500 at least), drives a segment with up to 40 mA, and its digit pin sinks 320 mA. Careful if your own program does the scanning: when it freezes, one row stays on at the peak current and its LEDs may be damaged.»
+
+«**OLED'in akımı resme bağlıdır.** Yanmayan nokta akım çekmez. SSD1306'da bir nokta en yüksek karşıtlıkta yaklaşık 100 µA'dir ve aynı anda bir satır (128 nokta) sürülür:¦**The current of an OLED depends on the picture.** A dark dot uses none. With the SSD1306 one dot takes about 100 µA at the highest contrast, and one row (128 dots) is driven at a time:»
+
+:::math
+«bütün noktalar açık:   128 × 100 µA = 12,8 mA   (panel gerilimi V_CC'den)¦all dots on:   128 × 100 µA = 12.8 mA   (from the panel supply V_CC)»
+«tarama hızı = F_osc / (D × K × 64) = 370 kHz / (1 × 54 × 64) = 107 Hz¦scan rate = F_osc / (D × K × 64) = 370 kHz / (1 × 54 × 64) = 107 Hz»
+:::
+
+«Bu akım 3,3 V'tan yük pompasıyla üretilir; pompa gerilimi iki katın üstüne çıkardığı için girişteki akım da iki katından fazladır. Pilli tasarımda siyah zemine ince yazı bu yüzden doğru seçimdir. Kameranın ekranda gördüğü kayan çizgiler de bu taramadır.¦A charge pump makes this current from 3.3 V; since it more than doubles the voltage, the input current more than doubles as well. In a battery design thin text on black is therefore the right choice. The moving stripes a camera sees on such a display are this scanning.»
+:::end
+
+:::deep «HD44780 ile konuşmak: yarım baytlar, açılış ve emirler¦Talking to an HD44780: half bytes, start-up and commands»
+«Dört telli bağlantıda her bayt iki parçada gider: önce üst dört bit, sonra alt dört bit. Ekran, E ucu **inerken** telleri okur. RS, gelenin harf mi emir mi olduğunu söyler.¦With four data wires every byte travels in two pieces: the upper four bits first, then the lower four. The display reads the wires as E **falls**. RS tells it whether a letter or a command arrives.»
+
+:::svg
+<svg viewBox="0 0 760 280"><text x="380" y="22" text-anchor="middle" fill="var(--ink)" font-size="15" font-weight="600">«“H” (0x48) harfi dört telden iki adımda geçer¦The letter “H” (0x48) crosses four wires in two steps»</text><text x="100" y="74" text-anchor="end" fill="var(--ink)" font-size="15" font-weight="600">RS</text><text x="100" y="140" text-anchor="end" fill="var(--ink)" font-size="15" font-weight="600">E</text><text x="100" y="206" text-anchor="end" fill="var(--ink)" font-size="15" font-weight="600">«D7–D4¦D7–D4»</text><path d="M120 82L150 82L150 52L690 52" stroke="var(--accent)" stroke-width="2.5" fill="none" stroke-linejoin="round" stroke-linecap="round"/><path d="M120 148L190 148L190 118L270 118L270 148L410 148L410 118L490 118L490 148L690 148" stroke="var(--live)" stroke-width="2.5" fill="none" stroke-linejoin="round" stroke-linecap="round"/><rect x="170" y="180" width="160" height="34" rx="4" fill="var(--on)" stroke="var(--good)" stroke-width="2"/><text x="250" y="203" text-anchor="middle" fill="var(--ink)" font-size="17" font-weight="600" font-family="Consolas, monospace">0100</text><text x="250" y="234" text-anchor="middle" fill="var(--ink)" font-size="14">«üst yarı: 4¦upper half: 4»</text><rect x="390" y="180" width="160" height="34" rx="4" fill="var(--on)" stroke="var(--good)" stroke-width="2"/><text x="470" y="203" text-anchor="middle" fill="var(--ink)" font-size="17" font-weight="600" font-family="Consolas, monospace">1000</text><text x="470" y="234" text-anchor="middle" fill="var(--ink)" font-size="14">«alt yarı: 8¦lower half: 8»</text><path d="M270 122L270 176" stroke="var(--bad)" stroke-width="1.5" fill="none" stroke-dasharray="4 4" stroke-linejoin="round" stroke-linecap="round"/><path d="M490 122L490 176" stroke="var(--bad)" stroke-width="1.5" fill="none" stroke-dasharray="4 4" stroke-linejoin="round" stroke-linecap="round"/><text x="600" y="134" text-anchor="middle" fill="var(--bad)" font-size="14">«E inerken okunur¦read as E falls»</text><text x="600" y="44" text-anchor="middle" fill="var(--accent)" font-size="14">«RS = 1: harf¦RS = 1: a letter»</text><text x="380" y="268" text-anchor="middle" fill="var(--dim)" font-size="14">«E en az 230 ns yüksek kalır; bir harften sonra 37 µs beklenir.¦E stays high for at least 230 ns; after each letter wait 37 µs.»</text></svg>
+:::
+
+«Açılışta ekranın hangi kipte kaldığı bilinmez: kart sıfırlanmış ama ekran beslemesini hiç kaybetmemiş olabilir. Belki de bir baytın tam ortasındadır. Veri sayfası (Şekil 24) bu yüzden aynı emri **üç kez** yollatır: nerede olursa olsun üçüncüden sonra 8 bitlik kiptedir, oradan 4 bite geçilir. Program bunun tamamıdır; kitaplık kullanmaz ve her baytı seri monitöre de yazar.¦At start-up nobody knows which mode the display is in: the board may have been reset while the display never lost its supply. It may even sit in the middle of a byte. That is why the data sheet (Figure 24) sends the same command **three times**: wherever it was, after the third it is in 8-bit mode, and from there it changes to 4 bits. The program is all of this; it uses no library and prints every byte to the serial monitor too.»
+
+:::run
+const int RS = 12, E = 11, DATA[4] = {5, 4, 3, 2};   // «DATA: D4, D5, D6, D7¦DATA: D4, D5, D6, D7»
+
+void half(byte bits) {                 // «dört teli kur, E ile okut¦set four wires, let E clock them in»
+  for (int i = 0; i < 4; i++) digitalWrite(DATA[i], (bits >> i) & 1);
+  digitalWrite(E, HIGH);
+  delayMicroseconds(1);                // «en az 230 ns¦at least 230 ns»
+  digitalWrite(E, LOW);
+}
+
+void send(byte value, bool letter) {
+  digitalWrite(RS, letter);
+  half(value >> 4);
+  half(value & 15);
+  delayMicroseconds(50);               // «37 µs iş süresi¦37 us to do the job»
+  Serial.print(letter ? "letter  " : "command ");
+  for (int i = 7; i >= 0; i--) {
+    Serial.print((value >> i) & 1);
+    if (i == 4) Serial.print(' ');
+  }
+  Serial.println();
+}
+
+void setup() {
+  Serial.begin(9600);
+  pinMode(RS, OUTPUT);
+  pinMode(E, OUTPUT);
+  for (int p : DATA) pinMode(p, OUTPUT);
+  delay(50);                           // «besleme otursun¦let the supply settle»
+  half(3); delay(5);                   // «üç kez “8 bit”¦“8 bits” three times»
+  half(3); delay(1);
+  half(3); delay(1);
+  half(2);                             // «şimdi 4 bit¦now 4 bits»
+  delay(1);
+  send(0b00101000, false);             // «iki satır, 5 x 8 nokta¦two lines, 5 x 8 dots»
+  send(0b00001000, false);             // «ekran kapalı¦display off»
+  send(0b00000001, false);             // «sil¦clear»
+  delay(2);                            // «silmek 1,52 ms sürer¦clearing takes 1.52 ms»
+  send(0b00000110, false);             // «soldan sağa yaz¦write left to right»
+  send(0b00001100, false);             // «ekran açık, imleç kapalı¦display on, cursor off»
+  for (const char *p = "Hi"; *p; p++) send(*p, true);
+}
+
+void loop() { }
+:::
+
+| «Emir (ikili)¦Command (binary)» | «Ne yapar¦What it does» | «Kitaplıkta (LiquidCrystal)¦In the library (LiquidCrystal)» |
+|---|
+| `0000 0001` | «siler, 1,52 ms¦clears, 1.52 ms» | `clear()` |
+| `0000 1DCB` | «D ekran, C imleç çizgisi, B yanıp sönen kutu. D = 0 yalnız görüntüyü kapatır; yazı bellekte kalır¦D display, C cursor line, B blinking box. D = 0 only hides the picture; the text stays in memory» | `display()`, `noDisplay()`, `cursor()`, `blink()` |
+| `0001 SR**` | «S = 1 bütün yazıyı bir sütun kaydırır; R = 1 sağa¦S = 1 shifts all the text by one column; R = 1 to the right» | `scrollDisplayLeft()` |
+| `0000 01IS` | «I = 1 soldan sağa, I = 0 sağdan sola yazar; S = 1 her harfte ekranı kaydırır¦I = 1 writes left to right, I = 0 right to left; S = 1 shifts the display with every letter» | `leftToRight()`, `rightToLeft()`, `autoscroll()` |
+| `01aa abbb` | «a numaralı özel harfin b satırını seçer; RS = 1 ile gelen sonraki bayt o satırın noktalarıdır¦selects row b of your symbol a; the next byte sent with RS = 1 holds the dots of that row» | `createChar()` |
+| `1aaa aaaa` | «imleci a adresine koyar; ikinci satır 0x40'tan başlar¦puts the cursor at address a; the second line starts at 0x40» | `setCursor()` |
+
+«Bu program Şekil 24'teki sırayı izler, sonunda ekranı açar; burada benzetimle sınandı, gerçek bir ekranda denenmedi. Uno'nun `digitalWrite`'ı birkaç mikrosaniye sürdüğü için E darbesi zaten uzundur; hızlı bir 32 bit çipte `delayMicroseconds(1)` şarttır (230 ns, 4,5 V ve üstü içindir; 3,3 V ile beslenen ekran 450 ns ister).¦The program follows the order of Figure 24 and then switches the display on; it was tested here in simulation, not on a real display. Because `digitalWrite` on an Uno takes a few microseconds, the E pulse is long anyway; on a fast 32-bit chip `delayMicroseconds(1)` is essential (230 ns holds from 4.5 V up; a display supplied with 3.3 V needs 450 ns).»
+:::end
+
+:::deep «Renkli ekran: bellek ve hızın hesabı¦A colour display: working out memory and speed»
+«240 × 320 noktalı, 16 bit renkli ([565 biçimi](lesson:02-13-bit-packing)) yaygın bir ekranda (sürücü ILI9341) tek görüntü şu kadardır:¦On a common display of 240 × 320 dots with 16-bit colour ([565 format](lesson:02-13-bit-packing), driver ILI9341) one picture takes:»
+
+:::math
+«240 × 320 × 2 = 153 600 bayt¦240 × 320 × 2 = 153,600 bytes»
+«Uno, SPI 8 MHz:   153 600 × 8 / 8 000 000 = 154 ms   →   saniyede en çok 6,5 görüntü¦Uno, SPI 8 MHz:   153,600 × 8 / 8,000,000 = 154 ms   →   at most 6.5 pictures per second»
+«veri sayfası sınırı 10 MHz (100 ns):   123 ms   →   8 görüntü¦limit of the data sheet 10 MHz (100 ns):   123 ms   →   8 pictures»
+:::
+
+| «Çip¦Chip» | RAM | «Bütün görüntü sığar mı?¦Does a whole picture fit?» |
+|---|
+| ATmega328P | 2 KB | «hayır; 4 satır bile zor sığar¦no; hardly 4 rows of it» |
+| STM32F103C8 | 20 KB | «hayır; sekizde biri¦no; one eighth» |
+| RP2040 | 264 KB | «evet, bir tane¦yes, one» |
+| ESP32 | 520 KB | «kâğıtta üç, gerçekte en çok bir: RAM parçalıdır ve WiFi de ister¦three on paper, one at most in practice: the RAM is in blocks and WiFi needs some» |
+
+«Bu yüzden küçük kartlarda görüntü kopyası tutulmaz. Üç yol vardır:¦Small boards therefore keep no copy of the picture. There are three ways out:»
+
+- «**Yalnız değişeni çiz.** 100 × 20 noktalık bir sayı kutusu 4000 bayttır: 8 MHz'te 4 ms. Bütün ekranın 38'de biri.¦**Draw only what changes.** A number box of 100 × 20 dots is 4000 bytes: 4 ms at 8 MHz, one 38th of the whole screen.»
+- «**Renk sayısını azalt.** Kart 16 renkli (4 bit) bir kopya tutar, gönderirken tabloyla 16 bite çevirir: 38 400 bayt.¦**Fewer colours.** The board keeps a copy with 16 colours (4 bits) and turns them into 16 bits by a table while sending: 38,400 bytes.»
+- «**Göndermeyi [DMA](lesson:06-08-dma)'ya bırak.** Süre kısalmaz, ama işlemci o sırada sonraki parçayı hazırlar.¦**Leave the sending to [DMA](lesson:06-08-dma).** It does not get shorter, but the processor prepares the next piece meanwhile.»
+
+«**Yırtılma.** Ekran kendi belleğini kendi hızında okur. Sen yazarken okuma çizgisi üstünden geçerse üst yarı yeni, alt yarı eski görünür. Çoğu sürücünün “okuma bitti” diyen bir TE ucu vardır; yazmaya onun ardından başlanır.¦**Tearing.** The display reads its own memory at its own pace. If the reading line overtakes you while you write, the top half shows the new picture and the bottom half the old one. Many drivers have a TE pin that says “reading finished”; you start writing right after it.»
+:::end
+
+:::deep «Sık yapılan hatalar, alıştırmalar ve yanıtları¦Common mistakes, exercises and answers»
+| «Belirti¦Symptom» | «Neden¦Cause» | «Çare¦Cure» |
+|---|
+| «LCD bazen anlamsız harfler yazıyor¦The LCD sometimes shows nonsense letters» | «bir yarım bayt kaçtı; sonraki her harf kaymış okunuyor¦half a byte was missed; every later letter is read shifted» | «E telini kısalt, açılış sırasını yeniden yolla¦shorten the E wire, send the start-up sequence again» |
+| «Yazı titriyor¦The text flickers» | «her turda `clear()`¦`clear()` in every round» | «aynı genişlikte üstüne yaz¦overwrite with the same width» |
+| «“100”den sonra “990” görünüyor¦“990” appears after “100”» | «99 yazıldı, eski sayının son 0'ı kaldı¦99 was written, the old last 0 remained» | «boşlukla üç haneye tamamla¦pad to three characters with spaces» |
+| «OLED programı derleniyor ama kart donuyor¦The OLED program builds but the board hangs» | «1024 baytlık kopya için RAM kalmadı¦no RAM left for the copy of 1024 bytes» | «sayfa sayfa çizen ya da yalnız yazı basan kitaplık¦a library that draws page by page or prints text only» |
+
+«**Orta.** LCD'nin ROM'unda ş yok. 5 × 8 noktalı bir ş çiz ve sekiz baytını yaz. Kaç özel harfe yer var?¦**Middle.** The ROM of the LCD has no ş. Draw one with 5 × 8 dots and write down its eight bytes. How many symbols of your own fit?»
+
+```
+. # # # #     0b01111
+# . . . .     0b10000
+# . . . .     0b10000
+. # # # .     0b01110
+. . . . #     0b00001
+# # # # .     0b11110
+. . # . .     0b00100
+. # # . .     0b01100
+```
+
+«`lcd.createChar(1, ş dizisi)` ile 1 numaraya yazılır, `lcd.write(1)` ile basılır. Sekiz yer vardır: ç, ğ, ı, ö, ş, ü sığar ve iki yer kalır. (0 yerine 1'den başlamak iyidir; 0 numaralı işaret bir metnin içinde “metin bitti” sayılır.)¦`lcd.createChar(1, thatArray)` stores it as number 1 and `lcd.write(1)` prints it. There are eight places: ç, ğ, ı, ö, ş, ü fit and two are left. (Start at 1 rather than 0; inside a text, character number 0 means “end of text”.)»
+
+«**Zor.** Dört basamaklı, yedi parçalı (artı nokta) bir göstergeyi sürücü çip olmadan Uno ile tarayacaksın. Parça başına ortalama 3 mA istiyorsun, V_F = 1,8 V. Pin sayısını, parça dirençlerini, basamak akımını ve basamak süresini bul.¦**Hard.** You want to scan a display of four digits with seven segments (plus dot) from an Uno, without a driver chip. Each segment should get 3 mA on average, V_F = 1.8 V. Find the number of pins, the segment resistors, the digit current and the time per digit.»
+
+:::math
+«pin: 8 parça + 4 basamak = 12¦pins: 8 segments + 4 digits = 12»
+«tepe: 4 × 3 = 12 mA     direnç: (5 − 1,8 − 0,3) / 12 mA = 242 Ω → 270 Ω   (0,3 V transistörde kabul)¦peak: 4 × 3 = 12 mA     resistor: (5 − 1.8 − 0.3) / 12 mA = 242 Ω → 270 Ω   (0.3 V in the transistor assumed)»
+«basamak ucu: 8 × 12 = 96 mA   →   pin süremez, NPN ya da MOSFET gerekir¦digit line: 8 × 12 = 96 mA   →   too much for a pin; an NPN or MOSFET is needed»
+«100 Hz titreşimsiz görüntü:   1 / (100 × 4) = 2,5 ms basamak başına¦100 Hz without flicker:   1 / (100 × 4) = 2.5 ms per digit»
+:::
+
+«Parçaları verenler Uno'nun pinleridir: toplam 96 mA, 200 mA'lik sınırın altında; ama D0–D4 ile D5–D13 grupları ayrı ayrı da denetlenir. Taramayı `delay` ile değil, [zamanlayıcı kesmesiyle](lesson:04-05-timers) yap; program başka işle uğraşırken gösterge sönmez.¦The segments are fed by the pins of the Uno: 96 mA in total, below the limit of 200 mA; the groups D0–D4 and D5–D13 are checked separately as well. Do the scanning with a [timer interrupt](lesson:04-05-timers), not with `delay`; then the display does not go dark while the program is busy.»
+:::end
+
+:::sources
+- Solomon Systech, *SSD1306*, Rev 1.1, «bölüm 8.3 (tarama frekansı), 8.6 (nokta akımı), 8.7 (GDDRAM), 9.1 (geri okuma), Tablo 13-4 ve 13-6 (SPI 100 ns, I2C 2,5 µs)¦sections 8.3 (frame frequency), 8.6 (segment current), 8.7 (GDDRAM), 9.1 (reading back), Tables 13-4 and 13-6 (SPI 100 ns, I2C 2.5 µs)» <https://cdn-shop.adafruit.com/datasheets/SSD1306.pdf>
+- Hitachi, *HD44780U*, «DDRAM, CGRAM, Tablo 6 (emirler, süreler), Şekil 24 (4 bitlik açılış), E darbesi 230 ns¦DDRAM, CGRAM, Table 6 (commands, times), Figure 24 (4-bit start-up), E pulse 230 ns» <https://cdn-shop.adafruit.com/datasheets/HD44780.pdf>
+- Maxim, *MAX7219/MAX7221*, «tarama hızı, parça ve basamak akımı¦scan rate, segment and digit current» <https://www.sparkfun.com/datasheets/Components/General/COM-09622-MAX7219-MAX7221.pdf>
+- ILI Technology, *ILI9341*, V1.11, «240 × 320 nokta; SPI yazma saati en az 100 ns¦240 × 320 dots; SPI write clock at least 100 ns» <https://cdn-shop.adafruit.com/datasheets/ILI9341.pdf>
+:::

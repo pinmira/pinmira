@@ -1,0 +1,313 @@
+track: start
+title: «Karar ver: if ve else¦Make a decision: if and else»
+goal: «Programın bir koşula bakıp farklı işler yapmasını sağlayabilir, koşulları doğru sırayla dizebilirsin.¦You can let a program look at a condition and do different things, and put several conditions in the right order.»
+minutes: 12
+words: «Koşul¦Condition» = «Yanıtı yalnız evet ya da hayır olan soru¦A question whose answer is only yes or no»; if = «Eğer: koşul doğruysa bu işi yap¦Do this when the condition is true»; else = «Değilse: koşul yanlışsa öbür işi yap¦Otherwise: do the other thing»; «Blok¦Block» = «Süslü parantez { } içindeki satırlar¦The lines between the braces { }»
+---
+«Yağmur yağıyorsa şemsiye al, değilse alma. Bunu her sabah düşünmeden yaparsın: bir soru sorar, yanıta göre iki yoldan birine girersin. Programda bu soruyu **`if`** sorar.¦If it rains, take an umbrella; otherwise leave it at home. You do this every morning without thinking: you ask a question, and the answer picks one of two ways. In a program **`if`** asks that question.»
+
+:::svg
+<svg viewBox="0 0 760 262">
+<path d="M60 130L180 66L300 130L180 194Z" fill="var(--on)" stroke="var(--accent)" stroke-width="2"/>
+<text x="180" y="126" text-anchor="middle" fill="var(--ink)" font-size="15">«düğme¦button»</text><text x="180" y="146" text-anchor="middle" fill="var(--ink)" font-size="15">«basılı mı?¦pressed?»</text>
+<g stroke="var(--dim)" stroke-width="2.5" fill="none"><path d="M10 130H54M47 124l7 6-7 6"/><path d="M648 130H745M738 124l7 6-7 6"/></g>
+<g stroke="var(--good)" stroke-width="3" fill="none"><path d="M180 64V40H392M384 33l8 7-8 7"/><path d="M572 40H640V122"/></g>
+<g stroke="var(--bad)" stroke-width="3" fill="none"><path d="M180 196V222H392M384 215l8 7-8 7"/><path d="M572 222H640V138"/></g>
+<circle cx="640" cy="130" r="8" fill="var(--dim)"/>
+<text x="290" y="31" text-anchor="middle" fill="var(--good)" font-size="16" font-weight="600">«evet¦yes»</text><text x="290" y="213" text-anchor="middle" fill="var(--bad)" font-size="16" font-weight="600">«hayır¦no»</text>
+<g fill="var(--side)" stroke="var(--line)" stroke-width="2"><rect x="396" y="14" width="174" height="52" rx="8"/><rect x="396" y="196" width="174" height="52" rx="8"/></g>
+<g fill="var(--ink)" font-size="15" text-anchor="middle" font-family="Consolas, monospace"><text x="483" y="45">«sure = sure + 1¦held = held + 1»</text><text x="483" y="227">«sure = 0¦held = 0»</text></g>
+<text x="694" y="116" text-anchor="middle" fill="var(--ink)" font-size="15">«devam¦go on»</text>
+</svg>
+:::
+
+«İki yoldan **yalnız birine** girilir. Sonra yollar birleşir ve program bir sonraki satırdan sürer.¦The program takes **only one** of the two ways. Then they meet again and it goes on with the next line.»
+
+## «Soru nasıl yazılır?¦How to write the question»
+| «Yazılışı¦Written» | «Sorusu¦The question» |
+|---|
+| `a == b` | «eşit mi?¦are they equal?» |
+| `a != b` | «farklı mı?¦are they different?» |
+| `a < b` | «küçük mü?¦is a smaller?» |
+| `a > b` | «büyük mü?¦is a bigger?» |
+| `a <= b` | «küçük ya da eşit mi?¦smaller or equal?» |
+| `a >= b` | «büyük ya da eşit mi?¦bigger or equal?» |
+
+:::warn
+«**`=` koyar, `==` sorar.** `if (sure = 5)` yazarsan soru sormazsın; kutuya 5 koyarsın ve koşul hep doğru olur. Program yine de çalışır; derleyici bunu hata saymaz, yalnız uyarır. Burada uyarı kutunun altında çıkar. Kendi projelerinde görmek için ayarlarda “Derleyici uyarıları”nı “Çok” yap.¦**`=` puts, `==` asks.** If you write `if (held = 5)`, you ask nothing; you put 5 into the box and the condition is always true. The program still runs; for the compiler this is no error, only a warning. Here the warning appears below the box. To see it in your own projects, set “Compiler warnings” to “More” in the settings.»
+:::
+
+## «Dene: kısa ve uzun basış¦Try it: a short and a long press»
+«Program, düğmenin ne kadardır basılı olduğunu sayar. Düğmeyi basılı tut ve yazının değişmesini izle.¦The program counts how long the button has been held. Keep the button pressed and watch the text change.»
+
+:::run D2
+int «sure¦held» = 0;                      // «kaç turdur basılı¦rounds the button has been held»
+
+void setup() {
+  pinMode(2, INPUT_PULLUP);
+  pinMode(13, OUTPUT);
+  Serial.begin(9600);
+}
+
+void loop() {
+  if (digitalRead(2) == LOW) {       // «basılı mı?¦is it pressed?»
+    «sure¦held» = «sure¦held» + 1;
+  } else {
+    «sure¦held» = 0;
+  }
+
+  if («sure¦held» == 0) {
+    Serial.println("«basili degil¦not pressed»");
+    digitalWrite(13, LOW);
+  } else if («sure¦held» < 4) {
+    Serial.println("«basili¦pressed»");
+  } else {
+    Serial.println("«UZUN BASIS¦LONG PRESS»");
+    digitalWrite(13, HIGH);
+  }
+  delay(300);
+}
+:::
+
+## «Birden çok kapı: else if¦More than one gate: else if»
+«İkinci soruda üç yol var. Değer kapılara **sırayla** gelir. İlk “evet” diyen kapıdan girer, sonrakilere hiç bakılmaz.¦The second question has three ways. The value comes to the gates **one after another**. It enters the first gate that says “yes”, and the later ones are not looked at.»
+
+:::svg
+<svg viewBox="0 0 760 230">
+<g fill="var(--on)" stroke="var(--accent)" stroke-width="2"><rect x="60" y="42" width="170" height="54" rx="10"/><rect x="310" y="42" width="170" height="54" rx="10"/><rect x="560" y="42" width="170" height="54" rx="10"/></g>
+<g fill="var(--ink)" font-size="17" text-anchor="middle" font-family="Consolas, monospace"><text x="145" y="75">«sure == 0 ?¦held == 0 ?»</text><text x="395" y="75">«sure &lt; 4 ?¦held &lt; 4 ?»</text><text x="645" y="75">else</text></g>
+<g stroke="var(--bad)" stroke-width="2.5" fill="none"><path d="M232 69H302M294 62l8 7-8 7"/><path d="M482 69H552M544 62l8 7-8 7"/></g>
+<path d="M12 69H52M44 62l8 7-8 7" stroke="var(--dim)" stroke-width="2.5" fill="none"/>
+<g fill="var(--bad)" font-size="14" text-anchor="middle"><text x="267" y="58">«hayır¦no»</text><text x="517" y="58">«hayır¦no»</text></g>
+<g stroke="var(--good)" stroke-width="2.5" fill="none"><path d="M145 98V152M138 144l7 8 7-8"/><path d="M395 98V152M388 144l7 8 7-8"/><path d="M645 98V152M638 144l7 8 7-8"/></g>
+<g fill="var(--good)" font-size="14"><text x="157" y="130">«evet¦yes»</text><text x="407" y="130">«evet¦yes»</text><text x="657" y="130">«kalan her şey¦all the rest»</text></g>
+<g fill="var(--side)" stroke="var(--line)" stroke-width="2"><rect x="60" y="158" width="170" height="44" rx="8"/><rect x="310" y="158" width="170" height="44" rx="8"/><rect x="560" y="158" width="170" height="44" rx="8"/></g>
+<g fill="var(--ink)" font-size="15" text-anchor="middle"><text x="145" y="185">«basılı değil¦not pressed»</text><text x="395" y="185">«basılı: 1, 2, 3¦pressed: 1, 2, 3»</text><text x="645" y="185">«uzun: 4 ve üstü¦long: 4 and more»</text></g>
+</svg>
+:::
+
+## «Soruları birleştir¦Join questions»
+- «`&&` **ve**: iki koşul da doğruysa. `if (kapi == 1 && gece == 1)`¦`&&` **and**: both conditions must be true. `if (door == 1 && night == 1)`»
+- «`||` **veya**: en az biri doğruysa. `if (dugme == LOW || sicaklik > 40)`¦`||` **or**: at least one must be true. `if (button == LOW || warmth > 40)`»
+- «`!` **değil**: yanıtı ters çevirir. `if (!acik)`¦`!` **not**: turns the answer round. `if (!open)`»
+
+## «Tam sınırda ne olur?¦What happens exactly at the limit?»
+«Lunaparkta bir tabela: “En az 120 cm.” Ali tam 120 cm. Binebilir mi? Tabelaya göre evet. Programda bunu tek bir işaret belirler:¦A sign at the fair says “at least 120 cm”. Ali is exactly 120 cm tall. May he ride? By the sign, yes. In a program one single sign decides it:»
+
+:::svg
+<svg viewBox="0 0 760 170">
+<g fill="var(--ink)" font-size="16" font-family="Consolas, monospace"><text x="20" y="46">«boy &gt;= 120¦height &gt;= 120»</text><text x="20" y="116">«boy &gt; 120¦height &gt; 120»</text></g>
+<g stroke="var(--dim)" stroke-width="2"><path d="M230 40H740"/><path d="M230 110H740"/></g>
+<g stroke="var(--good)" stroke-width="6"><path d="M450 40H740"/><path d="M459 110H740"/></g>
+<g stroke="var(--dim)" stroke-width="2"><path d="M280 34V46M365 34V46M535 34V46M620 34V46M705 34V46"/><path d="M280 104V116M365 104V116M535 104V116M620 104V116M705 104V116"/></g>
+<circle cx="450" cy="40" r="9" fill="var(--good)"/><circle cx="450" cy="110" r="9" fill="none" stroke="var(--good)" stroke-width="3"/>
+<g fill="var(--dim)" font-size="14" text-anchor="middle"><text x="280" y="146">118</text><text x="365" y="146">119</text><text x="535" y="146">121</text><text x="620" y="146">122</text><text x="705" y="146">123</text></g><text x="450" y="146" text-anchor="middle" fill="var(--ink)" font-size="16" font-weight="600">120</text>
+<g fill="var(--ink)" font-size="14" text-anchor="middle"><text x="450" y="22">«biner¦may ride»</text><text x="450" y="92">«binemez¦may not»</text></g>
+</svg>
+:::
+
+«Bir koşul yazınca hep üç sayı dene: sınırın bir altı, **tam sınır** ve bir üstü. Yanlış işaret tam sınırda saklanır, çünkü uzaktaki sayılar iki yazılışta da aynı yanıtı verir.¦When you write a condition, always try three numbers: one below the limit, **the limit itself** and one above. This is where a wrong sign hides, because numbers further away give the same answer in both versions.»
+
+:::task
+«Programa dördüncü bir durum ekle: 10 tur ve üstünde “COK UZUN” yazsın. Yeni kapıyı nereye koyman gerekir? Yanlış yere koyarsan ne olur, dene.¦Add a fourth state to the program: from 10 rounds on it should write “VERY LONG”. Where do you have to put the new gate? Try what happens when you put it in the wrong place.»
+:::
+
+:::quiz «Kapıların sırası değişsin: önce sure < 4, sonra sure == 0. Düğme basılı değilken (sure 0) ne yazar?¦Change the order of the gates: first held < 4, then held == 0. What is written while the button is not pressed (held is 0)?»
+- [ ] «“basili degil”, çünkü 0'a en uygun kapı o.¦“not pressed”, because that gate fits 0 best.» => «Program en uygun kapıyı aramaz, ilk doğru olana girer.¦The program does not look for the best gate; it enters the first one that is true.»
+- [x] «“basili”, çünkü 0 da 4'ten küçüktür.¦“pressed”, because 0 is also smaller than 4.» => «Evet. Dar koşul önce, geniş koşul sonra yazılır.¦Yes. Write the narrow condition first and the wide one after it.»
+- [ ] «İkisini birden.¦Both of them.» => «else if zincirinde yalnız bir blok çalışır.¦In an else if chain only one block runs.»
+:::
+
+:::quiz «“x 3 ile 7 arasında mı?” sorusu nasıl yazılır?¦How do you ask “is x between 3 and 7”?»
+- [ ] «if (3 < x < 7)¦if (3 < x < 7)» => «Önce `3 < x` hesaplanır; sonucu 1 ya da 0'dır. İkisi de 7'den küçük olduğu için koşul **her zaman** doğrudur.¦`3 < x` is worked out first and gives 1 or 0. Both are smaller than 7, so the condition is **always** true.»
+- [x] «if (x > 3 && x < 7)¦if (x > 3 && x < 7)» => «Doğru. İki ayrı soru, arada “ve”.¦Right. Two separate questions with “and” between them.»
+- [ ] «if (x > 3 || x < 7)¦if (x > 3 || x < 7)» => «“Veya” ile her sayı uyar: 100 büyüktür 3'ten, 1 küçüktür 7'den.¦With “or” every number fits: 100 is bigger than 3, and 1 is smaller than 7.»
+:::
+
+:::quiz «“Sıcaklık 30 ve üstüyse fan çalışsın” istendi. Program if (sicaklik > 30) diyor. Hangi ölçüm hatayı ortaya çıkarır?¦The wish was “the fan runs at 30 and above”. The program says if (warmth > 30). Which reading brings the fault to light?»
+- [ ] «25¦25» => «25'te fan durmalı ve duruyor; iki yazılış da aynı yanıtı verir.¦At 25 the fan must be off, and it is; both versions give the same answer.»
+- [x] «30¦30» => «Evet. İstek “çalışsın” der, program çalıştırmaz. Fark yalnız tam sınırda görünür.¦Yes. The wish says “run”, the program does not. The difference shows only exactly at the limit.»
+- [ ] «35¦35» => «35'te ikisi de fanı çalıştırır, hata görünmez.¦At 35 both versions run the fan, and the fault stays hidden.»
+:::
+
+## «Sık yapılan hatalar¦Common mistakes»
+| «Ne görüyorsun?¦What do you see?» | «Neden?¦Why?» | «Çare¦Cure» |
+|---|
+| «Koşul hep doğru çıkıyor.¦The condition is always true.» | «`if (sure = 5)`: tek eşittir soru değil, atamadır.¦`if (held = 5)`: a single equals sign is not a question, it puts a value in.» | `==` |
+| «Koşul yanlışken bile iş yapılıyor.¦The job is done even when the condition is false.» | «`if (sure > 5);` satırının sonunda `;` var; `if` boş işi yapar, blok ondan bağımsızdır.¦There is a `;` at the end of `if (held > 5);`. The `if` does an empty job and the block no longer belongs to it.» | «O `;` işaretini sil.¦Delete that `;`.» |
+| «İki satırdan yalnız ilki koşula uyuyor.¦Only the first of two lines obeys the condition.» | «Süslü parantez yok; `if` yalnız **bir** satırı kapsar.¦There are no braces; an `if` covers only **one** line.» | «Hep `{ }` koy.¦Always write `{ }`.» |
+| `'else' without a previous 'if'` | «Bloğu kapatan `}` işaretinden sonra `;` yazılmış.¦There is a `;` after the `}` that closes the block.» | «`} else {` arasına bir şey koyma.¦Put nothing between `}` and `else`.» |
+| `expected primary-expression before '>'` | «`=>` yazılmış.¦It says `=>`.» | «Doğrusu `>=`: önce büyük, sonra eşit.¦Write `>=`: first “greater”, then “equal”.» |
+
+## «Kısaca¦In short»
+- «`if` bir soru sorar; yanıt evetse bloğu yapar, değilse `else`'e geçer.¦`if` asks a question; for “yes” it does the block, otherwise it goes to `else`.»
+- «`==` sorar, `=` koyar.¦`==` asks, `=` puts.»
+- «`else if` zincirinde ilk doğru kapıya girilir; dar koşul önce yazılır.¦In an `else if` chain the first true gate is taken; the narrow condition comes first.»
+- «Her koşulu tam sınırında da dene.¦Try every condition exactly at its limit too.»
+
+:::deep «Kısa devre: ikinci soru ne zaman hiç sorulmaz?¦Short circuit: when is the second question never asked?»
+«`&&` ve `||` soldan sağa çalışır. Sonuç ilk koşuldan belliyse ikincisi **hesaplanmaz**. Standart bunu söz verir ([expr.log.and], [expr.log.or]); tek `&` ve `|` için böyle bir söz yoktur.¦`&&` and `||` work from left to right. If the first condition settles the result, the second is **not evaluated**. The standard guarantees this ([expr.log.and], [expr.log.or]); for the single `&` and `|` there is no such promise.»
+
+:::run
+bool a() { Serial.print("a "); return false; }
+bool b() { Serial.print("b "); return true; }
+
+void setup() {
+  Serial.begin(9600);
+  Serial.print("a && b : "); Serial.println(a() && b());  // «b sorulmaz¦b is not asked»
+  Serial.print("b || a : "); Serial.println(b() || a());  // «a sorulmaz¦a is not asked»
+  Serial.print("a &  b : "); Serial.println(a() & b());   // «ikisi de sorulur¦both are asked»
+}
+
+void loop() {
+}
+:::
+
+- «**Koruma olarak kullanılır:** `if (n != 0 && toplam / n > 10)` sıfıra bölmez. Sıra önemlidir; ters yazılırsa koruma kalkar.¦**It is used as a guard:** `if (n != 0 && total / n > 10)` never divides by zero. The order matters; the other way round the guard is gone.»
+- «**Hız için kullanılır:** ucuz ve çoğunlukla sonucu belirleyen soru öne yazılır.¦**It is used for speed:** the question that is cheap and usually settles the result goes first.»
+- «**Tuzak:** ikinci tarafta bir iş yapılıyorsa (`&& oku()`), o iş bazen yapılmaz.¦**The trap:** if the second side does some work (`&& read()`), that work is sometimes not done.»
+
+«Koşul `bool` türüne çevrilir: sıfır yanlış, sıfırdan farklı **her değer** doğrudur ([conv.bool]). Bu yüzden `if (Serial.available())` çalışır, ama `if (x == true)` x = 2 için yanlış çıkar, çünkü `true` 1'e çevrilir.¦A condition is converted to `bool`: zero is false, and **every** other value is true ([conv.bool]). So `if (Serial.available())` works, while `if (x == true)` is false for x = 2, because `true` becomes 1.»
+
+«Tersini alırken De Morgan kuralı gerekir: `!(a && b)` ile `!a || !b`, `!(a || b)` ile `!a && !b` aynıdır.¦To turn a condition round you need De Morgan's rule: `!(a && b)` is `!a || !b`, and `!(a || b)` is `!a && !b`.»
+:::end
+
+:::deep «Çipte dallanma: karar kaç darbe sürer?¦Branching in the chip: how many cycles does a decision take?»
+«İşlemcide “evet, hayır” diye bir komut yoktur. Karşılaştırma bayrakları değiştirir, ardından gelen dallanma komutu bayrağa bakıp ya atlar ya devam eder. `if (x < 10) y = 1; else y = 2;` satırının (x ve y `byte`) avr-gcc 7.3 ile (`-Os`) çevirisi:¦The processor has no “yes or no” instruction. A comparison sets flags, and the branch instruction after it looks at a flag and either jumps or goes on. This is `if (x < 10) y = 1; else y = 2;`, with x and y of type `byte`, translated by avr-gcc 7.3 (`-Os`):»
+
+```
+      lds  r24, x      ; 2
+      cpi  r24, 10     ; 1    x - 10, only the flags are kept
+      brcc L1          ; 1 not taken, 2 taken
+      ldi  r24, 1      ; 1
+L2:   sts  y, r24      ; 2
+      ret
+L1:   ldi  r24, 2      ; 1
+      rjmp L2          ; 2
+```
+
+:::math
+«x < 10 ise:   2 + 1 + 1 + 1 + 2 = 7 darbe = 438 ns (16 MHz)¦if x < 10:   2 + 1 + 1 + 1 + 2 = 7 cycles = 438 ns (16 MHz)»
+«değilse:   2 + 1 + 2 + 1 + 2 + 2 = 10 darbe = 625 ns¦otherwise:   2 + 1 + 2 + 1 + 2 + 2 = 10 cycles = 625 ns»
+:::
+
+- «**Süre veriye bağlıdır.** Kesin zaman gereken yerde iki yol eşitlenir; parola karşılaştırırken de ilk yanlış harfte durmamak gerekir, yoksa süre harfi ele verir.¦**The time depends on the data.** Where timing must be exact, both ways are made equally long. For the same reason a password check must not stop at the first wrong letter, or the time gives the letter away.»
+- «Dallanma komutu kendi yerinden en çok 64 sözcük ileri, 63 sözcük geri atlar; daha uzağa derleyici ters koşul ve `rjmp` ile gider.¦A branch reaches at most 64 words forward and 63 back from its own place; for longer ways the compiler uses the opposite condition and an `rjmp`.»
+- «RP2040'taki Cortex-M0+ de benzer davranır: atlayan dal 2, atlamayan 1 darbedir.¦The Cortex-M0+ in the RP2040 is similar: a branch takes 2 cycles when taken, 1 when not.»
+:::end
+
+:::deep «Tuzaklar: sahipsiz else, küsurat ve switch¦Traps: the dangling else, fractions and switch»
+«**Sahipsiz `else`.** `else` girintiye değil, kendisine en yakın `if`'e aittir ([stmt.if]). Aşağıda `else`, dıştaki değil içteki `if`'indir:¦**The dangling `else`.** An `else` belongs to the nearest `if`, whatever the indentation says ([stmt.if]). Here the `else` belongs to the inner `if`, not to the outer one:»
+
+```
+if (door)
+  if (night) lamp();
+else alarm();        // runs when door is true and night is false
+```
+
+«Her `if`'e süslü parantez koyarsan bu hata olmaz.¦With braces around every `if` this cannot happen.»
+
+«**Küsuratlı sayıda `==`.** 0,1 ikilik sistemde tam yazılamaz. Uno'da 0'a on kez `0.1f` ekleyince sonuç 1,000000119 çıktı ve `s == 1.0f` yanlış oldu. Eşitlik yerine aralık sorulur: `fabs(s - 1.0f) < 0.001f`.¦**`==` with fractions.** 0.1 has no exact binary form. Adding `0.1f` to 0 ten times on an Uno gave 1.000000119, and `s == 1.0f` was false. Ask for a range instead of equality: `fabs(s - 1.0f) < 0.001f`.»
+
+«**`switch`.** Tek bir tam sayıyı birçok sabitle karşılaştırmanın düzenli yoludur. `case` satırları akışı durdurmaz; `break` unutulursa bir sonrakine geçilir.¦**`switch`** is the tidy way to compare one integer with many constants. The `case` lines do not stop the flow; without `break` it runs on into the next one.»
+
+```
+switch (state) {
+  case 0:  waitForButton(); break;
+  case 1:  openDoor();      break;
+  default: safeState();     break;   // every value nobody thought of
+}
+```
+:::end
+
+:::deep «Doğruluk tablosu: hiçbir durumu unutmamak¦The truth table: forgetting no case»
+«n tane evet/hayır sorusunun birlikte 2ⁿ yanıtı olur: iki soruda 4, üç soruda 8. Hepsini yazmak, aklına gelmeyen durumu ortaya çıkarır. İki sorunun bütün birleşimleri bir kareye sığar:¦n yes-or-no questions together have 2ⁿ answers: 4 for two questions, 8 for three. Writing all of them down shows the case you had not thought of. All combinations of two questions fit into a square:»
+
+:::svg
+<svg viewBox="0 0 760 236">
+<g font-size="16" font-weight="600" fill="var(--ink)" text-anchor="middle" font-family="Consolas, monospace"><text x="150" y="26">a &amp;&amp; b</text><text x="400" y="26">a || b</text><text x="650" y="26">a != b</text></g>
+<g stroke="var(--ink)" stroke-width="1.5"><rect x="90" y="70" width="60" height="60" fill="var(--side)"/><rect x="150" y="70" width="60" height="60" fill="var(--side)"/><rect x="90" y="130" width="60" height="60" fill="var(--side)"/><rect x="150" y="130" width="60" height="60" fill="var(--live)" fill-opacity="0.6"/>
+<rect x="340" y="70" width="60" height="60" fill="var(--side)"/><rect x="400" y="70" width="60" height="60" fill="var(--live)" fill-opacity="0.6"/><rect x="340" y="130" width="60" height="60" fill="var(--live)" fill-opacity="0.6"/><rect x="400" y="130" width="60" height="60" fill="var(--live)" fill-opacity="0.6"/>
+<rect x="590" y="70" width="60" height="60" fill="var(--side)"/><rect x="650" y="70" width="60" height="60" fill="var(--live)" fill-opacity="0.6"/><rect x="590" y="130" width="60" height="60" fill="var(--live)" fill-opacity="0.6"/><rect x="650" y="130" width="60" height="60" fill="var(--side)"/></g>
+<g fill="var(--ink)" font-size="17" text-anchor="middle"><text x="120" y="106">0</text><text x="180" y="106">0</text><text x="120" y="166">0</text><text x="180" y="166">1</text><text x="370" y="106">0</text><text x="430" y="106">1</text><text x="370" y="166">1</text><text x="430" y="166">1</text><text x="620" y="106">0</text><text x="680" y="106">1</text><text x="620" y="166">1</text><text x="680" y="166">0</text></g>
+<g fill="var(--dim)" font-size="14" text-anchor="middle"><text x="120" y="60">b = 0</text><text x="180" y="60">b = 1</text><text x="370" y="60">b = 0</text><text x="430" y="60">b = 1</text><text x="620" y="60">b = 0</text><text x="680" y="60">b = 1</text></g>
+<g fill="var(--dim)" font-size="14" text-anchor="end"><text x="82" y="105">a = 0</text><text x="82" y="165">a = 1</text><text x="332" y="105">a = 0</text><text x="332" y="165">a = 1</text><text x="582" y="105">a = 0</text><text x="582" y="165">a = 1</text></g>
+<g fill="var(--ink)" font-size="14" text-anchor="middle"><text x="150" y="218">«ikisi de¦both»</text><text x="400" y="218">«en az biri¦at least one»</text><text x="650" y="218">«yalnız biri (farklılar)¦just one (they differ)»</text></g>
+</svg>
+:::
+
+«**Örnek, baştan sona: merdiven lambası.** Lambanın bir anahtarı aşağıda, biri yukarıda. Hangisini çevirirsen çevir lamba durum değiştirmeli. Tabloyu dolduralım: iki anahtar da 0 iken lamba sönük olsun. Birini çevirince (0 ve 1 ya da 1 ve 0) yanmalı. Öbürünü de çevirince (1 ve 1) yeniden sönmeli. Bu, üçüncü karedir: `asagi != yukari`.¦**An example from start to end: the lamp on the stairs.** One switch is at the bottom, one at the top. Whichever you flip, the lamp must change. Fill in the table: with both switches at 0 the lamp is off. Flip one (0 and 1, or 1 and 0) and it must light. Flip the other too (1 and 1) and it must go out. That is the third square: `below != above`.»
+
+:::run D2 D3
+void setup() {
+  pinMode(2, INPUT_PULLUP);
+  pinMode(3, INPUT_PULLUP);
+  pinMode(13, OUTPUT);
+}
+
+void loop() {
+  bool «asagi¦below» = digitalRead(2) == LOW;    // «basılı düğme = çevrilmiş anahtar¦held button = flipped switch»
+  bool «yukari¦above» = digitalRead(3) == LOW;
+  digitalWrite(13, «asagi¦below» != «yukari¦above»);  // «farklıysa yanar¦lit when they differ»
+}
+:::
+
+- «Tablo, tersini almayı da kanıtlar. `!(a && b)` ilk karenin tersidir: 1, 1, 1, 0. `!a || !b` de satır satır 1, 1, 1, 0 verir. De Morgan kuralının kanıtı bu dört satırdır.¦The table also proves how to turn a condition round. `!(a && b)` is the opposite of the first square: 1, 1, 1, 0. `!a || !b` gives 1, 1, 1, 0 as well, line by line. These four lines are the proof of De Morgan's rule.»
+- «Üç durumlu bir programda aynı yöntem **geçiş tablosu** adını alır; bkz. [durum makinesi](lesson:04-03-state-machine).¦For a program with several states the same method is called a **transition table**; see [state machines](lesson:04-03-state-machine).»
+- «Tablonun her satırı bir sınamadır. Sınır değerleri ve gruplar [birim test](lesson:12-03-unit-test) dersindedir.¦Every line of the table is a test. Limits and groups of values are in the lesson on [unit tests](lesson:12-03-unit-test).»
+:::end
+
+:::deep «Alıştırmalar ve yanıtları¦Exercises and answers»
+«**Orta.** Artık yıl kuralı: 4'e bölünen yıllar 366 gündür. 100'e bölünenler ise değildir. Ama 400'e bölünenler yine 366 gündür. Tek bir koşul yaz ve 1900, 2000, 2024, 2026 ile dene. İpucu: `yil % 4` bölmenin **kalanını** verir.¦**Middle.** The leap year rule: years that can be divided by 4 have 366 days. Those that can be divided by 100 do not. But those that can be divided by 400 do again. Write one single condition and try it with 1900, 2000, 2024 and 2026. Hint: `year % 4` gives the **remainder** of the division.»
+
+```
+bool isLeap(int year) {
+  return year % 4 == 0 && (year % 100 != 0 || year % 400 == 0);
+}
+```
+
+| «Yıl¦Year» | % 4 | % 100 | % 400 | «Sonuç¦Result» |
+|---|
+| 1900 | 0 | 0 | 300 | «365 gün¦365 days» |
+| 2000 | 0 | 0 | 0 | «366 gün¦366 days» |
+| 2024 | 0 | 24 | 24 | «366 gün¦366 days» |
+| 2026 | 2 | 26 | 26 | «365 gün¦365 days» |
+
+«Parantezleri silersen `&&` yine `||`'den önce hesaplanır. Bu kuralda sonuç değişmez, çünkü 400'e bölünen her yıl 4'e de bölünür. Ama okuyan bunu düşünmek zorunda kalır; derleyici de uyarır. Parantez, okuyana yazılmış bir açıklamadır.¦Without the brackets `&&` is still worked out before `||`. For this rule the result stays the same, because every year that can be divided by 400 can also be divided by 4. But the reader has to think about it, and the compiler warns. Brackets are an explanation for the reader.»
+
+«**Zor.** Gece lambası: A0 ışığı ölçüyor. Karanlıkta (300'ün altı) lamba yansın, aydınlıkta (500'ün üstü) sönsün. 300 ile 500 arasında ne yapmalı? Lambayı `isik < 400` ile yönetseydin ışık 400 dolayında oynarken ne görürdün?¦**Hard.** A night light: A0 measures the light. In the dark (below 300) the lamp goes on, in the light (above 500) it goes off. What should happen between 300 and 500? And if you used `light < 400`, what would you see while the light wobbles around 400?»
+
+:::run A0
+bool lamp = false;                    // «loop dışında: hatırlanmalı¦outside loop: it must be remembered»
+
+void setup() {
+  pinMode(13, OUTPUT);
+  Serial.begin(9600);
+}
+
+void loop() {
+  int light = analogRead(A0);
+  if (light < 300) {
+    lamp = true;
+  } else if (light > 500) {
+    lamp = false;
+  }                                   // «arada: hiçbir şey yapma, eskisi kalsın¦in between: do nothing, keep the old state»
+  digitalWrite(13, lamp);
+  Serial.print(light);
+  Serial.println(lamp ? "  «lamba acik¦lamp on»" : "  «lamba kapali¦lamp off»");
+  delay(200);
+}
+:::
+
+«Burada `else` **bilerek** yoktur: aradaki bölgede lamba ne yapıyorsa onu sürdürür. Denendi: 409'da lamba kapalı başladı, 245'te yandı, 409'a dönünce **yanık kaldı**, 614'te söndü. Aynı ölçüm iki farklı sonuç verebilir, çünkü karar geçmişi de hatırlar. Tek sınırla lamba 400 dolayında titrerdi. Bu aralığın adı histerezistir; nasıl seçildiği [aç kapa denetim](lesson:08-01-onoff) dersindedir.¦Here the missing `else` is **deliberate**: in the region between, the lamp goes on doing what it did. Tried: at 409 the lamp started off, at 245 it went on, back at 409 it **stayed on**, and at 614 it went out. The same reading can give two different results, because the decision also remembers the past. With a single limit the lamp would flicker around 400. This gap is called hysteresis; how to choose it is in the lesson on [on-off control](lesson:08-01-onoff).»
+:::end
+
+:::sources
+- ISO C++, *Working Draft*, [expr.log.and], [expr.log.or], «kısa devre¦short circuit» <https://eel.is/c++draft/expr.log.and>
+- ISO C++, *Working Draft*, [conv.bool], «doğruluk değerine çevirme¦conversion to bool» <https://eel.is/c++draft/conv.bool>
+- ISO C++, *Working Draft*, [expr.rel], «a<b<c örneği¦the a<b<c example» <https://eel.is/c++draft/expr.rel>
+- ISO C++, *Working Draft*, [stmt.if], [stmt.switch] <https://eel.is/c++draft/stmt.if>
+- GCC, *Using the GNU Compiler Collection*, “Warning Options”, -Wparentheses <https://gcc.gnu.org/onlinedocs/gcc/Warning-Options.html>
+- Microchip, *AVR Instruction Set Manual*, DS40002198B, «bölüm 4 ve 6 (darbe sayıları, dallanma menzili)¦sections 4 and 6 (cycles, branch range)» <https://ww1.microchip.com/downloads/en/DeviceDoc/AVR-InstructionSet-Manual-DS40002198.pdf>
+- Raspberry Pi, *RP2040 Datasheet*, 2.4.3, «Cortex-M0+ komut süreleri¦Cortex-M0+ instruction timing» <https://datasheets.raspberrypi.com/rp2040/rp2040-datasheet.pdf>
+:::

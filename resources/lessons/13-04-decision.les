@@ -1,0 +1,315 @@
+track: projects
+title: «Sera 4: karar katmanı¦Greenhouse 4: the decision layer»
+goal: «“Ne zaman sula, ne zaman dur, ne zaman bekle” kurallarını bir durum makinesine çevirir ve saniyeler içinde sınarsın.¦You turn “when to water, when to stop, when to wait” into a state machine and test it within seconds.»
+minutes: 18
+words: «Durum makinesi¦State machine» = «Program her an tek bir durumdadır ve yalnız belli olaylarla ötekine geçer¦The program is in exactly one state and changes only by certain events»; «Aç-kapa aralığı (histerezis)¦Hysteresis» = «Açma ve kapama eşiğinin ayrı olması; kararsız titremeyi önler¦Separate thresholds for on and off; prevents nervous switching»; «Toprak taklidi¦Soil model» = «Toprağın kurumasını ve ıslanmasını canlandıran birkaç satır¦A few lines that act like drying and wetting soil»
+---
+«Trafik lambası aynı anda hem kırmızı hem yeşil olamaz; her zaman tek durumdadır ve sırası bellidir. Seranın kararı da böyle üç durumdan oluşur: **bekle**, **sula**, **dinlen**. Program hangisindeyse yalnız onun sorusunu sorar. (Temeli: [durum makinesi](lesson:04-03-state-machine) ve [aç kapa denetim](lesson:08-01-onoff).)¦A traffic light cannot be red and green at once; it is always in one state, and the order is fixed. The decision of our greenhouse also has three states: **wait**, **water**, **soak**. In each of them the program asks only one question. (The basics: [state machine](lesson:04-03-state-machine) and [on-off control](lesson:08-01-onoff).)»
+
+:::svg
+<svg viewBox="0 0 760 292"><g fill="var(--on)" stroke-width="2.5"><circle cx="130" cy="150" r="62" stroke="var(--dim)"/><circle cx="400" cy="80" r="62" stroke="var(--live)"/><circle cx="630" cy="190" r="62" stroke="var(--good)"/></g><g font-size="16" font-weight="600" fill="var(--ink)" text-anchor="middle"><text x="130" y="148">«BEKLE¦WAIT»</text><text x="400" y="78">«SULA¦WATER»</text><text x="630" y="188">«DİNLEN¦SOAK»</text></g><g font-size="13" fill="var(--dim)" text-anchor="middle"><text x="130" y="170">«pompa kapalı¦pump off»</text><text x="400" y="100">«pompa açık¦pump on»</text><text x="630" y="210">«su iniyor¦water sinks in»</text></g><g stroke="var(--accent)" stroke-width="2.5" fill="none"><path d="M192 134L334 98M326 94l9 4-6 8"/><path d="M460 98L572 156M568 147l5 9-10 0"/><path d="M584 232C500 280 250 270 176 194M180 204l-5-11 11 3"/><path d="M618 128C590 60 520 40 462 58M471 50l-10 8 11 4"/></g><g font-size="14" fill="var(--ink)" text-anchor="middle"><text x="246" y="98">«nem %30 altı (G1)¦below 30 % (G1)»</text><text x="418" y="172">«%50 oldu (G2) ya da 3 s (G3)¦50 % (G2) or 3 s (G3)»</text><text x="380" y="284">«4 s geçti ve nem %50 üstü (G4)¦4 s over and above 50 % (G4)»</text><text x="642" y="42">«4 s geçti ama hâlâ kuru (G4)¦4 s over, still dry (G4)»</text></g></svg>
+:::
+
+## «Sürüm 0.4: toprağı da taklit et¦Version 0.4: imitate the soil as well»
+«Gerçek toprakta bir deneme günler sürer. Bu yüzden algılayıcının yerine bir **toprak taklidi** koyuyoruz: kendi kendine kurur, pompa çalışınca **biraz gecikmeyle** ıslanır. Karar katı farkı bilmez (bkz. [mimari](lesson:12-02-architecture)). Çalıştır ve `#` çubuğunun iki eşik arasında nasıl gidip geldiğini izle.¦In real soil one trial takes days. So we replace the sensor by a **soil model**: it dries by itself and gets wet **with some delay** when the pump runs. The decision does not know the difference (see [architecture](lesson:12-02-architecture)). Run it and watch the bar of `#` travel between the two thresholds.»
+
+:::run D2
+// «Sera 0.4: karar katmanı ve toprak taklidi¦Greenhouse 0.4: decision layer and soil model»
+// «---- 1. PIN PLANI ----¦---- 1. PIN PLAN ----»
+const byte SENSOR = A0, BUTTON = 2, PUMP = 8, LAMP = 13;
+
+// «---- 2. AYARLAR ----¦---- 2. SETTINGS ----»
+const bool DEMO = true;                           // «false: gerçek algılayıcı (A0)¦false: the real sensor (A0)»
+const int DRY_RAW = 560, WET_RAW = 260, LOWEST_RAW = 100, HIGHEST_RAW = 700;
+const unsigned long SHOT_MS = 3000;               // G3
+const unsigned long SOAK_MS = 4000;               // «G4, gerçek toprakta 600000¦G4, for real soil 600000»
+struct Settings { byte dryBelow, wetAbove; } settings = { 30, 50 };
+
+// «---- 3. ALGILAYICI KATMANI (sürüm 0.3) ----¦---- 3. SENSOR LAYER (version 0.3) ----»
+int toPercent(int raw) {
+  if (raw < LOWEST_RAW || raw > HIGHEST_RAW) return -1;
+  long p = (DRY_RAW - raw) * 100L / (DRY_RAW - WET_RAW);
+  return p < 0 ? 0 : p > 100 ? 100 : p;
+}
+
+int median(int *v, byte count) {
+  for (byte i = 1; i < count; i++) {
+    int x = v[i];
+    byte k = i;
+    while (k > 0 && v[k - 1] > x) { v[k] = v[k - 1]; k--; }
+    v[k] = x;
+  }
+  return v[count / 2];
+}
+
+struct Soil {                                     // «toprak taklidi¦soil model»
+  float moisture = 34, onTheWay = 0;
+  void step(bool pump, float seconds) {
+    if (pump) onTheWay += 5 * seconds;            // «pompa saniyede 5 puanlık su verir¦the pump gives 5 points of water a second»
+    float sinks = onTheWay * 0.25 * seconds;      // «su algılayıcıya gecikerek iner¦water reaches the sensor with a delay»
+    onTheWay -= sinks;
+    moisture += sinks - 1.0 * seconds;            // «toprak saniyede 1 puan kurur¦the soil dries 1 point a second»
+    if (moisture < 0) moisture = 0;
+    if (moisture > 100) moisture = 100;
+  }
+} soil;
+
+int readSoil() {
+  if (DEMO) return soil.moisture;
+  int v[5];
+  for (byte i = 0; i < 5; i++) v[i] = analogRead(SENSOR);
+  return toPercent(median(v, 5));
+}
+
+// «---- 4. KARAR KATMANI: pin bilmez, saate kendisi bakmaz ----¦---- 4. DECISION LAYER: knows no pin and never looks at the clock ----»
+enum State : byte { WAIT, WATER, SOAK };
+const char *const STATE_NAME[] = { "«bekle ¦wait »", "«sula  ¦water»", "«dinlen¦soak »" };
+
+struct Control {
+  State state = WAIT;
+  unsigned long since = 0;
+  void go(State s, unsigned long now) { state = s; since = now; }
+  bool pump() const { return state == WATER; }
+
+  void step(int percent, bool button, unsigned long now, const Settings &s) {
+    if (percent < 0) { go(WAIT, now); return; }                                  // «ölçüm yoksa su yok¦no reading, no water»
+    switch (state) {
+      case WAIT:
+        if (percent < s.dryBelow || (button && percent < s.wetAbove)) go(WATER, now);   // G1, G7
+        break;
+      case WATER:
+        if (percent >= s.wetAbove || now - since >= SHOT_MS) go(SOAK, now);      // G2, G3
+        break;
+      case SOAK:
+        if (now - since < SOAK_MS) break;                                        // G4
+        go(percent >= s.wetAbove ? WAIT : WATER, now);
+        break;
+    }
+  }
+};
+Control control;
+
+// «---- 6. TESTLER: saat elle ilerletilir, hiç beklenmez ----¦---- 6. TESTS: the clock is moved by hand, nothing waits ----»
+int failures = 0;
+void check(const __FlashStringHelper *what, bool ok) {
+  if (!ok) failures++;
+  Serial.print(ok ? F("«tamam ¦ok    »") : F("«HATA  ¦FAIL  »"));
+  Serial.println(what);
+}
+
+void selfTest() {
+  Settings s = { 30, 50 };
+  Control c;
+  c.step(30, false, 0, s);     check(F("«G1: 30 kuru degil¦G1: 30 is not dry»"), !c.pump());
+  c.step(29, false, 10, s);    check(F("«G1: 29 kuru¦G1: 29 is dry»"), c.pump());
+  c.step(40, false, 3009, s);  check(F("«G3: 2999 ms, hala acik¦G3: 2999 ms, still on»"), c.pump());
+  c.step(40, false, 3010, s);  check(F("«G3: 3000 ms, kapandi¦G3: 3000 ms, off»"), !c.pump());
+  unsigned long rested = 3010 + SOAK_MS;           // «dinlenmenin bittiği an¦the moment the pause is over»
+  c.step(20, true, rested - 1, s);   check(F("«G4: dugme bile beklemeyi bozamaz¦G4: not even the button breaks the pause»"), !c.pump());
+  c.step(20, false, rested, s);      check(F("«G4: dinlenme bitince yeni atim¦G4: next shot after the pause»"), c.pump());
+  c.step(50, false, rested + 10, s); check(F("«G2: 50 olunca durur¦G2: stops at 50»"), !c.pump());
+  Serial.print(F("«hata sayisi: ¦failures: »"));
+  Serial.println(failures);
+}
+
+// «---- 7. ANA PROGRAM ----¦---- 7. MAIN PROGRAM ----»
+void setup() {
+  digitalWrite(PUMP, LOW);
+  pinMode(PUMP, OUTPUT);
+  pinMode(LAMP, OUTPUT);
+  pinMode(BUTTON, INPUT_PULLUP);
+  Serial.begin(115200);
+  Serial.println(F("«Sera 0.4¦Greenhouse 0.4»"));
+  selfTest();
+}
+
+void loop() {
+  static unsigned long last = 0, lastReport = 0;
+  static bool buttonBefore = false;
+  unsigned long now = millis();
+  soil.step(control.pump(), (now - last) / 1000.0);
+  last = now;
+
+  int percent = readSoil();
+  bool button = digitalRead(BUTTON) == LOW, pressed = button && !buttonBefore;
+  buttonBefore = button;
+  control.step(percent, pressed, now, settings);
+  digitalWrite(PUMP, control.pump());
+  digitalWrite(LAMP, control.state != WAIT);
+
+  if (now - lastReport >= 500) {
+    lastReport = now;
+    Serial.print(STATE_NAME[control.state]);
+    Serial.print(percent < 10 ? F("   ") : F("  "));
+    Serial.print(percent);
+    Serial.print(F(" "));
+    for (int i = 0; i < percent; i += 2) Serial.print('#');
+    Serial.println();
+  }
+}
+:::
+
+## «Bir turu birlikte izleyelim¦Let us follow one round together»
+«Program açılınca ne yaptı? Aşağıdaki çizim, yukarıdaki programın ilk 58 saniyesinden ölçüldü. Alttaki dolu kutular pompanın çalıştığı anlardır:¦What did the program do after the start? The drawing below was measured from the first 58 seconds of the program above. The filled boxes at the bottom are the moments when the pump runs:»
+
+:::svg
+<svg viewBox="0 0 760 262">
+<path d="M80 24V212H736" stroke="var(--dim)" stroke-width="2" fill="none"/><path d="M80 67.5H736" stroke="var(--good)" stroke-width="1.5" stroke-dasharray="7 5"/><path d="M80 142.5H736" stroke="var(--accent)" stroke-width="1.5" stroke-dasharray="7 5"/>
+<path d="M80 127.5L122.4 142.5L154.2 137.1L196.6 127L228.4 113.9L270.8 99.6L302.6 85.1L345 70L356.2 67.5L398.6 63L655.6 142.5L687.4 137.1L695 135.3" stroke="var(--live)" stroke-width="3.5" fill="none"/>
+<g fill="var(--bad)"><rect x="122.4" y="192" width="31.8" height="18"/><rect x="196.6" y="192" width="31.8" height="18"/><rect x="270.8" y="192" width="31.8" height="18"/><rect x="345" y="192" width="11.2" height="18"/><rect x="655.6" y="192" width="31.8" height="18"/></g>
+<g fill="var(--ink)" font-size="14" text-anchor="end"><text x="72" y="72">«%50¦50 %»</text><text x="72" y="147">«%30¦30 %»</text></g>
+<g fill="var(--dim)" font-size="14" text-anchor="middle"><text x="80" y="232">0</text><text x="122" y="232">4</text><text x="356" y="232">26</text><text x="399" y="232">30</text><text x="656" y="232">54 s</text></g>
+<g fill="var(--ink)" font-size="14" text-anchor="middle"><text x="240" y="50">«dört atım, aralarında dinlenme¦four shots with pauses between them»</text><text x="636" y="88">«bekle: 24 saniye kuruma¦wait: drying for 24 seconds»</text></g>
+<text x="400" y="254" text-anchor="middle" fill="var(--dim)" font-size="13">«Kalın çizgi: nem. Dolu kutular: pompa çalışıyor.¦Thick line: moisture. Filled boxes: the pump is running.»</text>
+</svg>
+:::
+
+- «**4. saniye:** nem 30'un altına indi, G1 pompayı açtı.¦**Second 4:** moisture fell below 30, G1 switched the pump on.»
+- «**7. saniye:** 3 saniye doldu, G3 durdurdu. Nem yalnız 31, çünkü su daha yolda.¦**Second 7:** 3 seconds were over, G3 stopped it. The moisture is only 31, because the water is still on its way.»
+- «**11. saniye:** dinlenme bitti, nem 34. Yetmedi: yeni atım.¦**Second 11:** the pause is over and the moisture is 34. Not enough: another shot.»
+- «**26. saniye:** nem 50 oldu, G2 dördüncü atımı 1 saniyede kesti.¦**Second 26:** the moisture reached 50, and G2 cut the fourth shot after 1 second.»
+- «**30. saniye:** son bakışta 51. Program BEKLE'ye döndü.¦**Second 30:** 51 at the last look. The program went back to WAIT.»
+
+:::task
+«`SOAK_MS` değerini 4000'den 0'a indir. Bir G4 testi HATA der; doğrudur, çünkü isteği bozdun. Nem kaça kadar çıkıyor? Neden %50'yi bu kadar aştı? Sonra eski değere dön, iki eşiği birbirine yaklaştır (`{ 48, 50 }`) ve programın BEKLE durumunda kaç saniye kalabildiğine bak.¦Change `SOAK_MS` from 4000 to 0. One test of G4 says FAIL, and rightly so: you broke the requirement. How high does the moisture climb? Why does it pass 50 % by so much? Then restore the old value, bring the two thresholds close together (`{ 48, 50 }`) and see how many seconds the program can stay in WAIT.»
+:::
+
+:::quiz «Testler neden gerçek süre beklemeden bitiyor?¦Why do the tests finish without real waiting?»
+- [ ] «Uno testlerde daha hızlı çalıştığı için¦Because the Uno runs faster in tests» => «Hız aynıdır.¦The speed is the same.»
+- [x] «Karar katı saate bakmaz; zamanı ona biz sayı olarak veririz.¦The decision never looks at the clock; we hand it the time as a number.» => «Evet. `now` yerine 3010 yazmak, üç saniyeyi anında “geçirir”.¦Yes. Writing 3010 for `now` lets three seconds “pass” at once.»
+- [ ] «Testler `delay` satırlarını atladığı için¦Because the tests skip the `delay` lines» => «Programda zaten `delay` yok.¦There is no `delay` in the program.»
+:::
+
+:::quiz «Kapama eşiği 50, açma eşiği 30. İkisini de 40 yapsak ne olur?¦Off at 50, on at 30. What if both were 40?»
+- [x] «Nem 40 dolayında oynadıkça pompa sürekli açılıp kapanır.¦The pump would switch on and off all the time as moisture wobbles around 40.» => «Doğru. Aradaki boşluk, küçük oynamaların kararı değiştirmesini önler.¦Right. The gap keeps small wobbles from changing the decision.»
+- [ ] «Daha doğru sulanır.¦It would water more precisely.» => «Daha sık sular; doğruluk algılayıcıdan gelir. Pompa da yıpranır.¦It would water more often; precision comes from the sensor. And the pump wears out.»
+- [ ] «Hiç sulamaz.¦It would never water.» => «39'da sulamaya başlar.¦It starts at 39.»
+:::
+
+:::quiz «Durum DİNLEN, 2 saniye geçti ve nem 25. Program ne yapar?¦The state is SOAK, 2 seconds have passed and the moisture is 25. What does the program do?»
+- [ ] «Hemen pompayı açar; 25, 30'dan küçük.¦It starts the pump at once; 25 is less than 30.» => «O soru BEKLE durumunun sorusudur. DİNLEN yalnız “4 saniye doldu mu?” diye sorar.¦That is the question of the state WAIT. SOAK asks only “are the 4 seconds over?”.»
+- [x] «2 saniye daha bekler, sonra yeniden bakar.¦It waits 2 more seconds, then looks again.» => «Doğru. Nem 25 görünse de su yolda olabilir; karar ancak dinlenmeden sonra verilir.¦Right. Even if it reads 25, water may be on its way; the decision comes only after the pause.»
+- [ ] «Arıza verir.¦It reports a fault.» => «Bu sürümde arıza durumu yok; beşinci derste gelecek.¦This version has no fault state; it comes in lesson five.»
+:::
+
+## «Sık yapılan hatalar¦Common mistakes»
+| «Ne görüyorsun?¦What do you see?» | «Neden?¦Why?» | «Çare¦Cure» |
+|---|
+| «Nem %50'yi çok aşıyor.¦The moisture goes far beyond 50 %.» | «Dinlenme yok ya da çok kısa; yoldaki su hesaba katılmamış.¦There is no pause or it is too short; the water on its way was forgotten.» | «Suyun inme süresini ölç, `SOAK_MS`'i ona göre seç.¦Measure how long the water takes and choose `SOAK_MS` accordingly.» |
+| «Pompa durmadan açılıp kapanıyor.¦The pump switches on and off all the time.» | «Açma ve kapama eşiği aynı.¦The thresholds for on and off are the same.» | «Aralarına boşluk koy.¦Leave a gap between them.» |
+| «Bir atım hiç bitmiyor.¦One shot never ends.» | «`since` durum değişirken güncellenmemiş.¦`since` was not updated when the state changed.» | «Durumu yalnız `go()` ile değiştir.¦Change the state only through `go()`.» |
+| «Test geçiyor, gerçek program yanlış.¦The test passes, the real program is wrong.» | «Karar kodu iki yerde: bir kez testte, bir kez `loop` içinde.¦The decision stands in two places: once in the test, once in `loop`.» | «Test ve `loop` aynı `step`'i çağırsın.¦Let the test and `loop` call the same `step`.» |
+
+## «Kısaca¦In short»
+- «Üç durum yeter: bekle, sula, dinlen.¦Three states are enough: wait, water, soak.»
+- «Her durum yalnız kendi sorusunu sorar.¦Every state asks only its own question.»
+- «Küçük atım ver, bekle, yeniden ölç.¦Give a small shot, wait, measure again.»
+- «Zamanı sayı olarak verirsen testler beklemez.¦Hand over the time as a number and the tests need not wait.»
+
+:::deep «Geçiş tablosu, ölü zaman ve neden PID değil¦Transition table, dead time, and why not PID»
+| «Durum¦State» | «Olay¦Event» | «Yeni durum¦New state» | «İstek¦Req.» |
+|---|
+| «hepsi¦any» | «ölçüm yok¦no reading» | WAIT | G5 |
+| WAIT | «nem < kuru¦moisture < dry» | WATER | G1 |
+| WAIT | «düğme ve nem < ıslak¦button and moisture < wet» | WATER | G7 |
+| WATER | «nem ≥ ıslak ya da t ≥ 3 s¦moisture ≥ wet or t ≥ 3 s» | SOAK | G2, G3 |
+| SOAK | «t ≥ 4 s ve nem ≥ ıslak¦t ≥ 4 s and moisture ≥ wet» | WAIT | G4 |
+| SOAK | «t ≥ 4 s ve nem < ıslak¦t ≥ 4 s and moisture < wet» | WATER | G4 |
+
+«Tablo, koddan önce yazılır ve boş göz arar: her durumda her olay için bir yanıt var mı? İlk satır en üsttedir, çünkü **güvenlik kuralı durumdan bağımsızdır**.¦The table is written before the code to look for empty cells: is there an answer to each event in each state? The first row stands at the top because a **safety rule does not depend on the state**.»
+
+«**Ölü zaman.** Pompa durduğunda yoldaki su nemi yükseltmeye devam eder. Taklitte pompa saniyede g = 5 puan verir, yoldaki suyun saniyede k = 0,25'i algılayıcıya ulaşır ve toprak saniyede 1 puan kurur. Pompa aralıksız 8 s çalışıp durursa:¦**Dead time.** When the pump stops, water on its way goes on raising the moisture. In the model the pump gives g = 5 points a second, a share of k = 0.25 of the water on its way arrives each second, and the soil dries by 1 point a second. If the pump runs for 8 s without a break and stops:»
+
+:::math
+«yoldaki su¦water on its way»: w = (g / k) × (1 − e^(−k·t)) = 20 × (1 − e⁻²) = «17,3¦17.3» «puan¦points»
+«varış hızı kurumaya inene kadar¦until arrival falls to the drying rate»: t₁ = ln(«17,3¦17.3» × «0,25¦0.25» / 1) / «0,25¦0.25» = «5,9¦5.9» s
+«aşma¦overshoot» = («17,3¦17.3» − 4) − 1 × «5,9¦5.9» ≈ 7 «puan¦points»
+:::
+
+«Program beklemesiz (`SOAK_MS = 0`) denendiğinde en yüksek değer %58 oldu; 4 saniyelik dinlenmeyle %51. Hesap ile deneme uyuşuyor.¦Tried without a pause (`SOAK_MS = 0`) the program reached 58 %; with a pause of 4 seconds 51 %. Calculation and trial agree.»
+
+«Gerçek saksıda gecikme dakikalar olabilir; kesintisiz pompa, algılayıcı “ıslak” demeden saksıyı taşırır. Atım ve dinlenme, ölü zamanı uzun olan süreçler için bilinen bir çözümdür: küçük adım, sonucu bekle, yeniden karar ver.¦In a real pot the delay may be minutes, and a pump that runs on would flood the pot before the sensor says “wet”. Shot and pause is a known answer to processes with a long dead time: small step, wait for the result, decide again.»
+
+«**Neden PID değil?** [PID](lesson:08-03-pid) azar azar ayarlanabilen bir çıkışta iş görür. Burada pompa yalnız açık ya da kapalıdır, fazla su geri alınamaz ve bitki %30 ile %50 arasındaki her değerden memnundur. En basit yeterli çözüm, en kolay sınanan çözümdür.¦**Why not PID?** [PID](lesson:08-03-pid) is made for an output that can be varied little by little. Here the pump is only on or off, too much water cannot be taken back, and the plant is happy with any value from 30 % to 50 %. The simplest solution that is enough is also the easiest to test.»
+:::end
+
+:::deep «Değişmezler: tek tek örnek yerine her zaman doğru olması gerekenler¦Invariants: what must hold at all times»
+«Örnek testler senin aklına gelen durumları dener. **Değişmez** ise her adımda doğru kalması gereken bir cümledir; rastgele girişlerle binlerce adım koşup aranır:¦Example tests try the cases you thought of. An **invariant** is a sentence that has to hold at every step; one looks for a violation in thousands of steps with random inputs:»
+
+```
+long violations = 0;
+
+void randomTest(long steps) {
+  Settings s = { 30, 50 };
+  Control c;
+  unsigned long now = 4294900000UL, on = 0, off = 0;   // «millis taşmasının hemen öncesi¦just before millis overflows»
+  bool before = false;
+  for (long i = 0; i < steps; i++) {
+    now += random(1, 200);
+    int percent = random(-3, 101);                     // «bazen “ölçemedim”¦sometimes “could not measure”»
+    if (percent < 0) percent = -1;
+    c.step(percent, random(10) == 0, now, s);
+    bool pump = c.pump();
+    if (pump && percent < 0) violations++;                       // G5
+    if (pump && !before) on = now;
+    if (!pump && before) off = now;
+    if (pump && now - on >= SHOT_MS + 200) violations++;         // G3
+    if (pump && before && percent >= s.wetAbove) violations++;   // G2
+    before = pump;
+  }
+  (void)off;
+}
+```
+
+«Bu parça, dersin `Control` yapısıyla birlikte simülatörde 20 000 adım koşuldu: 0 ihlal. Başlangıç zamanı bilerek 49,7 günlük `millis` taşmasının öncesinden seçildi; `now - since` işaretsiz çıkarma olduğu için taşma sonucu bozmaz.¦Together with the `Control` of this lesson it was run for 20,000 steps in the simulator: 0 violations. The start time was deliberately set just before `millis` overflows after 49.7 days; as `now - since` is an unsigned subtraction, the overflow does no harm.»
+
+«Bir eksik kasıtlı bırakıldı: `percent < 0` gelince WAIT'e dönülüyor, dolayısıyla algılayıcı gidip gelirse dinlenme süresi (G4) atlanabilir. Rastgele testte `off` ile bunu denetleyen satırı yazarsan hemen yakalar (yanıtı aşağıdaki alıştırmalarda). Beşinci derste arıza durumu bu deliği kapatacak.¦One gap was left on purpose: on `percent < 0` the machine returns to WAIT, so with a loose wire the pause (G4) can be skipped. Write a line with `off` that checks this, and the random test finds it at once (the answer is in the exercises below). The fault state of the fifth lesson closes this hole.»
+:::end
+
+:::deep «Saniyelerden günlere: gerçek saksıda bir tur ne kadar sürer?¦From seconds to days: how long is one round in a real pot?»
+«Taklitte toprak saniyede 1 puan kurur; gerçek saksıda 1 puan yaklaşık 35 dakika sürer. Birinci dersin sayılarıyla: %100 tarla kapasitesi, %0 bitkinin zorlanmaya başladığı yerdir; arası 0,68 L. Bitki günde 0,28 L içer, bir atım 50 mL'dir:¦In the model the soil dries by 1 point a second; in a real pot one point takes about 35 minutes. With the numbers of lesson one: 100 % is field capacity, 0 % the point where the plant begins to suffer; between them lie 0.68 L. The plant uses 0.28 L a day, and a shot is 50 mL:»
+
+:::math
+«%50 → %30:   0,20 × 0,68 L = 0,14 L   →   0,14 / 0,28 = 0,5 gün bekleme¦50 % → 30 %:   0.20 × 0.68 L = 0.14 L   →   0.14 / 0.28 = 0.5 days of waiting»
+«%30 → %50:   0,14 L / 50 mL ≈ 3 atım, 10 dakikalık dinlenmelerle ≈ 30 dakika¦30 % → 50 %:   0.14 L / 50 mL ≈ 3 shots, with pauses of 10 minutes ≈ 30 minutes»
+:::
+
+«Eşikleri birbirine yaklaştırınca ne kazanılır? Taklitle 120 saniye ölçüldü:¦What is gained by moving the thresholds together? Measured with the model for 120 seconds:»
+
+| «Eşikler¦Thresholds» | «Bekleme süresi¦Time in WAIT» | «Bir tur¦One round» | «Atım sayısı¦Number of shots» |
+|---|
+| 30 / 50 | 24 s | 50 s | 11 |
+| 40 / 50 | 16 s | 30 s | 9 |
+| 48 / 50 | 8 s | 15 s | 9 |
+
+- «**Atım sayısı neredeyse aynı kaldı.** Bitki ne kadar içiyorsa o kadar su gerekir; eşikler bunu değiştirmez. Geniş aralık atımları seyrek ama uzun gruplara, dar aralık sık ve tek tek atımlara böler.¦**The number of shots stayed almost the same.** The plant needs as much water as it drinks; thresholds do not change that. A wide gap collects the shots in rare, long groups, a narrow one spreads them out one by one.»
+- «**Dar aralığın alt sınırını bir atım koyar.** Bir atım taklitte 5 × 3 = 15 puan verir. Aralık bundan darsa tek atım bile üst eşiği aşar; ince ayar yapıyormuş gibi görünürsün ama olmaz.¦**One shot sets the lower limit of the gap.** In the model a shot gives 5 × 3 = 15 points. With a gap narrower than that, even a single shot passes the upper threshold; it looks like fine control but is not.»
+- «**Gerçek `SOAK_MS` ölçülerek bulunur:** kuru toprağa bir atım ver, her dakika nemi yaz. Değerin artışı durduğu an, dinlenme süren budur; üstüne bir pay ekle.¦**The real `SOAK_MS` is found by measuring:** give dry soil one shot and write down the moisture every minute. The moment it stops rising is your pause; add a margin.»
+:::end
+
+:::deep «Alıştırmalar ve yanıtları¦Exercises and answers»
+«**Orta: görevin yanıtı.** `SOAK_MS = 0` ile nem %58'e çıkar. DİNLEN yok olunca program 3 saniyelik atımları **aralıksız** birbirine ekler; algılayıcı 50 dediğinde yolda daha çok su vardır. `{ 48, 50 }` ile program BEKLE'de 24 saniye yerine yalnız 8 saniye kalabildi.¦**Middle: the answer to the task.** With `SOAK_MS = 0` the moisture climbs to 58 %. Without the pause the program strings shots of 3 seconds together **without a break**, and when the sensor says 50 there is still a lot of water on its way. With `{ 48, 50 }` the program could stay in WAIT for only 8 seconds instead of 24.»
+
+«**Zor.** Rastgele teste G4'ü denetleyen satırı ekle: bir atım, öncekinin bitişinden `SOAK_MS` dolmadan başlarsa ihlal say. Kaç ihlal çıkıyor? Sonra `Control`'de tek satır değiştirerek sıfıra indir.¦**Hard.** Add the line that checks G4 to the random test: count a violation when a shot starts before `SOAK_MS` have passed since the end of the last one. How many violations are there? Then bring the number to zero by changing a single line of `Control`.»
+
+```
+if (pump && !before) { on = now; if (any && now - off < SOAK_MS) violations++; }   // G4
+if (!pump && before) { off = now; any = true; }          // any: there was a shot before
+
+// in Control::step, instead of  if (percent < 0) { go(WAIT, now); return; }
+if (percent < 0) { if (state == WATER) go(SOAK, now); return; }
+```
+
+| «20 000 adım¦20,000 steps» | «Atım¦Shots» | «G4 ihlali¦Violations of G4» | G2, G3, G5 |
+|---|
+| «dersteki hâli¦as in the lesson» | 731 | **491** | 0 |
+| «tek satır değişince¦with one line changed» | 451 | 0 | 0 |
+
+«Gidip gelen bir tel 731 atımın 491'ini dinlenmeden başlatmış! Elle yazılan yedi test bunu görmedi, çünkü hiçbiri iki atım arasına bir “ölçemedim” koymuyordu. Yeni satır, ölçüm atımın ortasında kaybolursa DİNLEN'e gider: pompa kapalıdır **ve** saat işler. BEKLE'de ise yerinde kalır; oradan da DİNLEN'e gitseydi, tel düzelince nem 30'un üstündeyken bile sulama başlardı (denendi: 20 000 adımda 4 kez). Dikkat: rastgele girişler gerçek bir teldekinden çok daha kötüdür; sayı bir olasılık değil, deliğin var olduğunun kanıtıdır.¦An intermittent wire started 491 of 731 shots without a pause! The seven tests written by hand did not see it, because none of them put a “could not measure” between two shots. If the reading is lost in the middle of a shot, the new line goes to SOAK: the pump is off **and** the clock runs. In WAIT it stays where it is; if it went to SOAK from there as well, watering would start even above 30 once the wire is back (tried: 4 times in 20,000 steps). Mind you, the random inputs are far worse than any real wire; the number is not a probability but proof that the hole exists.»
+:::end
+
+:::sources
+- FAO, *Crop evapotranspiration*, Irrigation and Drainage Paper 56, «bölüm 8¦chapter 8» <https://www.fao.org/4/X0490E/x0490e0e.htm>
+- ISTQB, *Certified Tester Foundation Level Syllabus* v4.0.1, «bölüm 4.2.4, State Transition Testing¦section 4.2.4, State Transition Testing» <https://istqb.org/wp-content/uploads/2024/11/ISTQB_CTFL_Syllabus_v4.0.1.pdf>
+- Arduino, *ArduinoCore-avr*, wiring.c (millis) <https://github.com/arduino/ArduinoCore-avr/blob/master/cores/arduino/wiring.c>
+:::

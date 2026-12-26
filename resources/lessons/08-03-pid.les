@@ -1,0 +1,328 @@
+track: control
+title: «PID: üç yardımcı, tek karar¦PID: three helpers, one decision»
+goal: «P, I ve D'nin ne işe yaradığını anlatabilir, kısa bir PID denetleyici yazabilirsin.¦You can explain what P, I and D are for and write a short PID controller.»
+minutes: 16
+words: «P (oransal)¦P (proportional)» = «Şu anki hataya göre düzeltir¦Corrects according to the error right now»; «I (tümlev)¦I (integral)» = «Geçmişte biriken hataya göre düzeltir¦Corrects according to the error piled up in the past»; «D (türev)¦D (derivative)» = «Değişim hızına bakıp önceden fren yapar¦Looks at how fast things change and brakes in advance»; «Aşma¦Overshoot» = «Hedefi geçip geri dönmek¦Going past the target and coming back»
+---
+«Bir arabayı duvarın tam önünde durduracaksın. Uzaktayken gaza basarsın, yaklaştıkça hafifletirsin, çok hızlı yaklaşıyorsan duvara varmadan frene dokunursun. Biraz kısa kaldıysan azıcık daha ilerlersin. Farkında olmadan üç şeye bakıyorsun: **ne kadar uzağım**, **ne zamandır uzağım**, **ne hızla yaklaşıyorum**. PID bu üç sorunun adıdır.¦You want to stop a car right in front of a wall. Far away you press the accelerator, closer you ease off, and if you come in too fast you touch the brake before you get there. If you stop a little short, you creep forward. Without noticing you look at three things: **how far away am I**, **how long have I been away**, **how fast am I coming closer**. PID is the name for these three questions.»
+
+:::svg
+<svg viewBox="0 0 760 285"><path d="M60 190 60 53.7 72.8 54.1 85.6 54.6 98.4 55.1 111.2 55.7 124 56.5 136.8 57.3 149.6 58.3 162.4 59.4 175.2 60.7 188 62.1 200.8 63.8 213.6 65.8 226.4 67.9 239.2 70.4 252 73.2 264.8 76.3 277.6 79.7 290.4 83.5 303.2 87.6 316 92.1 328.8 96.8 341.6 101.8 354.4 107 367.2 112.4 380 117.9 392.8 123.5 392.8 190Z" fill="var(--on)"/><path d="M60 40 60 190 700 190" stroke="var(--dim)" stroke-width="1.5" fill="none" stroke-linejoin="round"/><text x="60" y="28" text-anchor="start" fill="var(--dim)" font-size="13">«hata (hedefe uzaklık)¦error (distance from the target)»</text><text x="700" y="210" text-anchor="end" fill="var(--dim)" font-size="13">«zaman¦time»</text><path d="M60 53.7 114.4 55.9 162.4 59.4 204 64.3 242.4 71.1 277.6 79.7 309.6 89.8 344.8 103.1 392.8 123.5" stroke="var(--accent)" stroke-width="3" fill="none" stroke-linejoin="round"/><path d="M392.8 44 392.8 190" stroke="var(--dim)" stroke-width="1.5" fill="none" stroke-linejoin="round" stroke-dasharray="5 5"/><text x="392.8" y="210" text-anchor="middle" fill="var(--ink)" font-size="14">«şimdi¦now»</text><circle cx="392.8" cy="123.5" r="6" fill="var(--live)" stroke="var(--ink)" stroke-width="1.5"/><path d="M392.8 123.5 508.9 173.7" stroke="var(--good)" stroke-width="3" fill="none" stroke-linejoin="round" stroke-dasharray="7 5"/><path d="M514.4 176.1L504.4 176.6L507.9 168.4Z" fill="var(--good)"/><text x="200" y="140" text-anchor="middle" fill="var(--ink)" font-size="15" font-weight="600">«I: geçmişte biriken¦I: piled up in the past»</text><text x="408.8" y="108" text-anchor="start" fill="var(--ink)" font-size="15" font-weight="600">«P: şu anki hata¦P: the error now»</text><text x="524.4" y="172" text-anchor="start" fill="var(--good)" font-size="15" font-weight="600">«D: nereye gidiyor?¦D: where is it heading?»</text><text x="380" y="245" text-anchor="middle" fill="var(--ink)" font-size="17" font-weight="600">«Düzeltme = P + I + D¦Correction = P + I + D»</text><text x="380" y="270" text-anchor="middle" fill="var(--dim)" font-size="14">«üçü aynı anda söz söyler, toplamları çıkışa gider¦all three speak at once, their sum goes to the output»</text></svg>
+:::
+
+- «**P**, şu anki hataya bakar. Hata büyükse çok, küçükse az düzeltir. Tek başına işi bitiremez: hata küçülünce düzeltme de küçülür ve hedefin biraz altında kalır.¦**P** looks at the error right now: a large error gives a large correction, a small one a small correction. Alone it cannot finish the job: as the error shrinks, so does the correction, and it stays a little below the target.»
+- «**I**, hatayı toplar. Küçük ama bitmeyen bir hata bile zamanla birikir; I o yüzden sonunda hedefe tam oturtur.¦**I** adds up the error. Even a small error that does not go away piles up with time, so in the end I brings the output exactly to the target.»
+- «**D**, hıza bakar. Hedefe çok hızlı gidiliyorsa önceden fren yapar.¦**D** looks at the speed. If the target is coming up too fast, it brakes in advance.»
+
+:::svg
+<svg viewBox="0 0 760 235"><text x="135" y="22" text-anchor="middle" fill="var(--ink)" font-size="15" font-weight="600">«yalnız P¦P only»</text><rect x="28" y="48" width="215" height="150" rx="4" fill="var(--side)" stroke="var(--line)" stroke-width="1.5"/><path d="M28 98 243 98" stroke="var(--ink)" stroke-width="1.5" fill="none" stroke-linejoin="round" stroke-dasharray="6 5"/><path d="M28 198 30.5 197.7 32.4 196.4 36.2 189.6 40.2 177.2 49.1 141.3 53.3 126.7 58 115.9 60.4 112.9 62.8 111.4 65.6 111.4 68.6 113.3 72 117 80.3 128.4 84.4 133.2 89 136.7 93.6 138.3 99.5 137.6 115.2 130.7 124.3 128.9 130.4 129.2 146 131.5 154.9 132.2 185 131.1 242.9 131.3" stroke="var(--bad)" stroke-width="3" fill="none" stroke-linejoin="round"/><text x="135" y="222" text-anchor="middle" fill="var(--ink)" font-size="14">«hedefe varamaz¦never gets there»</text><text x="381" y="22" text-anchor="middle" fill="var(--ink)" font-size="15" font-weight="600">P + I</text><rect x="274" y="48" width="215" height="150" rx="4" fill="var(--side)" stroke="var(--line)" stroke-width="1.5"/><path d="M274 98 489 98" stroke="var(--ink)" stroke-width="1.5" fill="none" stroke-linejoin="round" stroke-dasharray="6 5"/><path d="M274 198 276.9 197.6 279.3 195.9 281.6 192.5 283.9 187.4 288.7 171.5 299.6 125.7 304.9 106.9 307.9 98.7 310.8 92.5 313.8 88.3 316.8 85.9 320.3 85.4 324.1 86.9 328.2 90.2 337.7 100.2 342.4 104.3 347.6 107.4 352.9 108.7 360.3 107.7 379.8 99.7 385.4 98.2 391.1 97.4 399.3 97.3 427 99.3 462.2 98.1 488.9 98.1" stroke="var(--live)" stroke-width="3" fill="none" stroke-linejoin="round"/><text x="381" y="222" text-anchor="middle" fill="var(--ink)" font-size="14">«varır ama taşar¦gets there, but overshoots»</text><text x="627" y="22" text-anchor="middle" fill="var(--ink)" font-size="15" font-weight="600">P + I + D</text><rect x="520" y="48" width="215" height="150" rx="4" fill="var(--side)" stroke="var(--line)" stroke-width="1.5"/><path d="M520 98 735 98" stroke="var(--ink)" stroke-width="1.5" fill="none" stroke-linejoin="round" stroke-dasharray="6 5"/><path d="M520 198 522.2 197.6 524 195.8 527.5 186.7 530.6 172.8 538.5 130.8 543.2 112.4 547.6 102.3 550 99.3 552.7 97.4 556.9 96.4 566.9 96.3 586.3 95.1 649.2 97.2 734.9 97.9" stroke="var(--good)" stroke-width="3" fill="none" stroke-linejoin="round"/><text x="627" y="222" text-anchor="middle" fill="var(--ink)" font-size="14">«hızlı ve sakin¦quick and calm»</text><text x="34" y="90" text-anchor="start" fill="var(--dim)" font-size="13">«hedef¦target»</text></svg>
+:::
+
+## «Dene: fırını PID ile ısıt¦Try it: heat the oven with PID»
+«Program yine bir fırını taklit ediyor. **A0** sürgüsü hedefi, **D9** ısıtıcının gücünü gösterir. Satırın başında üç yardımcının o anda ne istediğini görürsün.¦The program imitates an oven again. The **A0** slider sets the target, **D9** shows the power of the heater. At the start of each line you see what the three helpers ask for at that moment.»
+
+:::run A0
+const float KP = 10.0, KI = 4.0, KD = 3.0;   // «üç yardımcının sesi ne kadar gür?¦how loud is each helper?»
+const float DT = 0.05;                      // «iki hesap arası: 0,05 saniye¦time between two calculations: 0.05 s»
+float «plaka¦plate» = 20, «sicaklik¦temperature» = 20, «eskiSicaklik¦oldTemperature» = 20, «toplam¦sum» = 0;
+int «sayac¦counter» = 0;
+
+void setup() {
+  Serial.begin(9600);
+  pinMode(9, OUTPUT);
+}
+
+void loop() {
+  float «hedef¦target» = map(analogRead(A0), 0, 1023, 30, 90);
+  float «hata¦error» = «hedef¦target» - «sicaklik¦temperature»;
+  float «hiz¦speed» = («sicaklik¦temperature» - «eskiSicaklik¦oldTemperature») / DT;
+  «eskiSicaklik¦oldTemperature» = «sicaklik¦temperature»;
+
+  float P = KP * «hata¦error»;
+  float D = -KD * «hiz¦speed»;                      // «ısınma hızlıysa eksi: fren¦negative when warming up fast: brake»
+  float «guc¦wanted» = P + «toplam¦sum» + D;
+  float «verilen¦given» = constrain(«guc¦wanted», 0, 100);   // «ısıtıcı %0 ile %100 arasında çalışır¦the heater works between 0 and 100 %»
+  if («guc¦wanted» == «verilen¦given») «toplam¦sum» += KI * «hata¦error» * DT;   // «sınırdayken toplama¦do not add up at the limit»
+  analogWrite(9, «verilen¦given» * 2.55);
+
+  // «Fırının taklidi: önce plaka, sonra hava ısınır.¦The imitated oven: first the plate gets warm, then the air.»
+  «plaka¦plate» += (20 + «verilen¦given» - «plaka¦plate») * DT / 1.2;
+  «sicaklik¦temperature» += («plaka¦plate» - «sicaklik¦temperature») * DT / 1.2;
+
+  if (++«sayac¦counter» % 3 == 0) {
+    Serial.print("P ");   Serial.print((int)P);
+    Serial.print("\tI "); Serial.print((int)«toplam¦sum»);
+    Serial.print("\tD "); Serial.print((int)D);
+    Serial.print("\t");
+    for (int i = 20; i < 100; i += 2) Serial.print(i == (int)«hedef¦target» / 2 * 2 ? '|' : i < «sicaklik¦temperature» ? '#' : ' ');
+    Serial.println(«sicaklik¦temperature», 1);
+  }
+  delay(50);
+}
+:::
+
+«Hedefe varınca `P` ve `D` sıfıra iner, ama `I` sıfır olmaz. Fırını sıcak tutmak için sürekli güç gerekir; o gücü artık yalnız `I` verir.¦At the target, `P` and `D` go down to zero, but `I` does not. Keeping the oven hot needs power all the time, and now `I` alone provides it.»
+
+:::task
+«`KI = 0` yap: sürgü ortadayken sıcaklık hedefin 3-4 derece altında kalır. `KI`'yı eski değerine getirip `KD = 0` yap: bu kez hedefi aşar ve birkaç kez sallanır. Her denemede yalnız **bir** sayıyı değiştir.¦Set `KI = 0`: with the slider in the middle the temperature stays 3 to 4 degrees below the target. Put `KI` back and set `KD = 0`: now it overshoots and swings a few times. Change only **one** number in each trial.»
+:::
+
+## «Elle hesapla: altı saniye¦By hand: six seconds»
+«Hedef 60 °C, ölçüm saniyede bir. `KP = 2`, `KI = 0,5`, `KD = 1` olsun; `I` da 30'dan başlasın. Her satırda önce üç yardımcı konuşur, sonra `I` hatanın yarısı kadar büyür:¦The target is 60 °C, with one reading per second. Let `KP = 2`, `KI = 0.5`, `KD = 1`, and let `I` begin at 30. In every row the three helpers speak first, then `I` grows by half of the error:»
+
+| «Saniye¦Second» | «Sıcaklık¦Temperature» | «Hata¦Error» | P | I | D | «Güç¦Power» |
+|---|
+| 0 | 50 | 10 | 20 | 30 | 0 | «%50¦50 %» |
+| 1 | 53 | 7 | 14 | 35 | −3 | «%46¦46 %» |
+| 2 | 57 | 3 | 6 | «38,5¦38.5» | −4 | «%40,5¦40.5 %» |
+| 3 | 60 | 0 | 0 | 40 | −3 | «%37¦37 %» |
+| 4 | 61 | −1 | −2 | 40 | −1 | «%37¦37 %» |
+| 5 | 60 | 0 | 0 | «39,5¦39.5» | 1 | «%40,5¦40.5 %» |
+
+«`P` sönerken `I` işi devralır. `D`, sıcaklık yükseldiği sürece eksidir: fren yapar.¦As `P` fades, `I` takes over the job. `D` is negative as long as the temperature rises: it brakes.»
+
+## «Sık yapılan hatalar¦Common mistakes»
+
+| «Ne görürsün?¦What you see» | «Neden?¦Why?» | «Çare¦Cure» |
+|---|
+| «hedefi çok aşıyor (ilk programda dörtte bir), geç dönüyor¦it overshoots a lot (by a quarter in the first program) and comes back late» | «sınırdayken de `toplam` büyüyor (`if` satırı silinmiş)¦`sum` grows even at the limit (the `if` line is missing)» | «sınırdayken toplama¦do not add up at the limit» |
+| «durmadan sallanıyor, salınım büyüyor¦it keeps swinging, more and more» | «`D`'nin işareti ters: fren yerine gaz¦the sign of `D` is wrong: gas instead of brake» | «`D = -KD * hiz`¦`D = -KD * speed`» |
+| «“eksi güç” istenince ısıtıcı açılıyor¦the heater comes on when the wish is “negative power”» | «`analogWrite(5, -50)`: 8 bitlik zamanlayıcıya 206 yazılır, yani %81¦`analogWrite(5, -50)`: the 8-bit timer gets 206, that is 81 %» | «önce `constrain`, sonra `analogWrite`¦first `constrain`, then `analogWrite`» |
+
+:::quiz «Yalnız P kullanan ısıtıcı neden hedefin biraz altında durur?¦Why does a heater with P only stop a little below the target?»
+- [x] «Tam hedefte hata sıfır olur, P de sıfır güç verir; fırın soğur.¦At the target the error is zero, so P gives zero power and the oven cools.» => «Evet. Sıcak kalmak için güç gerekir, P ise güç vermek için hataya muhtaçtır. İkisi hedefin altında bir yerde dengelenir.¦Yes. Staying hot needs power, and P needs an error to give power. The two balance somewhere below the target.»
+- [ ] «P değeri yanlış hesaplanmıştır.¦P has been calculated wrongly.» => «Hesap doğrudur. KP'yi büyütmek farkı küçültür ama sıfırlamaz.¦The calculation is right. A larger KP makes the gap smaller, but not zero.»
+- [ ] «Algılayıcı düşük okuyordur.¦The sensor reads too low.» => «Bu fark kusursuz algılayıcıda da olur; yöntemin kendi özelliğidir.¦The gap appears with a perfect sensor too; it belongs to the method.»
+:::
+
+:::quiz «D (türev) ne zaman en çok işe yarar?¦When is D (derivative) most useful?»
+- [ ] «Hedefe varıldıktan sonra¦After the target has been reached» => «Orada değişim hızı sıfırdır, D de sıfırdır.¦There the speed of change is zero, and so is D.»
+- [x] «Hedefe hızla yaklaşırken¦While approaching the target fast» => «Doğru. Hıza bakıp gücü önceden kısar, aşmayı azaltır.¦Right. It looks at the speed, cuts the power early and reduces the overshoot.»
+- [ ] «Ölçüm çok titrek olduğunda¦When the reading is very shaky» => «Tam tersi: D titremeyi de hız sanır ve çıkışı oynatır.¦The opposite: D takes the shaking for speed and makes the output jump.»
+:::
+
+## «Kısaca¦In short»
+- «P şimdiye, I geçmişe, D gidişe bakar.¦P looks at the present, I at the past, D at where it is going.»
+- «Hedefte sıcak kalmanın gücünü I verir; P ile D orada sıfırdır.¦At the target, I gives the power to stay hot; P and D are zero there.»
+- «Çıkışın bir sınırı vardır; sınırdayken I'yı büyütme.¦The output has a limit; do not let I grow while it is reached.»
+- «Hesap hep eşit aralıklarla yapılır.¦The calculation is done at equal intervals, always.»
+
+:::deep «Bilgisayardaki PID: formülden döngüye¦PID in a computer: from the formula to the loop»
+:::math
+«sürekli:   u(t) = kp·e + ki·∫e dt + kd·de/dt          Ti = kp/ki,  Td = kd/kp¦continuous:   u(t) = kp·e + ki·∫e dt + kd·de/dt          Ti = kp/ki,  Td = kd/kp»
+«birimler (güç %, sıcaklık °C):   kp: %/°C      ki: %/(°C·s)      kd: %·s/°C      Ti, Td: s¦units (power in %, temperature in °C):   kp: %/°C      ki: %/(°C·s)      kd: %·s/°C      Ti, Td: s»
+
+«kesikli (örnekleme aralığı h):¦discrete (sampling interval h):»
+P(k) = kp · (β·r(k) − y(k))
+D(k) = Tf/(Tf+h) · D(k−1)  −  kd/(Tf+h) · (y(k) − y(k−1))
+u(k) = sat( P(k) + I(k) + D(k) )
+I(k+1) = I(k) + ki·h·e(k) + kaw·h·(u(k) − ua(k))          ua = P + I + D
+:::
+
+- «**Sıra önemlidir:** oku, hesapla, çıkışa yaz, **sonra** I ve eski değerleri güncelle. Böylece ölçümle çıkış arasındaki gecikme en aza iner.¦**The order matters:** read, calculate, write the output, and only **then** update I and the old values. This keeps the delay between measurement and output as short as possible.»
+- «**Türev için geri fark:** Tf/(Tf+h) her h > 0 için 0 ile 1 arasındadır; süzgeç bu yüzden her örnekleme aralığında kararlıdır.¦**Backward difference for D:** Tf/(Tf+h) lies between 0 and 1 for every h > 0, so the filter is stable at any sampling interval.»
+- «**β (hedef ağırlığı)** 0 ile 1 arasında seçilir. Küçük β, hedef değişince çıkışın sıçramasını azaltır; bozucuya verilen yanıt değişmez.¦**β (setpoint weight)** is chosen between 0 and 1. A small β reduces the jump of the output when the target changes; the response to disturbances stays the same.»
+- «**h sabit olmalıdır.** I ve D hesabının içinde h vardır; `loop` süresi değişirse kazançlar da değişmiş olur.¦**h must be constant.** It is part of the calculation of I and D; if the time of `loop` changes, so do the gains.»
+
+«**Aynı PID, başka yazılış.** Kitaplar ve hazır denetleyiciler üç biçim kullanır; başka bir yerden ayar kopyalarken biçimi sor, yoksa sayılar tutmaz.¦**The same PID, written differently.** Books and ready-made controllers use three forms; when you copy a setting from somewhere, ask for its form, or the numbers will not fit.»
+
+:::math
+«paralel (bu ders):   kp, ki, kd¦parallel (this lesson):   kp, ki, kd»
+«standart:   K = kp,   Ti = kp/ki,   Td = kd/kp¦standard:   K = kp,   Ti = kp/ki,   Td = kd/kp»
+«seri:   K'·(1 + 1/(s·Ti'))·(1 + s·Td')   →   K = K'·(1 + Td'/Ti'),   Ti = Ti' + Td',   Td = Ti'·Td' / (Ti' + Td')¦series:   K'·(1 + 1/(s·Ti'))·(1 + s·Td')   →   K = K'·(1 + Td'/Ti'),   Ti = Ti' + Td',   Td = Ti'·Td' / (Ti' + Td')»
+«örnek:   K' = 4, Ti' = 2 s, Td' = 0,5 s   →   K = 5, Ti = 2,5 s, Td = 0,4 s   →   kp = 5, ki = 2, kd = 2¦example:   K' = 4, Ti' = 2 s, Td' = 0.5 s   →   K = 5, Ti = 2.5 s, Td = 0.4 s   →   kp = 5, ki = 2, kd = 2»
+:::
+
+«**Artımlı biçim** çıkışın kendisini değil, değişimini hesaplar. Toplama işini bir step motor ya da vana yapıyorsa doğal seçimdir:¦**The incremental form** calculates the change of the output, not the output itself. It is the natural choice when a stepper motor or a valve does the adding up:»
+
+:::math
+Δu(k) = kp·(e(k) − e(k−1)) + ki·h·e(k−1) − kd/h·(y(k) − 2·y(k−1) + y(k−2))
+:::
+
+«Sınıra çarpılmadıkça iki biçim aynı çıkışı verir; kendi benzetimimizde fark yalnız yuvarlama kadardı. Ama artımlı biçim I olmadan kullanılamaz: çıkışın nerede olması gerektiğini bilen tek terim I'dır. İlk programdaki fırını yalnız P ile artımlı sürünce sıcaklık 60 yerine 32 °C'de kaldı, konumsal P ise 56 °C'ye çıktı.¦As long as no limit is hit, both forms give the same output; in our simulation the difference was only rounding. But the incremental form cannot do without I: it is the only term that knows where the output should be. When we drove the oven of the first program with an incremental P alone, the temperature stayed at 32 °C instead of 60, while the ordinary P reached 56 °C.»
+
+«Aşağıda bunların hepsini içeren bir sınıf var. Ölçüme bilerek gürültü eklendi. **D2** basılıyken türev süzgeci kapanır; `guc` satırının nasıl çıldırdığını izle.¦The class below contains all of this. Noise has been added to the reading on purpose. While **D2** is held, the derivative filter is off; watch how the power goes wild.»
+
+:::run D2
+struct Pid {
+  float kp, ki, kd, tf, beta, kaw, umin, umax;
+  float I = 0, D = 0, yold = 0;
+
+  Pid(float p, float i, float d, float f, float b, float a, float lo, float hi)
+    : kp(p), ki(i), kd(d), tf(f), beta(b), kaw(a), umin(lo), umax(hi) {}
+
+  float «hesapla¦update»(float r, float y, float h) {
+    float P = kp * (beta * r - y);
+    D = tf / (tf + h) * D - kd / (tf + h) * (y - yold);
+    float ua = P + I + D;
+    float u = constrain(ua, umin, umax);
+    I += h * (ki * (r - y) + kaw * (u - ua));   // «sarma önleme: fark sıfıra çekilir¦anti-windup: pulls the difference to zero»
+    yold = y;
+    return u;
+  }
+};
+
+Pid pid(5.0, 2.5, 2.5, 0.25, 1.0, 2.0, 0, 100);
+float «plaka¦plate» = 60, «sicaklik¦temperature» = 60;
+unsigned long «sonraki¦nextTime» = 0;
+int «sayac¦counter» = 0;
+
+void setup() {
+  Serial.begin(9600);
+  pinMode(2, INPUT_PULLUP);
+  pid.yold = 60;
+  pid.I = 40;
+}
+
+void loop() {
+  if ((long)(millis() - «sonraki¦nextTime») < 0) return;   // «sabit aralık: 50 ms¦fixed interval: 50 ms»
+  «sonraki¦nextTime» += 50;
+
+  bool «suzgecsiz¦noFilter» = digitalRead(2) == LOW;
+  pid.tf = «suzgecsiz¦noFilter» ? 0.0 : 0.25;
+  float «olculen¦reading» = «sicaklik¦temperature» + random(-20, 21) / 100.0;   // «±0,2 derece gürültü¦±0.2 degrees of noise»
+  float «guc¦power» = pid.«hesapla¦update»(60, «olculen¦reading», 0.05);
+
+  «plaka¦plate» += (20 + «guc¦power» - «plaka¦plate») * 0.05 / 0.8;
+  «sicaklik¦temperature» += («plaka¦plate» - «sicaklik¦temperature») * 0.05 / 2.5;
+
+  if (++«sayac¦counter» % 3 == 0) {
+    Serial.print(«suzgecsiz¦noFilter» ? "«suzgec yok¦no filter» " : "«suzgec var¦filter on» ");
+    for (int i = 0; i <= 100; i += 2) Serial.print(i <= «guc¦power» ? '#' : ' ');
+    Serial.println(«guc¦power», 0);
+  }
+}
+:::
+:::end
+
+:::deep «İntegral sarması: I neden şişer?¦Integral windup: why does I swell up?»
+«Her çıkışın bir sınırı vardır: ısıtıcı en çok %100 verir. Çıkış sınıra dayanınca denetleyicinin fazladan istediği güç boşa gider; ama hata sürdüğü için `I` toplamaya devam eder. Hedefe varıldığında `I` dev gibi olmuştur ve boşalana kadar çıkış sınırda kalır. Sonuç büyük bir aşmadır.¦Every output has a limit: a heater gives 100 % at most. At the limit, the extra power the controller asks for is lost; but the error is still there, so `I` keeps adding up. When the target is reached, `I` has become a giant, and the output stays at the limit until it has emptied again. The result is a large overshoot.»
+
+:::svg
+<svg viewBox="0 0 760 330"><text x="200" y="24" text-anchor="middle" fill="var(--ink)" font-size="15" font-weight="600">«önlemsiz: I şişer¦no protection: I swells»</text><rect x="40" y="45" width="320" height="120" rx="4" fill="var(--side)" stroke="var(--line)" stroke-width="1.5"/><path d="M40 72.7 221.3 72.7 221.3 118.8 360 118.8" stroke="var(--dim)" stroke-width="1.5" fill="none" stroke-linejoin="round" stroke-dasharray="6 5"/><path d="M40 165 50.3 141.1 61.7 120.9 67.7 112.1 74 104.1 80.7 96.9 87.7 90.4 95 84.7 102.8 79.6 111.1 75.1 120 71.2 139.8 64.9 163.1 60.4 196.3 57.1 225.2 55.7 226.9 56.2 228.8 58 230.9 61.1 243.4 86.8 255.1 105.6 261.9 114.3 269.1 122.1 277.2 129.6 281.1 131.7 284.8 132.1 289.1 131.1 308.6 121.5 314.3 119.5 320.2 118.2 332.7 117.4 360 118.7" stroke="var(--bad)" stroke-width="3" fill="none" stroke-linejoin="round"/><rect x="40" y="195" width="320" height="95" rx="4" fill="var(--side)" stroke="var(--line)" stroke-width="1.5"/><path d="M40 268 360 268" stroke="var(--ink)" stroke-width="1.5" fill="none" stroke-linejoin="round" stroke-dasharray="6 5"/><path d="M40 250 47 237.6 54.3 227.2 62.2 218.7 70.5 212 79.4 207 89 203.8 99.3 202.2 110.6 202.3 120.2 203.6 130.7 205.9 142.1 209.3 154.6 213.8 183.7 226.5 221.3 245.5 221.3 260.5 227.1 271.4 230.7 276.6 234.3 280.3 239.8 284 245.6 286.3 253.6 287.5 262.2 286.4 270.2 283.5 285 276.1 290.5 274.4 296.3 273.5 306.5 273.3 337.3 275.1 360 275.2" stroke="var(--accent)" stroke-width="2.5" fill="none" stroke-linejoin="round"/><text x="570" y="24" text-anchor="middle" fill="var(--ink)" font-size="15" font-weight="600">«önlemli: I durur¦protected: I waits»</text><rect x="410" y="45" width="320" height="120" rx="4" fill="var(--side)" stroke="var(--line)" stroke-width="1.5"/><path d="M410 72.7 591.3 72.7 591.3 118.8 730 118.8" stroke="var(--dim)" stroke-width="1.5" fill="none" stroke-linejoin="round" stroke-dasharray="6 5"/><path d="M410 165 418.1 145.9 426.7 129.1 435.9 114.5 445.8 102 457.1 90.9 469.6 81.6 482.6 74.5 487.9 72.6 493.5 71.4 504.8 70.9 542.1 72.8 591.3 72.7 602.3 93.6 614.3 111.1 618.4 115.7 622.4 119.1 626.6 121.5 631.1 122.9 635.5 123.4 640.6 123.2 662.1 119.6 675.1 118.5 730 118.9" stroke="var(--good)" stroke-width="3" fill="none" stroke-linejoin="round"/><rect x="410" y="195" width="320" height="95" rx="4" fill="var(--side)" stroke="var(--line)" stroke-width="1.5"/><path d="M410 268 730 268" stroke="var(--ink)" stroke-width="1.5" fill="none" stroke-linejoin="round" stroke-dasharray="6 5"/><path d="M410 250 412.7 253.2 415.9 255.7 424.7 259.7 440 263.3 460.7 266.3 509.3 270.1 591.3 270 591.3 285 630.2 276.5 643.6 274.7 655.8 274.4 730 275" stroke="var(--accent)" stroke-width="2.5" fill="none" stroke-linejoin="round"/><text x="400" y="312" text-anchor="middle" fill="var(--dim)" font-size="13">«üstte çıkış (kesikli: hedef), altta denetleyicinin istediği güç (kesikli: verilebilen en çok güç)¦top: output (dashed: target), bottom: power asked for (dashed: the most that can be given)»</text></svg>
+:::
+
+«Soldaki benzetimde denetleyici, verilebilenin 6 katından fazlasını ister; çıkış hedefi %18 aşar ve hedef 34. saniyede düşene kadar geri inemez. Sağda aşma %2'dir. Üç yaygın çözüm:¦In the simulation on the left the controller asks for more than 6 times what can be given; the output overshoots by 18 % and does not come back until the target drops at second 34. On the right the overshoot is 2 %. Three common cures:»
+
+- «**Koşullu toplama:** çıkış sınırdaysa `I`'yı güncelleme (ilk programdaki `if`).¦**Conditional integration:** do not update `I` while the output is at its limit (the `if` in the first program).»
+- «**Geri hesaplama:** gerçek çıkış ile istenen çıkış arasındaki farkı `kaw` ile `I`'ya geri ver (ikinci program). `kaw`, `ki`'nin bir katı olarak seçilir; çok büyük olursa gürültü `I`'yı boşuna sıfırlar.¦**Back-calculation:** feed the difference between the real and the wanted output back into `I` with the gain `kaw` (second program). `kaw` is chosen as a multiple of `ki`; if it is too large, noise resets `I` for nothing.»
+- «**I'yı sınırlama:** toplamı bir aralıkta tutmak. Basittir ama sınırı elle seçmek gerekir.¦**Clamping I:** keeping the sum inside a range. Simple, but the limits have to be chosen by hand.»
+:::end
+
+:::deep «Türev süzgeci: gürültü kaç kat büyür?¦The derivative filter: how much does noise grow?»
+«Ölçümde Δ büyüklüğünde bir sıçrama olsun. Süzgeçsiz türev bunu h'ye böler; h küçüldükçe sonuç büyür. Süzgeç, bölen sayıyı Tf + h yapar.¦Let the reading jump by Δ. A derivative without a filter divides this by h, so the result grows as h gets smaller. The filter turns the divisor into Tf + h.»
+
+:::math
+«süzgeçsiz:   Δu = kd · Δ / h              = 2,5 · 0,2 / 0,05  = 10¦without filter:   Δu = kd · Δ / h              = 2.5 · 0.2 / 0.05  = 10»
+«süzgeçli:    Δu = kd · Δ / (Tf + h)   = 2,5 · 0,2 / 0,30  ≈ 1,7¦with filter:      Δu = kd · Δ / (Tf + h)   = 2.5 · 0.2 / 0.30  ≈ 1.7»
+:::
+
+«Kural olarak Tf = Td/N seçilir, N 5 ile 20 arasındadır. Buradaki örnekte Td = kd/kp = 0,5 s'dir; Tf = 0,25 s bilerek daha güçlü bir süzgeçtir (N = 2), çünkü gürültü büyüktür. Bedeli gecikmedir: süzgeç, türevin kazandırdığı fazın bir kısmını geri alır.¦As a rule, Tf = Td/N with N between 5 and 20. In this example Td = kd/kp = 0.5 s; Tf = 0.25 s is a stronger filter on purpose (N = 2), because the noise is large. The price is delay: the filter takes back part of the phase that the derivative wins.»
+
+«Türev, hatadan değil **ölçümden** alınır. Hatadan alınırsa hedef her değiştiğinde çıkışta dev bir iğne oluşur. Uygulamada D çoğu zaman hiç kullanılmaz: Çin'in Guangdong eyaletindeki 100'den çok kazan-türbin biriminde yapılan bir sayımda denetleyicilerin %94,4'ü PI, yalnız %3,7'si PID çıkmıştır.¦The derivative is taken from the **measurement**, not from the error. Taken from the error, it makes a huge spike in the output every time the target changes. In practice D is often left out: a survey of more than 100 boiler-turbine units in Guangdong Province, China, found that 94.4 % of the controllers were PI and only 3.7 % PID.»
+:::end
+
+:::deep «Tam sayıyla PID ve öteki kartlar¦PID with integers, and other boards»
+«Uno'nun işlemcisi ondalık sayı bilmez; her `float` işlemi bir alt programdır. Saniyede 20 hesap için bu önemsizdir. Saniyede binlerce hesap yapan bir motor çevriminde ise tam sayıya geçilir. Yöntem: her sayıyı sabit bir katıyla sakla, sonunda böl.¦The processor of the Uno knows no decimal numbers; every `float` operation is a subroutine. For 20 calculations per second this does not matter. A motor loop with thousands of them uses whole numbers instead. The method: store every number multiplied by a fixed factor and divide at the end.»
+
+:::math
+«sıcaklık: 1/16 °C'lik birim          60 °C  →  960¦temperature: units of 1/16 °C          60 °C  →  960»
+«kazançlar: ×256                          KP = 10  →  2560        KI·h = 0,2  →  51        KD/h = 60  →  15 360¦gains: ×256                                KP = 10  →  2560        KI·h = 0.2  →  51        KD/h = 60  →  15,360»
+«güç birimi: 1/(16·256) = 1/4096 %        %100  →  409 600   (`long` gerekir, `int` 32 767'de taşar)¦unit of power: 1/(16·256) = 1/4096 %        100 %  →  409,600   (needs `long`, an `int` overflows at 32,767)»
+:::
+
+«Program aynı fırını iki PID ile hesaplar ve süreyi Timer1 ile, işlemci saati cinsinden ölçer.¦The program calculates the same oven with both PIDs and measures the time with Timer1, in clocks of the processor.»
+
+:::run
+float «plaka¦plate» = 20, «sicaklik¦temperature» = 20;
+
+float fI = 0, «fEski¦fOld» = 20;
+float «pidOndalik¦pidFloat»(float «hedef¦target», float y) {
+  float e = «hedef¦target» - y;
+  float u = 10.0 * e + fI - 3.0 * (y - «fEski¦fOld») / 0.05;
+  «fEski¦fOld» = y;
+  float «verilen¦given» = constrain(u, 0.0, 100.0);
+  if (u == «verilen¦given») fI += 4.0 * e * 0.05;
+  return «verilen¦given»;
+}
+
+const int KP = 10 * 256;               // «kazançlar 256 katıyla¦gains times 256»
+const int KIH = 4 * 0.05 * 256 + 0.5;  // «KI * h: 51,2 yerine 51 (hata %0,4)¦KI * h: 51 instead of 51.2 (0.4 % off)»
+const int KDH = 3 / 0.05 * 256;        // KD / h
+const long «TAM¦FULL» = 100L * 4096;          // «%100¦100 %»
+long iI = 0;
+int «iEski¦iOld» = 20 * 16;
+int «pidTam¦pidInt»(int «hedef¦target», int y) {         // «sıcaklıklar 16 katıyla¦temperatures times 16»
+  int e = «hedef¦target» - y;
+  long u = (long)KP * e + iI - (long)KDH * (y - «iEski¦iOld»);
+  «iEski¦iOld» = y;
+  long «verilen¦given» = constrain(u, 0, «TAM¦FULL»);
+  if (u == «verilen¦given») iI += (long)KIH * e;
+  return «verilen¦given» >> 12;                // «4096'ya böl¦divide by 4096»
+}
+
+void setup() {
+  Serial.begin(9600);
+  TCCR1A = 0;
+  TCCR1B = _BV(CS10);                  // «Timer1 her saatte bir sayar¦timer 1 counts every clock»
+}
+
+void loop() {
+  static int «sayac¦counter» = 0;
+  int y16 = «sicaklik¦temperature» * 16;
+  noInterrupts();                      // «ölçüme kesme karışmasın¦keep interrupts out of the measurement»
+  unsigned int t0 = TCNT1;
+  volatile float «ondalik¦withFloat» = «pidOndalik¦pidFloat»(60, «sicaklik¦temperature»);
+  unsigned int t1 = TCNT1;
+  volatile int «tam¦withInt» = «pidTam¦pidInt»(60 * 16, y16);
+  unsigned int t2 = TCNT1;
+  interrupts();
+  if (++«sayac¦counter» % 10 == 0) {
+    Serial.print(«sicaklik¦temperature», 1);
+    Serial.print("   float %");       Serial.print(«ondalik¦withFloat», 0); Serial.print(" = "); Serial.print(t1 - t0);
+    Serial.print("«  saat   tam sayi %¦  clocks   integer %»"); Serial.print(«tam¦withInt»);        Serial.print(" = "); Serial.print(t2 - t1);
+    Serial.println("«  saat¦  clocks»");
+  }
+  «plaka¦plate» += (20 + «ondalik¦withFloat» - «plaka¦plate») * 0.05 / 1.2;
+  «sicaklik¦temperature» += («plaka¦plate» - «sicaklik¦temperature») * 0.05 / 1.2;
+  delay(50);
+}
+:::
+
+«Benzeticide ölçülen: `float` ile yaklaşık 2000 saat (125 µs), tam sayıyla 283 saat (18 µs), yani 7 kat fark. İki çıkış birkaç basamak içinde aynıdır; küçük fark, ölçümün 1/16 derecelik basamaklarından ve D'nin bunları büyütmesinden gelir.¦Measured in the simulator: about 2000 clocks (125 µs) with `float`, 283 clocks (18 µs) with whole numbers, a factor of 7. The two outputs agree within a few steps; the small difference comes from the 1/16 degree steps of the reading, which D makes larger.»
+
+| «Çip¦Chip» | «`float` donanımda mı?¦`float` in hardware?» | «Sonuç¦What it means» |
+|---|
+| ATmega328P (Uno) | «hayır¦no» | «hızlı çevrimlerde tam sayı¦whole numbers for fast loops» |
+| RP2040 (Pico) | «hayır; ROM'da hazır hızlı işlevler: toplama ortalama 71, çarpma 58 saat¦no; fast routines in ROM: 71 clocks on average for an addition, 58 for a multiplication» | «133 MHz'te çoğu çevrime yeter¦at 133 MHz enough for most loops» |
+| ESP32 | «evet, tek duyarlıklı (`float`)¦yes, single precision (`float`)» | «`float` rahatça kullanılır; `double` yazılımladır¦use `float` freely; `double` is done in software» |
+:::end
+
+:::deep «Alıştırmalar ve yanıtları¦Exercises and answers»
+«**Orta.** İlk programda sürgü hedefi 70 °C'ye ayarlasın. Sıcaklık durulunca `P`, `I`, `D` satırda kaç olur? `KI = 0` iken sıcaklık kaçta kalır?¦**Medium.** In the first program let the slider set the target to 70 °C. Once the temperature has settled, what do `P`, `I` and `D` show? At which temperature does it stay with `KI = 0`?»
+
+:::math
+«durgun fırın:   sıcaklık = 20 + güç   →   70 °C için güç = %50   →   P = 0, D = 0, I = 50¦oven at rest:   temperature = 20 + power   →   70 °C needs 50 % power   →   P = 0, D = 0, I = 50»
+«yalnız P:   T − 20 = 10 · (70 − T)   →   11T = 720   →   T = 65,5 °C¦P only:   T − 20 = 10 · (70 − T)   →   11T = 720   →   T = 65.5 °C»
+:::
+
+«*Yanıt:* `P 0`, `D 0` ve `I 50`; `KI = 0` iken 65,5 °C. Ekranda `I 49` görürsen hesap yanlış değildir: `I` 50'ye alttan yaklaşır, `(int)` de 49,99'un kesrini yuvarlamaz, atar.¦*Answer:* `P 0`, `D 0` and `I 50`; 65.5 °C with `KI = 0`. If the screen shows `I 49`, the sum is not wrong: `I` comes up to 50 from below, and `(int)` does not round 49.99, it cuts off the fraction.»
+
+«**Zor.** Bir arkadaşın `toplam += hata * DT` yazıp çıkışta `KI * toplam` hesaplıyor. Fırın 60 °C'de dururken `KI`'yı 4'ten 2'ye indiriyor. Bu dersteki program ise `toplam += KI * hata * DT` yazar. İki fırına ne olur?¦**Hard.** A friend writes `sum += error * DT` and calculates `KI * sum` at the output. While the oven stands at 60 °C, he lowers `KI` from 4 to 2. The program of this lesson writes `sum += KI * error * DT` instead. What happens to the two ovens?»
+
+:::svg
+<svg viewBox="0 0 760 314"><path d="M90 128.3 550 128.3" stroke="var(--line)" stroke-width="1" fill="none" stroke-linejoin="round"/><text x="82" y="133.3" text-anchor="end" fill="var(--dim)" font-size="13">58</text><path d="M90 96.9 550 96.9" stroke="var(--line)" stroke-width="1" fill="none" stroke-linejoin="round"/><text x="82" y="101.9" text-anchor="end" fill="var(--dim)" font-size="13">59</text><path d="M90 65.4 550 65.4" stroke="var(--line)" stroke-width="1" fill="none" stroke-linejoin="round"/><text x="82" y="70.4" text-anchor="end" fill="var(--dim)" font-size="13">60 °C</text><path d="M90 34 90 144 550 144" stroke="var(--dim)" stroke-width="1.5" fill="none" stroke-linejoin="round"/><text x="90" y="25" text-anchor="start" fill="var(--dim)" font-size="13">«sıcaklık¦temperature»</text><path d="M90 65.4 182 65.4 184.3 66.5 188.9 71.1 207.3 99.6 216.5 110.8 221.1 114.8 228 118.8 232.6 120.3 239.5 121.2 246.4 120.8 253.3 119.6 287.8 110.2 308.5 105.6 331.5 101.6 363.7 96.9 407.4 91.5 451.1 86.9 497.1 83 547.7 79.5" stroke="var(--bad)" stroke-width="3" fill="none" stroke-linejoin="round"/><path d="M90 65.4 547.7 65.4" stroke="var(--good)" stroke-width="3" fill="none" stroke-linejoin="round"/><path d="M90 250 550 250" stroke="var(--line)" stroke-width="1" fill="none" stroke-linejoin="round"/><text x="82" y="255" text-anchor="end" fill="var(--dim)" font-size="13">«%20¦20 %»</text><path d="M90 220 550 220" stroke="var(--line)" stroke-width="1" fill="none" stroke-linejoin="round"/><text x="82" y="225" text-anchor="end" fill="var(--dim)" font-size="13">«%40¦40 %»</text><path d="M90 280 90 285" stroke="var(--dim)" stroke-width="1.5" fill="none" stroke-linejoin="round"/><text x="90" y="300" text-anchor="middle" fill="var(--dim)" font-size="13">0</text><path d="M182 280 182 285" stroke="var(--dim)" stroke-width="1.5" fill="none" stroke-linejoin="round"/><text x="182" y="300" text-anchor="middle" fill="var(--dim)" font-size="13">2</text><path d="M274 280 274 285" stroke="var(--dim)" stroke-width="1.5" fill="none" stroke-linejoin="round"/><text x="274" y="300" text-anchor="middle" fill="var(--dim)" font-size="13">4</text><path d="M366 280 366 285" stroke="var(--dim)" stroke-width="1.5" fill="none" stroke-linejoin="round"/><text x="366" y="300" text-anchor="middle" fill="var(--dim)" font-size="13">6</text><path d="M458 280 458 285" stroke="var(--dim)" stroke-width="1.5" fill="none" stroke-linejoin="round"/><text x="458" y="300" text-anchor="middle" fill="var(--dim)" font-size="13">8</text><path d="M550 280 550 285" stroke="var(--dim)" stroke-width="1.5" fill="none" stroke-linejoin="round"/><text x="550" y="300" text-anchor="middle" fill="var(--dim)" font-size="13">10 s</text><path d="M90 190 90 280 550 280" stroke="var(--dim)" stroke-width="1.5" fill="none" stroke-linejoin="round"/><text x="90" y="181" text-anchor="start" fill="var(--dim)" font-size="13">«ısıtıcı gücü¦heater power»</text><path d="M90 220 179.7 220 182 250 191.2 236.8 195.8 231.7 200.4 227.7 205 224.5 211.9 221.3 216.5 220 223.4 219 234.9 218.9 267.1 220.8 290.1 221.3 547.7 220.4" stroke="var(--bad)" stroke-width="3" fill="none" stroke-linejoin="round"/><path d="M90 220 547.7 220" stroke="var(--good)" stroke-width="3" fill="none" stroke-linejoin="round"/><path d="M182 34 182 280" stroke="var(--dim)" stroke-width="1.5" fill="none" stroke-linejoin="round" stroke-dasharray="4 4"/><text x="189" y="46" text-anchor="start" fill="var(--dim)" font-size="13">«KI: 4 → 2¦KI: 4 → 2»</text><text x="562" y="70.4" text-anchor="start" fill="var(--good)" font-size="14">«I saklanır: kıpırdamaz¦I is stored: no movement»</text><text x="562" y="109.4" text-anchor="start" fill="var(--bad)" font-size="14">«ham toplam saklanır:¦the plain sum is stored:»</text><text x="562" y="128.4" text-anchor="start" fill="var(--bad)" font-size="14">«sıcaklık düşer¦the temperature drops»</text></svg>
+:::
+
+«*Yanıt:* Hedefte ısıtıcı %40 ister. Arkadaşının toplamı 10'dur; 4 · 10 = 40 bir anda 2 · 10 = 20 olur, güç yarıya düşer ve benzetimde sıcaklık 58,2 °C'ye iner. Bu derste `I`'nın kendisi saklandığı için 40 olarak kalır; değişen yalnız bundan sonraki birikme hızıdır. Kural: çalışırken değiştirilebilen bir kazanç, **birikmiş** değeri çarpmamalıdır.¦*Answer:* At the target the heater needs 40 %. The sum of your friend is 10; 4 · 10 = 40 becomes 2 · 10 = 20 at once, the power is halved, and in our simulation the temperature drops to 58.2 °C. In this lesson `I` itself is stored, so it stays at 40; only the speed at which it goes on adding changes. The rule: a gain that may change while running must not multiply what has **already piled up**.»
+
+«Aynı sıçrama, elle kumandadan otomatiğe geçerken de olur. `I` sıfırdan başlatılırsa benzetimdeki fırın 60'tan 56,6 °C'ye düşer. Geçişten hemen önce `I = eldeki güç − P − D` yazılırsa hiç kıpırdamaz. Buna **darbesiz geçiş** (*bumpless transfer*) denir.¦The same jump appears when you switch from manual to automatic. If `I` starts at zero, the oven in the simulation drops from 60 to 56.6 °C. If you write `I = present power − P − D` just before the change, nothing moves. This is called **bumpless transfer**.»
+:::end
+
+:::sources
+- K. J. Åström, R. M. Murray, *Feedback Systems*, «2. baskı (24 Temmuz 2020), bölüm 11.1, 11.4 "Integral Windup" ve 11.5 "Implementation" (denklem 11.15-11.18); şekiller bu dersin kendi benzetimidir¦2nd edition (24 July 2020), sections 11.1, 11.4 "Integral Windup" and 11.5 "Implementation" (equations 11.15-11.18); the curves are this lesson's own simulation» <https://www.cds.caltech.edu/~murray/books/AM08/pdf/fbs-public_24Jul2020.pdf>
+- B. Wittenmark, K. J. Åström, K.-E. Årzén, *Computer Control: An Overview*, «IFAC Professional Brief, 2002, bölüm 8 "PID Control"¦IFAC Professional Brief, 2002, chapter 8 "PID Control"» <https://lup.lub.lu.se/search/files/6377599/8627775.pdf>
+- Raspberry Pi, *RP2040 Datasheet*, «bölüm 2.8.3.2 "Fast Floating Point Library", tablo 170¦section 2.8.3.2 "Fast Floating Point Library", table 170» <https://datasheets.raspberrypi.com/rp2040/rp2040-datasheet.pdf>
+- Espressif, *ESP32 Series Datasheet*, «sürüm 5.3, bölüm 4.1.1 "CPU"¦version 5.3, section 4.1.1 "CPU"» <https://www.espressif.com/sites/default/files/documentation/esp32_datasheet_en.pdf>
+- Espressif, *ESP-IDF Programming Guide*, "FreeRTOS (IDF)" («"Floating Point Usage"¦"Floating Point Usage"») <https://docs.espressif.com/projects/esp-idf/en/stable/esp32/api-reference/system/freertos_idf.html>
+:::

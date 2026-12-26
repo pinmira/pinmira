@@ -1,0 +1,361 @@
+track: connected
+title: «Cihaz güvenliği: kendi kartını korumak¦Device security: protecting your own board»
+goal: «Kartının açık kapılarını sayabilir, en sık yapılan hataları kapatabilir ve basit bir tehdit modeli çıkarabilirsin.¦You can list the open doors of your board, close the most common holes and draw up a simple threat model.»
+minutes: 17
+words: «Saldırı yüzeyi¦Attack surface» = «Dışarıdan dokunulabilen bütün kapılar¦All the doors that can be touched from outside»; «Tehdit modeli¦Threat model» = «Neyi, kimden, nasıl koruyacağını yazan liste¦A list of what to protect, from whom, and how»; «Varsayılan parola¦Default password» = «Kutudan çıkan, bütün cihazlarda aynı olan parola¦The password from the box that is the same on every device»
+---
+«Evden çıkarken kapıyı kilitliyorsun. Ama pencere açık, yedek anahtar paspasın altında ve posta kutusunda “tatildeyiz” yazıyor. Kilit tek başına yetmez; **bütün kapıları** saymak gerekir. Ağa bağlı bir kart da küçük bir evdir.¦You lock the door when you leave. But the window is open, the spare key lies under the mat, and a note on the letter box says “on holiday”. One lock is not enough; you have to count **all the doors**. A board on a network is a small house too.»
+
+:::svg
+<svg viewBox="0 0 760 240"><path d="M290 92L380 30L470 92Z" fill="var(--on)" stroke="var(--accent)" stroke-width="2"/><rect x="290" y="92" width="180" height="118" rx="0" fill="var(--on)" stroke="var(--accent)" stroke-width="2"/><text x="380" y="128" text-anchor="middle" fill="var(--ink)" font-size="17" font-weight="600">«Kartın¦Your board»</text><text x="380" y="152" text-anchor="middle" fill="var(--dim)" font-size="13">«şifreler¦passwords»</text><text x="380" y="171" text-anchor="middle" fill="var(--dim)" font-size="13">«ölçümler¦readings»</text><text x="380" y="190" text-anchor="middle" fill="var(--dim)" font-size="13">«röle, motor¦relay, motor»</text><rect x="25" y="35" width="200" height="50" rx="8" fill="var(--side)" stroke="var(--dim)" stroke-width="1.5"/><text x="125" y="57" text-anchor="middle" fill="var(--ink)" font-size="14" font-weight="600">«Kablosuz ağ¦Wireless network»</text><text x="125" y="76" text-anchor="middle" fill="var(--dim)" font-size="13">«dinlenen, taklit edilen¦overheard, imitated»</text><path d="M229 60 281.3 100.3" stroke="var(--bad)" stroke-width="2.5" fill="none" stroke-linejoin="round"/><path d="M286 104L276.1 102.1L281.6 94.9Z" fill="var(--bad)"/><rect x="25" y="105" width="200" height="50" rx="8" fill="var(--side)" stroke="var(--dim)" stroke-width="1.5"/><text x="125" y="127" text-anchor="middle" fill="var(--ink)" font-size="14" font-weight="600">«Web sayfası¦Web page»</text><text x="125" y="146" text-anchor="middle" fill="var(--dim)" font-size="13">«tahmin edilen parola¦guessed password»</text><path d="M229 130 280.4 149.8" stroke="var(--bad)" stroke-width="2.5" fill="none" stroke-linejoin="round"/><path d="M286 152L276 153L279.2 144.6Z" fill="var(--bad)"/><rect x="25" y="175" width="200" height="50" rx="8" fill="var(--side)" stroke="var(--dim)" stroke-width="1.5"/><text x="125" y="197" text-anchor="middle" fill="var(--ink)" font-size="14" font-weight="600">«USB, seri port¦USB, serial port»</text><text x="125" y="216" text-anchor="middle" fill="var(--dim)" font-size="13">«eline alan okur¦readable by hand»</text><path d="M229 200 280 200" stroke="var(--bad)" stroke-width="2.5" fill="none" stroke-linejoin="round"/><path d="M286 200L277 204.5L277 195.5Z" fill="var(--bad)"/><rect x="535" y="35" width="200" height="50" rx="8" fill="var(--side)" stroke="var(--dim)" stroke-width="1.5"/><text x="635" y="57" text-anchor="middle" fill="var(--ink)" font-size="14" font-weight="600">«Güncelleme¦Update»</text><text x="635" y="76" text-anchor="middle" fill="var(--dim)" font-size="13">«sahte program¦false program»</text><path d="M531 60 478.7 100.3" stroke="var(--bad)" stroke-width="2.5" fill="none" stroke-linejoin="round"/><path d="M474 104L478.4 94.9L483.9 102.1Z" fill="var(--bad)"/><rect x="535" y="105" width="200" height="50" rx="8" fill="var(--side)" stroke="var(--dim)" stroke-width="1.5"/><text x="635" y="127" text-anchor="middle" fill="var(--ink)" font-size="14" font-weight="600">«Bulut¦Cloud»</text><text x="635" y="146" text-anchor="middle" fill="var(--dim)" font-size="13">«çalınan hesap¦stolen account»</text><path d="M531 130 479.6 149.8" stroke="var(--bad)" stroke-width="2.5" fill="none" stroke-linejoin="round"/><path d="M474 152L480.8 144.6L484 153Z" fill="var(--bad)"/><rect x="535" y="175" width="200" height="50" rx="8" fill="var(--side)" stroke="var(--dim)" stroke-width="1.5"/><text x="635" y="197" text-anchor="middle" fill="var(--ink)" font-size="14" font-weight="600">«Gelen veri¦Incoming data»</text><text x="635" y="216" text-anchor="middle" fill="var(--dim)" font-size="13">«taşırılan tampon¦overflowed buffer»</text><path d="M531 200 480 200" stroke="var(--bad)" stroke-width="2.5" fill="none" stroke-linejoin="round"/><path d="M474 200L483 195.5L483 204.5Z" fill="var(--bad)"/></svg>
+:::
+
+## «Beş kural¦Five rules»
+1. «**Her cihazın parolası kendine ait olsun.** `admin/admin` bütün evlerin aynı anahtarla açılması demektir.¦**Every device has its own password.** `admin/admin` means that one key opens every house.»
+2. «**Güncellenebilir ol.** Bugün bilinmeyen bir açık yarın bulunur ([uzaktan güncelleme](lesson:10-07-ota)).¦**Be updatable.** A hole nobody knows today will be found tomorrow ([remote update](lesson:10-07-ota)).»
+3. «**Kullanmadığın kapıyı kapat:** deneme sayfası, açık port, hata ayıklama ucu.¦**Close doors you do not use:** test pages, open ports, debug pins.»
+4. «**Gelen her veriden şüphelen.** 10 harflik yere 1000 harf gelebilir.¦**Distrust every input.** 1000 letters may arrive where 10 fit.»
+5. «**Sırrı koda yazma.** Programı eline alan herkes içindeki yazıları okuyabilir.¦**Do not write secrets into the code.** Whoever gets the program can read the texts in it.»
+
+## «Dene: parola kapısını sağlamlaştır¦Try it: make the password door stronger»
+«Bir robot, 4 haneli kodu 0000'dan başlayarak deniyor. Kapı önce **korumalıdır**: üç yanlıştan sonra her yanlışta bekleme iki katına çıkar. **D2**'ye basılı tutunca koruma kalkar. Farkı gör.¦A robot tries a 4-digit code, beginning with 0000. At first the door is **protected**: after three wrong tries the waiting time doubles with every further one. While you hold **D2**, the protection is off. See the difference.»
+
+:::run D2
+const char «gizli¦secret»[] = "0742";              // «gerçekte: kodda değil, cihaza özel bellekte¦in reality: not in the code, but in memory of this one device»
+unsigned int «yanlis¦wrong» = 0;
+unsigned long «kilitSonu¦lockedUntil» = 0;
+int «robot¦robot» = 0;
+
+bool «dogruMu¦matches»(const char *s) {             // «her zaman 4 haneye bakar: süre, kaç hanenin tuttuğunu ele vermez¦always looks at 4 digits: the time does not tell how many were right»
+  byte «fark¦diff» = strlen(s) != 4;
+  for (byte i = 0; i < 4 && s[i]; i++) «fark¦diff» |= s[i] ^ «gizli¦secret»[i];
+  return «fark¦diff» == 0;
+}
+
+bool «deneme¦attempt»(const char *s, bool «koruma¦protection») {
+  if («koruma¦protection» && (long)(millis() - «kilitSonu¦lockedUntil») < 0) return false;   // «kilitliyken doğru kod bile kabul edilmez¦while locked, even the right code is refused»
+  if («dogruMu¦matches»(s)) { «yanlis¦wrong» = 0; return true; }
+  «yanlis¦wrong»++;
+  if («koruma¦protection» && «yanlis¦wrong» >= 3) {
+    unsigned long «bekleme¦pause» = 1000UL << min(«yanlis¦wrong» - 3, 12u);       // «1, 2, 4, 8 ... saniye¦1, 2, 4, 8 ... seconds»
+    «kilitSonu¦lockedUntil» = millis() + «bekleme¦pause»;
+    Serial.print(s); Serial.print("  «yanlis¦wrong» "); Serial.print(«yanlis¦wrong»);
+    Serial.print("  -> «kilit, saniye¦locked, seconds» "); Serial.println(«bekleme¦pause» / 1000);
+  }
+  return false;
+}
+
+void setup() { Serial.begin(9600); pinMode(2, INPUT_PULLUP); pinMode(13, OUTPUT); }
+
+void loop() {
+  bool «koruma¦protection» = digitalRead(2) == HIGH;
+  if («koruma¦protection» && (long)(millis() - «kilitSonu¦lockedUntil») < 0) return;
+  char s[5];
+  snprintf(s, sizeof s, "%04d", «robot¦robot»);
+  if («deneme¦attempt»(s, «koruma¦protection»)) {
+    digitalWrite(13, HIGH);
+    Serial.print(s); Serial.print("  «KAPI ACILDI! deneme¦DOOR OPEN! tries» "); Serial.println(«robot¦robot» + 1);
+    delay(1500);
+    digitalWrite(13, LOW);
+    «robot¦robot» = 0; «kilitSonu¦lockedUntil» = millis();
+    return;
+  }
+  «robot¦robot» = («robot¦robot» + 1) % 10000;
+  if (!«koruma¦protection» && «robot¦robot» % 100 == 0) { Serial.print("«denendi¦tried» "); Serial.println(«robot¦robot»); }
+  delay(2);
+}
+:::
+
+:::svg
+<svg viewBox="0 0 760 240"><path d="M90 190 530 190" stroke="var(--line)" stroke-width="1" fill="none" stroke-linejoin="round"/><text x="82" y="195" text-anchor="end" fill="var(--dim)" font-size="13">1 s</text><path d="M90 160 530 160" stroke="var(--line)" stroke-width="1" fill="none" stroke-linejoin="round"/><text x="82" y="165" text-anchor="end" fill="var(--dim)" font-size="13">10 s</text><path d="M90 130 530 130" stroke="var(--line)" stroke-width="1" fill="none" stroke-linejoin="round"/><text x="82" y="135" text-anchor="end" fill="var(--dim)" font-size="13">100 s</text><path d="M90 100 530 100" stroke="var(--line)" stroke-width="1" fill="none" stroke-linejoin="round"/><text x="82" y="105" text-anchor="end" fill="var(--dim)" font-size="13">1000 s</text><path d="M90 70 530 70" stroke="var(--line)" stroke-width="1" fill="none" stroke-linejoin="round"/><text x="82" y="75" text-anchor="end" fill="var(--dim)" font-size="13">10⁴ s</text><path d="M90 190 90 195" stroke="var(--dim)" stroke-width="1.5" fill="none" stroke-linejoin="round"/><text x="90" y="210" text-anchor="middle" fill="var(--dim)" font-size="13">0</text><path d="M236.7 190 236.7 195" stroke="var(--dim)" stroke-width="1.5" fill="none" stroke-linejoin="round"/><text x="236.7" y="210" text-anchor="middle" fill="var(--dim)" font-size="13">4</text><path d="M383.3 190 383.3 195" stroke="var(--dim)" stroke-width="1.5" fill="none" stroke-linejoin="round"/><text x="383.3" y="210" text-anchor="middle" fill="var(--dim)" font-size="13">8</text><path d="M530 190 530 195" stroke="var(--dim)" stroke-width="1.5" fill="none" stroke-linejoin="round"/><text x="530" y="210" text-anchor="middle" fill="var(--dim)" font-size="13">12</text><path d="M90 40 90 190 530 190" stroke="var(--dim)" stroke-width="1.5" fill="none" stroke-linejoin="round"/><text x="530" y="228" text-anchor="end" fill="var(--dim)" font-size="13">«yanlış deneme¦wrong tries»</text><text x="90" y="31" text-anchor="start" fill="var(--dim)" font-size="13">«toplam bekleme¦total waiting»</text><path d="M90 190 200 190 236.7 175.7 273.3 164.6 310 154.7 346.7 145.3 383.3 136 530 99.7" stroke="var(--good)" stroke-width="3" fill="none" stroke-linejoin="round"/><path d="M90 190 126.7 190 163.3 181 200 175.7 236.7 171.9 273.3 169 383.3 162.9 530 157.6" stroke="var(--bad)" stroke-width="3" fill="none" stroke-linejoin="round"/><text x="545" y="104.7" text-anchor="start" fill="var(--good)" font-size="14">«her seferinde 2 kat¦doubled every time»</text><text x="545" y="162.6" text-anchor="start" fill="var(--bad)" font-size="14">«hep 1 saniye¦always 1 second»</text></svg>
+:::
+
+«Koruma olmadan robot birkaç saniyede kapıyı açar. Korumayla 15. yanlışta bekleme bir saati geçer.¦Without protection the robot opens the door in a few seconds. With it, the waiting time passes one hour at the 15th wrong try.»
+
+:::task
+«Kendi projen için altı kapılık bir liste yap: ağ, web sayfası, USB, güncelleme, bulut hesabı, gelen veri. Her birinin yanına “kim, ne yapabilir?” ve “nasıl kapatırım?” yaz.¦Make a list of six doors for your own project: network, web page, USB, update, cloud account, incoming data. Next to each write “who could do what?” and “how do I close it?”»
+:::
+
+:::warn
+«Bu dersi **kendi cihazında** uygula. İzin almadan başkasının cihazına ya da ağına girmeyi denemek suçtur.¦Use this lesson on **your own devices**. Trying to get into somebody else's device or network without permission is a crime.»
+:::
+
+## «Sık yapılan hatalar¦Common mistakes»
+| «Hata¦Mistake» | «Neden tehlikeli?¦Why it is dangerous» | «Çare¦Cure» |
+|---|
+| «Parolayı cihazın numarasından ya da donanım adresinden türetmek¦Making the password from the serial number or the hardware address» | «Adres havada herkese görünür; kuralı bulan bütün cihazların parolasını bulur¦The address is visible on the air; whoever finds the rule has the password of every device» | «Rastgele üret, etikete yaz¦Make it random and print it on the label» |
+| «Deneme sayfasını ya da komutunu üründe unutmak¦Leaving a test page or command in the product» | «Parola sormayan bir arka kapıdır¦It is a back door that asks for no password» | «Yayın için ayrı derleme yap, deneme kodu orada hiç olmasın¦Make a separate build for release without any test code» |
+| «“Benim cihazımı kim ne yapsın?” demek¦Thinking “who would want my device?”» | «Robotlar seçmez, bütün adresleri sırayla dener¦Robots do not choose, they try all addresses in turn» | «Beş kuralı küçük projede de uygula¦Use the five rules in small projects too» |
+| «Kartı olduğu gibi çöpe atmak¦Throwing a board away as it is» | «İçinde WiFi şifren durur¦Your WiFi password is still in it» | «Önce fabrika ayarına döndür¦Do a factory reset first» |
+| «Hatanın ayrıntısını dışarıya yazmak¦Telling the outside world the details of an error» | «“Ad doğru, parola yanlış” yanıtı saldırgana yarısını söyler¦The answer “name right, password wrong” gives away half of it» | «Dışarıya tek yanıt ver, ayrıntıyı kendi kaydına yaz¦Give one single answer outside and keep the details in your own log» |
+
+:::quiz «WiFi şifresini kodda gizlemek için harflerini ters çevirdin. Güvende mi?¦You reversed the letters of the WiFi password in the code to hide it. Is it safe?»
+- [ ] «Evet, kimse anlamaz.¦Yes, nobody will understand it.» => «Programın içinde onu düzelten kod da duruyor. Okuyan ikisini de görür.¦The code that turns it back is in the program too. Whoever reads it sees both.»
+- [x] «Hayır, bu yalnız gizlenmiştir; şifrelenmemiştir.¦No, it is only disguised, not encrypted.» => «Doğru. Gerçek koruma, Flash'ı şifrelemek ve anahtarı çipin dışına çıkmayan bir yerde tutmaktır.¦Right. Real protection is to encrypt the Flash and keep the key in a place it cannot leave.»
+- [ ] «Hayır, ama rakam eklersem güvenli olur.¦No, but it would be if I add digits.» => «Ne eklersen ekle, program onu geri çevirebiliyorsa okuyan da çevirebilir.¦Whatever you add: if the program can undo it, so can the reader.»
+:::
+
+:::quiz «Cihazında bir açık bulundu. En iyi durumda kim daha hazırlıklıdır?¦A hole is found in your device. Who is best prepared?»
+- [ ] «Hiç açığı olmayan cihaz¦The device without any hole» => «Böyle bir cihaz yoktur; yalnız henüz bulunmamıştır.¦There is no such device; the hole just has not been found yet.»
+- [x] «Bildirim adresi ve imzalı güncelleme yolu olan cihaz¦The device with a contact address for reports and a signed way to update» => «Evet. Bulan kişi sana ulaşır, sen de düzeltmeyi bütün cihazlara yollarsın.¦Yes. The finder can reach you, and you can send the fix to all devices.»
+- [ ] «Kodu gizli tutulan cihaz¦The device whose code is kept secret» => «Gizlilik bulunmasını geciktirir, onarılmasını sağlamaz.¦Secrecy delays the discovery, it does not repair anything.»
+:::
+
+## «Kısaca¦In short»
+- «Bütün kapıları say, yalnız kilitlediğini değil.¦Count all the doors, not only the one you locked.»
+- «Her cihazın parolası başka ve rastgele olsun.¦Every device has its own random password.»
+- «Dışarıdan gelen her şeyin boyuna ve anlamına bak.¦Check the length and the meaning of everything that comes from outside.»
+- «Sır, programın içinde sır değildir.¦A secret inside the program is no secret.»
+- «Açık er geç bulunur; güncelleyebilen kazanır.¦Sooner or later a hole is found; whoever can update wins.»
+
+:::deep «Tehdit modeli: STRIDE ile düzenli düşünmek¦Threat model: orderly thinking with STRIDE»
+«Dört soru: **Neyi koruyorum? Ne ters gidebilir? Ne yapacağım? İşe yaradı mı?** İkinci soruyu unutmadan yanıtlamak için altı başlıklı STRIDE listesi kullanılır. Örnek: internetten izlenen bir sera denetleyicisi.¦Four questions: **What do I protect? What can go wrong? What will I do about it? Did it work?** The list STRIDE with its six headings helps not to forget anything in the second question. Example: a greenhouse controller watched over the Internet.»
+
+| «Başlık¦Heading» | «Serada ne demek?¦What it means here» | «Önlem¦Measure» |
+|---|
+| **S**poofing («kimlik taklidi¦false identity») | «sahte sunucu “ısıtıcıyı kapat” der¦a false server says “heater off”» | «sertifika denetimi, cihaza özel anahtar¦certificate check, a key per device» |
+| **T**ampering («değiştirme¦changing») | «yolda ölçüm ya da imge değiştirilir¦readings or images are changed on the way» | «TLS, imzalı güncelleme¦TLS, signed updates» |
+| **R**epudiation («inkâr¦denying») | «kapağı kimin açtığı bilinmez¦nobody knows who opened the vent» | «zaman damgalı kayıt¦log with timestamps» |
+| **I**nformation disclosure («sızıntı¦leak») | «çöpe atılan karttan WiFi şifresi okunur¦the WiFi password is read from a board in the bin» | «Flash ve NVS şifreleme, fabrika ayarına dönüş¦Flash and NVS encryption, factory reset» |
+| **D**enial of service («hizmeti durdurma¦stopping the service») | «ağ boğulur, denetim durur¦the network is flooded and control stops» | «denetim yerelde sürer, ağ yalnız izler¦control runs locally, the network only watches» |
+| **E**levation of privilege («yetki yükseltme¦gaining rights») | «izleyici hesabıyla ayar değiştirilir¦a viewer account changes settings» | «her istekte yetki denetimi¦check rights at every request» |
+
+«Her satıra **olasılık × zarar** (1-3) ver ve büyükten başla. “Serada ısıtıcının uzaktan açılması” 2 × 3 = 6, “nem değerinin okunması” 2 × 1 = 2'dir. Sonuç bir sıralamadır, ölçüm değil; değeri, ekibin aynı listeye bakmasıdır.¦Give each line **likelihood × damage** (1-3) and begin with the largest. “Heater switched on remotely” is 2 × 3 = 6, “humidity read by others” is 2 × 1 = 2. The result is a ranking, not a measurement; its value is that the whole team looks at the same list.»
+:::end
+
+:::deep «Bir harf fazla: bellek taşması nasıl kapı açar?¦One letter too many: how an overflow opens a door»
+«Dördüncü kural “gelen her veriden şüphelen” der. Nedenini bellekte görelim. Programda 8 baytlık bir ad ve hemen ardında “yönetici mi?” diyen bir bayt var. C'de dizi kendi sonunu bilmez; `strcpy` metnin bitişine kadar yazar, yer bitse bile:¦Rule 4 says “distrust every input”. Memory shows why. The program has a name of 8 bytes and right behind it one byte that says “is this the administrator?”. An array in C does not know its own end; `strcpy` writes until the text ends, even if there is no room left:»
+
+:::svg
+<svg viewBox="0 0 760 252"><text x="20" y="24" fill="var(--ink)" font-size="15" font-weight="600">«“ayse”: 4 harf + bitiş işareti sığar¦“ayse”: 4 letters + end mark fit»</text><text x="20" y="140" fill="var(--ink)" font-size="15" font-weight="600">«“konstantin”: 10 harf + bitiş, taşar¦“konstantin”: 10 letters + end, too long»</text><rect x="40" y="40" width="46" height="40" rx="4" fill="var(--on)" stroke="var(--accent)" stroke-width="1.5"/><text x="63" y="66" text-anchor="middle" fill="var(--ink)" font-size="15">a</text><rect x="90" y="40" width="46" height="40" rx="4" fill="var(--on)" stroke="var(--accent)" stroke-width="1.5"/><text x="113" y="66" text-anchor="middle" fill="var(--ink)" font-size="15">y</text><rect x="140" y="40" width="46" height="40" rx="4" fill="var(--on)" stroke="var(--accent)" stroke-width="1.5"/><text x="163" y="66" text-anchor="middle" fill="var(--ink)" font-size="15">s</text><rect x="190" y="40" width="46" height="40" rx="4" fill="var(--on)" stroke="var(--accent)" stroke-width="1.5"/><text x="213" y="66" text-anchor="middle" fill="var(--ink)" font-size="15">e</text><rect x="240" y="40" width="46" height="40" rx="4" fill="var(--on)" stroke="var(--accent)" stroke-width="1.5"/><text x="263" y="66" text-anchor="middle" fill="var(--dim)" font-size="15">0</text><rect x="290" y="40" width="46" height="40" rx="4" fill="var(--on)" stroke="var(--accent)" stroke-width="1.5"/><rect x="340" y="40" width="46" height="40" rx="4" fill="var(--on)" stroke="var(--accent)" stroke-width="1.5"/><rect x="390" y="40" width="46" height="40" rx="4" fill="var(--on)" stroke="var(--accent)" stroke-width="1.5"/><rect x="440" y="40" width="46" height="40" rx="4" fill="var(--side)" stroke="var(--good)" stroke-width="2.5"/><text x="463" y="66" text-anchor="middle" fill="var(--dim)" font-size="15" font-weight="600">0</text><rect x="490" y="40" width="46" height="40" rx="4" fill="var(--side)" stroke="var(--line)" stroke-width="1.5"/><rect x="540" y="40" width="46" height="40" rx="4" fill="var(--side)" stroke="var(--line)" stroke-width="1.5"/><rect x="590" y="40" width="46" height="40" rx="4" fill="var(--side)" stroke="var(--line)" stroke-width="1.5"/><rect x="40" y="156" width="46" height="40" rx="4" fill="var(--on)" stroke="var(--accent)" stroke-width="1.5"/><text x="63" y="182" text-anchor="middle" fill="var(--ink)" font-size="15">k</text><rect x="90" y="156" width="46" height="40" rx="4" fill="var(--on)" stroke="var(--accent)" stroke-width="1.5"/><text x="113" y="182" text-anchor="middle" fill="var(--ink)" font-size="15">o</text><rect x="140" y="156" width="46" height="40" rx="4" fill="var(--on)" stroke="var(--accent)" stroke-width="1.5"/><text x="163" y="182" text-anchor="middle" fill="var(--ink)" font-size="15">n</text><rect x="190" y="156" width="46" height="40" rx="4" fill="var(--on)" stroke="var(--accent)" stroke-width="1.5"/><text x="213" y="182" text-anchor="middle" fill="var(--ink)" font-size="15">s</text><rect x="240" y="156" width="46" height="40" rx="4" fill="var(--on)" stroke="var(--accent)" stroke-width="1.5"/><text x="263" y="182" text-anchor="middle" fill="var(--ink)" font-size="15">t</text><rect x="290" y="156" width="46" height="40" rx="4" fill="var(--on)" stroke="var(--accent)" stroke-width="1.5"/><text x="313" y="182" text-anchor="middle" fill="var(--ink)" font-size="15">a</text><rect x="340" y="156" width="46" height="40" rx="4" fill="var(--on)" stroke="var(--accent)" stroke-width="1.5"/><text x="363" y="182" text-anchor="middle" fill="var(--ink)" font-size="15">n</text><rect x="390" y="156" width="46" height="40" rx="4" fill="var(--on)" stroke="var(--accent)" stroke-width="1.5"/><text x="413" y="182" text-anchor="middle" fill="var(--ink)" font-size="15">t</text><rect x="440" y="156" width="46" height="40" rx="4" fill="var(--bad)" stroke="var(--bad)" stroke-width="2.5"/><text x="463" y="182" text-anchor="middle" fill="var(--accent-ink)" font-size="15" font-weight="600">i</text><rect x="490" y="156" width="46" height="40" rx="4" fill="var(--side)" stroke="var(--line)" stroke-width="1.5"/><text x="513" y="182" text-anchor="middle" fill="var(--ink)" font-size="15">n</text><rect x="540" y="156" width="46" height="40" rx="4" fill="var(--side)" stroke="var(--line)" stroke-width="1.5"/><text x="563" y="182" text-anchor="middle" fill="var(--dim)" font-size="15">0</text><rect x="590" y="156" width="46" height="40" rx="4" fill="var(--side)" stroke="var(--line)" stroke-width="1.5"/><path d="M40 88L40 93L436 93L436 88" stroke="var(--dim)" stroke-width="1.5" fill="none" stroke-linejoin="round" stroke-linecap="round"/><text x="238" y="110" text-anchor="middle" fill="var(--dim)" font-size="13">«ad: 8 bayt¦name: 8 bytes»</text><path d="M40 204L40 209L436 209L436 204" stroke="var(--dim)" stroke-width="1.5" fill="none" stroke-linejoin="round" stroke-linecap="round"/><text x="238" y="226" text-anchor="middle" fill="var(--dim)" font-size="13">«ad: 8 bayt¦name: 8 bytes»</text><text x="463" y="110" text-anchor="middle" fill="var(--good)" font-size="13">«yönetici = 0¦admin = 0»</text><text x="463" y="226" text-anchor="middle" fill="var(--bad)" font-size="13">«yönetici = “i” (105)¦admin = “i” (105)»</text></svg>
+:::
+
+:::run
+struct «Oturum¦Session» { char «ad¦name»[8]; byte «yonetici¦admin»; char «pay¦spare»[7]; };   // «yan yana duran üç alan¦three fields side by side»
+«Oturum¦Session» «oturum¦session»;
+
+void «goster¦show»() {
+  Serial.print("  [");
+  for (char c : «oturum¦session».«ad¦name») Serial.print(c ? c : '.');
+  Serial.print("] «yonetici¦admin» = "); Serial.print(«oturum¦session».«yonetici¦admin»);
+  Serial.println(«oturum¦session».«yonetici¦admin» ? "  <-- «KAPI ACIK!¦DOOR OPEN!»" : "");
+}
+
+void «guvensiz¦unsafe»(const char *«gelen¦input») {
+  strcpy(«oturum¦session».«ad¦name», «gelen¦input»);                      // «sınır yok¦no limit»
+}
+
+bool «guvenli¦safe»(const char *«gelen¦input») {
+  if (strlen(«gelen¦input») >= sizeof «oturum¦session».«ad¦name») return false;   // «sığmıyorsa kısaltma, reddet¦if it does not fit, do not shorten, refuse»
+  strcpy(«oturum¦session».«ad¦name», «gelen¦input»);
+  return true;
+}
+
+void setup() {
+  Serial.begin(9600);
+  const char *const «adlar¦names»[] = { "ayse", "konstantin" };
+  for (const char *«gelen¦input» : «adlar¦names») {
+    memset(&«oturum¦session», 0, sizeof «oturum¦session»);
+    Serial.print("«guvensiz¦unsafe»: "); Serial.println(«gelen¦input»);
+    «guvensiz¦unsafe»(«gelen¦input»); «goster¦show»();
+    memset(&«oturum¦session», 0, sizeof «oturum¦session»);
+    Serial.print("«guvenli¦safe»:  "); Serial.println(«gelen¦input»);
+    if (!«guvenli¦safe»(«gelen¦input»)) Serial.println("  «reddedildi: en cok 7 harf¦refused: 7 letters at most»");
+    «goster¦show»();
+  }
+}
+
+void loop() {}
+:::
+
+«Dokuzuncu harf (`i`, sayı değeri 105) komşu bayta düşer ve kimse parola sormadan “yönetici” olur. Gerçek açıkların önemli bir türü budur; komşuda bazen bir bayrak değil, işlevin dönüş adresi durur. Korunma üç katlıdır:¦The 9th letter (`i`, value 105) falls into the neighbouring byte, and somebody becomes “administrator” without any password. This is an important kind of real holes; sometimes the neighbour is not a flag but the return address of a function. Protection has three layers:»
+
+- «**Girişte sınırla:** dışarıdan gelen her metnin en büyük boyu yazılı olsun; aşan reddedilsin. Sessizce kısaltmak da hatadır, `konstantin` ile `konstan` aynı kişi olur.¦**Limit at the entrance:** every text from outside has a written maximum; what exceeds it is refused. Cutting it silently is a fault too, because `konstantin` and `konstan` become the same person.»
+- «**Uzunluğu hep yanında taşı:** `strcpy`, `sprintf`, `gets` yerine `snprintf`, `memcpy` + denetlenmiş uzunluk kullan. `snprintf` taşmaz ama sığmayanı sessizce keser; dönüş değeri tamponun boyundan küçük değilse metin kesilmiştir. Paketin içindeki “uzunluk” alanına da güvenme; gerçekten o kadar bayt geldi mi diye bak.¦**Always carry the length along:** use `snprintf` or `memcpy` with a checked length instead of `strcpy`, `sprintf` and `gets`. `snprintf` does not overflow, but it cuts silently; if its return value is not smaller than the buffer, the text was cut. Do not trust a “length” field inside a packet either; check that so many bytes have really arrived.»
+- «**Derleyiciyi çalıştır:** ESP32 paketi `-fstack-protector` ile derlenir: yığındaki 8 bayt ve daha büyük bir tamponun sonunu aşan yazma, işlev dönerken yakalanır ve kart yeniden başlar. Bu son ağdır, ilk kural değil; yukarıdaki gibi bir yapının **içindeki** taşmayı göremez.¦**Let the compiler help:** the ESP32 package is compiled with `-fstack-protector`: writing past the end of a buffer of 8 bytes or more on the stack is noticed when the function returns, and the board restarts. This is the last net, not the first rule; it cannot see an overflow **inside** a structure like the one above.»
+:::end
+
+:::deep «ETSI EN 303 645: tüketici cihazları için temel çizgi¦ETSI EN 303 645: the baseline for consumer devices»
+«Avrupa standardı EN 303 645 (V3.1.3, 2024-09), ağa bağlı tüketici cihazları için 13 başlıkta hüküm verir. “Shall” zorunlu, “should” önerilendir. Bir kart projesinde karşılıkları:¦The European standard EN 303 645 (V3.1.3, 2024-09) gives provisions under 13 headings for consumer devices on a network. “Shall” is mandatory, “should” is recommended. What they mean for a board project:»
+
+| «Hüküm¦Provision» | «İstediği¦What it asks» | «Kodda karşılığı¦In your code» |
+|---|
+| 5.1-1 | «parola cihaza özel ya da kullanıcı belirler¦password unique per device or set by the user» | «ilk açılışta rastgele üret, etikete yaz¦make a random one at first start, print it on the label» |
+| 5.1-5 | «kaba kuvvet denemesi işe yaramasın¦brute force must be impracticable» | «katlanan bekleme (yukarıdaki program)¦doubling pause (program above)» |
+| 5.2-1 | «açık bildirimi için yayımlanmış ilke¦a published policy for reporting holes» | «belgede bir e-posta adresi ve yanıt süresi¦an e-mail address and response time in the manual» |
+| 5.3-2, 5.3-10 | «güvenli güncelleme; özgünlük ve bütünlük denetimi¦secure update; authenticity and integrity checked» | «imza + geri dönüş¦signature + rollback» |
+| 5.4-1, 5.4-3 | «sırlar güvenli saklansın; kodda sabit sır olmasın¦store secrets safely; no hard-coded secrets» | «şifreli NVS, cihaza özel anahtar¦encrypted NVS, a key per device» |
+| 5.5-1 | «iyi bilinen şifreleme¦best practice cryptography» | «TLS, kütüphaneyle¦TLS, with a library» |
+| 5.6-1, 5.6-4A | «kullanılmayan arayüzler ve hata ayıklama uçları kapalı¦unused interfaces and debug ports closed» | «JTAG ve UART indirme kipini eFuse ile kapat¦close JTAG and UART download with eFuses» |
+| 5.9-2 | «ağ gidince yerel iş sürsün¦keep working locally without the network» | «denetimi buluta bağlama¦do not tie control to the cloud» |
+| 5.11-1 | «kullanıcı verisi kolay silinsin¦user data easy to erase» | «fabrika ayarı düğmesi¦a factory reset button» |
+| 5.13-1B | «ağdan gelen veri doğrulansın¦validate data from the network» | «uzunluk, aralık ve biçim denetimi¦check length, range and format» |
+
+«AB'nin **Siber Dayanıklılık Yasası** (CRA) 10 Aralık 2024'te yürürlüğe girdi. Etkin biçimde kullanılan açıkları bildirme yükümlülüğü 11 Eylül 2026'da başladı; temel yükümlülükler 11 Aralık 2027'den itibaren geçerlidir. Ürün satacaksan bu tarihler tasarımın içindedir.¦The EU **Cyber Resilience Act** (CRA) entered into force on 10 December 2024. The duty to report actively exploited holes started on 11 September 2026; the main obligations apply from 11 December 2027. If you want to sell a product, these dates belong to the design.»
+:::end
+
+:::deep «Baştan sona örnek: yayından önce kendi sırlarını ara¦A full example: search for your own secrets before you release»
+«Programını bir arkadaşına ya da internete derlenmiş olarak (`.bin`, `.hex`) vereceksin. İçinde ne okunuyor? Kendi dosyanda ara (`.hex` baytları sayı olarak yazar; onu önce `.bin`'e çevir):¦You want to give your program to a friend or put it on the Internet, compiled (`.bin`, `.hex`). What can be read in it? Search in your own file (`.hex` writes the bytes as numbers; convert it to `.bin` first):»
+
+```
+# «Windows: metin varsa dosyanın adını yazar¦Windows: prints the name of the file if the text is in it»
+findstr /m /c:"0742" firmware.bin
+
+# «Linux, macOS: okunabilen her metni dök¦Linux, macOS: list every readable text»
+strings firmware.bin
+```
+
+«Bu dersteki kapı programı derlenip (4666 bayt) böyle arandı: gizli kod `0742` düz yazı olarak bulundu. `0742`'yi parçalara bölmek ya da ters yazmak aramayı zorlaştırır, sırrı korumaz. Doğru yol, sırrı programdan **çıkarmaktır**:¦The door program of this lesson was compiled (4666 bytes) and searched in this way: the secret code `0742` was found as plain text. Splitting `0742` or writing it backwards makes the search harder but does not protect it. The right way is to **take the secret out** of the program:»
+
+| «Sır¦Secret» | «Nerede doğmalı, nerede durmalı?¦Where it should be made and kept» |
+|---|
+| «Kullanıcının WiFi şifresi¦WiFi password of the user» | «[ilk kurulumda](lesson:10-03-web-page) girilir, NVS'te durur¦entered in the [first setup](lesson:10-03-web-page), kept in NVS» |
+| «Yönetici parolası¦Administrator password» | «ilk açılışta rastgele üretilir (sonraki bölüm)¦made at random at the first start (next part)» |
+| «Sunucu anahtarı¦Key for the server» | «üretim hattında her cihaza ayrı yazılır¦written on the production line, different for every device» |
+| «Güncelleme imza anahtarı¦Signing key for updates» | «karta hiç girmez; kartta yalnız açık anahtar vardır¦never enters the board; it only holds the public key» |
+
+«**Fabrika ayarı** ise sırrın mezarıdır. Kart satılırken, çöpe giderken ya da el değiştirirken tek bir hareketle silinmelidir. Düğmeyi 5 saniye basılı tutma koşulu, yanlışlıkla silmeyi önler (kod yalnız derlendi, kartta denenmedi):¦A **factory reset** is the grave of the secrets. When a board is sold, thrown away or given to somebody else, one action must erase them. Holding the button for 5 seconds prevents erasing by accident (the code was only compiled, not tried on a board):»
+
+```
+// ESP32 (Arduino-ESP32 4.0.0)
+#include <WiFi.h>
+#include <nvs_flash.h>
+const int «DUGME¦BUTTON» = 4;                             // «düğme GND'ye bağlı¦button to GND»
+
+void «sil¦factoryReset»() {
+  WiFi.disconnect(true, true);                   // «WiFi ayarını da unut¦forget the WiFi settings as well»
+  nvs_flash_deinit();
+  nvs_flash_erase();                             // «bütün ayarlar: parolalar, anahtarlar¦all settings: passwords, keys»
+  ESP.restart();                                 // «açılışta her şey yeniden üretilir¦everything is made anew at the start»
+}
+
+void setup() { Serial.begin(115200); pinMode(«DUGME¦BUTTON», INPUT_PULLUP); }
+
+void loop() {
+  static uint32_t «basildi¦pressedAt» = 0;
+  if (digitalRead(«DUGME¦BUTTON») == HIGH) «basildi¦pressedAt» = millis();
+  else if (millis() - «basildi¦pressedAt» > 5000) «sil¦factoryReset»();
+  delay(10);
+}
+```
+
+- «**Bölümün tümünü sil, anahtarı tek tek değil.** NVS'te bir değeri silmek onu yalnız “geçersiz” işaretler; eski baytlar sayfa silinene kadar Flash'ta durur. (ESP-IDF'in `NVS_READWRITE_PURGE` kipi bu izi de siler.)¦**Erase the whole partition, not single keys.** Deleting one value in NVS only marks it as invalid; the old bytes stay in the Flash until the page is erased. (The mode `NVS_READWRITE_PURGE` of ESP-IDF wipes this trace too.)»
+- «**Bulut tarafı da silinmeli:** kartın hesabı ve anahtarı sunucuda iptal edilmezse, eskiden kopyalanmış bir anahtar çalışmayı sürdürür.¦**The cloud side has to go too:** if the account and key of the board are not revoked on the server, a key copied earlier goes on working.»
+:::end
+
+:::deep «Kaba kuvvet hesabı, cihaza özel parola, alıştırmalar¦Brute-force arithmetic, a password per device, exercises»
+:::math
+«4 hane:   10⁴ = 13,3 bit             korumasız, 500 deneme/s:   10⁴/500 = 20 s¦4 digits:   10⁴ = 13.3 bits             unprotected, 500 tries/s:   10⁴/500 = 20 s»
+«10 karakter, 32'lik alfabe:   32¹⁰ = 2⁵⁰              aynı hızla:   2⁵⁰/500 s ≈ 71 000 yıl¦10 characters, alphabet of 32:   32¹⁰ = 2⁵⁰              at the same speed:   2⁵⁰/500 s ≈ 71,000 years»
+«katlanan bekleme:   n yanlışta toplam ≈ 2^(n−2) s          n = 15   →   8191 s ≈ 2,3 saat¦doubling pause:   total after n wrong tries ≈ 2^(n−2) s          n = 15   →   8191 s ≈ 2.3 hours»
+:::
+
+- «Kilit başkasının seni **dışarıda bırakmasına** da yarar: saldırgan sürekli yanlış girerse asıl kullanıcı da bekler. Sayacı adrese göre tut ve bekleme için bir üst sınır koy.¦A lock can also be used **to keep you out**: if an attacker keeps entering wrong codes, the real user has to wait too. Count per address and set an upper limit.»
+- «Sayaç RAM'deyse fişi çekmek onu sıfırlar. Yanlış sayısını kalıcı belleğe yaz.¦If the counter is in RAM, pulling the plug resets it. Store the number of wrong tries in lasting memory.»
+
+«Cihaza özel parola, ilk açılışta üretilir (kod yalnız derlendi, kartta denenmedi):¦A password for this one device, made at the first start (the code was only compiled, not tried on a board):»
+
+```
+// ESP32 (Arduino-ESP32 4.0.0)
+#include <Preferences.h>
+#include <bootloader_random.h>
+Preferences «ayar¦settings»;
+String «parola¦password»;
+
+String «uret¦makePassword»() {                                  // «karışan harfler (0/O, 1/I) çıkarılmış 32 işaret¦32 signs without the look-alikes 0/O and 1/I»
+  const char *a = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+  String s;
+  for (int i = 0; i < 10; i++) s += a[esp_random() & 31];   // 10 x 5 bit = 50 bit
+  return s;
+}
+
+void setup() {
+  Serial.begin(115200);
+  bootloader_random_enable();                    // «WiFi ve Bluetooth kapalıyken de gerçek rastgelelik¦true randomness even with WiFi and Bluetooth off»
+  «ayar¦settings».begin("device", false);
+  «parola¦password» = «ayar¦settings».getString("pw", "");
+  if («parola¦password».isEmpty()) {                        // «ilk açılış: cihaza özel parola¦first start: a password for this device only»
+    «parola¦password» = «uret¦makePassword»();
+    «ayar¦settings».putString("pw", «parola¦password»);
+    Serial.println("label: " + «parola¦password»);          // «yalnız üretim hattında bir kez yaz¦print it once, on the production line only»
+  }
+  bootloader_random_disable();
+}
+
+void loop() { delay(1000); }
+```
+
+- «Flash şifresizse `esptool` ile kabloyla okunur; NVS'teki parola da görünür. Üründe Flash şifreleme (*Release* kipi) + NVS şifreleme + Secure Boot birlikte kullanılır. eFuse'lar **geri alınamaz**: önce harcayabileceğin bir kartta dene.¦Without encryption the Flash can be read with a cable and `esptool`, including the password in NVS. A product uses Flash encryption (*Release* mode), NVS encryption and Secure Boot together. eFuses **cannot be undone**: try on a board you can afford to lose.»
+- «Bütün cihazlarda aynı olan bir anahtar, bir tek cihaz açılınca hepsini açar. Her cihaza ayrı anahtar ver ve sunucuda tek tek iptal edilebilir yap.¦A key shared by all devices opens all of them once a single one has been opened. Give each device its own key and make it possible to revoke them one by one on the server.»
+- «**Güvenlik çipi** (*secure element*, örneğin ATECC608A) anahtarı kendi içinde üretir ve dışarı hiç vermez. Kart ona I2C ile bir mesaj yollar, imzasını alır; Flash okunsa da içinde anahtar bulunmaz. Sınırı da vardır: kartın programını ele geçiren, çipe istediğini imzalatabilir. Bu yüzden Secure Boot'un yerine değil, yanına konur.¦A **secure element** (such as the ATECC608A) makes the key inside itself and never gives it out. The board sends it a message over I2C and gets the signature back; whoever reads the Flash finds no key in it. It has a limit: whoever takes over the program of the board can have the chip sign anything. So it goes next to Secure Boot, not in its place.»
+
+## «Alıştırmalar ve yanıtları¦Exercises and answers»
+«**Orta.** Bir kilit 6 haneli kod istiyor ve her yanlıştan sonra **sabit** 5 saniye bekliyor. Kodu bulmak ortalama kaç gün sürer? Aynı koda sahip 100 cihaz satıldıysa ve saldırgan hepsini birden deniyorsa?¦**Medium.** A lock asks for a code of 6 digits and waits a **fixed** 5 seconds after each error. How many days does it take on average to find the code? And if 100 devices with the same code were sold and the attacker tries them all at once?»
+
+:::math
+«ortalama deneme:   10⁶ / 2 = 500 000          500 000 · 5 s = 2,5 · 10⁶ s ≈ 29 gün¦mean number of tries:   10⁶ / 2 = 500,000          500,000 · 5 s = 2.5 · 10⁶ s ≈ 29 days»
+«100 cihaz birlikte:   29 gün / 100 ≈ 7 saat; sonra 100'ü de açıktır¦100 devices together:   29 days / 100 ≈ 7 hours; then all 100 are open»
+:::
+
+«Yanıt: tek kilidi koruyan bekleme, ortak kodu koruyamaz. “Her cihazın parolası kendine ait” kuralının matematiği budur.¦Answer: a pause that protects one lock does not protect a shared code. This is the mathematics behind “every device has its own password”.»
+
+«**Zor.** Yanlış sayacı RAM'de duran bir kilitte saldırgan, kilitlenince fişi çeker. Sayacı kalıcı belleğe alan ve bunu **doğru sırayla** yapan bir kilit yaz. Bir saatte kaç deneme yapılabildiğini karşılaştır. (Varsayım: bir deneme 0,1 s, fişi çekip takmak 2 s.)¦**Hard.** If a lock keeps its error counter in RAM, the attacker pulls the plug when it locks. Write a lock that keeps the counter in lasting memory and does so in the **right order**. Compare how many tries are possible in one hour. (Assumed: one try takes 0.1 s, pulling the plug 2 s.)»
+
+:::run
+#include <EEPROM.h>
+byte «ramSayac¦ramCount»;
+
+byte «sayac¦count»(bool «kalici¦lasting») {
+  if (!«kalici¦lasting») return «ramSayac¦ramCount»;
+  byte n = EEPROM.read(0);
+  return n == 0xFF ? 0 : n;                      // «hiç yazılmamış bellek 0xFF okunur¦memory never written reads 0xFF»
+}
+
+void «yaz¦store»(bool «kalici¦lasting», byte n) { if («kalici¦lasting») EEPROM.update(0, n); else «ramSayac¦ramCount» = n; }
+
+long «bekleme¦pause»(byte n) { return n < 3 ? 0 : 1000L << min(n - 3, 12); }   // ms, «en çok 4096 s¦4096 s at most»
+
+int «saldir¦attack»(bool «kalici¦lasting») {                        // «bir saat, hızlandırılmış zaman (ms)¦one hour in simulated time (ms)»
+  long «saat¦clock» = 0, «kilit¦lockedUntil» = 0;
+  int «deneme¦tries» = 0;
+  «yaz¦store»(«kalici¦lasting», 0);
+  while («saat¦clock» < 3600000L) {
+    if («saat¦clock» < «kilit¦lockedUntil») {
+      if («kalici¦lasting») «saat¦clock» = «kilit¦lockedUntil»;                  // «fişi çekmek yaramaz: beklemek zorunda¦pulling the plug does not help: waiting is the only way»
+      else { «saat¦clock» += 2000; «ramSayac¦ramCount» = 0; «kilit¦lockedUntil» = «saat¦clock»; }   // «fişi çek, sayaç sıfır¦pull the plug, the counter is zero»
+      continue;
+    }
+    byte n = «sayac¦count»(«kalici¦lasting»);
+    if (n < 200) n++;                            // «200'de dursun: bayt 255'ten sonra sıfıra döner¦stop at 200: after 255 a byte goes back to zero»
+    «yaz¦store»(«kalici¦lasting», n);                              // «ÖNCE say, sonra kodu karşılaştır¦count FIRST, then compare the code»
+    «deneme¦tries»++;
+    «saat¦clock» += 100;
+    «kilit¦lockedUntil» = «saat¦clock» + «bekleme¦pause»(n);                   // «kod yanlıştı¦the code was wrong»
+  }
+  «yaz¦store»(«kalici¦lasting», 0);
+  return «deneme¦tries»;
+}
+
+void setup() {
+  Serial.begin(9600);
+  Serial.print("«sayac RAM'de,    bir saatte deneme: ¦counter in RAM,    tries in one hour: »"); Serial.println(«saldir¦attack»(false));
+  Serial.print("«sayac EEPROM'da, bir saatte deneme: ¦counter in EEPROM, tries in one hour: »"); Serial.println(«saldir¦attack»(true));
+}
+
+void loop() {}
+:::
+
+«Yanıt: RAM'deki sayaçla saatte binlerce deneme yapılır ve 4 haneli kod birkaç saatte bulunur; kalıcı sayaçla yalnız 14 deneme yapılabilir. **Sıra** önemlidir: önce karşılaştırıp sonra sayan bir kilitte, saldırgan “yanlış” yanıtını görür görmez, sayaç yazılmadan fişi çekebilir. Sayaç bir üst sınırda da durmalıdır; yoksa sabırlı bir saldırganda bayt taşar, sıfıra döner ve bekleme baştan başlar. Doğru kod girilince sayaç sıfırlanır; açılışta da kart, sayaca göre beklemeyi baştan başlatır.¦Answer: with the counter in RAM thousands of tries per hour are possible, and a code of 4 digits is found within hours; with the lasting counter only 14. The **order** matters: if a lock compares first and counts afterwards, the attacker can pull the plug as soon as “wrong” appears, before the counter is written. The counter also has to stop at an upper limit; otherwise a patient attacker makes the byte overflow to zero, and the pauses start from the beginning. The right code sets the counter to zero; and after a start the board begins the pause for the stored count again.»
+:::end
+
+:::sources
+- ETSI, *EN 303 645 V3.1.3 Cyber Security for Consumer Internet of Things: Baseline Requirements*, «2024-09, bölüm 5¦2024-09, clause 5» <https://www.etsi.org/deliver/etsi_en/303600_303699/303645/03.01.03_60/en_303645v030103p.pdf>
+- Microsoft, *Microsoft Threat Modeling Tool threats*, «"STRIDE model"¦"STRIDE model"» <https://learn.microsoft.com/en-us/azure/security/develop/threat-modeling-tool-threats>
+- «Avrupa Komisyonu¦European Commission», *Cyber Resilience Act* <https://digital-strategy.ec.europa.eu/en/policies/cyber-resilience-act>
+- Espressif, *ESP-IDF Programming Guide*, "Security Overview" <https://docs.espressif.com/projects/esp-idf/en/stable/esp32/security/security.html>
+- Espressif, *ESP-IDF Programming Guide*, "Random Number Generation" <https://docs.espressif.com/projects/esp-idf/en/stable/esp32/api-reference/system/random.html>
+- Espressif, *ESP-IDF Programming Guide*, "Flash Encryption" <https://docs.espressif.com/projects/esp-idf/en/stable/esp32/security/flash-encryption.html>
+- Espressif, *ESP-IDF Programming Guide*, "Non-Volatile Storage Library", «“Purging” (silinen değerin izi)¦“Purging” (what remains of a deleted value)» <https://docs.espressif.com/projects/esp-idf/en/stable/esp32/api-reference/storage/nvs_flash.html>
+- *Using the GNU Compiler Collection (GCC)*, "Program Instrumentation Options" («`-fstack-protector`: 8 bayttan başlayarak¦`-fstack-protector`: from 8 bytes on») <https://gcc.gnu.org/onlinedocs/gcc/Instrumentation-Options.html>
+- Microchip, *ATECC608A CryptoAuthentication Device Summary Data Sheet*, DS40001977B, «anahtar çipin dışına çıkmaz¦the key never leaves the chip» <https://ww1.microchip.com/downloads/aemDocuments/documents/SCBU/ProductDocuments/DataSheets/ATECC608A-CryptoAuthentication-Device-Summary-Data-Sheet-DS40001977B.pdf>
+:::

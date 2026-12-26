@@ -1,0 +1,262 @@
+track: professional
+title: «Ölçü aleti, mantık çözümleyici, osiloskop: kim neyi görür?¦Meter, logic analyser, oscilloscope: which one sees what?»
+goal: «Bir sorun için doğru aleti seçer, onu güvenle bağlar ve gösterdiği şeyin sınırını bilirsin.¦You can choose the right instrument for a problem, connect it safely, and know the limits of what it shows.»
+minutes: 24
+words: «Ölçü aleti (multimetre)¦Meter (multimeter)» = «Gerilimi, akımı ya da direnci tek bir sayıyla gösteren alet¦A tool that shows voltage, current or resistance as one number»; «Mantık çözümleyici¦Logic analyser» = «Birçok telin ne zaman 0, ne zaman 1 olduğunu yazan alet¦A tool that writes down when each of many wires is 0 and when it is 1»; «Osiloskop¦Oscilloscope» = «Gerilimin zaman içindeki biçimini çizen alet¦A tool that draws the shape of a voltage over time»; «Tetik¦Trigger» = «Kaydın ne zaman başlayacağını söyleyen koşul¦The condition that says when recording starts»; «Prob¦Probe» = «Osiloskobun ucundaki kablo ve kalem¦The cable and pen at the end of an oscilloscope»
+---
+«Bir koşuyu üç kişi izliyor. Biri yalnız **ortalama hızı** söylüyor. İkincisi kimin saat kaçta geçtiğini **deftere yazıyor**. Üçüncüsü koşuyu **filme alıyor**. Üçü de doğruyu söyler, ama başka sorulara yanıt verir. Elektronikte bu üç kişi ölçü aleti, mantık çözümleyici ve osiloskoptur.¦Three people watch a race. One only tells the **average speed**. The second **writes down** who passed at what time. The third **makes a film**. All of them tell the truth, but they answer different questions. In electronics these three are the meter, the logic analyser and the oscilloscope.»
+
+:::svg
+<svg viewBox="0 0 760 348"><g font-size="15" fill="var(--ink)" text-anchor="middle"><text x="380" y="24" font-weight="600">«D9: analogWrite(9, 102), saniyede 490 kez aç kapa¦D9: analogWrite(9, 102), on and off 490 times a second»</text></g><path d="M380 34V52M130 80V52H630V80M380 52V80M124 73l6 8 6-8M374 73l6 8 6-8M624 73l6 8 6-8" stroke="var(--accent)" stroke-width="2.5" fill="none"/><g fill="var(--side)" stroke="var(--line)" stroke-width="2"><rect x="20" y="86" width="220" height="176" rx="12"/><rect x="270" y="86" width="220" height="176" rx="12"/><rect x="520" y="86" width="220" height="176" rx="12"/></g><rect x="44" y="104" width="172" height="58" rx="6" fill="var(--on)" stroke="var(--accent)" stroke-width="2"/><text x="130" y="142" font-size="26" font-weight="600" fill="var(--ink)" text-anchor="middle">«2,00 V¦2.00 V»</text><circle cx="130" cy="212" r="32" fill="var(--on)" stroke="var(--accent)" stroke-width="2"/><path d="M130 212L112 190" stroke="var(--accent)" stroke-width="4" fill="none"/><g font-size="13" fill="var(--dim)" text-anchor="middle"><text x="86" y="186">V</text><text x="176" y="200">Ω</text><text x="176" y="236">A</text></g><path d="M288 170H308V122H342V170H391V122H425V170H474" stroke="var(--good)" stroke-width="3" fill="none"/><g font-size="13" fill="var(--ink)"><text x="280" y="126">1</text><text x="280" y="176">0</text></g><g stroke="var(--dim)" stroke-width="1.5" fill="none"><path d="M308 180V206M342 180V206M391 180V206"/><path d="M312 200H338M317 196l-5 4 5 4M333 196l5 4-5 4"/><path d="M346 200H387M351 196l-5 4 5 4M382 196l5 4-5 4"/></g><g font-size="13" fill="var(--ink)" text-anchor="middle"><text x="316" y="228">«0,82 ms¦0.82 ms»</text><text x="378" y="228">«1,22 ms¦1.22 ms»</text></g><g stroke="var(--line)" stroke-width="1.5" fill="none"><path d="M536 110H724M536 140H724M536 170H724M536 200H724M536 230H724"/><path d="M536 104V244M583 104V244M630 104V244M677 104V244M724 104V244"/></g><path d="M536 200H550C554 200 554 126 558 122C562 118 562 146 566 144C570 142 570 134 574 138C578 142 580 140 584 140H602C606 140 606 208 610 212C614 216 614 194 618 196C622 198 622 202 626 200H654C658 200 658 126 662 122C666 118 666 146 670 144C674 142 674 134 678 138C682 142 684 140 688 140H706C710 140 710 208 714 212C718 216 718 200 724 200" stroke="var(--live)" stroke-width="3" fill="none"/><g font-size="15" font-weight="600" fill="var(--ink)" text-anchor="middle"><text x="130" y="288">«ölçü aleti¦meter»</text><text x="380" y="288">«mantık çözümleyici¦logic analyser»</text><text x="630" y="288">«osiloskop¦oscilloscope»</text></g><g font-size="13" fill="var(--dim)" text-anchor="middle"><text x="130" y="310">«tek sayı: ortalama¦one number: the average»</text><text x="380" y="310">«ne zaman 0, ne zaman 1¦when 0 and when 1»</text><text x="630" y="310">«gerçek biçim: tepe, çınlama¦the real shape: peaks, ringing»</text></g><text x="380" y="338" font-size="13" fill="var(--dim)" text-anchor="middle">«Aynı tel, aynı an, üç doğru yanıt.¦The same wire, the same moment, three true answers.»</text></svg>
+:::
+
+- «Ölçü aleti **“2 volt”** der. Oysa telde hiçbir zaman 2 volt yoktur: ya 5 ya 0 vardır. Alet hızlı değişeni ortalar.¦The meter says **“2 volts”**. Yet there are never 2 volts on the wire, only 5 or 0. The meter averages what changes fast.»
+- «Mantık çözümleyici süreleri ince ince ölçer ama gerilimi yalnız “yüksek” ya da “alçak” diye bilir.¦The logic analyser measures times finely, but knows the voltage only as “high” or “low”.»
+- «Osiloskop kenarların eğikliğini ve kısa sıçramaları da gösterir; bunun karşılığında bir bakışta az teli ve kısa bir zamanı görür.¦The oscilloscope also shows slanted edges and short spikes; in return it sees few wires and a short time at once.»
+
+## «Hangi soru, hangi alet?¦Which question, which tool?»
+| «Soru¦Question» | «Alet¦Tool» |
+|---|
+| «Kartta 5 V var mı? Pil bitti mi? Tel kopuk mu?¦Is there 5 V on the board? Is the battery flat? Is the wire broken?» | «ölçü aleti¦meter» |
+| «Sensör yanıt verdi mi? Hangi baytlar geçti? Darbe kaç µs?¦Did the sensor answer? Which bytes passed? How many µs is the pulse?» | «mantık çözümleyici¦logic analyser» |
+| «Motor çalışınca besleme çöküyor mu? Kenar yeterince dik mi? Parazit var mı?¦Does the supply drop when the motor starts? Is the edge steep enough? Is there noise?» | «osiloskop¦oscilloscope» |
+| «Telsiz modül gerçekten yayın yapıyor mu?¦Is the radio module really sending?» | «yazılımsal radyo (aşağıda)¦software-defined radio (below)» |
+
+«Sıra da önemlidir: önce **besleme**, sonra **bitler**, en son **biçim**. Yarım saatlik bit avından sonra pilin bitmiş olduğunu görmek can sıkar.¦The order matters too: first the **supply**, then the **bits**, last the **shape**. It is annoying to find a flat battery after half an hour of hunting bits.»
+
+## «Bağlarken: önce GND¦Connecting: GND first»
+«Gerilim iki nokta arasındaki farktır. Üç alet de bir ucunu devrenin GND'sine, ötekini ölçülecek tele ister.¦A voltage is the difference between two points. All three tools want one end at the GND of the circuit and the other at the wire you look at.»
+
+1. «**Ölçü aleti:** siyah COM'a, kırmızı VΩ yuvasına; düğme V⎓ konumuna. Kırmızı fiş akım yuvasında (mA, A) kalmışsa alet kısa devre yapar; önce ona bak. Siyah uç GND'ye, kırmızı uç 5V bacağına: 5 V'a yakın bir sayı görmelisin. Ucu kaydırma; 5V'un hemen yanı GND'dir. ([Akım ölçerken bağlantı başkadır](lesson:03-03-breadboard-meter).)¦**Meter:** black into COM, red into the VΩ socket, knob on V⎓. If the red plug is still in a current socket (mA, A), the meter makes a short circuit; check that first. Black tip to GND, red tip to the 5V contact: you should see a number close to 5 V. Do not let the tip slip; GND is right beside 5V. ([Measuring current is connected differently](lesson:03-03-breadboard-meter).)»
+2. «**Mantık çözümleyici:** önce kılavuzuna bak: girişleri 5 V'a dayanıyor mu? GND telini kartın GND'sine, CH0 telini 1 numaralı pine (TX) tak. Seri yazan bir program çalıştır, saniyede 1 milyon örnekle 1 saniye kaydet, UART çözücüsünü 9600 ile ekle: harfler dalganın üstünde belirir.¦**Logic analyser:** first look in its manual: can the inputs take 5 V? GND wire to the GND of the board, wire CH0 to pin 1 (TX). Run a program that prints, record one second with 1 million samples per second, add the UART decoder with 9600: the letters appear above the wave.»
+3. «**Osiloskop:** probun timsah ucunu GND'ye, sivri ucunu 9 numaralı pine. Dikeyi 2 V/kare, yatayı 1 ms/kare, tetiği 2,5 V yükselen kenar yap: durağan bir kare dalga görürsün.¦**Oscilloscope:** the crocodile clip of the probe to GND, the tip to pin 9. Set 2 V per square upwards, 1 ms per square sideways, trigger at 2.5 V on a rising edge: a square wave stands still on the screen.»
+
+:::warn
+«Prizden beslenen osiloskobun timsah ucu içeriden **toprağa** bağlıdır. Kartın bağlı olduğu bilgisayar da topraklı prizdeyse onun GND'si de topraktadır; timsahı 5 V'a takarsan 5 V ile GND'yi kısa devre edersin. Timsah ucu yalnız GND'ye takılır; USB'li mantık çözümleyicinin GND teli de öyle. Osiloskobun toprağını iptal etme (topraksız fiş ya da adaptör): metal yerleri çarpabilir. Şebeke gerilimine (priz, lamba, ocak) bu aletlerle dokunma.¦The crocodile clip of an oscilloscope powered from the wall is connected to **earth** inside. If the computer that feeds the board is plugged into an earthed socket as well, its GND is on earth too; clip the crocodile to 5 V and you short 5 V to GND. The clip goes to GND only, and so does the GND wire of a USB logic analyser. Never remove the earth of the oscilloscope (a plug or adapter without earth): its metal parts may give you a shock. Never touch mains voltage (sockets, lamps, stoves) with these tools.»
+:::
+
+## «Aynı hat, üç bakış¦One line, three looks»
+«Aşağıdaki program bir [I2C](lesson:05-02-i2c) saat telini hesaplar ve üç aletin ne göstereceğini yazar. Telin direnci başta uygundur (4,7 kΩ). **D2**'yi basılı tut: direnç 35 kΩ olur, tel yavaş yükselir. Mantık çözümleyici hâlâ düzenli bir saat görür; oysa çip artık hiç 1 görmez!¦The program below computes the clock wire of an [I2C](lesson:05-02-i2c) bus and prints what the three tools would show. At first the resistor is right (4.7 kΩ). Hold **D2**: it becomes 35 kΩ and the wire rises slowly. The logic analyser still sees a regular clock, but the chip no longer sees any 1 at all!»
+
+:::run D2
+const float C_PF = 200;                 // «tel ve pinler, varsayım¦wire and pins, assumed»
+const float ANALYSER = 1.5;             // «çözümleyicinin eşiği, varsayım¦threshold of the analyser, assumed»
+const float CHIP = 3.5;                 // «Uno'nun I2C'de 1 saydığı gerilim: 0,7 x 5 V¦what the Uno takes as 1 on I2C: 0.7 x 5 V»
+float rK = 4.7;                         // «direnç, kiloohm¦resistor, kiloohms»
+
+float volts(float us) {                 // «bir vuruş: 5 us alçak, 5 us bırakılmış¦one beat: 5 us low, 5 us released»
+  return us < 5 ? 0 : 5 * (1 - exp(-(us - 5) / (rK * C_PF / 1000)));
+}
+
+void levels(float limit) {
+  for (int i = 1; i <= 40; i++) Serial.print(volts(i * 0.25) > limit ? '-' : '_');
+  Serial.println();
+}
+
+void show() {
+  Serial.print(F("\n«direnc¦resistor»: ")); Serial.print(rK, 1); Serial.println(F(" k"));
+  float sum = 0;
+  for (int i = 0; i < 100; i++) sum += volts(i * 0.1 + 0.05);
+  Serial.print(F("«olcu aleti  : ¦meter       : »")); Serial.print(sum / 100); Serial.println(F(" V"));
+  Serial.print(F("«cozumleyici : ¦analyser    : »")); levels(ANALYSER);
+  Serial.print(F("«cip gorur   : ¦chip sees   : »")); levels(CHIP);
+  Serial.println(F("«osiloskop¦oscilloscope»:"));
+  for (int row = 5; row >= 0; row--) {
+    Serial.print(row); Serial.print(F(" V |"));
+    for (int i = 1; i <= 40; i++) Serial.print(lround(volts(i * 0.25)) == row ? '*' : ' ');
+    Serial.println();
+  }
+}
+
+void setup() {
+  Serial.begin(115200);
+  pinMode(2, INPUT_PULLUP);
+}
+
+void loop() {
+  static float shown = 0;
+  rK = digitalRead(2) == LOW ? 35 : 4.7;
+  if (rK != shown) { shown = rK; show(); }
+}
+:::
+
+:::task
+«35 yerine önce 20, sonra 21 yaz ve D2'ye bas. Çipin gördüğü satır ne zaman tamamen düz olur? Aynı anda çözümleyici satırına bak. (Yanıt: 20 kΩ'da çip son anda 1 görür, 21 kΩ'da hiç göremez; çözümleyici ikisinde de sağlıklı bir saat gösterir.)¦Write first 20, then 21 instead of 35 and press D2. When does the line of the chip become completely flat? Look at the line of the analyser too. (Answer: with 20 kΩ the chip sees a 1 at the last moment, with 21 kΩ never; the analyser shows a healthy clock both times.)»
+:::
+
+:::quiz «Ölçü aleti PWM pininde 2 V gösteriyor. 3 V'luk bir LED'i dirençsiz bağlayabilir misin?¦The meter shows 2 V on a PWM pin. Can you connect a 3 V LED without a resistor?»
+- [ ] «Evet, 2 V LED için azdır.¦Yes, 2 V is little for the LED.» => «2 V yalnız ortalamadır. Pin açıkken 5 V verir ve akımı sınırlayan bir şey yoktur.¦2 V is only the average. When the pin is on it gives 5 V, and nothing limits the current.»
+- [x] «Hayır, pin açıkken tam 5 V vardır.¦No, while the pin is on there are full 5 V.» => «Doğru. Ortalama, tepe değeri saklar. Direnç gerekir.¦Right. The average hides the peak. The resistor is needed.»
+:::
+
+:::quiz «Çözümleyicide bütün bitler doğru, ama sensör arada bir yanıt vermiyor. Sıradaki adım?¦All bits look right on the analyser, but the sensor sometimes does not answer. What next?»
+- [ ] «Sensör bozuktur, değiştir.¦The sensor is broken, replace it.» => «Henüz kanıt yok. Çözümleyici yalnız kendi eşiğine göre 0 ve 1 gösterir.¦There is no proof yet. The analyser shows 0 and 1 by its own threshold only.»
+- [x] «Osiloskopla biçime bak: tepe, kenar, besleme.¦Look at the shape with an oscilloscope: height, edges, supply.» => «Evet. Yavaş kenar, düşük tepe ya da çöken besleme orada görünür.¦Yes. A slow edge, a low peak or a dropping supply shows there.»
+- [ ] «Çözümleyicinin hızını artır.¦Raise the speed of the analyser.» => «Zamanı daha ince görürsün ama gerilimi yine yalnız iki düzey olarak.¦You see time in finer steps, but the voltage still as two levels only.»
+:::
+
+:::quiz «Osiloskop ekranında dalga sürekli kayıyor, durmuyor. Neyi ayarlarsın?¦The wave on the oscilloscope runs across the screen and does not stand still. What do you set?»
+- [ ] «Dikey ölçeği (V/kare)¦The vertical scale (V per square)» => «O yalnız boyu değiştirir.¦That only changes the height.»
+- [ ] «Programı yavaşlatırım.¦I slow the program down.» => «Sinyal sağlıklı olabilir; kayan şey ekranın başlama anıdır.¦The signal may be fine; what moves is the moment at which the screen starts.»
+- [x] «Tetik düzeyini sinyalin alt ve üst değeri arasına¦The trigger level, to a value between the low and the high of the signal» => «Evet. Ekran o zaman her seferinde aynı kenardan başlar.¦Yes. Then the screen starts at the same edge every time.»
+:::
+
+:::deep «Ölçü aleti: aralık, doğruluk, ortalama¦The meter: range, accuracy, average»
+«**Parçaları:** ekran, işlev düğmesi, yuvalar (COM, VΩ, bir ya da iki akım yuvası). Alırken aranacaklar: doğru ve alternatif gerilim, akım, birkaç ohm'dan megaohm'a direnç, öten süreklilik testi, diyot testi, sigortalı akım yuvaları ve üstünde yazan ölçme sınıfı (CAT).¦**Its parts:** display, function knob, sockets (COM, VΩ, one or two for current). What to look for when buying: direct and alternating voltage, current, resistance from some ohms to megaohms, a continuity test that beeps, a diode test, current sockets with fuses, and the measurement category (CAT) printed on it.»
+
+- «**Aralık:** elle ayarlanan alette beklediğinden bir büyük aralık seçilir. 9 V'luk pil için “2 V” değil “20 V” konumu gerekir. Sığmayan değer `OL` ya da tek başına `1` diye görünür; bozukluk değildir. **Otomatik aralık** bunu kendisi yapar ama yerine oturması zaman alır.¦**Range:** on a manual meter choose the next range above what you expect: a 9 V battery needs the position “20 V”, not “2 V”. A value that does not fit appears as `OL` or a lone `1`; this is not a fault. **Auto range** does it for you, but takes time to settle.»
+- «**HOLD** sayıyı dondurur; gözün devrede olması gerektiğinde işe yarar. Sonra kapatmayı unutma: donmuş sayı eski sayıdır.¦**HOLD** freezes the number, which helps when your eyes must stay on the circuit. Do not forget to switch it off: a frozen number is an old number.»
+- «**Ek kademeler:** birçok ölçü aletinde sığa (µF, nF), frekans (Hz) ve doluluk (%) da vardır. Kondansatörü ölçmeden önce **boşalt** ve devreden çıkar. Hz ve % kademesi bir PWM pininin çalıştığını göstermeye yeter; ama tek sayı verir, işaretin **biçimini** göstermez. Sığa kademesi, etiketi okunmayan bir kondansatörü de tanır.¦**Further ranges:** many meters also measure capacitance (µF, nF), frequency (Hz) and duty cycle (%). **Discharge** a capacitor and take it out of the circuit before you measure it. The Hz and % ranges are enough to show that a PWM pin works; but they give a single number, not the **shape** of the signal. The capacitance range also identifies a capacitor whose label cannot be read.»
+- «**Direnç ve süreklilik** elektrik kesikken ve parçanın bir ucu boştayken ölçülür; yoksa komşu yolların direncini de ölçersin.¦**Resistance and continuity** are measured with the power off and one leg of the part free; otherwise you also measure the paths beside it.»
+
+«Doğruluk “±(yüzde + basamak)” diye verilir. Bir el aletinin 40 V aralığında (en küçük adım 0,01 V) 5 V okurken:¦Accuracy is given as “±(percent + digits)”. For a hand-held meter reading 5 V in its 40 V range (smallest step 0.01 V):»
+
+:::math
+±(«%0,5¦0.5 %» + 3) = ±(«0,005¦0.005» × 5 V + 3 × «0,01¦0.01» V) = ±«0,055¦0.055» V   →   «4,945 … 5,055¦4.945 … 5.055» V
+:::
+
+«Yani ekranda 5,02 de 4,98 de yazsa gerçek gerilim tam 5,00 V olabilir. Aynı aletin **alternatif** gerilim aralığı yalnız 40–500 Hz için tanımlıdır; 20 kHz'lik bir PWM'de gösterdiği sayının bir güvencesi yoktur. “True RMS” yazmayan aletler yalnız sinüste doğrudur; başka biçimlerde yanılma dalganın biçimine bağlıdır. Sıfırın iki yanında eşit salınan bir kare dalgayı π / (2√2) = 1,11 kat, yani %11 fazla gösterirler. Aletin kendi direncinin devreye etkisi [bu derstedir](lesson:03-03-breadboard-meter).¦So whether the display says 5.02 or 4.98, the true voltage may be exactly 5.00 V. Its range for **alternating** voltage is specified for 40–500 Hz only; nothing is promised about the number it shows for a PWM of 20 kHz. Meters without the words “true RMS” are right for sine waves only; with other waves the error depends on the shape. A square wave that swings equally to both sides of zero is shown π / (2√2) = 1.11 times too large, that is by 11 %. How the resistance of the meter itself changes the circuit is in [this lesson](lesson:03-03-breadboard-meter).»
+:::end
+
+:::deep «Mantık çözümleyici: örnekleme, eşik, çözme¦Logic analyser: sampling, threshold, decoding»
+«Çözümleyici her tele belli aralıklarla bakar ve eşiğin üstündeyse 1 yazar. Bakışlar seyrekse yanlış bir hat görür ve bunu **sana söylemez**:¦The analyser looks at each wire at fixed intervals and writes 1 if it is above the threshold. If the looks are too rare, it sees a wrong line and **does not tell you**:»
+
+:::svg
+<svg viewBox="0 0 760 208"><path d="M40 40H60V76H80V40H100V76H120V40H140V76H160V40H180V76H200V40H220V76H240V40H260V76H280V40H300V76H320V40H340V76H360V40H380V76H400V40H420V76H440V40H460V76H480V40H500V76H520V40H540V76H560V40H580V76H600V40H620V76H640V40H660V76H680V40H700V76H720" stroke="var(--accent)" stroke-width="2.5" fill="none"/><g fill="var(--good)"><circle cx="46.0" cy="40" r="5"/><circle cx="90.4" cy="40" r="5"/><circle cx="134.9" cy="40" r="5"/><circle cx="179.3" cy="40" r="5"/><circle cx="223.8" cy="76" r="5"/><circle cx="268.2" cy="76" r="5"/><circle cx="312.7" cy="76" r="5"/><circle cx="357.1" cy="76" r="5"/><circle cx="401.6" cy="40" r="5"/><circle cx="446.0" cy="40" r="5"/><circle cx="490.4" cy="40" r="5"/><circle cx="534.9" cy="40" r="5"/><circle cx="579.3" cy="40" r="5"/><circle cx="623.8" cy="76" r="5"/><circle cx="668.2" cy="76" r="5"/><circle cx="712.7" cy="76" r="5"/></g><path d="M46.0 134H223.8V170H401.6V134H623.8V170H720" stroke="var(--bad)" stroke-width="3" fill="none"/><g font-size="13" fill="var(--ink)"><text x="40" y="24">«gerçek: 1 MHz · yeşil: saniyede 900 000 bakış¦real: 1 MHz · green: 900,000 looks per second»</text><text x="40" y="120">«kaydedilen: 100 kHz (hiç yok!)¦recorded: 100 kHz (does not exist!)»</text></g><text x="380" y="198" font-size="13" fill="var(--dim)" text-anchor="middle">«Bakış aralığı bir dönemden biraz uzun olunca yavaş, sahte bir dalga çıkar (örtüşme).¦If the interval is a little longer than one period, a slow false wave appears (aliasing).»</text></svg>
+:::
+
+:::math
+f_«görünen¦seen» = |f − n·f_s| = |1 MHz − 1 × «0,9¦0.9» MHz| = 100 kHz
+n = «f / f_s'ye en yakın tam sayı¦the whole number nearest to f / f_s»:  1 / «0,9 = 1,11¦0.9 = 1.11» → 1
+:::
+
+- «**Hız:** üreticinin önerisi en az 4 kat; süre ölçeceksen daha çok. Hesabı [hata ayıklama dersinde](lesson:12-04-debugging). Şüphelenirsen hızı değiştir: gerçek sinyalin süresi değişmez, sahte olanınki değişir.¦**Speed:** makers advise at least 4 times; more if you want to measure times. The calculation is in the [debugging lesson](lesson:12-04-debugging). If in doubt, change the rate: the times of a real signal stay, those of a false one change.»
+- «**Eşik:** 5 V, 3,3 V ve 1,8 V'luk hatlar başka eşik ister. Eşiği ayarlanamayan ucuz aletlerde düşük gerilimli hatta güvenme.¦**Threshold:** lines of 5 V, 3.3 V and 1.8 V need different ones. Do not trust a cheap tool with a fixed threshold on a low-voltage line.»
+- «**Tetik ve bellek:** “CS düşünce başla” gibi bir koşul, saatlerce süren kayıttan yalnız ilgili anı alır.¦**Trigger and memory:** a condition such as “start when CS falls” picks the interesting moment out of hours of recording.»
+- «**Kanal sırası:** SPI için dört tel (SCK, MOSI, MISO, CS) ve doğru kip gerekir; kip yanlışsa çözücü [bir bit kaymış](lesson:05-03-spi) baytlar gösterebilir. I2C'de iki tel yeter.¦**Channels:** SPI needs four wires (SCK, MOSI, MISO, CS) and the right mode; with a wrong one the decoder may show bytes that have [slipped by one bit](lesson:05-03-spi). For I2C two wires are enough.»
+
+«Çözücü sihir değildir; birkaç kuralı uygular. I2C için: SCL yüksekken SDA düşerse **başla**, yükselirse **dur**; SCL her yükseldiğinde SDA'dan bir bit al; dokuzuncu bit onaydır. Program önce iki telin kaydını üretir, sonra yalnız o kayda bakarak çözer. **D2**'yi basılı tutarsan sensör yanıt vermez.¦A decoder is no magic; it applies a few rules. For I2C: if SDA falls while SCL is high it is a **start**, if it rises a **stop**; whenever SCL rises take one bit from SDA; the ninth bit is the acknowledgement. The program first makes a recording of the two wires, then decodes it by looking at the recording only. While you hold **D2** the sensor does not answer.»
+
+:::run D2
+byte rec[160];                               // «kayıt: bit 0 = SCL, bit 1 = SDA¦the recording: bit 0 = SCL, bit 1 = SDA»
+int n = 0;
+
+void put(bool scl, bool sda) { if (n < 160) rec[n++] = scl | sda << 1; }
+
+void sendByte(byte b, bool answered) {
+  for (int i = 7; i >= -1; i--) {            // «8 bit + onay¦8 bits + acknowledgement»
+    bool bit = i >= 0 ? b >> i & 1 : !answered;
+    put(0, bit); put(1, bit); put(1, bit); put(0, bit);
+  }
+}
+
+void record(bool sensorThere) {
+  n = 0;
+  put(1, 1); put(1, 1); put(1, 0);           // START
+  sendByte(0x48 << 1, sensorThere);          // «adres 0x48, yazma¦address 0x48, write»
+  if (sensorThere) sendByte(0x01, true);     // «yazmaç numarası 1¦register number 1»
+  put(0, 0); put(1, 0); put(1, 1); put(1, 1);   // STOP
+}
+
+void decode() {
+  int bits = -1;                             // «-1: hat boşta¦-1: line idle»
+  unsigned int value = 0;
+  for (int i = 1; i < n; i++) {
+    bool scl = rec[i] & 1, sda = rec[i] & 2, sclOld = rec[i - 1] & 1, sdaOld = rec[i - 1] & 2;
+    if (scl && sclOld && sdaOld && !sda) { Serial.print(F("START ")); bits = 0; value = 0; }
+    else if (scl && sclOld && !sdaOld && sda) { Serial.println(F("STOP")); bits = -1; }
+    else if (scl && !sclOld && bits >= 0) {
+      value = value << 1 | sda;
+      if (++bits == 9) {
+        Serial.print(F("0x"));
+        Serial.print(value >> 1, HEX);
+        Serial.print(value & 1 ? F(" NACK ") : F(" ACK "));
+        bits = 0; value = 0;
+      }
+    }
+  }
+}
+
+void setup() {
+  Serial.begin(115200);
+  pinMode(2, INPUT_PULLUP);
+}
+
+void loop() {
+  record(digitalRead(2) == HIGH);
+  Serial.print(F("SCL ")); for (int i = 0; i < n; i++) Serial.print(rec[i] & 1 ? '-' : '_');
+  Serial.print(F("\nSDA ")); for (int i = 0; i < n; i++) Serial.print(rec[i] & 2 ? '-' : '_');
+  Serial.println();
+  decode();
+  delay(1500);
+}
+:::
+
+«Çıktıda `0x90` görürsün, `0x48` değil: yedi bitlik adres bir sola kayar, sonuna yaz/oku biti gelir. Bazı veri sayfaları adresi kaymış biçimiyle yazar; “sensör 0x90'da” sözü buradan çıkar.¦The output shows `0x90`, not `0x48`: the seven address bits move one place to the left, and the write/read bit comes last. Some data sheets print the address in this shifted form, which is where “the sensor is at 0x90” comes from.»
+:::end
+
+:::deep «Osiloskop: bant genişliği, prob ve tetik¦Oscilloscope: bandwidth, probe and trigger»
+«**Bant genişliği**, bir sinüsün ekranda gerçek boyunun %70,7'sine düştüğü frekanstır. “100 MHz osiloskop” 100 MHz'i doğru değil, neredeyse üçte bir kısa gösterir. Üreticinin kuralı, sinyaldeki en yüksek frekansın **5 katıdır**. Kare dalgada bu frekansı saatin hızı değil, kenarın dikliği belirler:¦**Bandwidth** is the frequency at which a sine wave appears at 70.7 % of its real height. A “100 MHz oscilloscope” does not show 100 MHz correctly but almost a third too small. The rule of the makers is **5 times** the highest frequency in the signal. For a square wave this is set by the steepness of the edge, not by the clock rate:»
+
+:::math
+f ≈ «0,35¦0.35» / t_r        t_r = 10 ns  →  35 MHz  →  «osiloskop¦oscilloscope» ≥ 5 × 35 = 175 MHz
+«görünen kenar¦edge on the screen» = √(t_r² + t_«alet¦scope»²)        50 MHz: t_«alet¦scope» = 7 ns  →  √(10² + 7²) = «12,2¦12.2» ns   (+%22)
+«örnekleme¦sampling» ≥ «2,5¦2.5» × 35 MHz = «87,5¦87.5» MS/s   («noktalar düz çizgiyle birleşirse 10 kat¦10 times if the dots are joined by straight lines»)
+«görülen süre¦time on record» = «nokta sayısı¦number of points» / «hız¦rate» = 10 000 / (100 MS/s) = 100 µs
+:::
+
+«Son satır günlük takasın kendisidir: hızlı örnekleyen, kısa süreyi görür.¦The last line is the everyday trade-off: who samples fast sees a short time.»
+
+«**Prob devrenin parçasıdır.** ×1 probun ucunda yaklaşık 100 pF, ×10 probda 10 MΩ ve yaklaşık 11 pF vardır. 10 kΩ'luk bir noktaya dokundurunca yükselme süresi (2,2·R·C) en az şu olur:¦**The probe is part of the circuit.** At the tip of a ×1 probe there are about 100 pF, at a ×10 probe 10 MΩ and about 11 pF. If you touch a point with 10 kΩ, the rise time (2.2·R·C) becomes at least:»
+
+:::math
+×1:   «2,2¦2.2» × 10 kΩ × 100 pF = «2,2¦2.2» µs          ×10:   «2,2¦2.2» × 10 kΩ × 11 pF = «0,24¦0.24» µs
+:::
+
+«Bu yüzden ×10 olağan seçimdir; bedeli, sinyalin onda bire inmesidir (osiloskoba “×10” olduğunu söyle, yoksa 5 V yerine 0,5 V okursun). ×10 probun içindeki küçük sığa, osiloskobun girişine göre **ayarlanmalıdır**. Prob ucunu öndeki kare dalga çıkışına tak ve vidayı köşeler düz olana dek çevir:¦That is why ×10 is the usual choice; the price is a signal ten times smaller (tell the oscilloscope that it is “×10”, or you read 0.5 V instead of 5 V). The small capacitor inside a ×10 probe has to be **adjusted** to the input of the oscilloscope. Touch the square-wave output on the front with the tip and turn the screw until the corners are square:»
+
+:::svg
+<svg viewBox="0 0 760 176"><g fill="none" stroke-width="3"><path d="M40 120V120C44 70 62 54 110 52V52C114 102 132 118 180 120V120C184 70 202 54 220 53" stroke="var(--bad)"/><path d="M290 120V52H360V120H430V52H470" stroke="var(--good)"/><path d="M540 120V30C546 48 566 52 610 52V142C616 124 636 120 680 120V30C686 48 700 52 720 52" stroke="var(--bad)"/></g><g font-size="15" fill="var(--ink)" text-anchor="middle"><text x="130" y="166">«az: köşeler yuvarlak¦too little: round corners»</text><text x="380" y="166">«doğru¦right»</text><text x="630" y="166">«çok: köşeler sivri¦too much: pointed corners»</text></g></svg>
+:::
+
+- «**Toprak teli kısa olsun.** Uzun timsah teli bir bobindir; probun sığasıyla birlikte dik kenarlarda **çınlar**. Gördüğün çınlama devrede olmayabilir. Yay biçimli kısa toprak ucuyla yeniden bak.¦**Keep the ground lead short.** The long crocodile lead is a coil; with the capacitance of the probe it **rings** on steep edges. The ringing you see may not be in the circuit. Look again with the short spring-shaped ground tip.»
+- «**DC mi AC mi?** Girişte AC seçilirse sabit gerilim gizlenir. 5 V beslemedeki 50 mV'luk dalgayı büyütmek için iyidir; mantık düzeyine bakarken DC kullan.¦**DC or AC?** With AC coupling the constant voltage is hidden. That is good for enlarging a ripple of 50 mV on a 5 V supply; use DC when you look at logic levels.»
+
+«**Tetik**, ekranı her seferinde aynı olaya hizalar. *Auto* kipinde olay gelmese de çizer; “hat ölü mü?” diye bakarken iyidir. *Normal* yalnız olayda çizer. *Single* bir kez yakalar ve durur: ayda bir olan sıçrama için. Sayısal osiloskop tetikten **öncesini** de saklar; motorun beslemeyi çökertmeden önce ne yaptığını böyle görürsün. Darbe genişliği tetiği “50 ns'den kısa” gibi bir koşulla parazit avlar.¦The **trigger** lines the screen up with the same event every time. In *auto* mode it draws even without an event, which is good for asking “is the line dead?”. *Normal* draws only on the event. *Single* catches it once and stops: for the spike that comes once a month. A digital oscilloscope also keeps what happened **before** the trigger; this is how you see what the motor did before the supply broke down. A pulse-width trigger hunts noise with a condition such as “shorter than 50 ns”.»
+
+:::svg
+<svg viewBox="0 0 760 206"><g fill="var(--side)" stroke="var(--line)" stroke-width="2"><rect x="30" y="16" width="320" height="140" rx="8"/><rect x="410" y="16" width="320" height="140" rx="8"/></g><g fill="none" stroke="var(--bad)" stroke-width="2"><path d="M44 120H70V50H120V120H190V50H240V120H310V50H336"/><path d="M44 120H92V50H142V120H212V50H262V120H336"/><path d="M44 50H64V120H134V50H184V120H254V50H304V120H336"/></g><path d="M424 120H480V50H530V120H600V50H650V120H716" fill="none" stroke="var(--good)" stroke-width="3"/><path d="M418 85H722" stroke="var(--live)" stroke-width="2" stroke-dasharray="6 5"/><circle cx="480" cy="85" r="7" fill="var(--live)"/><g font-size="13" fill="var(--dim)" text-anchor="middle"><text x="190" y="182">«tetik yok: her çizim başka yerden başlar¦no trigger: every drawing starts somewhere else»</text><text x="570" y="182">«tetik: her çizim bu noktada hizalanır¦trigger: every drawing is lined up at this point»</text></g><text x="722" y="78" font-size="13" fill="var(--ink)" text-anchor="end">«düzey¦level»</text></svg>
+:::
+:::end
+
+:::deep «Yazılımsal radyo: telsizi görmek¦Software-defined radio: seeing the air»
+«Telsiz modülün anteninden çıkanı bu üç alet göstermez. **Yazılımsal radyo (SDR)**, bir frekansın çevresini sayısallaştırıp bilgisayara yollar; bilgisayar **spektrumu** (hangi frekansta ne kadar güç) ve zamanla akan **şelale** görüntüsünü çizer. Ucuz USB alıcılar yalnız dinler. Yanıtlayabildiği sorular:¦What leaves the antenna of a radio module is invisible to the three tools. A **software-defined radio (SDR)** digitises the surroundings of one frequency and sends them to the computer, which draws the **spectrum** (how much power at which frequency) and a **waterfall** that runs with time. Cheap USB receivers only listen. Questions it can answer:»
+
+- «Modül yayın yapıyor mu, ne sıklıkta ve kaç ms?¦Does the module send at all, how often and for how many ms?»
+- «Doğru frekansta ve beklenen genişlikte mi? 125 kHz'lik bir [LoRa](lesson:10-09-ble-lora) sinyali şelalede eğik çizgiler çizer.¦Is it on the right frequency and as wide as expected? A [LoRa](lesson:10-09-ble-lora) signal of 125 kHz draws slanted lines in the waterfall.»
+- «Aynı kanalda başka biri var mı?¦Is somebody else on the same channel?»
+
+:::math
+«görülen pencere¦window» ≈ «örnek hızı¦sample rate»:   «2,4¦2.4» MS/s, «merkez¦centre» 868 MHz  →  «866,8 … 869,2¦866.8 … 869.2» MHz
+«kristal hatası¦crystal error» 25 ppm «(varsayım)¦(assumed)»:   868 MHz × 25 × 10⁻⁶ = «21,7¦21.7» kHz
+:::
+
+«İkinci satır, “modülüm 20 kHz kaymış” demeden önce alıcının kendi hatasına bakman gerektiğini söyler. Yaygın RTL-SDR alıcılar 8 bit örnekler ve ayar çipine göre kabaca 50–1700 MHz arasını görür; 2,4 GHz'deki WiFi ve Bluetooth bu alıcının dışındadır. Güç ölçeği de mutlak değildir: aynı yerde, aynı ayarla iki antenin **farkını** ölçebilirsin, yasal sınırı kanıtlayamazsın.¦The second line says: before you conclude “my module is 20 kHz off”, look at the error of the receiver itself. Common RTL-SDR receivers sample with 8 bits and cover roughly 50–1700 MHz, depending on their tuner chip; WiFi and Bluetooth at 2.4 GHz are out of reach. The power scale is not absolute either: at the same place and with the same settings you can measure the **difference** between two antennas, but you cannot prove a legal limit.»
+
+:::note
+«Yalnız kendi cihazlarını dinle. Başkasının haberleşmesini dinlemek birçok ülkede suçtur.¦Listen to your own devices only. Listening to the communication of others is a crime in many countries.»
+:::
+
+«Bitler havada doğru ama veri yine gelmiyorsa sıra yazılımın izindedir: [iz bırakarak hata ayıklama](lesson:12-14-trace-debug).¦If the bits in the air are right but the data still does not arrive, it is time to trace the software: [debugging by leaving traces](lesson:12-14-trace-debug).»
+:::end
+
+:::sources
+- Tektronix, *XYZs of Oscilloscopes*, 03W-8605-7, «bant genişliği, yükselme süresi, örnekleme, tetik kipleri, prob ayarı, topraklama¦bandwidth, rise time, sample rate, trigger modes, probe compensation, grounding» <https://download.tek.com/document/03W_8605_7_HR_Letter.pdf>
+- Tektronix, *ABCs of Probes*, «bölüm 1 ve 3 (uç sığası, toprak teli, 2,2RC, yükselme süreleri)¦chapters 1 and 3 (tip capacitance, ground lead, 2.2RC, rise times)» <https://xdevs.com/doc/Tektronix/abc_Probes.pdf>
+- Saleae, *What Sample Rate Is Required?* <https://support.saleae.com/faq/technical-faq/what-sample-rate-is-required>
+- sigrok, *Protocol decoder: I2c* <https://sigrok.org/wiki/Protocol_decoder:I2c>
+- Fluke, *15B & 17B Multimeters Users Manual*, 2012, «aralık, HOLD, doğruluk tabloları¦ranging, HOLD, accuracy tables» <https://nonprod.docs.rs-online.com/d3b9/0900766b81281500.pdf>
+- Fluke, *What is true-RMS?* <https://www.fluke.com/en-us/learn/blog/electrical/what-is-true-rms>
+- M. Lichtman, *PySDR: A Guide to SDR and DSP using Python*, «bölüm “IQ Sampling” ve “RTL-SDR in Python”¦chapters “IQ Sampling” and “RTL-SDR in Python”» <https://pysdr.org/content/rtlsdr.html>
+- Microchip, *ATmega48A/PA/88A/PA/168A/PA/328/P Data Sheet*, DS40002061B, «bölüm 29.7 (I2C giriş düzeyleri)¦section 29.7 (input levels of I2C)» <https://ww1.microchip.com/downloads/en/DeviceDoc/ATmega48A-PA-88A-PA-168A-PA-328-P-DS-DS40002061B.pdf>
+:::

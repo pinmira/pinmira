@@ -1,0 +1,20 @@
+# appId stays the same for ever: Windows finds the installed copy by it.
+appId: org.pinmira.app
+productName: Pinmira
+directories: { output: dist, buildResources: build }
+files: [out/**, package.json, LICENSE, THIRD_PARTY_NOTICES.txt]
+extraResources:
+  - { from: resources, to: ., filter: ['**/*'] }
+  - { from: THIRD_PARTY_NOTICES.txt, to: THIRD_PARTY_NOTICES.txt }
+# Prebuilt binaries of serialport are used as they are.
+npmRebuild: false
+electronDist: node_modules/electron/dist
+electronLanguages: [en-US, tr, es, de]
+win:
+  target: [{ target: nsis, arch: [x64] }, { target: zip, arch: [x64] }]
+  artifactName: Pinmira-${version}-win-${arch}.${ext}
+# The program cannot be used to run other scripts, and only starts from its own unchanged archive.
+electronFuses: { runAsNode: false, enableNodeOptionsEnvironmentVariable: false, enableNodeCliInspectArguments: false, enableEmbeddedAsarIntegrityValidation: true, onlyLoadAppFromAsar: true }
+nsis: { include: build/installer.nsh, artifactName: 'Pinmira-Setup-${version}-${arch}.${ext}', oneClick: false, perMachine: false, deleteAppDataOnUninstall: false, allowToChangeInstallationDirectory: true, installerLanguages: [en_US, tr_TR, es_ES, de_DE] }
+linux: { target: [AppImage], category: Development }
+mac: { target: [dmg], category: public.app-category.developer-tools }

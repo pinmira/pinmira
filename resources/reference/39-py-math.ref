@@ -1,0 +1,122 @@
+group: «MicroPython: hesap ve rastgele sayılar¦MicroPython: math and random numbers»
+lang: python
+---
+# random.randint
+«İki sayı arasında rastgele bir tam sayı verir.¦Gives a random whole number between two numbers.»
+use: random.randint(low, high)
+param: low = «en küçük olabilecek sayı¦smallest possible number»
+param: high = «en büyük olabilecek sayı; bu da **gelebilir**¦largest possible number; this one **can** come too»
+gives: «Rastgele tam sayı¦A random whole number»
+code:
+import random
+rolls = [random.randint(1, 6) for i in range(10)]
+print(rolls)
+print(min(rolls) >= 1 and max(rolls) <= 6)  # True
+:end
+trap: «`random.randrange(1, 6)` farklıdır: 6 hiç gelmez.¦`random.randrange(1, 6)` is different: 6 never comes.»
+trap: «Parola ya da anahtar üretmek için yeterince güvenli değildir. Onun için `os.urandom()` kullan.¦It is not safe enough for passwords or keys. Use `os.urandom()` for those.»
+see: random.random random.choice
+# random.random
+«0 ile 1 arasında rastgele bir ondalıklı sayı verir.¦Gives a random number between 0 and 1.»
+use: random.random()
+gives: «0'dan büyük ya da 0'a eşit, 1'den küçük bir sayı¦A number from 0 up to, but not including, 1»
+code:
+import random
+print(0 <= random.random() < 1)  # True
+hits = sum(random.random() < 0.25 for i in range(1000))
+print("about 250:", hits)
+print("between 20 and 30:", random.uniform(20, 30))
+random.seed(5)
+a = random.random()
+random.seed(5)
+print(a == random.random())  # True
+:end
+trap: «`random.seed(5)` gibi sabit bir sayı her seferinde aynı diziyi verir. Bu sınamada işe yarar, oyunda ise bozar.¦A fixed number such as `random.seed(5)` gives the same series every time. That helps in tests and spoils a game.»
+see: random.randint random.choice
+# random.choice
+«Listeden rastgele bir öge seçer.¦Picks a random item from a list.»
+use: random.choice(items)
+param: items = «liste, demet ya da yazı¦list, tuple or text»
+gives: «Seçilen öge¦The item that was picked»
+code:
+import random
+colours = ["red", "green", "blue"]
+for i in range(4):
+    print(random.choice(colours))
+print(random.choice(colours) in colours)  # True
+:end
+trap: «Boş liste IndexError verir.¦An empty list raises an IndexError.»
+trap: «Aynı öge art arda gelebilir. İstemiyorsan öncekini listeden çıkarıp seç.¦The same item can come twice in a row. Take the last one out of the list first if you do not want that.»
+see: random.randint
+# math.sqrt
+«Karekök alır.¦Gives the square root.»
+use: math.sqrt(x)
+param: x = «0 ya da daha büyük bir sayı¦a number of 0 or more»
+gives: «Karekök, ondalıklı sayı olarak¦The square root, as a number with decimals»
+code:
+import math
+print(math.sqrt(16))  # 4.0
+x, y, z = 3, 4, 12
+print("length:", math.sqrt(x * x + y * y + z * z))  # length: 13.0
+:end
+trap: «Eksi sayıda ValueError (“math domain error”) gelir.¦A negative number raises a ValueError (“math domain error”).»
+see: math.pi round
+# math.sin
+«Bir açının sinüsünü verir; `math.cos` ve `math.tan` da aynı biçimde çalışır.¦Gives the sine of an angle; `math.cos` and `math.tan` work the same way.»
+use: math.sin(angle)
+param: angle = «açı, **radyan** olarak¦the angle in **radians**»
+gives: «-1 ile 1 arasında bir sayı¦A number from -1 to 1»
+code:
+import math
+print(round(math.sin(math.radians(30)), 3))  # 0.5
+for degrees in range(0, 360, 60):
+    wave = math.sin(math.radians(degrees))
+    print(" " * int(10 + 10 * wave) + "*")
+print(round(math.degrees(math.atan2(1, 1))))  # 45
+:end
+trap: «Derece verirsen sonuç yanlış olur: `math.sin(30)` 0,5 değil -0,99 verir. Önce `math.radians()` ile çevir.¦With degrees the result is wrong: `math.sin(30)` gives -0.99, not 0.5. Convert with `math.radians()` first.»
+trap: «Yavaştır; hızlı bir dalga için değerleri önce bir listeye hesapla ve oradan oku.¦It is slow; for a fast wave calculate the values into a list first and read them from there.»
+see: math.pi
+# math.log
+«Logaritma alır; termistör gibi eğri çizen parçaların hesabında gerekir.¦Gives the logarithm; needed for parts with a curve, such as thermistors.»
+use: math.log(x)
+use: math.log(x, base)
+param: x = «0'dan büyük bir sayı¦a number above 0»
+param: base = «taban; yazılmazsa e = 2,718...¦the base; e = 2.718... when left out»
+gives: «Logaritma¦The logarithm»
+code:
+import math
+print(math.log(100, 10))  # 2.0
+print(math.log2(8))  # 3.0
+ohms = 6800  # NTC 10 k, B = 3950, 10 k at 25 C
+kelvin = 1 / (math.log(ohms / 10000) / 3950 + 1 / 298.15)
+print(round(kelvin - 273.15, 1), "C")  # 33.9 C
+:end
+trap: «`math.log(x)` 10 tabanında değildir. Desibel gibi hesaplarda `math.log10(x)` kullan.¦`math.log(x)` does not use base 10. Use `math.log10(x)` for decibels and the like.»
+trap: «0 ya da eksi sayıda ValueError gelir; kopuk bir algılayıcı bunu yapabilir.¦0 or a negative number raises a ValueError; a sensor with a broken wire can cause that.»
+see: math.sqrt ADC.read_u16
+# math.floor
+«Sayıyı aşağıya, tam sayıya yuvarlar; `math.ceil` yukarıya yuvarlar.¦Rounds down to a whole number; `math.ceil` rounds up.»
+use: math.floor(x)
+use: math.ceil(x)
+param: x = «sayı¦number»
+gives: «Tam sayı¦A whole number»
+code:
+import math
+print(math.floor(2.7), math.ceil(2.1))  # 2 3
+print(math.floor(-2.7), int(-2.7))  # -3 -2
+print(math.ceil(10 / 4), "boxes")  # 3 boxes
+:end
+trap: «Eksi sayılarda `int()` ile aynı değildir: `floor` aşağıya, `int` sıfıra doğru gider.¦For negative numbers it differs from `int()`: `floor` goes down, `int` goes towards zero.»
+see: round int
+# math.pi
+«Pi sayısı: çemberin çevresinin çapına oranı.¦The number pi: the circumference of a circle divided by its diameter.»
+use: math.pi
+code:
+import math
+print(round(math.pi, 5))  # 3.14159
+wheel = 65  # millimetres
+print("one turn:", round(math.pi * wheel), "mm")  # one turn: 204 mm
+:end
+trap: «Kartta yaklaşık 7 basamak doğrudur; bunu geçen hesaplarda farklar görünür.¦On a board it is good for about 7 digits; longer calculations show small differences.»
+see: math.sin float

@@ -1,0 +1,337 @@
+track: rtos
+title: «Kuyruk ve semafor: görevler nasıl konuşur?¦Queue and semaphore: how do tasks talk?»
+goal: «İki görev arasında veriyi kuyrukla, “oldu” haberini semaforla taşıyabilir ve kuyruğun boyunu hesaplayabilirsin.¦You can move data between two tasks with a queue, news with a semaphore, and calculate how long the queue must be.»
+minutes: 15
+words: «Kuyruk¦Queue» = «İlk konanın ilk alındığı bekleme sırası¦A waiting line: first in, first out»; «Semafor¦Semaphore» = «Yalnız “oldu” haberini taşıyan bayrak ya da jeton kutusu¦A flag or a box of tokens that only carries the news “it happened”»; «Üretici / tüketici¦Producer / consumer» = «Veriyi koyan görev / alan görev¦The task that puts data in / the one that takes it out»
+---
+«Lokantada garson siparişi mutfağa bağırıp başında beklemez. Fişi askıya takar ve öteki masaya gider. Aşçı fişleri sırayla alır. Garson hızlı, aşçı yavaş olsa da kimse kimseyi bekletmez; yeter ki askıda yer olsun. Bu askının adı **kuyruktur**.¦In a restaurant the waiter does not shout the order into the kitchen and stand there. He hangs the slip on a rail and goes to the next table. The cook takes the slips in order. Even if the waiter is fast and the cook slow, nobody waits for the other, as long as there is room on the rail. This rail is called a **queue**.»
+
+:::svg
+<svg viewBox="0 0 760 175"><rect x="20" y="70" width="150" height="64" rx="8" fill="var(--on)" stroke="var(--accent)" stroke-width="1.5"/><text x="95" y="99" text-anchor="middle" fill="var(--ink)" font-size="15" font-weight="600">«Ölçen görev¦Measuring task»</text><text x="95" y="118" text-anchor="middle" fill="var(--dim)" font-size="13">«bırakır, işine döner¦drops it, goes on»</text><rect x="590" y="70" width="150" height="64" rx="8" fill="var(--on)" stroke="var(--good)" stroke-width="1.5"/><text x="665" y="99" text-anchor="middle" fill="var(--ink)" font-size="15" font-weight="600">«Yazan görev¦Printing task»</text><text x="665" y="118" text-anchor="middle" fill="var(--dim)" font-size="13">«sırayla alır¦takes in order»</text><rect x="236" y="66" width="288" height="72" rx="6" fill="var(--side)" stroke="var(--ink)" stroke-width="2"/><rect x="246" y="80" width="41" height="44" rx="4" fill="none" stroke="var(--line)" stroke-width="1.5"/><rect x="291" y="80" width="41" height="44" rx="4" fill="none" stroke="var(--line)" stroke-width="1.5"/><rect x="336" y="80" width="41" height="44" rx="4" fill="var(--live)" stroke="var(--line)" stroke-width="1.5"/><text x="356.5" y="107" text-anchor="middle" fill="var(--accent-ink)" font-size="15" font-weight="600">27</text><rect x="381" y="80" width="41" height="44" rx="4" fill="var(--live)" stroke="var(--line)" stroke-width="1.5"/><text x="401.5" y="107" text-anchor="middle" fill="var(--accent-ink)" font-size="15" font-weight="600">26</text><rect x="426" y="80" width="41" height="44" rx="4" fill="var(--live)" stroke="var(--line)" stroke-width="1.5"/><text x="446.5" y="107" text-anchor="middle" fill="var(--accent-ink)" font-size="15" font-weight="600">25</text><rect x="471" y="80" width="41" height="44" rx="4" fill="var(--live)" stroke="var(--line)" stroke-width="1.5"/><text x="491.5" y="107" text-anchor="middle" fill="var(--accent-ink)" font-size="15" font-weight="600">24</text><path d="M174 102 226 102" stroke="var(--accent)" stroke-width="3" fill="none" stroke-linejoin="round"/><path d="M232 102L223 106.5L223 97.5Z" fill="var(--accent)"/><path d="M528 102 580 102" stroke="var(--good)" stroke-width="3" fill="none" stroke-linejoin="round"/><path d="M586 102L577 106.5L577 97.5Z" fill="var(--good)"/><text x="380" y="50" text-anchor="middle" fill="var(--ink)" font-size="15" font-weight="600">«kuyruk: ilk giren ilk çıkar¦queue: first in, first out»</text><text x="203" y="160" text-anchor="middle" fill="var(--dim)" font-size="13">«doluysa bekle¦full: wait»</text><text x="560" y="160" text-anchor="middle" fill="var(--dim)" font-size="13">«boşsa uyu¦empty: sleep»</text></svg>
+:::
+
+- «Bir görev veriyi koyar ve işine döner. Öteki, zamanı olunca sıradakini alır.¦One task drops its data and goes on working. The other takes the next item when it has time.»
+- «Kuyruk **boşsa** alan görev uyur ve hiç işlemci harcamaz. Veri gelince çekirdek onu uyandırır.¦If the queue is **empty**, the taking task sleeps and uses no processor time. When data arrives, the kernel wakes it.»
+- «Kuyruk **doluysa** koyan görev bekler ya da veriyi atar. Hangisi olacağına sen karar verirsin.¦If the queue is **full**, the putting task waits or throws the data away. You decide which.»
+
+## «Dene: hızlı üretici, yavaş tüketici¦Try it: fast producer, slow consumer»
+«Üretici her 3 saniyede 10 ölçümü art arda koyar. Tüketici birer birer alır; ne kadar sürede bir alacağını **A0** ayarlar. Kuyrukta 6 yer var. `#` dolu yerdir. Halka tamponun içini [olay kuyruğu](lesson:04-06-event-queue) dersinden biliyorsun.¦Every 3 seconds the producer puts in 10 measurements in a row. The consumer takes them one by one; **A0** sets how long it needs for each. The queue has 6 places. `#` is a place in use. You know the ring buffer inside from the lesson on the [event queue](lesson:04-06-event-queue).»
+
+:::run A0
+struct «Mesaj¦Message» { unsigned int «no¦number»; int «deger¦value»; };
+
+const byte «BOY¦LENGTH» = 6;
+«Mesaj¦Message» «yer¦slots»[«BOY¦LENGTH»];
+byte «bas¦first» = 0, «dolu¦used» = 0;            // «ilk dolu yer, dolu yer sayısı¦first used slot, number of used slots»
+unsigned int «atilan¦dropped» = 0, «uretilen¦produced» = 0;
+
+bool «koy¦put»(const «Mesaj¦Message» &m) {         // «verinin kopyası konur¦a copy of the data goes in»
+  if («dolu¦used» == «BOY¦LENGTH») { «atilan¦dropped»++; return false; }
+  «yer¦slots»[(«bas¦first» + «dolu¦used») % «BOY¦LENGTH»] = m;
+  «dolu¦used»++;
+  return true;
+}
+bool «al¦take»(«Mesaj¦Message» &m) {
+  if («dolu¦used» == 0) return false;
+  m = «yer¦slots»[«bas¦first»];
+  «bas¦first» = («bas¦first» + 1) % «BOY¦LENGTH»;
+  «dolu¦used»--;
+  return true;
+}
+void «goster¦show»() {
+  Serial.print('[');
+  for (byte i = 0; i < «BOY¦LENGTH»; i++) Serial.print(i < «dolu¦used» ? '#' : '.');
+  Serial.print("] ");
+}
+
+void setup() { Serial.begin(9600); pinMode(13, OUTPUT); }
+
+void loop() {
+  static unsigned long «adim¦tick» = 0, «mesgul¦busyUntil» = 0;
+  int «sure¦workTime» = map(analogRead(A0), 0, 1023, 60, 450);
+
+  if («adim¦tick» % 75 < 10) {                                 // «3 saniyede bir, 10 ölçüm¦10 measurements every 3 seconds»
+    «Mesaj¦Message» m = { ++«uretilen¦produced», (int)random(200, 300) };
+    if (!«koy¦put»(m)) { «goster¦show»(); Serial.print("«ATILDI¦DROPPED» «no¦number» "); Serial.println(m.«no¦number»); }
+  }
+
+  «Mesaj¦Message» «gelen¦received»;
+  if (millis() >= «mesgul¦busyUntil» && «al¦take»(«gelen¦received»)) {                // «boşsa bir şey yapma¦do nothing if empty»
+    «mesgul¦busyUntil» = millis() + «sure¦workTime»;
+    «goster¦show»();
+    Serial.print("«no¦number» ");    Serial.print(«gelen¦received».«no¦number»);
+    Serial.print("  = ");   Serial.print(«gelen¦received».«deger¦value»);
+    Serial.print("   «toplam atilan¦dropped so far» "); Serial.println(«atilan¦dropped»);
+  }
+  digitalWrite(13, «dolu¦used» > 0);
+  «adim¦tick»++;
+  delay(40);
+}
+:::
+
+:::task
+«A0 ortadayken her patlamada kaç ölçüm atılıyor? `BOY` değerini kaç yaparsan hiç atılmaz? Önce tahmin et, sonra dene; hesabı derinine bölümünde bulacaksın.¦With A0 in the middle, how many measurements are dropped in each burst? How large must `LENGTH` be so that none is lost? Guess first, then try; the calculation is in the in-depth part.»
+:::
+
+## «Semafor: veri yok, yalnız haber¦Semaphore: no data, only news»
+«Bazen taşınacak bir sayı yoktur; yalnız “düğmeye basıldı” demek yeter. **İkili semafor** bir bayraktır: kalkık ya da inik. Haber verilir, bekleyen görev bayrağı indirip işe başlar. **Sayan semafor** bir jeton kutusudur: her olay bir jeton atar, hiçbiri kaybolmaz.¦Sometimes there is no number to carry; “the button was pressed” is enough. A **binary semaphore** is a flag: up or down. The news arrives, the waiting task takes the flag down and starts. A **counting semaphore** is a box of tokens: every event drops one in, and none is lost.»
+
+:::svg
+<svg viewBox="0 0 760 240"><text x="24" y="34" text-anchor="start" fill="var(--ink)" font-size="15" font-weight="600">«ikili semafor: bayrak¦binary semaphore: a flag»</text><text x="138" y="66" text-anchor="end" fill="var(--ink)" font-size="14">«olay¦event»</text><text x="138" y="106" text-anchor="end" fill="var(--ink)" font-size="14">«görev¦task»</text><path d="M219.6 48 219.6 68" stroke="var(--live)" stroke-width="3" fill="none" stroke-linejoin="round"/><path d="M219.6 74L215.1 65L224.1 65Z" fill="var(--live)"/><path d="M260.2 48 260.2 68" stroke="var(--live)" stroke-width="3" fill="none" stroke-linejoin="round"/><path d="M260.2 74L255.7 65L264.7 65Z" fill="var(--live)"/><path d="M300.8 48 300.8 68" stroke="var(--live)" stroke-width="3" fill="none" stroke-linejoin="round"/><path d="M300.8 74L296.3 65L305.3 65Z" fill="var(--live)"/><rect x="150" y="88" width="174" height="26" rx="3" fill="var(--line)"/><text x="237" y="106" text-anchor="middle" fill="var(--ink)" font-size="13">«meşgul¦busy»</text><rect x="329.8" y="88" width="84" height="26" rx="3" fill="var(--bad)"/><text x="371.8" y="106" text-anchor="middle" fill="var(--accent-ink)" font-size="13" font-weight="600">«olay 1¦event 1»</text><text x="736" y="34" text-anchor="end" fill="var(--bad)" font-size="14">«3 olay oldu, 1’i görüldü¦3 events, 1 seen»</text><text x="24" y="152" text-anchor="start" fill="var(--ink)" font-size="15" font-weight="600">«sayan semafor: jeton kutusu¦counting semaphore: a box of tokens»</text><text x="138" y="184" text-anchor="end" fill="var(--ink)" font-size="14">«olay¦event»</text><text x="138" y="224" text-anchor="end" fill="var(--ink)" font-size="14">«görev¦task»</text><path d="M219.6 166 219.6 186" stroke="var(--live)" stroke-width="3" fill="none" stroke-linejoin="round"/><path d="M219.6 192L215.1 183L224.1 183Z" fill="var(--live)"/><path d="M260.2 166 260.2 186" stroke="var(--live)" stroke-width="3" fill="none" stroke-linejoin="round"/><path d="M260.2 192L255.7 183L264.7 183Z" fill="var(--live)"/><path d="M300.8 166 300.8 186" stroke="var(--live)" stroke-width="3" fill="none" stroke-linejoin="round"/><path d="M300.8 192L296.3 183L305.3 183Z" fill="var(--live)"/><rect x="150" y="206" width="174" height="26" rx="3" fill="var(--line)"/><text x="237" y="224" text-anchor="middle" fill="var(--ink)" font-size="13">«meşgul¦busy»</text><rect x="329.8" y="206" width="84" height="26" rx="3" fill="var(--good)"/><text x="371.8" y="224" text-anchor="middle" fill="var(--accent-ink)" font-size="13" font-weight="600">«olay 1¦event 1»</text><rect x="421.8" y="206" width="84" height="26" rx="3" fill="var(--good)"/><text x="463.8" y="224" text-anchor="middle" fill="var(--accent-ink)" font-size="13" font-weight="600">«olay 2¦event 2»</text><rect x="513.8" y="206" width="84" height="26" rx="3" fill="var(--good)"/><text x="555.8" y="224" text-anchor="middle" fill="var(--accent-ink)" font-size="13" font-weight="600">«olay 3¦event 3»</text><text x="736" y="152" text-anchor="end" fill="var(--good)" font-size="14">«3 olay oldu, 3’ü görüldü¦3 events, 3 seen»</text></svg>
+:::
+
+«Aşağıda her 3 saniyede üç haber art arda gelir; görev her iş için yarım saniye harcar. `o` kutudaki jetondur. Bayrakla (ikili semafor) kaç iş yapılıyor? **D2**'ye basılı tutup sayan semaforla dene.¦Below, three pieces of news arrive in quick succession every 3 seconds; the task needs half a second for each job. `o` is a token in the box. How many jobs are done with the flag (binary semaphore)? Hold **D2** and try the counting one.»
+
+:::run D2
+byte «jeton¦tokens» = 0;                        // «ikili semaforda en çok 1 olur¦with a binary semaphore it is 1 at most»
+unsigned int «haber¦news» = 0, «yapilan¦jobs» = 0;
+unsigned long «mesgul¦busyUntil» = 0;
+
+void «goster¦show»(const char *«yazi¦text») {
+  Serial.print(«yazi¦text»);
+  for (byte i = 0; i < «jeton¦tokens»; i++) Serial.print('o');
+  Serial.println();
+}
+
+void setup() {
+  Serial.begin(9600);
+  pinMode(2, INPUT_PULLUP);
+  pinMode(13, OUTPUT);
+}
+
+void loop() {
+  static byte «tik¦tick» = 0;                 // «bir tık 100 ms, bir tur 30 tık¦one tick is 100 ms, a round has 30»
+  bool «sayan¦counting» = digitalRead(2) == LOW;
+
+  if («tik¦tick» == 5 || «tik¦tick» == 7 || «tik¦tick» == 9) {              // «haber geldi¦news has arrived»
+    «haber¦news»++;
+    «jeton¦tokens» = «sayan¦counting» ? «jeton¦tokens» + 1 : 1;                     // «ikili: bayrak zaten kalkıksa iz kalmaz¦binary: if the flag is up already, no trace is left»
+    «goster¦show»("«haber geldi   ¦news arrives  »");
+  } else if («jeton¦tokens» > 0 && millis() >= «mesgul¦busyUntil») {        // «görev boşta: bir jeton al¦the task is free: take one token»
+    «jeton¦tokens»--;
+    «yapilan¦jobs»++;
+    «mesgul¦busyUntil» = millis() + 500;
+    «goster¦show»("«  ise basladi ¦  work begins »");
+  }
+  digitalWrite(13, millis() < «mesgul¦busyUntil»);
+
+  if («tik¦tick» == 29) {
+    Serial.print(«sayan¦counting» ? "«SAYAN  ¦COUNTING»" : "«IKILI  ¦BINARY  »");
+    Serial.print("«  haber ¦  news »"); Serial.print(«haber¦news»);
+    Serial.print("«  yapilan is ¦  jobs done »"); Serial.println(«yapilan¦jobs»);
+    «haber¦news» = «yapilan¦jobs» = 0;
+  }
+  «tik¦tick» = («tik¦tick» + 1) % 30;
+  delay(100);
+}
+:::
+
+«Bayrakla üç haberden iki iş çıkar: ilkini görev hemen alır, ikinci ile üçüncü tek bayrakta birleşir. Sayan semaforda üç haber üç iş eder.¦With the flag, three pieces of news make two jobs: the task takes the first at once, and the second and third melt into one flag. With the counting semaphore three pieces of news make three jobs.»
+
+## «Sık yapılan hatalar¦Common mistakes»
+
+| «Ne görürsün?¦What you see» | «Neden?¦Why?» | «Çare¦Cure» |
+|---|
+| «kuyruktan hep son mesaj çıkıyor: “değer 3, değer 3, değer 3”¦the queue always gives the last message: “value 3, value 3, value 3”» | «kuyruğa yazının kendisi değil, fonksiyonun içindeki dizinin **adresi** konmuş; dizi her çağrıda yeniden yazılıyor¦the **address** of an array inside a function went into the queue, not the text; the array is rewritten on every call» | «verinin kopyasını koy¦put a copy of the data in» |
+| «düğmeye 3 kez bastın, 2 iş yapıldı¦you pressed 3 times, 2 jobs were done» | «ikili semafor sayı tutmaz¦a binary semaphore does not count» | «sayan semafor ya da kuyruk¦a counting semaphore or a queue» |
+| «kesmede kuyruğa yazınca kart çöküyor¦the board crashes when an interrupt writes to the queue» | «`FromISR` ile bitmeyen işlev kullanılmış¦a function without `FromISR` was used» | «`xQueueSendFromISR`¦`xQueueSendFromISR`» |
+
+:::quiz «Tüketici ortalama olarak üreticiden yavaşsa daha uzun kuyruk işe yarar mı?¦If the consumer is slower than the producer on average, does a longer queue help?»
+- [ ] «Evet, yeterince uzun kuyruk her şeyi çözer.¦Yes, a queue that is long enough solves everything.» => «Yalnız dolma anını geciktirir. Giren çıkandan çoksa her kuyruk dolar.¦It only delays the moment when it is full. If more goes in than comes out, every queue fills up.»
+- [x] «Hayır; kuyruk yalnız geçici patlamaları karşılar.¦No; a queue only absorbs short bursts.» => «Doğru. Sürekli fazlalık varsa ya tüketiciyi hızlandırır ya da veriyi seyreltirsin.¦Right. If there is always too much, you make the consumer faster or send less data.»
+- [ ] «Hayır, kuyruklar en çok 6 veri tutar.¦No, queues hold 6 items at most.» => «6 bu programın seçimidir; boyu sen belirlersin.¦6 was the choice of this program; you set the length.»
+:::
+
+:::quiz «Düğme kesmesi ikili semafor veriyor. Görev meşgulken düğmeye 3 kez basıldı. Görev kaç basış görür?¦The interrupt of a button gives a binary semaphore. The button is pressed 3 times while the task is busy. How many presses does the task see?»
+- [ ] 3 => «Bayrak zaten kalkıktır; ikinci ve üçüncü haber iz bırakmaz.¦The flag is already up; the second and third news leave no trace.»
+- [x] 1 => «Evet. Sayı önemliyse sayan semafor ya da kuyruk kullanılır.¦Yes. If the number matters, use a counting semaphore or a queue.»
+- [ ] 0 => «Bayrak ilk basışta kalktı ve görev dönünce onu görür.¦The flag went up with the first press, and the task sees it when it comes back.»
+:::
+
+## «Kısaca¦In short»
+- «Kuyruk veri taşır: ilk giren ilk çıkar.¦A queue carries data: first in, first out.»
+- «Semafor yalnız “oldu” der.¦A semaphore only says “it happened”.»
+- «Boş kuyrukta alan uyur, dolu kuyrukta koyan bekler ya da veriyi atar.¦At an empty queue the taker sleeps; at a full one the giver waits or throws the data away.»
+- «Kuyruk patlamayı karşılar, sürekli fazlalığı değil.¦A queue absorbs a burst, not a permanent surplus.»
+
+:::deep «Kuyruk boyu nasıl hesaplanır?¦How do you calculate the length of a queue?»
+«B ölçümlük bir patlama a aralıklarla gelsin, tüketici her birine c süresi harcasın (c > a) ve patlama başlarken boşta olsun. İlk ölçümü hemen alır; son ölçüm geldiğinde ⌊(B−1)·a/c⌋ tane daha almıştır.¦Let a burst of B items arrive at intervals a; the consumer needs the time c for each (c > a) and is idle when the burst begins. It takes the first item at once; when the last one arrives, it has taken ⌊(B−1)·a/c⌋ more.»
+
+:::math
+N ≥ B − 1 − ⌊(B − 1) · a / c⌋
+«B = 10, a = 40 ms, c ≈ 255 ms:     N ≥ 9 − ⌊360/255⌋ = 9 − 1 = 8¦B = 10, a = 40 ms, c ≈ 255 ms:     N ≥ 9 − ⌊360/255⌋ = 9 − 1 = 8»
+«kararlılık:   B · c ≤ patlama aralığı          10 × 255 ms = 2,55 s ≤ 3 s  ✓¦stability:   B · c ≤ time between bursts          10 × 255 ms = 2.55 s ≤ 3 s  ✓»
+«kuyruktaki en uzun bekleme ≈ N · c = 8 × 255 ms ≈ 2 s¦longest wait in the queue ≈ N · c = 8 × 255 ms ≈ 2 s»
+:::
+
+«Son satır unutulur: uzun kuyruk veri kaybını önler ama veriyi **yaşlandırır**. Denetim çevriminde 2 saniyelik ölçüm işe yaramaz; orada boyu 1 olan ve üstüne yazılan bir kuyruk (posta kutusu, `xQueueOverwrite`) doğru seçimdir.¦The last line is often forgotten: a long queue prevents loss, but the data gets **old**. In a control loop a measurement from 2 seconds ago is useless; there a queue of length 1 that is overwritten (a mailbox, `xQueueOverwrite`) is the right choice.»
+
+- «**Kopya ile taşıma.** FreeRTOS veriyi bayt bayt kuyruğa kopyalar; gönderen değişkeni hemen yeniden kullanabilir. Büyük bloklarda bir gösterici kopyalanır; o zaman belleğin sahibinin kim olduğu ve kimin geri vereceği yazılı olmalıdır.¦**Passing by copy.** FreeRTOS copies the data byte by byte into the queue; the sender can reuse its variable at once. For large blocks a pointer is copied; then it must be written down who owns the memory and who frees it.»
+- «**Kim uyanır?** Bekleyen birkaç görev varsa önceliği en yüksek olan; eşitlikte en uzun bekleyen.¦**Who wakes up?** If several tasks wait, the one with the highest priority; among equals the one that has waited longest.»
+:::end
+
+:::deep «Rastgele gelen iş: neden %90 doluluk çok fazladır?¦Work that arrives at random: why is a load of 90 % too much?»
+«Patlamanın düzeni belliyse yukarıdaki formül yeter. Ağ paketi, düğme, alarm gibi işler ise rastgele gelir. Tüketici her işe c süresi harcasın, doluluğu U olsun. Yeni gelen iş ortalama ne kadar bekler?¦If the pattern of the burst is known, the formula above is enough. Network packets, buttons and alarms arrive at random. Let the consumer need the time c for each job, and let its load be U. How long does a new job wait on average?»
+
+«İki şeyi bekler: kuyruktakileri ve o anda işlenmekte olanın kalanını. Kuyruktakilerin sayısı, geliş hızı ile beklemenin çarpımıdır (Little yasası: içeride 5 kişi varsa ve dakikada 1 kişi giriyorsa herkes ortalama 5 dakika kalıyordur). İşlenenin ortalama yarısı kalmıştır, o da U olasılıkla vardır:¦It waits for two things: those in the queue, and the rest of the one being served. The number in the queue is the arrival rate times the wait (Little's law: if 5 people are inside and 1 enters per minute, everybody stays 5 minutes on average). Of the job being served, half is left on average, and there is one with probability U:»
+
+:::math
+«W = (U/c)·W·c + U·c/2 = U·W + U·c/2        →        W = c · U / (2·(1 − U))¦W = (U/c)·W·c + U·c/2 = U·W + U·c/2        →        W = c · U / (2·(1 − U))»
+:::
+
+:::svg
+<svg viewBox="0 0 760 276"><path d="M96 224 526 224" stroke="var(--line)" stroke-width="1" fill="none" stroke-linejoin="round"/><text x="88" y="229" text-anchor="end" fill="var(--dim)" font-size="13">0</text><path d="M96 129 526 129" stroke="var(--line)" stroke-width="1" fill="none" stroke-linejoin="round"/><text x="88" y="134" text-anchor="end" fill="var(--dim)" font-size="13">5</text><path d="M96 34 526 34" stroke="var(--line)" stroke-width="1" fill="none" stroke-linejoin="round"/><text x="88" y="39" text-anchor="end" fill="var(--dim)" font-size="13">10</text><path d="M96 224 96 229" stroke="var(--dim)" stroke-width="1.5" fill="none" stroke-linejoin="round"/><text x="96" y="244" text-anchor="middle" fill="var(--dim)" font-size="13">«%0¦0 %»</text><path d="M203.5 224 203.5 229" stroke="var(--dim)" stroke-width="1.5" fill="none" stroke-linejoin="round"/><text x="203.5" y="244" text-anchor="middle" fill="var(--dim)" font-size="13">«%25¦25 %»</text><path d="M311 224 311 229" stroke="var(--dim)" stroke-width="1.5" fill="none" stroke-linejoin="round"/><text x="311" y="244" text-anchor="middle" fill="var(--dim)" font-size="13">«%50¦50 %»</text><path d="M418.5 224 418.5 229" stroke="var(--dim)" stroke-width="1.5" fill="none" stroke-linejoin="round"/><text x="418.5" y="244" text-anchor="middle" fill="var(--dim)" font-size="13">«%75¦75 %»</text><path d="M526 224 526 229" stroke="var(--dim)" stroke-width="1.5" fill="none" stroke-linejoin="round"/><text x="526" y="244" text-anchor="middle" fill="var(--dim)" font-size="13">«%100¦100 %»</text><path d="M96 34 96 224 526 224" stroke="var(--dim)" stroke-width="1.5" fill="none" stroke-linejoin="round"/><text x="96" y="25" text-anchor="start" fill="var(--dim)" font-size="13">«ortalama bekleme (iş süresi olarak)¦mean wait (in service times)»</text><path d="M96 224 169.1 222.1 229.3 219.7 280.9 216.8 323.9 213.3 358.3 209.1 388.4 203.8 409.9 198.3 422.8 193.9 431.4 190.3 440 186 448.6 180.7 461.5 170.2 470.1 160.4 474.4 154.3 483 138.5 487.3 127.9 491.6 114.7 495.9 97.8 500.2 75.2 504.5 43.5" stroke="var(--accent)" stroke-width="3" fill="none" stroke-linejoin="round"/><circle cx="311" cy="214.5" r="5" fill="var(--live)"/><circle cx="440" cy="186.4" r="5" fill="var(--live)"/><circle cx="483" cy="139.4" r="5" fill="var(--live)"/><circle cx="504.5" cy="47.1" r="5" fill="var(--live)"/><text x="311" y="264" text-anchor="middle" fill="var(--dim)" font-size="13">«tüketicinin doluluğu¦load of the consumer»</text><text x="546" y="76" text-anchor="start" fill="var(--ink)" font-size="14">«%95’te: 9,5 iş süresi¦at 95 %: 9.5 service times»</text><text x="546" y="144.4" text-anchor="start" fill="var(--ink)" font-size="14">«%90’da: 4,5¦at 90 %: 4.5»</text><text x="546" y="191.4" text-anchor="start" fill="var(--ink)" font-size="14">«%80’de: 2¦at 80 %: 2»</text><text x="546" y="219.5" text-anchor="start" fill="var(--ink)" font-size="14">«%50’de: 0,5¦at 50 %: 0.5»</text></svg>
+:::
+
+«Noktalar benzetimdir, eğri formüldür. Kayıp binde birin altında kalsın dersen gereken kuyruk boyu da aynı biçimde tırmanır:¦The dots are a simulation, the curve is the formula. The queue length needed to keep losses below one in a thousand climbs in the same way:»
+
+| «Doluluk¦Load» | «%50¦50 %» | «%80¦80 %» | «%90¦90 %» | «%95¦95 %» |
+|---|
+| «gereken yer¦places needed» | 5 | 12 | 22 | 39 |
+| «ortalama bekleme¦mean wait» | «0,5 c¦0.5 c» | «2,0 c¦2.0 c» | «4,5 c¦4.5 c» | «9,5 c¦9.5 c» |
+
+«Son %5'lik kazanç, beklemeyi iki katına çıkarır. Tepki süresi önemliyse rastgele iş alan bir görevi %70'in üstüne doldurma (orada ortalama bekleme 1,2 c'dir). Kesin üst sınır gerekiyorsa ortalama yetmez; oraya [yanıt süresi hesabı](lesson:09-03-priority) gerekir.¦The last 5 % of use double the wait. If response time matters, do not load a task that receives random work above 70 % (there the mean wait is 1.2 c). If you need a hard upper limit, the average is not enough; that takes the [response time calculation](lesson:09-03-priority).»
+:::end
+
+:::deep «Kesmeden göreve: işi ertelemek¦From interrupt to task: deferring the work»
+:::svg
+<svg viewBox="0 0 760 200"><rect x="338" y="34" width="30" height="150" rx="0" fill="var(--on)"/><text x="158" y="62" text-anchor="end" fill="var(--ink)" font-size="13">«kesme (ISR)¦interrupt (ISR)»</text><path d="M170 72 730 72" stroke="var(--line)" stroke-width="1.5" fill="none" stroke-linejoin="round"/><text x="158" y="110" text-anchor="end" fill="var(--ink)" font-size="13">«işleyen görev (yüksek)¦handling task (high)»</text><path d="M170 120 730 120" stroke="var(--line)" stroke-width="1.5" fill="none" stroke-linejoin="round"/><text x="158" y="158" text-anchor="end" fill="var(--ink)" font-size="13">«öteki görev (düşük)¦other task (low)»</text><path d="M170 168 730 168" stroke="var(--line)" stroke-width="1.5" fill="none" stroke-linejoin="round"/><rect x="338" y="46" width="30" height="26" rx="2" fill="var(--bad)"/><rect x="368" y="94" width="170" height="26" rx="2" fill="var(--accent)"/><rect x="170" y="142" width="168" height="26" rx="2" fill="var(--good)"/><rect x="538" y="142" width="192" height="26" rx="2" fill="var(--good)"/><text x="380" y="62" text-anchor="start" fill="var(--ink)" font-size="13">«yalnız haber ver¦only pass the news»</text><text x="550" y="111" text-anchor="start" fill="var(--ink)" font-size="13">«asıl iş burada¦the real work happens here»</text><path d="M353 20 353 36" stroke="var(--live)" stroke-width="3" fill="none" stroke-linejoin="round"/><path d="M353 42L348.5 33L357.5 33Z" fill="var(--live)"/><text x="366" y="30" text-anchor="start" fill="var(--ink)" font-size="14">«olay¦event»</text></svg>
+:::
+
+«Kesme içinde yalnız “oldu” denir, uzun iş bir göreve bırakılır. FreeRTOS'ta kesmeden yalnız `...FromISR` ile biten işlevler çağrılır; bunlar beklemez. Uyanan görev, kesilen görevden öncelikliyse `portYIELD_FROM_ISR` kesmenin **doğrudan ona** dönmesini sağlar; yazmazsan görev bir sonraki tıka kadar gecikebilir.¦The interrupt only says “it happened”; the long work is left to a task. From an interrupt, only the FreeRTOS functions that end in `...FromISR` may be called; they never wait. If the woken task has a higher priority than the interrupted one, `portYIELD_FROM_ISR` makes the interrupt return **directly to it**; without it the task may be late by up to one tick.»
+
+«Bu dersteki ESP32 programlarını yalnız derleyici sınadı (Arduino-ESP32 4.0.0); gerçek kartta denenmediler.¦The ESP32 programs in this lesson were checked by the compiler only (Arduino-ESP32 4.0.0); they were not tried on a real board.»
+
+```
+// ESP32 (Arduino-ESP32 4.0.0)
+struct «Olcum¦Reading» { uint32_t ms; int «deger¦value»; };
+QueueHandle_t «kuyruk¦queue»;
+SemaphoreHandle_t «olay¦pressed»;
+
+void IRAM_ATTR «dugme¦onButton»() {                               // «kesme: yalnız haber ver¦interrupt: only pass the news»
+  BaseType_t «uyandi¦woken» = pdFALSE;
+  xSemaphoreGiveFromISR(«olay¦pressed», &«uyandi¦woken»);
+  portYIELD_FROM_ISR(«uyandi¦woken»);
+}
+
+void «dugmeGorevi¦buttonTask»(void *) {
+  for (;;) if (xSemaphoreTake(«olay¦pressed», portMAX_DELAY) == pdTRUE) Serial.println("button");
+}
+
+void «olcenGorev¦measureTask»(void *) {
+  for (;;) {
+    «Olcum¦Reading» o = { millis(), analogRead(34) };
+    if (xQueueSend(«kuyruk¦queue», &o, 0) != pdTRUE) Serial.println("queue full");   // «beklemeden dene, doluysa at¦try without waiting, drop if full»
+    vTaskDelay(pdMS_TO_TICKS(100));
+  }
+}
+
+void «yazanGorev¦printTask»(void *) {
+  «Olcum¦Reading» o;
+  for (;;) if (xQueueReceive(«kuyruk¦queue», &o, pdMS_TO_TICKS(1000)) == pdTRUE) Serial.printf("%lu ms: %d\n", (unsigned long)o.ms, o.«deger¦value»);
+           else Serial.println("«1 s veri yok¦no data for 1 s»");     // «süre dolması da bir haberdir¦a timeout is news as well»
+}
+
+void setup() {
+  Serial.begin(115200);
+  «kuyruk¦queue» = xQueueCreate(8, sizeof(«Olcum¦Reading»));
+  «olay¦pressed» = xSemaphoreCreateBinary();
+  if (!«kuyruk¦queue» || !«olay¦pressed») { Serial.println("«bellek yetmedi¦out of memory»"); return; }
+  pinMode(0, INPUT_PULLUP);                            // «çoğu kartta BOOT düğmesi¦the BOOT button on most boards»
+  attachInterrupt(0, «dugme¦onButton», FALLING);
+  xTaskCreate(«dugmeGorevi¦buttonTask», "button", 3072, nullptr, 3, nullptr);
+  xTaskCreate(«olcenGorev¦measureTask», "measure", 3072, nullptr, 2, nullptr);
+  xTaskCreate(«yazanGorev¦printTask», "print", 4096, nullptr, 1, nullptr);
+}
+
+void loop() { vTaskDelay(portMAX_DELAY); }
+```
+
+- «Bekleyen tek bir görevse **görev bildirimi** (`vTaskNotifyGiveFromISR`) aynı işi ayrı bir nesne olmadan, daha hızlı ve daha az RAM ile yapar.¦If only one task waits, a **task notification** (`vTaskNotifyGiveFromISR`) does the same without a separate object, faster and with less RAM.»
+- «Her karakter için kuyruğa kesmeden yazmak, hızlı seri portta sistemi boğar. Karakterler halka tampona (ya da DMA'ya) alınır, göreve yalnız satır bitince haber verilir.¦Writing every character from the interrupt into a queue chokes the system on a fast serial port. Collect the characters in a ring buffer (or with DMA) and tell the task only when a line is complete.»
+:::end
+
+:::deep «Hangi araç ne zaman?¦Which tool, and when?»
+| «İhtiyaç¦Need» | «Araç¦Tool» | «Not¦Note» |
+|---|
+| «sırayla işlenecek veri¦data to be handled in order» | «kuyruk¦queue» | «her eleman aynı boyda, kopyalanır¦all items of the same size, copied» |
+| «yalnız en yeni değer¦only the newest value» | «posta kutusu (boy 1)¦mailbox (length 1)» | «`xQueueOverwrite` yazar, `xQueuePeek` okur ve yerinde bırakır¦`xQueueOverwrite` writes, `xQueuePeek` reads and leaves it there» |
+| «tek görevi uyandırmak¦waking one task» | «görev bildirimi¦task notification» | «ayrı nesne yok; en hızlısı¦no separate object; the fastest» |
+| «olayları saymak, N eşit kaynak¦counting events, N equal resources» | «sayan semafor¦counting semaphore» | «sıfırsa bekletir¦makes the task wait at zero» |
+| «birkaç olayı birlikte beklemek¦waiting for several events together» | «olay grubu¦event group» | «“A **ve** B” ya da “A **veya** B”¦“A **and** B” or “A **or** B”» |
+| «aynı anda birkaç kuyruk¦several queues at once» | «kuyruk kümesi¦queue set» | «çoğu zaman tek kuyruk + tür alanı daha basit¦one queue with a type field is mostly simpler» |
+| «büyük blok¦a large block» | «gösterici taşıyan kuyruk¦queue of pointers» | «belleği kim geri verecek, yazılı olsun¦write down who frees the memory» |
+
+«Olay grubu örneği: ağ **ve** saat hazır olmadan kayıt başlamasın.¦An example of an event group: logging must not start before the network **and** the clock are ready.»
+
+```
+// ESP32 (Arduino-ESP32 4.0.0)
+#include <freertos/event_groups.h>
+const EventBits_t «AG¦NET» = 1 << 0, «SAAT¦CLOCK» = 1 << 1;
+EventGroupHandle_t «hazir¦ready»;
+
+void «agGorevi¦netTask»(void *)     { delay(800);  xEventGroupSetBits(«hazir¦ready», «AG¦NET»);   vTaskDelete(nullptr); }
+void «saatGorevi¦clockTask»(void *) { delay(1500); xEventGroupSetBits(«hazir¦ready», «SAAT¦CLOCK»); vTaskDelete(nullptr); }
+
+void «kayitGorevi¦logTask»(void *) {
+  EventBits_t b = xEventGroupWaitBits(«hazir¦ready», «AG¦NET» | «SAAT¦CLOCK», pdFALSE, pdTRUE, pdMS_TO_TICKS(5000));   // «ikisini de bekle, en çok 5 s¦wait for both, 5 s at most»
+  bool «tamam¦ok» = (b & («AG¦NET» | «SAAT¦CLOCK»)) == («AG¦NET» | «SAAT¦CLOCK»);
+  Serial.println(«tamam¦ok» ? "«kayit basliyor¦logging starts»" : "«hazir olmayan var¦something is not ready»");
+  vTaskDelete(nullptr);
+}
+
+void setup() {
+  Serial.begin(115200);
+  «hazir¦ready» = xEventGroupCreate();
+  if (!«hazir¦ready») return;
+  xTaskCreate(«kayitGorevi¦logTask», "log", 4096, nullptr, 1, nullptr);
+  xTaskCreate(«agGorevi¦netTask», "net", 2048, nullptr, 1, nullptr);
+  xTaskCreate(«saatGorevi¦clockTask», "clock", 2048, nullptr, 1, nullptr);
+}
+
+void loop() { vTaskDelay(portMAX_DELAY); }
+```
+:::end
+
+:::deep «Baştan sona örnek ve alıştırmalar¦A worked example and exercises»
+«**Örnek: seri porttan gelen konum verisi.** Bir modül 115200 baudla 480 baytlık bir paketi art arda yollar. Okuyan görev 20 ms'de bir uyanır. Ara bellek kaç bayt olmalı?¦**Example: position data on the serial port.** A module sends a packet of 480 bytes at 115200 baud without a break. The reading task wakes every 20 ms. How many bytes must the buffer hold?»
+
+:::math
+«115200 baud = 11 520 bayt/s   →   20 ms'de 230 bayt¦115200 baud = 11,520 bytes/s   →   230 bytes in 20 ms»
+«görev bir kez gecikirse (40 ms):   460 bayt   →   512 baytlık halka tampon¦if the task is late once (40 ms):   460 bytes   →   a ring buffer of 512 bytes»
+«her baytta kuyruğa yazan kesme:   saniyede 11 520 kez¦an interrupt that writes to a queue per byte:   11,520 times a second»
+:::
+
+«Bayt başına kuyruk yerine halka tampon seç: 20 ms'de bir bakan görev saniyede 11 520 değil, 50 kez uyanır. Kesme paket bitince **tek** bildirim verirse görev paket başına bir kez uyanır; ama o zaman paketin tamamı (480 bayt) tamponda bekler ve 512'den geriye 32 baytlık, yani 2,8 ms'lik pay kalır.¦Instead of a queue per byte, choose a ring buffer: a task that looks every 20 ms wakes 50 times a second, not 11,520. If the interrupt gives **one** notification at the end of the packet, the task wakes once per packet; but then the whole packet (480 bytes) waits in the buffer, and of the 512 bytes only 32 are left as a margin, which is 2.8 ms.»
+
+«**Orta.** 115200 baudla 32 baytlık bir patlama geliyor (bayt başına 87 µs). Tüketici bir baytı 200 µs'de işliyor. Kuyruk kaç yerli olmalı?¦**Medium.** A burst of 32 bytes arrives at 115200 baud (87 µs per byte). The consumer needs 200 µs per byte. How many places does the queue need?»
+
+:::math
+N ≥ 31 − ⌊31 · 87 / 200⌋ = 31 − 13 = 18
+:::
+
+«*Yanıt:* 18; bayt bayt benzetim de 18 verdi. Bir patlamanın başından ötekinin başına en az 32 · 200 µs = 6,4 ms geçmelidir, yoksa kuyruk her patlamada biraz daha dolar.¦*Answer:* 18; a byte-by-byte simulation gave 18 as well. From the start of one burst to the start of the next at least 32 · 200 µs = 6.4 ms must pass, or the queue fills a little more with every burst.»
+
+«**Zor.** Bu dersteki `koy` işlevi kuyruk dolunca **yeni** veriyi atar. Bir denetim çevriminde hangisi daha doğru: yeniyi mi atmak, en eskiyi mi? `koy`'u değiştir.¦**Hard.** When the queue is full, the function `put` of this lesson throws away the **new** data. Which is better in a control loop: dropping the new or the oldest? Change `put`.»
+
+```
+void «koy¦put»(const «Mesaj¦Message» &m) {
+  if («dolu¦used» == «BOY¦LENGTH») {                 // «doluysa en eskiyi çıkar¦if full, remove the oldest»
+    «bas¦first» = («bas¦first» + 1) % «BOY¦LENGTH»;
+    «dolu¦used»--;
+    «atilan¦dropped»++;
+  }
+  «yer¦slots»[(«bas¦first» + «dolu¦used») % «BOY¦LENGTH»] = m;
+  «dolu¦used»++;
+}
+```
+
+«*Yanıt:* Denetimde en eski veri değersizdir; yeni gelmelidir. Olay kaydında ise tam tersi olabilir: bir arızanın **ilk** satırları en değerlisidir, onları ezme. İki durumda da `atilan` sayacı kalmalı: sessiz kayıp, kayıptan kötüdür. Dikkat: `bas`'ı artık koyan taraf da değiştiriyor; koyan kesmeyse [kilitsiz halka tampon](lesson:04-06-event-queue) kuralı bozulur ve kritik bölge gerekir.¦*Answer:* In control the oldest data is worthless; the new must come in. In an event log it can be the other way round: the **first** lines of a fault are the most valuable, do not overwrite them. In both cases keep the counter `dropped`: a silent loss is worse than a loss. Note that the putting side now changes `first` too; if it is an interrupt, the rule of the [ring buffer without a lock](lesson:04-06-event-queue) is broken, and a critical section is needed.»
+:::end
+
+:::sources
+- FreeRTOS, *Mastering the FreeRTOS Real Time Kernel*, «bölüm 5.2 "Characteristics of a Queue", 5.5 "Large or Variable Sized Data", 5.6 "Queue Sets", 5.7 "Mailbox"¦sections 5.2 "Characteristics of a Queue", 5.5 "Large or Variable Sized Data", 5.6 "Queue Sets", 5.7 "Mailbox"» <https://github.com/FreeRTOS/FreeRTOS-Kernel-Book/blob/main/ch05.md>
+- FreeRTOS, *Mastering the FreeRTOS Real Time Kernel*, «bölüm 7.2, 7.4, 7.5 ve 7.7.2¦sections 7.2, 7.4, 7.5 and 7.7.2» <https://github.com/FreeRTOS/FreeRTOS-Kernel-Book/blob/main/ch07.md>
+- FreeRTOS, *Mastering the FreeRTOS Real Time Kernel*, «bölüm 10.2 "Task Notifications; Benefits and Limitations"¦section 10.2 "Task Notifications; Benefits and Limitations"» <https://github.com/FreeRTOS/FreeRTOS-Kernel-Book/blob/main/ch10.md>
+- FreeRTOS, *Mastering the FreeRTOS Real Time Kernel*, «bölüm 9.2 "Characteristics of an Event Group" ve 9.3¦sections 9.2 "Characteristics of an Event Group" and 9.3» <https://github.com/FreeRTOS/FreeRTOS-Kernel-Book/blob/main/ch09.md>
+:::

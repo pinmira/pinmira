@@ -1,0 +1,399 @@
+track: python
+title: «Hata bulmak ve ayakta kalmak¦Finding faults and staying alive»
+goal: «Bir hata yazısından yeri ve nedeni okuyabilir, programını hatadan sonra güvenle sürdürebilir ve işlevlerini kart olmadan sınayabilirsin.¦You can read place and reason from an error report, let your program go on safely after a fault, and test your functions without a board.»
+minutes: 17
+words: «İz sürme yazısı¦Traceback» = «Hata olunca basılan, hatanın yolunu gösteren satırlar¦The lines printed on an error that show the way to it»; «İstisna¦Exception» = «Python'un “bunu yapamıyorum” diye fırlattığı nesne¦The object Python throws to say “I cannot do this”»; «Güvenli durum¦Safe state» = «Bir şey ters gidince kimseye zarar vermeyen durum: ısıtıcı kapalı, pompa durmuş¦The state that harms nobody when something goes wrong: heater off, pump stopped»; «Bekçi¦Watchdog» = «Program susarsa kartı yeniden başlatan sayaç¦A counter that restarts the board when the program goes silent»
+---
+«Dedektif odaya girer ve ayak izlerine bakar: burada durmuş, şuradan gelmiş, kapıdan girmiş. Python da bir hata olunca ayak izi bırakır. O yazı seni azarlamak için değil, **nereye bakacağını söylemek** için vardır.¦A detective enters the room and looks at the footprints: here he stood, from there he came, through that door he entered. Python leaves footprints too when there is an error. The report is not there to scold you but to **tell you where to look**.»
+
+:::svg
+<svg viewBox="0 0 760 214">
+<rect x="16" y="16" width="430" height="182" rx="10" fill="var(--side)" stroke="var(--line)" stroke-width="2"/>
+<g font-size="14" font-family="Consolas, monospace" fill="var(--ink)"><text x="32" y="44">Traceback (most recent call last):</text><text x="32" y="74">  File "main.py", line 15, in &lt;module&gt;</text><text x="32" y="104">  File "main.py", line 11, in report</text><text x="32" y="134">  File "main.py", line 7, in ohms</text></g><text x="32" y="176" font-size="14" font-family="Consolas, monospace" fill="var(--bad)" font-weight="600">ZeroDivisionError: divide by zero</text>
+<g stroke-width="2.5" fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="M512 171H456M464 164l-8 7 8 7" stroke="var(--bad)"/><path d="M512 129H456M464 122l-8 7 8 7" stroke="var(--accent)"/><path d="M512 84H456M464 77l-8 7 8 7" stroke="var(--dim)"/></g>
+<g font-size="15" fill="var(--ink)"><text x="522" y="176">«1. NE oldu?¦1. WHAT happened?»</text><text x="522" y="134">«2. NEREDE? 7. satır¦2. WHERE? line 7»</text><text x="522" y="89">«3. Oraya nasıl gelindi?¦3. How did we get there?»</text></g>
+<text x="522" y="44" font-size="14" fill="var(--dim)">«aşağıdan yukarı oku¦read from the bottom up»</text>
+</svg>
+:::
+
+## «Dene: ayak izini oku¦Try it: read the footprints»
+«**A0**'daki [gerilimden](lesson:14-05-adc-pwm) bir direnç hesaplanıyor. Kaydırıcı 0'dayken sıfıra bölme olur. Program hatayı yakalar, izini yazar ve **ölmez**. En alttaki iki satıra bak: ne oldu, hangi satırda?¦A resistance is calculated from the [voltage](lesson:14-05-adc-pwm) on **A0**. With the slider at 0 there is a division by zero. The program catches the error, prints the footprints and does **not die**. Look at the last two lines: what happened, and in which line?»
+
+:::py A0
+import sys, time
+from machine import ADC
+
+sensor = ADC(26)
+
+def ohms(raw):
+    return 10000 * (65535 - raw) // raw     # «raw 0 ise bölünemez¦cannot be divided if raw is 0»
+
+def report():
+    raw = sensor.read_u16()
+    print('«ham¦raw»', raw, '  ohm', ohms(raw))
+
+while True:
+    try:
+        report()
+    except ZeroDivisionError as e:          # «yalnız bu hatayı yakala¦catch only this error»
+        sys.print_exception(e)              # «ayak izini yaz¦print the footprints»
+    time.sleep_ms(700)
+:::
+
+## «Dene ve düş, ama yumuşak düş¦Try, and fall softly»
+«`try` “bunu dene”, `except` “olmazsa şunu yap”, `else` “olduysa bunu yap”, `finally` “ne olursa olsun yap” demektir.¦`try` says “try this”, `except` “if it fails do that”, `else` “if it worked do this”, `finally` “do this whatever happens”.»
+
+:::svg
+<svg viewBox="0 0 760 178">
+<g fill="var(--side)" stroke-width="2.5"><rect x="16" y="62" width="150" height="56" rx="10" stroke="var(--accent)"/><rect x="300" y="16" width="170" height="56" rx="10" stroke="var(--good)"/><rect x="300" y="108" width="170" height="56" rx="10" stroke="var(--bad)"/><rect x="594" y="62" width="150" height="56" rx="10" stroke="var(--accent)"/></g>
+<g fill="var(--ink)" font-size="15" font-weight="600" text-anchor="middle" font-family="Consolas, monospace"><text x="91" y="86">try</text><text x="385" y="40">else</text><text x="385" y="132">except</text><text x="669" y="86">finally</text></g>
+<g fill="var(--dim)" font-size="13" text-anchor="middle"><text x="91" y="106">«algılayıcıyı oku¦read the sensor»</text><text x="385" y="60">«değeri kullan¦use the value»</text><text x="385" y="152">«ısıtıcıyı kapat¦heater off»</text><text x="669" y="106">«her durumda¦in any case»</text></g>
+<g stroke-width="2.5" fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="M172 78L292 46M283 42l9 4-6 8" stroke="var(--good)"/><path d="M172 102L292 134M286 126l6 8-9 4" stroke="var(--bad)"/><path d="M476 46L586 78M580 70l6 8-9 4" stroke="var(--good)"/><path d="M476 134L586 102M577 98l9 4-6 8" stroke="var(--bad)"/></g>
+<g font-size="13"><text x="218" y="48" text-anchor="end" fill="var(--good)">«oldu¦it worked»</text><text x="218" y="138" text-anchor="end" fill="var(--bad)">«olmadı¦it failed»</text></g>
+</svg>
+:::
+
+«Isıtıcı (**GP15**) 20 derecenin altında açılır. **GP14**'ü basılı tut: algılayıcının teli koptu. Yanlış olan, eski değerle ısıtmayı sürdürmektir; doğru olan **güvenli duruma** geçmektir.¦The heater (**GP15**) goes on below 20 degrees. Hold **GP14**: the wire of the sensor is broken. Going on heating with the old value would be wrong; the right thing is to go to the **safe state**.»
+
+:::py A0 GP14
+import time
+from machine import ADC, Pin
+
+class SensorError(Exception):               # «kendi hata türün: bir satır yeter¦your own kind of error: one line is enough»
+    pass
+
+heater = Pin(15, Pin.OUT, value=0)
+sensor = ADC(26)
+wire = Pin(14, Pin.IN, Pin.PULL_UP)         # «basılı: tel kopuk¦pressed: the wire is broken»
+
+def read():
+    if wire.value() == 0:
+        raise SensorError('«yanit yok¦no answer»')   # «uydurma, söyle¦do not invent a value, say it»
+    return sensor.read_u16() * 40 // 65535
+
+faults = 0
+while True:
+    try:
+        degrees = read()
+    except SensorError as e:
+        heater.off()                        # «güvenli durum¦safe state»
+        faults += 1
+        print('«ARIZA¦FAULT»', faults, '-', e, '«- isitici kapali¦- heater off»')
+    else:
+        heater.value(degrees < 20)
+        print(degrees, 'C  «isitici¦heater»', heater.value())
+    time.sleep_ms(500)
+:::
+
+## «Kart olmadan sına¦Test without a board»
+«Hesap yapan bir işlev pin bilmek zorunda değildir. Öyleyse ona bildiğin sayıları ver, yanıtı karşılaştır. Aşağıda altı soru var ve iki yanıt yanlış:¦A function that calculates does not need to know a pin. So give it numbers you know and compare the answer. Here are six questions, and two answers are wrong:»
+
+:::py
+def percent(raw):                           # «0-65535 → %0-100; -1: ölçülemedi¦0-65535 → 0-100 %; -1: could not measure»
+    if raw < 3000 or raw > 62000:
+        return -1
+    return (raw - 10000) * 100 // 45000
+
+CHECKS = (                                  # «soru, girilen, beklenen¦question, input, expected»
+    ('«tam ortasi  ¦the middle   »', 32500, 50),
+    ('«kupkuru     ¦bone dry     »', 10000, 0),
+    ('«daha da kuru¦even drier   »', 9000, 0),
+    ('«sirilsiklam ¦soaking wet  »', 55000, 100),
+    ('«daha da islak¦even wetter  »', 60000, 100),
+    ('«tel kopuk   ¦broken wire  »', 0, -1),
+)
+
+wrong = 0
+for name, given, want in CHECKS:
+    got = percent(given)
+    if got != want:
+        wrong += 1
+    print('«tamam¦ok   »' if got == want else '«HATA ¦FAIL »', name, got, '«  beklenen¦  expected»', want)
+print(wrong, '«yanlis¦wrong»')
+:::
+
+:::task
+«`percent` işlevini, son satır “0 yanlis” yazana kadar düzelt; testlere dokunma. İpucu: `min` ve `max`. Sonra kendi testini ekle: 62 000 ne vermeli, 62 001 ne vermeli?¦Repair the function `percent` until the last line says “0 wrong”; do not touch the tests. A hint: `min` and `max`. Then add tests of your own: what should 62,000 give, and what 62,001?»
+:::
+
+:::warn
+«`except:` satırını tek başına yazma. O, yazım hatanı da, Ctrl+C'yi de yutar; program bozuk ama sessiz çalışır. Hangi hatayı beklediğini adıyla yaz.¦Do not write `except:` all by itself. It swallows your typing errors and Ctrl+C as well; the program runs, broken but silent. Name the error you expect.»
+:::
+
+:::quiz «Bir hata yazısında önce nereye bakarsın?¦Where do you look first in an error report?»
+- [ ] «En üste; ilk satır en önemlisidir.¦At the top; the first line is the most important.» => «İlk satır her zaman aynıdır: “Traceback”.¦The first line is always the same: “Traceback”.»
+- [x] «En alta: ne olduğu orada yazar, yeri bir üst satırda.¦At the bottom: it says what happened, and the line above says where.» => «Doğru. Yukarıdakiler oraya nasıl gelindiğini anlatır.¦Right. The lines above tell how the program got there.»
+- [ ] «Dosyanın son satırına.¦At the last line of my file.» => «Hata dosyanın herhangi bir yerinde olabilir; satır numarası yazıdadır.¦The error can be anywhere in the file; the number is in the report.»
+:::
+
+:::quiz «Algılayıcı yanıt vermiyor. Isıtma programı ne yapmalı?¦The sensor does not answer. What should a heating program do?»
+- [ ] «Son bilinen sıcaklıkla sürmeli.¦Go on with the last known temperature.» => «O sayı bir saat önce doğru olabilir; ısıtıcı bu arada odayı yakabilir.¦That number may have been right an hour ago; meanwhile the heater can overheat the room.»
+- [ ] «0 derece saymalı.¦Take it as 0 degrees.» => «0 “çok soğuk” demektir, ısıtıcıyı sonuna kadar açar: en tehlikeli yanıt.¦0 means “very cold” and switches the heater on for good: the most dangerous answer.»
+- [x] «Isıtıcıyı kapatmalı ve arızayı göstermeli.¦Switch the heater off and show the fault.» => «Evet. Bilmiyorsan güvenli duruma geç ve söyle.¦Yes. If you do not know, go to the safe state and say so.»
+:::
+
+:::quiz «Bütün testler geçti. Program hatasız mı?¦All tests passed. Is the program free of errors?»
+- [ ] «Evet, testler bunu kanıtlar.¦Yes, the tests prove it.» => «Yalnız sorduğun soruları kanıtlar. Sormadığın durum açık kalır.¦They prove only the questions you asked. A case you did not ask about stays open.»
+- [x] «Hayır; sorduğum altı durumda doğru çalışıyor.¦No; it works in the six cases I asked about.» => «Doğru. Bu yüzden sorular sınırlardan seçilir: tam sınır, bir altı, bir üstü.¦Right. That is why the questions are chosen at the limits: exactly at the limit, one below, one above.»
+- [ ] «Bilinemez, bu yüzden test işe yaramaz.¦One cannot know, so tests are useless.» => «Altı doğru yanıt sıfırdan çok daha iyidir ve bir değişiklik bozduğunda hemen haber verir.¦Six right answers are much better than none, and they tell you at once when a change breaks something.»
+:::
+
+## «Sık görülen hatalar ve anlamları¦Common errors and what they mean»
+| «Yazan¦What it says» | «Çoğu zaman¦Usually» | «Bak¦Look at» |
+|---|
+| `SyntaxError: invalid syntax` | «`:` ya da parantez eksik¦a `:` or a bracket is missing» | «o satır **ve bir üstü**¦that line **and the one above**» |
+| `IndentationError: unexpected indent` | «boşluk sayısı tutmuyor¦the spaces do not match» | «satır başları¦the start of the lines» |
+| `NameError: name 'x' isn't defined` | «yazım hatası ya da eksik `import`¦a typing error, or a missing `import`» | «adın yazılışı¦the spelling» |
+| `TypeError: unsupported types for __add__: 'int', 'str'` | «sayı ile yazı toplanmış¦a number added to a text» | `str(n)`, `int(s)` |
+| `IndexError: list index out of range` | «10 elemanlı listede 10. sıra; sayma 0'dan başlar¦place 10 in a list of 10; counting starts at 0» | `len(x) - 1` |
+| `OSError: [Errno 5] EIO` | «[I2C parçası](lesson:14-07-wires) yanıt vermiyor¦an [I2C part](lesson:14-07-wires) does not answer» | «kablo, besleme, adres¦wires, supply, address» |
+| `OSError: [Errno 2] ENOENT` | «dosya yok¦no such file» | `os.listdir()` |
+| `MemoryError` | «bitişik yer kalmadı¦no gap large enough» | [«bellek dersi¦the lesson on memory»](lesson:14-11-memory-speed) |
+
+## «Kısaca¦In short»
+- «Hata yazısını alttan oku: ne, nerede, nasıl.¦Read the report from the bottom: what, where, how.»
+- «Beklediğin hatayı adıyla yakala ve güvenli duruma geç.¦Catch the error you expect by its name and go to the safe state.»
+- «Ölçemediysen uydurma, “ölçemedim” de.¦If you could not measure, do not invent; say “I could not”.»
+- «Hesabı pinden ayır; o zaman masada sınanır.¦Keep the calculation apart from the pins; then it can be tested at your desk.»
+
+:::deep «Hata ağacı: neyi, nerede yakalamalı?¦The tree of errors: what to catch, and where?»
+
+```
+BaseException
+ ├── KeyboardInterrupt        «Ctrl+C¦Ctrl+C»
+ ├── SystemExit               sys.exit()
+ ├── asyncio.CancelledError   «görev iptal edildi¦a task was cancelled»
+ └── Exception                «“except Exception” buradan aşağısını yakalar¦“except Exception” catches from here down»
+      ├── OSError             «.errno: 2 ENOENT, 5 EIO, 19 ENODEV, 110 ETIMEDOUT¦.errno: 2 ENOENT, 5 EIO, 19 ENODEV, 110 ETIMEDOUT»
+      ├── ValueError, TypeError, IndexError, KeyError, ZeroDivisionError ...
+      └── MemoryError, RuntimeError
+```
+
+«Bu ağaçtan üç kural çıkar:¦Three rules follow from this tree:»
+
+1. «**Dar yakala, yakında yakala.** Tek ölçümü saran `except OSError` neyin bozulduğunu bilir. Bütün programı saran bir `except Exception` yalnız kaydedip yeniden başlatabilir; ikisine de yer vardır.¦**Catch narrowly and close by.** An `except OSError` around one reading knows what broke. An `except Exception` around the whole program can only write it down and restart; both have their place.»
+2. «**`try`'ı kısa tut.** İçinde yalnız hata verebilecek satır dursun; gerisi `else`'e. Yoksa kendi yazım hatanı “algılayıcı arızası” sanırsın.¦**Keep the `try` short.** Only the line that can fail belongs into it, the rest goes to `else`. Otherwise you take your own typing error for a “sensor fault”.»
+3. «**Yutma, çevir.** Alt katın hatasını üst katın diline çevir: `except OSError as e: raise SensorError('soil') from e`.¦**Do not swallow, translate.** Turn an error of the lower layer into the words of the upper one: `except OSError as e: raise SensorError('soil') from e`.»
+
+«**Bedeli.** Benzetilen Pico'da hata çıkmayan bir `try` 1,0 µs, fırlatılıp yakalanan bir hata 37 µs tuttu. Yani `try` koymaktan korkma, ama hatayı saniyede binlerce kez olağan bir yol gibi kullanma.¦**The price.** On the simulated Pico a `try` without an error cost 1.0 µs, an error thrown and caught 37 µs. So do not be afraid of a `try`, but do not use errors as an ordinary path thousands of times a second.»
+
+- «**`assert` ile neyi sınarsın?** Yalnız “bu asla olmamalı” dediğin şeyi. `micropython.opt_level(1)`'den sonra çevrilen dosyalarda `assert` satırları hiç yoktur (denedik); algılayıcı denetimini onunla yazma.¦**What is `assert` for?** Only for what “must never happen”. In files translated after `micropython.opt_level(1)` the `assert` lines do not exist at all (we tried it); do not check a sensor with it.»
+- «**[Kesme](lesson:14-06-ticks-irq) içindeki hata** ana programa ulaşmaz, yalnız yazdırılır. Donanım kesmesinde (`hard=True`) yeni nesne kurulamadığı için önceden yer ayır: `micropython.alloc_emergency_exception_buf(100)`.¦**An error inside an [interrupt](lesson:14-06-ticks-irq)** does not reach the main program, it is only printed. In a hard interrupt (`hard=True`) no new object can be made, so reserve room beforehand: `micropython.alloc_emergency_exception_buf(100)`.»
+:::end
+
+:::deep «Kara kutu: çökmenin izini dosyada bırak¦The black box: leave the traces of a crash in a file»
+«Kart bahçede, bilgisayar evde. Gece üçte çıkan hatanın yazısını kimse görmez; dosyaya yazılırsa sabah okunur. Program üç iş yapar, ikincisi bozuktur. Günlük 1500 baytı geçince eski parça atılır ([neden?](lesson:14-08-files)), en son çökmenin tam izi ayrı dosyada durur.¦The board is in the garden, the computer in the house. Nobody sees the report of an error at three in the morning; written to a file, it can be read at breakfast. The program does three jobs, the second is broken. When the log grows beyond 1500 bytes, the old part is thrown away ([why?](lesson:14-08-files)), and the full footprints of the last crash stay in a file of their own.»
+
+:::py
+import os, sys, time
+
+LIMIT = 1500
+
+def log(text):
+    with open('log.txt', 'a') as f:
+        f.write('%7.2f %s\n' % (time.ticks_ms() / 1000, text))
+        size = f.tell()
+    if size > LIMIT:
+        os.rename('log.txt', 'log.old')
+
+def guarded(name, job):                     # «her işi aynı eldivenle tut¦hold every job with the same glove»
+    try:
+        job()
+        log(name + ' ok')
+    except Exception as e:
+        log('%s FAILED: %r' % (name, e))
+        with open('crash.txt', 'w') as f:
+            sys.print_exception(e, f)       # «ayak izi ekrana değil, dosyaya¦the footprints go to the file, not to the screen»
+
+def measure():
+    pass
+
+def send():
+    message = {'soil': 42}
+    return message['temp']                  # «böyle bir anahtar yok¦there is no such key»
+
+for name, job in (('measure', measure), ('send', send), ('measure', measure)):
+    guarded(name, job)
+
+for name in ('log.txt', 'crash.txt'):       # «sabah: kutuyu aç¦in the morning: open the box»
+    print('---', name)
+    with open(name) as f:
+        for line in f:
+            print(line.rstrip())
+:::
+
+- «**Ne yazmalı?** Zaman, iş, hata; ayrıca açılışta sürüm numarası, `machine.reset_cause()` ve `gc.mem_free()`. Yalnız “bir hata oldu” yazan bir günlük işe yaramaz.¦**What to write?** The time, the job, the error; at every start also the version, `machine.reset_cause()` and `gc.mem_free()`. A log that only says “an error occurred” is no use.»
+- «**Ne yazmamalı?** Parola ve kişisel bilgi. Günlüğü yardım isterken başkasına yollarsın.¦**What not to write?** Passwords and personal data. You will send the log to others when you ask for help.»
+- «**Durum değişince yaz**, her turda değil: “arıza başladı” ve “arıza bitti” iki satırdır, saniyede bir “arıza var” günde 86 400 satır.¦**Write on a change**, not in every round: “fault began” and “fault ended” are two lines; “fault” once a second makes 86,400 lines a day.»
+:::end
+
+:::deep «Bekçi: kim, ne zaman beslemeli?¦The watchdog: who feeds it, and when?»
+«Hata fırlatmayan arıza da vardır: hiç dönmeyen bir döngü, yanıt beklerken takılan bir ağ satırı. Bunun için çipte **bekçi** vardır ([ayrıntısı](lesson:12-07-watchdog)). MicroPython'da iki satırdır:¦There are faults that throw no error: a loop that never ends, a line of network code that waits for ever. For these the chip has a **watchdog** ([in depth](lesson:12-07-watchdog)). In MicroPython it takes two lines:»
+
+```
+dog = machine.WDT(timeout=8000)     # «artık durdurulamaz¦from now on it cannot be stopped»
+dog.feed()                          # «“iyiyim” de; en geç 8 saniyede bir¦say “I am fine”; every 8 seconds at the latest»
+```
+
+:::math
+«RP2040: sayaç 24 bit, mikrosaniyede 2 azalır (RP2040-E1)   →   (2²⁴ − 1) / 2 / 1000 = 8388 ms, en uzun süre¦RP2040: the counter has 24 bits and loses 2 per microsecond (RP2040-E1)   →   (2²⁴ − 1) / 2 / 1000 = 8388 ms, the longest time»
+:::
+
+«**Bekçiyi sakın bir zamanlayıcı kesmesinden besleme.** O zaman ana döngü takılsa da bekçi doyar. Doğru düzen imza listesidir: her görev “buradayım” diye saatini yazar, bir nöbetçi **hepsi tazeyse** besler. Aşağıdaki bekçi gerçektir. **GP14**'ü üç saniye basılı tut: ölçüm görevi takılır, nöbetçi onun adını dosyaya yazar ve beslemeyi keser, kart yeniden başlar. Dosya durduğu için yeni açılış nedeni bilir.¦**Do not feed it from a timer interrupt.** The dog would be happy even if the main loop hung. The right way is a list of signatures: every task writes down its time to say “I am here”, and a guard feeds the dog only **if all are fresh**. The watchdog below is a real one. Hold **GP14** for three seconds: the measuring task hangs, the guard writes its name to a file and stops feeding, and the board restarts. The file is still there, so the new start knows the reason.»
+
+:::svg
+<svg viewBox="0 0 760 196">
+<g fill="var(--side)" stroke-width="2.5"><rect x="16" y="20" width="150" height="46" rx="9" stroke="var(--good)"/><rect x="16" y="76" width="150" height="46" rx="9" stroke="var(--good)"/><rect x="16" y="132" width="150" height="46" rx="9" stroke="var(--bad)" stroke-dasharray="7 5"/><rect x="250" y="20" width="150" height="158" rx="9" stroke="var(--accent)"/><rect x="478" y="62" width="108" height="74" rx="9" stroke="var(--accent)"/><rect x="650" y="62" width="94" height="74" rx="37" stroke="var(--live)"/></g>
+<g fill="var(--ink)" font-size="15" text-anchor="middle"><text x="91" y="48">«lamba¦lamp»</text><text x="91" y="104">«günlük¦log»</text><text x="91" y="160">«ölçüm: takıldı¦measure: stuck»</text><text x="532" y="94">«nöbetçi¦guard»</text><text x="697" y="104">«bekçi¦dog»</text></g><text x="532" y="118" text-anchor="middle" fill="var(--dim)" font-size="13">«hepsi var mı?¦all there?»</text>
+<g font-size="22" text-anchor="middle"><text x="325" y="51" fill="var(--good)">✓</text><text x="325" y="107" fill="var(--good)">✓</text><text x="325" y="163" fill="var(--bad)">?</text></g>
+<g stroke-width="2.5" fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="M172 43H242M234 36l8 7-8 7" stroke="var(--good)"/><path d="M172 99H242M234 92l8 7-8 7" stroke="var(--good)"/><path d="M406 99H470M462 92l8 7-8 7" stroke="var(--accent)"/><path d="M592 99H642" stroke="var(--bad)" stroke-dasharray="6 6"/><path d="M608 88l18 22M626 88l-18 22" stroke="var(--bad)"/></g>
+<text x="617" y="156" text-anchor="middle" fill="var(--bad)" font-size="13">«biri eksik: besleme yok¦one is missing: no food»</text>
+</svg>
+:::
+
+:::py GP14
+import asyncio, machine, os, time
+from machine import Pin
+
+button = Pin(14, Pin.IN, Pin.PULL_UP)
+signed = {}
+
+async def measure():
+    while True:
+        while button.value() == 0:          # «takıldı: imza atamıyor¦stuck: it cannot sign»
+            await asyncio.sleep_ms(20)
+        signed['measure'] = time.ticks_ms()
+        await asyncio.sleep_ms(200)
+
+async def blink():
+    lamp = Pin(15, Pin.OUT)
+    while True:
+        lamp.toggle()
+        signed['blink'] = time.ticks_ms()
+        await asyncio.sleep_ms(300)
+
+async def guard(dog, limit=800):
+    told = False
+    while True:
+        await asyncio.sleep_ms(250)
+        now = time.ticks_ms()
+        late = [n for n in signed if time.ticks_diff(now, signed[n]) > limit]
+        if not late:
+            dog.feed()                      # «hepsi burada¦all are here»
+            told = False
+        elif not told:                      # «biri eksik: besleme, adını yaz¦one is missing: no food, write down its name»
+            told = True
+            print('«imza yok, kopek ac:¦no signature, the dog gets nothing:»', late)
+            with open('why.txt', 'w') as f:
+                f.write(' '.join(late))
+
+async def main():
+    for name, job in (('measure', measure), ('blink', blink)):
+        signed[name] = time.ticks_ms()      # «önce listeye, sonra işe¦first on the list, then to work»
+        asyncio.create_task(job())
+    await guard(machine.WDT(timeout=1500))  # «gerçek bekçi; artık durdurulamaz¦a real watchdog; it cannot be stopped any more»
+
+if machine.reset_cause() == machine.WDT_RESET and 'why.txt' in os.listdir():
+    with open('why.txt') as f:              # «dosya reset'ten sonra da durur¦the file is still there after the reset»
+        print('«=== BEKCI yeniden baslatti, eksik olan:¦=== the WATCHDOG restarted me, missing was:»', f.read())
+else:
+    print('«=== ilk acilis¦=== first start»')
+asyncio.run(main())
+:::
+
+- «**Nedeni doğru oku.** Pico'da `machine.reset_cause()` bekçi için `WDT_RESET` döndürür, ama **`machine.reset()` için de**: kaynak kodda o da bekçiyi kullanır. Ctrl+D ise nedeni değiştirmez; eskisi görünmeye devam eder. Ayırmak için kendi `reset()`'inden önce bir not bırak: `machine.mem_backup()[0] = 7`. Bu bellek reset'te kalır, elektrik gidince silinir; Pico'da 4 sayılıktır. RP2040'ta çipin kendisi de söyler: `machine.mem32[0x40058008]` bekçiden sonra 1, `machine.reset()`'ten sonra 2, elektrik gelince 0 verdi.¦**Read the reason correctly.** On a Pico `machine.reset_cause()` returns `WDT_RESET` for the watchdog, but **for `machine.reset()` as well**: in the source it uses the watchdog too. And Ctrl+D does not change the cause; you go on seeing the old one. To tell them apart leave a note before your own `reset()`: `machine.mem_backup()[0] = 7`. This memory survives a reset but not a power cut; on a Pico it holds 4 numbers. On the RP2040 the chip tells you too: `machine.mem32[0x40058008]` gave 1 after the watchdog, 2 after `machine.reset()` and 0 after power on.»
+- «**Köpek ısırana kadar çıkışlar son hâlinde kalır.** Isıtıcı açıkken takılan program onu 8 saniye daha açık tutar; sınırı bu yüzden zarar da belirler. Reset anında ise bütün pinler giriş olur: ısıtıcıyı süren devre boştaki pinde **kapalı** kalmalıdır. Kart ardı ardına yeniden başlıyorsa say ve güvenli durumda kilitle ([ikisi de burada](lesson:12-07-watchdog)).¦**Until the dog bites, the outputs stay as they were.** A program that hangs with the heater on keeps it on for 8 more seconds; so the harm sets the limit too. During the reset all pins become inputs: the circuit that drives the heater has to stay **off** with an open pin. If the board restarts again and again, count and lock it in the safe state ([both are here](lesson:12-07-watchdog)).»
+- «**Süreyi hesapla.** En uzun meşru iş 5 saniyelik bir ağ beklemesiyse 8 saniye uygundur, 2 saniye kartı durmadan yeniden başlatır.¦**Calculate the time.** If the longest honest job is a network wait of 5 seconds, 8 seconds is right; 2 seconds would restart the board again and again.»
+- «**Geliştirirken kapat.** Bekçi açıkken programı durdurup `>>>` satırına düşersen onu kimse beslemez: kart 8 saniye sonra yeniden başlar ve kartta duran `main.py` çalışır. `if not DEBUG:` ile aç.¦**Leave it off while developing.** If you stop the program with the watchdog on and drop to the `>>>` line, nobody feeds it: 8 seconds later the board restarts and runs the `main.py` that is stored on it. Switch it on with `if not DEBUG:`.»
+- «**Nerede denendi?** Isırma, yeniden açılış, kalan dosya, nedenler ve not belleği benzeticide denendi; gerçek kartta denenmedi.¦**Where was it tried?** The bite, the new start, the file that stays, the causes and the note memory were tried in the simulator, not on a real board.»
+:::end
+
+:::deep «Sahte saat: 12 günlük hatayı bir saniyede bul¦A fake clock: find a fault of 12 days in one second»
+«Pompa iki sulama arasında 10 dakika beklemeli. `time.ticks_ms()` 2³⁰ ms sonra, yani **12,4 günde** bir [başa döner](lesson:14-06-ticks-irq). Çıkarma ile yazılan denetim masada hep doğru çalışır, on ikinci günün sonunda pompayı bir daha hiç açmaz. Saati işlevin içinde okumak yerine **dışarıdan ver**, günleri saniyede geçir:¦The pump has to wait 10 minutes between two waterings. `time.ticks_ms()` [starts over](lesson:14-06-ticks-irq) after 2³⁰ ms, that is, every **12.4 days**. A check written with a subtraction always works on the desk, and at the end of the twelfth day it never lets the pump run again. Instead of reading the clock inside the function, **hand it in**, and days pass in a second:»
+
+:::py
+import time
+
+PAUSE = 10 * 60 * 1000                      # «10 dakika¦10 minutes»
+
+def wrong(now, last):
+    return now - last >= PAUSE
+
+def right(now, last):
+    return time.ticks_diff(now, last) >= PAUSE
+
+def two_weeks(may_run):                     # «14 gün, dakika dakika, sahte saatle¦14 days, minute by minute, with a fake clock»
+    now = last = 0
+    shots, longest, since = 0, 0, 0
+    for minute in range(14 * 24 * 60):
+        now = time.ticks_add(now, 60000)
+        since += 1
+        longest = max(longest, since)
+        if may_run(now, last):
+            last = now
+            shots += 1
+            since = 0
+    return shots, longest
+
+for f in (wrong, right):
+    shots, longest = two_weeks(f)
+    print(shots, '«sulama, en uzun ara¦waterings, longest pause»', longest, '«dakika¦minutes»', '' if longest <= 10 else '«  <- HATA¦  <- FAULT»')
+:::
+
+- «**Aynı fikir pinlere de uyar.** `Pin`'i işlevin içinde kurma, dışarıdan ver. Testte onun yerine `value()` yöntemi olan üç satırlık bir taklit koyarsın.¦**The same idea works for pins.** Do not make the `Pin` inside the function, hand it in. In the test a stand-in of three lines with a method `value()` takes its place.»
+- «**Bilgisayarda da çalışır.** `machine` içermeyen dosya masaüstü Python'da da sınanabilir; yalnız `ticks_diff` gibi MicroPython'a özgü adları dışarıdan vermen gerekir. Donanıma dokunan satırları ayrı bir dosyada tut ([katmanlar](lesson:12-02-architecture)).¦**It runs on a computer too.** A file without `machine` can be tested with desktop Python; only names that belong to MicroPython, such as `ticks_diff`, have to be handed in. Keep what touches the hardware in a file of its own ([layers](lesson:12-02-architecture)).»
+- «**Testini de sına.** İşlevi bilerek boz (`>=` yerine `>`): hiçbir test kızmıyorsa o sınırı sormamışsındır. Yöntem [birim test](lesson:12-03-unit-test) dersindedir.¦**Test your test.** Break the function on purpose (`>` instead of `>=`): if no test complains, you have not asked about that limit. The method is in the lesson on [unit tests](lesson:12-03-unit-test).»
+:::end
+
+:::deep «Alıştırmalar ve yanıtları¦Exercises and answers»
+«**Orta: görevin yanıtı.**¦**Medium: the answer to the task.**»
+
+```
+def percent(raw):
+    if raw < 3000 or raw > 62000:
+        return -1
+    return min(100, max(0, (raw - 10000) * 100 // 45000))
+```
+
+«*Yanıt:* Denendi, “0 yanlis”. 62 000 hâlâ olası bir ölçümdür ve 100 verir; 62 001 ise -1. İki testi de ekle: sınırın iki yanı. `min` ve `max` olmadan -3 ve 111 çıkıyordu; -3'ün tehlikesi büyüktür, çünkü `< 0` diye soran bir satır onu “tel kopuk” sanır.¦*Answer:* We tried it: “0 wrong”. 62,000 is still a possible reading and gives 100; 62,001 gives -1. Add both tests: the two sides of the limit. Without `min` and `max` the answers were -3 and 111; the -3 is the dangerous one, because a line that asks for `< 0` takes it for a “broken wire”.»
+
+«**Zor.** Takılan bir Python döngüsünü kartı yeniden başlatmadan kurtar: yarım saniye beslenmezse ana programda bir hata çıkar.¦**Hard.** Free a hanging Python loop without restarting the board: if it is not fed for half a second, raise an error in the main program.»
+
+```
+import micropython, time
+from machine import Timer
+
+class SoftDog:
+    def __init__(self, ms):
+        self.ms = ms
+        self.feed()
+        self.timer = Timer(period=50, mode=Timer.PERIODIC, callback=self.look)
+
+    def feed(self):
+        self.last = time.ticks_ms()
+
+    def look(self, timer):
+        if time.ticks_diff(time.ticks_ms(), self.last) > self.ms:
+            self.feed()
+            micropython.schedule(micropython.kbd_intr, None)   # «ana programa Ctrl+C yolla¦send Ctrl+C to the main program»
+
+dog = SoftDog(500)
+try:
+    while True:                                                # «unutulmuş bir döngü¦a forgotten loop»
+        pass
+except KeyboardInterrupt:
+    print('rescued')                                           # «güvenli durum, kayıt, sürdür¦safe state, log, go on»
+dog.timer.deinit()
+```
+
+«*Yanıt:* Denendi: takılan döngü yaklaşık 550 ms sonra kesildi ve program sürdü. `micropython.schedule`'a `kbd_intr` vermek belgelenmiş bir yoldur. Sınırı vardır: kesme bayt kodu komutlarının arasında işler; C ile yazılmış ve geri dönmeyen bir satırı ya da `native` bir döngüyü kurtaramaz. Bu yüzden yumuşak köpek ilk, donanım bekçisi **son** çaredir; ikisi birlikte çalışır.¦*Answer:* We tried it: the hanging loop was interrupted after about 550 ms, and the program went on. Passing `kbd_intr` to `micropython.schedule` is a documented way. It has a limit: the interrupt works between commands of the bytecode; it cannot free a line written in C that does not return, nor a `native` loop. So the soft dog is the first and the hardware watchdog the **last** resort; the two work together.»
+:::end
+
+:::sources
+- MicroPython, *Documentation 1.29*, “class WDT”, “Reset and Boot Sequence”, «8388 ms; main.py'yi sarmak¦8388 ms; wrapping main.py» <https://docs.micropython.org/en/v1.29.0/library/machine.WDT.html>
+- MicroPython, *Documentation 1.29*, “machine”, «reset_cause, mem_backup¦reset_cause, mem_backup» <https://docs.micropython.org/en/v1.29.0/library/machine.html>
+- MicroPython, *Documentation 1.29*, “micropython”, «opt_level, schedule, kbd_intr, alloc_emergency_exception_buf¦opt_level, schedule, kbd_intr, alloc_emergency_exception_buf» <https://docs.micropython.org/en/v1.29.0/library/micropython.html>
+- MicroPython, *Documentation 1.29*, “time”, «ticks_ms, ticks_diff ve başa dönme¦ticks_ms, ticks_diff and wrapping around» <https://docs.micropython.org/en/v1.29.0/library/time.html>
+- MicroPython, *Source 1.29*, ports/rp2/machine_wdt.c, modmachine.c, «reset(): watchdog_reboot¦reset(): watchdog_reboot» <https://github.com/micropython/micropython/tree/v1.29.0/ports/rp2>
+- Raspberry Pi, *RP2040 Datasheet*, «bölüm 4.7 (bekçi, REASON yazmacı), 2.19 (açılışta pinler), ek B.6.1 (RP2040-E1)¦sections 4.7 (watchdog, REASON register), 2.19 (pins at the start), appendix B.6.1 (RP2040-E1)» <https://datasheets.raspberrypi.com/rp2040/rp2040-datasheet.pdf>
+:::

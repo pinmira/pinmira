@@ -1,0 +1,304 @@
+track: python
+title: «Pinler: ışık yak, düğme oku¦Pins: light a lamp, read a button»
+goal: «MicroPython'da bir pini açıp kapatır, düğme okur ve basış olduğunda kartın sana haber vermesini sağlarsın.¦In MicroPython you can switch a pin, read a button and let the board tell you when it is pressed.»
+minutes: 15
+words: Pin.OUT = «Pin gerilim verir: çıkış¦The pin gives a voltage: an output»; Pin.IN = «Pin gerilimi dinler: giriş¦The pin listens to a voltage: an input»; Pin.PULL_UP = «Çipin içindeki yay; basılmayan düğmede pini 1'de tutar¦The spring inside the chip; it keeps the pin at 1 while the button is not pressed»; irq = «Pin değişince kartın çağırdığı işlev; kesme¦A function the board calls when a pin changes; an interrupt»; «İşlev¦Function» = «Ad verilmiş komutlar; adıyla çağrılınca yapılır¦Commands with a name; they are done when the name is called»
+---
+«Bir pin iki şey yapabilir: **konuşur** ya da **dinler**. Konuşan pin **gerilim** verir, yani elektriği iter ([ne demek?](lesson:03-01-voltage-current)), ve bir ışık yakar. Dinleyen pin, üzerinde gerilim var mı diye bakar. MicroPython'da bir pin, eline aldığın bir nesnedir: ona bir kez işini söylersin, sonra adıyla kullanırsın.¦A pin can do two things: **talk** or **listen**. A talking pin gives a **voltage**, that is, it pushes electricity ([what is that?](lesson:03-01-voltage-current)), and lights a lamp. A listening pin looks whether there is a voltage on it. In MicroPython a pin is a thing you hold in your hand: you tell it its job once and then use it by its name.»
+
+:::svg
+<svg viewBox="0 0 760 296"><rect x="20" y="16" width="330" height="264" rx="14" fill="var(--board)" stroke="var(--line)" stroke-width="2"/><text x="36" y="40" fill="var(--dim)" font-size="14">Raspberry Pi Pico</text><text x="130" y="92" text-anchor="middle" fill="var(--ink)" font-size="14" font-weight="600">«GP15 çıkış: verir¦GP15 output: gives»</text><text x="130" y="112" text-anchor="middle" fill="var(--dim)" font-size="13">«3,3 V ya da 0 V¦3.3 V or 0 V»</text><rect x="341" y="81" width="18" height="18" rx="3" fill="var(--accent)"/><path d="M359 90H430" fill="none" stroke="var(--live)" stroke-width="4"/><rect x="430" y="78" width="66" height="24" rx="4" fill="var(--on)" stroke="var(--accent)" stroke-width="2"/><text x="463" y="68" text-anchor="middle" fill="var(--ink)" font-size="14">330 Ω</text><path d="M496 90H560" fill="none" stroke="var(--live)" stroke-width="4"/><path d="M560 76V104L584 90Z" fill="var(--good)"/><path d="M584 76V104" fill="none" stroke="var(--good)" stroke-width="3"/><text x="572" y="62" text-anchor="middle" fill="var(--ink)" font-size="14">LED</text><path d="M584 90H660V108" fill="none" stroke="var(--dim)" stroke-width="3"/><path d="M646 110H674M651 117H669M656 124H664" fill="none" stroke="var(--dim)" stroke-width="3"/><text x="682" y="122" fill="var(--dim)" font-size="13">GND</text><text x="130" y="212" text-anchor="middle" fill="var(--ink)" font-size="14" font-weight="600">«GP14 giriş: dinler¦GP14 input: listens»</text><text x="130" y="232" text-anchor="middle" fill="var(--dim)" font-size="13">«1 ya da 0 der¦says 1 or 0»</text><text x="290" y="146" text-anchor="middle" fill="var(--live)" font-size="13">«3,3 V¦3.3 V»</text><path d="M290 152V164M290 194V210H341" fill="none" stroke="var(--live)" stroke-width="3"/><rect x="282" y="164" width="16" height="30" rx="3" fill="var(--on)" stroke="var(--accent)" stroke-width="2"/><text x="274" y="184" text-anchor="end" fill="var(--dim)" font-size="13">«iç yay¦spring»</text><rect x="341" y="201" width="18" height="18" rx="3" fill="var(--accent)"/><path d="M359 210H500" fill="none" stroke="var(--dim)" stroke-width="3"/><circle cx="500" cy="210" r="5" fill="var(--ink)"/><circle cx="560" cy="210" r="5" fill="var(--ink)"/><path d="M500 210L552 186" fill="none" stroke="var(--ink)" stroke-width="4"/><text x="530" y="172" text-anchor="middle" fill="var(--ink)" font-size="14">«düğme¦button»</text><path d="M560 210H660V228" fill="none" stroke="var(--dim)" stroke-width="3"/><path d="M646 230H674M651 237H669M656 244H664" fill="none" stroke="var(--dim)" stroke-width="3"/><text x="682" y="242" fill="var(--dim)" font-size="13">GND</text></svg>
+:::
+
+- «**Işık:** GP15'ten çıkan akım dirençten ve LED'den geçip GND'ye döner. Direnç olmazsa LED ya da pin zarar görür ([neden?](lesson:03-02-led-resistor)).¦**Light:** the current leaves GP15, passes the resistor and the LED and returns to GND. Without the resistor the LED or the pin is damaged ([why?](lesson:03-02-led-resistor)).»
+- «**Düğme:** basılınca GP14'ü GND'ye, yani 0 volta bağlar. Basılmazken çipin içindeki yay pini 3,3 voltta tutar. Bu yüzden basılı düğme **0** okunur ([ayrıntısı](lesson:01-03-input)).¦**Button:** pressed, it connects GP14 to GND, which is 0 volts. While it is not pressed, a spring inside the chip keeps the pin at 3.3 volts. That is why a pressed button reads **0** ([more about it](lesson:01-03-input)).»
+
+## «Dene: ışık düğmeyi dinlesin¦Try it: the lamp follows the button»
+«Çalıştır, sonra **Bas: GP14** düğmesini basılı tut ve GP15'e bak.¦Run it, then hold **Press GP14** and look at GP15.»
+
+:::py GP14
+from machine import Pin
+
+led = Pin(15, Pin.OUT)
+button = Pin(14, Pin.IN, Pin.PULL_UP)     # «dinle; içteki yayı aç¦listen; switch on the spring inside»
+before = 1
+
+while True:
+    now = button.value()                  # «1: boşta, 0: basılı¦1: free, 0: pressed»
+    if now != before:                     # «yalnız değişince¦only when it changes»
+        before = now
+        print("GP14 =", now)
+        if now == 0:
+            led.on()
+        else:
+            led.off()
+:::
+
+- «`led.on()` pini 3,3 volta, `led.off()` 0 volta getirir. Pin, sen değiştirene kadar öyle kalır.¦`led.on()` takes the pin to 3.3 volts, `led.off()` to 0 volts. The pin stays like that until you change it.»
+- «`button.value()` pine o anda bakar ve 1 ya da 0 verir. İçine sayı yazarsan tersini yapar: `led.value(1)`, `led.on()` ile aynıdır.¦`button.value()` looks at the pin right now and gives 1 or 0. With a number inside it does the opposite: `led.value(1)` is the same as `led.on()`.»
+- «`!=` “eşit değil”, `==` “eşit” demektir. Tek `=` ise bir değere ad verir.¦`!=` means “not equal”, `==` means “equal”. A single `=` gives a name to a value.»
+
+:::task
+«Dört satırlık `if … else` bölümünün yerine tek satır yaz: `led.value(not now)`. `not` “tersi” demektir. Işık hâlâ düğmeyi dinliyor mu?¦Replace the four lines of `if … else` by a single one: `led.value(not now)`. `not` means “the opposite”. Does the lamp still follow the button?»
+:::
+
+## «Kart sana haber versin¦Let the board tell you»
+«Şimdiye kadar düğmeye durmadan **sen baktın**. Program başka bir işe dalarsa kısa bir basışı kaçırır. Kapı zilini düşün: kapıya bakıp durmazsın, zil çalınca kalkarsın. `irq` pinin zilidir. Pin değişince kart senin yazdığın küçük bir **işlevi** çağırır. (İşlev, ad verilmiş komutlardır; `def` ile yazılır.)¦Until now **you** kept looking at the button. If the program is busy with something else, it misses a short press. Think of a door bell: you do not keep watching the door, you get up when it rings. `irq` is the bell of a pin. When the pin changes, the board calls a small **function** that you wrote. (A function is a group of commands with a name; it is written with `def`.)»
+
+:::svg
+<svg viewBox="0 0 760 226"><text x="150" y="48" text-anchor="end" fill="var(--ink)" font-size="14">«düğme¦button»</text><path d="M160 34L300 34L300 58L360 58L360 34L600 34L600 58L690 58L690 34L740 34" fill="none" stroke="var(--ink)" stroke-width="3"/><text x="330" y="24" text-anchor="middle" fill="var(--dim)" font-size="13">«kısa basış¦short press»</text><text x="645" y="24" text-anchor="middle" fill="var(--dim)" font-size="13">«uzun basış¦long press»</text><text x="150" y="116" text-anchor="end" fill="var(--ink)" font-size="14">«sen bakarsın¦you look»</text><path d="M200 96L200 66M196.3 72L200 66L203.7 72" fill="none" stroke="var(--accent)" stroke-width="2.5"/><path d="M420 96L420 66M416.3 72L420 66L423.7 72" fill="none" stroke="var(--accent)" stroke-width="2.5"/><path d="M640 96L640 66M636.3 72L640 66L643.7 72" fill="none" stroke="var(--accent)" stroke-width="2.5"/><path d="M160 104H740" fill="none" stroke="var(--line)" stroke-width="2"/><text x="208" y="122" fill="var(--dim)" font-size="13">1</text><text x="428" y="122" fill="var(--dim)" font-size="13">1</text><text x="648" y="122" fill="var(--good)" font-size="13" font-weight="600">0</text><text x="330" y="122" text-anchor="middle" fill="var(--bad)" font-size="13">«kaçtı¦missed»</text><text x="150" y="182" text-anchor="end" fill="var(--ink)" font-size="14">«kart haber verir¦the board tells»</text><path d="M160 170H740" fill="none" stroke="var(--line)" stroke-width="2"/><path d="M300 60V166" fill="none" stroke="var(--good)" stroke-width="2" stroke-dasharray="4 4"/><circle cx="300" cy="170" r="7" fill="var(--good)"/><path d="M600 60V166" fill="none" stroke="var(--good)" stroke-width="2" stroke-dasharray="4 4"/><circle cx="600" cy="170" r="7" fill="var(--good)"/><text x="312" y="192" fill="var(--good)" font-size="13">«press çalışır¦press runs»</text><text x="612" y="192" fill="var(--good)" font-size="13">«press çalışır¦press runs»</text><text x="450" y="216" text-anchor="middle" fill="var(--dim)" font-size="13">«zaman →¦time →»</text></svg>
+:::
+
+«Aşağıdaki program bilerek yavaştır: her turda 900 milisaniye uyur. **GP14**'e birkaç kez kısa kısa bas ve iki sayıyı karşılaştır.¦The program below is slow on purpose: it sleeps for 900 milliseconds in every round. Tap **GP14** a few times and compare the two numbers.»
+
+:::py GP14
+from machine import Pin
+import time
+
+button = Pin(14, Pin.IN, Pin.PULL_UP)
+led = Pin("LED", Pin.OUT)
+rings = 0
+
+def press(pin):                           # «kart bunu her basışta çağırır¦the board calls this at every press»
+    global rings                          # «dışarıdaki rings'i değiştir¦change the rings outside»
+    rings += 1
+
+button.irq(press, Pin.IRQ_FALLING)        # «zil: 1'den 0'a düşünce¦the bell: when it falls from 1 to 0»
+
+seen = 0
+while True:
+    if button.value() == 0:               # «turda bir kez bak¦look once per round»
+        seen += 1
+    print("«bakarak¦by looking»:", seen, "   «zille¦by the bell»:", rings)
+    led.toggle()                          # «tersine çevir: yanıyorsa söndür¦turn it over: off if it was on»
+    time.sleep_ms(900)
+:::
+
+- «`Pin.IRQ_FALLING` “1'den 0'a düşünce” demektir: bu bağlantıda basma anı. Bırakma anı `Pin.IRQ_RISING`'dir.¦`Pin.IRQ_FALLING` means “when it falls from 1 to 0”: with this wiring the moment of pressing. Letting go is `Pin.IRQ_RISING`.»
+- «Zil işlevi **kısa** olmalıdır: say, işaretle, çık. İçinde `sleep` olmaz. Bütün kurallar [zaman ve kesmeler](lesson:14-06-ticks-irq) dersindedir.¦The function for the bell must be **short**: count, make a mark, leave. No `sleep` in there. All the rules are in the lesson on [time and interrupts](lesson:14-06-ticks-irq).»
+
+:::note
+«Gerçek düğme basılırken de bırakılırken de birkaç kez titrer; zil bir basışta iki üç kez çalabilir. Simülatörün düğmesi titremez. Buna [düğme sıçraması](lesson:04-02-debounce) denir; basışları doğru sayan işlev [zaman ve kesmeler](lesson:14-06-ticks-irq) dersindedir.¦A real button trembles for a moment when it is pressed and again when it is let go, and the bell may ring two or three times per press. The button of the simulator does not tremble. This is called [button bounce](lesson:04-02-debounce); the lesson on [time and interrupts](lesson:14-06-ticks-irq) has a function that counts presses correctly.»
+:::
+
+## «Pinin adı karta göre değişir¦The name of a pin depends on the board»
+| «Kart¦Board» | «Karttaki ışık¦The light on the board» | «Kenardaki pin¦A pin on the edge» |
+|---|
+| Pico | `Pin("LED")`, `Pin(25)` | `Pin(15)` = GP15 |
+| Pico W | «yalnız `Pin("LED")`¦only `Pin("LED")`» | `Pin(15)` = GP15 |
+| «ESP32, genel kurulum¦ESP32, generic version» | «ad yoktur; numara kartın belgesindedir¦there is no name; the number is in the document of the board» | `Pin(4)` = GPIO4 |
+
+«Pico'da `Pin("LED")` yaz; aynı program Pico W'de de çalışır.¦On a Pico write `Pin("LED")`; then the same program runs on a Pico W too.»
+
+:::quiz «Düğme GP14 ile GND arasında, pin Pin.PULL_UP ile açıldı. Düğmenin kablosu koptu. button.value() ne verir?¦The button sits between GP14 and GND, the pin was opened with Pin.PULL_UP. The wire of the button breaks. What does button.value() give?»
+- [ ] «0, çünkü artık gerilim gelmiyor.¦0, because no voltage arrives any more.» => «Gerilimi düğme değil, içteki yay verir. 0 için pinin GND'ye bağlanması gerekir.¦The voltage does not come from the button but from the spring inside. For a 0 the pin must be connected to GND.»
+- [x] «Hep 1.¦Always 1.» => «Doğru. Kopuk düğme, basılmayan düğme gibi görünür.¦Right. A broken button looks like a button nobody presses.»
+- [ ] «Hata verir.¦It reports an error.» => «Kart kabloyu göremez, yalnız gerilimi görür.¦The board cannot see the wire, only the voltage.»
+:::
+
+:::quiz «button.irq(press()) yazdın, press parantezli. Ne olur?¦You write button.irq(press()), with brackets after press. What happens?»
+- [ ] «Aynı şeydir.¦It is the same.» => «Parantez “şimdi yap” demektir; o zaman zile işlevin kendisi değil, sonucu verilir.¦The brackets mean “do it now”; then the bell does not get the function but its result.»
+- [x] «İşlev o anda çağrılır; burada `pin` verilmediği için hata çıkar.¦The function is called at once; here an error follows because `pin` is missing.» => «Evet: `TypeError`. Zile yalnız adı verirsin: `press`. Kart onu sonra kendi çağırır.¦Yes: a `TypeError`. You give the bell only the name: `press`. The board calls it later by itself.»
+- [ ] «Zil iki kez çalar.¦The bell rings twice.» => «Zil hiç kurulmaz, program o satırda durur.¦The bell is never set up; the program stops at that line.»
+:::
+
+:::quiz «Program 900 ms uyurken düğmeye bastın. Zil işlevi ne zaman çalışır?¦You press the button while the program sleeps for 900 ms. When does the function of the bell run?»
+- [ ] «Uyku bitince.¦When the sleep is over.» => «`sleep_ms` beklerken gelen zilleri dinler.¦`sleep_ms` listens for the bell while it waits.»
+- [x] «Hemen; uyku sonra kaldığı yerden sürer.¦At once; the sleep then goes on where it was.» => «Doğru. Simülatörde yaklaşık 20 µs içinde.¦Right. In the simulator within about 20 µs.»
+- [ ] «Hiç; uyuyan program zili duymaz.¦Never; a sleeping program does not hear the bell.» => «Programın sayısı arttı, demek ki duydu.¦The number in the program went up, so it did hear it.»
+:::
+
+## «Sık yapılan hatalar¦Common mistakes»
+| «Ne görüyorsun?¦What do you see?» | «Neden?¦Why?» | «Çare¦Cure» |
+|---|
+| «Düğmeye basmadan sayı artıyor, elini yaklaştırınca değişiyor¦The number grows without a press and changes when your hand comes near» | «`Pin.PULL_UP` unutulmuş; pin havada kalmış.¦`Pin.PULL_UP` was forgotten; the pin floats.» | `Pin(14, Pin.IN, Pin.PULL_UP)` |
+| `ValueError: invalid pin` | «Çipte böyle bir pin yok; bazen kartın kenarındaki **sıra** numarası yazılmıştır.¦The chip has no such pin; sometimes the **position** on the edge of the board was typed.» | «GP yazan numarayı kullan: 34. bacak GP28'dir.¦Use the number after GP: contact 34 is GP28.» |
+| `ValueError: unknown named pin "LED"` | «Bu kart için `LED` adı tanımlı değil.¦This board has no name `LED`.» | «Numarasını yaz.¦Write its number.» |
+| `NameError: local variable referenced before assignment` | «İşlevin içinde `rings += 1` var, `global rings` yok.¦There is `rings += 1` in a function without `global rings`.» | «İşlevin başına `global rings` yaz.¦Put `global rings` at the top of the function.» |
+| «LED ters çalışıyor¦The LED works the wrong way round» | «LED 3,3 V ile pin arasında; pin 0 olunca yanar.¦The LED sits between 3.3 V and the pin; it lights when the pin is 0.» | «`Signal`, aşağıda¦`Signal`, see below» |
+
+## «Kısaca¦In short»
+- «`Pin(15, Pin.OUT)` konuşur: `on()`, `off()`, `toggle()`.¦`Pin(15, Pin.OUT)` talks: `on()`, `off()`, `toggle()`.»
+- «`Pin(14, Pin.IN, Pin.PULL_UP)` dinler: `value()` 1 ya da 0 verir; basılı düğme 0'dır.¦`Pin(14, Pin.IN, Pin.PULL_UP)` listens: `value()` gives 1 or 0; a pressed button is 0.»
+- «`irq` pinin zilidir; işlevi kısa tut.¦`irq` is the bell of a pin; keep its function short.»
+- «LED'e direnç, pine en çok 3,3 volt.¦A resistor for the LED, and never more than 3.3 volts on a pin.»
+
+:::deep «Signal: ters bağlı parçaları düzelten kılıf¦Signal: a wrapper that puts inverted parts right»
+«Bir LED iki türlü bağlanabilir. Birinde pin 1 olunca yanar, öbüründe 0 olunca. Düğme de çoğu zaman “ters”tir: basılıyken 0. Programın her yerine `not` serpmek yerine bu bilgi **tek bir satıra**, pinin tanımlandığı yere yazılır.¦An LED can be wired in two ways. In one it lights when the pin is 1, in the other when it is 0. A button is mostly “inverted” too: 0 while pressed. Instead of sprinkling `not` all over the program you put this knowledge into **one line**, where the pin is defined.»
+
+:::svg
+<svg viewBox="0 0 760 236"><rect x="20" y="34" width="330" height="190" rx="12" fill="none" stroke="var(--line)" stroke-width="2"/><text x="20" y="22" fill="var(--ink)" font-size="15" font-weight="600">«Akımı pin verir¦The pin gives the current»</text><rect x="40" y="44" width="52" height="32" rx="5" fill="var(--board)" stroke="var(--line)" stroke-width="2"/><text x="66" y="65" text-anchor="middle" fill="var(--ink)" font-size="14">«pin¦pin»</text><path d="M92 60H150V80" fill="none" stroke="var(--live)" stroke-width="3"/><rect x="139" y="80" width="22" height="34" rx="4" fill="var(--on)" stroke="var(--accent)" stroke-width="2"/><path d="M150 114V134" fill="none" stroke="var(--live)" stroke-width="3"/><path d="M136 134H164L150 156Z" fill="var(--good)"/><path d="M136 157H164" fill="none" stroke="var(--good)" stroke-width="3"/><path d="M150 158V176" fill="none" stroke="var(--dim)" stroke-width="3"/><path d="M136 178H164M141 185H159M146 192H154" fill="none" stroke="var(--dim)" stroke-width="3"/><text x="172" y="190" fill="var(--dim)" font-size="13">GND</text><text x="182" y="104" fill="var(--ink)" font-size="14">«yakmak için 1¦1 lights it»</text><text x="182" y="128" fill="var(--accent)" font-size="13">Signal(pin)</text><text x="182" y="152" fill="var(--good)" font-size="14">«led.on() yakar¦led.on() lights it»</text><rect x="400" y="34" width="330" height="190" rx="12" fill="none" stroke="var(--line)" stroke-width="2"/><text x="400" y="22" fill="var(--ink)" font-size="15" font-weight="600">«Akımı pin çeker¦The pin takes the current»</text><text x="530" y="52" text-anchor="middle" fill="var(--live)" font-size="13">«3,3 V¦3.3 V»</text><path d="M530 60V80" fill="none" stroke="var(--live)" stroke-width="3"/><rect x="519" y="80" width="22" height="34" rx="4" fill="var(--on)" stroke="var(--accent)" stroke-width="2"/><path d="M530 114V134" fill="none" stroke="var(--live)" stroke-width="3"/><path d="M516 134H544L530 156Z" fill="var(--good)"/><path d="M516 157H544" fill="none" stroke="var(--good)" stroke-width="3"/><path d="M530 158V184H472" fill="none" stroke="var(--dim)" stroke-width="3"/><rect x="420" y="168" width="52" height="32" rx="5" fill="var(--board)" stroke="var(--line)" stroke-width="2"/><text x="446" y="189" text-anchor="middle" fill="var(--ink)" font-size="14">«pin¦pin»</text><text x="562" y="104" fill="var(--ink)" font-size="14">«yakmak için 0¦0 lights it»</text><text x="562" y="128" fill="var(--accent)" font-size="13">Signal(pin, invert=True)</text><text x="562" y="152" fill="var(--good)" font-size="14">«led.on() yakar¦led.on() lights it»</text></svg>
+:::
+
+:::py GP14
+from machine import Pin, Signal
+
+LAMP = Signal(Pin(15, Pin.OUT, value=1), invert=True)       # «LED 3,3 V'a bağlı: 0 yakar¦LED to 3.3 V: 0 lights it»
+BUTTON = Signal(Pin(14, Pin.IN, Pin.PULL_UP), invert=True)  # «GND'ye bağlı: basılı 0'dır¦to GND: pressed is 0»
+
+print("«basiliyken lamba yanar¦the lamp is on while you press»")
+shown = None
+while True:
+    now = BUTTON.value()                  # «1: basılı; tersi alındı bile¦1: pressed; already turned over»
+    LAMP.value(now)                       # «1: yansın¦1: light up»
+    if now != shown:
+        shown = now
+        print("«basili¦pressed»:", shown, "   «pin 14¦pin 14»:", Pin(14).value(), "   «pin 15¦pin 15»:", Pin(15).value())
+:::
+
+- «`value=1` pini daha çıkış olmadan 1'e hazırlar. Yazmasaydın ters bağlı lamba açılışta bir an yanardı; bir röle ya da motor için bu önemlidir.¦`value=1` prepares the pin at 1 before it becomes an output. Without it the inverted lamp would flash for a moment at the start; for a relay or a motor that matters.»
+- «Belgenin öğüdü şudur: açılıp kapanan bir parça için `Signal`, bir haberleşme hattının pini için `Pin`. `Signal`'in bedeli simülatörde çağrı başına 0,4 µs'dir.¦The advice of the documentation: `Signal` for a part that is simply on or off, `Pin` for a pin of a communication line. The price of `Signal` is 0.4 µs per call in the simulator.»
+:::end
+
+:::deep «Pinin içi: açılıştaki hâl, eşikler, akım¦Inside the pin: state at the start, thresholds, current»
+«`print(Pin(15))` pinin o anki ayarını gösterir. Açılıştan hemen sonra şunu yazar:¦`print(Pin(15))` shows the present setting of a pin. Right after the start it prints:»
+
+```
+Pin(GPIO15, mode=ALT, pull=PULL_DOWN, alt=31)
+```
+
+«31, “hiçbir birime bağlı değil” demektir ve **aşağı** çeken yay açıktır. Yani programın pini ayarlayana kadar RP2040'ın çıkışları 0'a yakın durur. Pinle sürülen bir transistör bu sürede kapalı kalsın istiyorsan bu iyi haberdir; yine de dışarıya bir direnç koymak doğrudur, çünkü iç yay zayıftır.¦31 means “connected to no unit”, and the spring that pulls **down** is on. So until your program sets the pin, the outputs of an RP2040 rest near 0. That is good news if a transistor on the pin shall stay off in the meantime; an external resistor is still right, because the inner spring is weak.»
+
+| «RP2040, 3,3 V ile¦RP2040 at 3.3 V» | «Değer¦Value» | «Ne demek?¦What it means» |
+|---|
+| V_IL | «en çok 0,8 V¦at most 0.8 V» | «altı kesin 0¦below it surely 0» |
+| V_IH | «en az 2,0 V¦at least 2.0 V» | «üstü kesin 1¦above it surely 1» |
+| «iç yay (yukarı, aşağı)¦inner spring (up, down)» | 50 – 80 kΩ | «zayıf: uzun kabloya yetmez¦weak: not enough for a long cable» |
+| «pin akımı, açılış ayarı¦current of a pin, setting at the start» | 4 mA | «gerilimin tutulduğu akım; ayar 2 – 12 mA¦the current at which the voltage holds; setting 2 – 12 mA» |
+| «bütün pinler birlikte¦all pins together» | «en çok 50 mA¦at most 50 mA» | «on LED × 5 mA ile dolar¦used up by ten LEDs × 5 mA» |
+
+:::math
+«düğmeye basılıyken iç yaydan akan: 3,3 V / 80 kΩ = 41 µA … 3,3 V / 50 kΩ = 66 µA¦current through the inner spring while pressed: 3.3 V / 80 kΩ = 41 µA … 3.3 V / 50 kΩ = 66 µA»
+«LED direnci: (3,3 V − 2,0 V) / 4 mA = 325 Ω   →   330 Ω   (2,0 V: kırmızı bir LED için varsayıldı)¦LED resistor: (3.3 V − 2.0 V) / 4 mA = 325 Ω   →   330 Ω   (2.0 V: assumed for a red LED)»
+:::
+
+«Pico'da 5 V'luk bir işareti doğrudan pine verme; mutlak sınır besleme + 0,5 V'tur. Çözümü [gerilim bölücü](lesson:03-05-voltage-divider) dersindedir.¦Do not connect a 5 V signal to a pin of the Pico; the absolute limit is the supply + 0.5 V. The way out is in the lesson on the [voltage divider](lesson:03-05-voltage-divider).»
+:::end
+
+:::deep «Bir pin ne kadar hızlı? Aynı işin yedi yazılışı¦How fast is a pin? Seven ways to write the same job»
+«Aynı işi yapan satırlar aynı sürede bitmez. Her satır 1000 kez çalıştırıldı, boş döngünün süresi çıkarıldı (simülatörde, 125 MHz):¦Lines that do the same job do not take the same time. Each was run 1000 times and the time of the empty loop subtracted (in the simulator, 125 MHz):»
+
+| «Döngüdeki satır¦Line in the loop» | µs | «Neden?¦Why?» |
+|---|
+| `Pin(15, Pin.OUT).on()` | «17,2¦17.2» | «her turda pin yeniden kurulur¦the pin is set up again in every round» |
+| `pin.on()`, «`pin` modül düzeyinde¦`pin` at module level» | «5,3¦5.3» | «ad, modülün sözlüğünde aranır¦the name is looked up in the dictionary of the module» |
+| `pin.value(1)` | «5,0¦5.0» | «ek bir değer taşınır¦one more value to carry» |
+| `pin.on()`, `pin.toggle()` | «4,2¦4.2» | «`pin` işlevin kendi adıdır¦`pin` is a name of the function itself» |
+| `mem32[0xd0000014] = 1 << 15` | «3,8¦3.8» | «yazmaca doğrudan¦straight to the register» |
+| `on = pin.on` … `on()` | «3,2¦3.2» | «`.on` bir kez arandı¦`.on` was looked up once» |
+| `pin(1)` | «2,1¦2.1» | «arama yok: nesnenin kendisi çağrılır¦no lookup: the object itself is called» |
+
+- «**Bir işlevin içine yaz.** İşlevin kendi adları bir sıra numarasıyla bulunur, dosyanın adları sözlükte aranır. Aynı satır 5,3'ten 4,2 µs'ye iner.¦**Write it inside a function.** The names of a function are found by a number, the names of the file are looked up in a dictionary. The same line drops from 5.3 to 4.2 µs.»
+- «**Yazmaç burada kazandırmaz.** C++'ta en hızlı yol odur; MicroPython'da ise asıl süre çipte değil, yorumlayıcıdadır.¦**The register gains nothing here.** In C++ it is the fastest way; in MicroPython most of the time is not spent in the chip but in the interpreter.»
+- «**Okumak:** `pin.value()` 4,5 µs, `pin()` 1,6 µs. Birkaç µs'den kısa bir darbeyi bakarak yakalayamazsın; `irq`, `time_pulse_us` ya da PIO gerekir.¦**Reading:** `pin.value()` 4.5 µs, `pin()` 1.6 µs. You cannot catch a pulse shorter than a few µs by looking; it takes `irq`, `time_pulse_us` or PIO.»
+:::end
+
+:::deep «Bir zil, birçok düğme; öteki kartlarda ne değişir?¦One bell, many buttons; what differs on other boards?»
+«Zil işlevine pinin kendisi verilir. Bu yüzden bütün düğmelere tek işlev yeter: hangisi çaldıysa sözlükten adını bulur. (Sözlük: “anahtar → değer” listesi, [sonraki bir dersten](lesson:14-04-lists-text).)¦The function of the bell is given the pin itself. So one function is enough for all buttons: it looks up the name of the one that rang. (Dictionary: a list of “key → value”, from [a later lesson](lesson:14-04-lists-text).)»
+
+:::py GP14 GP13
+from machine import Pin
+import time
+
+NAMES = {}
+waiting = []                              # «ana program okuyacak¦the main program will read it»
+
+def ring(pin):
+    waiting.append((time.ticks_ms(), NAMES[pin]))
+
+for number, name in ((14, "«sag¦right»"), (13, "«sol¦left»")):
+    pin = Pin(number, Pin.IN, Pin.PULL_UP)
+    NAMES[pin] = name
+    pin.irq(ring, Pin.IRQ_FALLING)
+
+print("«iki dugmeyi dene¦try both buttons»")
+while True:
+    while waiting:
+        moment, name = waiting.pop(0)
+        print(moment, "ms:", name)
+    time.sleep_ms(50)
+:::
+
+«Listeye eklemek yeni bellek ister. Burada olur, çünkü `irq` varsayılan olarak **yumuşaktır**: işlev, yorumlayıcı iki komut arasındayken çağrılır. `hard=True` ile gerçek kesme bağlamında çalışır, daha az gecikir ama bellek ayıramaz.¦Adding to a list needs new memory. That is fine here because `irq` is **soft** by default: the function is called between two instructions of the interpreter. With `hard=True` it runs in the context of the real interrupt, is less late, but cannot allocate memory.»
+
+| | «Pico (RP2040)¦Pico (RP2040)» | ESP32 | ESP8266 |
+|---|
+| «Karttaki ışığın adı¦Name for the light» | `"LED"` | «genel kurulumda yok¦none in the generic version» | «yok¦none» |
+| `Pin.PULL_DOWN` | «var¦yes» | «var¦yes» | «yok¦no» |
+| «Yalnız giriş pinleri¦Pins that are only inputs» | – | «34 – 39, içlerinde yay da yok¦34 – 39, without springs» | – |
+| `hard=True` | «olur¦works» | «böyle bir seçenek yok¦there is no such option» | `ValueError` |
+| `drive=` | – | `Pin.DRIVE_0` … `DRIVE_3` | – |
+
+«Aynı programın iki kartta da çalışmasını istiyorsan pin numaralarını dosyanın en üstünde topla; kart değişince yalnız o satırlar değişir.¦If the same program shall run on two boards, collect the pin numbers at the top of the file; when the board changes, only those lines change.»
+:::end
+
+:::deep «Alıştırmalar ve yanıtları¦Exercises and answers»
+«**Orta.** Bir masa lambası yap: her basış ışığı **tersine çevirsin**. Basılı tutmak bir kez sayılsın.¦**Middle.** Make a desk lamp: every press **turns the light over**. Holding the button counts once.»
+
+:::py GP14
+from machine import Pin
+import time
+
+led = Pin(15, Pin.OUT, value=0)
+button = Pin(14, Pin.IN, Pin.PULL_UP)
+before = 1
+
+print("«her basis lambayi cevirir¦every press turns the lamp over»")
+while True:
+    now = button.value()
+    if before == 1 and now == 0:          # «yalnız basma anı¦only the moment of pressing»
+        led.toggle()
+        print("«basildi¦pressed»")
+    before = now
+    time.sleep_ms(20)                     # «sıçramadan daha seyrek bak¦look less often than it bounces»
+:::
+
+«*Yanıt.* Sır, düzeye değil **değişime** bakmaktır: önce 1, şimdi 0. 20 ms'lik uyku iki iş görür: işlemci boşuna dönmez ve düğmenin birkaç ms'lik titremesi iki bakış arasında kalır.¦*Answer.* The secret is to look at the **change**, not at the level: 1 before, 0 now. The sleep of 20 ms does two jobs: the processor does not spin for nothing, and the bounce of a few ms falls between two looks.»
+
+«**Zor.** Bir tepki oyunu yaz: ışık rastgele bir süre sonra yansın, sen basınca kaç milisaniyede bastığını yazsın. Işık yanmadan basan kaybetsin. Süreyi neden zil işlevinin içinde ölçmek gerekir?¦**Hard.** Write a reaction game: the light goes on after a random time, and when you press, the program prints how many milliseconds you needed. Whoever presses too early loses. Why should the time be taken inside the function of the bell?»
+
+:::py GP14
+from machine import Pin
+import time, random
+
+led = Pin("LED", Pin.OUT, value=0)
+button = Pin(14, Pin.IN, Pin.PULL_UP)
+pressed_at = None
+
+def press(pin):
+    global pressed_at
+    if pressed_at is None:                # «titreme ilk anı değiştirmesin¦bounce must not change the first moment»
+        pressed_at = time.ticks_ms()
+
+button.irq(press, Pin.IRQ_FALLING)
+
+while True:
+    led.off()
+    pressed_at = None
+    print("«hazir ol...¦get ready...»")
+    time.sleep_ms(random.randint(1000, 3000))
+    if pressed_at is not None:
+        print("«erken bastin!¦too early!»")
+        continue                          # «başa dön¦back to the top»
+    led.on()
+    start = time.ticks_ms()
+    while pressed_at is None and time.ticks_diff(time.ticks_ms(), start) < 3000:
+        time.sleep_ms(100)                # «başka işler de olabilirdi¦there could be other work here»
+    if pressed_at is None:
+        print("«basmadin¦no press»")
+    else:
+        print("«suren¦your time»:", time.ticks_diff(pressed_at, start), "ms")
+    time.sleep(1)
+:::
+
+«*Yanıt.* Ana program yalnız 100 ms'de bir bakıyor. Süreyi orada ölçseydi sonuç 100 ms'ye kadar yanlış olurdu. Zil işlevi basış **anını** saklar; ana program onu ne zaman okursa okusun sayı doğrudur. Bu ayrım gerçek cihazlarda da kullanılır: kesme zamanı damgalar, hesap sonra yapılır.¦*Answer.* The main program looks only every 100 ms. Had it taken the time itself, the result could be wrong by up to 100 ms. The function of the bell keeps the **moment** of the press; the number is right no matter when the main program reads it. Real devices use the same split: the interrupt stamps the time, the calculation comes later.»
+:::end
+
+:::sources
+- MicroPython, *Documentation* v1.29.0, “class Pin – control I/O pins”, «yapıcı, value, irq, board, hangi kartta ne var¦constructor, value, irq, board, what exists on which port» <https://docs.micropython.org/en/v1.29.0/library/machine.Pin.html>
+- MicroPython, *Documentation* v1.29.0, “class Signal – control and sense external I/O devices” <https://docs.micropython.org/en/v1.29.0/library/machine.Signal.html>
+- MicroPython, *Documentation* v1.29.0, “Quick reference for the ESP32”, “Pins and GPIO”, «34 – 39 yalnız giriş, sürme gücü¦34 – 39 are inputs only, drive strength» <https://docs.micropython.org/en/v1.29.0/esp32/quickref.html>
+- MicroPython, *micropython* v1.29.0, ports/rp2/machine_pin.c, ports/esp32/machine_pin.c, ports/esp8266/machine_pin.c, «irq seçenekleri¦options of irq» <https://github.com/micropython/micropython/blob/v1.29.0/ports/rp2/machine_pin.c>
+- Raspberry Pi, *RP2040 Datasheet*, «bölüm 2.3.1.2 ve 2.3.1.12 (GPIO_OUT_SET), 2.19.4 (pedler), Tablo 643 ve 646 (sınırlar, eşikler, iç dirençler, toplam akım)¦sections 2.3.1.2 and 2.3.1.12 (GPIO_OUT_SET), 2.19.4 (pads), Tables 643 and 646 (limits, thresholds, inner resistors, total current)» <https://datasheets.raspberrypi.com/rp2040/rp2040-datasheet.pdf>
+- Raspberry Pi, *Raspberry Pi Pico Datasheet*, «bölüm 2.1 (bacakların yeri, kart LED'i)¦section 2.1 (positions of the contacts, LED of the board)» <https://datasheets.raspberrypi.com/pico/pico-datasheet.pdf>
+:::

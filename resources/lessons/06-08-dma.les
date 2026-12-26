@@ -1,0 +1,336 @@
+track: inside
+title: «DMA: işlemcisiz taşıma¦DMA: moving data without the processor»
+goal: «DMA'nın ne işe yaradığını ve ne zaman gerçekten kazandırdığını söyleyebilirsin.¦You can say what DMA is for and when it really pays off.»
+minutes: 14
+words: DMA = «Veriyi işlemciye uğramadan bir yerden öbürüne taşıyan birim¦A unit that moves data from one place to another without the processor»; «Aktarım¦Transfer» = «DMA'nın bir kerede taşıdığı veri dizisi¦The run of data a DMA moves in one job»; «İstek (DREQ)¦Request (DREQ)» = «Çevre biriminin DMA'ya “yenisi hazır” demesi¦A peripheral telling the DMA “the next one is ready”»
+---
+«Bir kamyon tuğla geldi. Usta her tuğlayı kendi taşırsa bütün gün duvar örmez, tuğla taşır. Bir **işçi** tutarsa ona tek cümle söyler: “Bu yığını şuraya taşı, bitince haber ver.” Usta duvarına döner. DMA o işçidir: işlemci bir kez tarif eder, gerisini o taşır.¦A truckload of bricks has arrived. If the mason carries every brick himself, he builds no wall that day. If he hires a **helper**, one sentence is enough: “Move this pile over there and tell me when you are done.” The mason goes back to his wall. DMA is that helper: the processor describes the job once, and it does the carrying.»
+
+:::svg
+<svg viewBox="0 0 760 330"><text x="20" y="58" fill="var(--bad)" font-size="15" font-weight="600">«kendin taşı¦carry it yourself»</text><text x="20" y="78" fill="var(--dim)" font-size="14">«işlemci hep meşgul¦processor always busy»</text><rect x="230" y="40" width="500" height="28" rx="3" fill="var(--bad)" stroke="var(--line)" stroke-width="1.5" fill-opacity="0.5"/><text x="480" y="88" text-anchor="middle" fill="var(--dim)" font-size="14">«başka işe hiç zaman yok¦no time for anything else»</text><text x="20" y="158" fill="var(--live)" font-size="15" font-weight="600">«zil çalınca taşı¦carry at each bell»</text><text x="20" y="178" fill="var(--dim)" font-size="14">«her veri için kesme¦one interrupt per item»</text><rect x="230" y="140" width="500" height="28" rx="3" fill="var(--good)" stroke="var(--line)" stroke-width="1.5" fill-opacity="0.3"/><rect x="236" y="140" width="17" height="28" rx="0" fill="var(--bad)" stroke="none" stroke-width="1.5" fill-opacity="0.75"/><rect x="277" y="140" width="17" height="28" rx="0" fill="var(--bad)" stroke="none" stroke-width="1.5" fill-opacity="0.75"/><rect x="318" y="140" width="17" height="28" rx="0" fill="var(--bad)" stroke="none" stroke-width="1.5" fill-opacity="0.75"/><rect x="359" y="140" width="17" height="28" rx="0" fill="var(--bad)" stroke="none" stroke-width="1.5" fill-opacity="0.75"/><rect x="400" y="140" width="17" height="28" rx="0" fill="var(--bad)" stroke="none" stroke-width="1.5" fill-opacity="0.75"/><rect x="441" y="140" width="17" height="28" rx="0" fill="var(--bad)" stroke="none" stroke-width="1.5" fill-opacity="0.75"/><rect x="482" y="140" width="17" height="28" rx="0" fill="var(--bad)" stroke="none" stroke-width="1.5" fill-opacity="0.75"/><rect x="523" y="140" width="17" height="28" rx="0" fill="var(--bad)" stroke="none" stroke-width="1.5" fill-opacity="0.75"/><rect x="564" y="140" width="17" height="28" rx="0" fill="var(--bad)" stroke="none" stroke-width="1.5" fill-opacity="0.75"/><rect x="605" y="140" width="17" height="28" rx="0" fill="var(--bad)" stroke="none" stroke-width="1.5" fill-opacity="0.75"/><rect x="646" y="140" width="17" height="28" rx="0" fill="var(--bad)" stroke="none" stroke-width="1.5" fill-opacity="0.75"/><rect x="687" y="140" width="17" height="28" rx="0" fill="var(--bad)" stroke="none" stroke-width="1.5" fill-opacity="0.75"/><text x="480" y="188" text-anchor="middle" fill="var(--dim)" font-size="14">«aralarda biraz zaman¦some time in between»</text><text x="20" y="258" fill="var(--good)" font-size="15" font-weight="600">DMA</text><text x="20" y="278" fill="var(--dim)" font-size="14">«bir tarif, bir haber¦one order, one message»</text><rect x="230" y="240" width="500" height="28" rx="3" fill="var(--good)" stroke="var(--line)" stroke-width="1.5" fill-opacity="0.3"/><rect x="230" y="240" width="22" height="28" rx="0" fill="var(--bad)" stroke="none" stroke-width="1.5" fill-opacity="0.75"/><rect x="712" y="240" width="18" height="28" rx="0" fill="var(--bad)" stroke="none" stroke-width="1.5" fill-opacity="0.75"/><text x="480" y="288" text-anchor="middle" fill="var(--dim)" font-size="14">«neredeyse bütün zaman boş¦almost all of the time is free»</text><rect x="236" y="304" width="14" height="12" rx="2" fill="var(--bad)" stroke="none" stroke-width="1.5" fill-opacity="0.75"/><text x="256" y="315" fill="var(--dim)" font-size="14">«işlemci taşımayla uğraşıyor¦processor busy carrying»</text><rect x="500" y="304" width="14" height="12" rx="2" fill="var(--good)" stroke="none" stroke-width="1.5" fill-opacity="0.4"/><text x="520" y="315" fill="var(--dim)" font-size="14">«kendi işini yapıyor¦doing its own work»</text></svg>
+:::
+
+## «Veri hangi yoldan gider?¦Which way does the data go?»
+:::svg
+<svg viewBox="0 0 760 270"><text x="185" y="24" text-anchor="middle" fill="var(--bad)" font-size="17" font-weight="600">«DMA yok¦without DMA»</text><rect x="20" y="60" width="110" height="60" rx="8" fill="var(--side)" stroke="var(--accent)" stroke-width="2"/><text x="75" y="95" text-anchor="middle" fill="var(--ink)" font-size="14" font-weight="600">ADC, UART</text><rect x="240" y="60" width="110" height="60" rx="8" fill="var(--side)" stroke="var(--accent)" stroke-width="2"/><text x="295" y="95" text-anchor="middle" fill="var(--ink)" font-size="15" font-weight="600">RAM</text><rect x="130" y="175" width="110" height="60" rx="8" fill="var(--on)" stroke="var(--bad)" stroke-width="2.5"/><text x="185" y="200" text-anchor="middle" fill="var(--ink)" font-size="14" font-weight="600">«işlemci¦processor»</text><text x="185" y="220" text-anchor="middle" fill="var(--bad)" font-size="14">«taşıyor¦carrying»</text><path d="M75 124L142 172" stroke="var(--bad)" stroke-width="3.5" fill="none" stroke-linejoin="round" stroke-linecap="round"/><path d="M134.06 171.03L142 172L138.53 164.79" stroke="var(--bad)" stroke-width="3.5" fill="none" stroke-linejoin="round" stroke-linecap="round"/><path d="M228 172L290 124" stroke="var(--bad)" stroke-width="3.5" fill="none" stroke-linejoin="round" stroke-linecap="round"/><path d="M286.8 131.33L290 124L282.1 125.27" stroke="var(--bad)" stroke-width="3.5" fill="none" stroke-linejoin="round" stroke-linecap="round"/><text x="70" y="160" text-anchor="middle" fill="var(--bad)" font-size="14">«oku¦read»</text><text x="300" y="160" text-anchor="middle" fill="var(--bad)" font-size="14">«yaz¦write»</text><text x="575" y="24" text-anchor="middle" fill="var(--good)" font-size="17" font-weight="600">«DMA var¦with DMA»</text><rect x="410" y="60" width="110" height="60" rx="8" fill="var(--side)" stroke="var(--accent)" stroke-width="2"/><text x="465" y="95" text-anchor="middle" fill="var(--ink)" font-size="14" font-weight="600">ADC, UART</text><rect x="630" y="60" width="110" height="60" rx="8" fill="var(--side)" stroke="var(--accent)" stroke-width="2"/><text x="685" y="95" text-anchor="middle" fill="var(--ink)" font-size="15" font-weight="600">RAM</text><rect x="520" y="175" width="110" height="60" rx="8" fill="var(--side)" stroke="var(--line)" stroke-width="2.5"/><text x="575" y="200" text-anchor="middle" fill="var(--ink)" font-size="14" font-weight="600">«işlemci¦processor»</text><text x="575" y="220" text-anchor="middle" fill="var(--good)" font-size="14">«serbest¦free»</text><rect x="540" y="68" width="70" height="44" rx="8" fill="var(--on)" stroke="var(--good)" stroke-width="2.5"/><text x="575" y="95" text-anchor="middle" fill="var(--good)" font-size="15" font-weight="600">DMA</text><path d="M523 90L537 90" stroke="var(--good)" stroke-width="3.5" fill="none" stroke-linejoin="round" stroke-linecap="round"/><path d="M529.98 93.84L537 90L529.98 86.16" stroke="var(--good)" stroke-width="3.5" fill="none" stroke-linejoin="round" stroke-linecap="round"/><path d="M612 90L627 90" stroke="var(--good)" stroke-width="3.5" fill="none" stroke-linejoin="round" stroke-linecap="round"/><path d="M619.98 93.84L627 90L619.98 86.16" stroke="var(--good)" stroke-width="3.5" fill="none" stroke-linejoin="round" stroke-linecap="round"/><path d="M575 116L575 171" stroke="var(--dim)" stroke-width="2" fill="none" stroke-dasharray="5 5" stroke-linejoin="round" stroke-linecap="round"/><text x="585" y="148" fill="var(--dim)" font-size="14">«bitti¦done»</text><text x="380" y="262" text-anchor="middle" fill="var(--dim)" font-size="14">«Uno’da DMA yoktur; Pico, ESP32 ve STM32’de vardır.¦The Uno has no DMA; the Pico, ESP32 and STM32 do.»</text></svg>
+:::
+
+## «Emirde ne yazar?¦What does the order say?»
+«İşlemci DMA'ya beş satırlık bir kâğıt verir. Bütün DMA programları, hangi çipte olursa olsun, bu beş soruya cevap yazmaktır.¦The processor hands the DMA a slip with five lines. On any chip, a DMA program is nothing but answering these five questions.»
+
+:::svg
+<svg viewBox="0 0 760 300"><rect x="30" y="30" width="330" height="240" rx="6" fill="var(--on)" stroke="var(--accent)" stroke-width="2"/><text x="195" y="58" text-anchor="middle" fill="var(--ink)" font-size="17" font-weight="600">«İş emri¦Work order»</text><text x="48" y="94" fill="var(--ink)" font-size="14" font-weight="600">«Nereden?¦From where?»</text><text x="150" y="94" fill="var(--ink)" font-size="14">«ADC kutusu¦the ADC box»</text><path d="M44 104L346 104" stroke="var(--line)" stroke-width="1.2" fill="none" stroke-linejoin="round" stroke-linecap="round"/><text x="48" y="130" fill="var(--ink)" font-size="14" font-weight="600">«Nereye?¦To where?»</text><text x="150" y="130" fill="var(--ink)" font-size="14">«dizi: samples¦the array: samples»</text><path d="M44 140L346 140" stroke="var(--line)" stroke-width="1.2" fill="none" stroke-linejoin="round" stroke-linecap="round"/><text x="48" y="166" fill="var(--ink)" font-size="14" font-weight="600">«Kaç tane?¦How many?»</text><text x="150" y="166" fill="var(--ink)" font-size="14">1000</text><path d="M44 176L346 176" stroke="var(--line)" stroke-width="1.2" fill="none" stroke-linejoin="round" stroke-linecap="round"/><text x="48" y="202" fill="var(--ink)" font-size="14" font-weight="600">«Adım at?¦Step on?»</text><text x="150" y="202" fill="var(--ink)" font-size="14">«kaynak hayır, hedef evet¦source no, target yes»</text><path d="M44 212L346 212" stroke="var(--line)" stroke-width="1.2" fill="none" stroke-linejoin="round" stroke-linecap="round"/><text x="48" y="238" fill="var(--ink)" font-size="14" font-weight="600">«Ne zaman?¦When?»</text><text x="150" y="238" fill="var(--ink)" font-size="14">«her “yenisi hazır”da¦at each “next is ready”»</text><rect x="440" y="70" width="90" height="60" rx="8" fill="var(--side)" stroke="var(--ink)" stroke-width="1.5"/><text x="485" y="105" text-anchor="middle" fill="var(--ink)" font-size="15" font-weight="600">ADC</text><path d="M485 134L485 176" stroke="var(--live)" stroke-width="3" fill="none" stroke-linejoin="round" stroke-linecap="round"/><path d="M481.16 168.98L485 176L488.84 168.98" stroke="var(--live)" stroke-width="3" fill="none" stroke-linejoin="round" stroke-linecap="round"/><text x="500" y="160" fill="var(--dim)" font-size="13">«hep aynı kutu¦always the same box»</text><rect x="440" y="182" width="46" height="40" rx="0" fill="var(--on)" stroke="var(--good)" stroke-width="1.5"/><text x="463" y="207" text-anchor="middle" fill="var(--ink)" font-size="13">510</text><rect x="486" y="182" width="46" height="40" rx="0" fill="var(--on)" stroke="var(--good)" stroke-width="1.5"/><text x="509" y="207" text-anchor="middle" fill="var(--ink)" font-size="13">513</text><rect x="532" y="182" width="46" height="40" rx="0" fill="var(--on)" stroke="var(--good)" stroke-width="1.5"/><text x="555" y="207" text-anchor="middle" fill="var(--ink)" font-size="13">516</text><rect x="578" y="182" width="46" height="40" rx="0" fill="var(--bg)" stroke="var(--good)" stroke-width="1.5"/><rect x="624" y="182" width="46" height="40" rx="0" fill="var(--bg)" stroke="var(--good)" stroke-width="1.5"/><rect x="670" y="182" width="46" height="40" rx="0" fill="var(--bg)" stroke="var(--good)" stroke-width="1.5"/><path d="M602 240L680 240" stroke="var(--good)" stroke-width="2.5" fill="none" stroke-linejoin="round" stroke-linecap="round"/><path d="M672.98 243.84L680 240L672.98 236.16" stroke="var(--good)" stroke-width="2.5" fill="none" stroke-linejoin="round" stroke-linecap="round"/><text x="440" y="246" fill="var(--dim)" font-size="13">«hedef her seferinde ilerler¦the target moves on»</text><text x="570" y="280" text-anchor="middle" fill="var(--dim)" font-size="14">«Emri işlemci yazar, taşımayı DMA yapar.¦The processor writes the order, the DMA does the carrying.»</text></svg>
+:::
+
+«**Örnek: ses kaydı.** Mikrofon saniyede 16 000 kez ölçülsün. Kesmeyle taşınırsa işlemci saniyede 16 000 kez işini bırakır. DMA ile 1000 ölçümlük bir emir yazılır: işlemci saniyede yalnız 16 kez uyarılır ve her seferinde 1000 sayıyı bir arada bulur.¦**Example: recording sound.** Let a microphone be measured 16,000 times a second. Carried by interrupts, the processor drops its work 16,000 times a second. With DMA it writes an order for 1000 readings: it is disturbed only 16 times a second and finds 1000 numbers together each time.»
+
+## «Dene: kesmeyle taşımanın bedeli¦Try it: the price of carrying by interrupt»
+«Uno ile DMA'nın neyi kurtardığını ölçebiliriz. Program 60 harfi hızlı bir seri hattan gönderirken bir yandan da boş zamanını sayar. Ortadaki satır gerçek ölçümdür; öbür ikisi hesaptır. DMA satırı, bütün aktarım için 200 darbelik tek bir kurulum varsayar: 200 / 19 200 ≈ %1 gider, %99 kalır.¦With the Uno we can measure what DMA would save. While 60 letters go out over a fast serial line, the program counts its spare time. The middle line is a real measurement; the other two are calculated. The DMA line assumes one set-up of 200 cycles for the whole transfer: 200 / 19,200 ≈ 1% is spent, 99% is left.»
+
+:::run
+char dots[] = "............................................................";
+
+unsigned int spareRounds(bool sending) {   // «1,2 ms içinde kaç boş tur?¦how many spare rounds in 1.2 ms?»
+  unsigned int n = 0;
+  TCNT1 = 0;
+  if (sending) Serial.write(dots, 60);     // «harfleri kesme taşır¦the interrupt carries the letters»
+  while (TCNT1 < 19200) n++;               // 60 x 10 bit / 500000 baud = 1.2 ms
+  return n;
+}
+
+void setup() {
+  Serial.begin(500000);
+  TCCR1A = 0;
+  TCCR1B = _BV(CS10);                      // «Timer1 her darbeyi saysın¦Timer1 counts every cycle»
+}
+
+void loop() {
+  unsigned int alone = spareRounds(false);
+  unsigned int busy = spareRounds(true);
+  Serial.println();
+  Serial.println("processor time left while sending:");
+  Serial.println("  waiting for each byte:   0 %");
+  Serial.print("  interrupt per byte:     ");
+  Serial.print(100UL * busy / alone);
+  Serial.println(" %  (measured)");
+  Serial.println("  DMA:                   ~99 %  (calculated)");
+  delay(1500);
+}
+:::
+
+:::task
+«Programda `500000` yerine `115200`, `19200` yerine `65000` (4 ms) yaz. Kesmeyle gönderirken geriye yüzde kaç zaman kalıyor? DMA'nın hangi hızlarda önemsiz, hangilerinde vazgeçilmez olduğunu bir cümleyle yaz.¦In the program write `115200` instead of `500000`, and `65000` instead of `19200` (4 ms). What share of the time is left when sending by interrupt? Write one sentence: at which speeds is DMA unimportant, at which is it indispensable?»
+:::
+
+:::quiz «DMA bir hesabı hızlandırır mı?¦Does DMA speed up a calculation?»
+- [ ] «Evet, ikinci bir işlemci gibidir.¦Yes, it is like a second processor.» => «DMA hesap yapmaz, yalnız taşır.¦DMA does not calculate, it only moves.»
+- [x] «Hayır; ama işlemciyi taşımadan kurtarıp hesaba zaman bırakır.¦No; but it frees the processor from carrying, which leaves time to calculate.» => «Doğru.¦Right.»
+:::
+
+:::quiz «Saniyede bir kez iki bayt okuyan bir sıcaklık algılayıcısı için DMA kurar mısın?¦Would you set up DMA for a temperature sensor read once a second, two bytes at a time?»
+- [ ] «Evet, DMA her zaman daha iyidir.¦Yes, DMA is always better.» => «İşçiye tarif vermek, iki tuğlayı kendin taşımaktan uzun sürer.¦Explaining the job to the helper takes longer than carrying two bricks yourself.»
+- [x] «Hayır; kurması taşımaktan pahalı olur.¦No; setting it up costs more than the carrying.» => «Doğru. DMA çok ve sık veride kazandırır: ses, ekran, hızlı ölçüm.¦Right. DMA pays with much and frequent data: sound, displays, fast sampling.»
+:::
+
+:::quiz «DMA bir diziyi doldururken aynı diziyi okursan ne olabilir?¦What may happen if you read an array while the DMA is filling it?»
+- [ ] «Hiçbir şey; bellek paylaşılır.¦Nothing; memory can be shared.» => «Paylaşılır, ama yarısı eski yarısı yeni veri okursun.¦It can, but you may read data that is half old and half new.»
+- [x] «Yarısı eski, yarısı yeni bir veri okuyabilirim.¦I may read data that is half old and half new.» => «Evet. “Bitti” haberini bekle ya da iki dizi kullan.¦Yes. Wait for “done”, or use two arrays.»
+:::
+
+## «Kısaca¦In short»
+- «DMA hesap yapmaz, yalnız taşır.¦DMA does not calculate, it only carries.»
+- «Emir beş satırdır: nereden, nereye, kaç, adım, ne zaman.¦The order has five lines: from, to, how many, step, when.»
+- «Az ve yavaş veri için gerekmez; çok ve hızlı veri için vazgeçilmezdir.¦It is not needed for little, slow data; for much, fast data you cannot do without it.»
+- «DMA'nın yazdığı yere, o bitirmeden dokunulmaz.¦Do not touch the place the DMA writes to until it is done.»
+
+:::deep «Ne zaman kazandırır? Başabaş hesabı¦When does it pay? The break-even»
+«Kesme her öğe için sabit bir bedel (c) alır, DMA ise aktarım başına bir kurulum bedeli (S). Kazanç, öğe sayısı n büyüdükçe başlar:¦An interrupt charges a fixed price c for every item, DMA charges a set-up price S for every transfer. The gain begins as the number of items n grows:»
+
+:::math
+«kesme yükü = r × c / f_clk        DMA kazanır: n > S / c¦interrupt load = r × c / f_clk        DMA wins: n > S / c»
+:::
+
+| «İş¦Job» | «Öğe/s (r)¦Items/s (r)» | «Kesme yükü¦Interrupt load» |
+|---|
+| «Uno, UART 115200 (c ≈ 90 darbe kabul)¦Uno, UART 115200 (c ≈ 90 cycles assumed)» | 11 520 | «%6,5¦6.5 %» |
+| «Uno, UART 1 Mbaud¦Uno, UART 1 Mbaud» | 100 000 | «%56¦56 %» |
+| «RP2040, ADC tam hız (c ≈ 60 kabul)¦RP2040, ADC at full speed (c ≈ 60 assumed)» | 500 000 | «%24¦24 %» |
+| «RP2040, SPI 32 Mbit/s, 8 bit¦RP2040, SPI 32 Mbit/s, 8 bits» | 4 000 000 | «%192: olanaksız¦192 %: impossible» |
+
+«Son satır asıl nedeni gösterir: iki öğe arası (250 ns = 31 darbe) kesmeye girip çıkmaktan kısaysa kesme **yetişemez**. O zaman seçenek ya işlemciyi tümüyle bağlamak ya da DMA'dır. RP2040'ın DMA'sı her darbede bir okuma ve bir yazma yapabilir, 12 bağımsız kanalı vardır.¦The last line shows the real reason: when the gap between two items (250 ns = 31 cycles) is shorter than entering and leaving an interrupt, the interrupt **cannot keep up**. Then you either tie up the processor completely or use DMA. The DMA of the RP2040 can do one read and one write per clock and has 12 independent channels.»
+
+«**DMA da bedava değildir.** Her aktarım yolda yer tutar. ST'nin AN2548 notuna göre bir aktarımın süresi:¦**DMA is not free either.** Every transfer takes room on the bus. According to ST's note AN2548 one transfer takes:»
+
+:::math
+t_S = t_A + t_RD + t_WR ≥ 2 + 2 + 1 = 5 «AHB darbesi¦AHB cycles»
+:::
+
+«İşlemci aynı RAM'e erişmek isterse bekler; yol sırayla paylaştırılır. Bu yüzden DMA çalışırken kritik bir döngünün süresi biraz **oynar**.¦If the processor wants the same RAM it waits; the bus is shared in turns. So while DMA is running, the time of a critical loop **varies** a little.»
+
+«**Az söylenen kazanç: zamanlama.** İsteği (DREQ) çevre birimi verir, örnekler yazılımın gecikmesinden etkilenmez. [Titreme](lesson:04-07-time-budget) hesabındaki 2,5 µs sınırı DMA ile kendiliğinden tutulur.¦**A gain rarely mentioned: timing.** The request (DREQ) comes from the peripheral, so the samples do not depend on software delays. The limit of 2.5 µs from the [jitter](lesson:04-07-time-budget) sum is met without effort.»
+:::end
+
+:::deep «Pico'da gerçek kod ve beş tuzak¦The real code for a Pico and five traps»
+«ADC'den 500 000 örnek/s ile 1000 örnek. Bu kod `rp2040:rp2040:rpipico` için derlendi; kartta çalıştırılmadı.¦1000 samples from the ADC at 500,000 per second. This code was compiled for `rp2040:rp2040:rpipico`; it was not run on a board.»
+
+```
+#include <hardware/adc.h>
+#include <hardware/dma.h>
+
+uint16_t samples[1000];                       // «DMA yazarken yaşamalı: genel dizi¦must live while the DMA writes: global»
+int channel;
+
+void startCapture() {
+  adc_fifo_drain();
+  dma_channel_config c = dma_channel_get_default_config(channel);
+  channel_config_set_transfer_data_size(&c, DMA_SIZE_16);
+  channel_config_set_read_increment(&c, false);   // «hep aynı ADC yazmacını oku¦always read the same ADC register»
+  channel_config_set_write_increment(&c, true);   // «dizide ilerle¦walk through the array»
+  channel_config_set_dreq(&c, DREQ_ADC);          // «her çevrimde bir aktarım¦one transfer per conversion»
+  dma_channel_configure(channel, &c, samples, &adc_hw->fifo, 1000, true);
+  adc_run(true);
+}
+
+void setup() {
+  Serial.begin(115200);
+  adc_init();
+  adc_gpio_init(26);                          // GP26 = A0
+  adc_select_input(0);
+  adc_fifo_setup(true, true, 1, false, false);
+  adc_set_clkdiv(0);                          // «48 MHz / 96 = 500 000 örnek/s¦48 MHz / 96 = 500,000 samples/s»
+  channel = dma_claim_unused_channel(true);
+  startCapture();
+}
+
+void loop() {
+  static unsigned long spare = 0;
+  spare++;                                    // «işlemci bu arada boş¦the processor is free meanwhile»
+  if (dma_channel_is_busy(channel)) return;
+
+  adc_run(false);
+  uint32_t sum = 0;
+  for (uint16_t s : samples) sum += s;
+  Serial.printf("mean %lu, spare rounds %lu\n", (unsigned long)(sum / 1000), spare);
+  spare = 0;
+  delay(500);
+  startCapture();
+}
+```
+
+1. «**Ömür:** tampon, fonksiyonun içinde (yığında) tanımlanırsa fonksiyon biter, DMA başkasının belleğine yazmaya devam eder.¦**Lifetime:** if the buffer is defined inside a function (on the stack), the function ends and the DMA goes on writing into someone else's memory.»
+2. «**`volatile` yetmez:** derleyici DMA'nın yazdığını bilmez. “Bitti” denetiminden sonra okuma yapıldığından emin olmak için bellek engeli ya da kütüphanenin bekleme işlevi kullanılır.¦**`volatile` alone is not enough:** the compiler does not know that the DMA writes. Use a memory barrier or the wait function of the library to make sure the reading happens after the “done” check.»
+3. «**Genişlik ve hizalama:** 12 bitlik ADC 16 bit taşınır; 8 bit seçersen üst bitler kaybolur, 32 bit seçersen her örnek iki göz kaplar ve 1000 aktarım dizinin dışına taşar.¦**Width and alignment:** a 12-bit ADC is moved as 16 bits; with 8 bits the upper bits are lost, with 32 bits every sample takes two places and 1000 transfers run past the end of the array.»
+4. «**RAM önbelleği olan çiplerde** DMA belleğe yazar, işlemci önbellekteki eskisini okuyabilir; okumadan önce o satırlar geçersiz kılınır (invalidate). Ters yönde, DMA bellekten okuyacaksa önbellek önce belleğe yazdırılır (clean). RP2040'ta bu dert yoktur: önbelleği yalnız dış Flash içindir.¦**On chips that cache RAM** the DMA writes to memory while the processor may read the old copy in its cache, so those lines are invalidated before reading. The other way round, when the DMA will read from memory, the cache is first written back (cleaned). The RP2040 does not have this problem: its cache is only for the external Flash.»
+5. «**Kesintisiz akış** tek tamponla olmaz: işlerken yenisi gelir. **Çift tampon** (ping-pong) kur; RP2040'ta iki kanal birbirini zincirler (CHAIN_TO).¦**A continuous stream** cannot use one buffer: new data arrives while you process it. Use a **double buffer** (ping-pong); on the RP2040 two channels chain each other (CHAIN_TO).»
+
+:::svg
+<svg viewBox="0 0 760 220"><text x="20" y="64" fill="var(--good)" font-size="15" font-weight="600">DMA</text><text x="20" y="134" fill="var(--accent)" font-size="15" font-weight="600">«işlemci¦processor»</text><rect x="130" y="40" width="146" height="38" rx="3" fill="var(--good)" stroke="var(--good)" stroke-width="1.5" fill-opacity="0.35"/><text x="203" y="64" text-anchor="middle" fill="var(--ink)" font-size="14">«A’ya yazar¦writes A»</text><rect x="284" y="110" width="96" height="38" rx="3" fill="var(--good)" stroke="var(--good)" stroke-width="1.5" fill-opacity="0.35"/><text x="332" y="134" text-anchor="middle" fill="var(--ink)" font-size="14">«A’yı işler¦uses A»</text><path d="M280 34L280 160" stroke="var(--dim)" stroke-width="1.2" fill="none" stroke-dasharray="4 5" stroke-linejoin="round" stroke-linecap="round"/><rect x="280" y="40" width="146" height="38" rx="3" fill="var(--live)" stroke="var(--live)" stroke-width="1.5" fill-opacity="0.35"/><text x="353" y="64" text-anchor="middle" fill="var(--ink)" font-size="14">«B’ye yazar¦writes B»</text><rect x="434" y="110" width="96" height="38" rx="3" fill="var(--live)" stroke="var(--live)" stroke-width="1.5" fill-opacity="0.35"/><text x="482" y="134" text-anchor="middle" fill="var(--ink)" font-size="14">«B’yi işler¦uses B»</text><path d="M430 34L430 160" stroke="var(--dim)" stroke-width="1.2" fill="none" stroke-dasharray="4 5" stroke-linejoin="round" stroke-linecap="round"/><rect x="430" y="40" width="146" height="38" rx="3" fill="var(--good)" stroke="var(--good)" stroke-width="1.5" fill-opacity="0.35"/><text x="503" y="64" text-anchor="middle" fill="var(--ink)" font-size="14">«A’ya yazar¦writes A»</text><rect x="584" y="110" width="96" height="38" rx="3" fill="var(--good)" stroke="var(--good)" stroke-width="1.5" fill-opacity="0.35"/><text x="632" y="134" text-anchor="middle" fill="var(--ink)" font-size="14">«A’yı işler¦uses A»</text><path d="M580 34L580 160" stroke="var(--dim)" stroke-width="1.2" fill="none" stroke-dasharray="4 5" stroke-linejoin="round" stroke-linecap="round"/><rect x="580" y="40" width="146" height="38" rx="3" fill="var(--live)" stroke="var(--live)" stroke-width="1.5" fill-opacity="0.35"/><text x="653" y="64" text-anchor="middle" fill="var(--ink)" font-size="14">«B’ye yazar¦writes B»</text><text x="430" y="190" text-anchor="middle" fill="var(--dim)" font-size="14">«koşul: bir tamponu işlemek, doldurmaktan kısa sürmeli¦condition: using a buffer must take less time than filling it»</text></svg>
+:::
+:::end
+
+:::deep «Çift tampon: hiç durmadan akan veri¦The double buffer: data that never stops»
+«Sürekli akan veride DMA bir yarıyı doldururken işlemci öbürünü işler. Tek koşul vardır: bir yarımı işlemek, bir yarımın dolmasından **kısa** sürmelidir. Aşağıdaki Uno modelinde DMA'nın rolünü bir zamanlayıcı kesmesi oynar: her milisaniye bir örnek yazar, 50 örnek bir yarımdır. Sürgü, işleme süresidir. 50 ms'yi geçince ne olduğunu izle.¦With a continuous stream the DMA fills one half while the processor works on the other. There is one condition: working on a half must take **less** time than filling one. In the Uno model below a timer interrupt plays the DMA: it writes one sample per millisecond, and 50 samples make a half. The slider is the processing time. Watch what happens beyond 50 ms.»
+
+:::run A0
+const int N = 50;                        // «yarım tampondaki örnek¦samples in one half»
+volatile int half[2][N];                 // «A ve B¦A and B»
+volatile byte ready = 0;                 // «hangi yarım dolu? bit 0: A, bit 1: B¦which half is full? bit 0: A, bit 1: B»
+volatile unsigned int lost = 0;
+
+ISR(TIMER1_COMPA_vect) {                 // «DMA rolünde: her ms bir örnek¦plays the DMA: one sample per ms»
+  static byte h = 0;
+  static int i = 0;
+  half[h][i++] = millis();
+  if (i < N) return;
+  i = 0;
+  ready |= 1 << h;                       // «bu yarım doldu¦this half is full»
+  h = 1 - h;                             // «öbürüne geç¦go on with the other one»
+  if (ready & (1 << h)) lost++;          // «ama o daha kullanılıyordu!¦but that one was still in use!»
+}
+
+void setup() {
+  Serial.begin(115200);
+  TCCR1A = 0;
+  TCCR1B = _BV(WGM12) | _BV(CS11) | _BV(CS10);   // «16 MHz / 64, eşleşince sıfırla¦16 MHz / 64, clear on match»
+  OCR1A = 249;                           // 250 x 4 us = 1 ms
+  TIMSK1 = _BV(OCIE1A);
+}
+
+void loop() {
+  for (byte h = 0; h < 2; h++) {
+    if (!(ready & (1 << h))) continue;
+    int work = map(analogRead(A0), 0, 1023, 0, 90);
+    delay(work);                         // «işleme süresi¦time to process»
+    noInterrupts();
+    ready &= ~(1 << h);                  // «yarımı geri ver¦give the half back»
+    unsigned int n = lost;
+    interrupts();
+    Serial.print(h == 0 ? "A" : "B");
+    Serial.print(": work ");
+    Serial.print(work);
+    Serial.print(" of 50 ms, lost ");
+    Serial.println(n);
+  }
+}
+:::
+
+«Süre sınırı aşılınca program durmaz, hata da vermez; yalnız veri bozulur. Bu yüzden `lost` sayacı gerçek üründe de kalır. İki yarım yetmiyorsa üçüncüsü eklenir; ama bu yalnız **dalgalanmayı** karşılar. Ortalama işleme süresi dolma süresinden uzunsa hiçbir tampon sayısı yetmez.¦Beyond the limit the program does not stop and reports no error; only the data is damaged. That is why the counter `lost` stays in a real product. If two halves are not enough you add a third, but that only covers **fluctuations**. If the average processing time is longer than the filling time, no number of buffers helps.»
+
+«**Pico'da gerçeği.** İki kanal birbirini zincirler; biri dolunca öbürü donanımca, tek örnek kaçırmadan başlar. (`rp2040:rp2040:rpipico` için derlendi, kartta çalıştırılmadı.)¦**The real thing on a Pico.** Two channels chain each other; when one is full the hardware starts the other without missing a sample. (Compiled for `rp2040:rp2040:rpipico`, not run on a board.)»
+
+```
+#include <hardware/adc.h>
+#include <hardware/dma.h>
+#include <hardware/irq.h>
+
+const uint32_t N = 512;
+uint16_t half[2][N];
+int ch[2];
+volatile uint8_t ready = 0;      // «bit 0: A dolu, bit 1: B dolu¦bit 0: A is full, bit 1: B is full»
+volatile uint32_t lost = 0;
+
+void onDone() {
+  for (int i = 0; i < 2; i++) {
+    if (!dma_channel_get_irq0_status(ch[i])) continue;
+    dma_channel_acknowledge_irq0(ch[i]);
+    dma_channel_set_write_addr(ch[i], half[i], false);   // «başa dön, zinciri bekle¦back to the start, wait for the chain»
+    if (ready & (1 << (1 - i))) lost++;                  // «öbür yarım hâlâ kullanılıyor¦the other half is still in use»
+    ready |= 1 << i;
+  }
+}
+
+void prepare(int i) {
+  dma_channel_config c = dma_channel_get_default_config(ch[i]);
+  channel_config_set_transfer_data_size(&c, DMA_SIZE_16);
+  channel_config_set_read_increment(&c, false);
+  channel_config_set_write_increment(&c, true);
+  channel_config_set_dreq(&c, DREQ_ADC);
+  channel_config_set_chain_to(&c, ch[1 - i]);            // «dolunca öbürünü başlat¦when full, start the other one»
+  dma_channel_configure(ch[i], &c, half[i], &adc_hw->fifo, N, false);
+  dma_channel_set_irq0_enabled(ch[i], true);
+}
+
+void setup() {
+  Serial.begin(115200);
+  adc_init();
+  adc_gpio_init(26);
+  adc_select_input(0);
+  adc_fifo_setup(true, true, 1, false, false);
+  adc_set_clkdiv(1087);                                  // «48 MHz / 1088 = 44 118 örnek/s¦48 MHz / 1088 = 44,118 samples/s»
+  ch[0] = dma_claim_unused_channel(true);
+  ch[1] = dma_claim_unused_channel(true);
+  prepare(0);
+  prepare(1);
+  irq_set_exclusive_handler(DMA_IRQ_0, onDone);
+  irq_set_enabled(DMA_IRQ_0, true);
+  dma_channel_start(ch[0]);
+  adc_run(true);
+}
+
+void loop() {
+  for (int i = 0; i < 2; i++) {
+    if (!(ready & (1 << i))) continue;
+    uint32_t sum = 0;
+    for (uint16_t s : half[i]) sum += s;
+    noInterrupts();
+    ready &= ~(1 << i);
+    interrupts();
+    Serial.printf("%c: mean %lu, lost %lu\n", 'A' + i, (unsigned long)(sum / N), (unsigned long)lost);
+  }
+}
+```
+:::end
+
+:::deep «Dört çipte DMA ve bellekten belleğe kopya¦DMA on four chips, and copying from memory to memory»
+| «Çip¦Chip» | «Kanallar¦Channels» | «Bilinmesi gereken¦Worth knowing» |
+|---|
+| ATmega328P | «yok¦none» | «her baytı işlemci taşır¦the processor carries every byte» |
+| RP2040 | «12, her biri her işe¦12, each for any job» | «istek (DREQ) serbestçe seçilir; zincirleme, halka adres ve taşırken sağlama toplamı¦the request (DREQ) is chosen freely; chaining, ring addresses and a checksum on the fly» |
+| STM32F103 | 7 | «kanal çevre birimine **sabit** bağlıdır (ADC1 → kanal 1); aynı kanalı isteyen iki birim birlikte çalışamaz. Dairesel kip ve “yarısı doldu” kesmesi çift tamponu tek kanalla verir¦each channel is **wired** to certain peripherals (ADC1 → channel 1); two units that need the same channel cannot run together. Circular mode and a “half full” interrupt give a double buffer with one channel» |
+| ESP32 | «çevre biriminin kendisinde (SPI, SD, I²S)¦inside the peripheral (SPI, SD, I²S)» | «tampon iç RAM'de (DRAM) ve 4 bayta hizalı olmalı; yığın yerine genel dizi ya da `MALLOC_CAP_DMA` önerilir¦the buffer must be in internal RAM (DRAM) and aligned to 4 bytes; a global array or `MALLOC_CAP_DMA` is recommended instead of the stack» |
+
+«**`memcpy` yerine DMA?** RP2040'ın işlemcisi en iyi durumda dört kelimeyi `LDM` (1 + 4 darbe) ile alır, `STM` (1 + 4) ile koyar; döngüyle birlikte 16 bayt 13 darbe eder. DMA her darbede bir kelime (4 bayt) taşıyabilir, ama kurulumu vardır (100 darbe kabul):¦**DMA instead of `memcpy`?** At best the processor of the RP2040 takes four words with `LDM` (1 + 4 cycles) and stores them with `STM` (1 + 4); with the loop, 16 bytes cost 13 cycles. The DMA can move one word (4 bytes) per cycle but needs a set-up (100 cycles assumed):»
+
+:::math
+«işlemci: 13 / 16 = 0,81 darbe/bayt        DMA: 100 + 0,25 × n¦processor: 13 / 16 = 0.81 cycles/byte        DMA: 100 + 0.25 × n»
+«başabaş: n = 100 / (0,81 − 0,25) = 178 bayt¦break-even: n = 100 / (0.81 − 0.25) = 178 bytes»
+«1024 bayt:   832 darbe  /  356 darbe¦1024 bytes:   832 cycles  /  356 cycles»
+:::
+
+«Kazanç 2,3 kattır, yüzlerce kat değil: işlemci de hızlı kopyalar. Asıl fark, 356 darbenin 256'sında işlemcinin başka iş yapabilmesidir. O işi yoksa ve sonucu bekleyecekse, küçük kopyalarda DMA yalnız karmaşıklık ekler.¦The gain is a factor of 2.3, not of hundreds: the processor copies quickly too. The real difference is that during 256 of the 356 cycles the processor can do something else. If it has nothing else to do and waits for the result, DMA only adds complexity to small copies.»
+:::end
+
+:::deep «Sık yapılan hatalar, alıştırmalar ve yanıtları¦Common mistakes, exercises and answers»
+| «Belirti¦Symptom» | «Neden¦Cause» | «Çare¦Cure» |
+|---|
+| «Dizinin yalnız ilk gözü değişiyor¦Only the first place of the array changes» | «hedef adresi ilerletilmiyor¦the target address does not step on» | «yazma artışını aç¦switch the write increment on» |
+| «Aktarım hiç bitmiyor¦The transfer never ends» | «istek hiç gelmiyor: çevre birimi başlatılmadı ya da yanlış DREQ¦no request arrives: the peripheral was not started, or the wrong DREQ» | «önce DMA, sonra çevre birimi başlatılır¦start the DMA first, then the peripheral» |
+| «Veri arada bir bozuk¦The data is damaged now and then» | «tampon dolarken okunuyor¦the buffer is read while it fills» | «“bitti” işaretini bekle, çift tampon kur¦wait for “done”, use a double buffer» |
+| «Program başka bir yerde çöküyor¦The program crashes somewhere else» | «uzunluk bayt değil **öğe** sayısıdır; dizi taştı¦the length counts **items**, not bytes; the array overflowed» | «`sizeof(a) / sizeof(a[0])` kullan¦use `sizeof(a) / sizeof(a[0])`» |
+
+«**Orta.** 128 × 64 noktalı bir ekranın 1024 baytını SPI ile 8 MHz'te DMA yolluyor. İşlemci (125 MHz) bu sürede kaç darbe boş kalır? Kesmeyle (bayt başına 60 darbe kabul) ne kadarı giderdi?¦**Middle.** DMA sends the 1024 bytes of a 128 × 64 display over SPI at 8 MHz. For how many cycles is the processor (125 MHz) free meanwhile? How many would interrupts take (60 cycles per byte assumed)?»
+
+:::math
+«süre: 1024 × 8 / 8 MHz = 1,02 ms = 128 000 darbe¦time: 1024 × 8 / 8 MHz = 1.02 ms = 128,000 cycles»
+«kesmeyle: 1024 × 60 = 61 440 darbe, yani %48¦with interrupts: 1024 × 60 = 61,440 cycles, that is 48 %»
+:::
+
+«**Zor.** 44,1 kHz, iki kanal, 16 bit ses akıyor. Yarım tampon 256 çerçeve (sol + sağ). RAM, gecikme, saniyedeki uyarı ve çerçeve başına işlemci payı nedir (125 MHz)? Tamponu dört katına çıkarmak neyi iyileştirir, neyi bozar?¦**Hard.** Sound flows at 44.1 kHz, two channels, 16 bits. Half a buffer holds 256 frames (left + right). What are the RAM, the delay, the interrupts per second and the processor cycles per frame (125 MHz)? What gets better and what worse with a buffer four times as large?»
+
+:::math
+«RAM: 2 × 256 × 4 = 2048 bayt        yarım: 256 / 44 100 = 5,8 ms¦RAM: 2 × 256 × 4 = 2048 bytes        half: 256 / 44,100 = 5.8 ms»
+«uyarı: 44 100 / 256 = 172 / s   (kesmeyle 88 200 / s olurdu)¦interrupts: 44,100 / 256 = 172 / s   (88,200 / s without DMA)»
+«pay: 125 000 000 / 44 100 = 2834 darbe / çerçeve¦share: 125,000,000 / 44,100 = 2834 cycles / frame»
+:::
+
+«Çerçeve başına pay tampon boyundan **bağımsızdır**. Büyük tampon uyarı sayısını azaltır ve ani gecikmelere (Flash'a yazma, WiFi) dayanır; bedeli 23 ms gecikme ve 8 KB RAM'dir. Canlı ses dinlemede gecikme küçük kalmalıdır, küçük tampon seçilir; dosya çalmada büyüğü.¦The share per frame does **not depend** on the size of the buffer. A large one lowers the number of interrupts and survives sudden delays (writing to Flash, WiFi); the price is 23 ms of delay and 8 KB of RAM. For listening to live sound the delay should stay small, so you take a small buffer; for playing a file, a large one.»
+:::end
+
+:::sources
+- Raspberry Pi, *RP2040 Datasheet*, «bölüm 2.5 (DMA: 12 kanal, DREQ, CHAIN_TO), 4.9 (ADC)¦sections 2.5 (DMA: 12 channels, DREQ, CHAIN_TO), 4.9 (ADC)» <https://datasheets.raspberrypi.com/rp2040/rp2040-datasheet.pdf>
+- STMicroelectronics, *AN2548: Introduction to DMA controller for STM32 MCUs*, Rev 9, «bölüm 5 (gecikme)¦section 5 (latency)» <https://www.st.com/resource/en/application_note/an2548-introduction-to-dma-controller-for-stm32-mcus-stmicroelectronics.pdf>
+- STMicroelectronics, *STM32F103x8/xB*, DS5319, «bölüm 2.3.13 (7 kanallı DMA)¦section 2.3.13 (7-channel DMA)» <https://www.st.com/resource/en/datasheet/stm32f103c8.pdf>
+- Microchip, *ATmega48A/PA/88A/PA/168A/PA/328/P Data Sheet*, DS40002061B, «bölüm 20 (USART)¦section 20 (USART)» <https://ww1.microchip.com/downloads/en/DeviceDoc/ATmega48A-PA-88A-PA-168A-PA-328-P-DS-DS40002061B.pdf>
+- STMicroelectronics, *RM0008 Reference manual STM32F10xxx*, Rev 21, «bölüm 13.3 (dairesel kip, DMA1 istek tablosu)¦section 13.3 (circular mode, DMA1 request mapping)» <https://www.st.com/resource/en/reference_manual/rm0008-stm32f101xx-stm32f102xx-stm32f103xx-stm32f105xx-and-stm32f107xx-advanced-armbased-32bit-mcus-stmicroelectronics.pdf>
+- Espressif, *ESP-IDF Programming Guide: Memory Types*, «DMA-Capable Requirement¦DMA-Capable Requirement» <https://docs.espressif.com/projects/esp-idf/en/stable/esp32/api-guides/memory-types.html>
+:::

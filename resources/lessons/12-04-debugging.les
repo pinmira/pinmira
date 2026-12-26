@@ -1,0 +1,273 @@
+track: professional
+title: «Hata ayıklama: tahmin et, dene, daralt¦Debugging: guess, try, narrow down»
+goal: «Bir hatayı bilim insanı gibi ararsın ve yazdırma, durma noktası ve mantık çözümleyiciden doğru olanı seçersin.¦You search for a bug like a scientist and choose rightly between printing, breakpoints and a logic analyser.»
+minutes: 15
+words: «Varsayım¦Hypothesis» = «Hatanın nedeni için denenebilir bir tahmin¦A guess about the cause that can be tried»; «Durma noktası¦Breakpoint» = «Programı bir satırda durdurup içine bakmak¦Stopping the program at a line to look inside»; «Mantık çözümleyici¦Logic analyser» = «Pinlerin zaman içindeki 0 ve 1'lerini kaydeden alet¦A tool that records the zeros and ones of pins over time»
+---
+«Doktor hastaya rastgele ilaç vermez. Şikâyeti dinler, bir neden tahmin eder, **o tahmini sınayan** bir tahlil ister ve sonuca göre daraltır. Kodda rastgele satır değiştirmek, rastgele ilaç vermektir: bazen geçer, ama neden geçtiğini bilemezsin. İlk adımlar [kendi kendine hata bulma](lesson:01-09-find-the-fault) dersindeydi; burada yöntemi ve aletleri derinleştiriyoruz.¦A doctor does not hand out pills at random. She listens, guesses a cause, orders an examination that **tests this guess**, and narrows it down. Changing lines at random is handing out pills at random: sometimes it helps, but you never know why. The first steps were in [finding the fault yourself](lesson:01-09-find-the-fault); here the method and the tools go deeper.»
+
+:::svg
+<svg viewBox="0 0 760 230"><g fill="var(--on)" stroke="var(--accent)" stroke-width="2"><rect x="20" y="40" width="150" height="62" rx="9"/><rect x="210" y="40" width="150" height="62" rx="9"/><rect x="400" y="40" width="150" height="62" rx="9"/><rect x="590" y="40" width="150" height="62" rx="9"/></g><g font-size="15" font-weight="600" fill="var(--ink)" text-anchor="middle"><text x="95" y="67">«1. Yinele¦1. Repeat»</text><text x="285" y="67">«2. Tahmin et¦2. Guess»</text><text x="475" y="67">«3. Dene¦3. Try»</text><text x="665" y="67">«4. Karar ver¦4. Decide»</text></g><g font-size="13" fill="var(--dim)" text-anchor="middle"><text x="95" y="89">«hatayı isteyerek üret¦cause it on purpose»</text><text x="285" y="89">«“neden şu olabilir”¦“it could be this”»</text><text x="475" y="89">«tek şeyi değiştir¦change one thing»</text><text x="665" y="89">«tahmin tuttu mu?¦was it right?»</text></g><g stroke="var(--accent)" stroke-width="2.5" fill="none"><path d="M172 71H204M198 65l7 6-7 6"/><path d="M362 71H394M388 65l7 6-7 6"/><path d="M552 71H584M578 65l7 6-7 6"/></g><path d="M640 104C640 170 285 170 285 110M279 117l6-8 7 7" stroke="var(--bad)" stroke-width="2.5" fill="none"/><text x="462" y="146" text-anchor="middle" font-size="14" fill="var(--bad)">«tutmadı: yeni tahmin¦wrong: a new guess»</text><path d="M690 104V178M684 171l6 8 6-8" stroke="var(--good)" stroke-width="2.5" fill="none"/><text x="690" y="204" text-anchor="middle" font-size="14" fill="var(--good)">«düzelt, testini yaz¦fix it, add a test»</text></svg>
+:::
+
+## «Bakmak da programı değiştirir¦Looking changes the program too»
+«`Serial.print` en kolay göz atma yoludur; ama zaman alır. Zamanla ilgili bir hatayı ararken yazdırma hatayı **gizleyebilir** ya da yenisini yaratabilir. Aşağıda dört bakma yolunun bedeli ölçülüyor.¦`Serial.print` is the easiest way to look, but it takes time. When you hunt a bug that has to do with timing, printing can **hide** it or make a new one. Here the price of four ways of looking is measured.»
+
+:::run
+// «Aynı bilgiye bakmanın dört yolu; her biri kaç mikrosaniye çalıyor?¦Four ways to look at the same thing; how many microseconds does each one steal?»
+byte trace[64];                  // «RAM'deki iz defteri¦a notebook in RAM»
+byte traceEnd = 0;
+int value = 1234;
+
+void byPrint()  { Serial.print(F("value = ")); Serial.println(value); }
+void byTrace()  { trace[traceEnd++ & 63] = value & 0xFF; }
+void byPin()    { PORTB |= _BV(5); PORTB &= ~_BV(5); }   // «D13'te kısa bir iğne¦a short spike on D13»
+
+float microsPer(void (*look)(), int times) {
+  unsigned long start = micros();
+  for (int i = 0; i < times; i++) look();
+  return (micros() - start) / (float)times;
+}
+
+void setup() {
+  Serial.begin(9600);
+  pinMode(13, OUTPUT);
+  float one = microsPer(byPrint, 1);        // «tampon boşken¦with an empty buffer»
+  float many = microsPer(byPrint, 20);      // «tampon dolunca¦once the buffer is full»
+  float ram = microsPer(byTrace, 1000);
+  float pin = microsPer(byPin, 1000);
+  Serial.println(F("\n«--- calinan sure, mikrosaniye ---¦--- stolen time, microseconds ---»"));
+  Serial.print(F("print, «tek¦single» : ")); Serial.println(one, 1);
+  Serial.print(F("print, «arka arkaya¦in a row» : ")); Serial.println(many, 1);
+  Serial.print(F("«RAM'e iz¦trace in RAM» : ")); Serial.println(ram, 2);
+  Serial.print(F("«pin ignesi¦pin spike» : ")); Serial.println(pin, 2);
+}
+
+void loop() {}
+:::
+
+| «Araç¦Tool» | «En iyi olduğu iş¦Best at» | «Zayıf yanı¦Weak at» |
+|---|
+| «Yazdırma¦Printing» | «“buraya geldi mi, değer ne?”¦“did it get here, what is the value?”» | «yavaş, zamanlamayı bozar¦slow, disturbs the timing» |
+| «Durma noktası¦Breakpoint» | «bir andaki bütün değişkenler¦all variables at one moment» | «dünya durmaz: motor döner, karşı taraf bekler¦the world does not stop: motors turn, the other side waits» |
+| «RAM'e iz¦Trace in RAM» | «çökmeden önceki son adımlar¦the last steps before a crash» | «yer sınırlı¦little room» |
+| «Mantık çözümleyici¦Logic analyser» | «pinler arasındaki süre ve sıra¦times and order between pins» | «değişkenleri görmez¦does not see variables» |
+
+:::task
+«Seri hızı 9600'den 115200'e çıkar ve yeniden ölç. Arka arkaya yazdırmanın bedeli kaç kat azaldı? Bu oranı hızların oranıyla karşılaştır.¦Raise the serial speed from 9600 to 115200 and measure again. How many times cheaper is printing in a row? Compare this with the ratio of the speeds.»
+:::
+
+## «Sık yapılan hatalar¦Common mistakes»
+| «Belirti¦Symptom» | «Neden¦Cause» | «Çare¦Cure» |
+|---|
+| «Hata dün vardı, bugün yok.¦The fault was there yesterday and is gone today.» | «Hangi koşulda çıktığı yazılmadı.¦Nobody wrote down when it appears.» | «Sürümü, beslemeyi, bağlı parçaları ve son yaptığını not et.¦Note the version, the supply, the connected parts and what you did last.» |
+| «Her düzeltmeden sonra başka bir şey bozuluyor.¦After every repair something else breaks.» | «Birkaç şey birden değişiyor.¦Several things change at once.» | «Tek şeyi değiştir; işe yaramadıysa **geri al**, sonra ötekini dene.¦Change one thing; if it does not help, **undo** it before trying the next.» |
+| «Çöküşten hemen önce yazdırdığın satır görünmüyor.¦The line you print right before a crash does not appear.» | «Yazı hâlâ kuyruktaydı; reset onu sildi.¦The text was still in the queue; the reset wiped it.» | «Kritik satırdan sonra `Serial.flush();` yaz.¦Write `Serial.flush();` after the critical line.» |
+| «Bir değişken “kendiliğinden” değişiyor.¦A variable changes “by itself”.» | «Yanındaki dizinin dışına yazılıyor (bkz. [diziler](lesson:02-04-arrays)).¦Something writes beyond the array next to it (see [arrays](lesson:02-04-arrays)).» | «Dizinin yer numarasını her yazmadan önce sınırla.¦Limit the place number before every write.» |
+
+:::quiz «`Serial.print` ekleyince hata kayboldu. Bu ne demektir?¦You add a `Serial.print` and the bug disappears. What does that mean?»
+- [ ] «Hata düzeldi; satır kalsın.¦The bug is fixed; keep the line.» => «Neden bilinmiyorsa hata duruyordur; ilk değişiklikte geri gelir.¦As long as the cause is unknown the bug is still there; it returns with the next change.»
+- [x] «Hata büyük olasılıkla zamanlamayla ilgilidir.¦The bug probably has to do with timing.» => «Evet. Yazdırmanın eklediği süre bir yarışı ya da çok hızlı bir okumayı örttü. Bu, değerli bir ipucudur. Daha seyrek bir neden: yeni satır bellekteki yerleri de kaydırır ve taşan bir diziyi gizleyebilir.¦Yes. The added time covered up a race or a reading that came too soon. That is a valuable clue. A rarer cause: the new line also moves things in memory and can hide an array that overflows.»
+- [ ] «Derleyici bozuktur.¦The compiler is broken.» => «Bu, listenin en sonundaki tahmin olmalı.¦That should be the last guess on the list.»
+:::
+
+:::quiz «Bir anda üç şeyi değiştirdin ve hata gitti. Neden kötü bir deney?¦You changed three things at once and the bug went away. Why is this a poor experiment?»
+- [x] «Hangisinin düzelttiğini bilemezsin.¦You cannot tell which of them fixed it.» => «Doğru. Öteki ikisi boşuna kalır ya da yeni bir hata taşır. Tek tek geri al ve bak.¦Right. The other two stay for nothing or carry a new bug. Undo them one by one and look.»
+- [ ] «Üç değişiklik programı yavaşlatır.¦Three changes slow the program down.» => «Sorun hız değil, neden ile sonucun bağının kopmasıdır.¦The trouble is not speed but the lost link between cause and effect.»
+:::
+
+## «Uygulamada dene¦Try it in the app»
+«Bu dersteki “tahmin et, dene, daralt” yolunu uygulamanın hata ayıklayıcısı kısaltır. Benzetilmiş Pico'da ya da ST-Link gibi bir sondayla bağlı kartta, program dururken:¦The debugger of the app shortens the way “guess, try, narrow down” of this lesson. On the simulated Pico, or on a board connected through a probe such as an ST-Link, while the program is stopped:»
+
+- «**Koşul:** durma noktasının yanındaki “Koşul”a `sayac > 100` yaz. Program yüz kez geçer, yalnız işine yarayan anda durur.¦**Condition:** write `counter > 100` at “Condition” beside the breakpoint. The program passes a hundred times and stops only at the moment you need.»
+- «**Değişince dur:** değişkenin adını yaz. Onu kim bozuyorsa program tam o satırın ardında durur ve eski ile yeni değeri gösterir.¦**Stop when changed:** enter the name of the variable. Whoever spoils it, the program stops right behind that line and shows the old and the new value.»
+- «**Değeri değiştir:** listedeki sayıya tıkla, yenisini yaz. Nadir bir durumu beklemek yerine kendin yarat.¦**Change a value:** click the number in the list and type a new one. Create a rare case yourself instead of waiting for it.»
+
+## «Kısaca¦In short»
+- «Önce hatayı isteyerek üret; üretemediğin hatayı düzelttiğini bilemezsin.¦First cause the fault on purpose; you cannot know that you repaired what you cannot cause.»
+- «Bir tahmin yaz ve onu **yanlış çıkarabilecek** bir deney seç.¦Write down a guess and choose an experiment that **could prove it wrong**.»
+- «Her seferinde tek şeyi değiştir.¦Change one thing at a time.»
+- «Bakmak da programı değiştirir; aleti hataya göre seç.¦Looking changes the program too; choose the tool to fit the fault.»
+
+«Python mu yazıyorsun? Aynı konu MicroPython ile: [Hata bulmak ve ayakta kalmak](lesson:14-12-faults).¦Do you write Python? The same subject in MicroPython: [Finding faults and staying alive](lesson:14-12-faults).»
+
+:::deep «Durma noktası ve izleme çipin içinde nasıl çalışır?¦How breakpoints and tracing work in the chip»
+- «**Yazılımsal durma noktası:** hata ayıklayıcı o adresteki komutu `BREAK` ile değiştirir. ATmega328P'de debugWIRE böyle çalışır; her yeni durma noktası Flash'ı **yeniden yazar**. Veri sayfası bu yüzden, üstünde hata ayıklanan çipin müşteriye gönderilmemesini ister. RESET bacağı da hatta dönüşür ve uykuda akım artar.¦**Software breakpoint:** the debugger replaces the instruction at that address by `BREAK`. debugWIRE on the ATmega328P works like this, and every new breakpoint **rewrites** the Flash. The data sheet therefore says that devices used for debugging should not be shipped to customers. The RESET pin becomes the debug line and the sleep current rises.»
+- «**Donanım durma noktası:** karşılaştırıcı, program sayacını izler; Flash'a dokunmaz ama sayısı azdır (STM32F103'te 6).¦**Hardware breakpoint:** a comparator watches the program counter; the Flash is not touched, but there are few (6 on the STM32F103).»
+- «**Veri izleme (watchpoint):** Cortex-M'de DWT, bir adrese **yazıldığı anda** durdurur. “Bu değişkeni kim bozuyor?” sorusunun en kısa yanıtıdır; dizi taşmalarını böyle yakalarsın.¦**Watchpoint:** on a Cortex-M the DWT stops the core **at the moment** an address is written. It is the shortest answer to “who destroys this variable?” and catches writes beyond an array.»
+- «**İz (trace):** program veriyi ITM yazmacına yazar, SWO bacağı onu dışarı yollar; bu, çekirdeğe yalnız birkaç saat darbesine mal olur (kuyruk doluysa beklenir) ve çekirdek durmaz. Karşılığı olmayan çiplerde RAM'de halka tampon kullanılır.¦**Trace:** the program writes data to a register of the ITM, and the SWO pin sends it out; this costs the core only a few clock cycles (more if the queue is full), and the core runs on. Chips without it use a ring buffer in RAM.»
+
+«**Mantık çözümleyicinin hızı.** Örnekleme hızı f_s ise her kenar ±1/f_s belirsizdir. Üreticiler sayısal sinyalde bant genişliğinin en az 4 katını önerir. 115200 baud'luk hatta:¦**Speed of a logic analyser.** With a sample rate f_s, every edge is uncertain by ±1/f_s. Makers advise at least 4 times the bandwidth for digital signals. For a line with 115200 baud:»
+
+:::math
+«bir bit¦one bit» = 1 / 115 200 = «8,68¦8.68» µs        f_s ≥ 4 × 115 200 ≈ 461 kHz
+«kenarı %2 doğrulukla görmek için¦to see an edge to 2 %»: 1 / f_s ≤ «0,02¦0.02» × «8,68¦8.68» µs = «0,174¦0.174» µs  ⇒  f_s ≥ «5,8¦5.8» MHz
+«bellek¦memory» = 8 «kanal¦channels» × 24 MHz × 10 s = «1,92¦1.92» Gbit = 240 MB
+:::
+
+:::warn
+«Çözümleyici 0 ile 1'i bir eşiğe göre ayırır; yavaş yükselen bir I2C kenarını ya da başka gerilimle çalışan bir hattı yanlış gösterebilir. Bitler doğru ama hat hâlâ sorunluysa sinyalin **biçimine** osiloskopla bak ([ölçü aleti, çözümleyici, osiloskop](lesson:12-13-instruments)).¦The analyser separates 0 and 1 by a threshold; it can misread a slowly rising I2C edge or a line with another voltage. If the bits look right but the line still fails, look at the **shape** of the signal with an oscilloscope ([meter, analyser, oscilloscope](lesson:12-13-instruments)).»
+:::
+:::end
+
+:::deep «Daraltmayı ikiye bölerek yapmak ve çöküşten iz bırakmak¦Narrowing by halves and leaving tracks of a crash»
+«Hatalı davranış 1000 satırlık bir ayardan, 1000 sürümden ya da 1000 baytlık bir girdiden geliyorsa tek tek denemek yerine **ortadan böl**. Neden tek bir yerdeyse her deneme olasılıkların yarısını siler:¦If the fault comes from 1000 lines of settings, 1000 versions or 1000 bytes of input, do not try them one by one: **cut in the middle**. If the cause sits in one place, every try removes half of the candidates:»
+
+:::math
+«deneme sayısı¦tries» = ⌈log₂ 1000⌉ = 10
+:::
+
+«`git bisect` bunu sürümlerde kendisi yapar: iyi ve kötü bir sürüm verirsin, aradakini seçer, sen yalnız “iyi” ya da “kötü” dersin. Girdiyi küçültmenin otomatik biçimine **delta debugging** denir.¦`git bisect` does this with versions: you name a good and a bad one, it picks the middle, and you only answer “good” or “bad”. The automatic way of shrinking an input is called **delta debugging**.»
+
+«Sahada, yanında bilgisayar yokken çöken karttan iz almanın yolu, reset'te silinmeyen bir RAM bölümüdür. Başlangıç kodu `.noinit` bölümüne dokunmaz:¦A board that crashes in the field, with no computer nearby, can leave tracks in a part of RAM that a reset does not clear. The start-up code does not touch the section `.noinit`:»
+
+```
+struct Crash { uint16_t magic; uint16_t line; uint16_t check; };
+Crash crash __attribute__((section(".noinit")));
+
+void remember(uint16_t line) {                // «kritik yerlerde: remember(__LINE__);¦at critical places: remember(__LINE__);»
+  crash.magic = 0xC0DE;
+  crash.line = line;
+  crash.check = crash.magic ^ crash.line;
+}
+
+void setup() {
+  Serial.begin(9600);
+  if (crash.magic == 0xC0DE && crash.check == (crash.magic ^ crash.line)) {
+    Serial.print(F("last line before reset: "));
+    Serial.println(crash.line);
+  }
+  remember(0);
+}
+
+void loop() { remember(__LINE__); }
+```
+
+«Elektrik kesilince RAM'in içeriği rastgeledir; `magic` ve `check` gerçek kaydı rastgele sayılardan ayırır. (Kod Uno için derlendi ve yalnız simülatörde denendi: program adres 0'dan yeniden başlatılınca kayıt yerinde kaldı.) Hata bulununca iş bitmez: onu yakalayan bir test yaz ki aynı hata sessizce geri gelemesin.¦After a power cut the RAM holds random values; `magic` and `check` tell a real record from noise. (The code was built for the Uno and tried only in a simulator: the record was still there after a restart from address 0.) Finding the bug is not the end: write a test that catches it, so that it cannot come back unnoticed.»
+:::end
+
+:::deep «Baştan sona bir örnek: yalancı alarmın peşinde¦An example from start to end: hunting a false alarm»
+«Şikâyet: “Sıcaklık 60'ı geçince lamba yanmalı. 45'i bile görmüyoruz ama lamba arada bir yanıyor.” Programı çalıştır ve okumaya devam etmeden önce hatayı kendin ara.¦The complaint: “The lamp shall light above 60 degrees. We never even see 45, but now and then it lights.” Run the program and look for the bug yourself before you read on.»
+
+:::run
+struct { int history[8]; int limit; } data = { { 0 }, 60 };
+byte place = 0, count = 0;
+
+int readSensor() { return 40 + count % 5; }      // «hep 40 ile 44 arasi¦always between 40 and 44»
+
+void setup() {
+  Serial.begin(9600);
+  pinMode(13, OUTPUT);
+}
+
+void loop() {
+  int now = readSensor();
+  data.history[place++] = now;                   // «son 8 olcum¦the last 8 readings»
+  if (place > 8) place = 0;
+  count++;
+
+  bool alarm = now > data.limit;
+  digitalWrite(13, alarm);
+  Serial.print(count);
+  Serial.print(F(": "));
+  Serial.print(now);
+  Serial.println(alarm ? F("  ALARM!") : F("  «tamam¦ok»"));
+  delay(200);
+}
+:::
+
+«Av, dört satırlık bir günlükle ilerler. Her satırda tahmin, **deneyden önce** yazılmış bir beklenti ve sonuç vardır:¦The hunt goes along a log of four lines. Each has a guess, an expectation written **before the experiment**, and the result:»
+
+| «Tahmin¦Guess» | «Doğruysa ne görürüm?¦If true, what do I see?» | «Sonuç¦Result» |
+|---|
+| «1. Algılayıcı arada yüksek okuyor.¦1. The sensor sometimes reads high.» | «ALARM satırında 60'tan büyük sayı¦a number above 60 in the ALARM line» | «Hayır: 44. Şüphe artık öteki tarafta, `limit`'te.¦No: 44. The suspect is now the other side, `limit`.» |
+| «2. Zamanla ilgili.¦2. It has to do with time.» | «`delay` 200'den 50'ye inince ilk alarm başka bir ölçümde gelir¦with `delay` 50 instead of 200 the first alarm comes at another reading» | «Hayır: yine 10. ölçüm. Demek ki **sayıyla** ilgili.¦No: reading 10 again. So it depends on a **count**.» |
+| «3. Biri `limit`'i değiştiriyor.¦3. Somebody changes `limit`.» | «`limit` değişince yazdıran satır konuşur¦a line that prints when `limit` changes will speak» | «Evet: 9. ölçümde 60 → 43.¦Yes: 60 → 43 at reading 9.» |
+| «4. Dizinin dışına yazılıyor.¦4. Something writes beyond the array.» | «`place > 8` yerine `place >= 8` alarmı keser¦`place >= 8` instead of `place > 8` stops the alarm» | «Evet: 29 ölçümde alarm yok.¦Yes: no alarm in 29 readings.» |
+
+:::svg
+<svg viewBox="0 0 760 172"><g fill="var(--on)" stroke="var(--accent)" stroke-width="1.5"><rect x="36" y="66" width="62" height="42" rx="4"/><rect x="102" y="66" width="62" height="42" rx="4"/><rect x="168" y="66" width="62" height="42" rx="4"/><rect x="234" y="66" width="62" height="42" rx="4"/><rect x="300" y="66" width="62" height="42" rx="4"/><rect x="366" y="66" width="62" height="42" rx="4"/><rect x="432" y="66" width="62" height="42" rx="4"/><rect x="498" y="66" width="62" height="42" rx="4"/></g><rect x="564" y="66" width="160" height="42" rx="4" fill="var(--side)" stroke="var(--bad)" stroke-width="2.5"/><g font-size="15" fill="var(--ink)" text-anchor="middle"><text x="67" y="92">40</text><text x="133" y="92">41</text><text x="199" y="92">42</text><text x="265" y="92">43</text><text x="331" y="92">44</text><text x="397" y="92">40</text><text x="463" y="92">41</text><text x="529" y="92">42</text><text x="644" y="92">60 → 43</text></g><g font-size="13" fill="var(--dim)" text-anchor="middle"><text x="67" y="128">0</text><text x="133" y="128">1</text><text x="199" y="128">2</text><text x="265" y="128">3</text><text x="331" y="128">4</text><text x="397" y="128">5</text><text x="463" y="128">6</text><text x="529" y="128">7</text><text x="298" y="156">«history: 8 yer, 0'dan 7'ye¦history: 8 places, from 0 to 7»</text></g><text x="644" y="128" text-anchor="middle" font-size="13" fill="var(--bad)">limit</text><path d="M644 34V60M638 53l6 8 6-8" stroke="var(--bad)" stroke-width="2.5" fill="none"/><text x="644" y="24" text-anchor="middle" font-size="14" fill="var(--bad)">«place = 8: dizinin dışı¦place = 8: beyond the array»</text></svg>
+:::
+
+- «**Çürüten deney, doğrulayandan değerlidir.** İlk iki tahmin yanlış çıktı ama her biri aramayı daralttı: önce hangi taraf, sonra zaman mı sayı mı?¦**An experiment that refutes is worth more than one that confirms.** The first two guesses were wrong, yet each narrowed the search: first which side, then time or count.»
+- «**Kötü deneyin örneği:** Algılayıcıyı sabit 40 yapınca alarm kaybolur. “Demek algılayıcı bozukmuş” demek kolaydır ama yanlıştır: `limit` yine bozulur, yalnız 40 > 40 olmadığı için görünmez. Deneyden önce “öteki tahminler doğruysa ne görürüm?” diye de sor; ikisi aynı sonucu veriyorsa deney işe yaramaz.¦**An example of a poor experiment:** with a constant 40 from the sensor the alarm disappears. “So the sensor was broken” is easy to say and wrong: `limit` is destroyed all the same, only 40 > 40 is false and nothing shows. Before an experiment also ask “what would I see if the other guesses were true?”; if both give the same result, the experiment is useless.»
+- «**Hatayı düzeltmek işin yarısıdır.** Üç soru daha sor: Bu hata başka nerede var? (Başka `> 8`'ler.) Neden yakalanmadı? (Dokuzuncu ölçümü gören test yoktu.) Bir daha nasıl olamaz? (`sizeof` ile sınır, bir test.)¦**Repairing the bug is half of the job.** Ask three more questions: Where else is it? (Other `> 8`.) Why was it not caught? (No test got as far as the ninth reading.) How can it never happen again? (A limit taken from `sizeof`, and a test.)»
+:::end
+
+:::deep «Makine daraltsın: en küçük bozan girdi¦Let the machine narrow it down: the smallest input that fails»
+«İkiye bölme tek neden varsayar. Hata iki şey **bir arada** olunca çıkıyorsa her yarı tek başına sağlam görünür ve yöntem çöker. *Delta debugging* bunu aşar: girdiden parça parça çıkarır; hata sürüyorsa çıkardığını geri koymaz, kayboluyorsa geri koyar ve parçayı küçültür. Programdaki hata, `x` ile `y` aynı yazıda geçince oluşur; yöntem bunu **bilmez**, yalnız “bozuldu mu?” diye sorar:¦Cutting in halves assumes one cause. If the fault needs two things **together**, each half looks fine by itself, and the method breaks down. *Delta debugging* gets past this: it takes pieces out of the input; if the fault stays, the piece stays out, if it goes, the piece is put back and smaller ones are tried. The fault in the program appears when `x` and `y` are in the same text; the method does **not** know that and only asks “does it fail?”:»
+
+:::run
+char input[33] = "aabcxdefghijklmyabcdeffghiijklnn";
+int tries = 0;
+
+// «Hatali parca. Yontem yalniz bu sorunun yanitini gorur.¦The faulty part. The method sees only the answer to this question.»
+bool fails(const char *s) { tries++; return strchr(s, 'x') && strchr(s, 'y'); }
+
+void without(char *to, const char *from, byte start, byte length) {
+  byte n = 0;
+  for (byte i = 0; from[i]; i++) if (i < start || i >= start + length) to[n++] = from[i];
+  to[n] = 0;
+}
+
+void setup() {
+  Serial.begin(9600);
+  Serial.println(input);
+  char shorter[33];
+  byte piece = strlen(input) / 2;
+  while (piece > 0) {
+    bool removed = false;
+    for (byte start = 0; start < strlen(input); ) {
+      without(shorter, input, start, piece);
+      if (fails(shorter)) {                      // «hata suruyor: parca gereksizmis¦still fails: the piece was not needed»
+        strcpy(input, shorter);
+        removed = true;
+        Serial.print(F("-"));
+        Serial.print(piece);
+        Serial.print(F(" -> "));
+        Serial.println(input);
+      } else start += piece;                     // «hata gitti: parcayi birak¦the fault is gone: keep the piece»
+    }
+    if (!removed || piece > 1) piece /= 2;
+  }
+  Serial.print(F("«en kucuk: ¦smallest: »"));
+  Serial.print(input);
+  Serial.print(F("  («deneme¦tries»: "));
+  Serial.print(tries);
+  Serial.println(')');
+}
+
+void loop() {}
+:::
+
+«32 harften 18 denemede 2 harf kaldı; bütün alt kümeleri denemek 2³² deneme isterdi. Bulunan girdi *1-en küçüktür*: içinden hangi tek harfi çıkarırsan hata kaybolur. Daha küçük başka bir girdi olmadığını ise **kanıtlamaz**. Aynı yöntem 500 satırlık bir programı, uzun bir komut kaydını ya da bir ayar dosyasını küçültmekte kullanılır; yardım isterken gönderdiğin “hatayı gösteren en kısa program” da budur (bkz. [iz bırakarak hata bulmak](lesson:12-14-trace-debug)).¦Of 32 letters 2 are left after 18 tries; trying all subsets would take 2³². The result is *1-minimal*: take out any single letter and the fault is gone. It does **not prove** that no other, smaller input exists. The same method shrinks a program of 500 lines, a long record of commands or a file of settings; the “shortest program that shows the fault” you send when asking for help is just this (see [debugging by leaving traces](lesson:12-14-trace-debug)).»
+:::end
+
+:::deep «Alıştırmalar ve yanıtları¦Exercises and answers»
+«**Orta.** Çalışan sürüm ile bozuk sürüm arasında 5000 kayıt var. Bir kaydı derleyip denemek 6 dakika sürüyor. `git bisect` en çok kaç dakikada bulur? Tek tek denemek ortalama ne kadar sürerdi?¦**Middle.** There are 5000 commits between the version that worked and the one that fails. Building and trying one takes 6 minutes. How many minutes does `git bisect` need at most? How long would trying one after the other take on average?»
+
+:::math
+⌈log₂ 5000⌉ = 13   →   13 × 6 = 78 «dakika¦minutes»
+«tek tek¦one by one»:  5000 / 2 × 6 = 15 000 «dakika¦minutes» ≈ «10,4 gün¦10.4 days»
+:::
+
+«**Yanıt.** 78 dakika. Üstelik başında durman gerekmez: `git bisect run ./test.sh` her adımı kendisi koşar; betik 0 döndürürse “iyi”, 1 döndürürse “kötü”, 125 döndürürse “bu sürüm derlenmiyor, atla” sayılır.¦**Answer.** 78 minutes. And you need not sit there: `git bisect run ./test.sh` runs each step by itself; the script returns 0 for “good”, 1 for “bad” and 125 for “this version does not build, skip it”.»
+
+«**Zor.** Aynı hata, bozuk sürümde bile her denemede değil, yalnız **%50** olasılıkla görünüyor. 13 adımın hiçbirinde “kötü”yü “iyi” sanmama olasılığı en az %95 olsun. Her adımda kaç deneme yaparsın?¦**Hard.** Even in a bad version the same fault shows with a probability of only **50 %** per try. The chance of never taking a “bad” for a “good” in 13 steps shall be at least 95 %. How many tries do you make in each step?»
+
+:::math
+«bir adımda yanılma¦being wrong in one step» = «0,5¦0.5»ᵏ        1 − (1 − «0,5¦0.5»ᵏ)¹³ ≤ «0,05¦0.05»
+k = 7:  «%9,7¦9.7 %»        k = 8:  «%4,96¦4.96 %»   ⇒   k = 8
+:::
+
+«**Yanıt.** 8 deneme; toplam en çok 104 deneme, yani 624 dakika. Tek denemeyle yapsaydın büyük olasılıkla yanlış bir kaydı suçlardın, çünkü bir “iyi” yanılgısı aramayı geri dönülmez biçimde yanlış yarıya yollar. Bu yüzden arada bir çıkan hatada ilk iş bölmek değil, hatayı **sık çıkarmaktır**: süreyi kısalt, ısıt, besleme gerilimini düşür, trafiği artır. Olasılık %50'den %90'a çıkarsa k = 3 yeter.¦**Answer.** 8 tries, at most 104 in all, that is 624 minutes. With single tries you would probably blame the wrong commit, because one false “good” sends the search into the wrong half for ever. So with a fault that comes and goes the first job is not to cut but to make it **come often**: shorten the times, warm it up, lower the supply voltage, raise the traffic. If the probability goes from 50 % to 90 %, k = 3 is enough.»
+:::end
+
+:::sources
+- A. Zeller, *The Debugging Book*, «“Introduction to Debugging” bölümü¦chapter “Introduction to Debugging”» <https://www.debuggingbook.org/html/Intro_Debugging.html>
+- A. Zeller, *The Debugging Book*, «“Reducing Failure-Inducing Inputs” bölümü (delta debugging)¦chapter “Reducing Failure-Inducing Inputs” (delta debugging)» <https://www.debuggingbook.org/html/DeltaDebugger.html>
+- Microchip, *ATmega48A/PA/88A/PA/168A/PA/328/P Data Sheet*, DS40002061B, «bölüm 25 (debugWIRE)¦chapter 25 (debugWIRE)» <https://ww1.microchip.com/downloads/en/DeviceDoc/ATmega48A-PA-88A-PA-168A-PA-328-P-DS-DS40002061B.pdf>
+- STMicroelectronics, *RM0008 Reference manual STM32F10xxx*, Rev 21, «bölüm 31.12–31.14 (FPB, DWT, ITM)¦sections 31.12–31.14 (FPB, DWT, ITM)» <https://www.st.com/resource/en/reference_manual/rm0008-stm32f101xx-stm32f102xx-stm32f103xx-stm32f105xx-and-stm32f107xx-advanced-armbased-32bit-mcus-stmicroelectronics.pdf>
+- Saleae, *What Sample Rate Is Required?* <https://support.saleae.com/faq/technical-faq/what-sample-rate-is-required>
+- *Git Reference*, git-bisect <https://git-scm.com/docs/git-bisect>
+:::

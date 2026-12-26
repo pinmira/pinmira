@@ -1,0 +1,277 @@
+track: professional
+title: «Mimari: programı katlara ayırmak¦Architecture: a program with floors»
+goal: «Bir programı sürücü, hizmet ve karar katlarına ayırır, algılayıcı değişince yalnız bir yeri değiştirirsin.¦You split a program into driver, service and decision floors, so that a new sensor changes only one place.»
+minutes: 13
+words: «Katman¦Layer» = «Programın tek bir işe bakan katı¦A floor of the program that looks after one kind of job»; «Arayüz¦Interface» = «Bir parçanın dışarıya verdiği söz: ne sorabilirsin, ne yanıt alırsın¦The promise of a part: what you can ask and what you get»; «Sahte parça¦Fake» = «Gerçeğin yerine takılan, davranışını bizim belirlediğimiz parça¦A stand-in whose behaviour we decide»
+---
+«Lokantada garsona “bir çorba” dersin; mutfakta hangi ocağın yandığını bilmezsin. Ocak değişse de siparişin değişmez. İyi bir program da böyledir: karar veren bölüm “nem yüzde kaç?” diye sorar, hangi pinin okunduğunu **bilmez**.¦In a restaurant you order “a soup” and never learn which stove is on. If they buy a new stove, your order stays the same. A good program is like that: the part that decides asks “how moist, in percent?” and does **not know** which pin is read.»
+
+:::svg
+<svg viewBox="0 0 760 282"><g stroke-width="2"><rect x="170" y="16" width="420" height="62" rx="9" fill="var(--on)" stroke="var(--accent)"/><rect x="170" y="110" width="420" height="62" rx="9" fill="var(--on)" stroke="var(--good)"/><rect x="170" y="204" width="420" height="62" rx="9" fill="var(--on)" stroke="var(--live)"/></g><g font-size="16" font-weight="600" fill="var(--ink)"><text x="190" y="43">«Karar¦Decision»</text><text x="190" y="137">«Hizmet¦Service»</text><text x="190" y="231">«Sürücü¦Driver»</text></g><g font-size="14" fill="var(--dim)"><text x="190" y="65">«“Kuruysa pompayı çalıştır.”¦“If it is dry, run the pump.”»</text><text x="190" y="159">«“Ham sayıyı yüzdeye çevir, süz.”¦“Turn raw numbers into percent, filter them.”»</text><text x="190" y="253">«“A0'ı oku, D8'i sür.”¦“Read A0, drive D8.”»</text></g><g stroke="var(--dim)" stroke-width="2.5" fill="none"><path d="M330 80V106M324 99l6 7 6-7"/><path d="M330 174V200M324 193l6 7 6-7"/><path d="M430 200V176M424 183l6-7 6 7"/><path d="M430 106V82M424 89l6-7 6 7"/></g><g font-size="13" fill="var(--dim)"><text x="322" y="99" text-anchor="end">«sorar¦asks»</text><text x="322" y="193" text-anchor="end">«sorar¦asks»</text><text x="444" y="99">«%35¦35 %»</text><text x="444" y="193">359</text></g><g font-size="14" fill="var(--ink)" text-anchor="middle"><text x="84" y="44">«ne zaman?¦when?»</text><text x="84" y="138">«ne anlama gelir?¦what does it mean?»</text><text x="84" y="232">«hangi tel?¦which wire?»</text></g><g font-size="13" fill="var(--dim)" text-anchor="middle"><text x="676" y="52">«pin adı yok¦no pin names»</text><text x="676" y="240">«kural yok¦no rules»</text></g></svg>
+:::
+
+## «Tek kural¦Only one rule»
+«Her kat yalnız **bir altındakine** sorar. Karar katında `analogRead`, sürücü katında `if (nem < 30)` görürsen kural bozulmuştur.¦Each floor asks only the one **below**. If you see `analogRead` on the decision floor or `if (moisture < 30)` in a driver, the rule is broken.»
+
+## «Algılayıcıyı değiştir, karar aynı kalsın¦Swap the sensor, keep the decision»
+«Aşağıda aynı karar kodu iki farklı algılayıcıyla çalışır: gerçek (**A0**) ve “hikâye anlatan” sahte. **D2**'yi basılı tut: sahte takılır, toprak hızla kuruyup ıslanır ve pompa (D8) hemen denenir. Karar katı hangisinin takılı olduğunu bilmez.¦Below, the same decision runs with two sensors: the real one (**A0**) and a fake that tells a story. Hold **D2** to plug in the fake: the soil dries and gets wet quickly, and the pump (D8) is tried at once. The decision floor does not know which one is plugged in.»
+
+:::run A0 D2
+// «ARAYÜZ: karar katının bildiği tek şey¦INTERFACE: the only thing the decision floor knows»
+class MoistureSensor {
+public:
+  virtual int percent() = 0;
+};
+
+// «SÜRÜCÜ + HİZMET: gerçek algılayıcı¦DRIVER + SERVICE: the real sensor»
+class RealSensor : public MoistureSensor {
+public:
+  int percent() override { return map(analogRead(A0), 0, 1023, 0, 100); }
+};
+
+// «SAHTE: önceden yazılmış bir hikâye¦FAKE: a story written in advance»
+class StorySensor : public MoistureSensor {
+  byte step = 0;
+public:
+  int percent() override {
+    static const byte story[] = { 60, 45, 29, 25, 38, 49, 52, 70 };
+    return story[step++ % sizeof(story)];
+  }
+};
+
+// «KARAR: pin yok, algılayıcı adı yok¦DECISION: no pin, no name of a sensor»
+bool pumpWanted(int percent, bool running) {
+  return running ? percent < 50 : percent < 30;
+}
+
+RealSensor real;
+StorySensor story;
+bool pump = false;
+
+void setup() {
+  Serial.begin(9600);
+  pinMode(2, INPUT_PULLUP);
+  pinMode(8, OUTPUT);
+}
+
+void loop() {
+  bool testing = digitalRead(2) == LOW;
+  MoistureSensor &sensor = testing ? (MoistureSensor &)story : (MoistureSensor &)real;
+
+  int percent = sensor.percent();
+  pump = pumpWanted(percent, pump);
+  digitalWrite(8, pump);
+
+  Serial.print(testing ? F("«sahte ¦fake »") : F("«gercek ¦real »"));
+  Serial.print(percent);
+  Serial.println(pump ? F(" %  «POMPA ACIK¦PUMP ON»") : F(" %  «pompa kapali¦pump off»"));
+  delay(400);
+}
+:::
+
+:::task
+«Üçüncü bir algılayıcı yaz: `BrokenSensor`, `percent()` her zaman -1 döndürsün (kopuk tel). `testing` olunca onu tak. Pompa ne yapıyor? Bu davranış güvenli mi? Karar katını, -1 gelince pompayı kapatacak biçimde düzelt.¦Write a third sensor: `BrokenSensor`, whose `percent()` always returns -1 (a broken wire). Plug it in when `testing`. What does the pump do? Is that safe? Correct the decision floor so that -1 switches the pump off.»
+:::
+
+## «Sık yapılan hatalar¦Common mistakes»
+| «Belirti¦Symptom» | «Neden¦Cause» | «Çare¦Cure» |
+|---|
+| «Algılayıcı değişti, on ayrı yere dokunman gerekti.¦The sensor changed, and you had to touch ten places.» | «`analogRead` programın her yanına dağılmış.¦`analogRead` is spread all over the program.» | «Onu tek bir sürücü işlevine topla; herkes o işlevi çağırsın.¦Gather it in one driver function that everybody calls.» |
+| «Kuralı denemek için toprağın kurumasını bekliyorsun.¦To try the rule you wait for the soil to dry.» | «Kural pini ve saati kendisi okuyor.¦The rule reads the pin and the clock itself.» | «Değeri ve zamanı ona parametre olarak ver.¦Hand it the value and the time as parameters.» |
+| «Derleyici `'Pump' does not name a type` diyor, oysa `Pump` yazılı.¦The compiler says `'Pump' does not name a type` although `Pump` is there.» | «İki dosya birbirini `#include` ediyor.¦Two files `#include` each other.» | «Bağı tek yöne indir: alt kat üst katı tanımasın.¦Make the link go one way: the lower floor does not know the upper one.» |
+
+:::quiz «Nem algılayıcısı artık A0'a değil, I2C hattına bağlı. İyi ayrılmış programda ne değişir?¦The moisture sensor moves from A0 to the I2C bus. What changes in a well-split program?»
+- [x] «Yalnız sürücü katı¦Only the driver floor» => «Evet. `percent()` sözünü tuttukça üst katlar değişikliği fark etmez.¦Yes. As long as `percent()` keeps its promise, the floors above do not notice.»
+- [ ] «Karar katı da; çünkü veri başka yoldan geliyor.¦The decision too, because the data comes another way.» => «Karar katı verinin yolunu bilmez; yalnız yüzdeyi bilir.¦The decision does not know the way of the data; it knows only the percentage.»
+- [ ] «Bütün program¦The whole program» => «Bütün program değişiyorsa katlar ayrılmamış demektir.¦If everything has to change, there were no floors.»
+:::
+
+:::quiz «Sahte algılayıcı ne işe yarar?¦What is the fake sensor good for?»
+- [ ] «Müşteriye çalışıyormuş gibi göstermeye¦To pretend to the customer that it works» => «Sahte parça sınama içindir; ürüne konmaz.¦A fake is for testing and does not go into the product.»
+- [x] «Kararı, toprağın gerçekten kurumasını beklemeden denemeye¦To try the decision without waiting for real soil to dry» => «Doğru. Gerçekte günler süren ya da tehlikeli olan durumu bir saniyede oynatırsın.¦Right. You can play in a second what takes days or would be dangerous.»
+- [ ] «Pili uzun ömürlü yapmaya¦To make the battery last» => «Bununla ilgisi yoktur.¦It has nothing to do with that.»
+:::
+
+## «Kısaca¦In short»
+- «Programı üç kata ayır: karar, hizmet, sürücü.¦Split a program into three floors: decision, service, driver.»
+- «Her kat yalnız bir altındakine sorar.¦Each floor asks only the one below.»
+- «Karar katında pin adı olmaz; böylece onu kartsız da deneyebilirsin.¦There are no pin names on the decision floor, so you can try it without a board.»
+- «Bir parça değişince tek yer değişmeli.¦When one part changes, only one place should change.»
+
+:::deep «Neye göre bölmeli? Parnas'ın ölçütü¦Where to cut? The criterion of Parnas»
+«İlk akla gelen, programı akış şemasındaki adımlara göre bölmektir: önce oku, sonra hesapla, sonra yaz. D. L. Parnas 1972'de aynı küçük sistemi iki biçimde bölüp karşılaştırdı ve tersini önerdi: **değişmesi olası ya da zor kararları listele, her modül bu kararlardan birini ötekilerden saklasın.** Adımlara göre bölünmüş ilk tasarımda verinin bellekte saklanma biçimini değiştirmek bütün modüllere dokunuyordu; ikincisinde tek modüle.¦The first idea is to cut a program along its flow chart: read, then calculate, then write. In 1972 D. L. Parnas split one small system in two ways and proposed the opposite: **list the decisions that are difficult or likely to change, and let each module hide one of them from the others.** In the first design, cut along the steps, a new way of storing the data in memory touched every module; in the second only one.»
+
+| «Değişebilecek karar¦Decision that may change» | «Saklandığı yer¦Where it is hidden» |
+|---|
+| «algılayıcı türü, pin, ADC referansı¦type of sensor, pin, ADC reference» | «sensör sürücüsü¦sensor driver» |
+| «ayar noktaları (kuru, ıslak)¦calibration points (dry, wet)» | «nem hizmeti¦moisture service» |
+| «eşikler, süreler¦thresholds, times» | «ayar modülü; karar bunları parametre alır¦settings module; the decision gets them as parameters» |
+| «kayıt biçimi (EEPROM, SD, ağ)¦format of the log (EEPROM, SD, network)» | «kayıt modülü¦log module» |
+| «zaman kaynağı (`millis`, RTC)¦source of time (`millis`, RTC)» | «saat arayüzü; sınamada elle ilerletilir¦clock interface; moved by hand in tests» |
+
+- «**Bağımlılık tek yönlüdür.** İki modül birbirini çağırıyorsa ikisi aslında tek modüldür: biri öteki olmadan ne kullanılabilir ne sınanabilir. Alttan yukarı haber gerekiyorsa (kesme geldi, veri hazır) alt kat bir kuyruğa yazar ya da kayıtlı bir işlevi çağırır; üst katı adıyla tanımaz.¦**Dependencies go one way.** Two modules that call each other are really one: neither can be used or tested without the other. If news must travel up (an interrupt came, data is ready), the lower floor writes to a queue or calls a registered function; it does not know the upper floor by name.»
+- «**Donanım soyutlama iyi seviyede olmalı.** `setPin(8, 1)` çok alçaktır: üst kat hâlâ devreyi bilir. `waterPlants()` çok yüksektir: karar sürücüye kaçmıştır. `pump.set(true)` doğrudur.¦**Choose the right height for the hardware layer.** `setPin(8, 1)` is too low: the upper floor still knows the circuit. `waterPlants()` is too high: the decision slipped into the driver. `pump.set(true)` is right.»
+- «**Aşırısı da zarardır.** Tek kartta, tek algılayıcıyla, 200 satırlık bir programa altı kat koymak okuyanı yorar. Bir arayüzün ikinci gerçek kullanıcısı (çoğu zaman sınama) yoksa henüz gerekmez.¦**Too much hurts as well.** Six floors in a program of 200 lines with one sensor tire the reader. If an interface has no second real user (often the test), it is not needed yet.»
+:::end
+
+:::deep «Baştan sona bir örnek: tek parça programı katlara ayırmak¦An example from start to end: splitting a program that is one lump»
+«Birçok program böyle başlar: okuma, kural, zaman ve pin tek yerdedir. Çalışır; ama “30 saniyeden uzun sulamasın” kuralını sınamak için 30 saniye, “iki sulama arasında bir saat geçsin” için bir saat beklemen gerekir.¦Many programs begin like this: reading, rule, time and pin all in one place. It works, but to test “never water longer than 30 seconds” you wait 30 seconds, and for “an hour between two waterings” you wait an hour.»
+
+```
+void loop() {
+  wet = map(analogRead(A0), 1023, 0, 0, 100);
+  if (wet < 30 && !digitalRead(8) && millis() - since > 3600000UL) {
+    digitalWrite(8, HIGH);
+    since = millis();
+    Serial.println("pump on");
+  }
+  if (digitalRead(8) && (wet >= 50 || millis() - since > 30000)) {
+    digitalWrite(8, LOW);
+    since = millis();
+    Serial.println("pump off");
+  }
+  delay(500);
+}
+```
+
+1. «**Girişleri say.** Kural neye bakıyor? Nem, zaman, depo. Bunlar tek bir yapıya (`Input`) konur.¦**Count the inputs.** What does the rule look at? Moisture, time, tank. They go into one structure (`Input`).»
+2. «**Kuralı çıkar.** `WateringRule` yalnız `Input` alır, yalnız “pompa çalışsın mı” yanıtını verir. İçinde pin, `millis`, `Serial` yoktur.¦**Take out the rule.** `WateringRule` gets only `Input` and answers only “shall the pump run”. No pin, no `millis`, no `Serial` inside.»
+3. «**Donanımı sakla.** `soil.percent()` A0'ı, `pump.set(on)` D8'i bilir; başkası bilmez.¦**Hide the hardware.** `soil.percent()` knows A0, `pump.set(on)` knows D8, and nobody else does.»
+4. «**`loop` bağlar:** oku, sor, uygula, değiştiyse yaz.¦**`loop` connects them:** read, ask, act, report a change.»
+
+«Kural artık zamanı da dışarıdan aldığı için saati **biz** ilerletebiliriz. Program bütün bir günü bir saniyeden kısa sürede oynatır. Toprak saatte yaklaşık %3 kurur, pompa hızla ıslatır; saat 18.00'de algılayıcının teli kopar:¦Now that the rule gets the time from outside, **we** can move the clock. The program plays a whole day in less than a second. The soil loses about 3 % an hour, the pump wets it quickly, and at 18:00 the wire of the sensor breaks:»
+
+:::run
+struct Input { unsigned long now; int percent; bool tankOk; };
+
+// «KARAR: pin yok, saat yok, yazdirma yok¦DECISION: no pin, no clock, no printing»
+class WateringRule {
+  bool running = false;
+  unsigned long since = 0;
+public:
+  bool step(const Input &in) {
+    unsigned long time = in.now - since;
+    bool valid = in.percent >= 0 && in.percent <= 100;
+    if (running) {
+      if (!valid || !in.tankOk || in.percent >= 50 || time >= 30000) change(false, in.now);
+    } else if (valid && in.tankOk && in.percent < 30 && time >= 3600000UL) {
+      change(true, in.now);
+    }
+    return running;
+  }
+private:
+  void change(bool on, unsigned long now) { running = on; since = now; }
+};
+
+void printTime(unsigned long s) {
+  char text[12];
+  snprintf(text, sizeof(text), "%02lu:%02lu:%02lu", s / 3600, s / 60 % 60, s % 60);
+  Serial.print(text);
+}
+
+void setup() {
+  Serial.begin(115200);
+  WateringRule rule;
+  long soil = 33000;                          // «binde bir yuzde: %33¦thousandths of a percent: 33 %»
+  bool before = false;
+  int starts = 0;
+  unsigned long began = millis();
+
+  for (unsigned long s = 0; s < 86400; s += 5) {        // «bir gun, 5 saniyelik adimlarla¦one day in steps of 5 seconds»
+    soil += before ? 4000 : -4;               // «sahte toprak¦the fake soil»
+    if (soil < 0) soil = 0;
+    bool wire = s < 64800;                    // «18.00'de tel kopar¦the wire breaks at 18:00»
+    bool on = rule.step({ s * 1000, wire ? int(soil / 1000) : -1, true });
+    if (on != before) {
+      printTime(s);
+      Serial.print(on ? F("  «pompa ACIK   ¦pump ON   »") : F("  «pompa kapali ¦pump off  »"));
+      Serial.print(soil / 1000);
+      Serial.println(F(" %"));
+      if (on) starts++;
+    }
+    before = on;
+  }
+  Serial.print(F("«bir gun ¦one day in »"));
+  Serial.print(millis() - began);
+  Serial.print(F(" ms, «sulama: ¦waterings: »"));
+  Serial.println(starts);
+}
+
+void loop() {}
+:::
+
+«Üç sulama olur; 18.00'den sonra pompa bir daha çalışmaz, çünkü -1 geçerli bir ölçüm değildir. İki program da pompalı bir Uno için derlenip karşılaştırıldı (avr-gcc 7.3, `-Os -flto`):¦There are three waterings, and after 18:00 the pump never runs again, because -1 is no valid reading. Both forms were built for an Uno with a pump and compared (avr-gcc 7.3, `-Os -flto`):»
+
+| | «Tek parça¦One lump» | «Katlara ayrılmış¦With floors» |
+|---|
+| Flash | 2576 «bayt¦bytes» | 2376 «bayt¦bytes» |
+| RAM | 210 «bayt¦bytes» | 210 «bayt¦bytes» |
+| «Bir saatlik kuralı sınama süresi¦Time to test the one-hour rule» | «1 saat¦1 hour» | «bir saniyeden az¦less than a second» |
+
+«Katlı program daha büyük değil, daha **küçük** çıktı; `virtual` kullanılmadığı için ek tablo da yoktur. Üstelik kopuk teli tanıyor. Bir ayrıntı: zaman `millis()` olarak, milisaniye verilir. `millis() / 1000` verilseydi 49,7 günlük taşmada çıkarma yanlış sonuç verirdi, çünkü bölünmüş sayı 2³²'de değil, 4 294 967'de sıfırlanır (bkz. [millis](lesson:04-01-millis)).¦The program with floors is not bigger but **smaller**; without `virtual` there is no extra table either. And it recognises a broken wire. One detail: the time is handed over as `millis()`, in milliseconds. With `millis() / 1000` the subtraction would go wrong at the overflow after 49.7 days, because the divided number returns to zero at 4,294,967 and not at 2³² (see [millis](lesson:04-01-millis)).»
+:::end
+
+:::deep «Soyutlamanın küçük bir çipteki bedeli, ölçülmüş¦What abstraction costs on a small chip, measured»
+«Aynı tek satırlık okuma üç biçimde derlendi ve Timer1 ile Uno'da ölçüldü (avr-gcc 7.3, `-Os -flto`, bir yazmaç okuyan işlev):¦The same one-line reading was built in three ways and measured with Timer1 on an Uno (avr-gcc 7.3, `-Os -flto`, a function that reads one register):»
+
+| «Yöntem¦Method» | «Darbe¦Cycles» | «Ne zaman¦When» |
+|---|
+| «`virtual` çağrı¦`virtual` call» | 24 | «parça çalışırken değişecekse¦the part changes while running» |
+| «sıradan çağrı¦ordinary call» | 17 | «gerçek ya da sahte, bağlama sırasında farklı .cpp ile seçiliyorsa¦real or fake chosen by linking another .cpp» |
+| «şablon (derlemede çözülür)¦template (resolved at build time)» | 7 | «tür derlemede belliyse ve hız gerekiyorsa¦the type is known at build time and speed matters» |
+
+:::math
+«Fark¦Difference» = (24 − 7) / 16 MHz ≈ «1,06¦1.06» µs «her çağrıda¦per call»
+:::
+
+«Saniyede 10 okuma için bu, işlemci süresinin yüz binde biridir: önemsizdir. 20 kHz'lik bir kesmede ise 50 µs'lik bütçenin %2'sini yer. Bir de RAM bedeli vardır: her `virtual` nesne 2 baytlık bir tablo adresi taşır, avr-gcc tabloyu da RAM'e koyar; bu denemede RAM 193'ten 210 bayta çıktı. Yani karar “soyutlama pahalıdır” değil, **“ne sıklıkta çağrılıyor?”** sorusudur.¦For 10 readings a second this is a hundred-thousandth of the processor time: nothing. In an interrupt at 20 kHz it takes 2 % of the 50 µs budget. There is also RAM: every `virtual` object carries a 2-byte address of its table, and avr-gcc keeps the table in RAM too; here RAM grew from 193 to 210 bytes. So the question is not “is abstraction expensive?” but **“how often is it called?”**»
+
+:::warn
+«Kesme yordamı en alt kata aittir. İçinde arayüz zinciri çağırma: bayrak koy ya da kuyruğa yaz, gerisini `loop` yapsın.¦An interrupt routine belongs to the lowest floor. Do not call a chain of interfaces in it: set a flag or write to a queue and let `loop` do the rest.»
+:::
+:::end
+
+:::deep «Okun yönü: bağımlılığı tersine çevirmek ve öteki mimariler¦Which way the arrow points: turning a dependency round, and other architectures»
+:::svg
+<svg viewBox="0 0 760 214"><g font-size="14" font-weight="600" fill="var(--ink)" text-anchor="middle"><text x="140" y="22">«Doğrudan¦Direct»</text><text x="530" y="22">«Arayüz üzerinden¦Through an interface»</text></g><g stroke-width="2"><rect x="60" y="40" width="160" height="42" rx="8" fill="var(--on)" stroke="var(--accent)"/><rect x="60" y="130" width="160" height="42" rx="8" fill="var(--on)" stroke="var(--live)"/><rect x="320" y="40" width="160" height="42" rx="8" fill="var(--on)" stroke="var(--accent)"/><rect x="570" y="40" width="170" height="42" rx="8" fill="var(--side)" stroke="var(--good)" stroke-dasharray="6 4"/><rect x="480" y="130" width="120" height="42" rx="8" fill="var(--on)" stroke="var(--live)"/><rect x="620" y="130" width="120" height="42" rx="8" fill="var(--on)" stroke="var(--dim)"/></g><g font-size="15" fill="var(--ink)" text-anchor="middle"><text x="140" y="66">«Karar¦Decision»</text><text x="140" y="156">RealSensor</text><text x="400" y="66">«Karar¦Decision»</text><text x="655" y="66">MoistureSensor</text><text x="540" y="156">RealSensor</text><text x="680" y="156">StorySensor</text></g><g stroke-width="2.5" fill="none"><path d="M140 84V124M134 117l6 8 6-8" stroke="var(--bad)"/><path d="M482 61H564M557 55l8 6-8 6" stroke="var(--good)"/><path d="M546 128L604 88M594 88l11-1-5 9" stroke="var(--good)"/><path d="M680 128V88M674 95l6-8 6 8" stroke="var(--good)"/></g><g font-size="13" text-anchor="middle"><text x="140" y="200" fill="var(--bad)">«karar, sürücüyü tanıyor¦the decision knows the driver»</text><text x="560" y="200" fill="var(--good)">«ikisi de yalnız sözü tanıyor¦both know only the promise»</text></g></svg>
+:::
+
+«Ok, “kimi tanıyor?” demektir. Solda karar katı sürücünün adını bilir; sürücü olmadan derlenemez. Sağda araya bir **söz** girer: karar sözü kullanır, sürücü sözü tutar. Sürücüden çıkan ok artık **yukarı** bakar; bağımlılık tersine dönmüştür. Sözün sahibi karar katıdır: neye gereksinimi varsa onu yazar (`percent()`), sürücünün neler yapabildiğini değil.¦An arrow means “knows about”. On the left the decision knows the driver by name and cannot be built without it. On the right a **promise** stands between them: the decision uses it, the driver keeps it. The arrow from the driver now points **up**; the dependency has been turned round. The promise belongs to the decision: it states what the decision needs (`percent()`), not everything the driver can do.»
+
+«Katlar “kim kimi tanır” sorusunu yanıtlar. “Kim ne zaman çalışır” ayrı bir karardır:¦Floors answer “who knows whom”. “Who runs when” is a separate decision:»
+
+| «Biçim¦Form» | «Ne zaman uygun?¦When does it fit?» | «Bedeli¦Its price» |
+|---|
+| «Sırayla dönen [görevler](lesson:09-01-cooperative)¦[Tasks](lesson:09-01-cooperative) in turn» | «birkaç kısa iş¦a few short jobs» | «en uzun iş ötekileri bekletir¦the longest job makes the others wait» |
+| «[Durum makinesi](lesson:04-03-state-machine)¦[State machine](lesson:04-03-state-machine)» | «adım adım ilerleyen iş¦a job that goes in steps» | «çizimi kodla birlikte güncellenmeli¦the drawing must be kept up to date with the code» |
+| «[Olay kuyruğu](lesson:04-06-event-queue)¦[Event queue](lesson:04-06-event-queue)» | «haberler kesmelerden geliyorsa¦news arrives from interrupts» | «kuyruk dolabilir¦the queue may fill up» |
+| «[RTOS](lesson:09-02-rtos) görevleri¦[RTOS](lesson:09-02-rtos) tasks» | «farklı aciliyette, uzun işler¦long jobs of different urgency» | «görev başına yığın, kilit, yarış¦a stack for each task, locks, races» |
+
+«`WateringRule` bu dördünün hepsinde **değişmeden** çalışır. İyi bölünmüş bir programı tanımanın yolu budur: zamanlamayı değiştirmek karar katına dokunmaz.¦`WateringRule` works in all four of them **without a change**. That is how you recognise a well-split program: changing the schedule does not touch the decision.»
+:::end
+
+:::deep «Alıştırmalar ve yanıtları¦Exercises and answers»
+«**Orta.** Yeni röle modülü `LOW` ile çekiyor (ters mantık). Hangi katta, kaç satır değişir? Ya “geceleri sulama yapma” isteği gelirse?¦**Middle.** The new relay module pulls in with `LOW` (inverted logic). On which floor, and how many lines, do you change? And what if the wish “no watering at night” arrives?»
+
+«**Yanıt.** Röle yalnız sürücüdedir: `digitalWrite(8, on)` yerine `digitalWrite(8, !on)`; bir de açılışta pin önce `HIGH` yapılır, yoksa röle bir an çeker. Gece isteği bir **kuraldır**: `Input` yapısına saat eklenir, `WateringRule` bir koşul kazanır, sürücüler değişmez. Saatin nereden geldiği (RTC, ağ) ise yine sürücünün işidir.¦**Answer.** The relay concerns only the driver: `digitalWrite(8, !on)` instead of `digitalWrite(8, on)`, and at the start the pin is set `HIGH` first, or the relay pulls in for a moment. The night is a **rule**: the hour is added to `Input`, `WateringRule` gets one more condition, and no driver changes. Where the hour comes from (RTC, network) is again the job of a driver.»
+
+«**Zor.** Hortum yerinden çıkarsa toprak hiç ıslanmaz. Programda `4000` yerine `-4` yazarak bunu canlandır. Kural kaç kez sular? Günde en çok 6 sulamaya izin veren bir sınır ekle ve yeniden sına.¦**Hard.** If the hose comes off, the soil never gets wet. Act it out by writing `-4` instead of `4000`. How often does the rule water? Add a limit of at most 6 waterings a day and test again.»
+
+```
+unsigned long dayStart = 0;
+byte today = 0;
+// «step() icinin basinda:¦at the beginning of step():»
+if (in.now - dayStart >= 86400000UL) { dayStart += 86400000UL; today = 0; }
+// «baslatma kosuluna ek:¦added to the condition for starting:»
+//   && today < 6
+// «baslatirken:¦when it starts:»
+today++;
+```
+
+«**Yanıt.** 18.00'de tel kopana kadar pompa saatte bir 30 saniye çalışır: 17 kez, toplam 8,5 dakika. Süre sınırı zararı zaten küçültmüştür ama sıfırlamamıştır. Yeni sınırla sayı 6'ya iner. Bir gün beklemeden, iki denemede bunu gördün; kazanç budur. Asıl çare ise altıncı boşuna sulamadan sonra **haber vermektir**: sulama sonrası nem artmıyorsa bu bir arızadır ([arıza türleri](lesson:12-06-fmea)).¦**Answer.** Until the wire breaks at 18:00 the pump runs for 30 seconds every hour: 17 times, 8.5 minutes in total. The time limit already made the damage small, but not zero. With the new limit the number falls to 6. You saw this in two runs without waiting a day; that is the gain. The real cure is to **report** it: if moisture does not rise after watering, that is a fault ([failure modes](lesson:12-06-fmea)).»
+:::end
+
+:::sources
+- D. L. Parnas, *On the Criteria To Be Used in Decomposing Systems into Modules*, Communications of the ACM 15(12), 1972, 1053–1058 <https://www.win.tue.nl/~wstomv/edu/2ip30/references/criteria_for_modularization.pdf>
+- NASA, *Software Engineering Handbook*, SWE-057 Software Architecture <https://swehb.nasa.gov/display/SWEHBVD/SWE-057+-+Software+Architecture>
+:::

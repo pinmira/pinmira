@@ -1,0 +1,259 @@
+track: electronics
+title: «Algılayıcılar ve eyleyiciler: duyular ve kaslar¦Sensors and actuators: senses and muscles»
+goal: «Bir işe uygun algılayıcıyı ve eyleyiciyi seçebilir, veri sayfasındaki doğruluk, çözünürlük ve tepki süresinin ne dediğini anlayabilirsin.¦You can choose the right sensor and actuator for a job and understand what a data sheet says about accuracy, resolution and response time.»
+minutes: 18
+words: «Algılayıcı¦Sensor» = «Çevreyi ölçüp elektrik işaretine çeviren parça¦A part that measures its surroundings and turns them into an electric signal»; «Eyleyici¦Actuator» = «Elektriği harekete, ışığa, sese ya da ısıya çeviren parça¦A part that turns electricity into movement, light, sound or heat»; «Doğruluk¦Accuracy» = «Okunan sayının gerçeğe ne kadar yakın olduğu¦How close a reading is to the truth»; «Çözünürlük¦Resolution» = «Algılayıcının fark edebildiği en küçük değişme¦The smallest change a sensor can notice»
+---
+«Elin sıcak bir tabağa değdi: derin **hissetti**, beynin **karar verdi**, kasın elini **çekti**. Elektronik bir aygıt da böyle çalışır. Algılayıcılar duyuların, eyleyiciler kasların yerini tutar; ikisinin arasında senin programın vardır.¦Your hand touched a hot plate: your skin **felt** it, your brain **decided**, your muscle **pulled** the hand away. An electronic device works the same way. Sensors are its senses, actuators its muscles, and in between sits your program.»
+
+:::svg
+<svg viewBox="0 0 760 214">
+<g stroke-width="2.5"><rect x="14" y="62" width="196" height="70" rx="10" fill="var(--side)" stroke="var(--accent)"/><rect x="282" y="62" width="196" height="70" rx="10" fill="var(--on)" stroke="var(--live)"/><rect x="550" y="62" width="196" height="70" rx="10" fill="var(--side)" stroke="var(--good)"/></g>
+<g fill="var(--ink)" font-size="16" font-weight="600" text-anchor="middle"><text x="112" y="92">«algılayıcı¦sensor»</text><text x="380" y="92">«program¦program»</text><text x="648" y="92">«eyleyici¦actuator»</text></g>
+<g fill="var(--dim)" font-size="14" text-anchor="middle"><text x="112" y="115">«ölçer¦measures»</text><text x="380" y="115">«karar verir¦decides»</text><text x="648" y="115">«yapar¦acts»</text></g>
+<g font-size="14" text-anchor="middle" fill="var(--ink)"><text x="112" y="32">«ışık, ısı, basınç, hareket¦light, heat, pressure, motion»</text><text x="648" y="32">«lamba, motor, zil, ısıtıcı¦lamp, motor, buzzer, heater»</text></g>
+<g stroke="var(--dim)" stroke-width="2.5" fill="none"><path d="M112 40V56M105 49l7 7 7-7"/><path d="M214 97H274M266 90l8 7-8 7"/><path d="M482 97H542M534 90l8 7-8 7"/><path d="M648 56V42M641 49l7-7 7 7"/></g>
+<path d="M648 136V176H112V140M105 148l7-8 7 8" stroke="var(--dim)" stroke-width="2" stroke-dasharray="6 5" fill="none"/>
+<text x="380" y="200" text-anchor="middle" fill="var(--dim)" font-size="14">«Yaptığı iş çevreyi değiştirir; algılayıcı bunu yeniden ölçer.¦What it does changes the surroundings, and the sensor measures again.»</text>
+</svg>
+:::
+
+## «Algılayıcı kartla nasıl konuşur?¦How does a sensor talk to the board?»
+| «Çıkışı¦Its output» | «Dediği¦What it says» | «Örnek¦Example» | «Okuma¦Reading it» |
+|---|
+| «Var / yok¦Yes / no» | «kapı açık mı?¦is the door open?» | «düğme, mıknatıslı anahtar, hareket¦button, magnetic switch, motion» | `digitalRead` |
+| «Gerilim (analog)¦Voltage (analog)» | «ne kadar?¦how much?» | «ışık direnci, sıcaklık çipi, potansiyometre¦light resistor, temperature chip, potentiometer» | `analogRead` |
+| «Darbe süresi¦Length of a pulse» | «ne kadar sürdü?¦how long did it take?» | «ses yankısıyla uzaklık¦distance by sound echo» | `pulseIn` |
+| «Hazır sayı¦A finished number» | «21,37 °C¦21.37 °C» | «I2C, SPI ya da tek telli çipler¦chips with I2C, SPI or one wire» | «[I2C](lesson:05-02-i2c), kütüphane¦[I2C](lesson:05-02-i2c), a library» |
+
+:::svg
+<svg viewBox="0 0 760 184">
+<g font-size="16" font-weight="600" text-anchor="middle"><text x="190" y="20" fill="var(--accent)">«analog: bir yokuş¦analog: a slope»</text><text x="570" y="20" fill="var(--good)">«sayısal: bir basamak¦digital: a step»</text></g>
+<g stroke="var(--dim)" stroke-width="1.5" fill="none"><path d="M50 34V150H350"/><path d="M430 34V150H730"/></g>
+<path d="M50 142C110 138 130 118 170 92C210 62 250 50 346 46" stroke="var(--accent)" stroke-width="3.5" fill="none"/>
+<path d="M430 142H556V50H726" stroke="var(--good)" stroke-width="3.5" fill="none"/>
+<g fill="var(--dim)" font-size="14"><text x="42" y="56" text-anchor="end">5 V</text><text x="42" y="146" text-anchor="end">0 V</text><text x="422" y="56" text-anchor="end">5 V</text><text x="422" y="146" text-anchor="end">0 V</text></g>
+<text x="190" y="174" text-anchor="middle" fill="var(--dim)" font-size="14">«ışık arttıkça gerilim artar¦more light, more voltage»</text><text x="570" y="174" text-anchor="middle" fill="var(--dim)" font-size="14">«eşik geçilince birden değişir¦jumps when a limit is passed»</text>
+</svg>
+:::
+
+## «Dene: iki duyu, bir kas¦Try it: two senses, one muscle»
+«Merdiven lambası: hava **karanlıksa** (A0, ışık ölçer) ve biri **geçiyorsa** (D2, hareket algılayıcı) lamba üç saniye yanar (D13).¦A staircase lamp: if it is **dark** (A0, light sensor) and somebody **passes** (D2, motion sensor), the lamp lights for three seconds (D13).»
+
+:::run A0 D2
+const int DARK = 300;                       // «altı karanlık sayılır¦below this it counts as dark»
+const unsigned long STAY_MS = 3000;
+unsigned long lastMove = 0;
+bool moved = false;
+
+void setup() {
+  Serial.begin(9600);
+  pinMode(2, INPUT_PULLUP);
+  pinMode(13, OUTPUT);
+}
+
+void loop() {
+  int light = analogRead(A0);               // «analog: ne kadar?¦analog: how much?»
+  bool moving = digitalRead(2) == LOW;      // «sayısal: var mı? (düğme basılı: LOW)¦digital: yes or no? (button held: LOW)»
+
+  if (moving) {
+    lastMove = millis();
+    moved = true;
+  }
+  bool lamp = light < DARK && moved && millis() - lastMove < STAY_MS;   // «karar¦the decision»
+  digitalWrite(13, lamp);                   // «eyleyici¦the actuator»
+
+  Serial.print(F("«isik¦light» "));
+  Serial.print(light);
+  Serial.print(moving ? F("  «hareket var¦motion»     ") : F("  «hareket yok¦no motion»  "));
+  Serial.println(lamp ? F("-> «LAMBA¦LAMP»") : F("-> «sonuk¦off»"));
+  delay(250);
+}
+:::
+
+«Burada D2 bir düğmedir ve basılınca LOW verir. Bazı hareket algılayıcılar tersini yapar: hareket varken HIGH verir. Gerçek parçada veri sayfasına bak ve karşılaştırmayı ona göre yaz.¦Here D2 is a button, and it gives LOW when pressed. Some motion sensors do the opposite: they give HIGH while something moves. With a real part, look into the data sheet and write the comparison to match.»
+
+:::task
+«1) Sürgüyü aşağı çek, D2'ye bas ve bırak: lamba kaç saniye yanıyor? 2) **D2'yi basılı tut** ve sürgüyü tam 300 sınırında oynat. Lamba neden yanıp sönüyor? 3) Bunu [histerezisle](lesson:08-01-onoff) düzelt: 300'ün altında karanlık, ancak 350'nin üstünde yeniden aydınlık say.¦1) Pull the slider down, press D2 and let go: how many seconds does the lamp stay on? 2) **Keep D2 pressed** and move the slider right around 300. Why does the lamp go on and off? 3) Repair it with [hysteresis](lesson:08-01-onoff): dark below 300, and light again only above 350.»
+:::
+
+## «Kas gücünü pinden almaz¦A muscle does not live on the pin»
+| «Eyleyici¦Actuator» | «Yaptığı¦What it does» | «Pin ona yeter mi?¦Is a pin enough?» |
+|---|
+| LED | «ışık¦light» | «evet, [dirençle](lesson:03-02-led-resistor)¦yes, [with a resistor](lesson:03-02-led-resistor)» |
+| «Küçük zil (piezo)¦Small buzzer (piezo)» | «ses¦sound» | «evet¦yes» |
+| «Servo¦Servo» | «belli bir açıya döner¦turns to an angle» | «işaret pinden, **güç ayrı** beslemeden¦signal from the pin, **power from its own** supply» |
+| «Motor, pompa, elektromıknatıs¦Motor, pump, solenoid» | «döner, iter, çeker¦turns, pushes, pulls» | «hayır: [transistör, koruma diyodu](lesson:03-07-transistor-motor) ve ayrı besleme¦no: a [transistor, a protection diode](lesson:03-07-transistor-motor) and its own supply» |
+| «Röle¦Relay» | «başka bir devreyi açıp kapatır¦switches another circuit» | «hayır: bobini de transistör ve diyot ister¦no: its coil needs a transistor and a diode too» |
+
+:::warn
+«Ayrı beslemede **GND'leri birleştir**. Şebeke gerilimine (230 V) giden röle kontaklarına, ısıtıcılara ve lambalara kendin dokunma; bu işi bir uzman yapar.¦With a separate supply, **join the GNDs**. Do not touch relay contacts, heaters or lamps on mains voltage (230 V) yourself; that is work for a qualified person.»
+:::
+
+## «Seçerken beş soru¦Five questions before you choose»
+1. «Neyi, **hangi aralıkta** ölçeceğim? (Buzluk mu, fırın mı?)¦What do I measure, and **over what range**? (A freezer or an oven?)»
+2. «Ne kadar **doğru** olmalı? Yanılırsam ne olur?¦How **accurate** must it be? What happens if it is wrong?»
+3. «Ne kadar **çabuk** değişiyor?¦How **quickly** does it change?»
+4. «Kartımın gerilimine ve boş pinlerine uyuyor mu?¦Does it fit the voltage and the free pins of my board?»
+5. «Nerede duracak: suda, tozda, güneşte, soğukta?¦Where will it live: in water, dust, sun, cold?»
+«Bir de önce kartına bak: bazı kartlarda algılayıcı zaten vardır. BBC micro:bit'in üstündeki hareket algılayıcısı ve pusula, çipe içeriden bir I2C hattıyla bağlıdır. Dışarıya ne taktığını bulan [tarama programı](lesson:05-02-i2c), o hatta çalıştırılırsa bunları da görür.¦And look at your board first: some carry sensors already. On the BBC micro:bit a motion sensor and a compass are connected to the chip through an I2C bus inside the board. The [scanning program](lesson:05-02-i2c) that finds what you plugged in sees them too if you run it on that bus.»
+
+:::quiz «Termometren 23,47 °C gösteriyor. Veri sayfası “çözünürlük 0,01 °C, doğruluk ±0,5 °C” diyor. Gerçek sıcaklık nedir?¦Your thermometer shows 23.47 °C. The data sheet says “resolution 0.01 °C, accuracy ±0.5 °C”. What is the real temperature?»
+- [ ] «Tam 23,47 °C¦Exactly 23.47 °C» => «Virgülden sonraki basamaklar çözünürlüktür. İnce çizgili bir cetvel de yanlış basılmış olabilir.¦The digits after the point are resolution. A ruler with fine lines may still be printed wrongly.»
+- [x] «23 ile 24 °C arasında bir yerde¦Somewhere between 23 and 24 °C» => «Doğru. Küçük **değişmeleri** görürsün, ama değerin kendisi yarım derece yanılabilir.¦Right. You see small **changes**, but the value itself may be half a degree off.»
+- [ ] «23,46 ile 23,48 °C arasında¦Between 23.46 and 23.48 °C» => «Bu, çözünürlüğü doğruluk sanmaktır; sık yapılan bir hatadır.¦That takes resolution for accuracy, a common mistake.»
+:::
+
+:::quiz «Oda sıcaklığını ölçen çipi, kartın düzenleyicisinin yanına lehimledin. Hep 3 °C fazla okuyor. Çözüm?¦You soldered the chip that measures the room temperature next to the regulator of the board. It always reads 3 °C too much. What is the cure?»
+- [ ] «Daha pahalı, daha doğru bir çip almak¦Buying a more expensive, more accurate chip» => «Çip doğru ölçüyor: düzenleyicinin ısıttığı kartın sıcaklığını.¦The chip is right: it measures the board, warmed by the regulator.»
+- [ ] «Çok okuma alıp ortalamak¦Taking the average of many readings» => «Ortalama yalnız saçılmayı azaltır; bu hata hep aynı yöndedir.¦An average reduces scatter only; this error always points the same way.»
+- [x] «Algılayıcıyı ısı kaynağından uzağa, havanın geçtiği yere almak¦Moving the sensor away from the heat, into the passing air» => «Evet. Algılayıcı havayı değil, **değdiği şeyi** ölçer.¦Yes. A sensor does not measure the air but **what it touches**.»
+:::
+
+:::quiz «Hangisi eyleyicidir?¦Which one is an actuator?»
+- [ ] «Mikrofon¦A microphone» => «Mikrofon sesi elektriğe çevirir: algılayıcı.¦A microphone turns sound into electricity: a sensor.»
+- [x] «Hoparlör¦A loudspeaker» => «Doğru, elektriği harekete ve sese çevirir. Aynı parça tersine de çalışabilir: hoparlöre konuşursan zayıf bir mikrofondur.¦Right, it turns electricity into movement and sound. The same part can even work backwards: speak into a loudspeaker and it is a weak microphone.»
+- [ ] «Düğme¦A button» => «Düğme parmağının hareketini bildirir: en yalın algılayıcı.¦A button reports the movement of your finger: the simplest sensor.»
+:::
+
+:::deep «Veri sayfasının sözcükleri: doğruluk, çözünürlük, histerezis, kayma¦The words of a data sheet: accuracy, resolution, hysteresis, drift»
+«Ölçüm biliminin ortak sözlüğü (VIM, JCGM 200) histerezis dışındaki sözcükleri kesin tanımlar; üreticiler her zaman uymaz. (Tabloda %RH, bağıl nemin birimidir: 100 %RH doymuş havadır.)¦The common dictionary of measurement (VIM, JCGM 200) defines these words exactly, all but hysteresis; manufacturers do not always follow it. (In the table %RH is the unit of relative humidity: 100 %RH is saturated air.)»
+
+:::svg
+<svg viewBox="0 0 760 264">
+<g font-size="15" font-weight="600" text-anchor="middle" fill="var(--ink)"><text x="190" y="20">«ince basamak, yanlış yer¦fine steps, wrong place»</text><text x="570" y="20">«yukarı ve aşağı yol ayrı¦one way up, another way down»</text></g>
+<g stroke="var(--dim)" stroke-width="1.5" fill="none"><path d="M50 32V220H350"/><path d="M430 32V220H730"/></g>
+<g stroke="var(--dim)" stroke-width="2" stroke-dasharray="6 5" fill="none"><path d="M50 220L340 46"/><path d="M430 220L720 46"/></g>
+<path d="M50 180H66V170H83V160H100V150H116V140H133V130H150V120H166V110H183V100H200V90H216V80H233V70H250V60H266V50H283V40H300" stroke="var(--accent)" stroke-width="2.5" fill="none"/>
+<g stroke="var(--bad)" stroke-width="2" fill="none"><path d="M208 88V122M202 95l6-7 6 7M202 115l6 7 6-7"/></g>
+<path d="M430 220C500 200 580 160 640 112C680 80 700 62 720 46" stroke="var(--good)" stroke-width="3" fill="none"/><path d="M720 46C660 66 590 104 530 144C480 178 450 202 430 220" stroke="var(--live)" stroke-width="3" fill="none"/>
+<g font-size="14"><text x="222" y="142" fill="var(--bad)">«doğruluk hatası¦accuracy error»</text><text x="60" y="102" fill="var(--accent)">«basamak boyu:¦height of a step:»</text><text x="650" y="150" fill="var(--good)">«artarken¦rising»</text><text x="520" y="106" text-anchor="end" fill="var(--live)">«azalırken¦falling»</text><text x="312" y="80" fill="var(--dim)">«ideal¦ideal»</text></g>
+<text x="60" y="121" fill="var(--accent)" font-size="14">«çözünürlük¦resolution»</text>
+<g fill="var(--dim)" font-size="14" text-anchor="middle"><text x="200" y="242">«gerçek değer¦true value»</text><text x="580" y="242">«gerçek değer¦true value»</text></g>
+<text x="380" y="260" text-anchor="middle" fill="var(--dim)" font-size="13">«dikey eksen: okunan değer; nitel çizim¦vertical axis: reading; sketch»</text>
+</svg>
+:::
+
+| «Sözcük¦Word» | «Anlamı¦Meaning» | «BME280, nem¦BME280, humidity» | «AM2302 (DHT22), nem¦AM2302 (DHT22), humidity» |
+|---|
+| «Doğruluk¦Accuracy» | «okuma ile gerçek arasındaki yakınlık¦closeness of reading and truth» | «±3 %RH (%20 – 80, 25 °C)¦±3 %RH (20 to 80%, 25 °C)» | «±2 %RH, **en çok ±5**¦±2 %RH, **at most ±5**» |
+| «Çözünürlük¦Resolution» | «fark edilen en küçük değişme¦smallest change noticed» | «0,008 %RH¦0.008 %RH» | «0,1 %RH¦0.1 %RH» |
+| «Tekrarlanabilirlik¦Repeatability» | «aynı şeyi ölçünce saçılma¦scatter when measuring the same» | «gürültü 0,02 %RH¦noise 0.02 %RH» | «±1 %RH¦±1 %RH» |
+| «Histerezis¦Hysteresis» | «hangi yönden geldiğine bağlı fark¦difference that depends on the direction» | «±1 %RH¦±1 %RH» | «±0,3 %RH¦±0.3 %RH» |
+| «Kayma¦Drift» | «zamanla yavaş değişme¦slow change over time» | «0,5 %RH / yıl¦0.5 %RH / year» | «±0,5 %RH / yıl¦±0.5 %RH / year» |
+
+- «**±2 mi iyi, ±3 mü?** Tabloda ilk bakışta DHT22 kazanır. Ama onun ±2'sinin yanında “en çok ±5” yazar. BME280'in ±3'ü de tipik değerdir ve en çok değeri hiç verilmemiştir: ikisini tek sayıyla sıralayamazsın. Tek sayıya değil, koşuluna ve “tipik / en çok” ayrımına bak.¦**Is ±2 better than ±3?** At first glance the DHT22 wins. But next to its ±2 stands “at most ±5”. The ±3 of the BME280 is a typical value too, and no maximum is given at all: one number is not enough to rank them. Look not at the number alone but at its conditions and at “typical” versus “maximum”.»
+- «**Çözünürlük bedavadır, doğruluk pahalıdır.** BME280'in 0,008'lik basamağı, ±3'lük hatasının 375'te biridir. Bu basamaklar işe yaramaz değildir: “nem **artıyor**” demek için yeterlidir, “nem %50,008” demek için değil.¦**Resolution is cheap, accuracy is dear.** The step of 0.008 of the BME280 is a 375th of its error of ±3. The steps are not useless: they suffice to say “humidity is **rising**”, but not “humidity is 50.008%”.»
+- «Kaymayı ve sabit hatayı [kalibrasyon](lesson:07-02-calibration) azaltır; histerezisi azaltamaz. Toplam için [belirsizlik hesabını](lesson:07-01-uncertainty) kullan.¦[Calibration](lesson:07-02-calibration) reduces drift and constant errors, but not hysteresis. For the total use the [sum of uncertainties](lesson:07-01-uncertainty).»
+:::end
+
+:::deep «Tepki süresi: algılayıcı geçmişi gösterir¦Response time: a sensor shows the past»
+«Çoğu algılayıcı değişmeye üstel olarak yetişir. Zaman sabiti τ, yolun %63'ünün alındığı süredir:¦Most sensors follow a change exponentially. The time constant τ is the time for 63% of the way:»
+
+:::math
+y(t) = y_«son¦end» + (y_«ilk¦start» − y_«son¦end») × e^(−t/τ)          «%63: 1τ     %90: 2,3τ     %99: 4,6τ¦63%: 1τ     90%: 2.3τ     99%: 4.6τ»
+«τ = 15 s, 4 → 20 °C, 10 s sonra:  20 − 16 × e^(−0,67) = 11,8 °C¦τ = 15 s, 4 → 20 °C, after 10 s:  20 − 16 × e^(−0.67) = 11.8 °C»
+:::
+
+:::svg
+<svg viewBox="0 0 760 250">
+<path d="M80 24V210H740" stroke="var(--dim)" stroke-width="1.5" fill="none"/>
+<path d="M80 200V56H730" stroke="var(--dim)" stroke-width="2" stroke-dasharray="6 5" fill="none"/>
+<path d="M80 200L92 109L104 76L120 61L140 57L730 56" stroke="var(--good)" stroke-width="3" fill="none"/>
+<path d="M80 200L105 178L130 159L155 143L180 130L205 119L230 109L280 94L330 83L380 76L430 70L530 63L680 59L730 58" stroke="var(--accent)" stroke-width="3.5" fill="none" stroke-linejoin="round"/>
+<path d="M230 109V210" stroke="var(--accent)" stroke-width="1.5" stroke-dasharray="3 5"/><circle cx="230" cy="109" r="5" fill="var(--accent)"/>
+<g font-size="14"><text x="246" y="130" fill="var(--accent)">«havada: τ = 15 s, burada %63¦in air: τ = 15 s, 63% here»</text><text x="150" y="46" fill="var(--good)">«yağın içinde: 1,2 s¦in oil: 1.2 s»</text><text x="730" y="46" text-anchor="end" fill="var(--dim)">«gerçek sıcaklık¦true temperature»</text><text x="72" y="61" text-anchor="end" fill="var(--dim)">20 °C</text><text x="72" y="205" text-anchor="end" fill="var(--dim)">4 °C</text><text x="230" y="230" text-anchor="middle" fill="var(--dim)">15 s</text><text x="680" y="230" text-anchor="middle" fill="var(--dim)">60 s</text></g>
+</svg>
+:::
+
+«İki eğri **aynı** NTC'ye aittir (sıcaklıkla direnci düşen parça). Hız çipin değil, ısının ona nasıl ulaştığının işidir: hava yerine yağ, on iki kat hızlandırır. Metal bir kılıf ve kalın kutu tersini yapar. Yavaş algılayıcı, [denetim döngüsünde](lesson:08-08-delay) gecikme demektir.¦Both curves belong to the **same** NTC (a part whose resistance falls with temperature). The speed is a matter not of the part but of how the heat reaches it: oil instead of air makes it twelve times faster. A metal sleeve and a thick box do the opposite. In a [control loop](lesson:08-08-delay) a slow sensor means delay.»
+
+«τ'yu biliyorsan geleceği biraz tahmin edebilirsin: x ≈ y + τ × dy/dt. Programda **D2** buzdolabının kapısını açar (4 → 20 °C), **A0** τ'dur (1 – 15 s):¦If you know τ, you can look ahead a little: x ≈ y + τ × dy/dt. In the program **D2** opens the door of the fridge (4 → 20 °C), and **A0** is τ (1 to 15 s):»
+
+:::run A0 D2
+const float DT = 0.5;                          // «saniye¦seconds»
+float sensor = 4, before = 4;
+
+void setup() {
+  Serial.begin(9600);
+  pinMode(2, INPUT_PULLUP);
+  pinMode(13, OUTPUT);
+}
+
+void loop() {
+  float tau = 1 + analogRead(A0) * 14.0 / 1023;
+  float air = digitalRead(2) == LOW ? 20 : 4;  // «kapı açık mı?¦is the door open?»
+
+  sensor += (air - sensor) * (1 - exp(-DT / tau));
+  float shown = round(sensor * 10) / 10.0;     // «0,1 °C basamak¦steps of 0.1 °C»
+  float ahead = shown + tau * (shown - before) / DT;   // «türevle düzelt¦correct with the slope»
+  before = shown;
+
+  Serial.print(F("«hava¦air» "));
+  Serial.print(air, 0);
+  Serial.print(F(" | «algilayici¦sensor» "));
+  Serial.print(shown, 1);
+  Serial.print(F(" | «tahmin¦estimate» "));
+  Serial.println(ahead, 1);
+  digitalWrite(13, fabs(shown - air) < 0.5);   // «yetişti¦it has caught up»
+  delay(500);
+}
+:::
+
+«Tahmin gerçeğe çok önce varır ama titrer: 0,1 °C'lik tek basamak τ / Δt ile çarpılır; 15 s ve 0,5 s ile **3 °C** olur. Hız kazanmanın bedeli gürültüdür; önce [süzgeç](lesson:07-05-exponential), sonra türev.¦The estimate arrives long before the sensor, but it jumps about: a single step of 0.1 °C is multiplied by τ / Δt, which with 15 s and 0.5 s makes **3 °C**. You pay for speed with noise; use a [filter](lesson:07-05-exponential) first and the slope afterwards.»
+:::end
+
+:::deep «Direnç türü algılayıcı: bölücüyü ve ısınmayı hesapla¦Resistive sensors: working out the divider and the heating»
+«Işık direnci (LDR), NTC ve kuvvet algılayıcısı gerilim değil **direnç** değiştirir; bir [bölücüyle](lesson:03-05-voltage-divider) okunur. Sabit direnç R_s için en geniş gerilim aralığını, uçların geometrik ortası verir:¦A light resistor (LDR), an NTC and a force sensor change not a voltage but a **resistance**; you read them with a [divider](lesson:03-05-voltage-divider). The fixed resistor R_s gives the widest range of voltage when it is the geometric mean of the two ends:»
+
+:::math
+R_s = √(R_«en az¦min» × R_«en çok¦max»)
+«GL5528: 10 lux'te 8 – 20 kΩ, γ = 0,7  →  R(E) = R₁₀ × (E / 10)^(−0,7)¦GL5528: 8 to 20 kΩ at 10 lux, γ = 0.7  →  R(E) = R₁₀ × (E / 10)^(−0.7)»
+«R₁₀ = 14 kΩ:  1 lux → 70 kΩ,   100 lux → 2,8 kΩ,   R_s = √(70 × 2,8) = 14 kΩ¦R₁₀ = 14 kΩ:  1 lux → 70 kΩ,   100 lux → 2.8 kΩ,   R_s = √(70 × 2.8) = 14 kΩ»
+«A0 (15 kΩ GND'ye, 5 V):  1 lux → 0,88 V,   100 lux → 4,2 V¦A0 (15 kΩ to GND, 5 V):  1 lux → 0.88 V,   100 lux → 4.2 V»
+:::
+
+- «**Aynı tür, farklı parça:** 8 – 20 kΩ demek, aynı ışıkta iki parçanın 2,5 kat ayrılabilmesi demektir. LDR “karanlık mı?” sorusuna yanıt verir, “kaç lux?” sorusuna ancak tek tek kalibre edilirse.¦**Same type, different part:** 8 to 20 kΩ means that two parts may differ by a factor of 2.5 in the same light. An LDR answers “is it dark?”, but “how many lux?” only after you calibrate each one.»
+- «**Kendi kendini ısıtma:** NTC'den geçen akım onu ısıtır. Yayma katsayısı 7 mW/K olan bir NTC'de, 5 V ve eşit bölücüyle:¦**Self-heating:** the current through an NTC warms it. With a dissipation factor of 7 mW/K, 5 V and an equal divider:»
+
+:::math
+P = (2«,¦.»5 V)² / R        «10 kΩ: 0,63 mW → 0,09 °C        1 kΩ: 6,3 mW → 0,9 °C¦10 kΩ: 0.63 mW → 0.09 °C        1 kΩ: 6.3 mW → 0.9 °C»
+:::
+
+- «**Oran korunur:** bölücü ve ADC aynı 5 V'u kullanınca besleme oynasa da sonuç değişmez (oransal ölçüm). Kendi referansı olan algılayıcıda (LM35 gibi) besleme hatası doğrudan sonuca girer.¦**The ratio stays:** when divider and ADC share the same 5 V, the result does not change with the supply (a ratiometric measurement). With a sensor that has its own reference (such as the LM35), an error of the supply goes straight into the result.»
+- «**Gerilimine bak:** HC-SR04 uzaklık algılayıcısı 5 V ile çalışır ve yankı bacağı da 5 V verir; 3,3 V'luk karta bölücüyle bağlanır. 1 cm için 58 µs sayılır; üretici ölçümler arasında en az 60 ms ister, yoksa eski yankıyı okursun.¦**Watch its voltage:** the distance sensor HC-SR04 runs on 5 V, and its echo pin gives 5 V too; a 3.3 V board needs a divider there. One centimetre counts 58 µs; the maker asks for at least 60 ms between measurements, or you read an old echo.»
+- «**Akımla konuşan algılayıcı (4–20 mA):** sanayide basınç, seviye ve debi çoğu zaman gerilimle değil akımla gelir: 4 mA en küçük, 20 mA en büyük değerdir. Tel ne kadar uzun olursa olsun akım yol boyunca aynı kalır, yani telin direnci sonucu bozmaz. 5 V'luk kartta 250 Ω bunu 1–5 V yapar (3,3 V'ta 150 Ω: 0,6–3 V). Sıfırın 4 mA olması boşuna değildir: 0 mA “tel koptu” demektir. Hat çoğu zaman 24 V ile beslenir; bir arıza bunu pine getirebilir, bu yüzden A0'ın önüne 10 kΩ koy.¦**A sensor that speaks in current (4–20 mA):** in industry pressure, level and flow often arrive not as a voltage but as a current: 4 mA is the smallest value and 20 mA the largest. However long the wire is, the current stays the same all the way, so the resistance of the wire does not matter. On a 5 V board 250 Ω turn this into 1–5 V (at 3.3 V, 150 Ω: 0.6–3 V). There is a reason why zero is 4 mA: 0 mA means “the wire is broken”. The line is often fed with 24 V, and a fault can bring that to the pin, so put 10 kΩ in front of A0.»
+
+:::math
+«değer¦value» = (I − 4 mA) / 16 mA × «ölçme aralığı¦range»        «0–10 bar, 12 mA → 5 bar¦0–10 bar, 12 mA → 5 bar»
+:::
+:::end
+
+:::deep «Eyleyicinin veri sayfası: süre, ömür, güvenli durum¦The data sheet of an actuator: time, life, safe state»
+| «Soru¦Question» | «Neye bakılır¦What to look for» | «Örnek¦Example» |
+|---|
+| «Ne kadar çabuk?¦How fast?» | «çekme ve bırakma süresi¦operate and release time» | «G5LE röle: en çok 10 ms ve 5 ms¦relay G5LE: 10 ms and 5 ms at most» |
+| «Ne kadar dayanır?¦How long does it last?» | «yük altındaki ömür¦life under load» | «aynı röle: 10 A'de en az 100 000 kez, yüksüz 10 milyon¦same relay: at least 100,000 times at 10 A, 10 million without load» |
+| «En kötü akım?¦Worst current?» | «sıkışma (kilitli mil) akımı¦stall current» | «küçük bir motor: boşta 70 mA, sıkışınca 800 mA¦a small motor: 70 mA free, 800 mA stalled» |
+| «Ne kadar ince?¦How fine?» | «adım, boşluk¦step, play» | «200 adımlı motor: 1,8°; dişlideki boşluk buna eklenir¦motor with 200 steps: 1.8°; the play of the gears comes on top» |
+| «Elektrik kesilince?¦When power fails?» | «yaylı mı, kaldığı yerde mi?¦returns by a spring, or stays?» | «yaylı vana kapanır, motorlu vana kaldığı yerde durur¦a spring valve closes, a motor valve stays where it is» |
+
+- «**Son satırı önce yaz.** Isıtıcı kapalı, vana kapalı, fren sıkı: çoğu işte güvenli durum, enerjisiz durum olacak biçimde tasarlanır. Program çökse de oraya dönülmesini [bekçi](lesson:12-07-watchdog) sağlar.¦**Write the last row first.** Heater off, valve closed, brake on: in most jobs you design it so that the state without power is the safe one. The [watchdog](lesson:12-07-watchdog) gets you there even if the program hangs.»
+- «**İkisini birlikte seç.** Saniyede bir okunan, τ = 15 s'lik bir algılayıcıya 10 ms'lik bir eyleyici bağlamak hız kazandırmaz; en yavaş halka belirler.¦**Choose both together.** A 10 ms actuator behind a sensor with τ = 15 s makes nothing faster; the slowest link decides.»
+- «**Geri bildirim iste.** “Fanı aç” komutu, fanın döndüğünü kanıtlamaz. Önemli işte ikinci bir algılayıcı (akım, dönüş, uç anahtarı) eyleyiciyi denetler.¦**Ask for feedback.** The command “fan on” does not prove that the fan turns. Where it matters, a second sensor (current, rotation, end switch) checks the actuator.»
+
+«**Örnek seçim:** sera havası 18 – 28 °C, ±1 °C yeter, dakikada bir. Algılayıcı ±0,5 °C (BME280, tipik), kutunun ısınması için 0,3 °C, yerin farkı için 0,5 °C ayır (son ikisi varsayım): √(0,5² + 0,3² + 0,5²) = 0,8 °C, sığar. Yoğuşan nem çipi bozar: gölgede, üstten korumalı, alttan havalanan bir kutu ister. Hepsini bir arada [sera projesinde](lesson:13-03-sensor-layer) görürsün.¦**Example of a choice:** greenhouse air of 18 to 28 °C, ±1 °C is enough, once a minute. The sensor has ±0.5 °C (BME280, typical); allow 0.3 °C for the warming of the box and 0.5 °C for the place (both assumed): √(0.5² + 0.3² + 0.5²) = 0.8 °C, which fits. Condensing moisture harms the chip: it wants a box in the shade, closed above and open below. You see it all together in the [greenhouse project](lesson:13-03-sensor-layer).»
+:::end
+
+:::sources
+- JCGM, *International vocabulary of metrology (VIM)*, JCGM 200:2012, «madde 2.13, 2.14, 2.21, 4.14, 4.21, 4.23¦entries 2.13, 2.14, 2.21, 4.14, 4.21, 4.23» <https://www.bipm.org/documents/20126/2071204/JCGM_200_2012.pdf>
+- Bosch Sensortec, *BME280 Data Sheet*, BST-BME280-DS001-23, «bölüm 1, nem ve sıcaklık tabloları¦chapter 1, tables for humidity and temperature» <https://www.bosch-sensortec.com/media/boschsensortec/downloads/datasheets/bst-bme280-ds002.pdf>
+- Aosong, *AM2302 / DHT22*, «“Technical Specification”¦“Technical Specification”» <https://cdn-shop.adafruit.com/datasheets/Digital+humidity+and+temperature+sensor+AM2302.pdf>
+- Vishay, *NTCLE100E3 NTC Thermistors*, Doc. 29049, «“Quick reference data”¦“Quick reference data”» <https://www.vishay.com/docs/29049/ntcle100.pdf>
+- *CdS Photoconductive Cells GL5528* <https://cdn.sparkfun.com/datasheets/Sensors/LightImaging/SEN-09088.pdf>
+- Elecfreaks, *Ultrasonic Ranging Module HC-SR04* <https://cdn.sparkfun.com/datasheets/Sensors/Proximity/HCSR04.pdf>
+- OMRON, *G5LE PCB Power Relay*, K100-E1-08, “Characteristics” <https://omronfs.omron.com/en_US/ecb/products/pdf/en-g5le.pdf>
+- Pololu, *Brushed DC Motor: 130-Size, 6 V*, «ürün 1117¦item 1117» <https://www.pololu.com/product/1117/specs>
+- Texas Instruments, *XTR11x 4-20mA Current-Loop Transmitters*, «“Description”¦“Description”» <https://www.ti.com/lit/ds/symlink/xtr115.pdf>
+- Micro:bit Educational Foundation, *BBC micro:bit: I2C bus*, «karttaki hareket algılayıcısı¦the motion sensor on the board» <https://tech.microbit.org/hardware/i2c/>
+:::

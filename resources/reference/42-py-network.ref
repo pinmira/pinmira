@@ -1,0 +1,211 @@
+group: «MicroPython: WiFi ve internet¦MicroPython: WiFi and internet»
+lang: python
+---
+# WLAN
+«Kartın WiFi arayüzünü açar.¦Opens the WiFi interface of the board.»
+use: network.WLAN(network.WLAN.IF_STA)
+use: network.WLAN(network.WLAN.IF_AP)
+param: IF_STA = «var olan bir ağa bağlanmak için¦to join an existing network»
+param: IF_AP = «kartın kendi ağını kurması için¦to let the board make a network of its own»
+gives: «WLAN nesnesi¦The WLAN object»
+code:
+import network
+import time
+wlan = network.WLAN(network.WLAN.IF_STA)
+wlan.active(True)
+wlan.connect("name", "password")
+while not wlan.isconnected():
+    time.sleep_ms(200)
+print(wlan.ipconfig("addr4"))
+:end
+trap: «Pico'da WiFi yalnız Pico W ve Pico 2 W'de vardır; ötekilerde “no module named 'network'” hatası gelir.¦Among the Picos only Pico W and Pico 2 W have WiFi; the others say “no module named 'network'”.»
+trap: «Parolayı paylaşacağın dosyaya yazma. `secrets.py` adlı ayrı bir dosyaya koy.¦Do not write the password into a file you share. Put it into a separate file named `secrets.py`.»
+see: WLAN.connect WLAN.isconnected WLAN.active requests.get
+lesson: 14-10-network
+# WLAN.active
+«WiFi radyosunu açar ya da kapatır.¦Switches the WiFi radio on or off.»
+use: wlan.active(True)
+use: wlan.active(False)
+use: wlan.active()
+gives: «Parantez boşsa açık mı¦Whether it is on when the brackets are empty»
+code:
+import network
+wlan = network.WLAN(network.WLAN.IF_STA)
+wlan.active(True)
+print(wlan.active())  # True
+wlan.active(False)
+:end
+trap: «Açmadan `connect` ya da `scan` çağırırsan iş yürümez ya da hata gelir. İlk satır hep `active(True)` olsun.¦`connect` or `scan` do not work before the radio is on. Make `active(True)` the first line.»
+trap: «Radyo pili çabuk bitirir. İşin bitince ve derin uykudan önce kapat.¦The radio empties a battery quickly. Switch it off when you are done and before deep sleep.»
+see: WLAN WLAN.connect machine.deepsleep
+lesson: 14-10-network
+# WLAN.connect
+«Bir WiFi ağına bağlanmaya başlar.¦Starts joining a WiFi network.»
+use: wlan.connect(name, password)
+param: name = «ağın adı¦name of the network»
+param: password = «ağın parolası; açık ağda yazılmaz¦password; left out for an open network»
+code:
+import network
+import time
+wlan = network.WLAN(network.WLAN.IF_STA)
+wlan.active(True)
+wlan.connect("name", "password")
+for i in range(60):
+    if wlan.isconnected():
+        print("connected", wlan.ipconfig("addr4")[0])
+        break
+    time.sleep_ms(250)
+else:
+    print("no connection")
+:end
+trap: «Beklemez; hemen döner. Ağı kullanmadan önce `isconnected()` True olana kadar bekle, ama bir süre sınırıyla.¦It does not wait but returns at once. Wait until `isconnected()` is True before you use the network, with a time limit.»
+trap: «ESP32 ve ESP8266 parola yanlış olsa da arkada sonsuza kadar dener; o sırada ikinci bir `connect()` ESP32'de hata verir. Bağlanamadıysa önce `wlan.disconnect()` ile denemeyi bitir.¦ESP32 and ESP8266 go on trying in the background for ever, even with a wrong password, and a second `connect()` meanwhile is an error on the ESP32. When it fails, end the attempt with `wlan.disconnect()` first.»
+trap: «Pico W ağı bulamazsa vazgeçer. Ağ sonradan açılsa da kendiliğinden bağlanmaz; `connect()`'i yeniden çağır.¦A Pico W gives up when it does not find the network. It does not join by itself when the network appears later; call `connect()` again.»
+trap: «Pico W ve klasik ESP32 yalnız 2,4 GHz ağları görür.¦Pico W and the classic ESP32 see only 2.4 GHz networks.»
+see: WLAN.isconnected WLAN.status WLAN.scan
+lesson: 14-10-network
+# WLAN.isconnected
+«Ağa bağlı olup olmadığını söyler.¦Tells whether there is a connection.»
+use: wlan.isconnected()
+gives: «Bağlı ve bir IP adresi varsa `True`¦`True` when connected and an IP address is there»
+code:
+import network
+import time
+wlan = network.WLAN(network.WLAN.IF_STA)
+wlan.active(True)
+wlan.connect("name", "password")
+for i in range(5):
+    print("online" if wlan.isconnected() else "offline")
+    time.sleep(1)
+:end
+trap: «`while not wlan.isconnected(): pass` ağ yoksa programı sonsuza kadar tutar. Süre sınırı koy.¦`while not wlan.isconnected(): pass` holds the program for ever without the network. Set a time limit.»
+trap: «Yalnız modeme bağlantıyı gösterir; internetin çalıştığını göstermez.¦It shows the connection to your router only, not that the internet works.»
+see: WLAN.connect WLAN.status
+lesson: 14-10-network
+# WLAN.status
+«Bağlantının durumunu ya da sinyal gücünü verir.¦Gives the state of the connection or the signal strength.»
+use: wlan.status()
+use: wlan.status("rssi")
+gives: «Durum numarası; `"rssi"` ile dBm olarak güç: -50 iyi, -80 zayıf¦A state number; with `"rssi"` the strength in dBm: -50 is good, -80 weak»
+code:
+import network
+wlan = network.WLAN(network.WLAN.IF_STA)
+wlan.active(True)
+state = wlan.status()
+for name in dir(network):
+    if name.startswith("STAT_") and getattr(network, name) == state:
+        print(name)
+if wlan.isconnected():
+    print(wlan.status("rssi"), "dBm")
+:end
+trap: «Numaralar karta göre değişir. `network.STAT_WRONG_PASSWORD` gibi adlarla karşılaştır.¦The numbers differ from board to board. Compare with names such as `network.STAT_WRONG_PASSWORD`.»
+trap: «Kart yeniden denediği sürece `STAT_CONNECTING` görünür; yanlış parola hemen anlaşılmayabilir.¦As long as the board keeps trying you see `STAT_CONNECTING`, so a wrong password may not show at once.»
+see: WLAN.connect WLAN.isconnected
+lesson: 14-10-network
+# WLAN.ipconfig
+«Kartın ağdaki adresini verir.¦Gives the address of the board in the network.»
+use: wlan.ipconfig("addr4")
+gives: «(adres, ağ maskesi) çifti¦A pair (address, network mask)»
+code:
+import network
+import time
+wlan = network.WLAN(network.WLAN.IF_STA)
+wlan.active(True)
+wlan.connect("name", "password")
+while not wlan.isconnected():
+    time.sleep_ms(200)
+address, mask = wlan.ipconfig("addr4")
+print("http://" + address)
+:end
+trap: «Adres her açılışta değişebilir. Sabit olsun istiyorsan modemde bu karta adres ayır.¦The address can change at every start. Reserve one for the board in your router to keep it fixed.»
+trap: «Eski programlar `wlan.ifconfig()[0]` kullanır; o da aynı adresi verir.¦Older programs use `wlan.ifconfig()[0]`, which gives the same address.»
+see: WLAN WLAN.isconnected
+lesson: 14-10-network
+# WLAN.scan
+«Çevredeki WiFi ağlarını listeler.¦Lists the WiFi networks around you.»
+use: wlan.scan()
+gives: «Her ağ için (ad, modem adresi, kanal, güç, güvenlik, gizli)¦For each network (name, address of the router, channel, strength, security, hidden)»
+code:
+import network
+wlan = network.WLAN(network.WLAN.IF_STA)
+wlan.active(True)
+for net in sorted(wlan.scan(), key=lambda n: -n[3]):
+    print(net[3], "dBm", net[0].decode())
+:end
+trap: «Ağ adı yazı değil bayttır; göstermek için `decode()` kullan.¦The name of the network is bytes, not text; use `decode()` to show it.»
+trap: «Tarama birkaç saniye sürebilir ve program bu sırada bekler.¦A scan can take a few seconds, and the program waits meanwhile.»
+boards: «Son değer ağın gizli olduğunu güvenilir biçimde söylemez: ESP32'de hep `False`'tur, Pico W'de ağın kaç kez görüldüğüdür.¦The last value does not reliably tell whether a network is hidden: on an ESP32 it is always `False`, on a Pico W it is how often the network was seen.»
+see: WLAN.connect WLAN.status
+lesson: 14-10-network
+# socket.socket
+«Ağ üzerinden bayt alıp gönderen bağlantı ucu açar; hazır modüller bunun üstünde çalışır.¦Opens an end point that sends and receives bytes over the network; the ready-made modules work on top of it.»
+use: socket.socket(socket.AF_INET, socket.SOCK_STREAM)
+use: socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
+param: SOCK_STREAM = «TCP: sıralı ve kayıpsız¦TCP: in order and without losses»
+param: SOCK_DGRAM = «UDP: tek tek paketler, kaybolabilir¦UDP: single packets that may get lost»
+gives: «Soket nesnesi¦The socket object»
+code:
+import network
+import socket
+wlan = network.WLAN(network.WLAN.IF_STA)  # connected before, see WLAN.connect
+address = socket.getaddrinfo("example.com", 80)[0][-1]
+s = socket.socket()
+s.settimeout(5)
+try:
+    s.connect(address)
+    s.write(b"GET / HTTP/1.0\r\nHost: example.com\r\n\r\n")
+    print(s.readline())
+finally:
+    s.close()
+:end
+trap: «Adı önce `getaddrinfo` ile adrese çevir; `connect(("example.com", 80))` her kartta çalışmaz.¦Turn the name into an address with `getaddrinfo` first; `connect(("example.com", 80))` does not work on every board.»
+trap: «`settimeout` yoksa yanıt vermeyen bir sunucu programı kilitler.¦Without `settimeout` a server that does not answer locks up your program.»
+see: requests.get WLAN.connect
+lesson: 14-10-network
+# requests.get
+«Bir web adresinden veri alır.¦Fetches data from a web address.»
+use: requests.get(url, timeout=10)
+use: requests.post(url, json=data, timeout=10)
+param: url = «`http://` ya da `https://` ile başlayan adres¦address that starts with `http://` or `https://`»
+param: timeout = «saniye olarak süre sınırı¦time limit in seconds»
+param: json = «`post` için: JSON olarak gönderilecek sözlük¦for `post`: dictionary to send as JSON»
+gives: «Yanıt: `status_code`, `text`, `json()`¦The answer: `status_code`, `text`, `json()`»
+code:
+import network
+import requests
+wlan = network.WLAN(network.WLAN.IF_STA)  # connected before, see WLAN.connect
+url = "http://api.open-meteo.com/v1/forecast?latitude=51.5&longitude=0&current=temperature_2m"
+answer = requests.get(url, timeout=10)
+try:
+    if answer.status_code == 200:
+        print(answer.json()["current"]["temperature_2m"], "C")
+    else:
+        print("error", answer.status_code)
+finally:
+    answer.close()
+:end
+trap: «`close()` unutulursa bağlantılar açık kalır ve birkaç istek sonra bellek ya da bağlantı hatası gelir.¦Without `close()` the connections stay open, and after a few requests you get memory or connection errors.»
+trap: «`https` şifreler ama sunucunun sertifikasını denetlemez; karşıdakinin gerçekten o sunucu olduğundan emin olamazsın.¦`https` encrypts but does not check the certificate of the server; you cannot be sure that it is the right one.»
+trap: «Ağ yoksa OSError gelir; isteği `try` içine al.¦Without the network you get an OSError; put the request into `try`.»
+boards: «Pico W, ESP32 ve ESP8266'da hazır gelir.¦Built in on Pico W, ESP32 and ESP8266.»
+see: json.loads WLAN.connect socket.socket
+lesson: 14-10-network
+# ntptime.settime
+«Kartın saatini internetten ayarlar.¦Sets the clock of the board from the internet.»
+use: ntptime.settime()
+code:
+import network
+import ntptime
+import time
+wlan = network.WLAN(network.WLAN.IF_STA)  # connected before, see WLAN.connect
+try:
+    ntptime.settime()
+    y, m, d, h, mi, s = time.localtime()[0:6]
+    print(f"{y}-{m:02}-{d:02} {h:02}:{mi:02} UTC")
+except OSError:
+    print("no answer, try again")
+:end
+trap: «Saat UTC'dir. Türkiye için 3 saat ekle: `time.localtime(time.time() + 3 * 3600)`.¦The clock is UTC. Add your difference: `time.localtime(time.time() + 3600)` for one hour.»
+trap: «Yanıt bir saniyede gelmezse OSError verir; bu sık olur. Birkaç kez dene ya da `ntptime.timeout = 5` yaz.¦If there is no answer within a second it raises an OSError, which does happen. Try a few times or set `ntptime.timeout = 5`.»
+see: time.localtime RTC.datetime WLAN.connect
+lesson: 14-10-network

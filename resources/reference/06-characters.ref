@@ -1,0 +1,271 @@
+group: «Karakterler¦Characters»
+---
+# isAlpha
+«Karakter bir harf mi (A-Z, a-z), onu söyler.¦Tells whether a character is a letter (A-Z, a-z).»
+use: isAlpha(c)
+param: c = «sınanacak harf¦character to test»
+gives: «Öyleyse `true`, değilse `false`¦`true` when it is, otherwise `false`»
+code:
+void setup() {
+  Serial.begin(9600);
+  Serial.println(isAlpha('g'));  // 1
+  Serial.println(isAlpha('7'));  // 0
+}
+
+void loop() {
+}
+:end
+trap: «Yalnız İngiliz alfabesini tanır. ç, ğ, ı, ö, ş ve ü bir `char` içine sığmaz; UTF-8'de iki bayttır ve harf sayılmaz.¦It knows only the English alphabet. Letters like ç, é or ü do not fit into one `char`; in UTF-8 they are two bytes and do not count as letters.»
+see: isAlphaNumeric isDigit isUpperCase char
+# isAlphaNumeric
+«Karakter harf ya da rakam mı, onu söyler.¦Tells whether a character is a letter or a digit.»
+use: isAlphaNumeric(c)
+param: c = «sınanacak harf¦character to test»
+gives: «Öyleyse `true`, değilse `false`¦`true` when it is, otherwise `false`»
+code:
+void setup() {
+  Serial.begin(9600);
+  Serial.println(isAlphaNumeric('g'));  // 1
+  Serial.println(isAlphaNumeric('7'));  // 1
+  Serial.println(isAlphaNumeric('_'));  // 0
+}
+
+void loop() {
+}
+:end
+trap: «Alt çizgi, tire ve boşluk harf ya da rakam değildir. Bir adı denetlerken bunları ayrıca kabul et.¦Underscore, hyphen and space are neither letters nor digits. Accept them separately when you check a name.»
+see: isAlpha isDigit isPunct
+# isAscii
+«Karakterin kodu 0-127 arasında mı, onu söyler.¦Tells whether the code of a character is between 0 and 127.»
+use: isAscii(c)
+param: c = «sınanacak harf¦character to test»
+gives: «Öyleyse `true`, değilse `false`¦`true` when it is, otherwise `false`»
+code:
+void setup() {
+  Serial.begin(9600);
+  Serial.println(isAscii('A'));  // 1
+  Serial.println(isAscii(200));  // 0
+}
+
+void loop() {
+}
+:end
+trap: «Ekranda görünen bir karakter olduğunu göstermez: satır sonu ve 0 da ASCII'dir. Bunun için `isPrintable` kullan.¦It does not mean that the character is visible: a line end and 0 are ASCII too. Use `isPrintable` for that.»
+see: isPrintable isControl
+# isControl
+«Karakter ekrana basılmayan bir denetim karakteri mi (satır sonu, sekme gibi), onu söyler.¦Tells whether a character is a control character that is not printed, such as a line end or a tab.»
+use: isControl(c)
+param: c = «sınanacak harf¦character to test»
+gives: «Öyleyse `true`, değilse `false`¦`true` when it is, otherwise `false`»
+code:
+void setup() {
+  Serial.begin(9600);
+  Serial.println(isControl('\n'));  // 1
+  Serial.println(isControl(' '));  // 0
+}
+
+void loop() {
+}
+:end
+trap: «Boşluk denetim karakteri değildir. Boşluğu da ayıklayacaksan `isSpace` kullan.¦The space is not a control character. Use `isSpace` when you want to skip spaces too.»
+see: isPrintable isSpace \n
+# isDigit
+«Karakter bir rakam mı (0-9), onu söyler.¦Tells whether a character is a digit (0-9).»
+use: isDigit(c)
+param: c = «sınanacak harf¦character to test»
+gives: «Öyleyse `true`, değilse `false`¦`true` when it is, otherwise `false`»
+code:
+void setup() {
+  Serial.begin(9600);
+  int number = 0;
+  for (char c : "a42b") {
+    if (isDigit(c)) number = number * 10 + (c - '0');
+  }
+  Serial.println(number);  // 42
+}
+
+void loop() {
+}
+:end
+trap: «`'7'` harfinin değeri 7 değil 55'tir. Sayıya çevirmek için `c - '0'` yaz.¦The value of the character `'7'` is 55, not 7. Write `c - '0'` to get the number.»
+trap: «`isDigit(7)` yanlıştır: 7 sayısı değil, `'7'` karakteri sınanır.¦`isDigit(7)` is wrong: the test is for the character `'7'`, not for the number 7.»
+see: isHexadecimalDigit atoi Serial.parseInt char
+# isGraph
+«Karakter ekranda iz bırakıyor mu, onu söyler: harf, rakam ya da noktalama. Boşluk sayılmaz.¦Tells whether a character leaves a mark on the screen: letter, digit or punctuation, but not the space.»
+use: isGraph(c)
+param: c = «sınanacak harf¦character to test»
+gives: «Öyleyse `true`, değilse `false`¦`true` when it is, otherwise `false`»
+code:
+void setup() {
+  Serial.begin(9600);
+  Serial.println(isGraph('#'));  // 1
+  Serial.println(isGraph(' '));  // 0
+}
+
+void loop() {
+}
+:end
+trap: «`isPrintable` ile tek farkı boşluktur.¦The space is the only difference to `isPrintable`.»
+see: isPrintable isPunct
+# isHexadecimalDigit
+«Karakter on altılık bir basamak mı (0-9, A-F, a-f), onu söyler.¦Tells whether a character is a hexadecimal digit (0-9, A-F, a-f).»
+use: isHexadecimalDigit(c)
+param: c = «sınanacak harf¦character to test»
+gives: «Öyleyse `true`, değilse `false`¦`true` when it is, otherwise `false`»
+code:
+void setup() {
+  Serial.begin(9600);
+  Serial.println(isHexadecimalDigit('f'));  // 1
+  Serial.println(isHexadecimalDigit('g'));  // 0
+  Serial.println(strtol("ff", nullptr, 16));  // 255
+}
+
+void loop() {
+}
+:end
+trap: «`c - '0'` yalnız 0-9 için doğrudur; `'A'` için 17 verir. On altılık yazıyı `strtol(text, nullptr, 16)` çevirir.¦`c - '0'` is right only for 0-9; for `'A'` it gives 17. `strtol(text, nullptr, 16)` converts hexadecimal text.»
+see: isDigit strtol 0x
+# isLowerCase
+«Karakter küçük harf mi (a-z), onu söyler.¦Tells whether a character is a lower-case letter (a-z).»
+use: isLowerCase(c)
+param: c = «sınanacak harf¦character to test»
+gives: «Öyleyse `true`, değilse `false`¦`true` when it is, otherwise `false`»
+code:
+void setup() {
+  Serial.begin(9600);
+  Serial.println(isLowerCase('a'));  // 1
+  Serial.println(isLowerCase('A'));  // 0
+}
+
+void loop() {
+}
+:end
+trap: «Küçük harf olmamak büyük harf olmak demek değildir: rakam için ikisi de `false` verir.¦Not lower case does not mean upper case: for a digit both tests give `false`.»
+see: isUpperCase toLowerCase
+# isPrintable
+«Karakter yazdırılabilir mi (boşluk dahil), onu söyler.¦Tells whether a character can be printed, the space included.»
+use: isPrintable(c)
+param: c = «sınanacak harf¦character to test»
+gives: «Öyleyse `true`, değilse `false`¦`true` when it is, otherwise `false`»
+code:
+void setup() {
+  Serial.begin(9600);
+  for (int c = 30; c < 40; c++) {
+    Serial.print(isPrintable(c) ? char(c) : '.');
+  }
+  Serial.println();
+}
+
+void loop() {
+}
+:end
+trap: «Gelen veriyi süzmek için iyidir ama Türkçe harfleri de atar: onlar 127'nin üstündeki baytlardır.¦It is good for filtering input, but it also drops letters with accents: they are bytes above 127.»
+see: isGraph isControl isAscii
+# isPunct
+«Karakter noktalama ya da işaret mi (`.`, `,`, `#`, `+` gibi), onu söyler.¦Tells whether a character is punctuation or a symbol, such as `.`, `,`, `#` or `+`.»
+use: isPunct(c)
+param: c = «sınanacak harf¦character to test»
+gives: «Öyleyse `true`, değilse `false`¦`true` when it is, otherwise `false`»
+code:
+void setup() {
+  Serial.begin(9600);
+  Serial.println(isPunct('!'));  // 1
+  Serial.println(isPunct('a'));  // 0
+  Serial.println(isPunct(' '));  // 0
+}
+
+void loop() {
+}
+:end
+trap: «Boşluk noktalama sayılmaz. Sözcükleri ayırırken `isSpace` de gerekir.¦The space does not count as punctuation. You also need `isSpace` to split words.»
+see: isGraph isSpace
+# isSpace
+«Karakter boşluk, sekme ya da satır sonu mu, onu söyler.¦Tells whether a character is a space, a tab or a line end.»
+use: isSpace(c)
+param: c = «sınanacak harf¦character to test»
+gives: «Öyleyse `true`, değilse `false`¦`true` when it is, otherwise `false`»
+code:
+void setup() {
+  Serial.begin(9600);
+  Serial.println(isSpace(' '));  // 1
+  Serial.println(isSpace('\n'));  // 1
+  Serial.println(isWhitespace('\n'));  // 0
+}
+
+void loop() {
+}
+:end
+trap: «Adlar yanıltır: `isSpace` satır sonunu (`\n`, `\r`) da kabul eder, `isWhitespace` yalnız boşluk ve sekmeyi.¦The names mislead: `isSpace` also accepts line ends (`\n`, `\r`), `isWhitespace` only space and tab.»
+see: isWhitespace String.trim
+# isUpperCase
+«Karakter büyük harf mi (A-Z), onu söyler.¦Tells whether a character is a capital letter (A-Z).»
+use: isUpperCase(c)
+param: c = «sınanacak harf¦character to test»
+gives: «Öyleyse `true`, değilse `false`¦`true` when it is, otherwise `false`»
+code:
+void setup() {
+  Serial.begin(9600);
+  Serial.println(isUpperCase('A'));  // 1
+  Serial.println(isUpperCase('a'));  // 0
+}
+
+void loop() {
+}
+:end
+trap: «İ, Ş ve Ö gibi harfleri tanımaz.¦It does not know letters such as É, Ö or Ş.»
+see: isLowerCase toUpperCase
+# isWhitespace
+«Karakter boşluk ya da sekme mi, onu söyler.¦Tells whether a character is a space or a tab.»
+use: isWhitespace(c)
+param: c = «sınanacak harf¦character to test»
+gives: «Öyleyse `true`, değilse `false`¦`true` when it is, otherwise `false`»
+code:
+void setup() {
+  Serial.begin(9600);
+  Serial.println(isWhitespace('\t'));  // 1
+  Serial.println(isWhitespace('\r'));  // 0
+}
+
+void loop() {
+}
+:end
+trap: «Satır sonunu (`\n`, `\r`) kabul etmez. Seri porttan gelen satırın sonunu temizleyeceksen `isSpace` kullan.¦It does not accept line ends (`\n`, `\r`). Use `isSpace` to clean the end of a line from the serial port.»
+see: isSpace
+# toLowerCase
+«Bir harfi küçük harfe çevirir.¦Turns a letter into lower case.»
+use: toLowerCase(c)
+param: c = «harf¦letter»
+gives: «Çevrilen harfin **kodu** (`int`); harf değilse olduğu gibi¦The **code** of the converted letter (`int`); other characters stay as they are»
+code:
+void setup() {
+  Serial.begin(9600);
+  char c = toLowerCase('Q');
+  Serial.println(c);  // q
+  Serial.println(toLowerCase('Q'));  // 113
+}
+
+void loop() {
+}
+:end
+trap: «Sonuç `int`'tir: `Serial.println(toLowerCase('A'))` harf değil sayı yazar. Önce bir `char` içine koy.¦The result is an `int`: `Serial.println(toLowerCase('A'))` prints a number, not a letter. Put it into a `char` first.»
+trap: «Yalnız A-Z ve a-z çevrilir; Türkçe harfler olduğu gibi kalır.¦Only A-Z and a-z are converted; letters with accents stay as they are.»
+see: toUpperCase isLowerCase String.toLowerCase
+# toUpperCase
+«Bir harfi büyük harfe çevirir.¦Turns a letter into upper case.»
+use: toUpperCase(c)
+param: c = «harf¦letter»
+gives: «Çevrilen harfin **kodu** (`int`); harf değilse olduğu gibi¦The **code** of the converted letter (`int`); other characters stay as they are»
+code:
+void setup() {
+  Serial.begin(9600);
+  char c = toUpperCase('q');
+  Serial.println(c);  // Q
+  Serial.println(toUpperCase('q'));  // 81
+}
+
+void loop() {
+}
+:end
+trap: «Sonuç `int`'tir: `Serial.println(toUpperCase('a'))` harf değil sayı yazar. Önce bir `char` içine koy.¦The result is an `int`: `Serial.println(toUpperCase('a'))` prints a number, not a letter. Put it into a `char` first.»
+trap: «Yalnız A-Z ve a-z çevrilir; Türkçe harfler olduğu gibi kalır.¦Only A-Z and a-z are converted; letters with accents stay as they are.»
+see: toLowerCase isUpperCase String.toUpperCase

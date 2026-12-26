@@ -1,0 +1,310 @@
+track: families
+title: «Uyku kipleri: kart nasıl uyur, nasıl uyanır?¦Sleep modes: how a board sleeps and wakes up»
+goal: «Kartını uyutabilir, onu düğmeyle, saatle ya da algılayıcıyla uyandırabilir ve hangi uykunun ne kazandırdığını hesaplayabilirsin.¦You can put your board to sleep, wake it with a button, a clock or a sensor, and work out what each kind of sleep gains.»
+minutes: 18
+words: «Kesme¦Interrupt» = «İşlemciyi işinden ya da uykusundan kaldıran çağrı¦A call that gets the processor away from its work or out of its sleep»; «Uyandırma kaynağı¦Wake-up source» = «Uyuyan çipi kaldırabilen şey: düğme, saat, algılayıcı¦Something that can wake a sleeping chip: a button, a clock, a sensor»; «Derin uyku¦Deep sleep» = «Ana saatin de durduğu, en az akım çeken uyku¦Sleep in which the main clock stops too and the current is lowest»; «Bekçi saati¦Watchdog clock» = «Çipin içinde, ana saatten ayrı çalışan küçük saat¦A small clock inside the chip that runs apart from the main clock»
+---
+«Gece evde herkes uyur: ışıklar söner, televizyon susar. Ama üç şey uyanık kalır: **kapı zili**, **çalar saat** ve **duman alarmı**. Biri çalınca kalkar, işini yapar, yeniden yatarsın. Pilli bir kart da böyle yaşar.¦At night everybody at home sleeps: the lights are off, the TV is silent. But three things stay awake: the **door bell**, the **alarm clock** and the **smoke alarm**. When one of them rings you get up, do what is needed and go back to bed. A board on a battery lives the same way.»
+
+:::svg
+<svg viewBox="0 0 760 262">
+<g fill="var(--side)" stroke="var(--accent)" stroke-width="2"><rect x="12" y="16" width="212" height="58" rx="9"/><rect x="12" y="98" width="212" height="58" rx="9"/><rect x="12" y="180" width="212" height="58" rx="9"/></g>
+<rect x="318" y="78" width="150" height="98" rx="12" fill="var(--on)" stroke="var(--good)" stroke-width="2.5"/>
+<g fill="var(--side)" stroke="var(--line)" stroke-width="2"><rect x="566" y="16" width="182" height="52" rx="9"/><rect x="566" y="100" width="182" height="52" rx="9"/><rect x="566" y="184" width="182" height="52" rx="9"/></g>
+<g fill="var(--ink)" font-size="16" font-weight="600" text-anchor="middle"><text x="118" y="40">«kapı zili¦door bell»</text><text x="118" y="122">«çalar saat¦alarm clock»</text><text x="118" y="204">«duman alarmı¦smoke alarm»</text><text x="393" y="122">«uyuyan kart¦sleeping board»</text><text x="657" y="47">«1. uyan¦1. wake up»</text><text x="657" y="131">«2. işini yap¦2. do the job»</text><text x="657" y="215">«3. yeniden yat¦3. sleep again»</text></g>
+<g fill="var(--dim)" font-size="14" text-anchor="middle"><text x="118" y="62">«düğme¦a button»</text><text x="118" y="144">«çipin içindeki saat¦the clock inside the chip»</text><text x="118" y="226">«algılayıcının işareti¦the signal of a sensor»</text><text x="393" y="150">z z z</text></g>
+<g stroke="var(--accent)" stroke-width="2.5" fill="none"><path d="M228 45H270V108H310M302 101l8 7-8 7"/><path d="M228 127H310M302 120l8 7-8 7"/><path d="M228 209H270V146H310M302 139l8 7-8 7"/></g>
+<g stroke="var(--good)" stroke-width="2.5" fill="none"><path d="M472 112H514V42H558M550 35l8 7-8 7"/><path d="M657 72V92M650 84l7 8 7-8"/><path d="M657 156V176M650 168l7 8 7-8"/><path d="M562 210H393V184M386 192l7-8 7 8"/></g>
+</svg>
+:::
+
+«[Pil dersinde](lesson:11-06-battery) gördün: aylarca bekleyen bir kartta pili en çok uyku akımı boşaltabilir. Bu ders uykunun kendisini anlatır.¦In the [lesson on batteries](lesson:11-06-battery) you saw that on a board that waits for months, the sleep current may be what empties the battery. This lesson is about sleep itself.»
+
+## «Hafif uyku, derin uyku¦Light sleep, deep sleep»
+«Hafif uykuda yalnız işlemci durur. Derin uykuda çipin **ana saati** de durur. Ne kadar çok şey susarsa o kadar az akım gider. Bedeli şudur: kart daha geç kalkar ve onu daha az şey uyandırabilir.¦In light sleep only the processor stops. In deep sleep the **main clock** of the chip stops too. The more goes quiet, the less current flows. The price: the board gets up more slowly, and fewer things can wake it.»
+
+:::svg
+<svg viewBox="0 0 760 236">
+<g fill="var(--dim)" font-size="14" text-anchor="middle"><text x="172" y="22">«işlemci¦processor»</text><text x="262" y="22">«ana saat¦main clock»</text><text x="356" y="22">«seri hat¦serial line»</text><text x="450" y="22">«zil, alarm¦bell, alarm»</text><text x="534" y="22">«bellek¦memory»</text><text x="664" y="22">«çektiği akım¦current drawn»</text></g>
+<g stroke="var(--line)" stroke-width="1.5"><path d="M12 36H748"/><path d="M12 90H748"/><path d="M12 144H748"/><path d="M12 198H748"/></g>
+<g fill="var(--ink)" font-size="16" font-weight="600"><text x="14" y="69">«uyanık¦awake»</text><text x="14" y="123">«hafif uyku¦light sleep»</text><text x="14" y="177">«derin uyku¦deep sleep»</text></g>
+<g fill="var(--live)" stroke="var(--live)" stroke-width="2"><circle cx="172" cy="63" r="11"/><circle cx="262" cy="63" r="11"/><circle cx="356" cy="63" r="11"/><circle cx="450" cy="63" r="11"/><circle cx="534" cy="63" r="11"/><circle cx="262" cy="117" r="11"/><circle cx="356" cy="117" r="11"/><circle cx="450" cy="117" r="11"/><circle cx="534" cy="117" r="11"/><circle cx="450" cy="171" r="11"/><circle cx="534" cy="171" r="11"/></g>
+<g fill="none" stroke="var(--dim)" stroke-width="2"><circle cx="172" cy="117" r="11"/><circle cx="172" cy="171" r="11"/><circle cx="262" cy="171" r="11"/><circle cx="356" cy="171" r="11"/></g>
+<g fill="var(--bad)"><rect x="592" y="68" width="144" height="12" rx="3"/><rect x="592" y="122" width="36" height="12" rx="3"/><rect x="592" y="176" width="1" height="12"/></g>
+<g fill="var(--ink)" font-size="15"><text x="592" y="60">«9,6 mA¦9.6 mA»</text><text x="592" y="114">«2,4 mA¦2.4 mA»</text><text x="592" y="168">«0,007 mA¦0.007 mA»</text></g>
+<text x="380" y="224" text-anchor="middle" fill="var(--dim)" font-size="14">«Sarı: çalışıyor. Boş: durdu. Uno'nun çipi, 5 V, 16 MHz, çip tek başına.¦Yellow: running. Empty: stopped. Chip of the Uno alone, 5 V, 16 MHz.»</text>
+</svg>
+:::
+
+«Bellek sütununa bak: bu çip derin uykuda da **unutmaz**. Uyandığında değişkenlerin yerindedir ve program kaldığı satırdan sürer.¦Look at the memory column: this chip does **not forget**, not even in deep sleep. When it wakes up your variables are still there, and the program goes on where it stopped.»
+
+## «Dene: zil mi, saat mi?¦Try it: the bell or the clock?»
+«Program Uno'yu derin uykuya yatırır ve iki saniye sonraya bir çalar saat kurar. **D2** düğmesi kapı zilidir: ona daha önce basarsan kart saati beklemez.¦The program puts the Uno into deep sleep and sets an alarm clock for two seconds later. The **D2** button is the door bell: press it earlier and the board does not wait for the clock.»
+
+:::run D2
+#include <avr/sleep.h>
+#include <avr/wdt.h>
+
+volatile byte wokenBy = 0;                   // «1 = zil, 2 = saat¦1 = bell, 2 = clock»
+
+ISR(PCINT2_vect) { if (digitalRead(2) == LOW) wokenBy = 1; }   // «D2 değişti: basıldı mı?¦D2 has changed: pressed?»
+ISR(WDT_vect)    { wokenBy = 2; }                              // «çalar saat çaldı¦the alarm clock rang»
+
+void setAlarm() {
+  noInterrupts();
+  wdt_reset();                               // «saymaya baştan başla¦start counting from zero»
+  MCUSR &= ~_BV(WDRF);
+  WDTCSR = _BV(WDCE) | _BV(WDE);             // «ayar kilidini aç¦unlock the setting»
+  WDTCSR = _BV(WDIE) | _BV(WDP2) | _BV(WDP1) | _BV(WDP0);   // «2 saniye¦2 seconds»
+  interrupts();
+}
+
+void setup() {
+  Serial.begin(9600);
+  pinMode(2, INPUT_PULLUP);
+  pinMode(13, OUTPUT);
+  PCMSK2 = _BV(PCINT18);                     // «D2'nin değişmesi kesme versin¦a change of D2 shall interrupt»
+  PCICR  = _BV(PCIE2);
+  set_sleep_mode(SLEEP_MODE_PWR_DOWN);       // «derin uyku¦deep sleep»
+}
+
+void loop() {
+  Serial.println(F("«iyi geceler¦good night»"));
+  Serial.flush();                            // «son harf gitmeden yatma¦do not sleep before the last letter has left»
+  digitalWrite(13, LOW);
+
+  wokenBy = 0;
+  setAlarm();
+
+  noInterrupts();
+  while (wokenBy == 0) {                     // «başka bir şey uyandırdıysa yeniden yat¦woken by something else? back to bed»
+    sleep_enable();
+    interrupts();
+    sleep_cpu();                             // «program burada durur¦the program stops here»
+    sleep_disable();
+    noInterrupts();
+  }
+  interrupts();
+
+  digitalWrite(13, HIGH);
+  Serial.println(wokenBy == 1 ? F("«zil uyandirdi¦woken by the bell»") : F("«saat uyandirdi¦woken by the clock»"));
+  delay(500);                                // «asıl iş burada yapılır¦the real work is done here»
+}
+:::
+
+- «`sleep_cpu()` çipi yatırır. Çip kalkınca program bir **sonraki** satırdan sürer.¦`sleep_cpu()` puts the chip to bed. When it gets up, the program goes on with the **next** line.»
+- «Zil ile saat birer [kesmedir](lesson:04-04-interrupts): küçük bir fonksiyon çalışır, bir not bırakır, biter.¦Bell and clock are [interrupts](lesson:04-04-interrupts): a small function runs, leaves a note and ends.»
+- «`while` neden var? Düğmeyi **bırakmak** da D2'yi değiştirir ve çipi uyandırır. Not hâlâ 0 ise kart hemen yeniden yatar.¦Why the `while`? **Letting go** of the button changes D2 as well and wakes the chip. If the note is still 0, the board goes straight back to bed.»
+- «`wdt_reset()` çalar saati sıfırlar. Olmazsa saat son çalışından beri saymayı sürdürür ve kartı erken kaldırır.¦`wdt_reset()` sets the alarm clock back to zero. Without it the clock goes on counting since it last rang and wakes the board too early.»
+- «`Serial.flush()` olmazsa derin uyku, gönderilmekte olan yazıyı yarıda keser.¦Without `Serial.flush()` deep sleep cuts off the text that is still being sent.»
+
+:::note
+«Bu, gerçek uyku kodudur. Yalnız dersin içindeki simülatör gerçekten uyumaz; uyanma nedenleri doğrudur, akım değişmez. Gerçek bir Uno'da çip uyur ama düzenleyici, USB çipi ve güç LED'i **uyumaz**. Akımı nasıl ölçeceğin [sonraki derste](lesson:11-10-measure-current).¦This is real sleep code. Only the simulator of this lesson does not really sleep; the reasons for waking are right, the current does not change. On a real Uno the chip sleeps, but the regulator, the USB chip and the power LED do **not**. How to measure the current is in the [next lesson](lesson:11-10-measure-current).»
+:::
+
+:::task
+«1) `| _BV(WDP0)` parçasını sil: saat kaç saniyede çalıyor? 2) `setAlarm();` satırını `loop` içinden sil. Kart şimdi ne zaman uyanıyor? Bu, “kapı açılınca haber ver” türünden bir alarmın ta kendisidir.¦1) Delete the part `| _BV(WDP0)`: after how many seconds does the clock ring? 2) Delete the line `setAlarm();` inside `loop`. When does the board wake up now? That is exactly what an alarm of the kind “tell me when the door opens” needs.»
+:::
+
+:::quiz «Posta kutusu açılınca haber veren pilli bir kart yapıyorsun. Kapak günde bir kez açılıyor. Hangisi en az pil harcar?¦You build a battery-powered board that reports when the letter box is opened, once a day. Which way uses the least battery?»
+- [ ] «Saniyede bir uyanıp kapağa bakmak¦Waking every second to look at the lid» => «Günde 86 400 kez boşuna uyanır ve kapak iki bakış arasında açılıp kapanırsa kaçırır.¦It wakes 86,400 times a day for nothing, and misses a lid that opens and closes between two looks.»
+- [x] «Kapaktaki anahtarı uyandıran pine bağlayıp derin uykuda beklemek¦Connecting the switch on the lid to a wake-up pin and waiting in deep sleep» => «Doğru. Kart ancak iş varken kalkar.¦Right. The board gets up only when there is something to do.»
+- [ ] «`delay(1000)` ile beklemek¦Waiting with `delay(1000)`» => «`delay` uyku değildir; işlemci bütün gün tam hızla döner.¦`delay` is not sleep; the processor runs at full speed all day.»
+:::
+
+:::quiz «Uno 10 dakika derin uykuda kaldı. Uyanınca `millis()` ne gösterir?¦An Uno has been in deep sleep for 10 minutes. What does `millis()` show when it wakes up?»
+- [ ] «Yatmadan öncekinden 600 000 fazlasını¦600,000 more than before» => «`millis` bir zamanlayıcıyla sayar; derin uykuda o da durur.¦`millis` counts with a timer, and in deep sleep the timer stops too.»
+- [x] «Yatmadan önceki sayıya çok yakın bir sayı¦Nearly the same number as before» => «Evet. Uykuda geçen süreyi sen eklemelisin ya da ayrı bir saat çipi kullanmalısın.¦Yes. You have to add the time asleep yourself or use a separate clock chip.»
+- [ ] «Sıfır; çip baştan başlar.¦Zero; the chip starts over.» => «Uyanmak reset değildir. Bu çipte bellek de sayaç da korunur.¦Waking up is not a reset. On this chip both memory and counter are kept.»
+:::
+
+:::quiz «Bilgisayardan gelen bir harf, derin uykudaki Uno'nun seri birimini çalıştırır mı?¦Does a letter from the computer start the serial unit of an Uno in deep sleep?»
+- [x] «Hayır; seri birimin saati durmuştur.¦No; the clock of the serial unit has stopped.» => «Doğru. RX pini pin değişimi kesmesiyle çipi uyandırabilir, ama çip ayağa kalkana kadar o ilk harf kaybolur.¦Right. The RX pin can wake the chip through a pin change interrupt, but that first letter is lost before the chip is up.»
+- [ ] «Evet, seri hat hep dinler.¦Yes, the serial line always listens.» => «Hafif uykuda (Idle) dinler. Derin uykuda çalışacak saati yoktur.¦In light sleep (Idle) it does. In deep sleep it has no clock to work with.»
+:::
+
+:::deep «ATmega328P'nin altı kipi: ne durur, ne uyandırır, ne çeker?¦The six modes of the ATmega328P: what stops, what wakes, what it draws»
+| «Kip¦Mode» | «Ne durur?¦What stops» | «Uyandıranlar¦What can wake it» | «Tipik akım, 25 °C¦Typical current, 25 °C» |
+|---|
+| Idle | «işlemci, Flash¦processor, Flash» | «her kesme: zamanlayıcı, seri hat, SPI, ADC, pin¦every interrupt: timers, serial line, SPI, ADC, pins» | «2,4 mA (16 MHz, 5 V)¦2.4 mA (16 MHz, 5 V)» |
+| ADC Noise Reduction | «+ G/Ç birimlerinin saati¦+ the clock of the I/O units» | «ADC bitti, pin, TWI adresi, bekçi, EEPROM hazır, saat kristalli Timer2¦ADC finished, pins, TWI address, watchdog, EEPROM ready, Timer2 with a watch crystal» | «verilmemiş¦not given» |
+| Power-down | «bütün saatler¦all clocks» | «INT0/INT1 düzeyi, pin değişimi, TWI adresi, bekçi¦level on INT0/INT1, pin change, TWI address, watchdog» | «3 V: 0,1 µA; bekçiyle 4,2 µA¦3 V: 0.1 µA; 4.2 µA with the watchdog» |
+| Power-save | «Timer2 dışındaki saatler¦all clocks but Timer2» | «+ Timer2 (32,768 kHz kristal)¦+ Timer2 (32.768 kHz crystal)» | «0,9 µA (3 V)¦0.9 µA (3 V)» |
+| Standby | «Power-down gibi, kristal çalışır¦like power-down, crystal keeps running» | «Power-down gibi¦as in power-down» | «0,12 mA (6 MHz kristal, 5 V)¦0.12 mA (6 MHz crystal, 5 V)» |
+| Extended Standby | «Power-save gibi, kristal çalışır¦like power-save, crystal keeps running» | «Power-save gibi¦as in power-save» | «verilmemiş¦not given» |
+
+«Kaynak: veri sayfasının Tablo 10-1 ve 29-8'i; 5 V satırları Şekil 31-338 ve 31-345'ten okundu (ek birimler `PRR` ile kapalıyken). Power-down'da garanti edilen en büyük değer (85 °C'ye kadar, 3 V) bekçisiz 2 µA, bekçiyle 8 µA'dir.¦Source: Tables 10-1 and 29-8 of the data sheet; the 5 V rows were read from Figures 31-338 and 31-345 (extra units switched off with `PRR`). In power-down the guaranteed maximum (up to 85 °C, 3 V) is 2 µA without and 8 µA with the watchdog.»
+
+- «**Analog bir eşik onu derin uykudan kaldıramaz.** Karşılaştırıcı derin kiplerde kapanır. Işık ya da ses eşiğini beklemek istiyorsan ya sayısal çıkışı olan bir algılayıcı kullan ya da bekçiyle kalkıp ölç.¦**An analog limit cannot get it out of deep sleep.** The comparator is switched off in the deep modes. To wait for a level of light or sound, use a sensor with a digital output, or wake with the watchdog and measure.»
+- «**Derin uykuda INT0 ve INT1 için veri sayfası yalnız düzeyi (LOW) sayar.** Yukarıdaki program bu yüzden pin değişimi kesmesini kullanır; o her pinde vardır ama yönü sen ayırt edersin.¦**For INT0 and INT1 in deep sleep the data sheet names only the level (LOW).** That is why the program above uses the pin change interrupt; every pin has one, but you have to find out the direction yourself.»
+
+«**Uyumak yerine yavaşlamak?** Aynı işi (bir milyon saat darbesi) üç ayarla yaptıralım:¦**Going slower instead of sleeping?** Let the chip do the same work (one million clock cycles) with three settings:»
+
+| «Ayar (Tablo 29-8)¦Setting (Table 29-8)» | «Akım¦Current» | «Süre¦Time» | «Enerji = V × I × t¦Energy = V × I × t» |
+|---|
+| 5 V, 8 MHz | «5,2 mA¦5.2 mA» | 125 ms | «3,25 mJ¦3.25 mJ» |
+| 3 V, 4 MHz | «1,7 mA¦1.7 mA» | 250 ms | «1,28 mJ¦1.28 mJ» |
+| 2 V, 1 MHz | «0,3 mA¦0.3 mA» | 1000 ms | «0,60 mJ¦0.60 mJ» |
+
+«Kazandıran yavaşlık değil, **düşük gerilimdir**: her darbede küçük kondansatörler dolup boşalır ve enerjileri C·V² ile gider. 5 V'tan 2 V'a inmek 6,25 kat beklentisi verir, tablo 5,4 kat gösterir. Gerilimi sabit tutup yalnız saati yavaşlatırsan iş uzar, düzenleyici ve algılayıcı o kadar uzun açık kalır. Kural: **düşük gerilim seç, işi hızla bitir, sonra uyu.** Saat sınırını [gerilim belirler](lesson:11-02-avr).¦What saves is not the slowness but the **low voltage**: every cycle charges and discharges tiny capacitors, and their energy goes with C·V². Going from 5 V to 2 V promises a factor of 6.25; the table shows 5.4. If you keep the voltage and only slow the clock down, the work takes longer, and regulator and sensor stay on all that time. The rule: **choose a low voltage, finish fast, then sleep.** The highest clock [depends on the voltage](lesson:11-02-avr).»
+:::end
+
+:::deep «Uyanmak bedava değil: başlama süresi ve başabaş noktası¦Waking is not free: start-up time and break-even»
+«Derin uykuda kristal durur. Yeniden sallanıp kararlı olması için çip, Uno'nun sigorta ayarında (low fuse 0xFF) **16 384** darbe bekler:¦In deep sleep the crystal stops. Until it swings steadily again, the chip waits for **16,384** cycles with the fuse setting of the Uno (low fuse 0xFF):»
+
+:::math
+«t_başla = 16 384 / 16 MHz = 1,02 ms¦t_start = 16,384 / 16 MHz = 1.02 ms»
+:::
+
+:::svg
+<svg viewBox="0 0 760 270">
+<g stroke="var(--dim)" stroke-width="1.5" fill="none"><path d="M120 110H740"/><path d="M120 230H740"/></g>
+<path d="M330 26V244" stroke="var(--accent)" stroke-width="2" stroke-dasharray="6 5"/>
+<text x="330" y="18" text-anchor="middle" fill="var(--accent)" font-size="14">«kesme gelir¦interrupt arrives»</text>
+<rect x="120" y="94" width="210" height="16" fill="var(--good)" fill-opacity="0.45"/><path d="M120 94H330V46H740" stroke="var(--good)" stroke-width="3" fill="none"/>
+<rect x="330" y="182" width="96" height="48" fill="var(--bad)" fill-opacity="0.35"/><path d="M120 229H330V182H426V166H740" stroke="var(--bad)" stroke-width="3" fill="none"/>
+<g fill="var(--ink)" font-size="15" font-weight="600"><text x="12" y="84">«hafif uyku¦light sleep»</text><text x="12" y="204">«derin uyku¦deep sleep»</text></g>
+<g fill="var(--ink)" font-size="14"><text x="134" y="84">«2,4 mA, hep¦2.4 mA, all the time»</text><text x="350" y="68">«hemen çalışır¦works at once»</text><text x="134" y="220">«0,007 mA¦0.007 mA»</text><text x="440" y="192">«çalışır¦works»</text></g>
+<text x="378" y="258" text-anchor="middle" fill="var(--bad)" font-size="14">«1,02 ms: saat kalkıyor¦1.02 ms: the clock starts»</text>
+<text x="738" y="258" text-anchor="end" fill="var(--dim)" font-size="13">«zaman¦time»</text>
+</svg>
+:::
+
+«Çok kısa bir mola için derin uyku zarar ettirir. Başlama süresince çipin tam akımı (9,6 mA) çektiğini **varsayalım**; gerçekte bundan azdır. Eşitlik şu molada kurulur:¦For a very short nap deep sleep is a loss. Let us **assume** that the chip draws its full current (9.6 mA) while it starts; the real value is lower. The two are equal for a nap of:»
+
+:::math
+«2,4 mA × T = 0,0066 mA × T + 9,6 mA × 1,02 ms¦2.4 mA × T = 0.0066 mA × T + 9.6 mA × 1.02 ms»
+«T = 9,8 µC / 2,39 mA ≈ 4,1 ms¦T = 9.8 µC / 2.39 mA ≈ 4.1 ms»
+:::
+
+:::run A0
+const float AWAKE_MA = 9.6;        // «16 MHz, 5 V¦16 MHz, 5 V»
+const float LIGHT_MA = 2.4;        // Idle
+const float DEEP_MA  = 0.0066;     // «Power-down, bekçi açık¦power-down, watchdog on»
+const float START_MS = 1.02;       // «kristal: 16384 darbe¦crystal: 16,384 cycles»
+
+void setup() {
+  Serial.begin(9600);
+  pinMode(13, OUTPUT);
+}
+
+void show(const __FlashStringHelper *name, float charge) {
+  Serial.print(name);
+  Serial.print(charge, 2);
+}
+
+void loop() {
+  float nap = 0.5 + analogRead(A0) * 9.5 / 1023;      // «mola: 0,5 ... 10 ms¦nap: 0.5 ... 10 ms»
+  float busy  = AWAKE_MA * nap;                       // «mA x ms = uC¦mA x ms = uC»
+  float light = LIGHT_MA * nap;
+  float deep  = DEEP_MA * nap + AWAKE_MA * START_MS;
+
+  Serial.print(nap, 1);
+  show(F(" ms | delay "), busy);
+  show(F(" | «hafif¦light» "), light);
+  show(F(" | «derin¦deep» "), deep);
+  Serial.println(deep < light ? F(" uC -> «derin¦deep»") : F(" uC -> «hafif¦light»"));
+  digitalWrite(13, deep < light);
+  delay(400);
+}
+:::
+
+- «**Çözümler:** İç RC osilatörle çalışan bir ATmega328P yalnız 6 darbede kalkar (8 MHz'te 0,75 µs) ama saati daha az doğrudur. Standby kipinde kristal hiç durmaz ve çip yine 6 darbede uyanır.¦**Ways out:** an ATmega328P running from its internal RC oscillator is up after only 6 cycles (0.75 µs at 8 MHz), but its clock is less accurate. In standby the crystal never stops, and the chip also wakes in 6 cycles.»
+- «Düşük gerilim gözcüsünü (BOD) uykuda kapattıysan uyanış yaklaşık 60 µs uzar; çip gözcünün yeniden çalıştığından emin olur.¦If you switched off the brown-out detector (BOD) for the sleep, waking takes about 60 µs longer; the chip makes sure that the detector works again.»
+- «**Kısa darbe tuzağı:** INT0 düzeyiyle uyanıyorsan LOW, çip kalkana kadar sürmelidir. 1 ms'den kısa sürerse çip yine uyanır ama kesme fonksiyonu çalışmaz. Pin değişiminde de fonksiyon 1 ms sonra okur; darbe o ana kadar bitmişse “beni kim uyandırdı?” yanıtsız kalır.¦**The trap of a short pulse:** when you wake through the level of INT0, LOW must last until the chip is up. If it is gone within 1 ms, the chip still wakes but the interrupt function does not run. With a pin change the function also reads the pin 1 ms later; if the pulse is over by then, “who woke me?” stays without an answer.»
+:::end
+
+:::deep «Uyurken akım sızdıranlar ve kaçan uyandırma¦Leaks during sleep, and the missed wake-up»
+«İlk programdaki çip 6,6 µA çekmez. Şunları açık unuttuk (5 V, 25 °C, tipik):¦The chip in the first program does not draw 6.6 µA. These were left on (5 V, 25 °C, typical):»
+
+| «Açık kalan¦Left on» | «Akım¦Current» | «Çaresi¦Cure» |
+|---|
+| ADC | 145 µA | `ADCSRA &= ~_BV(ADEN);` |
+| «Düşük gerilim gözcüsü (BOD)¦Brown-out detector (BOD)» | 21 µA | «`sleep_bod_disable();`, uyku döngüsünde `interrupts();` satırının hemen üstüne¦`sleep_bod_disable();`, in the sleep loop directly above `interrupts();`» |
+| «Bekçi saati + çip¦Watchdog clock + chip» | «6,6 µA¦6.6 µA» | «yalnız düğme bekliyorsan kurma¦do not set it if you only wait for a button» |
+| «Basılı tutulan düğmenin pull-up'ı¦Pull-up of a button that is held» | 100 – 250 µA | «kısa bas; sürekli kapalı kalan anahtarda büyük dış direnç¦short press; a large external resistor for a switch that stays closed» |
+
+«İlk iki satır, çipin bütün derin uyku akımının **25 katıdır**. Idle kipinde sıra `PRR` yazmacına gelir: her biti bir birimin saatini keser. Yedi birimin toplamı 5 V ve 8 MHz'te 1,24 mA'dir; Idle'ın kendisi 1,2 mA. Veri sayfası ADC için bir sıra ister: önce ADEN ile kapat, sonra PRADC bitini yaz; yoksa birim açık hâliyle donar.¦The first two rows are **25 times** the whole deep-sleep current of the chip. In idle mode the register `PRR` matters: each of its bits stops the clock of one unit. The seven units together take 1.24 mA at 5 V and 8 MHz, while idle itself takes 1.2 mA. For the ADC the data sheet demands an order: switch it off with ADEN first and write the PRADC bit afterwards; otherwise the unit is frozen while it is still on.»
+
+- «**Önce dışarıdakiler yatar.** Algılayıcıya ve telsiz modülüne uyku komutunu gönder, sonra çipi uyut; sen uyuyunca onlara komut verecek kimse kalmaz. BME280 gibi bir algılayıcı uyku kipinde 0,1 µA çeker (en çok 0,3 µA).¦**The others go to bed first.** Send the sleep command to sensor and radio module, then put the chip to sleep; once you sleep there is nobody left to tell them. A sensor such as the BME280 draws 0.1 µA in its sleep mode (0.3 µA at most).»
+- «**Hayalet besleme:** beslemesini kestiğin bir modülün veri bacağını HIGH bırakırsan modül, o bacağın içindeki koruma diyodu üzerinden beslenmeyi sürdürür. Beslemeyi kesmeden önce o pinleri LOW ya da giriş yap.¦**Phantom supply:** if you cut the supply of a module but leave its data lines HIGH, the module goes on living through the protection diode inside those pins. Set the pins LOW or make them inputs before you cut the supply.»
+
+«**Kaçan uyandırma.** Bayrağa bakmakla uyumak arasına bir kesme girerse kart, çoktan çalmış bir zili bekleyerek uyur:¦**The missed wake-up.** If an interrupt slips in between looking at the flag and going to sleep, the board sleeps and waits for a bell that has already rung:»
+
+:::svg
+<svg viewBox="0 0 760 214">
+<g fill="var(--side)" stroke="var(--bad)" stroke-width="2"><rect x="70" y="24" width="150" height="50" rx="8"/><rect x="256" y="24" width="178" height="50" rx="8"/><rect x="470" y="24" width="110" height="50" rx="8"/></g>
+<g fill="var(--side)" stroke="var(--good)" stroke-width="2"><rect x="70" y="124" width="150" height="50" rx="8"/><rect x="256" y="124" width="178" height="50" rx="8"/><rect x="470" y="124" width="110" height="50" rx="8"/></g>
+<g fill="var(--ink)" font-size="14" text-anchor="middle"><text x="145" y="54">«bayrak 0 mı? evet¦flag 0? yes»</text><text x="345" y="45">«zil çalar, bayrak 1¦bell rings, flag 1»</text><text x="345" y="64">«ama artık bakılmıyor¦nobody looks any more»</text><text x="525" y="54">«uyu¦sleep»</text><text x="145" y="145">«kesmeler kapalı¦interrupts off»</text><text x="145" y="164">«bayrak 0 mı? evet¦flag 0? yes»</text><text x="345" y="154">«zil çalar, sırada bekler¦bell rings and waits»</text><text x="525" y="154">«aç ve uyu¦on, sleep»</text></g>
+<g stroke="var(--dim)" stroke-width="2.5" fill="none"><path d="M222 49H248M241 43l7 6-7 6"/><path d="M436 49H462M455 43l7 6-7 6"/><path d="M582 49H608M601 43l7 6-7 6"/><path d="M222 149H248M241 143l7 6-7 6"/><path d="M436 149H462M455 143l7 6-7 6"/><path d="M582 149H608M601 143l7 6-7 6"/></g>
+<g font-size="15" font-weight="600"><text x="616" y="54" fill="var(--bad)">«uyanmaz¦never wakes»</text><text x="616" y="154" fill="var(--good)">«hemen uyanır¦wakes at once»</text></g>
+<g font-size="22" font-weight="600" text-anchor="middle"><text x="38" y="57" fill="var(--bad)">✗</text><text x="38" y="157" fill="var(--good)">✓</text></g>
+<text x="380" y="204" text-anchor="middle" fill="var(--dim)" font-size="14">«Alttaki sıra, kesmeyi açan komut ile uyku komutunu art arda koyar.¦The lower order puts “interrupts on” and “sleep” right behind each other.»</text>
+</svg>
+:::
+
+«Bu işe yarar, çünkü AVR, kesmeleri açan `SEI` komutundan sonraki **bir** komutu kesme gelmeden yürütür. O komut `SLEEP` olunca bekleyen kesme çipi hemen kaldırır. Araya tek satır bile koyma.¦This works because an AVR carries out **one** instruction after `SEI`, the one that switches interrupts on, before it accepts an interrupt. If that instruction is `SLEEP`, a waiting interrupt wakes the chip at once. Do not put even a single line in between.»
+:::end
+
+:::deep «Öbür aileler: uykunun adı aynı, anlamı farklı¦Other families: same word, different meaning»
+| «Çip, kip¦Chip, mode» | «Tipik akım¦Typical current» | «Uyanma süresi¦Wake-up time» | «Uyanınca¦After waking» |
+|---|
+| ESP32, Light-sleep | «0,8 mA¦0.8 mA» | – | «kaldığı yerden sürer¦goes on where it was» |
+| ESP32, Deep-sleep | «10 µA (RTC saati + RTC belleği); yalnız saat 5 µA (Hibernation)¦10 µA (RTC timer + RTC memory); timer only 5 µA (Hibernation)» | «“çok daha uzun”: açılış baştan yapılır¦“much longer”: it boots again» | «**baştan başlar**; yalnız RTC belleği kalır, Hibernation'da o da silinir¦**starts over**; only RTC memory survives, in Hibernation not even that» |
+| RP2040, SLEEP | «0,39 mA¦0.39 mA» | «saat durmaz¦the clock does not stop» | «sürer¦goes on» |
+| RP2040, DORMANT | «0,18 mA¦0.18 mA» | «kristalle > 1 ms, halka osilatörle ≈ 1 µs¦> 1 ms with the crystal, ≈ 1 µs with the ring oscillator» | «sürer; PLL'i yeniden kurman gerekir¦goes on; you have to set up the PLL again» |
+| SAMD21, STANDBY | «4,1 µA (RTC açık); 85 °C'de 55 µA¦4.1 µA (RTC on); 55 µA at 85 °C» | «19,6 µs¦19.6 µs» | «sürer¦goes on» |
+| STM32F103, Stop | 14 µA | «5,4 µs¦5.4 µs» | «sürer¦goes on» |
+| STM32F103, Standby | 2 µA | 50 µs | «baştan başlar¦starts over» |
+
+«Koşullar: ESP32 Tablo 4-2; RP2040 Tablo 658, yalnız çekirdek hattı (DVDD), oda sıcaklığı; SAMD21 Tablo 37-8 (A türü, 25 °C) ve 37-11 (OSC8M ile); STM32F103 Tablo 16 (3,3 V; Stop'ta düzenleyici düşük güçte) ve Tablo 26. Bunlar **çipin** değerleridir. Raspberry Pi Pico kartı DORMANT'ta USB'den ölçülünce 0,8 mA çeker: çipin dört katından fazla.¦Conditions: ESP32 Table 4-2; RP2040 Table 658, core supply (DVDD) only, room temperature; SAMD21 Table 37-8 (variant A, 25 °C) and 37-11 (with OSC8M); STM32F103 Table 16 (3.3 V; in Stop with the regulator in low power) and Table 26. These are values of the **chip**. A Raspberry Pi Pico board in DORMANT, measured at its USB supply, draws 0.8 mA: more than four times as much.»
+
+- «**Sıcaklık:** SAMD21'in satırına bak; 25 °C'den 85 °C'ye çıkınca uyku akımı 13 kat artar. Güneşte duran bir kutuyu masadaki ölçümle hesaplama.¦**Temperature:** look at the SAMD21; from 25 °C to 85 °C its sleep current grows 13 times. Do not plan a box that stands in the sun with a value measured on your desk.»
+- «**Çekirdek uyurken iş gören birimler:** ESP32'de ULP yardımcı işlemcisi derin uykuda algılayıcıya bakabilir (%1 çalışma oranında 100 µA). SAMD21'de bir birim yalnız kendi saatini uyandırıp işini yapar, çekirdeği gerekirse kaldırır (SleepWalking). ADC eşiğiyle uyanmak bu tür çiplerde böyle olur.¦**Units that work while the core sleeps:** the ULP coprocessor of the ESP32 can look at a sensor during deep sleep (100 µA at a duty of 1%). On the SAMD21 a unit can wake just its own clock, do its job and call the core only if needed (SleepWalking). This is how such chips wake up on an ADC limit.»
+
+«ESP32'de zil ve çalar saat birlikte. Kod ESP32 çekirdeği 4.0.0 ile derlendi, kartta denenmedi; 3.x sürümlerinde fonksiyonun adı `esp_sleep_get_wakeup_cause` idi ve tek neden döndürürdü. Düğme bir RTC pinine bağlanmalıdır.¦Bell and alarm clock together on an ESP32. The code was compiled with version 4.0.0 of the ESP32 core, not tried on a board; in the 3.x versions the function was called `esp_sleep_get_wakeup_cause` and returned a single cause. The button must be on an RTC pin.»
+
+```
+#include <esp_sleep.h>
+#include <driver/rtc_io.h>
+
+const gpio_num_t BELL = GPIO_NUM_33;            // «RTC pini; düğme GND'ye¦an RTC pin; button to GND»
+RTC_DATA_ATTR unsigned int wakes = 0;           // «derin uykuda silinmez¦survives deep sleep»
+
+void setup() {                                  // «her uyanışta baştan¦from the top after every sleep»
+  Serial.begin(115200);
+  uint32_t why = esp_sleep_get_wakeup_causes(); // «her neden bir bit¦one bit per cause»
+  if (why & BIT(ESP_SLEEP_WAKEUP_EXT0))       Serial.println("«zil¦bell»");
+  else if (why & BIT(ESP_SLEEP_WAKEUP_TIMER)) Serial.println("«saat¦clock»");
+  else                                        Serial.println("«ilk acilis¦first start»");
+  Serial.printf("%u\n", ++wakes);
+
+  rtc_gpio_pullup_en(BELL);                     // «uykuda da çeken pull-up¦a pull-up that works in sleep too»
+  rtc_gpio_pulldown_dis(BELL);
+  esp_sleep_enable_ext0_wakeup(BELL, 0);        // «LOW uyandırır¦LOW wakes»
+  esp_sleep_enable_timer_wakeup(60ULL * 1000000ULL);   // 60 s
+  Serial.flush();
+  esp_deep_sleep_start();                       // «buradan dönülmez¦never returns»
+}
+
+void loop() {}
+```
+
+:::warn
+«STM32 ve benzeri çiplerde uyku, hata ayıklama bağlantısını da keser; program açılır açılmaz uyursa karta yeni program yüklemek zorlaşır. Denerken `setup` başına birkaç saniyelik bir bekleme koy ([STM32 dersi](lesson:11-05-stm32) kurtarma yolunu anlatır).¦On the STM32 and similar chips sleep also cuts the debug connection; a program that sleeps right after the start makes it hard to load a new one. While you experiment, put a wait of a few seconds at the beginning of `setup` (the [STM32 lesson](lesson:11-05-stm32) shows the way to rescue a board).»
+:::
+:::end
+
+:::sources
+- Microchip, *ATmega48A/PA/88A/PA/168A/PA/328/P Data Sheet*, DS40002061B, «bölüm 9 (Tablo 9-4, 9-12), 10, 11.8–11.9, 29.2.8 (Tablo 29-8), 31.8 (Şekil 31-333, 31-338, 31-343, 31-345, 31-371, 31-374; Tablo 31-15)¦chapters 9 (Tables 9-4, 9-12), 10, 11.8–11.9, 29.2.8 (Table 29-8), 31.8 (Figures 31-333, 31-338, 31-343, 31-345, 31-371, 31-374; Table 31-15)» <https://ww1.microchip.com/downloads/en/DeviceDoc/ATmega48A-PA-88A-PA-168A-PA-328-P-DS-DS40002061B.pdf>
+- AVR-LibC, *User Manual*, «`avr/sleep.h`: atomik uyku sırası, BOD¦`avr/sleep.h`: atomic order of sleeping, BOD» <https://avrdudes.github.io/avr-libc/avr-libc-user-manual/group__avr__sleep.html>
+- Arduino, *ArduinoCore-avr 1.8.8*, boards.txt, uno.bootloader.low_fuses <https://github.com/arduino/ArduinoCore-avr/blob/master/boards.txt>
+- Espressif, *ESP32 Series Datasheet*, v5.3, «Tablo 4-2¦Table 4-2» <https://www.espressif.com/sites/default/files/documentation/esp32_datasheet_en.pdf>
+- Espressif, *ESP-IDF Programming Guide v5.5*, «“Sleep Modes” (uyandırma kaynakları)¦“Sleep Modes” (wake-up sources)» <https://docs.espressif.com/projects/esp-idf/en/v5.5/esp32/api-reference/system/sleep_modes.html>
+- Espressif, *ESP-IDF Programming Guide v5.5*, “Deep-sleep Wake Stubs” <https://docs.espressif.com/projects/esp-idf/en/v5.5/esp32/api-guides/deep-sleep-stub.html>
+- Raspberry Pi, *RP2040 Datasheet*, «bölüm 2.11, 2.16.5, 2.17.7, 5.7.2 (Tablo 658)¦sections 2.11, 2.16.5, 2.17.7, 5.7.2 (Table 658)» <https://datasheets.raspberrypi.com/rp2040/rp2040-datasheet.pdf>
+- Raspberry Pi, *Raspberry Pi Pico Datasheet*, «Tablo 4 (DORMANT, 25 °C)¦Table 4 (DORMANT, 25 °C)» <https://datasheets.raspberrypi.com/pico/pico-datasheet.pdf>
+- Microchip, *SAM D21/DA1 Family Data Sheet*, DS40001882L, «bölüm 16.6.2.8, 16.6.3, Tablo 37-8 ve 37-11¦sections 16.6.2.8, 16.6.3, Tables 37-8 and 37-11» <https://ww1.microchip.com/downloads/aemDocuments/documents/MCU32/ProductDocuments/DataSheets/SAM-D21-DA1-Family-Data-Sheet-DS40001882.pdf>
+- STMicroelectronics, *STM32F103x8/xB*, DS5319 Rev 20, «Tablo 16 ve 26¦Tables 16 and 26» <https://www.st.com/resource/en/datasheet/stm32f103c8.pdf>
+- Bosch Sensortec, *BME280 Data Sheet*, BST-BME280-DS001-23, «Tablo 1 (I_DDSL)¦Table 1 (I_DDSL)» <https://www.bosch-sensortec.com/media/boschsensortec/downloads/datasheets/bst-bme280-ds002.pdf>
+:::

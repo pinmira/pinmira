@@ -1,0 +1,326 @@
+track: time
+title: «Olay kuyruğu¦Event queue»
+goal: «Hızlı gelen olayları sıraya koyup yavaş bir programla tek tek ve sırası bozulmadan işleyebilirsin.¦You can line up events that arrive quickly and handle them one by one, in order, with a slow program.»
+minutes: 15
+words: «Kuyruk¦Queue» = «İlk gelenin ilk çıktığı sıra¦A line in which the first to come is the first to go»; «Üretici¦Producer» = «Kuyruğa koyan taraf¦The side that puts things into the queue»; «Tüketici¦Consumer» = «Kuyruktan alan taraf¦The side that takes things out»; «Taşma¦Overflow» = «Kuyruk doluyken bir tane daha gelmesi¦One more arrives when the queue is full»
+---
+«Lokantada garson siparişleri kâğıda yazar ve rayın **sonuna** takar. Aşçı rayın **başından** alır. Garson hızlı, aşçı yavaş olsa da hiçbir sipariş unutulmaz ve sıra bozulmaz. Garson aşçıyı beklemez, aşçı garsona bakmaz. Aralarındaki ray bir **kuyruktur**.¦In a restaurant the waiter writes the orders down and clips them to the **end** of a rail. The cook takes from the **front**. Even with a quick waiter and a slow cook no order is forgotten and the sequence stays. The waiter does not wait for the cook, and the cook does not watch the waiter. The rail between them is a **queue**.»
+
+:::svg
+<svg viewBox="0 0 760 210"><rect x="20" y="60" width="130" height="80" rx="8" fill="var(--on)" stroke="var(--accent)" stroke-width="2"/><text x="85" y="92" text-anchor="middle" fill="var(--accent)" font-size="15" font-weight="600">«üretici¦producer»</text><text x="85" y="116" text-anchor="middle" fill="var(--dim)" font-size="14">«kesme (hızlı)¦interrupt (fast)»</text><rect x="610" y="60" width="130" height="80" rx="8" fill="var(--on)" stroke="var(--good)" stroke-width="2"/><text x="675" y="92" text-anchor="middle" fill="var(--good)" font-size="15" font-weight="600">«tüketici¦consumer»</text><text x="675" y="116" text-anchor="middle" fill="var(--dim)" font-size="14">«loop (yavaş)¦loop (slow)»</text><rect x="224" y="72" width="48" height="56" rx="5" fill="none" stroke="var(--line)" stroke-width="1.5"/><rect x="276" y="72" width="48" height="56" rx="5" fill="none" stroke="var(--line)" stroke-width="1.5"/><rect x="328" y="72" width="48" height="56" rx="5" fill="var(--side)" stroke="var(--live)" stroke-width="2.5"/><text x="352" y="106" text-anchor="middle" fill="var(--ink)" font-size="18" font-weight="600">D</text><rect x="380" y="72" width="48" height="56" rx="5" fill="var(--side)" stroke="var(--live)" stroke-width="2.5"/><text x="404" y="106" text-anchor="middle" fill="var(--ink)" font-size="18" font-weight="600">C</text><rect x="432" y="72" width="48" height="56" rx="5" fill="var(--side)" stroke="var(--live)" stroke-width="2.5"/><text x="456" y="106" text-anchor="middle" fill="var(--ink)" font-size="18" font-weight="600">B</text><rect x="484" y="72" width="48" height="56" rx="5" fill="var(--side)" stroke="var(--live)" stroke-width="2.5"/><text x="508" y="106" text-anchor="middle" fill="var(--ink)" font-size="18" font-weight="600">A</text><path d="M152 100L216 100" stroke="var(--accent)" stroke-width="3" fill="none" stroke-linejoin="round" stroke-linecap="round"/><path d="M208.98 103.84L216 100L208.98 96.16" stroke="var(--accent)" stroke-width="3" fill="none" stroke-linejoin="round" stroke-linecap="round"/><path d="M540 100L604 100" stroke="var(--good)" stroke-width="3" fill="none" stroke-linejoin="round" stroke-linecap="round"/><path d="M596.98 103.84L604 100L596.98 96.16" stroke="var(--good)" stroke-width="3" fill="none" stroke-linejoin="round" stroke-linecap="round"/><text x="184" y="86" text-anchor="middle" fill="var(--accent)" font-size="14">«koy¦put»</text><text x="572" y="86" text-anchor="middle" fill="var(--good)" font-size="14">«al¦take»</text><text x="512" y="160" text-anchor="middle" fill="var(--dim)" font-size="14">«ilk gelen (A) ilk çıkar¦first in (A), first out»</text><text x="272" y="160" text-anchor="middle" fill="var(--dim)" font-size="14">«boş yer¦free places»</text><text x="380" y="196" text-anchor="middle" fill="var(--dim)" font-size="14">«iki taraf birbirini beklemez¦neither side waits for the other»</text></svg>
+:::
+
+## «Dene: yavaş aşçı¦Try it: the slow cook»
+«Düğmenin her hareketi bir olaydır: `P` basıldı, `R` bırakıldı. Kesme olayı saatiyle birlikte kuyruğa koyar. Ana program her olay için 700 ms uğraşır. **Bas: D2** düğmesine art arda hızlıca bas, sonra bekle: hepsi sırayla gelir.¦Every move of the button is an event: `P` for pressed, `R` for released. The interrupt puts it into the queue together with its time. The main program needs 700 ms for each event. Tap **Press D2** quickly several times, then wait: they all come out, in order.»
+
+:::run D2
+struct Event {
+  char what;                             // «P: basıldı, R: bırakıldı¦P: pressed, R: released»
+  unsigned long at;                      // «ne zaman oldu¦when it happened»
+};
+
+const byte SIZE = 8;
+Event box[SIZE];                         // «halka: sona gelince başa dön¦a ring: after the end, back to the start»
+volatile byte head = 0;                  // «koyulacak yer¦where to put»
+volatile byte tail = 0;                  // «alınacak yer¦where to take»
+volatile unsigned int lost = 0;
+
+void onChange() {                        // «üretici: kesme¦producer: the interrupt»
+  byte next = (head + 1) % SIZE;
+  if (next == tail) { lost++; return; }  // «dolu: say ve bırak¦full: count it and give up»
+  box[head].what = digitalRead(2) == LOW ? 'P' : 'R';
+  box[head].at = millis();
+  head = next;
+}
+
+bool take(Event &e) {                    // «tüketici: ana program¦consumer: the main program»
+  noInterrupts();
+  bool any = tail != head;
+  if (any) { e = box[tail]; tail = (tail + 1) % SIZE; }
+  interrupts();
+  return any;
+}
+
+void setup() {
+  Serial.begin(9600);
+  pinMode(2, INPUT_PULLUP);
+  attachInterrupt(digitalPinToInterrupt(2), onChange, CHANGE);
+  Serial.println("tap D2 quickly");
+}
+
+void loop() {
+  Event e;
+  if (!take(e)) return;
+  delay(700);                            // «uzun süren iş¦a job that takes long»
+  Serial.print(e.what);
+  Serial.print(" happened at ");
+  Serial.print(e.at);
+  Serial.print(", handled at ");
+  Serial.print(millis());
+  noInterrupts();                        // «iki baytı bölünmeden oku¦read both bytes in one piece»
+  unsigned int gone = lost;
+  interrupts();
+  Serial.print("   lost: ");
+  Serial.println(gone);
+}
+:::
+
+- «Olayın **saati** de kuyruktadır. Program geç işlese bile ne zaman olduğunu bilir.¦The **time** of the event is in the queue too. Even when it is handled late, the program knows when it happened.»
+- «Kuyruk dolunca yeni olay sayılıp bırakılır. Sessizce kaybetmek yerine kaç tane kaybettiğini **bilirsin**.¦When the queue is full the new event is counted and dropped. Instead of losing it silently you **know** how many were lost.»
+
+## «Halka nasıl döner?¦How does the ring turn?»
+:::svg
+<svg viewBox="0 0 760 270"><text x="130" y="26" text-anchor="middle" fill="var(--ink)" font-size="15" font-weight="600">«boş¦empty»</text><rect x="113" y="61" width="34" height="34" rx="5" fill="var(--side)" stroke="var(--line)" stroke-width="1.5" fill-opacity="1"/><text x="130" y="83" text-anchor="middle" fill="var(--ink)" font-size="14">0</text><rect x="156.84" y="79.16" width="34" height="34" rx="5" fill="var(--side)" stroke="var(--line)" stroke-width="1.5" fill-opacity="1"/><text x="173.84" y="101.16" text-anchor="middle" fill="var(--ink)" font-size="14">1</text><rect x="175" y="123" width="34" height="34" rx="5" fill="var(--side)" stroke="var(--line)" stroke-width="1.5" fill-opacity="1"/><text x="192" y="145" text-anchor="middle" fill="var(--ink)" font-size="14">2</text><rect x="156.84" y="166.84" width="34" height="34" rx="5" fill="var(--side)" stroke="var(--line)" stroke-width="1.5" fill-opacity="1"/><text x="173.84" y="188.84" text-anchor="middle" fill="var(--ink)" font-size="14">3</text><rect x="113" y="185" width="34" height="34" rx="5" fill="var(--side)" stroke="var(--line)" stroke-width="1.5" fill-opacity="1"/><text x="130" y="207" text-anchor="middle" fill="var(--ink)" font-size="14">4</text><rect x="69.16" y="166.84" width="34" height="34" rx="5" fill="var(--side)" stroke="var(--line)" stroke-width="1.5" fill-opacity="1"/><text x="86.16" y="188.84" text-anchor="middle" fill="var(--ink)" font-size="14">5</text><rect x="51" y="123" width="34" height="34" rx="5" fill="var(--side)" stroke="var(--line)" stroke-width="1.5" fill-opacity="1"/><text x="68" y="145" text-anchor="middle" fill="var(--ink)" font-size="14">6</text><rect x="69.16" y="79.16" width="34" height="34" rx="5" fill="var(--side)" stroke="var(--line)" stroke-width="1.5" fill-opacity="1"/><text x="86.16" y="101.16" text-anchor="middle" fill="var(--ink)" font-size="14">7</text><text x="130" y="144" text-anchor="middle" fill="var(--accent)" font-size="14" font-weight="600">head=tail</text><text x="380" y="26" text-anchor="middle" fill="var(--ink)" font-size="15" font-weight="600">«3 olay var¦3 events»</text><rect x="363" y="61" width="34" height="34" rx="5" fill="var(--side)" stroke="var(--line)" stroke-width="1.5" fill-opacity="1"/><text x="380" y="83" text-anchor="middle" fill="var(--ink)" font-size="14">0</text><rect x="406.84" y="79.16" width="34" height="34" rx="5" fill="var(--side)" stroke="var(--line)" stroke-width="1.5" fill-opacity="1"/><text x="423.84" y="101.16" text-anchor="middle" fill="var(--ink)" font-size="14">1</text><rect x="425" y="123" width="34" height="34" rx="5" fill="var(--live)" stroke="var(--line)" stroke-width="1.5" fill-opacity="0.75"/><text x="442" y="145" text-anchor="middle" fill="var(--ink)" font-size="14">2</text><rect x="406.84" y="166.84" width="34" height="34" rx="5" fill="var(--live)" stroke="var(--line)" stroke-width="1.5" fill-opacity="0.75"/><text x="423.84" y="188.84" text-anchor="middle" fill="var(--ink)" font-size="14">3</text><rect x="363" y="185" width="34" height="34" rx="5" fill="var(--live)" stroke="var(--line)" stroke-width="1.5" fill-opacity="0.75"/><text x="380" y="207" text-anchor="middle" fill="var(--ink)" font-size="14">4</text><rect x="319.16" y="166.84" width="34" height="34" rx="5" fill="var(--side)" stroke="var(--line)" stroke-width="1.5" fill-opacity="1"/><text x="336.16" y="188.84" text-anchor="middle" fill="var(--ink)" font-size="14">5</text><rect x="301" y="123" width="34" height="34" rx="5" fill="var(--side)" stroke="var(--line)" stroke-width="1.5" fill-opacity="1"/><text x="318" y="145" text-anchor="middle" fill="var(--ink)" font-size="14">6</text><rect x="319.16" y="79.16" width="34" height="34" rx="5" fill="var(--side)" stroke="var(--line)" stroke-width="1.5" fill-opacity="1"/><text x="336.16" y="101.16" text-anchor="middle" fill="var(--ink)" font-size="14">7</text><text x="312.16" y="188.84" text-anchor="end" fill="var(--accent)" font-size="14" font-weight="600">head</text><text x="466" y="145" text-anchor="start" fill="var(--good)" font-size="14" font-weight="600">tail</text><text x="630" y="26" text-anchor="middle" fill="var(--ink)" font-size="15" font-weight="600">«dolu¦full»</text><rect x="613" y="61" width="34" height="34" rx="5" fill="var(--live)" stroke="var(--line)" stroke-width="1.5" fill-opacity="0.75"/><text x="630" y="83" text-anchor="middle" fill="var(--ink)" font-size="14">0</text><rect x="656.84" y="79.16" width="34" height="34" rx="5" fill="var(--side)" stroke="var(--line)" stroke-width="1.5" fill-opacity="1"/><text x="673.84" y="101.16" text-anchor="middle" fill="var(--ink)" font-size="14">1</text><rect x="675" y="123" width="34" height="34" rx="5" fill="var(--live)" stroke="var(--line)" stroke-width="1.5" fill-opacity="0.75"/><text x="692" y="145" text-anchor="middle" fill="var(--ink)" font-size="14">2</text><rect x="656.84" y="166.84" width="34" height="34" rx="5" fill="var(--live)" stroke="var(--line)" stroke-width="1.5" fill-opacity="0.75"/><text x="673.84" y="188.84" text-anchor="middle" fill="var(--ink)" font-size="14">3</text><rect x="613" y="185" width="34" height="34" rx="5" fill="var(--live)" stroke="var(--line)" stroke-width="1.5" fill-opacity="0.75"/><text x="630" y="207" text-anchor="middle" fill="var(--ink)" font-size="14">4</text><rect x="569.16" y="166.84" width="34" height="34" rx="5" fill="var(--live)" stroke="var(--line)" stroke-width="1.5" fill-opacity="0.75"/><text x="586.16" y="188.84" text-anchor="middle" fill="var(--ink)" font-size="14">5</text><rect x="551" y="123" width="34" height="34" rx="5" fill="var(--live)" stroke="var(--line)" stroke-width="1.5" fill-opacity="0.75"/><text x="568" y="145" text-anchor="middle" fill="var(--ink)" font-size="14">6</text><rect x="569.16" y="79.16" width="34" height="34" rx="5" fill="var(--live)" stroke="var(--line)" stroke-width="1.5" fill-opacity="0.75"/><text x="586.16" y="101.16" text-anchor="middle" fill="var(--ink)" font-size="14">7</text><text x="697.84" y="101.16" text-anchor="start" fill="var(--accent)" font-size="14" font-weight="600">head</text><text x="716" y="145" text-anchor="start" fill="var(--good)" font-size="14" font-weight="600">tail</text><text x="380" y="258" text-anchor="middle" fill="var(--dim)" font-size="14">«Dolu iken bir yer bilerek boş kalır; yoksa dolu ile boş aynı görünürdü.¦When full, one place stays empty on purpose; otherwise full and empty would look the same.»</text></svg>
+:::
+
+:::task
+«Programda `SIZE` değerini `4` yap ve hızlıca birkaç kez bas. `lost` artıyor mu? Şimdi işi 700 yerine 50 ms yap. Kayıp neden bitti? Kuyruk büyütmek ile işi hızlandırmak arasındaki farkı bir cümleyle yaz.¦Set `SIZE` to `4` in the program and tap quickly a few times. Does `lost` grow? Now make the job 50 instead of 700 ms. Why did the losses stop? Write one sentence about the difference between a larger queue and a quicker job.»
+:::
+
+## «Sık yapılan hatalar¦Common mistakes»
+| «Ne görürsün?¦What do you see?» | «Neden¦Cause» | «Çare¦Cure» |
+|---|---|---|
+| «Çok hızlı basınca birden bütün olaylar yok oluyor¦After very quick taps all events vanish at once» | «“Dolu mu?” sorusu yok; `head` bir tur atıp `tail`'e yetişince kuyruk boş görünür¦The question “is it full?” is missing; `head` goes round, meets `tail`, and the queue looks empty» | «Koymadan önce `next == tail` diye bak¦Check `next == tail` before putting» |
+| «Arada bir bozuk ya da eski bir olay çıkıyor¦Now and then a broken or old event comes out» | «`head`, veri yazılmadan önce ilerletilmiş¦`head` was moved before the data was written» | «Önce veri, sonra sıra numarası¦Data first, then the index» |
+| «`SIZE` 10 olunca kuyruk tek olay tutuyor¦With `SIZE` 10 the queue holds a single event» | «`% SIZE` yerine `& (SIZE - 1)` yazılmış; bu [maske](lesson:02-12-bit-operations) yalnız 2, 4, 8, 16… için geçerlidir¦`& (SIZE - 1)` was written instead of `% SIZE`; this [mask](lesson:02-12-bit-operations) works only for 2, 4, 8, 16…» | «2'nin kuvveti seç ya da `%` kullan¦Choose a power of 2 or use `%`» |
+| «Düğmeye bastıktan çok sonra bir şey oluyor¦Something happens long after the press» | «Kuyruk doğru çalışıyor, tüketici yavaş¦The queue works; the consumer is slow» | «İşi kısalt; eski olayı saatine bakıp at¦Shorten the job; look at the time and drop old events» |
+
+:::quiz «Olaylar sürekli olarak işlenebildiklerinden hızlı geliyor. Daha büyük kuyruk sorunu çözer mi?¦Events keep arriving faster than they can be handled. Does a larger queue solve the problem?»
+- [ ] «Evet, yer açılır.¦Yes, it makes room.» => «Yalnız taşmayı geciktirir. Aşçı sürekli geriden geliyorsa hiçbir ray yetmez.¦It only delays the overflow. If the cook is always behind, no rail is long enough.»
+- [x] «Hayır; kuyruk yalnız geçici yığılmayı karşılar.¦No; a queue only absorbs a temporary rush.» => «Doğru. Ortalama hız yetmiyorsa işi hızlandırmak ya da olayları seyreltmek gerekir.¦Right. If the average speed is too low, make the job quicker or have fewer events.»
+:::
+
+:::quiz «Kuyruktaki sıra nasıldır?¦In what order do things leave the queue?»
+- [x] «İlk giren ilk çıkar.¦First in, first out.» => «Evet. Basma ile bırakma yer değiştirmez.¦Yes. Press and release never change places.»
+- [ ] «Son giren ilk çıkar.¦Last in, first out.» => «O, üst üste konan tabaklardır (yığın).¦That is a pile of plates (a stack).»
+:::
+
+:::quiz «Neden yalnız “basıldı” bayrağı (bool) yetmez?¦Why is a single “pressed” flag (bool) not enough?»
+- [ ] «bool yavaştır.¦A bool is slow.» => «Hız sorunu yoktur; bilgi eksiktir.¦Speed is not the problem; information is missing.»
+- [x] «İki kez basılırsa bayrak yine tek “evet” der.¦After two presses the flag still says a single “yes”.» => «Doğru. Bayrak kaç tane olduğunu, sırasını ve zamanını saklamaz.¦Right. A flag keeps neither the number nor the order nor the time.»
+:::
+
+## «Kısaca¦In short»
+- «Kuyruk, ilk gelenin ilk çıktığı bir sıradır.¦A queue is a line in which the first to come is the first to go.»
+- «Hızlı taraf koyar ve gider, yavaş taraf sırası gelince alır; birbirlerini beklemezler.¦The fast side puts and leaves, the slow side takes when it is ready; neither waits for the other.»
+- «Dolunca bir şey kaybolur. Kaybı say ki haberin olsun.¦When it is full something is lost. Count the losses so that you know.»
+- «Kuyruk telaşı karşılar, sürekli yavaşlığı karşılamaz.¦A queue absorbs a rush, not a lasting slowness.»
+
+:::deep «Kuyruk ne kadar büyük olmalı?¦How large must the queue be?»
+«Olaylar ortalama λ sıklıkla geliyor, her biri C süre alıyorsa **yük** ρ = λ·C'dir. ρ ≥ 1 ise kuyruk sınırsız büyür; hiçbir boy yetmez. ρ < 1 iken boyu **ani yığılma** belirler. T süresine eşit yayılmış B olay gelirse, o sırada yaklaşık T/C tanesi işlenir:¦If events arrive at an average rate λ and each needs the time C, the **load** is ρ = λ·C. With ρ ≥ 1 the queue grows without limit and no size is enough. With ρ < 1 the **burst** decides the size. If B events arrive evenly spread over T, about T/C of them are handled meanwhile:»
+
+:::math
+N ≥ B − T / C + 1
+«20 olay, 100 ms içinde, C = 10 ms:  N ≥ 20 − 10 + 1 = 11   →   16 seçilir¦20 events within 100 ms, C = 10 ms:  N ≥ 20 − 10 + 1 = 11   →   choose 16»
+«en kötü bekleme ≈ N × C = 160 ms¦longest wait ≈ N × C = 160 ms»
+:::
+
+«Olaylar hepsi bir anda da gelebiliyorsa T/C düşülmez: N ≥ B + 1. Artı 1, halkada boş bırakılan yerdir.¦If all of the events may also come at once, T/C must not be subtracted: N ≥ B + 1. The plus 1 is the place the ring keeps empty.»
+
+«Son satır unutulur: kuyruk **gecikme** demektir. Büyük kuyruk kaybı azaltır ama eski olayı geç işletir. Kontrol döngüsünde 160 ms önceki ölçüm yok hükmündedir; orada kuyruk yerine “son değer” kutusu kullanılır.¦The last line is often forgotten: a queue means **delay**. A large queue loses less but handles old events late. In a control loop a reading that is 160 ms old is worthless; use a “latest value” box there instead of a queue.»
+
+«**Hazır bir örnek:** Uno çekirdeğinin seri alma tamponu 64 baytlık bir halkadır, yani en çok 63 bayt tutar. 8N1'de bayt başına 10 bit vardır:¦**A ready-made example:** the serial receive buffer of the Uno core is a ring of 64 bytes, so it holds at most 63. With 8N1 there are 10 bits per byte:»
+
+:::math
+«115200 baud:  63 × 10 / 115200 = 5,5 ms          9600 baud:  63 × 10 / 9600 = 65,6 ms¦115200 baud:  63 × 10 / 115200 = 5.5 ms          9600 baud:  63 × 10 / 9600 = 65.6 ms»
+:::
+
+«`loop` bundan uzun süre `Serial.read` çağırmazsa veri **sessizce** kaybolur; çekirdek dolu tampona gelen baytı atar ve saymaz.¦If `loop` does not call `Serial.read` for longer than that, data is lost **silently**; the core throws away a byte that meets a full buffer and does not count it.»
+
+| «Taşınca¦On overflow» | «Ne kaybolur¦What is lost» | «Uygun olduğu yer¦Suitable for» |
+|---|
+| «Yeniyi at¦Drop the newest» | «en taze bilgi¦the freshest information» | «komutlar: sıra bozulmasın¦commands: the order must hold» |
+| «Eskiyi ez¦Overwrite the oldest» | «geçmiş¦history» | «son olayların kaydı, canlı ölçüm¦a log of recent events, live readings» |
+| «Üreticiyi beklet¦Make the producer wait» | «hiçbir şey; zaman¦nothing; time» | «görevler arası; **kesmede olmaz**¦between tasks; **never in an interrupt**» |
+| «Birleştir (aynı türden varsa güncelle)¦Merge (update one of the same kind)» | «ara değerler¦values in between» | «ekran tazeleme, konum¦screen refresh, position» |
+:::end
+
+:::deep «Tek üretici, tek tüketici: kilitsiz neden doğru?¦One producer, one consumer: why it works without a lock»
+«Bu düzende `head`'i yalnız üretici, `tail`'i yalnız tüketici yazar. İki tarafın da yazdığı ortak bir sayaç (`count++` / `count--`) yoktur; [yırtılacak](lesson:04-04-interrupts) bir oku–değiştir–yaz kalmaz. AVR'de dört koşul gerekir:¦In this arrangement only the producer writes `head` and only the consumer writes `tail`. There is no shared counter that both sides write (`count++` / `count--`), so no read–modify–write is left that could be [torn](lesson:04-04-interrupts). On the AVR four conditions must hold:»
+
+1. «**İndeks tek bayt** olsun (en çok 256 yer); okunması bölünmez.¦**The index is one byte** (at most 256 places), so reading it cannot be split.»
+2. «**Önce veri, sonra indeks** yazılsın. Tersinde tüketici henüz yazılmamış yeri okur.¦**Write the data first, then the index.** The other way round the consumer reads a place that is not written yet.»
+3. «**Derleyici bu sırayı bozmasın.** `volatile` olan yalnız indeksler ise, `volatile` olmayan `box` erişimleri indeks yazımının öbür yanına taşınabilir. `noInterrupts()/interrupts()` bellek engeli içerir; kilitsiz yazımda engeli kendin koyarsın.¦**The compiler must not change this order.** If only the indexes are `volatile`, accesses to the non-volatile `box` may be moved across the index write. `noInterrupts()/interrupts()` contain a memory barrier; in the lock-free version you put the barrier yourself.»
+4. «**Bir üretici, bir tüketici.** İkinci bir kesme de koyuyorsa sorun çıkmaz (AVR'de kesmeler iç içe girmez), ama ana program da koyuyorsa o koyma korunmalıdır.¦**One producer, one consumer.** A second interrupt that also puts is fine (AVR interrupts do not nest), but if the main program puts as well, that put must be protected.»
+
+```
+bool take(Event &e) {                      // «kesmeleri kapatmadan¦without switching interrupts off»
+  byte t = tail;                           // «tail'i yalnız biz yazarız¦only we write tail»
+  if (t == head) return false;
+  asm volatile("" ::: "memory");           // «head okundu, veri şimdi okunabilir¦head is read, now the data may be read»
+  e = box[t];
+  asm volatile("" ::: "memory");           // «veri okundu, yer şimdi boşalabilir¦data is read, now the place may be freed»
+  tail = (t + 1) & (SIZE - 1);             // «SIZE 2'nin kuvveti: bölme yerine maske¦SIZE is a power of 2: a mask instead of a division»
+  return true;
+}
+```
+
+- «“Eskiyi ez” politikasında üretici `tail`'i de yazar; bu kanıt çöker ve alma işlemi korunmak zorunda kalır.¦With “overwrite the oldest” the producer writes `tail` as well; the argument above collapses and taking must be protected.»
+- «İki çekirdekli çipte derleyici engeli yetmez; bellek sırasını da belirten C++ `std::atomic` ya da [işletim sisteminin kuyruğu](lesson:09-04-queue) kullanılır.¦On a chip with two cores a compiler barrier is not enough; use C++ `std::atomic`, which also fixes the memory order, or the [queue of the operating system](lesson:09-04-queue).»
+- «Bir yer boş bırakmak istemezsen sayaçları hiç sarmadan 0–255 arası döndür, doluluğu `(byte)(head − tail) == SIZE` ile bul, erişirken maskele. SIZE ≤ 128 ve 2'nin kuvveti olmalı.¦If you do not want to waste one place, let the counters run freely from 0 to 255, detect full by `(byte)(head − tail) == SIZE` and mask on access. SIZE must be a power of 2 and at most 128.»
+:::end
+
+:::deep «Halkayı elle yürüt: altı adım¦Walk through the ring by hand: six steps»
+«`SIZE` 4 olsun; bir yer hep boş kaldığı için üç olay sığar. Her satır bir adımdan **sonraki** hâldir. Renkli çizgiler: `head` koyulacak, `tail` alınacak yer.¦Let `SIZE` be 4; one place always stays empty, so three events fit. Each row shows the state **after** a step. The marks: `head` is where to put, `tail` where to take.»
+
+:::svg
+<svg viewBox="0 0 760 318"><text x="220" y="24" text-anchor="middle" fill="var(--dim)" font-size="14">0</text><text x="282" y="24" text-anchor="middle" fill="var(--dim)" font-size="14">1</text><text x="344" y="24" text-anchor="middle" fill="var(--dim)" font-size="14">2</text><text x="406" y="24" text-anchor="middle" fill="var(--dim)" font-size="14">3</text><text x="20" y="58" fill="var(--ink)" font-size="14" font-weight="600">1. «A koy¦put A»</text><rect x="194" y="36" width="52" height="34" rx="6" fill="var(--side)" stroke="var(--accent)" stroke-width="1.5"/><text x="220" y="58" text-anchor="middle" fill="var(--ink)" font-size="14" font-weight="600">A</text><path d="M222 74H242" fill="none" stroke="var(--good)" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/><rect x="256" y="36" width="52" height="34" rx="6" fill="var(--side)" stroke="var(--line)" stroke-width="1.5"/><path d="M260 74H280" fill="none" stroke="var(--live)" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/><rect x="318" y="36" width="52" height="34" rx="6" fill="var(--side)" stroke="var(--line)" stroke-width="1.5"/><rect x="380" y="36" width="52" height="34" rx="6" fill="var(--side)" stroke="var(--line)" stroke-width="1.5"/><text x="20" y="104" fill="var(--ink)" font-size="14" font-weight="600">2. «B koy¦put B»</text><rect x="194" y="82" width="52" height="34" rx="6" fill="var(--side)" stroke="var(--accent)" stroke-width="1.5"/><text x="220" y="104" text-anchor="middle" fill="var(--ink)" font-size="14" font-weight="600">A</text><path d="M222 120H242" fill="none" stroke="var(--good)" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/><rect x="256" y="82" width="52" height="34" rx="6" fill="var(--side)" stroke="var(--accent)" stroke-width="1.5"/><text x="282" y="104" text-anchor="middle" fill="var(--ink)" font-size="14" font-weight="600">B</text><rect x="318" y="82" width="52" height="34" rx="6" fill="var(--side)" stroke="var(--line)" stroke-width="1.5"/><path d="M322 120H342" fill="none" stroke="var(--live)" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/><rect x="380" y="82" width="52" height="34" rx="6" fill="var(--side)" stroke="var(--line)" stroke-width="1.5"/><text x="20" y="150" fill="var(--ink)" font-size="14" font-weight="600">3. «al¦take»</text><rect x="194" y="128" width="52" height="34" rx="6" fill="var(--side)" stroke="var(--line)" stroke-width="1.5"/><rect x="256" y="128" width="52" height="34" rx="6" fill="var(--side)" stroke="var(--accent)" stroke-width="1.5"/><text x="282" y="150" text-anchor="middle" fill="var(--ink)" font-size="14" font-weight="600">B</text><path d="M284 166H304" fill="none" stroke="var(--good)" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/><rect x="318" y="128" width="52" height="34" rx="6" fill="var(--side)" stroke="var(--line)" stroke-width="1.5"/><path d="M322 166H342" fill="none" stroke="var(--live)" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/><rect x="380" y="128" width="52" height="34" rx="6" fill="var(--side)" stroke="var(--line)" stroke-width="1.5"/><text x="452" y="150" fill="var(--dim)" font-size="13">«A çıktı¦A came out»</text><text x="20" y="196" fill="var(--ink)" font-size="14" font-weight="600">4. «C koy¦put C»</text><rect x="194" y="174" width="52" height="34" rx="6" fill="var(--side)" stroke="var(--line)" stroke-width="1.5"/><rect x="256" y="174" width="52" height="34" rx="6" fill="var(--side)" stroke="var(--accent)" stroke-width="1.5"/><text x="282" y="196" text-anchor="middle" fill="var(--ink)" font-size="14" font-weight="600">B</text><path d="M284 212H304" fill="none" stroke="var(--good)" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/><rect x="318" y="174" width="52" height="34" rx="6" fill="var(--side)" stroke="var(--accent)" stroke-width="1.5"/><text x="344" y="196" text-anchor="middle" fill="var(--ink)" font-size="14" font-weight="600">C</text><rect x="380" y="174" width="52" height="34" rx="6" fill="var(--side)" stroke="var(--line)" stroke-width="1.5"/><path d="M384 212H404" fill="none" stroke="var(--live)" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/><text x="20" y="242" fill="var(--ink)" font-size="14" font-weight="600">5. «D koy¦put D»</text><rect x="194" y="220" width="52" height="34" rx="6" fill="var(--side)" stroke="var(--line)" stroke-width="1.5"/><path d="M198 258H218" fill="none" stroke="var(--live)" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/><rect x="256" y="220" width="52" height="34" rx="6" fill="var(--side)" stroke="var(--accent)" stroke-width="1.5"/><text x="282" y="242" text-anchor="middle" fill="var(--ink)" font-size="14" font-weight="600">B</text><path d="M284 258H304" fill="none" stroke="var(--good)" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/><rect x="318" y="220" width="52" height="34" rx="6" fill="var(--side)" stroke="var(--accent)" stroke-width="1.5"/><text x="344" y="242" text-anchor="middle" fill="var(--ink)" font-size="14" font-weight="600">C</text><rect x="380" y="220" width="52" height="34" rx="6" fill="var(--side)" stroke="var(--accent)" stroke-width="1.5"/><text x="406" y="242" text-anchor="middle" fill="var(--ink)" font-size="14" font-weight="600">D</text><text x="452" y="242" fill="var(--dim)" font-size="13">«head başa döndü: 3 + 1 → 0¦head went round: 3 + 1 → 0»</text><text x="20" y="288" fill="var(--bad)" font-size="14" font-weight="600">6. «E koy¦put E»</text><rect x="194" y="266" width="52" height="34" rx="6" fill="var(--side)" stroke="var(--line)" stroke-width="1.5"/><path d="M198 304H218" fill="none" stroke="var(--live)" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/><rect x="256" y="266" width="52" height="34" rx="6" fill="var(--side)" stroke="var(--accent)" stroke-width="1.5"/><text x="282" y="288" text-anchor="middle" fill="var(--ink)" font-size="14" font-weight="600">B</text><path d="M284 304H304" fill="none" stroke="var(--good)" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/><rect x="318" y="266" width="52" height="34" rx="6" fill="var(--side)" stroke="var(--accent)" stroke-width="1.5"/><text x="344" y="288" text-anchor="middle" fill="var(--ink)" font-size="14" font-weight="600">C</text><rect x="380" y="266" width="52" height="34" rx="6" fill="var(--side)" stroke="var(--accent)" stroke-width="1.5"/><text x="406" y="288" text-anchor="middle" fill="var(--ink)" font-size="14" font-weight="600">D</text><text x="452" y="288" fill="var(--bad)" font-size="13">«sıradaki yer tail: DOLU, E kayboldu¦the next place is tail: FULL, E is lost»</text><path d="M452 24H476" fill="none" stroke="var(--live)" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/><text x="484" y="29" fill="var(--ink)" font-size="13" font-family="monospace">head</text><path d="M556 24H580" fill="none" stroke="var(--good)" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/><text x="588" y="29" fill="var(--ink)" font-size="13" font-family="monospace">tail</text></svg>
+:::
+
+- «Kaç olay var? `(head − tail + SIZE) % SIZE`. 5. adımda (0 − 1 + 4) % 4 = 3.¦How many events are inside? `(head − tail + SIZE) % SIZE`. At step 5: (0 − 1 + 4) % 4 = 3.»
+- «“Al” hiçbir şeyi silmez; yalnız `tail` ilerler. A'nın baytları, üstüne yazılana kadar bellekte durur.¦“Take” erases nothing; only `tail` moves. The bytes of A stay in memory until something overwrites them.»
+- «Adım sayısı kuyruğun boyuna bağlı değildir. Bir diziyi kaydırarak yapılan kuyrukta ise her “al”, kalan bütün elemanları taşır.¦The work does not depend on the length of the queue. In a queue made by shifting an array, every “take” moves all the elements that remain.»
+
+«**Başa dönmenin bedeli.** `%` bir bölmedir ve AVR'nin bölme komutu yoktur. Ölçtük (`put`, çağrı dahil):¦**The price of going round.** `%` is a division, and the AVR has no instruction for it. We measured (`put`, call included):»
+
+| «Yazılış¦Spelling» | `SIZE` | «Darbe¦Cycles» |
+|---|---|---|
+| `(head + 1) % SIZE` | 8 | 25 |
+| `(head + 1) & (SIZE - 1)` | 8 | 22 |
+| `(head + 1) % SIZE` | 10 | «**240** = 15 µs¦**240** = 15 µs» |
+| `head + 1 == SIZE ? 0 : head + 1` | 10 | 23 |
+
+«Boy 2'nin kuvvetiyse derleyici bölmeyi kendiliğinden maskeye çevirir. Değilse son satırdaki karşılaştırmayı yaz; kesme içinde 15 µs çoktur.¦If the size is a power of 2 the compiler turns the division into a mask by itself. If not, write the comparison in the last row; 15 µs are a lot inside an interrupt.»
+:::end
+
+:::deep «Yeniden kullanılır kuyruk ve onun sınaması¦A queue to use again, and its test»
+«Her türle ve her boyla çalışan bir kuyruğu bir kez yaz, sına, sonra hep onu kullan. Burada sayaçlar 0–255 arasında serbest döner; dolu olduğunu fark boya eşit olunca anlarız, bu yüzden hiçbir yer boşa gitmez. [Şablon](lesson:02-11-template-lambda) sayesinde boy yanlışsa program derlenmez bile.¦Write a queue for every type and size once, test it, then always use that one. Here the counters run freely from 0 to 255; it is full when their difference reaches the size, so no place is wasted. Being a [template](lesson:02-11-template-lambda), it does not even compile with a wrong size.»
+
+:::run
+template <typename T, byte SIZE> class Queue {        // SIZE: 2, 4, 8 ... 128
+  static_assert(SIZE >= 2 && SIZE <= 128 && (SIZE & (SIZE - 1)) == 0, "SIZE must be a power of 2");
+  T box[SIZE];
+  byte in = 0, out = 0;                               // «0'dan 255'e serbest döner¦run freely from 0 to 255»
+public:
+  byte count() const { return in - out; }
+  bool put(const T &x) {
+    if (count() == SIZE) return false;
+    box[in++ & (SIZE - 1)] = x;
+    return true;
+  }
+  bool take(T &x) {
+    if (count() == 0) return false;
+    x = box[out++ & (SIZE - 1)];
+    return true;
+  }
+};
+
+Queue<int, 4> q;
+int failed = 0;
+
+void check(const char *what, bool ok) {
+  Serial.print(ok ? "ok     " : "WRONG  ");
+  Serial.println(what);
+  if (!ok) failed++;
+}
+
+void setup() {
+  Serial.begin(9600);
+  int x = 0;
+  check("empty: nothing to take", !q.take(x));
+  for (int i = 1; i <= 4; i++) q.put(i);
+  check("four fit into four", q.count() == 4);
+  check("the fifth is refused", !q.put(5));
+  check("first in, first out", q.take(x) && x == 1);
+  check("a place is free again", q.put(5));
+
+  bool order = true;                                  // «255'in çok ötesi: sayaçlar başa döner¦far beyond 255: the counters go round»
+  int expect = 2, next = 6;
+  for (int i = 0; i < 1000; i++) {
+    order = order && q.take(x) && x == expect++;
+    order = order && q.put(next++);
+  }
+  check("order holds for 1000 rounds", order);
+  Serial.print(failed);
+  Serial.println(" failed");
+}
+
+void loop() {}
+:::
+
+- «Sınamalar **sınırlara** bakar: boş, tam dolu, dolunun bir fazlası, sayacın başa dönüşü. Kuyruk hataları orada saklanır.¦The tests look at the **limits**: empty, exactly full, one more than full, the counter going round. That is where mistakes in queues hide.»
+- «Bu sınıfta kilit yoktur. Üretici bir kesmeyse `take`'i yukarıdaki gibi korumak gerekir.¦This class has no lock. If the producer is an interrupt, `take` has to be protected as above.»
+- «Neden en çok 128? Fark tek bayttır; boy 256 olsaydı dolu (256) ile boş (0) aynı görünürdü.¦Why 128 at most? The difference is one byte; with a size of 256, full (256) and empty (0) would look the same.»
+:::end
+
+:::deep «Yük %95 iken neden bu kadar uzun sıra olur?¦Why is the line so long at 95% load?»
+«Yük 1'in altındaysa kuyruk sonsuza büyümez. Ama olaylar **rastgele** geliyorsa ortalama sıra, yük 1'e yaklaştıkça fırlar. İşin süresi hep aynıysa bekleyenlerin ortalama sayısı (Pollaczek ve Khinchin'in bağıntısından, Little yasasıyla):¦With a load below 1 the queue does not grow without end. But if events come at **random**, the average line shoots up as the load approaches 1. If every job takes the same time, the average number waiting is (from the Pollaczek-Khinchin formula with Little's law):»
+
+:::math
+«W = λ·C² / (2·(1 − ρ))        N = λ·W = ρ² / (2·(1 − ρ))¦W = λ·C² / (2·(1 − ρ))        N = λ·W = ρ² / (2·(1 − ρ))»
+«ρ = 0,50 → 0,25     ρ = 0,80 → 1,6     ρ = 0,95 → 9,0¦ρ = 0.50 → 0.25     ρ = 0.80 → 1.6     ρ = 0.95 → 9.0»
+:::
+
+:::svg
+<svg viewBox="0 0 760 250"><path d="M80 206L720 206" fill="none" stroke="var(--dim)" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round"/><path d="M712.8 202.5L720 206L712.8 209.5" fill="none" stroke="var(--dim)" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round"/><path d="M80 206L80 22" fill="none" stroke="var(--dim)" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round"/><path d="M76.5 29.2L80 22L83.5 29.2" fill="none" stroke="var(--dim)" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round"/><text x="712" y="232" text-anchor="middle" fill="var(--dim)" font-size="14">«yük¦load»</text><text x="92" y="30" fill="var(--dim)" font-size="14">«bekleyen (ortalama)¦waiting (average)»</text><path d="M80 206L83 206L86 206L89 206L92 206L95 206L98 206L101 206L104 206L107 206L110 206L113 206L116 206L119 206L122 206L125 206L128 205.9L131 205.9L134 205.9L137 205.9L140 205.9L143 205.9L146 205.9L149 205.9L152 205.9L155 205.9L158 205.8L161 205.8L164 205.8L167 205.8L170 205.8L173 205.8L176 205.8L179 205.7L182 205.7L185 205.7L188 205.7L191 205.7L194 205.6L197 205.6L200 205.6L203 205.6L206 205.6L209 205.5L212 205.5L215 205.5L218 205.5L221 205.4L224 205.4L227 205.4L230 205.3L233 205.3L236 205.3L239 205.2L242 205.2L245 205.2L248 205.1L251 205.1L254 205.1L257 205L260 205L263 204.9L266 204.9L269 204.8L272 204.8L275 204.7L278 204.7L281 204.6L284 204.6L287 204.5L290 204.5L293 204.4L296 204.4L299 204.3L302 204.3L305 204.2L308 204.1L311 204.1L314 204L317 203.9L320 203.9L323 203.8L326 203.7L329 203.6L332 203.6L335 203.5L338 203.4L341 203.3L344 203.2L347 203.1L350 203.1L353 203L356 202.9L359 202.8L362 202.7L365 202.6L368 202.5L371 202.3L374 202.2L377 202.1L380 202L383 201.9L386 201.8L389 201.6L392 201.5L395 201.4L398 201.2L401 201.1L404 200.9L407 200.8L410 200.6L413 200.5L416 200.3L419 200.1L422 200L425 199.8L428 199.6L431 199.4L434 199.2L437 199L440 198.8L443 198.6L446 198.4L449 198.1L452 197.9L455 197.7L458 197.4L461 197.2L464 196.9L467 196.6L470 196.3L473 196.1L476 195.8L479 195.4L482 195.1L485 194.8L488 194.4L491 194.1L494 193.7L497 193.3L500 192.9L503 192.5L506 192.1L509 191.6L512 191.2L515 190.7L518 190.2L521 189.7L524 189.2L527 188.6L530 188L533 187.4L536 186.7L539 186.1L542 185.4L545 184.6L548 183.9L551 183.1L554 182.2L557 181.3L560 180.4L563 179.4L566 178.4L569 177.3L572 176.1L575 174.9L578 173.6L581 172.2L584 170.7L587 169.1L590 167.5L593 165.7L596 163.7L599 161.7L602 159.4L605 157L608 154.4L611 151.5L614 148.4L617 145L620 141.2L623 137L626 132.4L629 127.2L632 121.4L635 114.7L638 107.2L641 98.4L644 88.2L647 76.1L650 61.6L653 43.9" fill="none" stroke="var(--accent)" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/><path d="M380 206L380 202" fill="none" stroke="var(--dim)" stroke-width="1.5" stroke-dasharray="4 5" stroke-linejoin="round" stroke-linecap="round"/><circle cx="380" cy="202" r="6" fill="var(--live)"/><text x="380" y="226" text-anchor="middle" fill="var(--dim)" font-size="14">«%50¦50%»</text><path d="M560 206L560 180.4" fill="none" stroke="var(--dim)" stroke-width="1.5" stroke-dasharray="4 5" stroke-linejoin="round" stroke-linecap="round"/><circle cx="560" cy="180.4" r="6" fill="var(--live)"/><text x="560" y="226" text-anchor="middle" fill="var(--dim)" font-size="14">«%80¦80%»</text><path d="M650 206L650 61.6" fill="none" stroke="var(--dim)" stroke-width="1.5" stroke-dasharray="4 5" stroke-linejoin="round" stroke-linecap="round"/><circle cx="650" cy="61.6" r="6" fill="var(--live)"/><text x="650" y="226" text-anchor="middle" fill="var(--dim)" font-size="14">«%95¦95%»</text><text x="380" y="188" text-anchor="middle" fill="var(--ink)" font-size="14" font-weight="600">«0,25¦0.25»</text><text x="546" y="168.4" text-anchor="middle" fill="var(--ink)" font-size="14" font-weight="600">«1,6¦1.6»</text><text x="634" y="65.6" text-anchor="end" fill="var(--ink)" font-size="14" font-weight="600">«9,0¦9.0»</text></svg>
+:::
+
+«Aşağıdaki program aynı şeyi dener: her adımda rastgele bir iş gelebilir, her iş 10 adım sürer.¦The program below tries it out: at each step a job may arrive at random, and each job takes 10 steps.»
+
+:::run
+const int WORK = 10;                       // «bir işin adım sayısı¦steps per job»
+const long STEPS = 20000;
+
+void setup() {
+  Serial.begin(9600);
+  Serial.println("load %  mean waiting  longest");
+  for (int load = 50; load <= 95; load += 15) {
+    unsigned long sum = 0;
+    int waiting = 0, longest = 0, left = 0;
+    for (long s = 0; s < STEPS; s++) {
+      if (random(100 * WORK) < load) waiting++;       // «yeni iş¦a new job»
+      if (left == 0 && waiting > 0) { waiting--; left = WORK; }
+      if (left > 0) left--;
+      sum += waiting;
+      if (waiting > longest) longest = waiting;
+    }
+    Serial.print(load);
+    Serial.print("\t");
+    Serial.print((float)sum / STEPS, 2);
+    Serial.print("\t");
+    Serial.println(longest);
+  }
+}
+
+void loop() {}
+:::
+
+- «Çıkan sayılar formülden biraz sapar. Program zamanı adımlara böler (bir adımda en çok bir iş gelir; bu, ortalamayı yaklaşık %10 düşürür) ve %95'te 20 000 adım ortalama almak için kısadır: 9,0 yerine 4,6 çıkar.¦The numbers differ a little from the formula. The program cuts time into steps (at most one job per step, which lowers the average by about 10%), and at 95% load 20,000 steps are too short for an average: 4.6 comes out instead of 9.0.»
+- «**“Longest” sütununa bak:** kuyruğun boyunu ortalama değil, o belirler. %80 yükte ortalama 1,5 iken bir ara 15 olay beklemiştir.¦**Look at the column “longest”:** it decides the size of the queue, not the average. At 80% load the average is 1.5, yet at one time 15 events were waiting.»
+- «Kural: rastgele gelen olaylarda yükü %70–80'in altında tut. Bu bir alışkanlıktır, sınır değildir; ne kadar beklemeye razı olduğunu formülle hesapla.¦A rule of thumb: keep the load below 70–80% when events come at random. This is a habit, not a limit; use the formula to work out how long a wait you accept.»
+:::end
+
+:::deep «Alıştırmalar ve yanıtları¦Exercises and answers»
+«**Orta.** Kuyruk dolunca en **yeni** değil, en **eski** olay atılsın. `onChange` nasıl değişir, `take` neden artık mutlaka korunmalıdır?¦**Middle.** When the queue is full, drop the **oldest** event, not the **newest**. How does `onChange` change, and why must `take` be protected now?»
+
+«*Yanıt.* Doluysa önce `tail` bir ilerletilir, sonra her zamanki gibi yazılır:¦*Answer.* If it is full, move `tail` on by one first, then write as usual:»
+
+```
+byte next = (head + 1) % SIZE;
+if (next == tail) { tail = (tail + 1) % SIZE; lost++; }   // «en eskiyi bırak¦let the oldest go»
+box[head].what = digitalRead(2) == LOW ? 'P' : 'R';
+box[head].at = millis();
+head = next;
+```
+
+«`tail`'i artık iki taraf da yazar. `take`, `box[tail]`'i kopyalarken kesme gelirse o yer başka bir olayla dolabilir. Derste `take` zaten `noInterrupts()` ile korunduğu için olduğu gibi kalabilir; kilitsiz biçimi burada kullanılamaz.¦Now both sides write `tail`. If the interrupt comes while `take` copies `box[tail]`, that place may be filled with another event. In the lesson `take` is already protected by `noInterrupts()`, so it can stay; the version without a lock cannot be used here.»
+
+«**Zor.** Bir algılayıcı 20 ms'de bir, 115200 baud ile 100 baytlık bir paket yolluyor. Ekranı yenilemek `loop`'u 12 ms durduruyor. Uno'nun 63 baytlık alma kuyruğu yeter mi? Yetmiyorsa üç çare bul.¦**Hard.** A sensor sends a packet of 100 bytes every 20 ms at 115200 baud. Refreshing the display stops `loop` for 12 ms. Is the receive queue of the Uno with its 63 bytes enough? If not, find three cures.»
+
+:::math
+«paketin süresi = 100 · 10 / 115 200 = 8,7 ms  <  12 ms   →   paketin tümü bekleme sırasında gelebilir¦length of the packet = 100 · 10 / 115,200 = 8.7 ms  <  12 ms   →   the whole packet may arrive during the stop»
+«gereken yer: 100 bayt;  var olan: 63   →   yaklaşık 37 bayt kaybolur¦places needed: 100 bytes;  present: 63   →   about 37 bytes are lost»
+«63 bayt için en uzun duruş: 63 · 10 / 115 200 = 5,5 ms¦longest stop for 63 bytes: 63 · 10 / 115,200 = 5.5 ms»
+:::
+
+1. «**Kuyruğu büyüt:** en az 100 + 1, yani 128 bayt. Uno'nun 2048 baytlık RAM'inde bu mümkündür. AVR çekirdeğinde `SERIAL_RX_BUFFER_SIZE` derleme ayarıyla, ESP32'de `Serial.begin`'den önce `Serial.setRxBufferSize(256)` ile.¦**A larger queue:** at least 100 + 1, so 128 bytes. The Uno with its 2048 bytes of RAM can afford it. In the AVR core with the build setting `SERIAL_RX_BUFFER_SIZE`, on the ESP32 with `Serial.setRxBufferSize(256)` before `Serial.begin`.»
+2. «**İşi böl:** ekranı 5 ms'den kısa parçalarla yenile, aralarda seri hattı boşalt ([zaman bütçesi](lesson:04-07-time-budget)).¦**Cut the job up:** refresh the display in pieces shorter than 5 ms and empty the serial queue in between ([time budget](lesson:04-07-time-budget)).»
+3. «**Zamanla:** işe paket biter bitmez başla. Önce 11,3 ms sessizlik vardır, sonra kuyruk 5,5 ms daha dayanır; 12 ms'lik iş rahatça sığar. Bunun için paketin bittiğini bilmen gerekir ([zarfın uzunluğu](lesson:05-04-packet-crc)).¦**Time it:** start the job as soon as a packet ends. First there are 11.3 ms of silence, then the queue holds for another 5.5 ms; a job of 12 ms fits easily. For this you must know that the packet has ended ([the length on the envelope](lesson:05-04-packet-crc)).»
+:::end
+
+:::sources
+- E. A. Lee, S. A. Seshia, *Introduction to Embedded Systems*, «2. baskı, sürüm 2.2, bölüm 11.2 (üretici ve tüketici, Şekil 11.5) ve 11.3¦2nd edition, version 2.2, sections 11.2 (producer/consumer, Figure 11.5) and 11.3» <https://ptolemy.berkeley.edu/books/leeseshia/releases/LeeSeshia_DigitalV2_2.pdf>
+- Arduino, *ArduinoCore-avr 1.8.8*, HardwareSerial_private.h, HardwareSerial.h, «_rx_complete_irq, SERIAL_RX_BUFFER_SIZE¦_rx_complete_irq, SERIAL_RX_BUFFER_SIZE» <https://github.com/arduino/ArduinoCore-avr/blob/master/cores/arduino/HardwareSerial_private.h>
+- AVR-LibC, J. Waclawek, *Problems with Reordering Code* <https://avrdudes.github.io/avr-libc/avr-libc-user-manual/optimization.html>
+- D. Bertsekas, R. Gallager, *Data Networks*, «2. baskı, 1992, bölüm 3.2 (Little yasası), 3.5 (M/G/1, eşitlik 3.41)¦2nd edition, 1992, sections 3.2 (Little's law), 3.5 (M/G/1, equation 3.41)» <https://web.mit.edu/dimitrib/www/Queueing_Data_Nets.pdf>
+:::

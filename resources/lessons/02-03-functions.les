@@ -1,0 +1,306 @@
+track: language
+title: «Fonksiyon: işe bir ad ver¦Functions: give a job a name»
+goal: «Kendi komutunu yazabilir, ona değer verebilir ve ondan sonuç alabilirsin.¦You can write your own command, hand values to it and get a result back.»
+minutes: 15
+words: «Fonksiyon¦Function» = «Adı olan iş: adını yazınca yapılır¦A job with a name: writing the name does the job»; «Çağırmak¦To call» = «Fonksiyonun adını yazıp çalıştırmak¦Writing the name of a function to run it»; «Parametre¦Parameter» = «Fonksiyona dışarıdan verilen değer¦A value handed to the function from outside»; return = «İşi bitir ve bu sonucu geri ver¦Finish and give this result back»
+---
+«Annen “çay demle” deyince ne yapacağını bilirsin. Her seferinde “su koy, ocağı yak, bekle, çayı at…” demez. İşin bir **adı** vardır. Programda da uzun işlere ad verebilirsin. Buna **fonksiyon** denir.¦When your mother says “make tea”, you know what to do. She does not say “fill the kettle, light the stove, wait, put the tea in…” every time. The job has a **name**. In a program you can name long jobs too. Such a named job is a **function**.»
+
+«Aslında hep kullanıyordun: `digitalWrite`, `delay`, `Serial.println` başkasının yazdığı fonksiyonlardır. `setup` ve `loop` ise senin yazdıkların; onları kart çağırır.¦You have used them all along: `digitalWrite`, `delay` and `Serial.println` are functions written by others. `setup` and `loop` are functions written by you; the board calls them.»
+
+:::svg
+<svg viewBox="0 0 760 196">
+<rect x="270" y="46" width="230" height="110" rx="14" fill="var(--on)" stroke="var(--accent)" stroke-width="2.5"/>
+<text x="385" y="86" text-anchor="middle" fill="var(--ink)" font-size="20" font-weight="600">«ortalama¦average»</text><text x="385" y="118" text-anchor="middle" fill="var(--dim)" font-size="16" font-family="Consolas, monospace">(a + b) / 2</text>
+<g fill="var(--side)" stroke="var(--line)" stroke-width="2"><rect x="70" y="52" width="80" height="40" rx="8"/><rect x="70" y="110" width="80" height="40" rx="8"/><rect x="600" y="80" width="80" height="42" rx="8" stroke="var(--good)"/></g>
+<g fill="var(--ink)" font-size="19" font-weight="600" text-anchor="middle"><text x="110" y="79">10</text><text x="110" y="137">20</text><text x="640" y="108" fill="var(--good)">15</text></g>
+<g stroke="var(--dim)" stroke-width="2.5" fill="none"><path d="M154 72H262M254 65l8 7-8 7"/><path d="M154 130H262M254 123l8 7-8 7"/></g><path d="M504 101H592M584 94l8 7-8 7" stroke="var(--good)" stroke-width="3" fill="none"/>
+<g fill="var(--ink)" font-size="15" text-anchor="middle"><text x="208" y="62">a</text><text x="208" y="120">b</text><text x="546" y="90">return</text></g>
+<g fill="var(--dim)" font-size="14" text-anchor="middle"><text x="110" y="180">«girenler: parametreler¦in: the parameters»</text><text x="640" y="180">«çıkan: sonuç¦out: the result»</text></g>
+</svg>
+:::
+
+## «Nasıl yazılır?¦How is it written?»
+
+```
+int «ortalama¦average»(int a, int b) {
+  return (a + b) / 2;
+}
+```
+
+- «Baştaki `int`: geri verilen sonucun türü. Sonuç yoksa `void` (boş) yazılır.¦The first `int`: the type of the result. If there is no result, write `void` (empty).»
+- «`(int a, int b)`: girenler. Her birinin kendi türü ve adı vardır.¦`(int a, int b)`: what goes in. Each has its own type and name.»
+- «`return`: sonucu ver ve **hemen** çık. Altındaki satırlar yapılmaz.¦`return`: give the result and leave **at once**. Lines below it are not done.»
+
+«Yazmak yetmez; **çağırmazsan** hiç çalışmaz. Çağırınca kart işaretini bırakır, fonksiyona gider ve bitince tam kaldığı yere döner:¦Writing it is not enough; if you never **call** it, it never runs. On a call the board leaves a bookmark, goes to the function, and returns to exactly the same place:»
+
+:::svg
+<svg viewBox="0 0 760 236">
+<g fill="var(--side)" stroke="var(--line)" stroke-width="2"><rect x="20" y="40" width="240" height="176" rx="12"/><rect x="500" y="40" width="240" height="176" rx="12"/></g>
+<g fill="var(--dim)" font-size="15"><text x="20" y="28">loop</text><text x="500" y="28">«goz_kirp¦blink»</text></g>
+<g fill="var(--ink)" font-size="15" font-family="Consolas, monospace"><text x="40" y="92" font-weight="600">«goz_kirp(3, 100);¦blink(3, 100);»</text><text x="40" y="172">delay(700);</text><text x="520" y="92">«kez = 3¦times = 3»</text><text x="520" y="118">ms = 100</text><text x="520" y="146">for (...) { ... }</text><text x="520" y="190">}</text></g>
+<path d="M268 86H490M481 78l9 8-9 8" stroke="var(--good)" stroke-width="3" fill="none"/><path d="M490 184H380V166H150M159 158l-9 8 9 8" stroke="var(--live)" stroke-width="3" fill="none"/>
+<text x="380" y="74" text-anchor="middle" fill="var(--good)" font-size="14">«1. git, değerleri götür¦1. go, take the values»</text><text x="380" y="152" text-anchor="middle" fill="var(--ink)" font-size="14">«2. bitince buraya dön¦2. when done, come back»</text>
+</svg>
+:::
+
+## «Dene¦Try it»
+
+:::run
+void «goz_kirp¦blink»(int «kez¦times», int ms) {
+  for (int i = 0; i < «kez¦times»; i++) {
+    digitalWrite(13, HIGH);
+    delay(ms);
+    digitalWrite(13, LOW);
+    delay(ms);
+  }
+}
+
+int «ortalama¦average»(int a, int b) {
+  return (a + b) / 2;
+}
+
+void setup() {
+  pinMode(13, OUTPUT);
+  Serial.begin(9600);
+}
+
+void loop() {
+  Serial.println(«ortalama¦average»(10, 20));   // «sonuç doğrudan yazdırılır¦the result is printed directly»
+  «goz_kirp¦blink»(3, 100);                   // «aynı iş, farklı değerler¦same job, different values»
+  delay(700);
+  «goz_kirp¦blink»(1, 500);
+  delay(700);
+}
+:::
+
+## «Baştan sona bir örnek: büyük işi parçala¦An example from start to end: cut a big job into pieces»
+«İstek: sürgünün yerini ekranda bir **çubuk** olarak görmek. Bunu tek parça yazmaya kalkarsan kafan karışır. Önce kendine sor: hangi küçük işler var ve her biri ötekine ne verir?¦The wish: see the position of the slider as a **bar** on the screen. If you try to write it in one piece, you get lost. First ask yourself: which small jobs are there, and what does each hand to the next?»
+
+:::svg
+<svg viewBox="0 0 760 220">
+<g fill="var(--side)" stroke-width="2.5"><rect x="250" y="20" width="260" height="56" rx="10" stroke="var(--accent)"/><rect x="40" y="136" width="260" height="60" rx="10" stroke="var(--good)"/><rect x="460" y="136" width="260" height="60" rx="10" stroke="var(--live)"/></g>
+<g fill="var(--ink)" font-size="17" font-weight="600" text-anchor="middle" font-family="Consolas, monospace"><text x="380" y="54">loop</text><text x="170" y="162">«yuzdeOku()¦readPercent()»</text><text x="590" y="162">«cubukCiz(n)¦drawBar(n)»</text></g>
+<g fill="var(--dim)" font-size="14" text-anchor="middle"><text x="170" y="184">«A0'ı oku, 0 … 100'e çevir¦read A0, turn it into 0 … 100»</text><text x="590" y="184">«n tane # yaz¦write n times #»</text></g>
+<g stroke-width="2.5" fill="none"><path d="M190 132L286 82M282 92l4-10-11 0" stroke="var(--good)"/><path d="M474 82L570 132M559 132l11 0-4-10" stroke="var(--live)"/></g>
+<text x="196" y="104" text-anchor="end" fill="var(--good)" font-size="15">«yüzde, örneğin 60¦percent, say 60»</text><text x="562" y="104" fill="var(--ink)" font-size="15">«uzunluk, 60 / 4 = 15¦length, 60 / 4 = 15»</text>
+</svg>
+:::
+
+:::run A0
+int «yuzdeOku¦readPercent»() {                 // «girdi yok, sonuç var¦nothing goes in, a result comes out»
+  return analogRead(A0) * 100L / 1023;
+}
+
+void «cubukCiz¦drawBar»(int «uzunluk¦length») {        // «girdi var, sonuç yok¦something goes in, no result»
+  for (int i = 0; i < «uzunluk¦length»; i++) Serial.print('#');
+}
+
+void setup() {
+  Serial.begin(9600);
+}
+
+void loop() {
+  int «yuzde¦percent» = «yuzdeOku¦readPercent»();
+  «cubukCiz¦drawBar»(«yuzde¦percent» / 4);                // «en çok 25 işaret¦25 signs at most»
+  Serial.print(' ');
+  Serial.println(«yuzde¦percent»);
+  delay(300);
+}
+:::
+
+«`loop` artık bir cümle gibi okunuyor: yüzdeyi oku, çubuğu çiz, sayıyı yaz. Yarın sürgünün yerine başka bir algılayıcı gelirse yalnız `yuzdeOku` değişir.¦Now `loop` reads like a sentence: read the percentage, draw the bar, write the number. If another sensor replaces the slider tomorrow, only `readPercent` changes.»
+
+:::note
+«Fonksiyonun adı **ne yaptığını** söylesin ve yalnız onu yapsın. Adında “ve” geçiyorsa (`oku_ve_yazdir`) büyük olasılıkla iki fonksiyondur.¦Let the name say **what it does**, and let it do only that. If there is an “and” in the name (`read_and_print`), it probably is two functions.»
+:::
+
+:::task
+«`int buyuk_olan(int a, int b)` fonksiyonunu yaz: iki sayıdan büyüğünü geri versin. Sonra `Serial.println(buyuk_olan(7, 12));` ile dene. İkisi eşitse ne vermeli?¦Write the function `int bigger(int a, int b)` that gives back the larger of two numbers. Try it with `Serial.println(bigger(7, 12));`. What should it give when both are equal?»
+:::
+
+## «Sık yapılan hatalar¦Common mistakes»
+| «Belirti¦What you see» | «Neden¦Cause» | «Çare¦Cure» |
+|---|
+| «Sonuç saçma: 52¦The result is nonsense: 52» | «her yolda `return` yok: `if (a > b) return a;` yazılmış, gerisi unutulmuş¦not every way ends in `return`: `if (a > b) return a;` is there, the rest was forgotten» | «son satıra `return b;`; derleyicinin “control reaches end” uyarısını oku¦add `return b;` as the last line; read the warning “control reaches end”» |
+| «Hiçbir şey olmuyor¦Nothing happens» | «`goz_kirp;` parantezler yok, yalnız adı anılmış¦`blink;` has no brackets; it is only named» | `«goz_kirp¦blink»();` |
+| «Sayı değişmiyor¦The number does not change» | «`iki_kati(a);` sonucu kimse almamış¦`twice(a);` and nobody took the result» | `a = «iki_kati¦twice»(a);` |
+| a function-definition is not allowed here | «fonksiyon `setup`'ın içine yazılmış¦the function was written inside `setup`» | «kapanan `}`'den sonraya taşı¦move it behind the closing `}`» |
+
+:::quiz «void artir(int x) { x = x + 1; }   int a = 5;   artir(a);   Şimdi a kaçtır?¦void increase(int x) { x = x + 1; }   int a = 5;   increase(a);   What is a now?»
+- [ ] 6 => «x, a'nın kendisi değil **kopyasıdır**. Kopya 6 oldu ve fonksiyon bitince yok oldu.¦x is not a itself but a **copy**. The copy became 6 and vanished when the function ended.»
+- [x] 5 => «Evet. Değeri dışarı almak için `return` gerekir: `a = artir(a);`¦Yes. To get the value out you need `return`: `a = increase(a);`»
+- [ ] «Hata verir; adları farklı.¦An error; the names differ.» => «İçerideki ad dışarıdakinden bağımsızdır. Aynı adı bile kullansan iki ayrı kutu olurdu.¦The name inside is independent of the one outside. Even with the same name they would be two boxes.»
+:::
+
+:::quiz «Fonksiyonu yazdın, hata yok ama hiçbir şey olmuyor. En olası neden?¦You wrote a function, there is no error, but nothing happens. What is the most likely reason?»
+- [x] «Hiçbir yerden çağrılmıyor.¦It is never called.» => «Doğru. Tarif rafta duruyor, ama kimse “çay demle” demedi.¦Right. The recipe is on the shelf, but nobody said “make tea”.»
+- [ ] «Fonksiyonlar kendiliğinden, sırayla çalışır; sırası gelmedi.¦Functions run by themselves in order; its turn has not come.» => «Kart yalnız `setup` ve `loop`'u kendi çağırır. Gerisini sen çağırırsın.¦The board itself calls only `setup` and `loop`. You call the rest.»
+- [ ] «void yazıldığı için.¦Because it says void.» => «`void` yalnız “geri sonuç vermez” demektir; iş yine yapılır.¦`void` only means “gives nothing back”; the job is still done.»
+:::
+
+## «Kısaca¦In short»
+- «Fonksiyon, adı olan bir iştir; adını parantezle yazınca yapılır.¦A function is a job with a name; writing the name with brackets does the job.»
+- «Girenler kopyadır, çıkan sonuç `return` ile gelir.¦What goes in is a copy; what comes out comes with `return`.»
+- «İş bitince kart tam kaldığı yere döner.¦When the job is done, the board returns to exactly where it was.»
+- «Büyük işi küçük adlara böl; her fonksiyon tek iş yapsın.¦Cut a big job into small names; let every function do one job.»
+
+:::deep «Çağrı düzeni: değerler nereden geçer?¦The calling convention: where do the values travel?»
+«Çağıran ile çağrılan ayrı ayrı derlenebilir. Bu yüzden değerlerin nerede taşınacağı sabit bir anlaşmadır (ABI). avr-gcc'de parametreler R25'ten aşağı doğru **yazmaçlara** konur; her biri çift sayıda bayta yuvarlanır, R8'in altına inecek olan yığına gider. 8 bayta kadar sonuç da aynı yazmaçlarla döner.¦The caller and the called function may be compiled separately. So the place where values travel is a fixed agreement (the ABI). With avr-gcc the parameters go into **registers** from R25 downwards; each is rounded up to an even number of bytes, and whatever would go below R8 is put on the stack. Results up to 8 bytes come back in the same registers.»
+
+| `int func(char a, long b)` | «Yazmaç¦Register» |
+|---|
+| a (1 «bayt, 2'ye yuvarlanır¦byte, rounded to 2») | R24 |
+| b (4 «bayt¦bytes») | R20 – R23 («düşük bayt R20'de¦low byte in R20») |
+| «sonuç¦result» (2 «bayt¦bytes») | R24, R25 |
+
+- «**Çağrılanın serbestçe bozabildikleri:** R18 – R27, R30, R31. Çağıran, oradaki değerini korumak istiyorsa kendisi saklar.¦**The called function may destroy** R18 to R27, R30 and R31. If the caller needs those values, it saves them itself.»
+- «**Geri vermek zorunda oldukları:** R2 – R17, R28, R29. Kullanırsa girişte yığına koyar, çıkışta geri alır.¦**It must give back** R2 to R17, R28 and R29. If it uses them, it pushes them on entry and pops them on exit.»
+
+:::math
+«CALL 4 darbe + RET 4 darbe = 8 darbe = 0,5 µs (16 MHz)¦CALL 4 cycles + RET 4 cycles = 8 cycles = 0.5 µs (16 MHz)»
+«ölçülen: r = add(q, 3) ile r = q + 3 arasındaki fark 8 darbe¦measured: r = add(q, 3) takes 8 cycles more than r = q + 3»
+:::
+
+«Küçük fonksiyonlarda derleyici çağrıyı kaldırıp gövdeyi yerine koyar (inlining) ve bu bedel de yok olur. Bu yüzden “hız için fonksiyon yazmıyorum” çoğu zaman boş bir gerekçedir. `inline` sözcüğü derleyici için yalnız bir öneridir; kesin olan etkisi, tanımın birden çok derleme biriminde bulunabilmesidir ([dcl.inline]).¦For small functions the compiler removes the call and puts the body in its place (inlining), and even this cost disappears. “I write no functions, for speed” is therefore mostly an empty reason. The word `inline` is only a suggestion to the compiler; its firm effect is that the definition may appear in several translation units ([dcl.inline]).»
+:::end
+
+:::deep «Yığın çerçevesi: iç içe çağrıların bıraktığı iz¦The stack frame: the trail of nested calls»
+«Her çağrı yığında bir **çerçeve** açar: dönüş adresi (2 bayt), geri verilecek yazmaçlar ve yazmaçlara sığmayan yerel değişkenler. Bu program kendini beş kez çağırır ve yığın işaretçisini (SP) yazdırır:¦Every call opens a **frame** on the stack: the return address (2 bytes), the registers to give back, and local variables that do not fit into registers. This program calls itself five times and prints the stack pointer (SP):»
+
+:::run
+void inner(byte n) {
+  volatile byte box[4];
+  box[0] = n;
+  box[3] = n;
+  Serial.print(box[0]);
+  Serial.print(": SP = 0x");
+  Serial.println(SP, HEX);
+  if (n < 5) inner(n + 1);
+  box[1] = box[3];               // «çağrıdan sonra da iş var¦there is work left after the call»
+}
+
+void setup() {
+  Serial.begin(9600);
+  inner(1);
+}
+
+void loop() {
+}
+:::
+
+:::svg
+<svg viewBox="0 0 760 190">
+<g fill="var(--ink)" font-size="15" text-anchor="middle" font-weight="600"><text x="209" y="24">inner(1)</text><text x="551" y="24">inner(2)</text></g>
+<g stroke="var(--line)" stroke-width="1.5"><rect x="38" y="40" width="76" height="48" fill="var(--live)" fill-opacity="0.45"/><rect x="114" y="40" width="114" height="48" fill="var(--on)"/><rect x="228" y="40" width="152" height="48" fill="var(--side)"/><rect x="380" y="40" width="76" height="48" fill="var(--live)" fill-opacity="0.45"/><rect x="456" y="40" width="114" height="48" fill="var(--on)"/><rect x="570" y="40" width="152" height="48" fill="var(--side)"/></g>
+<path d="M76 40V88M152 40V88M190 40V88M266 40V88M304 40V88M342 40V88M418 40V88M494 40V88M532 40V88M608 40V88M646 40V88M684 40V88" stroke="var(--line)" stroke-width="1"/><path d="M380 32V94" stroke="var(--accent)" stroke-width="3"/>
+<g fill="var(--ink)" font-size="13" text-anchor="middle"><text x="76" y="110">«dönüş adresi¦return address»</text><text x="171" y="110">R17 R28 R29</text><text x="304" y="110">box[4]</text><text x="418" y="110">«dönüş adresi¦return address»</text><text x="513" y="110">R17 R28 R29</text><text x="646" y="110">box[4]</text></g>
+<g stroke="var(--dim)" stroke-width="1.5" fill="none"><path d="M38 128H380M46 123l-8 5 8 5M372 123l8 5-8 5"/><path d="M380 128H722M388 123l-8 5 8 5M714 123l8 5-8 5"/></g>
+<g fill="var(--ink)" font-size="14" text-anchor="middle"><text x="209" y="148">«2 + 3 + 4 = 9 bayt¦2 + 3 + 4 = 9 bytes»</text><text x="551" y="148">«9 bayt¦9 bytes»</text></g>
+<text x="38" y="178" fill="var(--dim)" font-size="13">0x08FD</text><text x="722" y="178" text-anchor="end" fill="var(--dim)" font-size="13">«adres küçülür →¦addresses go down →»</text>
+</svg>
+:::
+
+«SP her düzeyde 9 azalır. Makine kodu da bunu doğrular: 2 bayt dönüş adresi, üç `push` ve `box` için ikişer bayt yer açan iki `rcall .+0`. Buradan özyinelemenin sınırı hesaplanır:¦SP falls by 9 at every level. The machine code confirms it: 2 bytes of return address, three `push`, and two `rcall .+0` that make 2 bytes of room each for `box`. From this follows the limit of the recursion:»
+
+:::math
+«en çok derinlik ≈ (2048 − .data − .bss) / çerçeve = (2048 − 32 − 166) / 9 ≈ 205¦greatest depth ≈ (2048 − .data − .bss) / frame = (2048 − 32 − 166) / 9 ≈ 205»
+:::
+
+«Gerçek sınır daha küçüktür: en içteki fonksiyonun çağırdıkları ve araya giren kesme de yığın ister. Donanım taşmayı bildirmez; ne kadar yer kaldığını [yığın ve öbek](lesson:06-09-stack-heap) dersinde ölçersin. NASA JPL'den Holzmann'ın güvenlik için kritik kod kurallarının ilki bu yüzden özyinelemeyi yasaklar: derinlik, program çalışmadan önce kanıtlanabilmelidir.¦The real limit is lower: what the innermost function calls, and any interrupt in between, need stack too. The hardware does not report an overflow; in the lesson [stack and heap](lesson:06-09-stack-heap) you measure how much room is left. The first of the rules for safety-critical code by Holzmann (NASA JPL) therefore forbids recursion: the depth must be provable before the program runs.»
+
+- «**Parametrelerin hesaplanma sırası belli değildir** ([expr.call]). `f(oku(), oku())` yazarsan hangi okumanın önce yapılacağını derleyici seçer. Önce değişkenlere al.¦**The order in which arguments are worked out is not fixed** ([expr.call]). In `f(read(), read())` the compiler chooses which reading comes first. Store them in variables before the call.»
+- «**Yerel değişkenin adresini geri verme:** çerçeve kapanınca o yer başkasınındır.¦**Never return the address of a local variable:** when the frame closes, the place belongs to somebody else.»
+- «**Yeniden girilebilirlik:** içinde `static` ya da genel değişken değiştiren bir fonksiyonu önlem almadan hem ana programdan hem kesmeden çağırma; ikisi aynı kutuyu bozar.¦**Re-entrancy:** do not call a function that changes `static` or global variables from both the main program and an interrupt without protection; they would spoil the same box.»
+:::end
+
+:::deep «Aynı ad, farklı işler: aşırı yükleme ve adın gerçek hâli¦One name, different jobs: overloading, and what the name really looks like»
+«`Serial.println` hem sayı hem harf hem metin yazar. Bu tek fonksiyon değildir; aynı adı taşıyan bir ailedir (overloading). Derleyici, verdiğin değerin **türüne** bakıp hangisinin çağrılacağını seçer ([over.match]).¦`Serial.println` writes numbers, letters and texts. It is not one function but a family with the same name (overloading). The compiler looks at the **type** of the value you hand over and chooses which one to call ([over.match]).»
+
+:::run
+void show(int x)         { Serial.print("int   "); Serial.println(x); }
+void show(char c)        { Serial.print("char  "); Serial.println(c); }
+void show(float f)       { Serial.print("float "); Serial.println(f); }
+void show(const char *s) { Serial.print("text  "); Serial.println(s); }
+
+void setup() {
+  Serial.begin(9600);
+  show(65);
+  show('A');
+  show(6.5f);
+  show("65");
+}
+
+void loop() {
+}
+:::
+
+«Bağlayıcı ise tür bilmez, yalnız ad eşler. Bu yüzden derleyici türleri adın içine yazar (name mangling). `int average(int, int)` makine kodunda `_Z7averageii` adını taşır: `_Z`, 7 harfli ad, sonra girenlerin türleri (`i` = int). Sonuç türü bu adda yoktur. Seçim de yalnız girenlere bakılarak yapılır; bu yüzden dil, yalnız sonucu farklı iki fonksiyonu yan yana kabul etmez.¦The linker knows no types; it only matches names. So the compiler writes the types into the name (name mangling). In machine code `int average(int, int)` is called `_Z7averageii`: `_Z`, a name of 7 letters, then the types that go in (`i` = int). The type of the result is not part of it. The choice, too, looks only at what goes in; the language therefore does not accept two functions that differ only in their result.»
+
+- «**Belirsizlik:** yalnız `show(int)` ve `show(float)` varken `show(6.5)` derlenmez: “call of overloaded 'show(double)' is ambiguous”. 6.5 bir `double`'dır; iki aday da eşit uzaklıktadır. `6.5f` yaz.¦**Ambiguity:** with only `show(int)` and `show(float)` in place, `show(6.5)` does not compile: “call of overloaded 'show(double)' is ambiguous”. 6.5 is a `double`, and both candidates are equally far away. Write `6.5f`.»
+- «**Varsayılan değer:** `void beep(int pin, int ms = 100, int times = 1)` üç biçimde çağrılır: `beep(8)`, `beep(8, 50)`, `beep(8, 50, 3)`. Boş bırakılan hep sondan eksilir; ortadaki atlanamaz.¦**Default values:** `void beep(int pin, int ms = 100, int times = 1)` can be called in three ways: `beep(8)`, `beep(8, 50)`, `beep(8, 50, 3)`. You can leave out values only from the end, never one in the middle.»
+- «**`extern "C"`:** C dilinde ad değiştirilmez. Bir `.c` dosyasındaki fonksiyonu C++'tan çağırırken bildirimini `extern "C"` içine al; yoksa bağlayıcı `_Z…` adını arar ve [“undefined reference”](lesson:02-10-files) der.¦**`extern "C"`:** C does not change names. To call a function of a `.c` file from C++, put its declaration into `extern "C"`; otherwise the linker looks for the `_Z…` name and says [“undefined reference”](lesson:02-10-files).»
+:::end
+
+:::deep «Başka işlemcilerde çağrı¦Calls on other processors»
+«Anlaşma her ailede aynı soruları yanıtlar, ama yanıtlar değişir. Tablo belgelerden ve üç derleyicinin çıktısından derlendi:¦The agreement answers the same questions in every family, but the answers differ. The table comes from the documents and from the output of three compilers:»
+
+| | AVR (Uno) | Arm (RP2040, STM32) | Xtensa (ESP32) | RISC-V (ESP32-C3) |
+|---|
+| «Girenler¦Arguments» | «R25'ten R8'e, 18 bayt¦R25 down to R8, 18 bytes» | r0 – r3 | a2 – a7 | a0 – a7 |
+| «Yazmaca sığan `int`¦`int` that fit into registers» | 9 | 4 | 6 | 8 |
+| «Sonuç¦Result» | R24, R25 | r0 | a2 | a0 |
+| «Dönüş adresi¦Return address» | «hemen yığına¦straight to the stack» | «LR yazmacı¦register LR» | «a0 yazmacı¦register a0» | «ra yazmacı¦register ra» |
+
+- «**Yaprak fonksiyon ucuzdur.** Başkasını çağırmayan küçük bir fonksiyon Arm ve RISC-V'de yığına hiç dokunmadan döner, çünkü dönüş adresi yazmaçtadır. İçinden başka çağrı yapınca `push {r4, lr}` ile yığına konur.¦**A leaf function is cheap.** On Arm and RISC-V a small function that calls nobody returns without touching the stack, because its return address is in a register. Once it makes a call itself, `push {r4, lr}` puts it on the stack.»
+- «**ESP32'nin penceresi.** Her çağrı yazmaç dosyasında pencereyi kaydırır; çağrılan kendine yeni yazmaçlar bulur, saklama gerekmez. Pencereler bitince donanım bir istisna üretir ve eskiler yığına yazılır. Bu yüzden derin bir çağrı ara sıra, beklenmedik anda uzar.¦**The window of the ESP32.** Every call moves a window over the register file; the called function finds fresh registers, and nothing has to be saved. When the windows run out, the hardware raises an exception and the old ones are written to the stack. So a deep call takes longer now and then, at a moment you do not expect.»
+- «**Ders:** çok sayıda parametre yazmaçlardan taşar ve yığından okunur. Birbirine ait dört beş değeri tek bir [struct](lesson:02-07-struct-enum) yapıp referansla vermek hem okunur hem hızlıdır.¦**The lesson:** many parameters overflow the registers and are read from the stack. Putting four or five values that belong together into one [struct](lesson:02-07-struct-enum) and passing it by reference is both readable and fast.»
+- «**Unutulan `return`** ESP32 paketinde uyarı değil hatadır (`-Werror=return-type`). Uno'da derlenen kod orada bu yüzden durabilir.¦**A forgotten `return`** is an error, not a warning, in the ESP32 package (`-Werror=return-type`). Code that builds for the Uno may stop there for this reason.»
+:::end
+
+:::deep «Alıştırmalar ve yanıtları¦Exercises and answers»
+«**Orta.** `long power(int base, byte exponent)` fonksiyonunu döngüyle yaz: `power(2, 10)` 1024, `power(10, 0)` 1 versin. 10'un hangi kuvveti artık `long`'a sığmaz?¦**Middle.** Write `long power(int base, byte exponent)` with a loop: `power(2, 10)` gives 1024 and `power(10, 0)` gives 1. Which power of 10 no longer fits into a `long`?»
+
+```
+long power(int base, byte exponent) {
+  long result = 1;                                    // base to the power 0
+  for (byte i = 0; i < exponent; i++) result *= base;
+  return result;
+}
+```
+
+«**Yanıt.** 10⁹ sığar, 10¹⁰ sığmaz: simüle edilen kart 1410065408 yazdı (10¹⁰'un 2³²'ye bölümünden kalan). Buna güvenme: işaretli taşma [tanımsızdır](lesson:02-01-types). İlk değerin 1 olması 0. kuvveti kendiliğinden doğru yapar.¦**Answer.** 10⁹ fits, 10¹⁰ does not: the simulated board printed 1410065408 (the remainder of 10¹⁰ divided by 2³²). Do not rely on that: signed overflow is [undefined](lesson:02-01-types). Starting with 1 makes the power 0 right by itself.»
+
+«**Zor.** İki sayının en büyük ortak böleni için Öklid'in kuralı şudur: b sıfırsa yanıt a'dır; değilse aynı soruyu b ve a % b için sor. Bunu kendini çağıran bir fonksiyonla yaz. gcd(1071, 462) kaç çağrıda biter ve ne kadar yığın yer?¦**Hard.** Euclid's rule for the greatest common divisor of two numbers: if b is zero, the answer is a; otherwise ask the same question for b and a % b. Write it as a function that calls itself. In how many calls does gcd(1071, 462) finish, and how much stack does it take?»
+
+```
+unsigned int gcd(unsigned int a, unsigned int b) {
+  if (b == 0) return a;
+  return gcd(b, a % b);        // 1071,462 -> 462,147 -> 147,21 -> 21,0 : four calls, answer 21
+}
+```
+
+«**Yanıt.** Dört çağrı, sonuç 21. Yığını ölçtük:¦**Answer.** Four calls, result 21. We measured the stack:»
+
+| «Derleme¦Build» | «4 çağrı¦4 calls» | «22 çağrı (28657, 17711)¦22 calls (28657, 17711)» |
+|---|
+| `-Os` («olağan¦normal») | «2 bayt¦2 bytes» | «2 bayt¦2 bytes» |
+| `-Os -fno-optimize-sibling-calls` | «8 bayt¦8 bytes» | «44 bayt¦44 bytes» |
+| `-O0` | «32 bayt¦32 bytes» | «176 bayt¦176 bytes» |
+
+«Şaşırtıcı olan ilk satırdır: çağrı sayısı arttı, yığın büyümedi. Kendini çağırmak fonksiyonun **son işiyse** (tail call) eski çerçeveye artık gerek yoktur; derleyici çağrıyı bir atlamaya, yani döngüye çevirir. Bir üstteki `inner` örneğinde çağrıdan sonra iş kaldığı için bu olamadı. Dikkat: bu bir eniyilemedir, dilin sözü değildir. Yığının sınırlı olduğu yerde döngüyü kendin yaz.¦The surprise is the first line: more calls, but no more stack. If calling itself is the **last thing** a function does (a tail call), its old frame is no longer needed, and the compiler turns the call into a jump, in other words a loop. In the example `inner` above this was impossible, because work was left after the call. Mind you: this is an optimisation, not a promise of the language. Where the stack is tight, write the loop yourself.»
+:::end
+
+:::sources
+- GCC Wiki, *avr-gcc*, “Register Layout”, “Frame Layout”, “Calling Convention” <https://gcc.gnu.org/wiki/avr-gcc>
+- ISO C++, *Working Draft*, [expr.call], «parametrelerin sırası¦order of argument evaluation» <https://eel.is/c++draft/expr.call>
+- ISO C++, *Working Draft*, [dcl.inline], «inline'ın anlamı¦meaning of inline» <https://eel.is/c++draft/dcl.inline>
+- ISO C++, *Working Draft*, [over.match], «aday fonksiyonlardan seçim¦choosing among the candidates» <https://eel.is/c++draft/over.match>
+- *Itanium C++ ABI*, 5.1 “External Names (a.k.a. Mangling)” <https://itanium-cxx-abi.github.io/cxx-abi/abi.html>
+- Arm, *Procedure Call Standard for the Arm Architecture* (AAPCS32), “Core registers”, “Subroutine Calls”, “Parameter Passing” <https://github.com/ARM-software/abi-aa/blob/main/aapcs32/aapcs32.rst>
+- RISC-V International, *RISC-V Calling Conventions* <https://github.com/riscv-non-isa/riscv-elf-psabi-doc/blob/master/riscv-cc.adoc>
+- Espressif, *Overview of Xtensa ISA*, 2021, «1.3 ve 1.4 (yazmaç penceresi)¦1.3 and 1.4 (register window)» <https://dl.espressif.com/github_assets/espressif/xtensa-isa-doc/releases/download/latest/Xtensa.pdf>
+- GCC, *Using the GNU Compiler Collection 7.3*, “Optimize Options”, -foptimize-sibling-calls <https://gcc.gnu.org/onlinedocs/gcc-7.3.0/gcc/Optimize-Options.html>
+- G. J. Holzmann, *The Power of Ten: Rules for Developing Safety Critical Code*, NASA JPL, «kural 1 ve gerekçesi¦rule 1 and its rationale» <https://spinroot.com/gerard/pdf/P10.pdf>
+- Microchip, *AVR Instruction Set Manual*, DS40002198B, «bölüm 4 (CALL, RET, PUSH, POP)¦section 4 (CALL, RET, PUSH, POP)» <https://ww1.microchip.com/downloads/en/DeviceDoc/AVR-InstructionSet-Manual-DS40002198.pdf>
+:::

@@ -1,0 +1,189 @@
+{
+ "_": "Board packages that do not work with the engine as they are, and what the app does about it. needs: packages whose tools they use without saying so. lists: package lists that must be known, too. properties: settings for every build. c: the package compiles C only. own: its programs are written with commands of its own. hide: boards whose files are missing in the package. An entry vendor:architecture:board is for one board. patch: file, text, better text. sums: checksums of files whose list has none. gone: files that cannot be had any more, or that do not match the checksum of their list; the package is not offered.",
+ "sduino:stm8": {
+  "needs": [
+   "arduino:avr"
+  ],
+  "c": true,
+  "properties": [
+   "recipe.preproc.macros=\"{compiler.path}/sdcpp\" -nostdinc -std=c11 -D__SDCC_STACK_AUTO -D__SDCC_CHAR_UNSIGNED -D__SDCC_MODEL_MEDIUM -D__SDCC_INT_LONG_REENT -D__SDCC_FLOAT_REENT -D__SDCC=3_9_1 -D__SDCC_VERSION_MAJOR=3 -D__SDCC_VERSION_MINOR=9 -D__SDCC_VERSION_PATCH=1 -D__SDCC_REVISION=11242 -D__SDCC_stm8 -D__STDC_NO_COMPLEX__=1 -D__STDC_NO_THREADS__=1 -D__STDC_NO_ATOMICS__=1 -D__STDC_NO_VLA__=1 -Ddouble=float -DUSE_STDINT -D__PROG_TYPES_COMPAT__ -D{build.mcu} -DF_CPU={build.f_cpu} -DARDUINO={runtime.ide.version} -DARDUINO_{build.board} -DARDUINO_ARCH_{build.arch} {compiler.cpp.extra_flags} {build.extra_flags} {includes} {compiler.systemincludes} \"{source_file}\" -o \"{preprocessed_file_path}\""
+  ]
+ },
+ "Olimex:pic": {
+  "lists": [
+   "https://github.com/chipKIT32/chipKIT-core/raw/master/package_chipkit_index.json"
+  ]
+ },
+ "CircuitneatoBoards:megaavr": {
+  "lists": [
+   "https://drazzy.com/package_drazzy.com_index.json"
+  ]
+ },
+ "CircuitneatoBoards:stm32": {
+  "lists": [
+   "https://github.com/stm32duino/BoardManagerFiles/raw/main/package_stmicroelectronics_index.json"
+  ]
+ },
+ "FemtoCow-attiny:avr": {
+  "properties": [
+   "recipe.ar.pattern=\"{compiler.path}{compiler.ar.cmd}\" {compiler.ar.flags} {compiler.ar.extra_flags} \"{archive_file_path}\" \"{object_file}\"",
+   "recipe.c.combine.pattern=\"{compiler.path}{compiler.c.elf.cmd}\" {compiler.c.elf.flags} -mmcu={build.mcu} {compiler.c.elf.extra_flags} -o \"{build.path}/{build.project_name}.elf\" {object_files} \"{archive_file_path}\" \"-L{build.path}\" -lm"
+  ]
+ },
+ "RiddleAndCode:avr": {
+  "hide": [
+   "256RFR2ZBITXPRO",
+   "256RFR2ZBIT"
+  ]
+ },
+ "Elektor:avr": {
+  "properties": [
+   "compiler.path={runtime.tools.avr-gcc-7.3.0-atmel3.6.1-arduino7.path}/bin/"
+  ]
+ },
+ "alorium:avr": {
+  "properties": [
+   "compiler.path={runtime.tools.avr-gcc-7.3.0-atmel3.6.1-arduino7.path}/bin/"
+  ]
+ },
+ "ardhat:avr": {
+  "properties": [
+   "build.extra_flags=-DDDRA=DDRB -DPORTA=PORTB -DPINA=PINB"
+  ]
+ },
+ "rakwireless:nrf52:WisCoreRAK4600Board": {
+  "properties": [
+   "build.logger_flags=-DCFG_LOGGER=0"
+  ]
+ },
+ "Simba:avr": {
+  "own": true
+ },
+ "Simba:esp": {
+  "own": true
+ },
+ "Simba:sam": {
+  "own": true
+ },
+ "move38:avr": {
+  "own": true
+ },
+ "Arrow:samd": {
+  "patch": [
+   [
+    "variants/Dragonfly/WireIoExt.h",
+    " RingBuffer rxBuffer;",
+    " arduino::RingBuffer rxBuffer;"
+   ],
+   [
+    "variants/Dragonfly/WireIoExt.h",
+    " RingBuffer txBuffer;",
+    " arduino::RingBuffer txBuffer;"
+   ],
+   [
+    "variants/Fox/WireIoExt.h",
+    " RingBuffer rxBuffer;",
+    " arduino::RingBuffer rxBuffer;"
+   ],
+   [
+    "variants/Fox/WireIoExt.h",
+    " RingBuffer txBuffer;",
+    " arduino::RingBuffer txBuffer;"
+   ],
+   [
+    "variants/Lion/WireIoExt.h",
+    " RingBuffer rxBuffer;",
+    " arduino::RingBuffer rxBuffer;"
+   ],
+   [
+    "variants/Lion/WireIoExt.h",
+    " RingBuffer txBuffer;",
+    " arduino::RingBuffer txBuffer;"
+   ],
+   [
+    "variants/Tiger/WireIoExt.h",
+    " RingBuffer rxBuffer;",
+    " arduino::RingBuffer rxBuffer;"
+   ],
+   [
+    "variants/Tiger/WireIoExt.h",
+    " RingBuffer txBuffer;",
+    " arduino::RingBuffer txBuffer;"
+   ],
+   [
+    "variants/Fox3/WireIoExt.h",
+    " RingBuffer rxBuffer;",
+    " arduino::RingBuffer rxBuffer;"
+   ],
+   [
+    "variants/Fox3/WireIoExt.h",
+    " RingBuffer txBuffer;",
+    " arduino::RingBuffer txBuffer;"
+   ]
+  ]
+ },
+ "Cosa:avr": {
+  "own": true
+ },
+ "Z-Uno:zw8051": {
+  "properties": [
+   "recipe.preproc.macros=cmd /c copy /y \"{source_file}\" \"{preprocessed_file_path}\" & \"{runtime.tools.zuno_toolchain.path}\\zuno_toolchain\\compiler.exe\" arduino_preproc \"{source_file}\" -r \"{runtime.platform.path}\" & copy /y \"{source_file}\" \"{build.path}\\{build.project_name}\" & rem"
+  ]
+ },
+ "Z-Uno2:zw_cm4f": {
+  "properties": [
+   "recipe.preproc.macros=cmd /c copy /y \"{source_file}\" \"{preprocessed_file_path}\" & \"{tools.zprog.cmd.path}.exe\" arduino_preproc \"{source_file}\" \"{tools.zprog.cmd.cores}\" & copy /y \"{source_file}\" \"{build.path}\\{build.project_name}\" & rem"
+  ]
+ },
+ "STMicroelectronics:stm8": {
+  "gone": true
+ },
+ "XMegaForArduino:avr": {
+  "hide": [
+   "xmega128a1",
+   "xmega128a1u",
+   "RockSolid128A"
+  ]
+ },
+ "wirino:avr": {
+  "lists": [
+   "https://mcudude.github.io/MightyCore/package_MCUdude_MightyCore_index.json",
+   "https://mcudude.github.io/MegaCore/package_MCUdude_MegaCore_index.json"
+  ],
+  "properties": [
+   "recipe.objcopy.progmem.pattern=cmd /c rem",
+   "recipe.hooks.savehex.presavehex.1.pattern=cmd /c rem"
+  ]
+ },
+ "Seeeduino:stm32": {
+  "gone": true
+ },
+ "sums": {
+  "https://github.com/VSChina/azureiotdevkit_tools/releases/download/1.0/gcc-arm-none-eabi-5_4-2016q3-20160926-win32.zip": [
+   "2c9cf891fa0f594d07a97508e2fb0ac05dddf9a68f13d831200a29e6b5ac7011",
+   121781693
+  ],
+  "https://github.com/VSChina/azureiotdevkit_tools/releases/download/1.0/openocd-0.10.0-32.zip": [
+   "1c66db9a08a8a96a6305ea6f1ba15152b618cf0263c0ebda5cfc2d896b2e167d",
+   2751074
+  ]
+ },
+ "mirrors": {
+  "81cecd5493a3fcf2118977f3fd60bd0a13a4aeac8fe6760d912f96d2c34fab66": "https://github.com/espressif/crosstool-NG/releases/download/esp-2020r3/xtensa-esp32-elf-gcc8_4_0-esp-2020r3-win32.zip",
+  "d078d614ae864ae4a37fcb5b83323af0a5cfdbd8243607664becdd0f977a1e33": "https://github.com/espressif/crosstool-NG/releases/download/esp-2020r3/xtensa-esp32s2-elf-gcc8_4_0-esp-2020r3-win32.zip",
+  "b647f2c2efe6949819c85ea9404271b55c7c9c25bcb98d3b98a1d0ba771adf56": "https://github.com/igrr/mkspiffs/releases/download/0.2.3/mkspiffs-0.2.3-arduino-esp32-win32.zip",
+  "10476b9c11a7a90f40883413ddfb409f505b20692e316c4e597c4c175b4be09c": "https://github.com/esp8266/Arduino/releases/download/2.3.0/win32-xtensa-lx106-elf-gb404fb9-2.tar.gz",
+  "0a29119b8458b61a877408f7995e4944623a712e0d313a2c2f76af9ab55cc9f2": "https://github.com/igrr/mkspiffs/releases/download/0.1.2/mkspiffs-0.1.2-windows.zip",
+  "96dd0091856f4d2eb21046eba571321feecf7d50b9c156f708b2a8b683903382": "https://files.seeedstudio.com/arduino/tools/res/arm-none-eabi-gcc/7-2017q4/gcc-arm-none-eabi-7-2017-q4-major-win32-arduino1.zip",
+  "e1ebf21f2c073fce25c09548c656da90d4ef6c078401ec6f323e0c58335115e5": "https://downloads.arduino.cc/tools/arduinoOTA-1.2.1-windows_386.zip",
+  "cd8f7eae9fc7c8b4a1b5e40b89b9666d33953b47d3d2eb81844f5af729fa224d": "https://downloads.arduino.cc/CMSIS-4.5.0.tar.bz2",
+  "5e02670be7e36be9691d059bee0b04ee8b249404687531f33893922d116b19a5": "https://downloads.arduino.cc/CMSIS-Atmel-1.2.0.tar.bz2",
+  "7eb5691a379b547798fae535b05d68bc02d3969f12d051b8a5a5f2f350ab0a7f": "https://downloads.arduino.cc/tools/avr-gcc-5.4.0-atmel3.6.1-arduino2-i686-w64-mingw32.zip",
+  "69293e0de2eff8de89f553477795c25005f674a320bbba4b0222beb0194aa297": "https://downloads.arduino.cc/tools/avrdude-6.3.0-arduino14-i686-w64-mingw32.zip",
+  "e30f25a19a78635000401b083b479e111d591bac20cfd89b1bfdf36a60e9ee20": "https://github.com/earlephilhower/esp-quick-toolchain/releases/download/2.5.0-3/i686-w64-mingw32.esptool-f80ae31.zip",
+  "38b9ccc3b286546b026fb8a29fb2bd8fdab32c4711816a1a3cb0f11250b5c541": "https://github.com/earlephilhower/esp-quick-toolchain/releases/download/2.5.0-3/i686-w64-mingw32.xtensa-lx106-elf-20ed2b9c.zip",
+  "ec661fb02c2635ac722eaaedf0a0c35474c43c72008f0ceefffb19af2f739d15": "https://github.com/earlephilhower/esp-quick-toolchain/releases/download/2.5.0-3/i686-w64-mingw32.mkspiffs-7fefeac.zip",
+  "3f0440376df0c66bd4c9ce7de78e6c4155c92fdb6758c7f5b699c357a618c9e8": "https://github.com/Andy4495/TI_Platform_Cores_For_Arduino/releases/download/v1.5.0/gcc-arm-none-eabi-8.3.1-20190703-windows.tar.bz2",
+  "29b3d8d4bdf2b78410af56bc831d6aa16eae5dfc3e5f4826f4fc5f2db1c31085": "https://github.com/Andy4495/TI_Platform_Cores_For_Arduino/releases/download/v1.5.0/ino2cpp-1.0.7-i686-mingw32.tar.bz2"
+ }
+}

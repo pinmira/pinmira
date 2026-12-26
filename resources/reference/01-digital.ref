@@ -1,0 +1,135 @@
+group: «Sayısal giriş çıkış¦Digital input and output»
+---
+# pinMode
+«Bir pinin giriş mi çıkış mı olacağını belirler.¦Decides whether a pin is an input or an output.»
+use: pinMode(pin, mode)
+param: pin = «pin numarası; analog pinler için `A0` gibi adlar da olur¦number of the pin; names like `A0` work too»
+param: mode = «`INPUT`, `OUTPUT` ya da `INPUT_PULLUP`¦`INPUT`, `OUTPUT` or `INPUT_PULLUP`»
+code:
+void setup() {
+  Serial.begin(9600);
+  pinMode(2, INPUT_PULLUP);
+  pinMode(LED_BUILTIN, OUTPUT);
+}
+
+void loop() {
+  bool pressed = digitalRead(2) == LOW;
+  digitalWrite(LED_BUILTIN, pressed);
+  Serial.println(pressed ? "pressed" : "open");
+  delay(200);
+}
+:end
+trap: «`pinMode(13, OUTPUT)` satırını unutursan pin giriş kalır. `digitalWrite(13, HIGH)` o zaman yalnız içteki 20-50 kΩ direnci açar ve LED çok sönük yanar.¦If you forget `pinMode(13, OUTPUT)`, the pin stays an input. `digitalWrite(13, HIGH)` then only switches on the internal resistor of 20-50 kΩ, and the LED is very dim.»
+trap: «`INPUT` pini boşta bırakırsan değeri rastgele oynar. Buton için `INPUT_PULLUP` kullan ya da dışarıdan bir direnç bağla.¦An `INPUT` pin with nothing connected changes at random. Use `INPUT_PULLUP` for a button, or connect a resistor of your own.»
+boards: «ESP32, ESP8266 (yalnız pin 16) ve Pico'da aşağı çeken iç direnç de vardır. ESP32'de 34-39 numaralı pinler çıkış olamaz.¦ESP32, ESP8266 (pin 16 only) and Pico also have an internal pull-down. Pins 34-39 of the ESP32 cannot be outputs.»
+see: digitalWrite digitalRead INPUT OUTPUT INPUT_PULLUP
+lesson: 01-02-output
+# digitalWrite
+«Bir çıkış pinini yüksek (HIGH) ya da alçak (LOW) yapar.¦Sets an output pin high (HIGH) or low (LOW).»
+use: digitalWrite(pin, value)
+param: pin = «pin numarası¦number of the pin»
+param: value = «`HIGH` ya da `LOW`¦`HIGH` or `LOW`»
+code:
+void setup() {
+  pinMode(LED_BUILTIN, OUTPUT);
+}
+
+void loop() {
+  digitalWrite(LED_BUILTIN, HIGH);
+  delay(500);
+  digitalWrite(LED_BUILTIN, LOW);
+  delay(500);
+}
+:end
+trap: «Pin önce çıkış yapılmalıdır. Girişteki bir pine `HIGH` yazmak onu çıkışa çevirmez, AVR'de iç direnci açar.¦The pin must be an output first. Writing `HIGH` to an input does not make it an output; on AVR it switches on the internal pull-up.»
+trap: «`digitalWrite(3, 128)` parlaklığı ayarlamaz: 0 dışındaki her değer `HIGH` demektir. Kısmak için `analogWrite` kullan.¦`digitalWrite(3, 128)` does not set a brightness: every value except 0 means `HIGH`. Use `analogWrite` for that.»
+boards: «Uno ve Nano 5 V, ESP32, ESP8266 ve Pico 3,3 V verir. ESP32'de `pinMode` çağrılmamış pine yazmanın etkisi olmaz.¦Uno and Nano give 5 V; ESP32, ESP8266 and Pico give 3.3 V. On ESP32, writing to a pin without `pinMode` has no effect.»
+see: pinMode digitalRead analogWrite HIGH LOW PORTB
+lesson: 01-02-output
+# digitalRead
+«Bir pindeki gerilimin yüksek mi alçak mı olduğunu okur.¦Reads whether the voltage on a pin is high or low.»
+use: digitalRead(pin)
+param: pin = «pin numarası¦number of the pin»
+gives: «`HIGH` ya da `LOW`¦`HIGH` or `LOW`»
+code:
+void setup() {
+  Serial.begin(9600);
+  pinMode(2, INPUT_PULLUP);
+}
+
+void loop() {
+  if (digitalRead(2) == LOW) Serial.println("button pressed");
+  delay(100);
+}
+:end
+trap: «`INPUT_PULLUP` ile basılı buton `LOW` okunur, basılı olmayan `HIGH`. Ters gelmesi hata değildir.¦With `INPUT_PULLUP` a pressed button reads `LOW` and an open one `HIGH`. This is reversed on purpose.»
+trap: «Bir butona bir kez basınca birkaç kez basılmış görünebilir; metal temas birkaç milisaniye titrer. Okumayı 10-50 ms sonra tekrarla.¦One press can look like several, because the metal contact bounces for some milliseconds. Read again after 10-50 ms.»
+trap: «AVR'de `analogWrite` ile sürdüğün pini `digitalRead` ile okursan PWM durur.¦On AVR, `digitalRead` on a pin that you drive with `analogWrite` stops the PWM.»
+boards: «Uno'da analog girişler de (`A0`-`A5`) okunur. Nano'nun `A6` ve `A7` pinleri yalnız `analogRead` ile okunur.¦The analog inputs of the Uno (`A0`-`A5`) work too. `A6` and `A7` of the Nano can only be read with `analogRead`.»
+see: pinMode INPUT_PULLUP analogRead PINB
+lesson: 01-03-input
+# PORTB
+«AVR'de sekiz pinin çıkış değerini tek seferde tutan yazmaç: Uno'da pin 8-13.¦On AVR, the register that holds the output level of eight pins at once: pins 8-13 of the Uno.»
+use: PORTB |= _BV(bit)
+use: PORTB &= ~_BV(bit)
+param: bit = «porttaki sıra: Uno'da PB0 = pin 8, PB5 = pin 13¦place in the port: on the Uno PB0 = pin 8 and PB5 = pin 13»
+code:
+void setup() {
+  DDRB |= _BV(DDB5);
+}
+
+void loop() {
+  PORTB |= _BV(PORTB5);
+  delay(500);
+  PORTB &= ~_BV(PORTB5);
+  delay(500);
+}
+:end
+trap: «`PORTB = _BV(PORTB5)` yazarsan öbür beş pini de değiştirirsin. Yalnız bir biti değiştirmek için `|=` ve `&= ~` kullan.¦`PORTB = _BV(PORTB5)` changes the other pins of the port as well. Use `|=` and `&= ~` to change one bit.»
+trap: «Girişteki bir pinin `PORTB` biti çıkış değil, iç dirençtir: 1 direnci açar.¦For an input pin the `PORTB` bit is not a level but the pull-up: 1 switches it on.»
+boards: «Yalnız AVR. Uno'da `PORTC` = A0-A5, `PORTD` = pin 0-7. Mega'da aynı pin numaraları başka portlardadır.¦AVR only. On the Uno `PORTC` = A0-A5 and `PORTD` = pins 0-7. On the Mega the same pin numbers are on other ports.»
+see: DDRB PINB digitalWrite _BV |= &=
+lesson: 11-02-avr
+# DDRB
+«AVR'de sekiz pinin yönünü tutan yazmaç: 0 giriş, 1 çıkış.¦On AVR, the register with the direction of eight pins: 0 is input, 1 is output.»
+use: DDRB |= _BV(bit)
+use: DDRB &= ~_BV(bit)
+param: bit = «porttaki sıra: `DDB0`-`DDB7`¦place in the port: `DDB0`-`DDB7`»
+code:
+void setup() {
+  DDRB = 0b00111111;
+}
+
+void loop() {
+  PORTB = 0b00101010;
+  delay(300);
+  PORTB = 0b00010101;
+  delay(300);
+}
+:end
+trap: «`DDRD = 0xFF` Uno'da seri portun pinleri 0 ve 1'i de çıkış yapar. Portun tamamını yazmadan önce hangi pinlerin orada olduğuna bak.¦`DDRD = 0xFF` on the Uno also makes pins 0 and 1 of the serial port outputs. Check which pins share a port before you write all of it.»
+boards: «Yalnız AVR.¦AVR only.»
+see: PORTB PINB pinMode
+lesson: 11-02-avr
+# PINB
+«AVR'de sekiz pindeki gerilimi aynı anda okur.¦On AVR, reads the level of eight pins at the same moment.»
+use: PINB & _BV(bit)
+param: bit = «porttaki sıra: `PINB0`-`PINB7`¦place in the port: `PINB0`-`PINB7`»
+gives: «Bit 1 ise 0'dan farklı bir sayı, değilse 0¦A number other than 0 when the bit is 1, otherwise 0»
+code:
+void setup() {
+  Serial.begin(9600);
+  pinMode(8, INPUT_PULLUP);
+}
+
+void loop() {
+  bool high = PINB & _BV(PINB0);
+  Serial.println(high ? "pin 8 HIGH" : "pin 8 LOW");
+  delay(500);
+}
+:end
+trap: «`(PINB & _BV(PINB5)) == HIGH` hiç doğru olmaz: sonuç 32'dir, `HIGH` ise 1. 0'dan farklı mı diye bak.¦`(PINB & _BV(PINB5)) == HIGH` is never true: the result is 32 and `HIGH` is 1. Compare with 0 instead.»
+trap: «Okumak için `PINB`, yazmak için `PORTB`. ATmega328P'de `PINB` bitine 1 yazmak o çıkışı ters çevirir.¦Read with `PINB`, write with `PORTB`. On the ATmega328P, writing a 1 to a bit of `PINB` flips that output.»
+boards: «Yalnız AVR.¦AVR only.»
+see: PORTB DDRB digitalRead &
+lesson: 11-02-avr

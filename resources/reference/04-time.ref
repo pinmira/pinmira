@@ -1,0 +1,135 @@
+group: «Zaman¦Time»
+---
+# delay
+«Programı verilen milisaniye kadar bekletir.¦Makes the program wait for a number of milliseconds.»
+use: delay(ms)
+param: ms = «milisaniye (`unsigned long`); 1000 = 1 saniye¦milliseconds (`unsigned long`); 1000 = 1 second»
+code:
+void setup() {
+  Serial.begin(9600);
+}
+
+void loop() {
+  Serial.println("tick");
+  delay(1000);
+}
+:end
+trap: «Beklerken `loop` durur: buton okunmaz, ekran yenilenmez. Aynı anda birden fazla iş yapacaksan `millis()` kullan.¦While it waits, `loop` stands still: no button is read, no display refreshed. Use `millis()` to do several things at a time.»
+trap: «`delay(60 * 1000)` Uno'da bir dakika beklemez. Çarpım 16 bite sığmaz, eksi olur ve bekleme yaklaşık 49 gün sürer. `60000` ya da `60UL * 1000` yaz.¦`delay(60 * 1000)` does not wait a minute on the Uno. The product does not fit into 16 bits, becomes negative, and the wait lasts about 49 days. Write `60000` or `60UL * 1000`.»
+trap: «Kesme fonksiyonunun (ISR) içinde kullanma: orada saat ilerlemez ve bekleme doğru olmaz.¦Do not use it inside an interrupt function (ISR): the clock stands still there and the wait is wrong.»
+boards: «ESP32'de bekleme sırasında öbür görevler, ESP8266'da WiFi çalışır. AVR'de yalnız kesmeler çalışır.¦On ESP32 other tasks run during the wait, on ESP8266 the WiFi does. On AVR only interrupts run.»
+see: millis delayMicroseconds millis()-start yield
+lesson: 01-02-output
+# delayMicroseconds
+«Programı verilen mikrosaniye kadar bekletir; 1000 mikrosaniye 1 milisaniyedir.¦Makes the program wait for a number of microseconds; 1000 microseconds are 1 millisecond.»
+use: delayMicroseconds(us)
+param: us = «mikrosaniye; Uno'da en çok 16383¦microseconds; 16383 at most on the Uno»
+code:
+void setup() {
+  pinMode(9, OUTPUT);
+}
+
+void loop() {
+  digitalWrite(9, HIGH);
+  delayMicroseconds(10);
+  digitalWrite(9, LOW);
+  delay(100);
+}
+:end
+trap: «Uno'da 16383'ten büyük değer taşar ve çok kısa bekler. Uzun süreler için `delay` kullan.¦On the Uno a value above 16383 overflows and gives a very short wait. Use `delay` for longer times.»
+trap: «Kesmeleri kapatmaz. Araya bir kesme girerse bekleme o kadar uzar.¦It does not switch interrupts off. When one comes in between, the wait gets longer.»
+boards: «ESP32 32 bitlik değer alır. AVR'de bekleme işlemciyi tümüyle tutar.¦ESP32 takes a 32-bit value. On AVR the wait keeps the processor fully busy.»
+see: delay micros
+# millis
+«Kart açıldığından beri geçen milisaniyeyi verir.¦Gives the number of milliseconds since the board started.»
+use: millis()
+gives: «Milisaniye (`unsigned long`); yaklaşık 49,7 gün sonra yeniden 0'dan başlar¦Milliseconds (`unsigned long`); starts again at 0 after about 49.7 days»
+code:
+void setup() {
+  Serial.begin(9600);
+}
+
+void loop() {
+  static unsigned long last = 0;
+  if (millis() - last >= 1000) {
+    last = millis();
+    Serial.println(last);
+  }
+}
+:end
+trap: «Değeri `int` içinde tutma: Uno'da 32,8 saniyede eksiye döner. Türü `unsigned long` olsun.¦Do not keep the value in an `int`: on the Uno it turns negative after 32.8 seconds. Use `unsigned long`.»
+trap: «`millis() > next` yerine `millis() - last >= interval` yaz; yalnız ikincisi 49,7 gün sonraki sıfırlanmada doğru kalır.¦Write `millis() - last >= interval`, not `millis() > next`; only the first stays right when the count starts again after 49.7 days.»
+trap: «Uzun süren bir kesme fonksiyonunda ya da `noInterrupts()` sonrasında sayaç ilerlemez ve saat geri kalır.¦In a long interrupt function or after `noInterrupts()` the counter does not go on, and the clock falls behind.»
+boards: «Uno'da sayaç her 1,024 ms'de bir artar; arada bir 2 birden atlar.¦On the Uno the counter is updated every 1.024 ms and now and then jumps by 2.»
+see: millis()-start micros delay
+lesson: 04-01-millis
+# micros
+«Kart açıldığından beri geçen mikrosaniyeyi verir.¦Gives the number of microseconds since the board started.»
+use: micros()
+gives: «Mikrosaniye (`unsigned long`); yaklaşık 71,6 dakika sonra yeniden 0'dan başlar¦Microseconds (`unsigned long`); starts again at 0 after about 71.6 minutes»
+code:
+void setup() {
+  Serial.begin(9600);
+  unsigned long start = micros();
+  int raw = analogRead(A0);
+  unsigned long time = micros() - start;
+  Serial.println(raw);
+  Serial.println(time);
+}
+
+void loop() {
+}
+:end
+trap: «Uno'da adım 4 mikrosaniyedir. Bundan kısa süreleri ölçemezsin; işi 1000 kez yapıp toplam süreyi böl.¦The step on the Uno is 4 microseconds. You cannot measure anything shorter; do it 1000 times and divide the total.»
+trap: «71,6 dakikadan uzun süreler için `millis()` kullan.¦Use `millis()` for times longer than 71.6 minutes.»
+boards: «16 MHz'lik AVR'de adım 4 µs, 8 MHz'te 8 µs. ESP32'de 1 µs.¦The step is 4 µs on an AVR at 16 MHz and 8 µs at 8 MHz. On ESP32 it is 1 µs.»
+see: millis delayMicroseconds pulseIn
+lesson: 04-01-millis
+# millis()-start
+«Beklemeden zaman ölçme kalıbı: şimdiki zamandan başlangıcı çıkar, farka bak.¦The pattern for timing without waiting: subtract the start from the time now and look at the difference.»
+use: if (millis() - start >= interval) { start += interval; ... }
+param: start = «son işin zamanı, `unsigned long`¦time of the last action, `unsigned long`»
+param: interval = «iki iş arasındaki süre, milisaniye¦time between two actions in milliseconds»
+code:
+unsigned long blinkAt = 0, printAt = 0;
+void setup() {
+  Serial.begin(9600);
+  pinMode(LED_BUILTIN, OUTPUT);
+}
+void loop() {
+  if (millis() - blinkAt >= 250) {
+    blinkAt += 250;
+    digitalWrite(LED_BUILTIN, !digitalRead(LED_BUILTIN));
+  }
+  if (millis() - printAt >= 1000) {
+    printAt += 1000;
+    Serial.println("one second");
+  }
+}
+:end
+trap: «Sayaç 4294967295'ten 0'a dönünce de fark doğru çıkar, çünkü `unsigned long` çıkarma da aynı yerden döner: `5 - 4294967291` 10 eder. Toplama ile kurulan `millis() >= start + interval` ise o anda bozulur.¦The difference stays right when the counter goes from 4294967295 to 0, because the subtraction of `unsigned long` wraps at the same place: `5 - 4294967291` is 10. The version with an addition, `millis() >= start + interval`, breaks at that moment.»
+trap: «`start = millis()` her turda biraz gecikme biriktirir. Ritim önemliyse `start += interval` yaz.¦`start = millis()` collects a little delay every time. Write `start += interval` when the rhythm matters.»
+trap: «`loop` içinde uzun bir `delay` varsa bu kalıp da geç kalır.¦A long `delay` anywhere in `loop` makes this pattern late as well.»
+see: millis delay static
+lesson: 04-01-millis
+# yield
+«İşlemciyi kısa süre arka plandaki işlere bırakır.¦Hands the processor over to background work for a moment.»
+use: yield()
+code:
+void setup() {
+  Serial.begin(9600);
+}
+
+void loop() {
+  unsigned long sum = 0;
+  for (unsigned long i = 1; i <= 20000; i++) {
+    sum += i;
+    if (i % 1000 == 0) yield();
+  }
+  Serial.println(sum);
+}
+:end
+trap: «ESP8266'da uzun bir döngü WiFi'yi durdurur ve bekçi zamanlayıcı kartı yeniden başlatır. Döngünün içine `yield()` ya da `delay(0)` koy.¦On ESP8266 a long loop stops the WiFi, and the watchdog restarts the board. Put `yield()` or `delay(0)` into the loop.»
+trap: «ESP8266'da kesme fonksiyonundan ya da bir zamanlayıcı geri çağrısından `yield()` çağırırsan program çöker.¦On ESP8266, calling `yield()` from an interrupt function or a timer callback crashes the program.»
+boards: «AVR'de boştur, bir şey yapmaz. ESP32'de sırayı bekleyen öbür görevlere verir; uzun hesapta arada `delay(1)` daha güvenlidir.¦On AVR it is empty and does nothing. On ESP32 it lets other waiting tasks run; in a long calculation, a `delay(1)` now and then is safer.»
+see: delay ESP.wdtFeed

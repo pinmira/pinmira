@@ -1,0 +1,314 @@
+track: inside
+title: «Yazmaç ve bit işlemleri¦Registers and bit operations»
+goal: «Bir baytın tek bir bitini açabilir, kapatabilir, çevirebilir, okuyabilir ve donanımı doğrudan yönetebilirsin.¦You can switch a single bit of a byte on, off or over, read it, and control the hardware directly.»
+minutes: 16
+words: Bit = «0 ya da 1; tek bir düğme¦0 or 1; a single switch»; «Bayt¦Byte» = «Yan yana sekiz bit¦Eight bits side by side»; «Maske¦Mask» = «Hangi bitlere dokunacağını söyleyen sayı¦A number that says which bits you want to touch»; «Donanım yazmacı¦Hardware register» = «Yazınca çipin bir parçasını değiştiren bellek adresi¦A memory address that changes part of the chip when you write to it»
+---
+«Duvarda yan yana sekiz ışık anahtarı düşün. Her biri bir lambayı yönetir. Çipin içinde de böyle **sekizli paneller** vardır; adları yazmaçtır. Panele bir sayı yazarsın, sekiz anahtar birden o hâle gelir. `digitalWrite` de aslında bir paneldeki tek anahtarı çevirir.¦Imagine eight light switches side by side on a wall. Each one controls a lamp. The chip has such **panels of eight** too; they are called registers. You write a number to the panel and all eight switches take that position at once. `digitalWrite` really just flips one switch on such a panel.»
+
+:::svg
+<svg viewBox="0 0 760 250"><text x="380" y="26" text-anchor="middle" fill="var(--ink)" font-size="17" font-weight="600" font-family="Consolas, monospace">PORTB = 0b00100010</text><rect x="110" y="50" width="58" height="96" rx="7" fill="var(--side)" stroke="var(--line)" stroke-width="1.5"/><rect x="129" y="96" width="20" height="38" rx="5" fill="var(--dim)" stroke="none" stroke-width="1.5"/><text x="139" y="170" text-anchor="middle" fill="var(--dim)" font-size="18" font-weight="600">0</text><text x="139" y="192" text-anchor="middle" fill="var(--dim)" font-size="14">«bit¦bit» 7</text><rect x="180" y="50" width="58" height="96" rx="7" fill="var(--side)" stroke="var(--line)" stroke-width="1.5"/><rect x="199" y="96" width="20" height="38" rx="5" fill="var(--dim)" stroke="none" stroke-width="1.5"/><text x="209" y="170" text-anchor="middle" fill="var(--dim)" font-size="18" font-weight="600">0</text><text x="209" y="192" text-anchor="middle" fill="var(--dim)" font-size="14">«bit¦bit» 6</text><rect x="250" y="50" width="58" height="96" rx="7" fill="var(--on)" stroke="var(--live)" stroke-width="3"/><rect x="269" y="62" width="20" height="38" rx="5" fill="var(--live)" stroke="none" stroke-width="1.5"/><text x="279" y="170" text-anchor="middle" fill="var(--live)" font-size="18" font-weight="600">1</text><text x="279" y="192" text-anchor="middle" fill="var(--dim)" font-size="14">«bit¦bit» 5</text><text x="279" y="218" text-anchor="middle" fill="var(--ink)" font-size="14" font-weight="600">D13</text><rect x="320" y="50" width="58" height="96" rx="7" fill="var(--side)" stroke="var(--line)" stroke-width="1.5"/><rect x="339" y="96" width="20" height="38" rx="5" fill="var(--dim)" stroke="none" stroke-width="1.5"/><text x="349" y="170" text-anchor="middle" fill="var(--dim)" font-size="18" font-weight="600">0</text><text x="349" y="192" text-anchor="middle" fill="var(--dim)" font-size="14">«bit¦bit» 4</text><text x="349" y="218" text-anchor="middle" fill="var(--ink)" font-size="14" font-weight="600">D12</text><rect x="390" y="50" width="58" height="96" rx="7" fill="var(--side)" stroke="var(--line)" stroke-width="1.5"/><rect x="409" y="96" width="20" height="38" rx="5" fill="var(--dim)" stroke="none" stroke-width="1.5"/><text x="419" y="170" text-anchor="middle" fill="var(--dim)" font-size="18" font-weight="600">0</text><text x="419" y="192" text-anchor="middle" fill="var(--dim)" font-size="14">«bit¦bit» 3</text><text x="419" y="218" text-anchor="middle" fill="var(--ink)" font-size="14" font-weight="600">D11</text><rect x="460" y="50" width="58" height="96" rx="7" fill="var(--side)" stroke="var(--line)" stroke-width="1.5"/><rect x="479" y="96" width="20" height="38" rx="5" fill="var(--dim)" stroke="none" stroke-width="1.5"/><text x="489" y="170" text-anchor="middle" fill="var(--dim)" font-size="18" font-weight="600">0</text><text x="489" y="192" text-anchor="middle" fill="var(--dim)" font-size="14">«bit¦bit» 2</text><text x="489" y="218" text-anchor="middle" fill="var(--ink)" font-size="14" font-weight="600">D10</text><rect x="530" y="50" width="58" height="96" rx="7" fill="var(--on)" stroke="var(--live)" stroke-width="3"/><rect x="549" y="62" width="20" height="38" rx="5" fill="var(--live)" stroke="none" stroke-width="1.5"/><text x="559" y="170" text-anchor="middle" fill="var(--live)" font-size="18" font-weight="600">1</text><text x="559" y="192" text-anchor="middle" fill="var(--dim)" font-size="14">«bit¦bit» 1</text><text x="559" y="218" text-anchor="middle" fill="var(--ink)" font-size="14" font-weight="600">D9</text><rect x="600" y="50" width="58" height="96" rx="7" fill="var(--side)" stroke="var(--line)" stroke-width="1.5"/><rect x="619" y="96" width="20" height="38" rx="5" fill="var(--dim)" stroke="none" stroke-width="1.5"/><text x="629" y="170" text-anchor="middle" fill="var(--dim)" font-size="18" font-weight="600">0</text><text x="629" y="192" text-anchor="middle" fill="var(--dim)" font-size="14">«bit¦bit» 0</text><text x="629" y="218" text-anchor="middle" fill="var(--ink)" font-size="14" font-weight="600">D8</text><text x="168" y="218" text-anchor="middle" fill="var(--dim)" font-size="14">«(saat)¦(clock)»</text><text x="380" y="244" text-anchor="middle" fill="var(--dim)" font-size="14">«D13 ve D9 yanıyor, gerisi sönük¦D13 and D9 are on, the rest is off»</text></svg>
+:::
+
+## «Dört işlem, tek maske¦Four operations, one mask»
+«Bir anahtara dokunurken öbürlerini bozmamalısın. Bunun için bir **maske** kullanılır: yalnız ilgilendiğin yerde 1 olan bir sayı. `_BV(5)` “yalnız 5. bit” demektir.¦When you touch one switch you must not disturb the others. That is what a **mask** is for: a number with a 1 only where you are interested. `_BV(5)` means “only bit 5”.»
+
+:::svg
+<svg viewBox="0 0 760 280"><text x="140" y="30" text-anchor="middle" fill="var(--good)" font-size="17" font-weight="600">«aç¦set»:  |</text><rect x="44" y="50" width="22" height="30" rx="3" fill="var(--side)" stroke="var(--line)" stroke-width="1.5" fill-opacity="1"/><text x="55" y="71" text-anchor="middle" fill="var(--ink)" font-size="15">1</text><rect x="68" y="50" width="22" height="30" rx="3" fill="var(--side)" stroke="var(--line)" stroke-width="1.5" fill-opacity="1"/><text x="79" y="71" text-anchor="middle" fill="var(--ink)" font-size="15">0</text><rect x="92" y="50" width="22" height="30" rx="3" fill="var(--side)" stroke="var(--line)" stroke-width="1.5" fill-opacity="1"/><text x="103" y="71" text-anchor="middle" fill="var(--ink)" font-size="15">0</text><rect x="116" y="50" width="22" height="30" rx="3" fill="var(--side)" stroke="var(--line)" stroke-width="1.5" fill-opacity="1"/><text x="127" y="71" text-anchor="middle" fill="var(--ink)" font-size="15">1</text><rect x="140" y="50" width="22" height="30" rx="3" fill="var(--side)" stroke="var(--line)" stroke-width="1.5" fill-opacity="1"/><text x="151" y="71" text-anchor="middle" fill="var(--ink)" font-size="15">0</text><rect x="164" y="50" width="22" height="30" rx="3" fill="var(--side)" stroke="var(--line)" stroke-width="1.5" fill-opacity="1"/><text x="175" y="71" text-anchor="middle" fill="var(--ink)" font-size="15">1</text><rect x="188" y="50" width="22" height="30" rx="3" fill="var(--side)" stroke="var(--line)" stroke-width="1.5" fill-opacity="1"/><text x="199" y="71" text-anchor="middle" fill="var(--ink)" font-size="15">1</text><rect x="212" y="50" width="22" height="30" rx="3" fill="var(--side)" stroke="var(--line)" stroke-width="1.5" fill-opacity="1"/><text x="223" y="71" text-anchor="middle" fill="var(--ink)" font-size="15">0</text><text x="140" y="100" text-anchor="middle" fill="var(--dim)" font-size="13">«maske¦mask»</text><rect x="44" y="108" width="22" height="30" rx="3" fill="var(--side)" stroke="var(--line)" stroke-width="1.5" fill-opacity="1"/><text x="55" y="129" text-anchor="middle" fill="var(--ink)" font-size="15">0</text><rect x="68" y="108" width="22" height="30" rx="3" fill="var(--side)" stroke="var(--line)" stroke-width="1.5" fill-opacity="1"/><text x="79" y="129" text-anchor="middle" fill="var(--ink)" font-size="15">0</text><rect x="92" y="108" width="22" height="30" rx="3" fill="var(--good)" stroke="var(--good)" stroke-width="1.5" fill-opacity="0.45"/><text x="103" y="129" text-anchor="middle" fill="var(--ink)" font-size="15" font-weight="600">1</text><rect x="116" y="108" width="22" height="30" rx="3" fill="var(--side)" stroke="var(--line)" stroke-width="1.5" fill-opacity="1"/><text x="127" y="129" text-anchor="middle" fill="var(--ink)" font-size="15">0</text><rect x="140" y="108" width="22" height="30" rx="3" fill="var(--side)" stroke="var(--line)" stroke-width="1.5" fill-opacity="1"/><text x="151" y="129" text-anchor="middle" fill="var(--ink)" font-size="15">0</text><rect x="164" y="108" width="22" height="30" rx="3" fill="var(--side)" stroke="var(--line)" stroke-width="1.5" fill-opacity="1"/><text x="175" y="129" text-anchor="middle" fill="var(--ink)" font-size="15">0</text><rect x="188" y="108" width="22" height="30" rx="3" fill="var(--side)" stroke="var(--line)" stroke-width="1.5" fill-opacity="1"/><text x="199" y="129" text-anchor="middle" fill="var(--ink)" font-size="15">0</text><rect x="212" y="108" width="22" height="30" rx="3" fill="var(--side)" stroke="var(--line)" stroke-width="1.5" fill-opacity="1"/><text x="223" y="129" text-anchor="middle" fill="var(--ink)" font-size="15">0</text><path d="M44 150L236 150" stroke="var(--dim)" stroke-width="2" fill="none" stroke-linejoin="round" stroke-linecap="round"/><rect x="44" y="162" width="22" height="30" rx="3" fill="var(--side)" stroke="var(--line)" stroke-width="1.5" fill-opacity="1"/><text x="55" y="183" text-anchor="middle" fill="var(--ink)" font-size="15">1</text><rect x="68" y="162" width="22" height="30" rx="3" fill="var(--side)" stroke="var(--line)" stroke-width="1.5" fill-opacity="1"/><text x="79" y="183" text-anchor="middle" fill="var(--ink)" font-size="15">0</text><rect x="92" y="162" width="22" height="30" rx="3" fill="var(--good)" stroke="var(--good)" stroke-width="1.5" fill-opacity="0.45"/><text x="103" y="183" text-anchor="middle" fill="var(--ink)" font-size="15" font-weight="600">1</text><rect x="116" y="162" width="22" height="30" rx="3" fill="var(--side)" stroke="var(--line)" stroke-width="1.5" fill-opacity="1"/><text x="127" y="183" text-anchor="middle" fill="var(--ink)" font-size="15">1</text><rect x="140" y="162" width="22" height="30" rx="3" fill="var(--side)" stroke="var(--line)" stroke-width="1.5" fill-opacity="1"/><text x="151" y="183" text-anchor="middle" fill="var(--ink)" font-size="15">0</text><rect x="164" y="162" width="22" height="30" rx="3" fill="var(--side)" stroke="var(--line)" stroke-width="1.5" fill-opacity="1"/><text x="175" y="183" text-anchor="middle" fill="var(--ink)" font-size="15">1</text><rect x="188" y="162" width="22" height="30" rx="3" fill="var(--side)" stroke="var(--line)" stroke-width="1.5" fill-opacity="1"/><text x="199" y="183" text-anchor="middle" fill="var(--ink)" font-size="15">1</text><rect x="212" y="162" width="22" height="30" rx="3" fill="var(--side)" stroke="var(--line)" stroke-width="1.5" fill-opacity="1"/><text x="223" y="183" text-anchor="middle" fill="var(--ink)" font-size="15">0</text><text x="140" y="218" text-anchor="middle" fill="var(--dim)" font-size="14">«1 gelen yer yanar¦a 1 switches on»</text><text x="385" y="30" text-anchor="middle" fill="var(--bad)" font-size="17" font-weight="600">«kapat¦clear»:  & ~</text><rect x="289" y="50" width="22" height="30" rx="3" fill="var(--side)" stroke="var(--line)" stroke-width="1.5" fill-opacity="1"/><text x="300" y="71" text-anchor="middle" fill="var(--ink)" font-size="15">1</text><rect x="313" y="50" width="22" height="30" rx="3" fill="var(--side)" stroke="var(--line)" stroke-width="1.5" fill-opacity="1"/><text x="324" y="71" text-anchor="middle" fill="var(--ink)" font-size="15">0</text><rect x="337" y="50" width="22" height="30" rx="3" fill="var(--side)" stroke="var(--line)" stroke-width="1.5" fill-opacity="1"/><text x="348" y="71" text-anchor="middle" fill="var(--ink)" font-size="15">1</text><rect x="361" y="50" width="22" height="30" rx="3" fill="var(--side)" stroke="var(--line)" stroke-width="1.5" fill-opacity="1"/><text x="372" y="71" text-anchor="middle" fill="var(--ink)" font-size="15">1</text><rect x="385" y="50" width="22" height="30" rx="3" fill="var(--side)" stroke="var(--line)" stroke-width="1.5" fill-opacity="1"/><text x="396" y="71" text-anchor="middle" fill="var(--ink)" font-size="15">0</text><rect x="409" y="50" width="22" height="30" rx="3" fill="var(--side)" stroke="var(--line)" stroke-width="1.5" fill-opacity="1"/><text x="420" y="71" text-anchor="middle" fill="var(--ink)" font-size="15">1</text><rect x="433" y="50" width="22" height="30" rx="3" fill="var(--side)" stroke="var(--line)" stroke-width="1.5" fill-opacity="1"/><text x="444" y="71" text-anchor="middle" fill="var(--ink)" font-size="15">1</text><rect x="457" y="50" width="22" height="30" rx="3" fill="var(--side)" stroke="var(--line)" stroke-width="1.5" fill-opacity="1"/><text x="468" y="71" text-anchor="middle" fill="var(--ink)" font-size="15">0</text><text x="385" y="100" text-anchor="middle" fill="var(--dim)" font-size="13">«maske¦mask»</text><rect x="289" y="108" width="22" height="30" rx="3" fill="var(--side)" stroke="var(--line)" stroke-width="1.5" fill-opacity="1"/><text x="300" y="129" text-anchor="middle" fill="var(--ink)" font-size="15">0</text><rect x="313" y="108" width="22" height="30" rx="3" fill="var(--side)" stroke="var(--line)" stroke-width="1.5" fill-opacity="1"/><text x="324" y="129" text-anchor="middle" fill="var(--ink)" font-size="15">0</text><rect x="337" y="108" width="22" height="30" rx="3" fill="var(--bad)" stroke="var(--bad)" stroke-width="1.5" fill-opacity="0.45"/><text x="348" y="129" text-anchor="middle" fill="var(--ink)" font-size="15" font-weight="600">1</text><rect x="361" y="108" width="22" height="30" rx="3" fill="var(--side)" stroke="var(--line)" stroke-width="1.5" fill-opacity="1"/><text x="372" y="129" text-anchor="middle" fill="var(--ink)" font-size="15">0</text><rect x="385" y="108" width="22" height="30" rx="3" fill="var(--side)" stroke="var(--line)" stroke-width="1.5" fill-opacity="1"/><text x="396" y="129" text-anchor="middle" fill="var(--ink)" font-size="15">0</text><rect x="409" y="108" width="22" height="30" rx="3" fill="var(--side)" stroke="var(--line)" stroke-width="1.5" fill-opacity="1"/><text x="420" y="129" text-anchor="middle" fill="var(--ink)" font-size="15">0</text><rect x="433" y="108" width="22" height="30" rx="3" fill="var(--side)" stroke="var(--line)" stroke-width="1.5" fill-opacity="1"/><text x="444" y="129" text-anchor="middle" fill="var(--ink)" font-size="15">0</text><rect x="457" y="108" width="22" height="30" rx="3" fill="var(--side)" stroke="var(--line)" stroke-width="1.5" fill-opacity="1"/><text x="468" y="129" text-anchor="middle" fill="var(--ink)" font-size="15">0</text><path d="M289 150L481 150" stroke="var(--dim)" stroke-width="2" fill="none" stroke-linejoin="round" stroke-linecap="round"/><rect x="289" y="162" width="22" height="30" rx="3" fill="var(--side)" stroke="var(--line)" stroke-width="1.5" fill-opacity="1"/><text x="300" y="183" text-anchor="middle" fill="var(--ink)" font-size="15">1</text><rect x="313" y="162" width="22" height="30" rx="3" fill="var(--side)" stroke="var(--line)" stroke-width="1.5" fill-opacity="1"/><text x="324" y="183" text-anchor="middle" fill="var(--ink)" font-size="15">0</text><rect x="337" y="162" width="22" height="30" rx="3" fill="var(--bad)" stroke="var(--bad)" stroke-width="1.5" fill-opacity="0.45"/><text x="348" y="183" text-anchor="middle" fill="var(--ink)" font-size="15" font-weight="600">0</text><rect x="361" y="162" width="22" height="30" rx="3" fill="var(--side)" stroke="var(--line)" stroke-width="1.5" fill-opacity="1"/><text x="372" y="183" text-anchor="middle" fill="var(--ink)" font-size="15">1</text><rect x="385" y="162" width="22" height="30" rx="3" fill="var(--side)" stroke="var(--line)" stroke-width="1.5" fill-opacity="1"/><text x="396" y="183" text-anchor="middle" fill="var(--ink)" font-size="15">0</text><rect x="409" y="162" width="22" height="30" rx="3" fill="var(--side)" stroke="var(--line)" stroke-width="1.5" fill-opacity="1"/><text x="420" y="183" text-anchor="middle" fill="var(--ink)" font-size="15">1</text><rect x="433" y="162" width="22" height="30" rx="3" fill="var(--side)" stroke="var(--line)" stroke-width="1.5" fill-opacity="1"/><text x="444" y="183" text-anchor="middle" fill="var(--ink)" font-size="15">1</text><rect x="457" y="162" width="22" height="30" rx="3" fill="var(--side)" stroke="var(--line)" stroke-width="1.5" fill-opacity="1"/><text x="468" y="183" text-anchor="middle" fill="var(--ink)" font-size="15">0</text><text x="385" y="218" text-anchor="middle" fill="var(--dim)" font-size="14">«1 gelen yer söner¦a 1 switches off»</text><text x="630" y="30" text-anchor="middle" fill="var(--accent)" font-size="17" font-weight="600">«çevir¦flip»:  ^</text><rect x="534" y="50" width="22" height="30" rx="3" fill="var(--side)" stroke="var(--line)" stroke-width="1.5" fill-opacity="1"/><text x="545" y="71" text-anchor="middle" fill="var(--ink)" font-size="15">1</text><rect x="558" y="50" width="22" height="30" rx="3" fill="var(--side)" stroke="var(--line)" stroke-width="1.5" fill-opacity="1"/><text x="569" y="71" text-anchor="middle" fill="var(--ink)" font-size="15">0</text><rect x="582" y="50" width="22" height="30" rx="3" fill="var(--side)" stroke="var(--line)" stroke-width="1.5" fill-opacity="1"/><text x="593" y="71" text-anchor="middle" fill="var(--ink)" font-size="15">0</text><rect x="606" y="50" width="22" height="30" rx="3" fill="var(--side)" stroke="var(--line)" stroke-width="1.5" fill-opacity="1"/><text x="617" y="71" text-anchor="middle" fill="var(--ink)" font-size="15">1</text><rect x="630" y="50" width="22" height="30" rx="3" fill="var(--side)" stroke="var(--line)" stroke-width="1.5" fill-opacity="1"/><text x="641" y="71" text-anchor="middle" fill="var(--ink)" font-size="15">0</text><rect x="654" y="50" width="22" height="30" rx="3" fill="var(--side)" stroke="var(--line)" stroke-width="1.5" fill-opacity="1"/><text x="665" y="71" text-anchor="middle" fill="var(--ink)" font-size="15">1</text><rect x="678" y="50" width="22" height="30" rx="3" fill="var(--side)" stroke="var(--line)" stroke-width="1.5" fill-opacity="1"/><text x="689" y="71" text-anchor="middle" fill="var(--ink)" font-size="15">1</text><rect x="702" y="50" width="22" height="30" rx="3" fill="var(--side)" stroke="var(--line)" stroke-width="1.5" fill-opacity="1"/><text x="713" y="71" text-anchor="middle" fill="var(--ink)" font-size="15">0</text><text x="630" y="100" text-anchor="middle" fill="var(--dim)" font-size="13">«maske¦mask»</text><rect x="534" y="108" width="22" height="30" rx="3" fill="var(--side)" stroke="var(--line)" stroke-width="1.5" fill-opacity="1"/><text x="545" y="129" text-anchor="middle" fill="var(--ink)" font-size="15">0</text><rect x="558" y="108" width="22" height="30" rx="3" fill="var(--side)" stroke="var(--line)" stroke-width="1.5" fill-opacity="1"/><text x="569" y="129" text-anchor="middle" fill="var(--ink)" font-size="15">0</text><rect x="582" y="108" width="22" height="30" rx="3" fill="var(--accent)" stroke="var(--accent)" stroke-width="1.5" fill-opacity="0.45"/><text x="593" y="129" text-anchor="middle" fill="var(--ink)" font-size="15" font-weight="600">1</text><rect x="606" y="108" width="22" height="30" rx="3" fill="var(--side)" stroke="var(--line)" stroke-width="1.5" fill-opacity="1"/><text x="617" y="129" text-anchor="middle" fill="var(--ink)" font-size="15">0</text><rect x="630" y="108" width="22" height="30" rx="3" fill="var(--side)" stroke="var(--line)" stroke-width="1.5" fill-opacity="1"/><text x="641" y="129" text-anchor="middle" fill="var(--ink)" font-size="15">0</text><rect x="654" y="108" width="22" height="30" rx="3" fill="var(--side)" stroke="var(--line)" stroke-width="1.5" fill-opacity="1"/><text x="665" y="129" text-anchor="middle" fill="var(--ink)" font-size="15">0</text><rect x="678" y="108" width="22" height="30" rx="3" fill="var(--side)" stroke="var(--line)" stroke-width="1.5" fill-opacity="1"/><text x="689" y="129" text-anchor="middle" fill="var(--ink)" font-size="15">0</text><rect x="702" y="108" width="22" height="30" rx="3" fill="var(--accent)" stroke="var(--accent)" stroke-width="1.5" fill-opacity="0.45"/><text x="713" y="129" text-anchor="middle" fill="var(--ink)" font-size="15" font-weight="600">1</text><path d="M534 150L726 150" stroke="var(--dim)" stroke-width="2" fill="none" stroke-linejoin="round" stroke-linecap="round"/><rect x="534" y="162" width="22" height="30" rx="3" fill="var(--side)" stroke="var(--line)" stroke-width="1.5" fill-opacity="1"/><text x="545" y="183" text-anchor="middle" fill="var(--ink)" font-size="15">1</text><rect x="558" y="162" width="22" height="30" rx="3" fill="var(--side)" stroke="var(--line)" stroke-width="1.5" fill-opacity="1"/><text x="569" y="183" text-anchor="middle" fill="var(--ink)" font-size="15">0</text><rect x="582" y="162" width="22" height="30" rx="3" fill="var(--accent)" stroke="var(--accent)" stroke-width="1.5" fill-opacity="0.45"/><text x="593" y="183" text-anchor="middle" fill="var(--ink)" font-size="15" font-weight="600">1</text><rect x="606" y="162" width="22" height="30" rx="3" fill="var(--side)" stroke="var(--line)" stroke-width="1.5" fill-opacity="1"/><text x="617" y="183" text-anchor="middle" fill="var(--ink)" font-size="15">1</text><rect x="630" y="162" width="22" height="30" rx="3" fill="var(--side)" stroke="var(--line)" stroke-width="1.5" fill-opacity="1"/><text x="641" y="183" text-anchor="middle" fill="var(--ink)" font-size="15">0</text><rect x="654" y="162" width="22" height="30" rx="3" fill="var(--side)" stroke="var(--line)" stroke-width="1.5" fill-opacity="1"/><text x="665" y="183" text-anchor="middle" fill="var(--ink)" font-size="15">1</text><rect x="678" y="162" width="22" height="30" rx="3" fill="var(--side)" stroke="var(--line)" stroke-width="1.5" fill-opacity="1"/><text x="689" y="183" text-anchor="middle" fill="var(--ink)" font-size="15">1</text><rect x="702" y="162" width="22" height="30" rx="3" fill="var(--accent)" stroke="var(--accent)" stroke-width="1.5" fill-opacity="0.45"/><text x="713" y="183" text-anchor="middle" fill="var(--ink)" font-size="15" font-weight="600">1</text><text x="630" y="218" text-anchor="middle" fill="var(--dim)" font-size="14">«1 gelen yer ters döner¦a 1 turns over»</text><text x="380" y="258" text-anchor="middle" fill="var(--ink)" font-size="14" font-weight="600">«Maskede 0 olan yerler hiç değişmez.¦Where the mask has a 0, nothing changes.»</text></svg>
+:::
+
+```
+PORTB |= _BV(5);          // «5. biti aç¦switch bit 5 on»
+PORTB &= ~_BV(5);         // «5. biti kapat¦switch bit 5 off»
+PORTB ^= _BV(5);          // «5. biti çevir¦flip bit 5»
+if (PINB & _BV(5)) ...    // «5. bit 1 mi?¦is bit 5 a 1?»
+```
+
+## «Dene: yürüyen ışık¦Try it: a running light»
+«Altı pin tek satırda, tek sayıyla yönetilir. `<<` bitleri bir adım sola kaydırır.¦Six pins are controlled in one line with one number. `<<` moves the bits one step to the left.»
+
+:::run
+void setup() {
+  Serial.begin(9600);
+  DDRB |= 0b00111111;               // «D8-D13 çıkış; 6. ve 7. bite dokunma¦D8 to D13 are outputs; leave bits 6 and 7»
+}
+
+byte light = 1;
+
+void loop() {
+  PORTB = (PORTB & 0b11000000) | light;  // «alt altı biti değiştir, üstü koru¦change the lower six bits, keep the rest»
+
+  for (int i = 7; i >= 0; i--) Serial.print((light >> i) & 1);
+  Serial.println();
+
+  light = light << 1;               // «ışığı bir adım kaydır¦move the light one step»
+  if (light > 0b00100000) light = 1;
+  delay(200);
+}
+:::
+
+## «Bir pinin üç paneli¦The three panels of a pin»
+«D8 – D13 için adı B ile biten **üç** panel vardır, D0 – D7 için D ile biten üç panel. Her pin, üç panelin **aynı sıradaki** anahtarına bağlıdır:¦For D8 to D13 there are **three** panels whose names end in B, for D0 to D7 three that end in D. Every pin belongs to the switch at the **same place** in all three:»
+
+- «`DDR…`: yön. 1 çıkış, 0 giriş.¦`DDR…`: the direction. 1 is output, 0 is input.»
+- «`PORT…`: çıkışsa söylediğin; girişse iç yay (pull-up) açık mı?¦`PORT…`: for an output, what you say; for an input, whether the inner spring (pull-up) is on.»
+- «`PIN…`: pinde gerçekten ne var? Bakmak içindir.¦`PIN…`: what is really on the pin? It is there for looking.»
+
+:::svg
+<svg viewBox="0 0 760 236">
+<g fill="var(--ink)" font-size="16" font-weight="600" text-anchor="middle" font-family="Consolas, monospace"><text x="250" y="30">DDR</text><text x="390" y="30">PORT</text><text x="530" y="30">PIN</text></g><g fill="var(--dim)" font-size="14" text-anchor="middle"><text x="250" y="50">«yön¦direction»</text><text x="390" y="50">«söylenen¦what is said»</text><text x="530" y="50">«duyulan¦what is heard»</text></g>
+<g fill="var(--on)" stroke-width="2.5"><g stroke="var(--accent)"><rect x="205" y="66" width="90" height="54" rx="8"/><rect x="345" y="66" width="90" height="54" rx="8"/></g><rect x="485" y="66" width="90" height="54" rx="8" fill="var(--side)" stroke="var(--line)"/><g stroke="var(--good)"><rect x="205" y="146" width="90" height="54" rx="8" fill="var(--side)"/><rect x="345" y="146" width="90" height="54" rx="8"/><rect x="485" y="146" width="90" height="54" rx="8" fill="var(--side)"/></g></g>
+<g fill="var(--ink)" font-size="23" font-weight="600" text-anchor="middle"><text x="250" y="101">1</text><text x="390" y="101">1</text><text x="250" y="181">0</text><text x="390" y="181">1</text><text x="530" y="181">0</text></g><text x="530" y="100" text-anchor="middle" fill="var(--dim)" font-size="20">1</text>
+<g font-size="15"><text x="24" y="88" fill="var(--ink)" font-weight="600">«D13: lamba¦D13: lamp»</text><text x="24" y="108" fill="var(--dim)">«B, 5. bit¦B, bit 5»</text><text x="24" y="168" fill="var(--ink)" font-weight="600">«D2: düğme¦D2: button»</text><text x="24" y="188" fill="var(--dim)">«D, 2. bit¦D, bit 2»</text><text x="596" y="98" fill="var(--accent)">«çıkış, yanıyor¦output, on»</text><text x="596" y="168" fill="var(--good)">«giriş, yay açık¦input, spring on»</text><text x="596" y="188" fill="var(--good)">«0: basılı¦0: pressed»</text></g>
+<text x="380" y="226" text-anchor="middle" fill="var(--dim)" font-size="14">«pinMode, digitalWrite ve digitalRead bu üç panele dokunur¦pinMode, digitalWrite and digitalRead touch these three panels»</text>
+</svg>
+:::
+
+## «Baştan sona bir örnek: düğme ve lamba, panellerle¦An example from start to end: button and lamp, with panels»
+«Düğme D2 ile GND arasındadır. Basınca D13'teki lamba yansın. Tek bir hazır komut kullanmıyoruz:¦The button is between D2 and GND. The lamp on D13 lights up while it is pressed. We use none of the ready-made commands:»
+
+:::run D2
+void setup() {
+  Serial.begin(9600);
+  DDRB |= _BV(5);                   // «D13 çıkış¦D13 is an output»
+  DDRD &= ~_BV(2);                  // «D2 giriş¦D2 is an input»
+  PORTD |= _BV(2);                  // «D2'nin yayı açık¦switch on the spring of D2»
+  Serial.println("«dugmeye bas¦press the button»");
+}
+
+void loop() {
+  if (PIND & _BV(2)) {              // «0 değilse: basılı değil¦not 0: not pressed»
+    PORTB &= ~_BV(5);
+  } else {
+    PORTB |= _BV(5);
+  }
+}
+:::
+
+:::warn
+«D panelinin 0. ve 1. bitleri seri hattır (RX, TX). `Serial` çalışırken bu iki pini seri birim yönetir. Çalışmıyorken `DDRD = 0xFF` gibi bütün panele yazmak RX'i çıkış yapar ve USB çipiyle çakıştırır. Maskeyle yalnız kendi bitlerine dokun.¦Bits 0 and 1 of panel D are the serial line (RX, TX). While `Serial` runs, the serial unit controls these two pins. When it does not, writing the whole panel, as in `DDRD = 0xFF`, turns RX into an output that works against the USB chip. Use a mask and touch only your own bits.»
+:::
+
+:::task
+«Işığı iki kat genişlet: aynı anda **iki** yan yana LED yansın. Üç sayıyı değiştirmen gerekir; üçüncüsü ışığın D13'e kadar gitmesi içindir. Sonra ışığı sağdan sola değil soldan sağa yürüt: `>>` ne yapar?¦Make the light twice as wide: **two** neighbouring LEDs at the same time. You have to change three numbers; the third one lets the light reach D13. Then let it run the other way: what does `>>` do?»
+:::
+
+## «Sık yapılan hatalar¦Common mistakes»
+| «Belirti¦What you see» | «Neden¦Cause» | «Çare¦Cure» |
+|---|
+| «Lamba hiç yanmıyor¦The lamp never lights» | «maskeye pin numarası yazılmış: `_BV(13)` 8192'dir, 8 bitlik panele sığmaz¦the mask holds the number of the pin: `_BV(13)` is 8192 and does not fit into a panel of 8 bits» | «D13 için `_BV(5)`¦`_BV(5)` for D13» |
+| «Koşul hiç doğru olmuyor¦The condition is never true» | «`(PIND & _BV(2)) == 1`: sonuç 1 değil **4**'tür; 2. bitin değeri 4¦`(PIND & _BV(2)) == 1`: the result is not 1 but **4**; bit 2 is worth 4» | «`!= 0` ile sor¦ask with `!= 0`» |
+| «Bir LED'i yakınca öbürleri söndü¦Switching one LED on turned the others off» | «`PORTD = _BV(2)` bütün paneli yazmış; öbür yedi bit 0 olmuş¦`PORTD = _BV(2)` wrote the whole panel; the other seven bits became 0» | «maskeyle yalnız kendi bitlerine dokun¦use a mask and touch only your own bits» |
+| «Bir pini çevirirken başkaları söndü¦Flipping one pin switched others off» | «`PINB`'ye değişken maskeyle oku–değiştir–yaz yapılmış; 1 olan her pin ters döner¦a read–modify–write on `PINB` with a variable mask; every pin that is 1 turns over» | `PINB = mask;` |
+
+:::quiz «PORTB = _BV(5) ile PORTB |= _BV(5) arasındaki fark nedir?¦What is the difference between PORTB = _BV(5) and PORTB |= _BV(5)?»
+- [ ] «Fark yok; ikisi de 5. biti açar.¦None; both switch bit 5 on.» => «5. biti ikisi de açar ama birincisi öbür yedi anahtarı da **kapatır**.¦Both switch bit 5 on, but the first one also switches the other seven **off**.»
+- [x] «Birincisi öbür bitleri 0 yapar, ikincisi korur.¦The first sets the other bits to 0, the second keeps them.» => «Doğru.¦Right.»
+- [ ] «İkincisi yavaştır, işlevi aynıdır.¦The second is slower but does the same.» => «Sonuçları farklıdır; hız burada önemsizdir.¦Their results differ; speed does not matter here.»
+:::
+
+:::quiz «0b1100 & 0b0110 kaçtır?¦What is 0b1100 & 0b0110?»
+- [x] 0b0100 => «Doğru. İkisinde de 1 olan tek yer.¦Right. The only place where both have a 1.»
+- [ ] 0b1110 => «Bu `|` sonucudur: en az birinde 1 olan yerler.¦That is the result of `|`: the places where at least one has a 1.»
+- [ ] 0b1010 => «Bu `^` sonucudur: yalnız birinde 1 olan yerler.¦That is the result of `^`: the places where exactly one has a 1.»
+:::
+
+:::quiz «`if (PINB & _BV(5) == 0)` beklendiği gibi çalışmıyor. Neden?¦`if (PINB & _BV(5) == 0)` does not work as expected. Why?»
+- [x] «== işlemi &'den önce yapılır; parantez gerekir.¦== is done before &; it needs brackets.» => «Evet. Doğrusu: `if ((PINB & _BV(5)) == 0)`.¦Yes. Correct: `if ((PINB & _BV(5)) == 0)`.»
+- [ ] «PINB okunamaz.¦PINB cannot be read.» => «PINB tam da okumak içindir.¦Reading is exactly what PINB is for.»
+:::
+
+## «Kısaca¦In short»
+- «Yazmaç, sekiz anahtarlı bir paneldir; her bit çipin bir parçasını yönetir.¦A register is a panel of eight switches; every bit controls a part of the chip.»
+- «Maske, dokunmak istediğin anahtarları gösterir; gerisi olduğu gibi kalır.¦A mask shows the switches you want to touch; the rest stays as it is.»
+- «Aç, kapat, çevir, sor: hepsi tek satır.¦Set, clear, flip, ask: one line each.»
+- «Pin numarası ile bit numarası aynı değildir: D13, B panelinin 5. bitidir.¦The number of a pin is not the number of its bit: D13 is bit 5 of panel B.»
+
+«Aynı işlemleri kendi sayılarında kullanmak [bit işlemleri](lesson:02-12-bit-operations), bir bayta çok şey sığdırmak [bit paketleme](lesson:02-13-bit-packing) dersindedir.¦Using the same operations on your own numbers is in [bit operations](lesson:02-12-bit-operations), fitting many things into one byte in [bit packing](lesson:02-13-bit-packing).»
+
+:::deep «Oku–değiştir–yaz tehlikesi¦The read–modify–write hazard»
+«`PORTB |= mask` tek satırdır ama üç iştir: **oku, değiştir, yaz**. Okuma ile yazma arasına kesme girip aynı yazmacı değiştirirse, geri yazılan eski değer kesmenin işini siler.¦`PORTB |= mask` is one line but three jobs: **read, modify, write**. If an interrupt comes between reading and writing and changes the same register, the old value written back wipes out its work.»
+
+:::svg
+<svg viewBox="0 0 760 250"><text x="20" y="70" fill="var(--ink)" font-size="14" font-weight="600">«ana program¦main program»</text><text x="20" y="170" fill="var(--accent)" font-size="14" font-weight="600">«kesme¦interrupt»</text><rect x="150" y="48" width="120" height="36" rx="3" fill="var(--good)" stroke="var(--good)" stroke-width="1.5" fill-opacity="0.35"/><text x="210" y="71" text-anchor="middle" fill="var(--ink)" font-size="14">«oku: 0000¦read: 0000»</text><rect x="270" y="48" width="130" height="36" rx="3" fill="var(--good)" stroke="var(--good)" stroke-width="1.5" fill-opacity="0.35"/><text x="335" y="71" text-anchor="middle" fill="var(--ink)" font-size="14">«değiştir: 0010¦modify: 0010»</text><rect x="560" y="48" width="120" height="36" rx="3" fill="var(--bad)" stroke="var(--bad)" stroke-width="1.5" fill-opacity="0.35"/><text x="620" y="71" text-anchor="middle" fill="var(--ink)" font-size="14">«yaz: 0010¦write: 0010»</text><rect x="415" y="148" width="130" height="36" rx="3" fill="var(--accent)" stroke="var(--accent)" stroke-width="1.5" fill-opacity="0.35"/><text x="480" y="171" text-anchor="middle" fill="var(--ink)" font-size="14">«bit 0’ı aç: 0001¦set bit 0: 0001»</text><path d="M400 86L424 144" stroke="var(--ink)" stroke-width="2" fill="none" stroke-linejoin="round" stroke-linecap="round"/><path d="M417.77 138.98L424 144L424.86 136.05" stroke="var(--ink)" stroke-width="2" fill="none" stroke-linejoin="round" stroke-linecap="round"/><path d="M542 146L566 90" stroke="var(--ink)" stroke-width="2" fill="none" stroke-linejoin="round" stroke-linecap="round"/><path d="M566.76 97.96L566 90L559.71 94.94" stroke="var(--ink)" stroke-width="2" fill="none" stroke-linejoin="round" stroke-linecap="round"/><text x="150" y="222" fill="var(--ink)" font-size="14" font-weight="600">PORTB:</text><text x="300" y="222" text-anchor="middle" fill="var(--ink)" font-size="15" font-family="Consolas, monospace">0000</text><text x="480" y="222" text-anchor="middle" fill="var(--accent)" font-size="15" font-weight="600" font-family="Consolas, monospace">0001</text><text x="620" y="222" text-anchor="middle" fill="var(--bad)" font-size="15" font-weight="600" font-family="Consolas, monospace">0010</text><text x="655" y="222" fill="var(--bad)" font-size="14">«bit 0 kayboldu¦bit 0 is lost»</text></svg>
+:::
+
+«AVR'de bir istisna vardır: adresi 0x00–0x1F arasındaki I/O yazmaçlarında, **derleme sırasında bilinen tek bit** için derleyici `SBI`/`CBI` üretir. Bunlar tek komuttur ve bölünmez. `PORTB |= _BV(5)` bu yüzden güvenlidir; `PORTB |= mask` (değişken maske), iki bitlik maske ya da `TIMSK1`, `UCSR0A` gibi üst adresler güvenli **değildir**.¦The AVR has one exception: for I/O registers at addresses 0x00 to 0x1F and a **single bit known at compile time** the compiler emits `SBI`/`CBI`. These are one instruction and cannot be split. So `PORTB |= _BV(5)` is safe, while `PORTB |= mask` (a variable mask), a two-bit mask, or registers at higher addresses such as `TIMSK1` and `UCSR0A` are **not**.»
+
+«Aşağıdaki program bunu sayar. Kesme 0. biti çevirir ve kaç kez çevirdiğini tutar; ana program değişken maskeyle 1. biti çevirir. Bit 0'ın olması gereken değerle uyuşmadığı anlar kaybolan işlerdir.¦The program below counts it. The interrupt flips bit 0 and remembers how often; the main program flips bit 1 with a variable mask. Every moment when bit 0 is not what it should be is a lost change.»
+
+:::run
+volatile byte flips = 0;
+volatile byte mask = 0b10;            // «değişken maske: üç ayrı komut¦a variable mask: three separate instructions»
+
+ISR(TIMER1_COMPA_vect) {
+  PORTB ^= 0b01;                      // «bit 0'ı çevir¦flip bit 0»
+  flips++;
+}
+
+unsigned int countLost(bool safe) {
+  unsigned int lost = 0;
+  for (unsigned int i = 0; i < 20000; i++) {
+    if (safe) noInterrupts();
+    PORTB = PORTB ^ mask;             // «oku, değiştir, yaz¦read, modify, write»
+    interrupts();
+
+    noInterrupts();
+    if ((PORTB & 1) != (flips & 1)) { lost++; flips++; }  // «uyuşmuyor: iş kaybolmuş¦no match: a change was lost»
+    interrupts();
+  }
+  return lost;
+}
+
+void setup() {
+  Serial.begin(9600);
+  DDRB |= 0b11;
+  TCCR1A = 0;
+  TCCR1B = _BV(WGM12) | _BV(CS10);
+  OCR1A = 639;                        // 40 us
+  TIMSK1 = _BV(OCIE1A);
+}
+
+void loop() {
+  Serial.print("lost without protection: ");
+  Serial.print(countLost(false));
+  Serial.print("   with: ");
+  Serial.println(countLost(true));
+}
+:::
+
+«Üç çözüm: kısa bir [korumalı bölge](lesson:04-04-interrupts), yazmacın tek sahibi olması ya da donanımın verdiği bölünmez yol. ATmega328P'de `PINB = _BV(0)` yazmak 0. biti tek komutla çevirir. RP2040'ta çevre birimi yazmaçlarının üç takma adresi vardır: +0x1000 çevirir, +0x2000 açar, +0x3000 kapatır. İstisna SIO'dur; orada GPIO için ayrı aç, kapat, çevir yazmaçları bulunur.¦Three solutions: a short [critical section](lesson:04-04-interrupts), a single owner for each register, or an indivisible way offered by the hardware. On the ATmega328P writing `PINB = _BV(0)` flips bit 0 in one instruction. On the RP2040 the peripheral registers have three alias addresses: +0x1000 flips, +0x2000 sets, +0x3000 clears. The exception is the SIO, which has separate set, clear and flip registers for the GPIO.»
+:::end
+
+:::deep «Yazmaç, bellekte bir adrestir¦A register is an address in memory»
+«`PORTB` sihirli bir ad değildir. avr-libc onu şöyle tanımlar: belli bir adresteki `volatile` bayt.¦`PORTB` is not a magic name. avr-libc defines it as a `volatile` byte at a certain address.»
+
+```
+#define PORTB (*(volatile uint8_t *)0x25)    // «sadeleştirilmiş¦simplified»
+```
+
+| «Adres (bellek)¦Address (memory)» | «Adres (I/O)¦Address (I/O)» | «Ne¦What» | «Erişim¦Access» |
+|---|
+| 0x0000–0x001F | — | r0–r31 | — |
+| 0x0020–0x003F | 0x00–0x1F | «PORTB, DDRB, PINB…¦PORTB, DDRB, PINB…» | «IN/OUT 1 darbe; SBI/CBI 2 darbe, bölünmez¦IN/OUT 1 cycle; SBI/CBI 2 cycles, indivisible» |
+| 0x0040–0x005F | 0x20–0x3F | «SREG, SP, TCCR0…¦SREG, SP, TCCR0…» | «IN/OUT 1 darbe¦IN/OUT 1 cycle» |
+| 0x0060–0x00FF | — | «Timer1, UART, ADC…¦Timer1, UART, ADC…» | «yalnız LDS/STS, 2 darbe¦LDS/STS only, 2 cycles» |
+
+- «**`volatile` neden şart?** Yazmaca art arda iki yazma ya da sonucu kullanılmayan bir okuma, sıradan bellekte gereksizdir ve silinir. Donanımda ise ikisi de bir **eylemdir**.¦**Why must it be `volatile`?** Two writes in a row, or a read whose result is not used, are useless on ordinary memory and get removed. On hardware both are **actions**.»
+- «**Okuması değiştiren yazmaç:** `UDR0`'ı okumak tampondan bir bayt alır. Hata ayıklayıcının yazmaç penceresi bile bayt çalabilir.¦**Registers changed by reading:** reading `UDR0` takes a byte out of the buffer. Even the register window of a debugger can steal bytes.»
+- «**“1 yazınca silinen” bayraklar:** `TIFR1`'deki TOV1, **1 yazılarak** silinir. `TIFR1 = _BV(TOV1)` yalnız onu siler. Oku–değiştir–yaz ise o an 1 olan bütün bayrakları birlikte siler ve bekleyen kesmeleri kaybettirir. (`TIFR1 |= _BV(TOV1)` bu çipte `SBI`'ye çevrildiği için kurtulur; başka çipte ve üst adreslerde kurtulmaz.)¦**Flags cleared by writing a 1:** TOV1 in `TIFR1` is cleared by writing a **1** to it. `TIFR1 = _BV(TOV1)` clears only that one. A read–modify–write clears every flag that happens to be 1 and loses pending interrupts. (`TIFR1 |= _BV(TOV1)` gets away with it on this chip because it becomes an `SBI`; on other chips and at higher addresses it does not.)»
+- «**Ayrılmış bitler:** veri sayfasında “reserved” yazan bitlere, uyumluluk için 0 yaz.¦**Reserved bits:** write 0 to bits marked “reserved” in the data sheet, for compatibility.»
+
+- «**Altı pini tek yazışta değiştirmek.** `PORTD = (PORTD & 0b00000011) | (deger & 0b11111100)` D2 – D7'yi birden yazar, seri hattın pinleri D0 ile D1'i olduğu gibi bırakır. Aynı satır başka bir kartta başka pinlere yazar: hangi pinin hangi panelde olduğu çipe göre değişir.¦**Changing six pins with one write.** `PORTD = (PORTD & 0b00000011) | (value & 0b11111100)` writes D2 to D7 at once and leaves D0 and D1, the pins of the serial line, as they were. On another board the same line writes to other pins: which pin sits in which panel depends on the chip.»
+
+«**Alan yazmak.** Birden çok bitlik bir alana (örneğin bölücü CS12:0) yeni değer yazarken önce alan temizlenir. Bunu tek yazmada yapmak ara değeri donanıma göstermez:¦**Writing a field.** When you write a new value into a field of several bits (such as the prescaler CS12:0), the field is cleared first. Doing it in a single write keeps the in-between value away from the hardware:»
+
+```
+TCCR1B = (TCCR1B & ~(_BV(CS12) | _BV(CS11) | _BV(CS10))) | _BV(CS12);   // «tek yazma¦one write»
+```
+
+«**Hız.** `digitalWrite` onlarca darbe, `SBI` 2 darbe sürer. Yine de önce `digitalWrite` yaz: okunur, taşınır, ucuz hatası azdır. Yazmaca yalnız ölçüm hızın yetmediğini gösterince in.¦**Speed.** `digitalWrite` takes dozens of cycles, `SBI` 2. Still, write `digitalWrite` first: it is readable, portable and forgiving. Go down to the register only when a measurement shows that the speed is not enough.»
+:::end
+
+:::deep «Veri sayfasında bir yazmaç nasıl okunur? ADCSRA örneği¦How do you read a register in the data sheet? The example ADCSRA»
+«Veri sayfası her yazmaç için aynı kartı çizer: üstte bit adları, altta okunur mu yazılır mı, en altta resetten sonraki değer. Analog girişi yöneten ADCSRA:¦The data sheet draws the same card for every register: the names of the bits on top, below them whether they can be read and written, at the bottom the value after a reset. This is ADCSRA, which controls the analog input:»
+
+:::svg
+<svg viewBox="0 0 760 250">
+<g stroke="var(--line)" stroke-width="1.5"><g fill="var(--side)"><rect x="100" y="44" width="78" height="40"/><rect x="178" y="44" width="78" height="40"/><rect x="256" y="44" width="78" height="40"/><rect x="334" y="44" width="78" height="40"/><rect x="412" y="44" width="78" height="40"/><rect x="490" y="44" width="78" height="40"/><rect x="568" y="44" width="78" height="40"/><rect x="646" y="44" width="78" height="40"/></g></g>
+<rect x="100" y="44" width="78" height="40" fill="var(--on)" stroke="var(--good)" stroke-width="3"/><rect x="178" y="44" width="78" height="40" fill="var(--on)" stroke="var(--live)" stroke-width="3"/><rect x="490" y="44" width="234" height="40" fill="none" stroke="var(--accent)" stroke-width="3"/>
+<g fill="var(--dim)" font-size="14" text-anchor="middle"><text x="139" y="34">7</text><text x="217" y="34">6</text><text x="295" y="34">5</text><text x="373" y="34">4</text><text x="451" y="34">3</text><text x="529" y="34">2</text><text x="607" y="34">1</text><text x="685" y="34">0</text><text x="139" y="106">«O/Y¦R/W»</text><text x="217" y="106">«O/Y¦R/W»</text><text x="295" y="106">«O/Y¦R/W»</text><text x="373" y="106">«O/Y¦R/W»</text><text x="451" y="106">«O/Y¦R/W»</text><text x="529" y="106">«O/Y¦R/W»</text><text x="607" y="106">«O/Y¦R/W»</text><text x="685" y="106">«O/Y¦R/W»</text><text x="139" y="126">0</text><text x="217" y="126">0</text><text x="295" y="126">0</text><text x="373" y="126">0</text><text x="451" y="126">0</text><text x="529" y="126">0</text><text x="607" y="126">0</text><text x="685" y="126">0</text></g>
+<g fill="var(--ink)" font-size="14" font-weight="600" text-anchor="middle"><text x="139" y="69">ADEN</text><text x="217" y="69">ADSC</text><text x="295" y="69">ADATE</text><text x="373" y="69">ADIF</text><text x="451" y="69">ADIE</text><text x="529" y="69">ADPS2</text><text x="607" y="69">ADPS1</text><text x="685" y="69">ADPS0</text></g>
+<g fill="var(--dim)" font-size="13" text-anchor="end"><text x="90" y="34">«bit¦bit»</text><text x="90" y="106">«erişim¦access»</text><text x="90" y="126">«resette¦at reset»</text></g>
+<g stroke-width="2" fill="none"><path d="M139 134V160" stroke="var(--good)"/><path d="M217 134V196" stroke="var(--live)"/><path d="M607 134V160" stroke="var(--accent)"/></g>
+<g font-size="14"><text x="139" y="178" text-anchor="middle" fill="var(--good)">«ADC açık¦ADC on»</text><text x="217" y="214" fill="var(--ink)">«1 yaz: başla. Bitince donanım 0 yapar.¦write 1: start. The hardware makes it 0 when done.»</text><text x="607" y="178" text-anchor="middle" fill="var(--accent)">«saat bölücü (3 bitlik alan)¦clock divider (a field of 3 bits)»</text></g>
+<text x="380" y="242" text-anchor="middle" fill="var(--dim)" font-size="14">«veri sayfası, bölüm 24.9.2; adres 0x7A¦data sheet, section 24.9.2; address 0x7A»</text>
+</svg>
+:::
+
+«Karttan koda geçiş dört sorudur: hangi bitler, tek bit mi alan mı, kim siler, adres nerede? Yanıtlardan `analogRead`'in küçük bir kopyası çıkar:¦From the card to the code it takes four questions: which bits, a single bit or a field, who clears it, where is the address? The answers give a small copy of `analogRead`:»
+
+:::run A0
+int readA0() {
+  ADMUX = _BV(REFS0);                     // «karşılaştırma 5 V, kanal 0¦reference 5 V, channel 0»
+  ADCSRA |= _BV(ADSC);                    // «başlat¦start»
+  while (ADCSRA & _BV(ADSC)) {            // «donanım silene kadar bekle¦wait until the hardware clears it»
+  }
+  return ADC;
+}
+
+void setup() {
+  Serial.begin(9600);
+  Serial.print("ADCSRA = 0b");
+  Serial.println(ADCSRA, BIN);            // «10000111: açık, bölücü 128¦10000111: on, divider 128»
+}
+
+void loop() {
+  Serial.println(readA0());
+  delay(300);
+}
+:::
+
+- «**Resetten sonra 0'dır, ama program 10000111 gördü.** Değeri `setup`'tan önce kartın `init()`'i yazdı ([açılış](lesson:06-04-boot)). Veri sayfasının “initial value” satırı çipin, senin programının başladığı an değil.¦**After a reset it is 0, but the program saw 10000111.** The value was written by the board's `init()` before `setup` ([start-up](lesson:06-04-boot)). The line “initial value” in the data sheet describes the chip, not the moment when your program begins.»
+- «**Adres 0x7A, `SBI`'nin ulaştığı 0x3F'nin üstündedir:** `ADCSRA |= …` tek komut olamaz. Bu yazmaca bir kesme de dokunuyorsa yukarıdaki tehlike geçerlidir.¦**The address 0x7A lies above 0x3F, the last one `SBI` can reach:** `ADCSRA |= …` cannot be a single instruction. If an interrupt touches this register too, the hazard above applies.»
+- «**ADIF “1 yazınca silinen” bir bayraktır.** `ADCSRA |= _BV(ADSC)`, o an 1 olan ADIF'i de siler; veri sayfası bunun için ayrıca uyarır.¦**ADIF is a flag cleared by writing a 1.** `ADCSRA |= _BV(ADSC)` also clears an ADIF that happens to be 1; the data sheet warns about exactly this.»
+- «**Yazdığını geri okumak bir darbe geç kalır.** Pinler çipe iki basamaklı bir eşzamanlayıcıdan girer; `PORTB`'ye yazıp hemen `PINB`'yi okuyan kod **eski** değeri alır, araya bir `nop` gerekir (bölüm 14.2.4).¦**Reading back what you wrote comes one cycle late.** The pins enter the chip through a two-stage synchroniser; code that writes `PORTB` and reads `PINB` at once gets the **old** value and needs a `nop` in between (section 14.2.4).»
+:::end
+
+:::deep «Başka çiplerde: aç ve kapat için ayrı adres¦On other chips: separate addresses for set and clear»
+«Birçok 32 bitlik çip, pinlerdeki oku–değiştir–yaz tehlikesini donanımda çözer: tek bir yazma, yalnız 1 olan bitlere etki eder. Maskeyi yazarsın, eskiyi okumazsın; araya kesme girse de kaybolacak bir şey yoktur.¦Many 32-bit chips solve the read–modify–write hazard of the pins in hardware: a single write acts only on the bits that are 1. You write the mask and never read the old value, so an interrupt in between has nothing to destroy.»
+
+| | «Aç¦Set» | «Kapat¦Clear» | «Çevir¦Flip» |
+|---|
+| ATmega328P | «`sbi`: yalnız sabit tek bit¦`sbi`: one constant bit only» | «`cbi`: yalnız sabit tek bit¦`cbi`: one constant bit only» | `PINB = mask` |
+| RP2040 | `sio_hw->gpio_set` | `sio_hw->gpio_clr` | `sio_hw->gpio_togl` |
+| ESP32 | `GPIO_OUT_W1TS_REG` | `GPIO_OUT_W1TC_REG` | «yok¦none» |
+| STM32F103 | «`BSRR`, alt 16 bit¦`BSRR`, lower 16 bits» | «`BSRR`, üst 16 bit¦`BSRR`, upper 16 bits» | «yok¦none» |
+
+```
+#include "soc/gpio_reg.h"                      // ESP32, LED on GPIO2 (assumed); these two reach GPIO0 to 31
+REG_WRITE(GPIO_OUT_W1TS_REG, 1UL << 2);        // set
+REG_WRITE(GPIO_OUT_W1TC_REG, 1UL << 2);        // clear
+
+#include "hardware/structs/sio.h"              // RP2040, LED on GP25
+sio_hw->gpio_togl = 1ul << 25;                 // flip
+```
+
+«ESP32 ve RP2040 satırları kart paketlerinin (4.0.0 ve 6.5.0) derleyicisi ve başlıklarıyla derlendi, kartta denenmedi; STM32 örneği [STM32 dersindedir](lesson:11-05-stm32).¦The lines for ESP32 and RP2040 were compiled with the compilers and headers of the board packages (4.0.0 and 6.5.0) but not tried on a board; the example for STM32 is in the [lesson on STM32](lesson:11-05-stm32).»
+
+- «**Birden çok pin aynı anda:** `gpio_set = 0b1011 << 2` üç pini **aynı darbede** açar. `digitalWrite` ile arka arkaya açılan pinler ayrı anlarda değişir; paralel ekranlarda ve sürücü köprülerinde bu fark önemlidir.¦**Several pins at once:** `gpio_set = 0b1011 << 2` switches three pins on **in the same cycle**. Pins switched one after the other with `digitalWrite` change at different moments; for parallel displays and driver bridges that matters.»
+- «**İki çekirdek:** ESP32 ve RP2040'ta kesmeyi kapatmak öbür çekirdeği durdurmaz. Ayrı aç/kapat adresleri orada bu yüzden kolaylık değil gerekliliktir.¦**Two cores:** on ESP32 and RP2040 switching interrupts off does not stop the other core. There the separate set and clear addresses are not a convenience but a necessity.»
+:::end
+
+:::deep «Alıştırmalar ve yanıtları¦Exercises and answers»
+«**Orta.** D2 – D7'ye altı LED bağlı (her birinin direnci var). n tanesini yakan tek satırı yaz: n = 4 ise D2 – D5 yansın. RX ile TX'e dokunma.¦**Middle.** Six LEDs are on D2 to D7 (each with its resistor). Write the one line that lights n of them: for n = 4, D2 to D5. Do not touch RX and TX.»
+
+```
+byte bars = (1 << n) - 1;                          // n = 4:  0001 0000 - 1 = 0000 1111
+PORTD = (PORTD & 0b00000011) | (bars << 2);        // keep bits 0 and 1, put the bars above them
+```
+
+«n = 0 … 6 ile denendi: 0, 1, 11, 111, 1111, 11111, 111111. Bir eksiltmenin alttaki bütün bitleri 1 yapması, maske kurmanın en kullanışlı oyunudur.¦Tried with n = 0 … 6: 0, 1, 11, 111, 1111, 11111, 111111. That subtracting one turns all lower bits into 1 is the most useful trick for building masks.»
+
+«**Zor.** D8'de olabildiğince hızlı kare dalga üret. `while (true)` içinde önce `digitalWrite`, sonra `PORTB`, sonra `PINB` kullan. Sıklıkları önce hesapla.¦**Hard.** Produce the fastest square wave you can on D8. Inside `while (true)` use first `digitalWrite`, then `PORTB`, then `PINB`. Calculate the frequencies first.»
+
+| «Döngünün içi¦Inside the loop» | «Periyot¦Period» | «Sıklık¦Frequency» | «Biçim¦Shape» |
+|---|
+| `digitalWrite(8, HIGH); digitalWrite(8, LOW);` | 146 | 110 kHz | 71 : 75 |
+| «`PORTB`: `sbi`, `cbi`¦`PORTB`: `sbi`, `cbi`» | 6 | 2«,¦.»67 MHz | 2 : 4 |
+| `PINB = _BV(0);` | 6 | 2«,¦.»67 MHz | 3 : 3 |
+
+:::math
+«sbi 2 + cbi 2 + rjmp 2 = 6 darbe        2 × (out 1 + rjmp 2) = 6 darbe        16 MHz / 6 = 2,67 MHz¦sbi 2 + cbi 2 + rjmp 2 = 6 cycles        2 × (out 1 + rjmp 2) = 6 cycles        16 MHz / 6 = 2.67 MHz»
+:::
+
+«**Yanıt.** Üçü de simülatörde darbe darbe ölçüldü, kesmeler kapalıyken. İkinci ile üçüncünün sıklığı aynı, **biçimi** farklıdır: ikincide atlama süresi yalnız 0 tarafına eklenir. Kesmeler açıkken `millis` kesmesi dalgada her 1,024 ms'de bir boşluk açar; düzgün bir dalga isteyen [zamanlayıcıya](lesson:04-05-timers) yaptırır.¦**Answer.** All three were measured cycle by cycle in the simulator, with interrupts off. The second and third have the same frequency but a different **shape**: in the second the jump adds only to the 0 side. With interrupts on, the `millis` interrupt tears a gap into the wave every 1.024 ms; for a clean wave let a [timer](lesson:04-05-timers) do it.»
+:::end
+
+:::sources
+- Microchip, *ATmega48A/PA/88A/PA/168A/PA/328/P Data Sheet*, DS40002061B, «bölüm 8.3 ve 8.5 (veri belleği, I/O adresleri, SBI/CBI), 14.2.2 (PINx ile çevirme), 36 (yazmaç özeti ve notları)¦sections 8.3 and 8.5 (data memory, I/O addresses, SBI/CBI), 14.2.2 (toggling with PINx), 36 (register summary and notes)» <https://ww1.microchip.com/downloads/en/DeviceDoc/ATmega48A-PA-88A-PA-168A-PA-328-P-DS-DS40002061B.pdf>
+- Microchip, *AVR Instruction Set Manual*, DS40002198, SBI, CBI, IN, OUT <https://ww1.microchip.com/downloads/en/DeviceDoc/AVR-InstructionSet-Manual-DS40002198.pdf>
+- Raspberry Pi, *RP2040 Datasheet*, «bölüm 2.1.2 (Atomic Register Access), 2.3.1 (SIO)¦sections 2.1.2 (Atomic Register Access), 2.3.1 (SIO)» <https://datasheets.raspberrypi.com/rp2040/rp2040-datasheet.pdf>
+- Espressif, *ESP32 Technical Reference Manual*, «yazmaç 6.2 ve 6.3 (W1TS, W1TC)¦registers 6.2 and 6.3 (W1TS, W1TC)» <https://www.espressif.com/sites/default/files/documentation/esp32_technical_reference_manual_en.pdf>
+- STMicroelectronics, *RM0008: STM32F10xxx reference manual*, «bölüm 9.2.5 (GPIOx_BSRR)¦section 9.2.5 (GPIOx_BSRR)» <https://www.st.com/resource/en/reference_manual/rm0008-stm32f101xx-stm32f102xx-stm32f103xx-stm32f105xx-and-stm32f107xx-advanced-armbased-32bit-mcus-stmicroelectronics.pdf>
+:::

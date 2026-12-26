@@ -1,0 +1,287 @@
+track: control
+title: «PID ayarı: üç düğmeyi doğru çevirmek¦Tuning PID: turning the three knobs right»
+goal: «Bir PID denetleyiciyi sırayla ve güvenle ayarlayabilir, sonucu iki sayıyla değerlendirebilirsin.¦You can tune a PID controller step by step and safely, and judge the result with two numbers.»
+minutes: 15
+words: «Aşma¦Overshoot» = «Çıkışın hedefi geçtiği en büyük miktar¦The most by which the output goes past the target»; «Durulma süresi¦Settling time» = «Çıkışın hedefin yakınına girip orada kaldığı ana kadar geçen süre¦The time until the output is near the target and stays there»; «Kararsız¦Unstable» = «Sallantısı sönmeyen, büyüyen sistem¦A system whose swinging does not die out but grows»
+---
+«Bisiklete yeni binen biri gidonu ya çok az çevirir ve çukura girer ya da çok sert çevirir ve zikzak çizer. İyi binen, ikisinin arasını bulmuştur. PID ayarı da budur: denetleyicinin ne kadar sert davranacağını bulmak.¦Someone new on a bicycle either turns the handlebar too little and rides into the hole, or too hard and rides in zigzags. A good rider has found the middle. Tuning a PID is the same: finding out how hard the controller should act.»
+
+:::svg
+<svg viewBox="0 0 760 235"><text x="135" y="24" text-anchor="middle" fill="var(--ink)" font-size="15" font-weight="600">«çekingen¦too shy»</text><rect x="28" y="48" width="215" height="150" rx="4" fill="var(--side)" stroke="var(--line)" stroke-width="1.5"/><path d="M28 109.8 243 109.8" stroke="var(--ink)" stroke-width="1.5" fill="none" stroke-linejoin="round" stroke-dasharray="6 5"/><path d="M28 198 30.3 197.8 32.1 196.9 35.7 192.2 39.7 183.4 49.5 154.6 54.7 142.1 57.7 136.6 60.6 132.5 63.7 129.6 67 127.7 73 126.7 86.8 128 94.7 127.7 128.8 120.3 162.7 116.5 199 113.8 243 112" stroke="var(--live)" stroke-width="3" fill="none" stroke-linejoin="round"/><text x="135" y="222" text-anchor="middle" fill="var(--ink)" font-size="14">«uzun sürer¦takes a long time»</text><text x="381" y="24" text-anchor="middle" fill="var(--ink)" font-size="15" font-weight="600">«yerinde¦about right»</text><rect x="274" y="48" width="215" height="150" rx="4" fill="var(--side)" stroke="var(--line)" stroke-width="1.5"/><path d="M274 109.8 489 109.8" stroke="var(--ink)" stroke-width="1.5" fill="none" stroke-linejoin="round" stroke-dasharray="6 5"/><path d="M274 198 276.5 197.6 278.5 196.1 280.4 193.2 282.4 188.5 286.5 174.4 296.1 132 300.8 114.6 303.5 107 306.1 101.4 308.8 97.7 311.5 95.7 314.5 95.3 317.7 96.7 321.2 99.6 333.9 112.4 338.7 115.2 343.5 116.4 349.7 115.8 366.6 110 376.7 108.5 408.7 110.3 441 109.7 489 109.8" stroke="var(--good)" stroke-width="3" fill="none" stroke-linejoin="round"/><text x="381" y="222" text-anchor="middle" fill="var(--ink)" font-size="14">«az aşar, çabuk durulur¦small overshoot, settles soon»</text><text x="627" y="24" text-anchor="middle" fill="var(--ink)" font-size="15" font-weight="600">«aceleci¦too eager»</text><rect x="520" y="48" width="215" height="150" rx="4" fill="var(--side)" stroke="var(--line)" stroke-width="1.5"/><path d="M520 109.8 735 109.8" stroke="var(--ink)" stroke-width="1.5" fill="none" stroke-linejoin="round" stroke-dasharray="6 5"/><path d="M520 198 522.1 197.4 523.7 195 526.8 182.9 529.9 160.4 538.9 81.5 541.9 65.6 543.3 61.4 544.7 59.7 545.8 60 547 61.7 549.3 69.3 560.3 136.5 563.2 147.6 564.6 150.5 566 151.8 567.1 151.6 568.2 150.3 570.6 144.4 581.8 92.1 584.7 83.4 586.1 81.1 587.5 80.2 588.6 80.4 589.7 81.3 592.1 85.8 603.1 124 606 130.5 607.4 132.2 608.8 132.9 611 132.2 613.4 128.8 624.6 99.5 627.5 94.7 630.3 92.8 632.5 93.4 635 96 645.9 117.5 648.7 121.2 651.3 122.7 653.7 122.4 656.2 120.5 667.4 104 670.2 101.2 673 100.1 675.4 100.4 677.9 102 688.4 113.9 691.1 115.9 693.5 117 696.2 117 698.9 115.9 710.1 106.5 712.9 105 715.6 104.3 718.2 104.5 720.9 105.5 730.7 111.7 735 113.6" stroke="var(--bad)" stroke-width="3" fill="none" stroke-linejoin="round"/><text x="627" y="222" text-anchor="middle" fill="var(--ink)" font-size="14">«sallanıp durur¦keeps swinging»</text><text x="238" y="94" text-anchor="end" fill="var(--dim)" font-size="13">«hedef¦target»</text></svg>
+:::
+
+## «Elle ayarın sırası¦The order for tuning by hand»
+1. «`KI = 0` ve `KD = 0` yap. Yalnız `KP` kalsın.¦Set `KI = 0` and `KD = 0`, so that only `KP` is left.»
+2. «`KP`'ye küçük bir değer ver ve her denemede iki katına çıkar. Çıkış hedefin çevresinde birkaç kez sallanmaya başlayınca dur ve **yarısına in**.¦Start with a small `KP` and double it each time. When the output begins to swing around the target a few times, stop and **go back to half**.»
+3. «`KI`'yı azar azar artır. Hedefin altında kalma bitince dur.¦Raise `KI` little by little. Stop when the output no longer stays below the target.»
+4. «Hâlâ çok aşıyorsa küçük bir `KD` ekle. Çıkış titriyorsa `KD`'yi azalt.¦If it still overshoots a lot, add a small `KD`. If the output trembles, reduce `KD`.»
+5. «Sonucu bir de **bozucuyla** dene: kapağı aç, küçük bir motorun milini parmağınla hafifçe yavaşlat. Asıl iş budur.¦Test the result with a **disturbance** too: open the lid, slow the shaft of a small motor down a little with a finger. That is its real job.»
+
+| «Ne görüyorsun?¦What you see» | «Ne yap?¦What to do» |
+|---|
+| «hedefe çok yavaş gidiyor¦very slow on its way to the target» | «`KP`'yi artır¦raise `KP`» |
+| «sallanıp duruyor¦keeps swinging» | «`KP`'yi ve `KI`'yı azalt¦reduce `KP` and `KI`» |
+| «hedefin biraz altında kalıyor¦stays a little below the target» | «`KI`'yı artır¦raise `KI`» |
+| «bir kez çok aşıyor, sonra duruluyor¦one large overshoot, then calm» | «`KI`'yı azalt ya da `KD` ekle¦reduce `KI` or add `KD`» |
+| «çıkış titriyor, ses yapıyor¦the output trembles and hums» | «`KD`'yi azalt, ölçümü süz¦reduce `KD`, filter the reading» |
+
+## «Dene: kazancı sürgüyle çevir¦Try it: turn the gain with a slider»
+«**A0** sürgüsü `KP`'dir. Hedef her 4 saniyede 40 ile 60 arasında değişir. Her değişimden sonra program iki sayı yazar: ne kadar aştı, ne kadar sürede duruldu. En iyi yeri ara.¦The **A0** slider is `KP`. The target changes between 40 and 60 every 4 seconds. After every change the program prints two numbers: how far it overshot and how long it took to settle. Look for the best place.»
+
+:::run A0
+const float DT = 0.1;             // «taklit edilen sistemde bir adım¦one step in the imitated system»
+float «hedef¦target» = 60, «plaka¦plate» = 40, «hava¦air» = 40, «algi¦sensor» = 40, «toplam¦sum» = 20;
+float «asma¦overshoot» = 0, «durulma¦settled» = 0;
+int «zaman¦clock» = 0;                    // «hedef değişeli kaç adım oldu?¦steps since the target changed»
+
+void setup() { Serial.begin(9600); pinMode(9, OUTPUT); }
+
+void loop() {
+  float KP = 0.5 + analogRead(A0) * 6.5 / 1023;
+  float KI = KP / 3.0;
+
+  float «hata¦error» = «hedef¦target» - «algi¦sensor»;
+  float «guc¦wanted» = KP * «hata¦error» + «toplam¦sum»;
+  float «verilen¦given» = constrain(«guc¦wanted», 0, 100);
+  if («guc¦wanted» == «verilen¦given») «toplam¦sum» += KI * «hata¦error» * DT;
+  analogWrite(9, «verilen¦given» * 2.55);
+
+  «plaka¦plate» += (20 + «verilen¦given» - «plaka¦plate») * DT / 1.2;   // «ısıtıcı plaka¦heater plate»
+  «hava¦air»  += («plaka¦plate» - «hava¦air») * DT / 1.2;           // «fırının havası¦air in the oven»
+  «algi¦sensor»  += («hava¦air» - «algi¦sensor») * DT / 0.4;            // «algılayıcı da geç ısınır¦the sensor lags as well»
+
+  float «sapma¦beyond» = «hedef¦target» > 50 ? «algi¦sensor» - «hedef¦target» : «hedef¦target» - «algi¦sensor»;   // «hedefin öbür yanı artı¦beyond the target is positive»
+  if («sapma¦beyond» > «asma¦overshoot») «asma¦overshoot» = «sapma¦beyond»;
+  if (abs(«algi¦sensor» - «hedef¦target») > 1.0) «durulma¦settled» = «zaman¦clock» * 0.025;
+
+  if (++«zaman¦clock» % 4 == 0) {
+    for (int «sut¦column» = 30; «sut¦column» <= 70; «sut¦column»++) Serial.print(«sut¦column» == (int)round(«algi¦sensor») ? 'o' : «sut¦column» == (int)«hedef¦target» ? '|' : ' ');
+    Serial.print(' '); Serial.println(«algi¦sensor», 1);
+  }
+  if («zaman¦clock» == 160) {             // «4 saniye doldu: sonucu yaz, hedefi değiştir¦4 seconds are over: report and change the target»
+    Serial.print("KP "); Serial.print(KP, 1);
+    Serial.print("  «asma¦overshoot» % "); Serial.print(«asma¦overshoot» * 100 / 20, 0);
+    Serial.print(«durulma¦settled» > 3.9 ? "  «durulmadi¦notSettled»: " : "  «durulma¦settled» s: "); Serial.println(«durulma¦settled», 1);
+    «hedef¦target» = «hedef¦target» > 50 ? 40 : 60;
+    «zaman¦clock» = 0; «asma¦overshoot» = 0;
+  }
+  delay(25);
+}
+:::
+
+:::warn
+«Gerçek bir makinede ayara küçük kazançla ve küçük hedef değişimiyle başla. Elinin altında elektriği kesen bir düğme bulunsun. Kararsız bir denetleyici motoru sonuna kadar itebilir. Dönen büyük ya da dişlili bir motora dokunma.¦On a real machine, begin with a small gain and small changes of the target. Keep a switch at hand that cuts the power. An unstable controller can push a motor to its limit. Do not touch a large or geared motor while it turns.»
+:::
+
+:::task
+«Üç kazanç için sonuçları bir tabloya yaz: sürgü solda, ortada ve sağda. Aşma %15'in altında kalırken en çabuk durulan değeri bul. Isınma ile soğuma aynı sonucu vermez; ısıtıcı soğutamaz, yalnız kapanabilir. Bu yüzden hep aynı yönü karşılaştır.¦Write down the results for three gains: slider on the left, in the middle and on the right. Find the value that settles fastest while the overshoot stays below 15 %. Warming up and cooling down do not give the same result, because a heater cannot cool, only switch off. So always compare the same direction.»
+:::
+
+:::quiz «KP'yi artırdın, çıkış hedefin çevresinde sallanmaya başladı. İlk ne yaparsın?¦You raised KP and the output began to swing around the target. What do you do first?»
+- [ ] «KP'yi biraz daha artırırım, sonunda durulur.¦Raise KP further, it will settle in the end.» => «Sallantı kazanç büyüdüğü için başladı; artırırsan büyür, sonunda hiç sönmez.¦The swinging began because the gain is large; raising it makes it worse until it never dies out.»
+- [x] «KP'yi yaklaşık yarıya indiririm.¦Reduce KP to about half.» => «Doğru. Sınıra bu kadar uzak durursan küçük değişiklikler sistemi bozmaz.¦Right. With that much distance from the limit, small changes do not upset the system.»
+- [ ] «KI'yı artırırım.¦Raise KI.» => «I de geçmişe bakar ve geç tepki verir; sallantıyı çoğaltır.¦I looks at the past and reacts late; it adds to the swinging.»
+:::
+
+:::quiz «Ayarı kışın yaptın. Yazın aynı makine sallanmaya başladı. En olası neden nedir?¦You tuned the machine in winter. In summer it starts to swing. What is the most likely reason?»
+- [ ] «PID sayıları zamanla kayar.¦The PID numbers drift with time.» => «Sayılar bellekte aynen durur.¦The numbers stay the same in memory.»
+- [x] «Makinenin kendisi değişti ve ayar sınıra çok yakındı.¦The machine itself changed, and the tuning was too close to the limit.» => «Evet. Sıcaklık, yük ve aşınma sistemi değiştirir; bu yüzden ayarda pay bırakılır.¦Yes. Temperature, load and wear change the system; that is why tuning leaves a margin.»
+- [ ] «Yazın işlemci daha hızlı çalışır.¦The processor runs faster in summer.» => «Saat frekansı sıcaklıkla ancak çok az değişir; sallantının nedeni olamaz.¦The clock changes only very little with temperature; it cannot cause the swinging.»
+:::
+
+## «Kısaca¦In short»
+- «Önce KP, sonra KI, gerekirse en son KD. Her denemede tek düğme.¦First KP, then KI, and KD last if needed. One knob per trial.»
+- «Sallanmaya başladığı yerin yarısında dur.¦Stop at half of the value where the swinging begins.»
+- «Sonucu iki sayıyla yaz: ne kadar aştı, ne kadar sürede duruldu.¦Write the result down as two numbers: how far it overshot and how long it took to settle.»
+- «Hem büyük hem küçük hedef değişimiyle, bir de bozucuyla dene.¦Try a large and a small change of the target, and a disturbance as well.»
+
+:::deep «Baştan sona örnek: bir basamaktan ayar çıkarmak¦A worked example: a tuning from one step»
+«Sallandırmadan da ayar bulunur. Denetleyiciyi kapat, gücü sabit tut ve çıkışın durulmasını bekle. Sonra gücü bir kez artır ve **yalnız izle**. Buna basamak deneyi denir. Eğriden üç sayı okunur:¦You can find a tuning without making anything swing. Switch the controller off, keep the power constant and wait until the output is steady. Then raise the power once and **only watch**. This is called a bump test. Three numbers are read from the curve:»
+
+:::svg
+<svg viewBox="0 0 760 292"><path d="M96 217.3 566 217.3" stroke="var(--line)" stroke-width="1" fill="none" stroke-linejoin="round"/><text x="88" y="222.3" text-anchor="end" fill="var(--dim)" font-size="13">40</text><path d="M96 50.7 566 50.7" stroke="var(--line)" stroke-width="1" fill="none" stroke-linejoin="round"/><text x="88" y="55.7" text-anchor="end" fill="var(--dim)" font-size="13">60 °C</text><path d="M96 234 96 239" stroke="var(--dim)" stroke-width="1.5" fill="none" stroke-linejoin="round"/><text x="96" y="254" text-anchor="middle" fill="var(--dim)" font-size="13">0</text><path d="M174.3 234 174.3 239" stroke="var(--dim)" stroke-width="1.5" fill="none" stroke-linejoin="round"/><text x="174.3" y="254" text-anchor="middle" fill="var(--dim)" font-size="13">2</text><path d="M252.7 234 252.7 239" stroke="var(--dim)" stroke-width="1.5" fill="none" stroke-linejoin="round"/><text x="252.7" y="254" text-anchor="middle" fill="var(--dim)" font-size="13">4</text><path d="M331 234 331 239" stroke="var(--dim)" stroke-width="1.5" fill="none" stroke-linejoin="round"/><text x="331" y="254" text-anchor="middle" fill="var(--dim)" font-size="13">6</text><path d="M409.3 234 409.3 239" stroke="var(--dim)" stroke-width="1.5" fill="none" stroke-linejoin="round"/><text x="409.3" y="254" text-anchor="middle" fill="var(--dim)" font-size="13">8</text><path d="M487.7 234 487.7 239" stroke="var(--dim)" stroke-width="1.5" fill="none" stroke-linejoin="round"/><text x="487.7" y="254" text-anchor="middle" fill="var(--dim)" font-size="13">10</text><path d="M566 234 566 239" stroke="var(--dim)" stroke-width="1.5" fill="none" stroke-linejoin="round"/><text x="566" y="254" text-anchor="middle" fill="var(--dim)" font-size="13">12 s</text><path d="M96 34 96 234 566 234" stroke="var(--dim)" stroke-width="1.5" fill="none" stroke-linejoin="round"/><text x="96" y="25" text-anchor="start" fill="var(--dim)" font-size="13">«sıcaklık¦temperature»</text><path d="M121.9 217.3 257.8 50.7" stroke="var(--live)" stroke-width="2" fill="none" stroke-linejoin="round" stroke-dasharray="6 5"/><path d="M96 217.3 105.8 216.8 113.6 214.7 121.8 210.3 130.5 203.5 145.7 187.7 177.1 149.9 192 133.1 207.6 117.3 223.3 103.9 237 94 251.1 85.5 265.6 78.3 281.3 72 301.2 65.9 323.2 61.1 347.5 57.5 375.7 54.8 407.4 53 446.1 51.8 566 50.8" stroke="var(--accent)" stroke-width="3" fill="none" stroke-linejoin="round"/><path d="M96 112 213.9 112 213.9 234" stroke="var(--dim)" stroke-width="1.5" fill="none" stroke-linejoin="round" stroke-dasharray="4 4"/><circle cx="213.9" cy="112" r="5" fill="var(--good)"/><circle cx="121.9" cy="217.3" r="5" fill="var(--bad)"/><text x="225.9" y="126" text-anchor="start" fill="var(--good)" font-size="14">«yolun %63’ü¦63 % of the way»</text><path d="M96 272 115.9 272" stroke="var(--bad)" stroke-width="2" fill="none" stroke-linejoin="round"/><path d="M121.9 272L112.9 276.5L112.9 267.5Z" fill="var(--bad)"/><path d="M121.9 272 207.9 272" stroke="var(--good)" stroke-width="2" fill="none" stroke-linejoin="round"/><path d="M213.9 272L204.9 276.5L204.9 267.5Z" fill="var(--good)"/><text x="223.9" y="277" text-anchor="start" fill="var(--bad)" font-size="14" font-weight="600">«θ = 0,66 s¦θ = 0.66 s»</text><text x="313.9" y="277" text-anchor="start" fill="var(--good)" font-size="14" font-weight="600">«T = 2,35 s¦T = 2.35 s»</text><text x="578" y="55.7" text-anchor="start" fill="var(--ink)" font-size="14">«K = 20 °C / %20 = 1¦K = 20 °C / 20 % = 1»</text><text x="578" y="117.3" text-anchor="start" fill="var(--dim)" font-size="13">«kesikli: en dik eğim¦dashed: steepest slope»</text></svg>
+:::
+
+- «**K**, kazanç: çıkış ne kadar değişti, güç ne kadar değişti?¦**K**, the gain: how much did the output change for how much power?»
+- «**θ**, ölü zaman: en dik yerdeki teğet, başlangıç çizgisini nerede keser?¦**θ**, the dead time: where does the line along the steepest part cross the starting level?»
+- «**T**, zaman sabiti: yolun %63'ü tamamlanana kadar geçen süre, eksi θ.¦**T**, the time constant: the time until 63 % of the way is done, minus θ.»
+
+«Åström ve Hägglund'un düzeltilmiş PI kuralı bu üç sayıyı iki kazanca çevirir:¦The improved PI rule by Åström and Hägglund turns these three numbers into two gains:»
+
+:::math
+«kp = (0,15·θ + 0,35·T) / (K·θ)          ki = (0,46·θ + 0,02·T) / (K·θ²)¦kp = (0.15·θ + 0.35·T) / (K·θ)          ki = (0.46·θ + 0.02·T) / (K·θ²)»
+«θ = 0,66 s, T = 2,35 s, K = 1   →   kp = 1,39,   ki = 0,80¦θ = 0.66 s, T = 2.35 s, K = 1   →   kp = 1.39,   ki = 0.80»
+:::
+
+«Aşağıdaki program bunu kendi başına yapar: 3 saniye deney, sonra hesap, sonra bulduğu kazançlarla çalışma. Fırın 0,1 saniyelik kaba adımlarla taklit edildiği için θ kâğıttakinden biraz küçük çıkar (0,51 s) ve kazançlar biraz büyür.¦The program below does this on its own: 3 seconds of testing, then the calculation, then work with the gains it found. The oven is imitated in coarse steps of 0.1 s, so θ comes out a little smaller than on paper (0.51 s) and the gains a little larger.»
+
+:::run
+const float DT = 0.1;                  // «taklit edilen fırında bir adım¦one step in the imitated oven»
+const int «DENEY¦TEST» = 120;                 // «12 saniyelik basamak deneyi¦12 s of bump test»
+float «plaka¦plate» = 40, «hava¦air» = 40, «algi¦sensor» = 40, «guc¦power» = 20;
+float «enDik¦steepest» = 0, theta = 0, t63 = 0, KP = 0, KI = 0, «toplam¦sum» = 0, «asma¦overshoot» = 0, «hedef¦target» = 60;
+int «zaman¦clock» = 0;
+
+void «firin¦oven»() {
+  «plaka¦plate» += (20 + «guc¦power» - «plaka¦plate») * DT / 1.2;
+  «hava¦air»  += («plaka¦plate» - «hava¦air») * DT / 1.2;
+  «algi¦sensor»  += («hava¦air» - «algi¦sensor») * DT / 0.4;
+}
+
+void «deneyBitti¦finishTest»() {                    // «eğriden üç sayı, kuraldan iki kazanç¦three numbers from the curve, two gains from the rule»
+  float K = («algi¦sensor» - 40) / 20, T = t63 - theta;
+  KP = (0.15 * theta + 0.35 * T) / (K * theta);
+  KI = (0.46 * theta + 0.02 * T) / (K * theta * theta);
+  «toplam¦sum» = «guc¦power»;                        // «I, eldeki güçten başlar¦I begins at the present power»
+  Serial.print("K ");       Serial.print(K, 2);
+  Serial.print("  theta "); Serial.print(theta, 2);
+  Serial.print("  T ");     Serial.print(T, 2);
+  Serial.print("   ->  KP "); Serial.print(KP, 2);
+  Serial.print("  KI ");      Serial.println(KI, 2);
+}
+
+void setup() { Serial.begin(9600); pinMode(9, OUTPUT); }
+
+void loop() {
+  if («zaman¦clock» < «DENEY¦TEST») {                 // «1. basamak: güç %20'den %40'a, yalnız izle¦1. the bump: power from 20 to 40 %, only watch»
+    «guc¦power» = 40;
+    float «onceki¦before» = «algi¦sensor», t = «zaman¦clock» * DT;
+    «firin¦oven»();
+    float «egim¦slope» = («algi¦sensor» - «onceki¦before») / DT;
+    if («egim¦slope» > «enDik¦steepest») { «enDik¦steepest» = «egim¦slope»; theta = t - («onceki¦before» - 40) / «egim¦slope»; }
+    if (t63 == 0 && «algi¦sensor» >= 40 + 0.632 * 20) t63 = t + DT;
+  } else {                             // «2. bulunan kazançlarla çalış¦2. work with the gains found»
+    if («zaman¦clock» == «DENEY¦TEST») «deneyBitti¦finishTest»();
+    if ((«zaman¦clock» - «DENEY¦TEST») % 120 == 0) {
+      if («zaman¦clock» > «DENEY¦TEST») { Serial.print("«asma¦overshoot» % "); Serial.println(«asma¦overshoot» * 10, 0); }
+      «hedef¦target» = «hedef¦target» > 55 ? 50 : 60;
+      «asma¦overshoot» = 0;
+    }
+    float «hata¦error» = «hedef¦target» - «algi¦sensor», «istenen¦wanted» = KP * «hata¦error» + «toplam¦sum»;
+    «guc¦power» = constrain(«istenen¦wanted», 0, 100);
+    if («istenen¦wanted» == «guc¦power») «toplam¦sum» += KI * «hata¦error» * DT;
+    «firin¦oven»();
+    «asma¦overshoot» = max(«asma¦overshoot», «hedef¦target» > 55 ? «algi¦sensor» - «hedef¦target» : «hedef¦target» - «algi¦sensor»);
+  }
+  analogWrite(9, «guc¦power» * 2.55);
+
+  if («zaman¦clock» % 4 == 0) {
+    Serial.print(«zaman¦clock» < «DENEY¦TEST» ? "«deney¦test »  " : "PI     ");
+    for (int s = 38; s <= 64; s++) Serial.print(s == (int)round(«algi¦sensor») ? 'o' : «zaman¦clock» >= «DENEY¦TEST» && s == (int)«hedef¦target» ? '|' : ' ');
+    Serial.println(«algi¦sensor», 1);
+  }
+  «zaman¦clock»++;
+  delay(25);
+}
+:::
+
+| «Deneyde sık yapılan hata¦Common mistake in the test» | «Sonucu (benzetim)¦Result (simulation)» | «Çare¦Cure» |
+|---|
+| «sıcaklık daha durulmadan başlamak (34 °C, hâlâ yükseliyor)¦starting before the temperature is steady (34 °C, still rising)» | «K 1 yerine 1,3, θ 0,51 yerine 0,24 çıkar; KP 1,7 değil 2,7 olur ve aşma iki katına çıkar¦K comes out as 1.3 instead of 1, θ as 0.24 instead of 0.51; KP becomes 2.7 instead of 1.7, and the overshoot doubles» | «birkaç T boyunca bekle¦wait for several T first» |
+| «gürültülü ölçümden tek adımlık eğim almak (±0,2 °C)¦taking the slope of a noisy reading from one step (±0.2 °C)» | «en dik eğim yanlış yerde bulunur: θ 0,51 yerine 0,83, KP 1,7 yerine 1,0¦the steepest slope is found in the wrong place: θ 0.83 instead of 0.51, KP 1.0 instead of 1.7» | «önce süz ya da eğimi uzun bir aralıktan al¦filter first or take the slope over a longer time» |
+| «yalnız büyük hedef değişimiyle denemek (KP 5, KI 1,67)¦testing with a large change of the target only (KP 5, KI 1.67)» | «40 → 80: aşma %10; 40 → 45: aşma %62¦40 → 80: 10 % overshoot; 40 → 45: 62 %» | «küçük değişimle de dene; büyükte ısıtıcı sınıra dayanır ve sallantıyı gizler¦try a small change too; in a large one the heater is at its limit and hides the swing» |
+:::end
+
+:::deep «Ziegler-Nichols: sallantıdan üç sayı çıkarmak¦Ziegler-Nichols: three numbers from one swing»
+«1940'larda Ziegler ve Nichols şu deneyi önerdi: I ve D'yi kapat, kazancı çıkış **sönmeden ve büyümeden** sallanana kadar artır. Bu kazanca kritik kazanç k_c, bir sallantının süresine kritik periyot T_c denir. Örnek sistem P(s) = 1/(s+1)³ için ikisi kâğıtta bulunur: her (s+1) çarpanı −60° verince toplam −180° olur.¦In the 1940s Ziegler and Nichols proposed this experiment: switch off I and D and raise the gain until the output swings **without dying out or growing**. This gain is the critical gain k_c, the time of one swing the critical period T_c. For the example P(s) = 1/(s+1)³ both can be found on paper: the total is −180° when each factor (s+1) gives −60°.»
+
+:::math
+arctan(ω) = 60°   →   ω = √3 rad/s,   T_c = 2π/√3 ≈ «3,63 s¦3.63 s»
+|P| = 1/(√(1+3))³ = 1/8   →   k_c = 8
+:::
+
+:::svg
+<svg viewBox="0 0 760 240"><path d="M70 111.1 570 111.1" stroke="var(--line)" stroke-width="1" fill="none" stroke-linejoin="round"/><text x="62" y="116.1" text-anchor="end" fill="var(--dim)" font-size="13">«hedef¦target»</text><path d="M70 190 70 195" stroke="var(--dim)" stroke-width="1.5" fill="none" stroke-linejoin="round"/><text x="70" y="210" text-anchor="middle" fill="var(--dim)" font-size="13">0</text><path d="M278.3 190 278.3 195" stroke="var(--dim)" stroke-width="1.5" fill="none" stroke-linejoin="round"/><text x="278.3" y="210" text-anchor="middle" fill="var(--dim)" font-size="13">10</text><path d="M486.7 190 486.7 195" stroke="var(--dim)" stroke-width="1.5" fill="none" stroke-linejoin="round"/><text x="486.7" y="210" text-anchor="middle" fill="var(--dim)" font-size="13">20</text><path d="M570 190 570 195" stroke="var(--dim)" stroke-width="1.5" fill="none" stroke-linejoin="round"/><text x="570" y="210" text-anchor="middle" fill="var(--dim)" font-size="13">24 s</text><path d="M70 40 70 190 570 190" stroke="var(--dim)" stroke-width="1.5" fill="none" stroke-linejoin="round"/><path d="M70 190 73.9 189.4 77 186.9 79.9 182.1 82.8 174.7 88.6 152.5 99.6 98.3 104.1 79 108.9 64.7 111.1 60.8 113.4 59.1 115.5 59.4 117.7 61.7 119.9 65.9 122.2 72.2 127.2 91.6 137.6 142.7 142.2 162 144.8 170.5 147.2 176.2 149.6 179.7 151.9 180.8 154.2 179.7 156.6 176.2 159 170.5 161.6 162.1 166.1 142.7 176.8 90.6 182.1 70.5 184.7 63.9 187.2 60.1 189.7 58.8 192.2 60.1 194.2 63 196.2 67.7 200.5 82 213.9 145.9 218.5 164.9 223.1 177 225.3 180 227.5 180.9 229.8 179.8 232.2 176.3 234.6 170.5 237.2 162 241.8 142.5 252.2 91.3 257.4 71.2 259.8 64.8 262.2 60.6 264.5 58.7 266.8 59.1 268.9 61.4 271 65.6 275.6 80.1 279.9 98.7 289.6 146.7 294.4 165.9 298.8 177.3 300.9 180.2 303 181.1 305.3 180 307.7 176.5 310.1 170.8 312.7 162.3 317.3 142.8 327.7 91.4 332.8 71.5 335.1 65.2 337.4 60.9 339.7 58.7 341.9 58.7 344.1 60.7 346.4 64.8 351 79.3 355.3 97.9 365.2 147 370 166.2 374.4 177.5 376.6 180.4 378.6 181.3 380.9 180.1 383.3 176.6 385.7 170.8 388.3 162.2 392.9 142.7 403.3 91.1 408.3 71.6 410.6 65.2 412.8 61 415 58.7 417.2 58.4 419.4 60.2 421.7 64.1 426.5 78.6 430.8 97.6 440.8 147.3 445.6 166.5 450 177.8 452.1 180.5 454.2 181.4 456.5 180.3 458.9 176.8 461.3 171.1 463.9 162.6 468.4 143 478.9 91.3 483.9 71.6 486.1 65.2 488.3 60.9 490.5 58.6 492.6 58.2 494.9 59.9 497.2 63.8 502 78.3 506.4 97.3 516.5 147.6 521.4 167.2 525.6 178 527.7 180.7 529.8 181.6 532.1 180.5 534.5 176.9 536.9 171.1 539.5 162.5 544.1 142.8 554.6 90.5 559.9 70 562.5 63.3 565 59.3 567.5 58 570 59.2" stroke="var(--accent)" stroke-width="3" fill="none" stroke-linejoin="round"/><path d="M340.8 34 410.4 34" stroke="var(--good)" stroke-width="2" fill="none" stroke-linejoin="round"/><path d="M416.4 34L407.4 38.5L407.4 29.5Z" fill="var(--good)"/><path d="M340.8 34L349.8 29.5L349.8 38.5Z" fill="var(--good)"/><path d="M340.8 28 340.8 52" stroke="var(--good)" stroke-width="1.5" fill="none" stroke-linejoin="round"/><path d="M416.4 28 416.4 52" stroke="var(--good)" stroke-width="1.5" fill="none" stroke-linejoin="round"/><text x="378.6" y="22" text-anchor="middle" fill="var(--good)" font-size="15" font-weight="600">«Tc = 3,63 s¦Tc = 3.63 s»</text><text x="582" y="90" text-anchor="start" fill="var(--ink)" font-size="14">«kc = 8: ne büyür¦kc = 8: neither grows»</text><text x="582" y="110" text-anchor="start" fill="var(--ink)" font-size="14">«ne söner¦nor dies out»</text></svg>
+:::
+
+| | k_p | T_i | T_d | «örnekte k_p, T_i, T_d¦in the example k_p, T_i, T_d» |
+|---|
+| P | «0,5¦0.5» k_c | – | – | 4, –, – |
+| PI | «0,45¦0.45» k_c | T_c / «1,2¦1.2» | – | «3,6 · 3,02 s · –¦3.6, 3.02 s, –» |
+| PID | «0,6¦0.6» k_c | T_c / 2 | T_c / 8 | «4,8 · 1,81 s · 0,45 s¦4.8, 1.81 s, 0.45 s» |
+
+«Kural iyi bir **başlangıç** verir, iyi bir son değil. Bu sistemi benzettiğimizde ZN-PI ayarının aşması **%56**, durulması (±%5) 23 saniye çıktı. Yukarıdaki üç çizimin en sağdakisi budur. Åström ve Hägglund'un düzelttiği PI kuralı aynı deneyden daha yumuşak değerler çıkarır (K, sürecin durağan kazancıdır):¦The rule gives a good **start**, not a good end. In our simulation of this system the ZN-PI setting has an overshoot of **56 %** and settles (±5 %) after 23 seconds. It is the right one of the three drawings above. The PI rule improved by Åström and Hägglund gets gentler values from the same experiment (K is the static gain of the process):»
+
+:::math
+k_p = «0,16¦0.16» k_c = «1,28¦1.28»        k_i = («0,16¦0.16» k_c + «0,72¦0.72»/K) / T_c = «0,55 s⁻¹¦0.55 s⁻¹»
+:::
+
+«Bununla aşma %16'ya, durulma 9,4 saniyeye iner (ortadaki çizim).¦With these the overshoot drops to 16 % and the settling time to 9.4 seconds (the middle drawing).»
+
+«**Kendi kendine ayar:** Sistemi sınıra kadar zorlamak tehlikelidir. Onun yerine PID geçici olarak ±d genlikli bir aç kapa anahtarıyla değiştirilir. Çıkış küçük bir genlikle (a) sallanır, periyodu T_c'dir ve kritik kazanç şöyle bulunur:¦**Auto-tuning:** pushing a system to its limit is dangerous. Instead the PID is replaced for a while by an on-off switch of amplitude ±d. The output swings with a small amplitude a, its period is T_c, and the critical gain follows:»
+
+:::math
+k_c = 4d / (π·a)          «örnek: d = 1, a = 0,16   →   k_c ≈ 8,0¦example: d = 1, a = 0.16   →   k_c ≈ 8.0»
+:::
+:::end
+
+:::deep «Faz payı ve kazanç payı: sınıra ne kadar uzaksın?¦Phase margin and gain margin: how far from the limit are you?»
+«Açık çevrimi L(iω) = C·P olsun. Kapalı çevrim, L = −1 olduğu yerde, yani kazanç 1 iken faz −180° ise sınırda sallanır. İki pay bu noktaya uzaklığı ölçer:¦Let L(iω) = C·P be the open loop. The closed loop swings at its limit where L = −1, that is where the gain is 1 and the phase is −180°. Two margins measure the distance from this point:»
+
+:::svg
+<svg viewBox="0 0 760 385"><path d="M90 45.2 570 45.2" stroke="var(--line)" stroke-width="1" fill="none" stroke-linejoin="round"/><text x="82" y="50.2" text-anchor="end" fill="var(--dim)" font-size="13">20</text><path d="M90 74.1 570 74.1" stroke="var(--line)" stroke-width="1" fill="none" stroke-linejoin="round"/><text x="82" y="79.1" text-anchor="end" fill="var(--dim)" font-size="13">0</text><path d="M90 131.9 570 131.9" stroke="var(--line)" stroke-width="1" fill="none" stroke-linejoin="round"/><text x="82" y="136.9" text-anchor="end" fill="var(--dim)" font-size="13">−40</text><path d="M90 38 90 168 570 168" stroke="var(--dim)" stroke-width="1.5" fill="none" stroke-linejoin="round"/><text x="90" y="29" text-anchor="start" fill="var(--dim)" font-size="13">«kazanç |L| (dB)¦gain |L| (dB)»</text><path d="M90 74.1 570 74.1" stroke="var(--ink)" stroke-width="1.5" fill="none" stroke-linejoin="round" stroke-dasharray="6 5"/><path d="M90 44 302.9 72.4 336.3 77.8 365.5 84 403 94.2 444.8 108.3 494.9 127.4 570 157.9" stroke="var(--accent)" stroke-width="3" fill="none" stroke-linejoin="round"/><path d="M90 226.6 570 226.6" stroke="var(--line)" stroke-width="1" fill="none" stroke-linejoin="round"/><text x="82" y="231.6" text-anchor="end" fill="var(--dim)" font-size="13">−90°</text><path d="M90 282.3 570 282.3" stroke="var(--line)" stroke-width="1" fill="none" stroke-linejoin="round"/><text x="82" y="287.3" text-anchor="end" fill="var(--dim)" font-size="13">−180°</text><path d="M90 338 570 338" stroke="var(--line)" stroke-width="1" fill="none" stroke-linejoin="round"/><text x="82" y="343" text-anchor="end" fill="var(--dim)" font-size="13">−270°</text><path d="M152.6 338 152.6 343" stroke="var(--dim)" stroke-width="1.5" fill="none" stroke-linejoin="round"/><text x="152.6" y="358" text-anchor="middle" fill="var(--dim)" font-size="13">«0,1¦0.1»</text><path d="M361.3 338 361.3 343" stroke="var(--dim)" stroke-width="1.5" fill="none" stroke-linejoin="round"/><text x="361.3" y="358" text-anchor="middle" fill="var(--dim)" font-size="13">1</text><path d="M570 338 570 343" stroke="var(--dim)" stroke-width="1.5" fill="none" stroke-linejoin="round"/><text x="570" y="358" text-anchor="middle" fill="var(--dim)" font-size="13">10</text><path d="M90 208 90 338 570 338" stroke="var(--dim)" stroke-width="1.5" fill="none" stroke-linejoin="round"/><text x="570" y="376" text-anchor="end" fill="var(--dim)" font-size="13">«ω (rad/s)¦ω (rad/s)»</text><text x="90" y="199" text-anchor="start" fill="var(--dim)" font-size="13">«faz ∠L¦phase ∠L»</text><path d="M90 282.3 570 282.3" stroke="var(--ink)" stroke-width="1.5" fill="none" stroke-linejoin="round" stroke-dasharray="6 5"/><path d="M90 227.8 156.8 229.2 206.9 231.5 244.4 235 261.1 237.3 277.8 240.4 302.9 246.6 327.9 255 353 265.2 415.6 292.8 436.4 300.8 457.3 307.7 482.3 314.6 507.4 320.1 536.6 324.9 570 328.9" stroke="var(--accent)" stroke-width="3" fill="none" stroke-linejoin="round"/><path d="M314.5 74.1 314.5 250.3" stroke="var(--dim)" stroke-width="1.2" fill="none" stroke-linejoin="round" stroke-dasharray="4 4"/><path d="M391.2 90.7 391.2 282.3" stroke="var(--dim)" stroke-width="1.2" fill="none" stroke-linejoin="round" stroke-dasharray="4 4"/><path d="M314.5 282.3 314.5 256.3" stroke="var(--good)" stroke-width="3" fill="none" stroke-linejoin="round"/><path d="M314.5 250.3L319 259.3L310 259.3Z" fill="var(--good)"/><path d="M391.2 74.1 391.2 84.7" stroke="var(--live)" stroke-width="3" fill="none" stroke-linejoin="round"/><path d="M391.2 90.7L386.7 81.7L395.7 81.7Z" fill="var(--live)"/><circle cx="314.5" cy="74.1" r="4" fill="var(--good)"/><circle cx="391.2" cy="282.3" r="4" fill="var(--live)"/><text x="582" y="263.7" text-anchor="start" fill="var(--good)" font-size="15" font-weight="600">«faz payı 52°¦phase margin 52°»</text><text x="582" y="82.8" text-anchor="start" fill="var(--ink)" font-size="15" font-weight="600">«kazanç payı 3,7 kat¦gain margin 3.7 times»</text><text x="582" y="102.8" text-anchor="start" fill="var(--dim)" font-size="13">«(sarı ok)¦(yellow arrow)»</text><text x="582" y="283.7" text-anchor="start" fill="var(--dim)" font-size="13">«(yeşil ok)¦(green arrow)»</text></svg>
+:::
+
+- «**Faz payı** φ_m: kazancın 1 olduğu frekansta fazın −180°'ye uzaklığı. Yukarıda düzeltilmiş PI ayarı için 52°.¦**Phase margin** φ_m: the distance of the phase from −180° at the frequency where the gain is 1. Above, for the improved PI setting, it is 52°.»
+- «**Kazanç payı** g_m: fazın −180° olduğu yerde kazancın kaç kat artırılabileceği. Yukarıda 3,7.¦**Gain margin** g_m: how many times the gain can be raised where the phase is −180°. Above, 3.7.»
+
+| «Ayar (P = 1/(s+1)³)¦Setting (P = 1/(s+1)³)» | φ_m | g_m | «aşma¦overshoot» |
+|---|
+| ZN PI | 15° | «1,5¦1.5» | «%56¦56 %» |
+| P, k = k_c/2 | 27° | 2 | «durağan hata %20¦static error 20 %» |
+| ZN PID («türev ölçümden¦derivative of the reading») | 31° | «sınırsız (süzgeçsiz D)¦no limit (D without a filter)» | «%52¦52 %» |
+| «düzeltilmiş PI¦improved PI» | 52° | «3,7¦3.7» | «%16¦16 %» |
+
+«Åström ve Murray makul değerler olarak **faz payı 30-60°, kazanç payı 2-5** verir. İkisi tek başına yeterli değildir: her iki payı iyi olduğu hâlde −1 noktasına çok yaklaşan sistemler vardır. Bu yüzden kararlılık payı s_m = 1/max|S| ayrıca bakılan üçüncü sayıdır (makul: 0,5-0,8).¦Åström and Murray give **a phase margin of 30-60° and a gain margin of 2-5** as reasonable values. The two alone are not enough: there are systems with good margins that still pass very close to the point −1. Therefore the stability margin s_m = 1/max|S| is a third number to look at (reasonable: 0.5-0.8).»
+
+«Payların uygulamadaki anlamı: faz payı, sisteme eklenebilecek **gecikmeyi** söyler. Gecikme payı φ_m/ω_c'dir; burada ω_c = 0,60 rad/s ve φ_m = 51,7° = 0,90 rad olduğundan 1,5 saniyelik ek gecikme sistemi kararsız yapar.¦What the margins mean in practice: the phase margin tells how much extra **delay** the system stands. The delay margin is φ_m/ω_c; here, with ω_c = 0.60 rad/s and φ_m = 51.7° = 0.90 rad, an extra delay of 1.5 seconds makes the system unstable.»
+:::end
+
+:::deep «Hangi ayar daha iyi? Üç ölçü ve değişen makine¦Which setting is better? Three measures and a changing machine»
+«Aşma ve durulma süresi hedef değişimini anlatır. Oysa çoğu denetleyicinin hedefi günlerce değişmez; asıl işi bozucudur. Onun için üçüncü bir sayı gerekir: hatanın zamanla toplamı. PI denetimde bu toplam kâğıtta bulunur. Bozucu d gelmeden önce I = u₀, durulduktan sonra I = u₀ + d olmalıdır; aradaki farkı yalnız hatanın birikmesi kapatır:¦Overshoot and settling time describe a change of the target. But the target of most controllers stays the same for days; their real job is the disturbance. That calls for a third number: the error added up over time. For a PI controller it can be found on paper. Before the disturbance d, I = u₀; after everything has settled, I = u₀ + d; only the piled-up error can make up this difference:»
+
+:::math
+ki · ∫e dt = d        →        ∫e dt = d / ki
+«ki = 0,67, d = 10 °C'lik itme:     15 °C·s¦ki = 0.67, a push worth d = 10 °C:     15 °C·s»
+:::
+
+«Aynı fırın için kendi benzetimimiz (hedef değişimi ve ayrıca 10 °C'lik bir itme):¦Our simulation for the same oven (a change of the target and, separately, a push worth 10 °C):»
+
+| «Ayar¦Setting» | KP | KI | «aşma¦overshoot» | «durulma ±%5¦settling ±5 %» | «itmede en büyük sapma¦largest error after the push» | «ısıtıcı %50 güçlenirse aşma¦overshoot if the heater gets 50 % stronger» |
+|---|
+| «Ziegler-Nichols, basamaktan¦Ziegler-Nichols from the step» | «4,71¦4.71» | «2,14¦2.14» | «%70¦70 %» | 27 s | «2,4 °C¦2.4 °C» | «kararsız¦unstable» |
+| «düzeltilmiş kural¦improved rule» | «1,39¦1.39» | «0,80¦0.80» | «%25¦25 %» | «8,6 s¦8.6 s» | «4,2 °C¦4.2 °C» | «%41¦41 %» |
+| «sürgü KP = 2¦slider at KP = 2» | «2,00¦2.00» | «0,67¦0.67» | «%17¦17 %» | «7,5 s¦7.5 s» | «3,8 °C¦3.8 °C» | «%36¦36 %» |
+| «sürgü KP = 1¦slider at KP = 1» | «1,00¦1.00» | «0,33¦0.33» | «%0¦0 %» | «10,1 s¦10.1 s» | «5,0 °C¦5.0 °C» | «%5¦5 %» |
+
+- «**Tek bir “en iyi” yoktur.** Sert ayar bozucuyu daha iyi karşılar ama ısıtıcı %50 güçlenince kararsız olur; kazanç payı yalnız 1,4'tür. Yumuşak ayar her şeye dayanır ama itmeyi uzun süre hissettirir.¦**There is no single “best”.** A hard setting handles a disturbance better but becomes unstable when the heater gets 50 % stronger; its gain margin is only 1.4. A gentle one stands everything but lets you feel the push for long.»
+- «**Kural başlangıçtır.** Burada sürgüyle bulunan KP = 2, aşmada ve durulmada iki kuraldan da iyi çıktı. Kural seni doğru bölgeye getirir, son düzeltmeyi deneme yapar.¦**A rule is a start.** Here KP = 2, found with the slider, beat both rules in overshoot and settling time. The rule brings you to the right region; the last correction comes from trying.»
+- «**Durulma bandını yaz.** “8 saniyede duruldu” cümlesi, ±%5 mi ±%2 mi olduğu söylenmeden karşılaştırılamaz.¦**Write down the band.** “It settled in 8 seconds” cannot be compared unless you say whether ±5 % or ±2 % was meant.»
+- «**Çok değişen makinede** kazançlar çalışma noktasına göre bir tablodan okunur (*gain scheduling*): örneğin soğuk ve sıcak bölge için ayrı KP ve KI. I'yı [saklanan değer](lesson:08-03-pid) olarak tutarsan tablo değişirken çıkış sıçramaz.¦**Machines that change a lot** need gains from a table, chosen by the operating point (*gain scheduling*): for example separate KP and KI for the cold and the hot region. If you store [I itself](lesson:08-03-pid), the output does not jump when the table entry changes.»
+:::end
+
+:::deep «Alıştırmalar ve yanıtları¦Exercises and answers»
+«**Orta.** Bir su ısıtıcısında güç %30'dan %50'ye çıkarıldı. Su 45 °C'den 61 °C'ye yükseldi. Teğet, başlangıç çizgisini 20. saniyede kesti; yolun %63'ü 80. saniyede tamamlandı. KP ve KI kaçtır?¦**Medium.** The power of a water heater was raised from 30 % to 50 %. The water went from 45 °C to 61 °C. The tangent crossed the starting level at second 20; 63 % of the way was done at second 80. What are KP and KI?»
+
+:::math
+«K = 16 °C / %20 = 0,8 °C/%        θ = 20 s        T = 80 − 20 = 60 s¦K = 16 °C / 20 % = 0.8 °C/%        θ = 20 s        T = 80 − 20 = 60 s»
+«kp = (0,15·20 + 0,35·60) / (0,8·20) = 24/16 = 1,5 %/°C¦kp = (0.15·20 + 0.35·60) / (0.8·20) = 24/16 = 1.5 %/°C»
+«ki = (0,46·20 + 0,02·60) / (0,8·400) = 10,4/320 = 0,033 %/(°C·s)        Ti = kp/ki ≈ 46 s¦ki = (0.46·20 + 0.02·60) / (0.8·400) = 10.4/320 = 0.033 %/(°C·s)        Ti = kp/ki ≈ 46 s»
+:::
+
+«*Yanıt:* KP = 1,5 ve KI = 0,033. Benzetimde 10 °C'lik hedef değişimi %9 aşma ve 165 saniyede durulma verdi. İşlem kolaydır; asıl zor olan birimlerdir: güç yüzde olarak girdiyse KP'nin birimi de “derece başına yüzde”dir. Programında güç 0-255 ise 2,55 ile çarparsın.¦*Answer:* KP = 1.5 and KI = 0.033. In our simulation a 10 °C change of the target gave 9 % overshoot and settled in 165 seconds. The arithmetic is easy, the units are the hard part: if the power went in as a percentage, KP is in “per cent per degree”. If the power in your program runs from 0 to 255, multiply by 2.55.»
+
+«**Zor.** Dersteki fırına röle deneyi yap: 40 °C'nin altında %40, üstünde %0 güç ver (yani %20 ± 20). Salınımın genliğini ve periyodunu ölç, kritik kazancı ve PI ayarını bul.¦**Hard.** Do the relay experiment on the oven of this lesson: 40 % power below 40 °C, 0 % above (that is 20 ± 20 %). Measure the amplitude and the period of the swing, and find the critical gain and a PI setting.»
+
+:::math
+«benzetimde ölçülen:   a = 2,60 °C,   T_c = 2,96 s¦measured in the simulation:   a = 2.60 °C,   T_c = 2.96 s»
+«k_c = 4d/(π·a) = 4·20 / (π·2,60) = 9,8¦k_c = 4d/(π·a) = 4·20 / (π·2.60) = 9.8»
+«k_p = 0,16·9,8 = 1,57          k_i = (1,57 + 0,72/1) / 2,96 = 0,77¦k_p = 0.16·9.8 = 1.57          k_i = (1.57 + 0.72/1) / 2.96 = 0.77»
+:::
+
+«*Yanıt:* k_c ≈ 9,8. Kâğıtta bulunan gerçek değer 10,7 ve 2,85 s'dir; yaklaşık %8 düşük ölçülür, çünkü formül salınımı kusursuz bir sinüs sayar. Bulunan ayar benzetimde %22 aştı ve 8,1 saniyede duruldu; basamak deneyinin sonucuna çok yakın. Üstelik deney boyunca sıcaklık hedeften yalnız 2,6 °C ayrıldı: gerçek bir makinede aranan şey budur.¦*Answer:* k_c ≈ 9.8. The true values found on paper are 10.7 and 2.85 s; the measurement is about 8 % low because the formula treats the swing as a perfect sine. In our simulation this setting overshot by 22 % and settled in 8.1 seconds, very close to the result of the bump test. And during the whole experiment the temperature left the target by only 2.6 °C: just what you want on a real machine.»
+:::end
+
+:::sources
+- K. J. Åström, R. M. Murray, *Feedback Systems*, «2. baskı (24 Temmuz 2020), bölüm 10.3 "Stability Margins", 11.3 "PID Tuning" (tablo 11.1, denklem 11.10a ve 11.10b); eğriler ve yüzdeler bu dersin kendi benzetimidir¦2nd edition (24 July 2020), sections 10.3 "Stability Margins", 11.3 "PID Tuning" (table 11.1, equations 11.10a and 11.10b); curves and percentages are this lesson's own simulation» <https://www.cds.caltech.edu/~murray/books/AM08/pdf/fbs-public_24Jul2020.pdf>
+:::

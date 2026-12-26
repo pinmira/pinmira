@@ -1,0 +1,269 @@
+group: «MicroPython: I2C, SPI ve UART¦MicroPython: I2C, SPI and UART»
+lang: python
+---
+# I2C
+«İki telle (SDA ve SCL) birçok parçayla konuşan hattı açar.¦Opens the bus that talks to many parts over two wires (SDA and SCL).»
+use: I2C(id, sda=Pin(4), scl=Pin(5), freq=400000)
+param: id = «donanım numarası: 0 ya da 1¦number of the hardware: 0 or 1»
+param: sda = «veri pini¦data pin»
+param: scl = «saat pini¦clock pin»
+param: freq = «hız, hertz; uzun kabloda 100000 daha güvenlidir¦speed in hertz; 100000 is safer with long wires»
+gives: «I2C nesnesi¦The I2C object»
+code:
+from machine import I2C, Pin
+i2c = I2C(0, sda=Pin(4), scl=Pin(5), freq=100000)
+print(i2c)
+print("found:", [hex(a) for a in i2c.scan()])
+:end
+trap: «İki tele de 3,3 V'a giden bir direnç gerekir (1-10 kΩ). Modül kartlarının çoğunda takılıdır; çıplak çipte sen eklersin.¦Both wires need a resistor to 3.3 V (1-10 kΩ). Most module boards have them; with a bare chip you add them yourself.»
+trap: «Her pin her göreve uymaz: Pico'da SDA ile SCL'yi ters yazarsan “bad SCL pin” hatası gelir.¦Not every pin can do every job: with SDA and SCL swapped, a Pico says “bad SCL pin”.»
+boards: «Yazılmazsa Pico: `I2C(0)` SDA 4, SCL 5; `I2C(1)` SDA 6, SCL 7. ESP32: `I2C(0)` SDA 19, SCL 18; `I2C(1)` SDA 26, SCL 25. ESP8266: numara yoktur, `I2C(scl=Pin(5), sda=Pin(4))` yaz. `SoftI2C` her kartta her pinle çalışır, daha yavaştır.¦When left out, Pico: `I2C(0)` SDA 4, SCL 5; `I2C(1)` SDA 6, SCL 7. ESP32: `I2C(0)` SDA 19, SCL 18; `I2C(1)` SDA 26, SCL 25. ESP8266: no number, write `I2C(scl=Pin(5), sda=Pin(4))`. `SoftI2C` works on every board with any pins, but slower.»
+see: I2C.scan I2C.readfrom_mem I2C.writeto SPI
+lesson: 14-07-wires
+# I2C.scan
+«Hattaki bütün adresleri yoklar ve yanıt verenleri listeler.¦Tries all addresses on the bus and lists those that answer.»
+use: i2c.scan()
+gives: «Adreslerin listesi; kimse yoksa boş liste¦A list of addresses; empty when nobody answers»
+code:
+from machine import I2C, Pin
+i2c = I2C(0, sda=Pin(4), scl=Pin(5))
+found = i2c.scan()
+if not found:
+    print("nobody there")  # nobody there
+for address in found:
+    print(address, hex(address))
+:end
+trap: «Boş liste çoğunlukla şu demektir: SDA ile SCL yer değiştirmiş, GND birleşik değil, besleme ya da çekme dirençleri yok.¦An empty list usually means: SDA and SCL are swapped, the GNDs are not joined, or supply or pull-up resistors are missing.»
+trap: «Adresler 7 bittir. Veri sayfasında 0x78 yazıyorsa bu 8 bitlik yazımdır; ikiye böl: 0x3C.¦Addresses have 7 bits. If a data sheet says 0x78, that is the 8-bit way of writing it; divide by two: 0x3C.»
+see: I2C I2C.readfrom_mem
+lesson: 14-07-wires
+# I2C.readfrom
+«Bir parçadan bayt okur.¦Reads bytes from a part.»
+use: i2c.readfrom(address, count)
+param: address = «parçanın 7 bitlik adresi¦7-bit address of the part»
+param: count = «kaç bayt¦how many bytes»
+gives: «Okunan baytlar (`bytes`)¦The bytes that were read (`bytes`)»
+code:
+from machine import I2C, Pin
+i2c = I2C(0, sda=Pin(4), scl=Pin(5))
+try:
+    data = i2c.readfrom(0x23, 2)
+    print("light:", (data[0] << 8 | data[1]) / 1.2, "lx")
+except OSError:
+    print("no answer from 0x23")  # no answer from 0x23
+:end
+trap: «Yanıt gelmezse OSError verir ve program durur. Algılayıcı okumalarını `try` içine al.¦Without an answer it raises an OSError and the program stops. Put sensor readings into `try`.»
+see: I2C.readfrom_mem I2C.writeto I2C.scan
+# I2C.writeto
+«Bir parçaya bayt gönderir.¦Sends bytes to a part.»
+use: i2c.writeto(address, data)
+param: address = «parçanın 7 bitlik adresi¦7-bit address of the part»
+param: data = «`bytes` ya da `bytearray`¦`bytes` or `bytearray`»
+gives: «Parçanın onayladığı bayt sayısı¦Number of bytes the part confirmed»
+code:
+from machine import I2C, Pin
+i2c = I2C(0, sda=Pin(4), scl=Pin(5))
+command = bytes([0x00, 0xAF])
+try:
+    i2c.writeto(0x3C, command)
+    print("display on")
+except OSError:
+    print("no display")  # no display
+:end
+trap: «Sayı vermek olmaz: `writeto(0x3C, 5)` hata verir. Tek bayt için `bytes([5])` yaz.¦A number does not work: `writeto(0x3C, 5)` is an error. Write `bytes([5])` for one byte.»
+see: I2C.writeto_mem I2C.readfrom bytes
+# I2C.readfrom_mem
+«Parçanın içindeki bir yazmaçtan okur.¦Reads from a register inside a part.»
+use: i2c.readfrom_mem(address, register, count)
+use: i2c.readfrom_mem(address, register, count, addrsize=16)
+param: address = «parçanın 7 bitlik adresi¦7-bit address of the part»
+param: register = «yazmacın numarası, veri sayfasından¦number of the register, from the data sheet»
+param: count = «kaç bayt¦how many bytes»
+gives: «Okunan baytlar (`bytes`)¦The bytes that were read (`bytes`)»
+code:
+from machine import I2C, Pin
+import struct
+i2c = I2C(0, sda=Pin(4), scl=Pin(5))
+try:
+    data = i2c.readfrom_mem(0x68, 0x3B, 6)
+    x, y, z = struct.unpack(">hhh", data)
+    print(x, y, z)
+except OSError:
+    print("no MPU6050")  # no MPU6050
+:end
+trap: «İki baytlık değerde önce hangi baytın geldiğine veri sayfasından bak: `>` büyük olan önce, `<` küçük olan önce demektir.¦For values of two bytes look up which byte comes first: `>` means the high one, `<` the low one.»
+boards: «ESP8266'da `addrsize` yoktur; yazmaç numarası hep 8 bittir.¦The ESP8266 has no `addrsize`; the register number always has 8 bits.»
+see: I2C.writeto_mem struct.unpack I2C.readfrom
+lesson: 14-07-wires
+# I2C.writeto_mem
+«Parçanın içindeki bir yazmaca yazar.¦Writes to a register inside a part.»
+use: i2c.writeto_mem(address, register, data)
+param: address = «parçanın 7 bitlik adresi¦7-bit address of the part»
+param: register = «yazmacın numarası¦number of the register»
+param: data = «yazılacak baytlar¦bytes to write»
+code:
+from machine import I2C, Pin
+i2c = I2C(0, sda=Pin(4), scl=Pin(5))
+try:
+    i2c.writeto_mem(0x68, 0x6B, b"\x00")  # wake up an MPU6050
+    print("awake")
+except OSError:
+    print("no answer")  # no answer
+:end
+trap: «Son değer sayı değil bayttır: `0` yerine `b"\x00"` ya da `bytes([0])` yaz.¦The last value is bytes, not a number: write `b"\x00"` or `bytes([0])` instead of `0`.»
+see: I2C.readfrom_mem I2C.writeto
+# SPI
+«Üç telle (saat, gidiş, geliş) çok hızlı konuşan hattı açar.¦Opens a very fast bus with three wires (clock, out, in).»
+use: SPI(id, baudrate=1000000, sck=Pin(18), mosi=Pin(19), miso=Pin(16))
+use: SPI(id, baudrate=1000000, polarity=0, phase=0)
+param: id = «donanım numarası¦number of the hardware»
+param: baudrate = «saniyede bit¦bits per second»
+param: polarity = «saat telinin boştaki düzeyi: 0 ya da 1¦level of the clock wire at rest: 0 or 1»
+param: phase = «örneğin alındığı kenar: 0 birinci, 1 ikinci¦edge at which bits are read: 0 first, 1 second»
+gives: «SPI nesnesi¦The SPI object»
+code:
+from machine import SPI, Pin
+spi = SPI(0, baudrate=1000000, sck=Pin(18), mosi=Pin(19), miso=Pin(16))
+cs = Pin(17, Pin.OUT, value=1)
+cs(0)
+spi.write(b"\x9f")
+print(len(spi.read(3)))  # 3
+cs(1)
+print(spi)
+:end
+trap: «Parçayı seçen CS telini sen yönetirsin: konuşmadan önce 0, sonra 1 yap. SPI bunu yapmaz.¦You drive the CS wire that selects a part: 0 before you talk, 1 afterwards. SPI does not do it.»
+trap: «Veri kayık geliyorsa `polarity` ile `phase` yanlıştır. Veri sayfası bunu “mode 0-3” diye yazar: mode 3 ikisi de 1 demektir.¦If data comes shifted, `polarity` or `phase` is wrong. Data sheets call this “mode 0-3”: mode 3 means both are 1.»
+boards: «Yazılmazsa Pico: `SPI(0)` SCK 18, MOSI 19, MISO 16; `SPI(1)` 10, 11, 8. ESP32: `SPI(1)` 14, 13, 12; `SPI(2)` 18, 23, 19. ESP8266: yalnız `SPI(1)`, pinleri sabit: 14, 13, 12.¦When left out, Pico: `SPI(0)` SCK 18, MOSI 19, MISO 16; `SPI(1)` 10, 11, 8. ESP32: `SPI(1)` 14, 13, 12; `SPI(2)` 18, 23, 19. ESP8266: only `SPI(1)` with fixed pins 14, 13, 12.»
+see: SPI.write SPI.read I2C
+lesson: 14-07-wires
+# SPI.write
+«SPI hattından bayt gönderir.¦Sends bytes over SPI.»
+use: spi.write(data)
+param: data = «`bytes` ya da `bytearray`¦`bytes` or `bytearray`»
+code:
+from machine import SPI, Pin
+spi = SPI(0, baudrate=1000000)
+latch = Pin(17, Pin.OUT, value=0)
+for pattern in (0b00000001, 0b10101010, 0b11111111):
+    spi.write(bytes([pattern]))  # into a 74HC595
+    latch.on()
+    latch.off()
+    print(f"{pattern:08b}")
+:end
+trap: «Gelen baytlar atılır. Aynı anda okumak için `spi.write_readinto(giden, gelen)` kullan; ikisi aynı uzunlukta olmalı.¦Bytes that come in are thrown away. To read at the same time use `spi.write_readinto(out, into)`; both must have the same length.»
+see: SPI SPI.read bytes
+lesson: 14-07-wires
+# SPI.read
+«SPI hattından bayt okur; bu sırada saat darbesi verir.¦Reads bytes over SPI and gives the clock pulses meanwhile.»
+use: spi.read(count)
+use: spi.read(count, send)
+param: count = «kaç bayt¦how many bytes»
+param: send = «okurken gönderilecek bayt; olağan 0¦byte to send while reading; normally 0»
+gives: «Okunan baytlar (`bytes`)¦The bytes that were read (`bytes`)»
+code:
+from machine import SPI, Pin
+spi = SPI(0, baudrate=1000000)
+cs = Pin(17, Pin.OUT, value=1)
+cs(0)
+data = spi.read(2)
+cs(1)
+print(len(data), "bytes:", data.hex())
+:end
+trap: «Karşıda parça yoksa hata gelmez, yalnız `00` ya da `ff` okursun. Parçanın kimlik yazmacını okuyup karşılaştır.¦Without a part there is no error, you just read `00` or `ff`. Read the identity register of the part and compare.»
+see: SPI SPI.write
+lesson: 14-07-wires
+# UART
+«Seri hattı açar: başka bir kart, GPS ya da modülle iki telden konuşur.¦Opens a serial line: talks to another board, a GPS or a module over two wires.»
+use: UART(id, baudrate=9600, tx=Pin(4), rx=Pin(5))
+param: id = «donanım numarası¦number of the hardware»
+param: baudrate = «saniyede bit; iki uçta aynı olmalı¦bits per second; must be the same at both ends»
+param: tx = «gönderen pin; karşının RX'ine gider¦pin that sends; goes to RX of the other side»
+param: rx = «alan pin; karşının TX'inden gelir¦pin that receives; comes from TX of the other side»
+gives: «UART nesnesi¦The UART object»
+code:
+from machine import UART, Pin
+import time
+uart = UART(1, baudrate=9600, tx=Pin(4), rx=Pin(5))
+uart.write("hello\n")
+time.sleep_ms(50)
+if uart.any():
+    print(uart.readline())
+else:
+    print("no answer; join GP4 and GP5 to hear yourself")
+:end
+trap: «TX, TX'e değil RX'e bağlanır; GND'ler de birleşik olmalıdır.¦TX goes to RX, not to TX, and the GNDs must be joined.»
+trap: «Anlamsız karakterler geliyorsa iki uçtaki hız farklıdır.¦If you get nonsense characters, the speeds at the two ends differ.»
+trap: «Karşı taraf 5 V ile çalışıyorsa RX pinine giden telde gerilim bölücü kullan.¦If the other side runs on 5 V, use a voltage divider in the wire to RX.»
+boards: «Pico: `UART(0)` 0/1, 12/13 ya da 16/17, `UART(1)` 4/5 ya da 8/9. ESP32: `UART(0)` REPL içindir, 1 ve 2 her pinle çalışır; pinleri yaz. ESP8266: `UART(1)` yalnız gönderir (pin 2).¦Pico: `UART(0)` 0/1, 12/13 or 16/17, `UART(1)` 4/5 or 8/9. ESP32: `UART(0)` belongs to the REPL, 1 and 2 work with any pins; do name the pins. ESP8266: `UART(1)` can only send (pin 2).»
+see: UART.any UART.read UART.readline UART.write
+lesson: 14-07-wires
+# UART.any
+«Okunmayı bekleyen bayt olup olmadığını söyler.¦Tells whether bytes are waiting to be read.»
+use: uart.any()
+gives: «Bekleyen bayt sayısı; yoksa 0¦Number of waiting bytes; 0 when there are none»
+code:
+from machine import UART, Pin
+import time
+uart = UART(1, baudrate=9600, tx=Pin(4), rx=Pin(5))
+for i in range(3):
+    if uart.any():
+        print(uart.read())
+    else:
+        print("nothing yet")
+    time.sleep_ms(100)
+:end
+trap: «Bazı kartlarda birden çok bayt varken de 1 gelebilir. Kaç bayt okuyacağını bununla hesaplama; yalnız var mı diye bak.¦Some boards may say 1 even when more bytes are there. Do not use it to calculate how much to read; only ask whether there is something.»
+see: UART.read UART.readline
+lesson: 14-07-wires
+# UART.read
+«Seri hattan gelen baytları okur.¦Reads the bytes that arrived over the serial line.»
+use: uart.read()
+use: uart.read(count)
+param: count = «en çok kaç bayt; yazılmazsa ne varsa¦how many bytes at most; everything when left out»
+gives: «Baytlar (`bytes`); hiçbir şey yoksa `None`¦The bytes (`bytes`); `None` when there is nothing»
+code:
+from machine import UART, Pin
+uart = UART(1, baudrate=9600, tx=Pin(4), rx=Pin(5))
+data = uart.read()
+if data is None:
+    print("nothing came")
+else:
+    print(data, len(data))
+:end
+trap: «Boşken `b""` değil `None` verir; `uart.read().decode()` bu yüzden AttributeError ile durabilir. Önce sonuca bak.¦When there is nothing it gives `None`, not `b""`, so `uart.read().decode()` can stop with an AttributeError. Check the result first.»
+trap: «Bir mesajın yarısını okuyabilirsin: gerisi daha yoldadır. Satır satır konuşuyorsan `\n` gelene kadar biriktir.¦You may get half a message, with the rest still on its way. If you talk in lines, collect until `\n` arrives.»
+see: UART.any UART.readline bytes.decode
+lesson: 14-07-wires
+# UART.readline
+«Seri hattan bir satır okur.¦Reads one line from the serial line.»
+use: uart.readline()
+gives: «Satır sonuyla birlikte baytlar; hiçbir şey yoksa `None`¦The bytes including the line end; `None` when there is nothing»
+code:
+from machine import UART, Pin
+import time
+gps = UART(1, baudrate=9600, tx=Pin(4), rx=Pin(5), timeout=200)
+for i in range(3):
+    line = gps.readline()
+    if line and line.startswith(b"$GPGGA"):
+        print(line.decode().split(",")[1])
+print("end")  # end
+:end
+trap: «Süre dolarsa satırın yalnız bir parçasını verebilir. `timeout` ve `timeout_char` değerlerini (milisaniye) hıza göre seç, sonu `\n` mi diye bak.¦When the time is up it may give only a part of the line. Choose `timeout` and `timeout_char` (milliseconds) to match the speed and check for the `\n` at the end.»
+see: UART.read UART str.split
+# UART.write
+«Seri hattan yazı ya da bayt gönderir.¦Sends text or bytes over the serial line.»
+use: uart.write(data)
+param: data = «yazı ya da `bytes`¦text or `bytes`»
+gives: «Yazılan bayt sayısı¦Number of bytes written»
+code:
+from machine import UART, Pin
+uart = UART(1, baudrate=9600, tx=Pin(4), rx=Pin(5))
+print(uart.write("led on\n"))  # 7
+print(uart.write(bytes([1, 2, 3])))  # 3
+uart.flush()
+print("all sent")  # all sent
+:end
+trap: «Sayı gönderemez: `uart.write(65)` hata verir. Rakam olarak `str(65)`, tek bayt olarak `bytes([65])` yaz.¦It cannot send a number: `uart.write(65)` is an error. Write `str(65)` for digits or `bytes([65])` for one byte.»
+trap: «`print` gibi satır sonu eklemez; karşı taraf satır bekliyorsa `\n` ekle.¦It adds no line end as `print` does; add `\n` if the other side waits for a line.»
+see: UART UART.read str.encode
+lesson: 14-07-wires

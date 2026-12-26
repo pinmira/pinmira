@@ -1,0 +1,415 @@
+track: python
+title: «Dosyalar, açılış ve ayarlar: elektrik gidince ne kalır?¦Files, start-up and settings: what stays when the power goes?»
+goal: «Kartta dosya yazıp okuyabilir, ayarlarını saklayabilir ve elektrik tam yazarken kesilse bile sağlam kalan bir kayıt kurabilirsin.¦You can write and read files on the board, keep your settings and build a record that survives even if the power fails while writing.»
+minutes: 17
+words: «Dosya¦File» = «Adı olan, elektrik gidince silinmeyen bir kayıt¦A record with a name that is not lost without power»; boot.py = «Kart açılınca ilk ve bir kez çalışan dosyan¦The file of yours that runs first, and once, when the board starts»; main.py = «Ondan sonra çalışan asıl programın¦Your real program, which runs after that»; JSON = «Ayarları düz yazı olarak saklama biçimi¦A way to keep settings as plain text»; lib = «Kitaplıkların durduğu klasör¦The folder where the libraries live»
+---
+«Kapanan bir bakkal düşün. Bakkalın aklında tuttuğu her şey gece uçup gider. Dolaptaki defter ise sabah yerindedir. Kartta da iki yer vardır: **RAM** kartın aklıdır, elektrik gidince boşalır. **Flash** dolaptır; içindeki dosyalar kalır.¦Think of a small shop that closes for the night. Everything the shopkeeper keeps in his head is gone by morning. The notebook in the cupboard is still there. A board has two such places: **RAM** is its head and is empty after a power cut. **Flash** is the cupboard; the files in it stay.»
+
+:::svg
+<svg viewBox="0 0 760 272">
+<rect x="16" y="44" width="206" height="206" rx="12" fill="var(--side)" stroke="var(--bad)" stroke-width="2.5" stroke-dasharray="7 5"/>
+<rect x="262" y="44" width="482" height="206" rx="12" fill="var(--side)" stroke="var(--good)" stroke-width="2.5"/>
+<g fill="var(--ink)" font-size="16" font-weight="600"><text x="16" y="28">«RAM: kartın aklı¦RAM: its head»</text><text x="262" y="28">«Flash: dolap¦Flash: the cupboard»</text></g>
+<g fill="var(--ink)" font-size="15" font-family="Consolas, monospace"><text x="40" y="88">day = 3</text><text x="40" y="118">bright = 80</text><text x="40" y="148">led = Pin(15)</text></g>
+<text x="119" y="222" text-anchor="middle" fill="var(--bad)" font-size="14">«elektrik gidince boşalır¦empty without power»</text>
+<rect x="278" y="58" width="450" height="34" rx="6" fill="var(--on)" stroke="var(--line)" stroke-width="1.5"/><text x="503" y="80" text-anchor="middle" fill="var(--ink)" font-size="14">«MicroPython'un kendisi: 640 KB¦MicroPython itself: 640 KB»</text>
+<g fill="var(--bg)" stroke="var(--accent)" stroke-width="2"><rect x="278" y="122" width="82" height="72" rx="8"/><rect x="370" y="122" width="82" height="72" rx="8"/><rect x="462" y="122" width="62" height="72" rx="8"/><rect x="534" y="122" width="110" height="72" rx="8"/><rect x="654" y="122" width="74" height="72" rx="8"/></g>
+<g fill="var(--ink)" font-size="14" text-anchor="middle" font-family="Consolas, monospace"><text x="319" y="152">boot.py</text><text x="411" y="152">main.py</text><text x="493" y="152">lib</text><text x="589" y="152">settings.json</text><text x="691" y="152">log.csv</text></g>
+<g fill="var(--dim)" font-size="13" text-anchor="middle"><text x="319" y="178">«açılış¦opening»</text><text x="411" y="178">«asıl iş¦the job»</text><text x="493" y="178">«raf¦shelf»</text><text x="589" y="178">«ayarlar¦settings»</text><text x="691" y="178">«defter¦diary»</text></g>
+<text x="503" y="112" text-anchor="middle" fill="var(--dim)" font-size="13">«senin dosyaların: Pico'da 1408 KB¦your files: 1408 KB on a Pico»</text>
+<text x="503" y="230" text-anchor="middle" fill="var(--good)" font-size="14">«elektrik gitse de kalır¦stays without power»</text>
+</svg>
+:::
+
+## «Dene: kartın günlüğü¦Try it: the diary of the board»
+«Bir dosyayla üç şey yaparsın: **aç**, **yaz ya da oku**, **kapat**. `with` satırı kapatmayı senin yerine yapar; içeriden başlayan satırlar bitince dosya kapanır. **GP14** düğmesine her basışta günlüğe bir satır eklenir.¦You do three things with a file: **open** it, **write or read**, **close** it. The `with` line does the closing for you; when the indented lines are finished, the file is closed. Every press of the button on **GP14** adds one line to the diary.»
+
+:::py GP14
+import os, time
+from machine import Pin
+
+button = Pin(14, Pin.IN, Pin.PULL_UP)
+
+def write(text, mode):
+    with open('diary.txt', mode) as f:      # «aç; blok bitince kendi kapanır¦open; it closes itself after the block»
+        f.write(text + '\n')                # «\n: satır sonu¦\n: end of the line»
+
+def show():
+    print('--- diary.txt,', os.stat('diary.txt')[6], '«bayt¦bytes» ---')
+    with open('diary.txt') as f:            # «harf yoksa: okumak için¦no letter: for reading»
+        for line in f:
+            print(line.strip())
+
+write('«gun 1: tohum ektim¦day 1: I sowed a seed»', 'w')       # «"w": baştan başla¦"w": start afresh»
+write('«gun 2: suladim¦day 2: I watered it»', 'a')      # «"a": sona ekle¦"a": add at the end»
+show()
+print(os.listdir())                         # «dolapta neler var?¦what is in the cupboard?»
+
+day = 3
+while True:
+    if button.value() == 0:                 # «basılı¦pressed»
+        write(f'«gun {day}: suladim¦day {day}: I watered it»', 'a')
+        show()
+        day += 1
+        while button.value() == 0:          # «bırakmasını bekle¦wait until it is released»
+            time.sleep_ms(20)
+    time.sleep_ms(20)
+:::
+
+| «Harf¦Letter» | «Ne olur?¦What happens?» |
+|---|
+| `'r'` | «Okur. Dosya yoksa hata verir. Harf yazmazsan bu geçerlidir.¦Reads. An error if there is no such file. This is what you get without a letter.» |
+| `'w'` | «Yeni dosya açar; aynı adlı eskisinin **içi silinir**.¦Opens a new file; the content of an old one with this name is **gone**.» |
+| `'a'` | «Sona ekler; dosya yoksa oluşturur.¦Adds at the end; creates the file if there is none.» |
+
+:::note
+«Bu kutudaki kart her Çalıştır'da boş bir dolapla başlar. Kart kendini yeniden başlatırsa dosyalar burada da kalır. Gerçek kartta yıllarca dururlar. Onları görmek, bilgisayara almak ve silmek için Dosyalar bölümündeki **Karttaki dosyalar** listesini aç.¦The board in this box starts with an empty cupboard at every Run. If the board restarts itself, the files stay here too. On a real board they stay for years. To see them, copy them to the computer or delete them, open the list **Files on the board** in the section Files.»
+:::
+
+## «Kart açılınca ne olur?¦What happens when the board starts?»
+
+:::svg
+<svg viewBox="0 0 760 168">
+<g fill="var(--side)" stroke-width="2.5"><rect x="16" y="40" width="130" height="66" rx="10" stroke="var(--live)"/><rect x="204" y="40" width="150" height="66" rx="10" stroke="var(--accent)"/><rect x="412" y="40" width="150" height="66" rx="10" stroke="var(--accent)"/><rect x="620" y="40" width="124" height="66" rx="10" stroke="var(--good)"/></g>
+<g fill="var(--ink)" font-size="15" font-weight="600" text-anchor="middle"><text x="81" y="68">«elektrik¦power on»</text><text x="279" y="68">boot.py</text><text x="487" y="68">main.py</text><text x="682" y="68">&gt;&gt;&gt;</text></g>
+<g fill="var(--dim)" font-size="13" text-anchor="middle"><text x="81" y="91">«ya da reset¦or reset»</text><text x="279" y="91">«bir kez, kısa¦once, short»</text><text x="487" y="91">«hiç bitmeyebilir¦may run for ever»</text><text x="682" y="91">«senin satırın¦your line»</text></g>
+<g stroke="var(--ink)" stroke-width="2.5" fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="M152 73H196M189 67l7 6-7 6"/><path d="M360 73H404M397 67l7 6-7 6"/><path d="M568 73H612M605 67l7 6-7 6"/></g>
+<text x="590" y="142" text-anchor="middle" fill="var(--bad)" font-size="13">«biterse, hata olursa ya da Ctrl+C gelirse¦when it ends, on an error, or after Ctrl+C»</text><path d="M590 126V88" stroke="var(--bad)" stroke-width="1.5" stroke-dasharray="4 4"/>
+</svg>
+:::
+
+- «**`boot.py`** dükkânı açandır: bir kez çalışır ve biter. Çoğu projede hiç gerekmez.¦**`boot.py`** opens the shop: it runs once and ends. Most projects do not need it at all.»
+- «**`main.py`** bakkalın kendisidir: bütün gün çalışır. *Karta yaz* projeni böyle yerleştirir; kart bilgisayarsız da çalışır.¦**`main.py`** is the shopkeeper: it works all day. *Write to board* puts your project there, and the board then runs without a computer.»
+- «**`lib`** alet rafıdır. `import kapi` dediğinde kart önce `main.py`'nin yanına, sonra bu rafa bakar ve `kapi.py` dosyasını arar.¦**`lib`** is the shelf with the tools. When you say `import door`, the board looks for `door.py` first next to `main.py`, then on this shelf.»
+
+## «Ayarları saklamak: JSON¦Keeping settings: JSON»
+«Ayarları tek tek satırlara yazabilirsin, ama hazır bir yol var: **JSON**. [Sözlüğünü](lesson:14-04-lists-text) yazıya çevirir, okurken yeniden sözlük yapar. **A0** kaydırıcısıyla parlaklığı ayarla (**GP15** lambası), sonra **GP14**'e basıp bırak: ayar saklanır ve kart **gerçekten yeniden başlar**. RAM boşalır, `main.py` baştan çalışır ve ayarı dosyadan geri okur. (Gerçek kartta bunu *Karta yaz* ile dene: reset'ten sonra kartta duran `main.py` başlar. [Çalıştır mı, Karta yaz mı?](lesson:14-01-first-program))¦You could write the settings line by line, but there is a ready-made way: **JSON**. It turns your [dictionary](lesson:14-04-lists-text) into text and back into a dictionary when you read it. Set the brightness of the lamp on **GP15** with the slider **A0**, then press **GP14** and let go: the setting is stored, and the board **really restarts**. RAM is empty, `main.py` runs from the beginning and reads the setting back from the file. (On a real board try it with *Write to board*: after a reset the `main.py` that is stored on the board starts. [Run, or Write to board?](lesson:14-01-first-program))»
+
+:::py A0 GP14
+import json, os, time
+from machine import ADC, PWM, Pin, reset
+
+DEFAULTS = {'brightness': 50, 'name': 'lamp 1'}
+
+def load():
+    settings = dict(DEFAULTS)               # «önce hep işe yarayan değerler¦first the values that always work»
+    try:
+        with open('settings.json') as f:
+            settings.update(json.load(f))
+    except (OSError, ValueError):           # «dosya yok ya da içi bozuk¦no file, or nonsense in it»
+        print('«ayar dosyasi yok, hazir degerler gecerli¦no settings file, using the defaults»')
+    return settings
+
+def save(settings):
+    with open('settings.new', 'w') as f:    # «önce yeni bir ada yaz¦first write under a new name»
+        json.dump(settings, f)
+    os.rename('settings.new', 'settings.json')   # «hazır olunca yerine koy¦when it is complete, put it in place»
+
+slider = ADC(26)
+lamp = PWM(Pin(15), freq=1000, duty_u16=0)
+button = Pin(14, Pin.IN, Pin.PULL_UP)
+
+settings = load()
+print('«acilista: ¦at the start: »', settings)
+shown = -1
+while True:
+    settings['brightness'] = slider.read_u16() * 100 // 65535
+    lamp.duty_u16(settings['brightness'] * 65535 // 100)
+    if abs(settings['brightness'] - shown) >= 5:
+        shown = settings['brightness']
+        print('«parlaklik¦brightness»', shown, '%')
+    if button.value() == 0:
+        save(settings)
+        print('«saklandi, kart yeniden basliyor¦stored, the board restarts»')
+        while button.value() == 0:          # «bırakılmadan başlatma: hemen yine saklardı¦not before it is released: it would store again at once»
+            time.sleep_ms(20)
+        time.sleep_ms(100)                  # «yazı ekrana ulaşsın¦let the text reach the screen»
+        reset()                             # «akıl boş, dolap dolu¦the head is empty, the cupboard is full»
+    time.sleep_ms(50)
+:::
+
+:::task
+«`DEFAULTS` içine `'limit': 30` ekle ve yeniden çalıştır. Sonra `save` işlevinde `json.dump(settings, f)` yerine `f.write('oops')` yaz ve düğmeye bas. Program çöktü mü? `load` içindeki hangi satır onu kurtardı?¦Add `'limit': 30` to `DEFAULTS` and run again. Then replace `json.dump(settings, f)` in `save` with `f.write('oops')` and press the button. Did the program crash? Which line in `load` saved it?»
+:::
+
+:::warn
+«Ayarı döngünün her turunda yazma; yalnız **değişince** yaz. Flash'ın her parçası sınırlı sayıda silinebilir ([neden?](lesson:06-13-flash-as-storage)). WiFi parolası da düz yazı olarak durur: kartı eline alan herkes okuyabilir. ([Cihaz güvenliği](lesson:10-08-device-security))¦Do not write a setting in every round of the loop, write it only when it **changes**. Every piece of Flash can be erased only a limited number of times ([why?](lesson:06-13-flash-as-storage)). A WiFi password is plain text too: anyone who holds the board can read it. ([Device security](lesson:10-08-device-security))»
+:::
+
+:::quiz «`with open('log.txt', 'w') as f:` satırı her açılışta çalışıyor. Dün yazılanlara ne olur?¦The line `with open('log.txt', 'w') as f:` runs at every start. What happens to what was written yesterday?»
+- [x] «Silinir; dosya boş başlar.¦It is gone; the file starts empty.» => «Doğru. Eklemek istiyorsan `'a'` yaz.¦Right. If you want to add, write `'a'`.»
+- [ ] «Yeni satırlar altına eklenir.¦The new lines are added below.» => «Onu `'a'` yapar. `'w'` temiz bir sayfa açar.¦That is what `'a'` does. `'w'` opens a clean page.»
+- [ ] «Hata verir, çünkü dosya zaten var.¦An error, because the file exists already.» => «Vermez; bu yüzden tehlikelidir, sessizce siler.¦No error; that is why it is dangerous: it erases silently.»
+:::
+
+:::quiz «`x = 5` satırı `main.py`'de. Kartın fişini çekip taktın. `x` nereden geliyor?¦The line `x = 5` is in `main.py`. You pull the plug and put it back. Where does `x` come from?»
+- [ ] «RAM onu hatırladı.¦RAM remembered it.» => «RAM elektrik gidince boşalır.¦RAM is empty after a power cut.»
+- [x] «`main.py` yeniden çalıştı ve kutuyu yeniden kurdu.¦`main.py` ran again and made the box again.» => «Evet. Program Flash'ta durur; değişken her açılışta yeniden doğar.¦Yes. The program lives in Flash; the variable is born again at every start.»
+- [ ] «Flash değişkenleri de saklar.¦Flash keeps the variables too.» => «Flash yalnız dosyaları tutar. Değişken kalsın istiyorsan onu bir dosyaya yazmalısın.¦Flash keeps only files. If a variable is to stay, you have to write it to a file.»
+:::
+
+:::quiz «Neden önce `settings.new` yazılıp sonra adı değiştiriliyor?¦Why write `settings.new` first and rename it afterwards?»
+- [ ] «İki kopya olsun diye.¦To have two copies.» => «Sonunda tek dosya kalır; ad değişince yenisi eskisinin yerine geçer.¦In the end there is one file; the rename puts the new one in the place of the old.»
+- [x] «Yazma yarıda kalırsa eski ayar sağlam dursun diye.¦So that the old settings stay whole if the writing stops halfway.» => «Doğru. Eski dosyaya ancak yenisi tamamlanınca dokunulur.¦Right. The old file is touched only when the new one is complete.»
+- [ ] «Daha hızlı olduğu için.¦Because it is faster.» => «Biraz daha yavaştır; güvenlik bunun karşılığıdır.¦It is a little slower; safety is what you get for it.»
+:::
+
+## «Sık yapılan hatalar¦Common mistakes»
+«Hepsi benzetilen Pico'da denendi.¦All of them were tried on the simulated Pico.»
+
+| «Ne görürsün?¦What you see» | «Neden?¦Why?» | «Çare¦Cure» |
+|---|
+| `OSError: [Errno 2] ENOENT` | «Böyle bir dosya yok. `Settings.json` ile `settings.json` ayrı adlardır.¦There is no such file. `Settings.json` and `settings.json` are different names.» | «`os.listdir()` ile gerçek ada bak.¦Look at the real name with `os.listdir()`.» |
+| «Dosya boş ya da son satırlar yok.¦The file is empty or the last lines are missing.» | «Dosya kapanmamış; yazılanlar daha RAM'de bekliyor.¦The file was not closed; the text is still waiting in RAM.» | «`with` kullan ya da `f.close()` yaz.¦Use `with`, or write `f.close()`.» |
+| `AttributeError: 'module' object has no attribute 'randint'` | «Kendi dosyanın adı `random.py`; kart kitaplık yerine onu buluyor.¦Your own file is called `random.py`; the board finds it instead of the library.» | «Dosyanın adını değiştir. `json`, `time`, `machine`, `os` için de aynısı olur.¦Rename your file. The same happens with `json`, `time`, `machine` and `os`.» |
+| «Bir modülü değiştirdin, program hâlâ eskisini kullanıyor.¦You changed a module, but the program still uses the old one.» | «*Çalıştır* yalnız açık dosyayı yollar; `import` karttaki eski kopyayı bulur. `>>>` satırında ise bir modül yalnız bir kez okunur.¦*Run* sends only the open file; `import` finds the old copy on the board. And at the `>>>` line a module is read only once.» | «Önce *Karta yaz*. `>>>` satırında Ctrl+D, sonra yeniden `import`.¦*Write to board* first. At the `>>>` line Ctrl+D, then `import` again.» |
+| «Ayarlarda `1` anahtarı kayıp: `KeyError`.¦The key `1` is missing in the settings: `KeyError`.» | «JSON'da anahtar hep yazıdır: `{1: 'a'}` geri `{'1': 'a'}` olarak gelir.¦In JSON a key is always text: `{1: 'a'}` comes back as `{'1': 'a'}`.» | «Anahtarları baştan yazı yap.¦Use text as keys from the start.» |
+
+## «Kısaca¦In short»
+- «RAM unutur, dosya kalır.¦RAM forgets, a file stays.»
+- «`'w'` baştan yazar, `'a'` sona ekler; `with` kapatmayı unutmaz.¦`'w'` starts afresh, `'a'` adds at the end; `with` never forgets to close.»
+- «Açılış sırası: `boot.py`, `main.py`, sonra `>>>`.¦The order at the start: `boot.py`, `main.py`, then `>>>`.»
+- «Ayar: önce hazır değerler, sonra dosya; yazarken önce yeni ad, sonra ad değiştir.¦Settings: first the defaults, then the file; when saving, a new name first, then rename.»
+
+:::deep «Elektrik tam yazarken giderse: littlefs ile FAT¦If the power fails while writing: littlefs against FAT»
+«Pico ve ESP32'deki dosya düzeni **littlefs**'tir; SD kartlarda ise **FAT** vardır. Aralarındaki fark, fişi yazarken çekince görülür. FAT dosyayı yerinde değiştirir: önce boşaltır, sonra yazar. littlefs eskiye dokunmaz; yeniyi boş bir yere yazar ve en son, tek bir adımda, dizindeki kaydı çevirir. Dizin kaydı iki blokluk küçük bir günlüktür ve her ekleme bir sağlama toplamıyla (CRC-32) biter: toplamı tutmayan son ekleme hiç olmamış sayılır.¦The file system on a Pico and an ESP32 is **littlefs**; SD cards use **FAT**. The difference shows when you pull the plug while writing. FAT changes the file in place: it empties the file first and then writes. littlefs does not touch the old one; it writes the new one to a free place and switches the entry in the directory at the very end, in a single step. The directory entry is a small log of two blocks, and every addition ends with a checksum (CRC-32): a last addition whose sum is wrong counts as never made.»
+
+:::svg
+<svg viewBox="0 0 760 244">
+<g fill="var(--dim)" font-size="14" text-anchor="middle"><text x="196" y="24">«önce¦before»</text><text x="424" y="24">«yazarken¦while writing»</text><text x="652" y="24">«sonra¦after»</text></g>
+<g fill="var(--ink)" font-size="15" font-weight="600"><text x="16" y="78">FAT</text><text x="16" y="180">littlefs</text></g>
+<g stroke-width="2.5"><rect x="108" y="44" width="176" height="56" rx="8" fill="var(--side)" stroke="var(--good)"/><rect x="336" y="44" width="176" height="56" rx="8" fill="var(--side)" stroke="var(--bad)" stroke-dasharray="6 5"/><rect x="564" y="44" width="176" height="56" rx="8" fill="var(--side)" stroke="var(--good)"/></g>
+<g fill="var(--ink)" font-size="15" text-anchor="middle"><text x="196" y="77">«eski¦old»</text><text x="652" y="77">«yeni¦new»</text></g><text x="424" y="77" text-anchor="middle" fill="var(--bad)" font-size="15">«boş dosya¦empty file»</text>
+<g stroke-width="2.5"><rect x="108" y="150" width="80" height="48" rx="8" fill="var(--side)" stroke="var(--good)"/><rect x="204" y="150" width="80" height="48" rx="8" fill="var(--side)" stroke="var(--line)"/><rect x="336" y="150" width="80" height="48" rx="8" fill="var(--side)" stroke="var(--good)"/><rect x="432" y="150" width="80" height="48" rx="8" fill="var(--side)" stroke="var(--live)" stroke-dasharray="6 5"/><rect x="564" y="150" width="80" height="48" rx="8" fill="var(--side)" stroke="var(--line)"/><rect x="660" y="150" width="80" height="48" rx="8" fill="var(--side)" stroke="var(--good)"/></g>
+<g fill="var(--ink)" font-size="15" text-anchor="middle"><text x="148" y="179">«eski¦old»</text><text x="376" y="179">«eski¦old»</text><text x="472" y="179">«yarım¦half»</text><text x="700" y="179">«yeni¦new»</text></g><g fill="var(--dim)" font-size="15" text-anchor="middle"><text x="244" y="179">«boş¦free»</text><text x="604" y="179">«eski¦old»</text></g>
+<g stroke="var(--accent)" stroke-width="2.5" fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="M148 126V144M142 137l6 7 6-7"/><path d="M376 126V144M370 137l6 7 6-7"/><path d="M700 126V144M694 137l6 7 6-7"/></g>
+<text x="424" y="228" text-anchor="middle" fill="var(--accent)" font-size="14">«ok: dizindeki kayıt; en son o çevrilir¦arrow: the entry in the directory; it is switched last»</text>
+</svg>
+:::
+
+«Buna inanmak zorunda değilsin, sınayabilirsin. Program RAM'de küçük bir disk kurar, üstüne **gerçek** littlefs'i ve gerçek FAT'i yerleştirir ve 700 harflik dosyayı yenisiyle değiştirirken elektriği her adımda bir kez keser:¦You do not have to believe it, you can test it. The program builds a small disk in RAM, puts the **real** littlefs and the real FAT on it, and while a file of 700 letters is replaced it cuts the power once at every step:»
+
+:::py
+import gc, os, vfs
+
+class Disk:                                 # «RAM'de küçük bir disk¦a small disk in RAM»
+    def __init__(self, size, blocks):
+        self.size, self.blocks = size, blocks
+        self.data = bytearray(size * blocks)
+        self.left = -1                      # «kaç adım sonra elektrik yok; -1: hep var¦steps until the power fails; -1: never»
+    def step(self):
+        if self.left == 0:
+            raise OSError(5)
+        self.left -= 1
+    def readblocks(self, n, buf, off=0):
+        a = n * self.size + off
+        buf[:] = memoryview(self.data)[a:a + len(buf)]
+    def writeblocks(self, n, buf, off=0):
+        self.step()
+        a = n * self.size + off
+        self.data[a:a + len(buf)] = buf
+    def ioctl(self, op, arg):
+        if op == 6:                         # «bir bloğu sil¦erase a block»
+            self.step()
+        return {4: self.blocks, 5: self.size}.get(op, 0)
+
+def direct(text):
+    global f
+    f = open('/ram/s.txt', 'w')
+    f.write(text)
+    f.close()
+
+def renamed(text):
+    global f
+    f = open('/ram/s.new', 'w')
+    f.write(text)
+    f.close()
+    os.rename('/ram/s.new', '/ram/s.txt')
+
+OLD, NEW = 'A' * 700, 'B' * 700
+
+def result(kind, disk):                     # «elektrik geldi: ne kaldı?¦the power is back: what is left?»
+    try:
+        vfs.mount(kind(disk), '/ram')
+        text = open('/ram/s.txt').read()
+        return '«eski¦old»' if text == OLD else '«yeni¦new»' if text == NEW else '«BOS¦EMPTY»' if not text else '«BOZUK¦BROKEN»'
+    except OSError:
+        return '«KAYIP¦LOST»'
+    finally:
+        vfs.umount('/ram')
+
+def test(kind, disk, save):
+    seen, done = [], False
+    while not done:
+        disk.left = -1
+        kind.mkfs(disk)
+        vfs.mount(kind(disk), '/ram')
+        save(OLD)
+        disk.left = len(seen)               # «her denemede bir adım geç kes¦cut one step later in every trial»
+        try:
+            save(NEW)
+            done = True
+        except OSError:
+            pass
+        vfs.umount('/ram')
+        disk.left = -1
+        seen.append(result(kind, disk))
+        try:
+            f.close()
+        except OSError:
+            pass
+        gc.collect()
+    return ' '.join(seen)
+
+disk = Disk(4096, 8)
+print('«littlefs, dogrudan¦littlefs, direct»:', test(vfs.VfsLfs2, disk, direct))
+print('«littlefs, ad ile  ¦littlefs, rename»:', test(vfs.VfsLfs2, disk, renamed))
+disk = None
+gc.collect()
+disk = Disk(512, 60)
+print('«FAT, dogrudan     ¦FAT, direct     »:', test(vfs.VfsFat, disk, direct))
+print('«FAT, ad ile       ¦FAT, rename     »:', test(vfs.VfsFat, disk, renamed))
+:::
+
+| | «Kesilen adımlar¦Steps cut» | «Sonuç¦Result» |
+|---|
+| «littlefs, doğrudan¦littlefs, direct» | 8 | «hep eski dosya¦always the old file» |
+| «littlefs, ad değiştirerek¦littlefs, with rename» | 10 | «hep eski dosya¦always the old file» |
+| «FAT, doğrudan¦FAT, direct» | 6 | «birinci adımdan sonra **boş dosya** (5 kez)¦**an empty file** from the second step on (5 times)» |
+| «FAT, ad değiştirerek¦FAT, with rename» | 8 | «son iki adımda `s.txt` **yok**¦`s.txt` is **missing** in the last two steps» |
+
+- «**Neden FAT'te ad değiştirmek de yetmedi?** MicroPython'un FAT sürücüsü var olan bir adın üstüne ad değiştiremez; önce eskiyi siler, sonra değiştirir. Arada kesilirse yalnız `s.new` durur. SD kartta bu yüzden açılışta bir satır gerekir: `settings.json` yoksa `settings.new`'i oku.¦**Why was the rename not enough on FAT?** The FAT driver of MicroPython cannot rename onto an existing name; it deletes the old file first and then renames. If the cut falls in between, only `s.new` is there. So on an SD card you need one more line at the start: if there is no `settings.json`, read `settings.new`.»
+- «**littlefs'te yeni ad gereksiz mi?** Elektrik için gereksizdir. Ama programın kendisi yarıda kalırsa gerekir: `with` bloğunun ortasında bir hata çıkarsa blok dosyayı **düzgünce kapatır** ve yarım içerik yerine geçer. Denedik: “first half;” yazıldı, hata çıktı, dosyada yalnız o vardı.¦**Is the new name useless on littlefs?** For the power, yes. But you need it when your program stops halfway: if an error comes up in the middle of a `with` block, the block **closes the file properly**, and the half content takes its place. We tried it: “first half;” was written, an error came up, and that was all the file held.»
+- «**Ya yazma yarıda kalırsa?** Yukarıda her adım ya olur ya olmaz. Gerçek çipte 256 baytın yarısı da yazılmış olabilir; littlefs'in her eklemenin sonuna koyduğu CRC bunun içindir. Bunu benzetilen Pico'nun kendi Flash'ında denedik: günlük ve ayar yazan bir programın 901 Flash komutunun her birinde fişi iki kez çektik, bir kez komuttan önce, bir kez tam yarısında. 1802 açılışın hepsinde ayarlar okundu, günlük eksiksizdi, kapatılmış hiçbir satır kaybolmadı. Gerçek bir Flash'ta gerilim düşerken neler olduğunu bu deney göstermez.¦**And if a write stops halfway?** Above, a step either happens or not. In a real chip half of the 256 bytes may have been written; the CRC that littlefs puts at the end of every addition is there for that. We tried it on the Flash of the simulated Pico itself: at each of 901 Flash commands of a program that writes a log and settings we pulled the plug twice, once before the command and once exactly halfway through it. In all 1802 starts the settings could be read, the log was complete, and no closed line was lost. What a real Flash does while its voltage is falling, this test does not show.»
+:::end
+
+:::deep «Bir kayıt kaç silme eder? Ölçüm ve ömür hesabı¦How many erases does one record cost? Measurement and life»
+«Pico'nun dosya alanı 352 blok × 4096 bayttır. Benzeticide Flash'ı silen ve yazan her komutu saydık; dosya düzeni gerçektir, süre değildir. Satırlar 26 bayt, ayar dosyası 51 bayttı. Her deneme boş bir kartta, 1000 kayıtla yapıldı:¦The file space of a Pico is 352 blocks × 4096 bytes. In the simulator we counted every command that erases or writes Flash; the file system is the real one, the time is not. The lines had 26 bytes, the settings file 51. Every trial was made on an empty board with 1000 records:»
+
+:::svg
+<svg viewBox="0 0 760 236">
+<text x="300" y="22" fill="var(--dim)" font-size="14">«1000 kayıt için silinen blok¦blocks erased for 1000 records»</text>
+<path d="M300 34V222" stroke="var(--dim)" stroke-width="1.5"/>
+<g fill="var(--ink)" font-size="14" text-anchor="end"><text x="288" y="58">«her satırda aç, yaz, kapat¦open, write, close for every line»</text><text x="288" y="92">«10 satırı biriktir¦collect 10 lines»</text><text x="288" y="126">«60 satırı biriktir¦collect 60 lines»</text><text x="288" y="160">«bir kez aç, hepsini yaz¦open once, write all»</text><text x="288" y="194">«ayar dosyası, doğrudan¦settings file, direct»</text><text x="288" y="216">«ayar dosyası, ad değiştirerek¦settings file, with rename»</text></g>
+<g fill="var(--accent)" fill-opacity="0.75"><rect x="300" y="44" width="400" height="18" rx="3"/><rect x="300" y="78" width="42" height="18" rx="3"/><rect x="300" y="112" width="9" height="18" rx="3"/><rect x="300" y="146" width="3" height="18"/></g><g fill="var(--good)" fill-opacity="0.75"><rect x="300" y="182" width="24" height="16" rx="3"/><rect x="300" y="203" width="77" height="16" rx="3"/></g>
+<g fill="var(--ink)" font-size="14"><text x="708" y="58">1049</text><text x="350" y="92">111</text><text x="317" y="126">23</text><text x="311" y="160">7</text><text x="332" y="195">62</text><text x="385" y="216">202</text></g>
+</svg>
+:::
+
+«**Neden böyle?** 512 bayta kadar olan dosya dizin kaydının **içine** yazılır (ölçtük: 512 bayt ek blok istemedi, 600 bayt bir blok istedi). Ayar kaydı bu yüzden ucuzdur: 256 baytlık bir ekleme, on altı kayıtta bir silme. Günlük dosyası büyüyünce iş değişir: son blok yarı doludur, üstüne eklemek için **kopyalanıp** yeni bir bloğa yazılır. Her kapatmada bir silme demektir.¦**Why?** A file of up to 512 bytes is written **inside** the directory entry (we measured it: 512 bytes needed no extra block, 600 bytes needed one). Saving settings is therefore cheap: one addition of 256 bytes, one erase in sixteen saves. A growing log is different: its last block is half full, and to add to it the block is **copied** to a new one. That means one erase for every closing.»
+
+:::math
+«dakikada bir satır, her satırda kapat:   525 600 × 1,049 / 351 blok = 1571 silme/yıl·blok¦one line a minute, closed each time:   525,600 × 1.049 / 351 blocks = 1571 erases per block and year»
+«ömür = 100 000 / 1571 = 64 yıl            saniyede bir satır:   64 / 60 = 1,07 yıl¦life = 100,000 / 1571 = 64 years            one line a second:   64 / 60 = 1.07 years»
+«saniyede bir, 60 satırı biriktir:   1,07 × 1049 / 23 = 49 yıl¦one a second, collecting 60 lines:   1.07 × 1049 / 23 = 49 years»
+:::
+
+«100 000 silme, Pico'daki türden bir Flash'ın (W25Q16JV) sözüdür ve üretici veriyi 20 yıldan uzun saklamayı vaat eder; 20 yılı aşan sonuç yalnız “sorun yıpranma değil” demektir. Hesap, blokların eşit kullanıldığını **varsayar**. littlefs buna yardım eder: MicroPython'un ayarında bir dizin bloğu yaklaşık 100 silmeden sonra başka bir yere taşınır. 20 000 ayar kaydında 1429 silme 17 bloğa dağıldı, hiçbiri 101'i geçmedi.¦100,000 erases is the promise of the kind of Flash used on a Pico (W25Q16JV), and the maker promises to keep the data for more than 20 years; a result beyond 20 years only means “wear is not the problem”. The calculation **assumes** that the blocks are used evenly. littlefs helps: with the settings of MicroPython a directory block moves to another place after about 100 erases. In 20,000 saves of the settings 1429 erases were spread over 17 blocks, and none had more than 101.»
+
+- «**Süre de vardır.** Veri sayfasına göre bir silme tipik 45 ms, en çok 400 ms; 256 baytlık bir yazma tipik 0,4 ms sürer. Her satırda kapatmak bu yüzden yaklaşık 1,05 × 45 + 3,4 × 0,4 = **49 ms** tutar. Pico'da bu sırada bütün kesmeler kapalıdır (kaynak: `rp2_flash.c`): kaçırılmaması gereken bir an varsa yazma.¦**It takes time as well.** According to the data sheet an erase takes 45 ms typically and 400 ms at most, writing 256 bytes 0.4 ms typically. Closing after every line therefore costs about 1.05 × 45 + 3.4 × 0.4 = **49 ms**. On a Pico all interrupts are off meanwhile (source: `rp2_flash.c`), so do not write at a moment you must not miss.»
+- «**Bedel:** biriktirdiğin satırlar RAM'dedir; elektrik giderse en çok o kadarı kaybolur. Kaç satır kaybetmeye razısın? Biriktirme sayısı budur.¦**The price:** the lines you collect are in RAM; if the power fails, you lose at most that many. How many lines can you afford to lose? That is the number to collect.»
+:::end
+
+:::deep «Açılışın ayrıntısı ve kilitlenmemek¦The start in detail, and not locking yourself out»
+«Pico'da sıra `main.c` dosyasında durur. En başta senin görmediğin `_boot.py` çalışır: dosya düzenini açar. **Açamazsa biçimler**, yani boş bir dolap kurar. İlk kurulumda bu gerekir; ama düzen bir gün bozulursa dosyaların da böyle gider. ESP32 bu durumda biçimlemez, seri monitöre uyarı yazıp bekler. Önemli kaydın bir kopyasını bilgisayarda tut.¦On a Pico the order is written in the file `main.c`. At the very beginning `_boot.py` runs, which you do not see: it opens the file system. **If it cannot, it formats**, that is, it puts up an empty cupboard. The first start needs that; but if the file system is damaged one day, your files go the same way. An ESP32 does not format in this case; it prints a warning to the serial monitor and waits. Keep a copy of important records on the computer.»
+
+| | RAM | «Pin düzeyleri¦Levels of the pins» | «Saat (RTC)¦Clock (RTC)» | `boot.py`, `main.py` |
+|---|
+| «Fiş çekme, `machine.reset()`¦Power cut, `machine.reset()`» | «silinir¦cleared» | «baştan¦from the start» | «baştan (kimi kartta durur)¦from the start (kept on some boards)» | «çalışır¦run» |
+| «Ctrl+D, `machine.soft_reset()`¦Ctrl+D, `machine.soft_reset()`» | «silinir¦cleared» | «**çoğu kartta kalır**¦**stay on most boards**» | «kalır¦kept» | «çalışır¦run» |
+| «Uygulamadan *Çalıştır*¦*Run* in the app» | «silinir: önce yumuşak yeniden başlatır¦cleared: it does a soft reset first» | «çoğu kartta kalır¦stay on most boards» | «kalır¦kept» | «yalnız `boot.py`; sonra `main.py` yerine açık dosya¦only `boot.py`; then the open file instead of `main.py`» |
+
+«**Kendini dışarıda bırakma.** `main.py` hiç beklemeyen bir döngüyse ve her hatayı yutan çıplak bir `except:` içeriyorsa Ctrl+C de yutulur. Bu başlangıç, düğmeyi basılı tutarak programı atlamana izin verir:¦**Do not lock yourself out.** If `main.py` is a loop that swallows every error with a bare `except:`, it swallows Ctrl+C too. This beginning lets you skip the program by holding a button:»
+
+```
+# main.py
+import sys, time
+from machine import Pin, reset
+
+def work():
+    import app                                    # «asıl program app.py içinde¦the real program is in app.py»
+    try:
+        app.main()
+    except Exception as e:                        # «Ctrl+C buraya düşmez¦Ctrl+C does not end up here»
+        with open('crash.txt', 'w') as f:
+            sys.print_exception(e, f)             # «ne olduğunu yaz¦write down what happened»
+    time.sleep(2)                                 # «araya girebilesin diye¦so that you can step in»
+    reset()
+
+if Pin(14, Pin.IN, Pin.PULL_UP).value():
+    work()
+else:                                             # «açılışta düğme basılı: programı atla¦button held at the start: skip the program»
+    print('service mode')
+```
+
+- «**`sys.exit()` burada tuzaktır.** Pico'da `main.py` içinde çağrılınca kart yeniden başlar ve `main.py` baştan çalışır; denedik, sonsuz döngüye girdi. Programı bitirmek için dosyanın sonuna gelmesi yeter.¦**`sys.exit()` is a trap here.** Called in `main.py` on a Pico it restarts the board, and `main.py` runs again; we tried it, and it went round for ever. To end the program, let it reach the end of the file.»
+- «**Uzun işi ayrı dosyaya koy.** `main.py` birkaç satır kalsın; uygulaman `app.py`'de dursun. Belgenin önerisi de budur: birden çok uygulamayı kartta tutup tek satırla değiştirebilirsin.¦**Put the long part into a file of its own.** Keep `main.py` to a few lines and your application in `app.py`. The documentation recommends the same: you can keep several applications on the board and switch with one line.»
+- «**MicroPython'u yeniden kurmak dosyaları silmez.** Kart hiç yanıt vermiyorsa bütün Flash'ı silmek gerekir; belge bunu “soft brick” başlığında anlatır.¦**Installing MicroPython again does not delete the files.** If the board does not answer at all, the whole Flash has to be erased; the documentation covers this under “soft bricking”.»
+:::end
+
+:::deep «Raf: import, mip, .mpy ve dondurulmuş kod¦The shelf: import, mip, .mpy and frozen code»
+«`import` bir adı şu sırayla arar: `sys.path` = `['', '.frozen', '/lib']`, yani çalışma klasörü, MicroPython'un içine gömülü dosyalar, sonra raf. Hazır bir kitaplığı rafa koymanın üç yolu var:¦`import` looks for a name in this order: `sys.path` = `['', '.frozen', '/lib']`, that is, the working folder, the files built into MicroPython, then the shelf. There are three ways to put a ready-made library on the shelf:»
+
+| «Yol¦Way» | «Ne zaman?¦When?» | «Nasıl?¦How?» |
+|---|
+| «elle¦by hand» | «tek dosya, ağ yok¦one file, no network» | «dosyayı projendeki `lib` klasörüne koy, *Karta yaz*¦put the file into the folder `lib` of your project, *Write to board*» |
+| `mpremote mip` | «kart USB'de, bilgisayar internette¦board on USB, computer online» | `mpremote mip install logging` |
+| `mip` | «kartın kendi WiFi'si var¦the board has its own WiFi» | `import mip; mip.install('logging')` |
+
+«Benzeticide 50 işlevli, 5479 baytlık bir modül ölçüldü: yüklenirken 6768 bayt RAM istedi, bitince 3776 bayt tuttu. Aradaki fark derleyicinin geçici payıdır. **`.mpy`** dosyası bilgisayarda önceden derlenmiştir: derleyicinin payı gerekmez, ama kod yine RAM'e gelir. **Dondurulmuş** modül ise MicroPython'un kendisiyle birlikte Flash'a yazılır ve oradan çalışır; bunun için MicroPython'u kendin derlersin.¦We measured a module of 50 functions and 5479 bytes in the simulator: it needed 6768 bytes of RAM while loading and kept 3776 afterwards. The difference is what the compiler needs for a moment. An **`.mpy`** file was compiled on the computer beforehand: the share of the compiler is saved, but the code still goes to RAM. A **frozen** module is written to Flash together with MicroPython itself and runs from there; for that you build MicroPython yourself.»
+
+- «**Sürüm tutmalı.** `.mpy` biçiminin bir sürüm numarası vardır; kartınkiyle uyuşmazsa `ValueError: incompatible .mpy file` gelir. Kart değiştirince ya da MicroPython'u yenileyince kitaplıkları da yenile. `.py` dosyasında bu dert yoktur.¦**The version has to match.** The `.mpy` format has a version number; if it does not fit the board, you get `ValueError: incompatible .mpy file`. When you change the board or update MicroPython, renew the libraries too. A `.py` file has no such trouble.»
+- «**Kimden geldiğini sor.** `mip` dosyaları `requests` ile indirir ve o, bugünkü sürümünde sunucunun kimliğini **denetlemez** (`CERT_NONE`). Ürününde kullanacağın kitaplığı bilgisayara indir, oku, projenle birlikte sakla; böylece hangi sürümü kullandığını da bilirsin.¦**Ask who sent it.** `mip` downloads with `requests`, which in its current version does **not check** the identity of the server (`CERT_NONE`). Download a library for your product to the computer, read it and keep it with your project; then you also know which version you use.»
+:::end
+
+:::deep «Alıştırmalar ve yanıtları¦Exercises and answers»
+«**Orta.** Günlük hiçbir zaman dolabı doldurmasın: `log.csv` 2000 baytı geçince eski parça atılsın. En çok iki dosya, en çok yaklaşık 4000 bayt.¦**Medium.** The diary must never fill the cupboard: when `log.csv` grows beyond 2000 bytes, the old part is thrown away. Two files at most, about 4000 bytes at most.»
+
+```
+import os
+
+LIMIT = 2000
+
+def log(line):
+    with open('log.csv', 'a') as f:
+        f.write(line + '\n')
+        size = f.tell()                      # «dosyanın sonu, yani boyu¦the end of the file, that is, its size»
+    if size > LIMIT:
+        os.rename('log.csv', 'log.old')      # «eski log.old'un üstüne geçer¦takes the place of the previous log.old»
+```
+
+«*Yanıt:* Yukarıdaki on satır yeter. 1000 satır yazıp denedik: sonunda `log.csv` 1976, `log.old` 2002 bayttı; en yeni satır hep `log.csv`'nin (o yoksa `log.old`'un) sonunda duruyordu. Okurken önce `log.old`, sonra `log.csv` okunur. En az LIMIT kadar geçmiş her zaman elindedir.¦*Answer:* The ten lines above are enough. We tried it with 1000 lines: at the end `log.csv` had 1976 and `log.old` 2002 bytes; the newest line was always at the end of `log.csv` (or of `log.old`, if there was none). When reading, read `log.old` first, then `log.csv`. At least LIMIT bytes of history are always there.»
+
+«**Zor.** Günlük yazı olarak satır başına 26 bayt tutuyor: tarih, sıcaklık, nem. Aynı bilgiyi 7 bayta sığdır ve 500. kaydı bütün dosyayı okumadan bul.¦**Hard.** As text a line of the diary takes 26 bytes: date, temperature, moisture. Fit the same information into 7 bytes, and find record number 500 without reading the whole file.»
+
+```
+import struct
+
+FORM = '<IhB'                                # «4 bayt saniye, 2 bayt onda bir derece, 1 bayt yüzde¦4 bytes seconds, 2 bytes tenths of a degree, 1 byte percent»
+SIZE = struct.calcsize(FORM)                 # 7
+
+def add(when, tenths, percent):
+    with open('log.bin', 'ab') as f:
+        f.write(struct.pack(FORM, when, tenths, percent))
+
+def record(n):
+    with open('log.bin', 'rb') as f:
+        f.seek(n * SIZE)                     # «doğrudan oraya atla¦jump straight to it»
+        return struct.unpack(FORM, f.read(SIZE))
+```
+
+«*Yanıt:* Kayıtların boyu eşit olunca n. kaydın yeri n × 7'dir. 1000 kayıt 26 000 yerine 7000 bayt tuttu, `record(500)` doğru satırı verdi. Bedeli: dosyayı düz yazı düzenleyicide okuyamazsın ve biçimi değiştirirsen eski dosyalar yanlış okunur. Bu yüzden ilk bayta bir **biçim numarası** yazmak iyi alışkanlıktır. Yazı olarak kalacaksa da satır satır oku: `for line in f` her an yalnız bir satırı RAM'de tutar, `f.read()` ise 26 000 baytın hepsini (ölçtük: 27 184 bayt).¦*Answer:* With records of equal size, record n is at n × 7. 1000 records took 7000 bytes instead of 26,000, and `record(500)` returned the right one. The price: you cannot read the file in a text editor, and if you change the form, old files are read wrongly. That is why a **format number** in the first byte is a good habit. If you stay with text, read line by line: `for line in f` keeps one line in RAM at a time, while `f.read()` takes all 26,000 bytes (we measured 27,184).»
+:::end
+
+:::sources
+- MicroPython, *Documentation 1.29*, “Reset and Boot Sequence”, «boot.py, main.py, soft reset, soft bricking¦boot.py, main.py, soft reset, soft bricking» <https://docs.micropython.org/en/v1.29.0/reference/reset_boot.html>
+- MicroPython, *Documentation 1.29*, “Working with filesystems”, «littlefs ve FAT, blok aygıtı¦littlefs and FAT, block devices» <https://docs.micropython.org/en/v1.29.0/reference/filesystem.html>
+- MicroPython, *Documentation 1.29*, “Package management”, «mip, mpremote, dondurma¦mip, mpremote, freezing» <https://docs.micropython.org/en/v1.29.0/reference/packages.html>
+- MicroPython, *Source 1.29*, ports/rp2/main.c, modules/_boot.py, rp2_flash.c, mpconfigport.h, «açılış sırası, biçimleme, 1408 KB, kapalı kesmeler¦order at the start, formatting, 1408 KB, interrupts off» <https://github.com/micropython/micropython/tree/v1.29.0/ports/rp2>
+- MicroPython, *Source 1.29*, ports/esp32/modules/inisetup.py, «ESP32'de ilk kurulum ve bozuk dosya düzeni¦first set-up and a damaged file system on an ESP32» <https://github.com/micropython/micropython/blob/v1.29.0/ports/esp32/modules/inisetup.py>
+- MicroPython, *Source 1.29*, extmod/vfs_lfsx.c, vfs_fat.c, «block_cycles = 100; FAT'te ad değiştirme¦block_cycles = 100; renaming on FAT» <https://github.com/micropython/micropython/tree/v1.29.0/extmod>
+- micropython-lib, *mip*, *requests*, «indirme, CERT_NONE¦downloading, CERT_NONE» <https://github.com/micropython/micropython-lib>
+- littlefs, *DESIGN.md*, “Metadata pairs”, “CTZ skip-lists”, “Wear leveling”, “Files” <https://github.com/littlefs-project/littlefs/blob/master/DESIGN.md>
+- Winbond, *W25Q16JV*, «dayanım, saklama, silme ve yazma süresi¦endurance, retention, erase and program time» <https://www.winbond.com/resource-files/w25q16jv%20spi%20revh%2004082019%20plus.pdf>
+:::

@@ -1,0 +1,747 @@
+group: «İşleçler¦Operators»
+---
+# =
+«Sağdaki değeri soldaki değişkene koyar.¦Puts the value on the right into the variable on the left.»
+use: variable = value;
+code:
+void setup() {
+  Serial.begin(9600);
+  int a = 5;
+  int b = a;
+  a = a + 1;
+  Serial.println(a);  // 6
+  Serial.println(b);  // 5
+}
+
+void loop() {
+}
+:end
+trap: «Eşitlik sorusu değildir. `if (a = 0)` sormaz, `a`'yı 0 yapar. Sormak için `==` yaz.¦It does not ask whether two things are equal. `if (a = 0)` sets `a` to 0. Write `==` to ask.»
+trap: «Değişkenin türü küçükse sayı kesilir: `byte b = 300;` 44 olur.¦A number is cut when the type is too small: `byte b = 300;` becomes 44.»
+see: == +=
+lesson: 01-05-variables
+# +
+«İki sayıyı toplar.¦Adds two numbers.»
+use: a + b
+gives: «Toplam¦The sum»
+code:
+void setup() {
+  Serial.begin(9600);
+  int a = 30000, b = 10000;
+  Serial.println(a + b);  // -25536
+  Serial.println((long)a + b);  // 40000
+}
+
+void loop() {
+}
+:end
+trap: «Uno'da iki `int` toplamı 32767'yi geçince taşar ve eksi çıkar. Sonucu `long`'a koymak yetmez; toplanan sayılardan biri `long` olmalıdır.¦On the Uno the sum of two `int` overflows above 32767 and becomes negative. Storing it in a `long` is not enough; one of the numbers must be `long`.»
+trap: «Yazıyla sayı toplanmaz: `"a" + 1` yazının ikinci karakterinin yerini gösterir. `String` ile birleştirmek için `String+` maddesine bak.¦You cannot add a number to a text: `"a" + 1` points to the second character of the text. See `String+` for joining with `String`.»
+boards: «ESP32, ESP8266 ve Pico'da `int` 32 bittir; sınır 2147483647'dir.¦On ESP32, ESP8266 and Pico `int` has 32 bits; the limit is 2147483647.»
+see: - += long String+
+lesson: 02-02-arithmetic
+# -
+«Bir sayıdan ötekini çıkarır ya da işareti değiştirir.¦Subtracts one number from another, or changes the sign.»
+use: a - b
+use: -a
+gives: «Fark¦The difference»
+code:
+void setup() {
+  Serial.begin(9600);
+  unsigned int a = 3, b = 5;
+  Serial.println(a - b);  // 65534
+  Serial.println((int)(a - b));  // -2
+}
+
+void loop() {
+}
+:end
+trap: «İşaretsiz sayılarda sonuç eksi olamaz: Uno'da `3 - 5`, 65534 olur. `millis() - start` gibi süre hesaplarında bu dönüş işe yarar, uzaklık hesabında yanlıştır.¦Unsigned numbers cannot go below 0: on the Uno `3 - 5` becomes 65534. This is useful for times such as `millis() - start` but wrong for a distance.»
+see: + -= millis()-start abs
+lesson: 02-02-arithmetic
+# *
+«İki sayıyı çarpar.¦Multiplies two numbers.»
+use: a * b
+gives: «Çarpım¦The product»
+code:
+void setup() {
+  Serial.begin(9600);
+  int width = 200;
+  Serial.println(width * width);  // -25536
+  Serial.println(1L * width * width);  // 40000
+}
+
+void loop() {
+}
+:end
+trap: «Uno'da taşmanın en sık yeridir: iki `int` çarpımı 32767'yi geçemez. `long x = 200 * 200;` bile yanlıştır; `200L * 200` yaz.¦The most common place for an overflow on the Uno: the product of two `int` cannot exceed 32767. Even `long x = 200 * 200;` is wrong; write `200L * 200`.»
+see: / *= UL *p
+lesson: 02-02-arithmetic
+# /
+«Bir sayıyı ötekine böler.¦Divides one number by another.»
+use: a / b
+gives: «Bölüm; iki sayı da tam sayıysa kesir atılır¦The quotient; without a fraction when both are whole numbers»
+code:
+void setup() {
+  Serial.begin(9600);
+  Serial.println(7 / 2);  // 3
+  Serial.println(7 / 2.0);  // 3.50
+  Serial.println(-7 / 2);  // -3
+  Serial.println(1 / 3 * 3.0);  // 0.00
+}
+
+void loop() {
+}
+:end
+trap: «`1 / 3` sıfırdır. Kesirli sonuç için sayılardan birini kesirli yaz: `1.0 / 3`.¦`1 / 3` is zero. To get a fraction, write one number with a point: `1.0 / 3`.»
+trap: «Tam sayılarda önce çarp, sonra böl: `x * 100 / 1023`. `x / 1023 * 100` hemen her zaman 0 verir.¦With whole numbers, multiply first and divide afterwards: `x * 100 / 1023`. `x / 1023 * 100` is nearly always 0.»
+trap: «Tam sayıyı 0'a bölmek Uno'da hata vermez, anlamsız sonuç verir (`5 / 0` → -1); klasik ESP32'de program çöker. Bölmeden önce 0 mı diye bak.¦Dividing a whole number by 0 gives no error on the Uno but nonsense (`5 / 0` → -1); on the classic ESP32 the program crashes. Check for 0 first.»
+see: % float /=
+lesson: 02-02-arithmetic
+# %
+«Tam sayı bölmesinden kalanı verir.¦Gives the remainder of dividing whole numbers.»
+use: a % b
+gives: «Kalan; işareti `a` ile aynıdır¦The remainder, with the sign of `a`»
+code:
+void setup() {
+  Serial.begin(9600);
+  Serial.println(17 % 5);  // 2
+  Serial.println(-7 % 3);  // -1
+  for (int i = 0; i < 7; i++) Serial.print(i % 3);
+  Serial.println();  // 0120120
+}
+
+void loop() {
+}
+:end
+trap: «Kesirli sayılarla derlenmez; `fmod` kullan.¦It does not compile with fractions; use `fmod`.»
+trap: «Eksi sayıda sonuç eksi olabilir. Dizi numarası için `(i % n + n) % n` yaz.¦The result can be negative for a negative number. Write `(i % n + n) % n` for the index of an array.»
+see: / fmod %=
+lesson: 02-02-arithmetic
+# ==
+«İki değerin eşit olup olmadığını sorar.¦Asks whether two values are equal.»
+use: a == b
+gives: «Eşitse `true`, değilse `false`¦`true` when they are equal, otherwise `false`»
+code:
+void setup() {
+  Serial.begin(9600);
+  float sum = 0;
+  for (int i = 0; i < 10; i++) sum += 0.1;
+  Serial.println(sum == 1.0);  // 0
+  Serial.println(abs(sum - 1.0) < 0.001);  // 1
+}
+
+void loop() {
+}
+:end
+trap: «Kesirli sayıları `==` ile karşılaştırma: on kez toplanan 0.1 tam 1 etmez. Fark küçük mü diye bak.¦Do not compare numbers with fractions using `==`: ten times 0.1 is not exactly 1. Check whether the difference is small.»
+trap: «Karakter dizilerinde `text == "on"` yazıları değil adreslerini karşılaştırır ve hep yanlış çıkar. `strcmp(text, "on") == 0` yaz. `String` ile `==` doğrudur.¦For character arrays, `text == "on"` compares addresses, not letters, and is always false. Write `strcmp(text, "on") == 0`. With `String`, `==` is right.»
+see: = != strcmp float
+lesson: 01-06-if
+# !=
+«İki değerin farklı olup olmadığını sorar.¦Asks whether two values are different.»
+use: a != b
+gives: «Farklıysa `true`¦`true` when they differ»
+code:
+int last = -1;
+
+void setup() {
+  Serial.begin(9600);
+}
+
+void loop() {
+  int now = analogRead(A0) / 100;
+  if (now != last) {
+    last = now;
+    Serial.println(now);
+  }
+}
+:end
+trap: «`if (x != 1 || x != 2)` hep doğrudur: `x` aynı anda ikisine eşit olamaz. İkisi de değilse demek için `&&` yaz.¦`if (x != 1 || x != 2)` is always true, because `x` cannot be both. Write `&&` for “neither of the two”.»
+trap: «`=!` başka bir şeydir: `a =! b`, `a`'ya `b`'nin tersini koyar.¦`=!` is something else: `a =! b` puts the opposite of `b` into `a`.»
+see: == ||
+lesson: 01-06-if
+# <
+«Soldaki sayının daha küçük olup olmadığını sorar.¦Asks whether the left number is smaller.»
+use: a < b
+gives: «Küçükse `true`¦`true` when it is smaller»
+code:
+void setup() {
+  Serial.begin(9600);
+  int x = 40;
+  Serial.println(x < 50);  // 1
+  Serial.println(10 < x && x < 20);  // 0
+}
+
+void loop() {
+}
+:end
+trap: «`10 < x < 20` beklediğin gibi çalışmaz: önce `10 < x` hesaplanır (0 ya da 1), o da hep 20'den küçüktür. `10 < x && x < 20` yaz.¦`10 < x < 20` does not work as expected: `10 < x` gives 0 or 1, and that is always below 20. Write `10 < x && x < 20`.»
+trap: «İşaretli ile işaretsiz sayıyı karşılaştırma: Uno'da `-1 < 1u` yanlıştır, çünkü -1 önce 65535'e çevrilir.¦Do not compare signed with unsigned numbers: on the Uno `-1 < 1u` is false, because -1 is first turned into 65535.»
+see: <= > &&
+lesson: 01-06-if
+# >
+«Soldaki sayının daha büyük olup olmadığını sorar.¦Asks whether the left number is larger.»
+use: a > b
+gives: «Büyükse `true`¦`true` when it is larger»
+code:
+void setup() {
+  Serial.begin(9600);
+  pinMode(LED_BUILTIN, OUTPUT);
+}
+
+void loop() {
+  int light = analogRead(A0);
+  static bool on = false;
+  if (light > 600) on = true;
+  if (light < 500) on = false;
+  digitalWrite(LED_BUILTIN, on);
+}
+:end
+trap: «Tek bir sınır (`light > 550`) ölçüm titreyince çıkışı durmadan açıp kapatır. Açma ve kapama için iki ayrı sınır kullan.¦With a single limit (`light > 550`), a trembling reading switches the output on and off all the time. Use separate limits for on and off.»
+see: >= <
+lesson: 01-06-if
+# <=
+«Soldaki sayının daha küçük ya da eşit olup olmadığını sorar.¦Asks whether the left number is smaller or equal.»
+use: a <= b
+gives: «Küçük ya da eşitse `true`¦`true` when it is smaller or equal»
+code:
+void setup() {
+  Serial.begin(9600);
+  int count = 0;
+  for (int i = 0; i <= 10; i++) count++;
+  Serial.println(count);  // 11
+}
+
+void loop() {
+}
+:end
+trap: «`i <= 10` döngüyü 0'dan başlayınca 11 kez döndürür. On kez için `i < 10` yaz.¦Starting from 0, `i <= 10` runs a loop 11 times. Write `i < 10` for ten times.»
+see: < >= for
+# >=
+«Soldaki sayının daha büyük ya da eşit olup olmadığını sorar.¦Asks whether the left number is larger or equal.»
+use: a >= b
+gives: «Büyük ya da eşitse `true`¦`true` when it is larger or equal»
+code:
+void setup() {
+  Serial.begin(9600);
+  int points = 50;
+  Serial.println(points >= 50 ? "passed" : "failed");  // passed
+}
+
+void loop() {
+}
+:end
+trap: «İşaretsiz bir sayıda `n >= 0` hep doğrudur: `for (byte i = 9; i >= 0; i--)` hiç bitmez.¦For an unsigned number `n >= 0` is always true: `for (byte i = 9; i >= 0; i--)` never ends.»
+see: > <= --
+# &&
+«İki koşulun **ikisi de** doğruysa doğrudur (ve).¦True when **both** conditions are true (and).»
+use: a && b
+gives: «`true` ya da `false`¦`true` or `false`»
+code:
+void setup() {
+  Serial.begin(9600);
+}
+
+void loop() {
+  int t = analogRead(A0) / 10;
+  if (t >= 20 && t <= 60) Serial.println("in range");
+  else Serial.println("out of range");
+  delay(300);
+}
+:end
+trap: «Tek `&` başka bir işlemdir: `1 && 2` doğru, `1 & 2` ise 0'dır.¦A single `&` is another operation: `1 && 2` is true, but `1 & 2` is 0.»
+trap: «Soldaki yanlışsa sağdaki hiç çalıştırılmaz. `if (a && read())` içinde `read()` bazen çağrılmaz; bu, `n != 0 && 10 / n > 2` gibi korumalarda işe yarar.¦When the left side is false, the right side is never run. In `if (a && read())`, `read()` is sometimes not called; this is useful for guards such as `n != 0 && 10 / n > 2`.»
+see: || ! &
+lesson: 01-06-if
+# ||
+«İki koşulun **en az biri** doğruysa doğrudur (ya da).¦True when **at least one** condition is true (or).»
+use: a || b
+gives: «`true` ya da `false`¦`true` or `false`»
+code:
+void setup() {
+  Serial.begin(9600);
+}
+
+void loop() {
+  int c = Serial.read();
+  if (c == '4' || c == '7') {
+    Serial.println("four or seven");
+  }
+}
+:end
+trap: «`if (c == 4 || 7)` hep doğrudur, çünkü 7 tek başına “doğru” sayılır. Her karşılaştırmayı tam yaz: `c == 4 || c == 7`.¦`if (c == 4 || 7)` is always true, because 7 alone counts as true. Write each comparison in full: `c == 4 || c == 7`.»
+trap: «`&&` ile birlikte kullanınca önce `&&` hesaplanır. Parantez koy.¦Together with `&&`, the `&&` is worked out first. Use brackets.»
+see: && ! |
+lesson: 01-06-if
+# !
+«Doğruyu yanlış, yanlışı doğru yapar (değil).¦Turns true into false and false into true (not).»
+use: !a
+gives: «`a` 0 ise `true`, değilse `false`¦`true` when `a` is 0, otherwise `false`»
+code:
+void setup() {
+  pinMode(LED_BUILTIN, OUTPUT);
+}
+
+void loop() {
+  static bool on = false;
+  on = !on;
+  digitalWrite(LED_BUILTIN, on);
+  delay(300);
+}
+:end
+trap: «`!a == 5`, `(!a) == 5` demektir ve hep yanlıştır. `a != 5` ya da `!(a == 5)` yaz.¦`!a == 5` means `(!a) == 5` and is always false. Write `a != 5` or `!(a == 5)`.»
+trap: «Bitleri ters çevirmez; onun için `~` vardır: `!5` 0'dır.¦It does not flip bits; that is `~`: `!5` is 0.»
+see: != ~ bool
+# &
+«İki sayıyı bit bit karşılaştırır; ikisinde de 1 olan bitler 1 kalır.¦Compares two numbers bit by bit; only bits that are 1 in both stay 1.»
+use: a & b
+gives: «Ortak bitlerden oluşan sayı¦The number made of the common bits»
+code:
+void setup() {
+  Serial.begin(9600);
+  byte status = 0b10110100;
+  Serial.println(status & 0b00001111, BIN);  // 100
+  Serial.println((status & 0b10000000) != 0);  // 1
+}
+
+void loop() {
+}
+:end
+trap: «`if (x & 1 == 0)` yanlış okunur: `==` önce hesaplanır. Parantez şarttır: `if ((x & 1) == 0)`.¦`if (x & 1 == 0)` is read wrongly, because `==` is worked out first. You need brackets: `if ((x & 1) == 0)`.»
+see: | ^ && bitRead &x
+lesson: 06-02-registers-bits
+# |
+«İki sayıyı bit bit birleştirir; en az birinde 1 olan bitler 1 olur.¦Joins two numbers bit by bit; bits that are 1 in at least one become 1.»
+use: a | b
+gives: «Birleşen bitlerden oluşan sayı¦The number made of the joined bits»
+code:
+void setup() {
+  Serial.begin(9600);
+  byte high = 0x12, low = 0x34;
+  int both = (high << 8) | low;
+  Serial.println(both, HEX);  // 1234
+}
+
+void loop() {
+}
+:end
+trap: «“Ya da” koşulu için `||` kullan. `a | b` iki tarafı da her zaman hesaplar ve sayı verir.¦Use `||` for a condition with “or”. `a | b` always works out both sides and gives a number.»
+see: & ^ || |=
+lesson: 06-02-registers-bits
+# ^
+«İki sayıyı bit bit karşılaştırır; farklı olan bitler 1 olur (XOR).¦Compares two numbers bit by bit; bits that differ become 1 (XOR).»
+use: a ^ b
+gives: «Farklı bitlerden oluşan sayı¦The number made of the different bits»
+code:
+void setup() {
+  Serial.begin(9600);
+  Serial.println(0b1100 ^ 0b1010, BIN);  // 110
+  byte data[] = {0x12, 0x34, 0x56}, check = 0;
+  for (byte b : data) check ^= b;
+  Serial.println(check, HEX);  // 70
+}
+
+void loop() {
+}
+:end
+trap: «Kuvvet değildir: `10 ^ 2` 100 değil 8'dir. `pow` ya da `10 * 10` yaz.¦It is not a power: `10 ^ 2` is 8, not 100. Write `pow` or `10 * 10`.»
+see: & | pow ^=
+lesson: 05-04-packet-crc
+# ~
+«Bir sayının bütün bitlerini ters çevirir.¦Flips all bits of a number.»
+use: ~a
+gives: «Ters bitlerden oluşan sayı; `byte` için bile türü `int`¦The number with flipped bits; an `int` even for a `byte`»
+code:
+void setup() {
+  Serial.begin(9600);
+  byte a = 0b00001111;
+  byte b = ~a;
+  Serial.println(b, BIN);  // 11110000
+  Serial.println(~a);  // -16
+  Serial.println(b == (byte)~a);  // 1
+}
+
+void loop() {
+}
+:end
+trap: «`byte` ters çevrilince `int` olur ve üst bitler 1 dolar. `if (~a == 0xF0)` tutmaz; `(byte)~a` yaz.¦A flipped `byte` becomes an `int` whose upper bits are all 1. `if (~a == 0xF0)` fails; write `(byte)~a`.»
+see: ! &= bitClear
+lesson: 06-02-registers-bits
+# <<
+«Bitleri sola kaydırır; her adım 2 ile çarpmaktır.¦Moves the bits to the left; each step multiplies by 2.»
+use: a << n
+param: n = «kaç adım¦number of steps»
+gives: «Kaymış sayı¦The moved number»
+code:
+void setup() {
+  Serial.begin(9600);
+  Serial.println(5 << 1);  // 10
+  Serial.println(1 << 15);  // -32768
+  Serial.println(1UL << 20);  // 1048576
+}
+
+void loop() {
+}
+:end
+trap: «Uno'da `1 << 15` eksi çıkar, `1 << 16` anlamsızdır: 1 sayısı 16 bitlik `int`'tir. `1UL << n` yaz.¦On the Uno `1 << 15` is negative and `1 << 16` is meaningless, because 1 is a 16-bit `int`. Write `1UL << n`.»
+trap: «`+` önce hesaplanır: `1 << 2 + 1`, `1 << 3` demektir. Parantez koy.¦`+` is worked out first: `1 << 2 + 1` means `1 << 3`. Use brackets.»
+see: >> <<= bit
+lesson: 06-02-registers-bits
+# >>
+«Bitleri sağa kaydırır; her adım 2'ye bölmektir.¦Moves the bits to the right; each step divides by 2.»
+use: a >> n
+param: n = «kaç adım¦number of steps»
+gives: «Kaymış sayı¦The moved number»
+code:
+void setup() {
+  Serial.begin(9600);
+  Serial.println(20 >> 2);  // 5
+  Serial.println(0x1234 >> 8, HEX);  // 12
+  Serial.println(-1 >> 4);  // -1
+}
+
+void loop() {
+}
+:end
+trap: «Eksi sayıda soldan 1 dolar: `-1 >> 4` yine -1'dir. Bit işlerinde işaretsiz tür (`byte`, `uint16_t`) kullan.¦A negative number is filled with 1 from the left: `-1 >> 4` is still -1. Use unsigned types (`byte`, `uint16_t`) for work with bits.»
+see: << >>= bitRead
+lesson: 06-02-registers-bits
+# ++
+«Bir değişkeni 1 artırır.¦Adds 1 to a variable.»
+use: x++;
+use: ++x;
+gives: «`x++` eski değeri, `++x` yeni değeri verir¦`x++` gives the old value, `++x` the new one»
+code:
+void setup() {
+  Serial.begin(9600);
+  int x = 5;
+  Serial.println(x++);  // 5
+  Serial.println(x);  // 6
+  Serial.println(++x);  // 7
+}
+
+void loop() {
+}
+:end
+trap: «`x = x++;` yazma: bazı derleyicilerde `x` hiç artmaz. Yalnız `x++;` yeter.¦Do not write `x = x++;`: with some compilers `x` never goes up. `x++;` alone is enough.»
+trap: «Türün sınırında başa döner: `byte` 255'ten sonra 0 olur.¦At the limit of its type it starts again: a `byte` becomes 0 after 255.»
+see: -- += for
+lesson: 02-02-arithmetic
+# --
+«Bir değişkeni 1 azaltır.¦Subtracts 1 from a variable.»
+use: x--;
+use: --x;
+gives: «`x--` eski değeri, `--x` yeni değeri verir¦`x--` gives the old value, `--x` the new one»
+code:
+void setup() {
+  Serial.begin(9600);
+  for (int i = 3; i > 0; i--) Serial.print(i);
+  Serial.println();  // 321
+  byte b = 0;
+  b--;
+  Serial.println(b);  // 255
+}
+
+void loop() {
+}
+:end
+trap: «İşaretsiz bir değişken 0'ın altına inmez, en büyük değerine atlar.¦An unsigned variable does not go below 0 but jumps to its largest value.»
+see: ++ -=
+# +=
+«Değişkene bir sayı ekler.¦Adds a number to a variable.»
+use: x += n;
+code:
+void setup() {
+  Serial.begin(9600);
+  int total = 10;
+  total += 5;
+  Serial.println(total);  // 15
+}
+
+void loop() {
+}
+:end
+trap: «`x =+ 5` yazarsan toplamaz, `x`'e +5 koyar.¦`x =+ 5` does not add; it puts +5 into `x`.»
+trap: «`int` bir toplam uzun sürede taşar. Ortalama için toplamı `long` tut.¦A sum in an `int` overflows after a while. Keep the sum for an average in a `long`.»
+see: + -= String+=
+# -=
+«Değişkenden bir sayı çıkarır.¦Subtracts a number from a variable.»
+use: x -= n;
+code:
+void setup() {
+  Serial.begin(9600);
+  int left = 100;
+  left -= 30;
+  Serial.println(left);  // 70
+}
+
+void loop() {
+}
+:end
+trap: «`x =- 5` çıkarmaz, `x`'e -5 koyar.¦`x =- 5` does not subtract; it puts -5 into `x`.»
+see: - +=
+# *=
+«Değişkeni bir sayıyla çarpar.¦Multiplies a variable by a number.»
+use: x *= n;
+code:
+void setup() {
+  Serial.begin(9600);
+  int x = 4;
+  x *= 2 + 1;
+  Serial.println(x);  // 12
+}
+
+void loop() {
+}
+:end
+trap: «Sağ taraf önce hesaplanır: `x *= 2 + 1`, `x * (2 + 1)` demektir.¦The right side is worked out first: `x *= 2 + 1` means `x * (2 + 1)`.»
+see: * /=
+# /=
+«Değişkeni bir sayıya böler.¦Divides a variable by a number.»
+use: x /= n;
+code:
+void setup() {
+  Serial.begin(9600);
+  int x = 25;
+  x /= 4;
+  Serial.println(x);  // 6
+}
+
+void loop() {
+}
+:end
+trap: «Tam sayı değişkeninde kesir atılır. Birkaç kez bölünce hata büyür.¦A whole-number variable drops the fraction. The error grows when you divide several times.»
+see: / *=
+# %=
+«Değişkene, bir sayıya bölümünden kalanı koyar.¦Puts the remainder of a division into the variable.»
+use: x %= n;
+code:
+void setup() {
+  Serial.begin(9600);
+  int hour = 23;
+  hour += 3;
+  hour %= 24;
+  Serial.println(hour);  // 2
+}
+
+void loop() {
+}
+:end
+trap: «Kesirli değişkende derlenmez.¦It does not compile for a variable with a fraction.»
+see: % fmod
+# &=
+«Değişkende yalnız maskede 1 olan bitleri bırakır; `~` ile bit silmek için kullanılır.¦Keeps only the bits of a variable that are 1 in the mask; used with `~` to clear bits.»
+use: x &= mask;
+code:
+void setup() {
+  Serial.begin(9600);
+  byte x = 0b11111111;
+  x &= ~0b00000100;
+  Serial.println(x, BIN);  // 11111011
+}
+
+void loop() {
+}
+:end
+trap: «Bir biti silmek için maskeyi ters çevir: `x &= ~mask`. `x &= mask` öbür bütün bitleri siler.¦To clear a bit, flip the mask: `x &= ~mask`. `x &= mask` clears all the others.»
+see: & |= ~ bitClear
+# |=
+«Değişkende maskede 1 olan bitleri 1 yapar, öbürlerine dokunmaz.¦Sets the bits of a variable that are 1 in the mask and leaves the others.»
+use: x |= mask;
+code:
+void setup() {
+  Serial.begin(9600);
+  byte x = 0b00000001;
+  x |= 0b00001000;
+  Serial.println(x, BIN);  // 1001
+}
+
+void loop() {
+}
+:end
+trap: «Bitleri 0 yapamaz. İki bitlik bir alanı değiştirecekken önce `&= ~` ile temizle, sonra `|=` ile yaz.¦It cannot make bits 0. To change a field of two bits, clear it with `&= ~` first and then write with `|=`.»
+see: | &= bitSet
+lesson: 06-02-registers-bits
+# ^=
+«Değişkende maskede 1 olan bitleri ters çevirir.¦Flips the bits of a variable that are 1 in the mask.»
+use: x ^= mask;
+code:
+void setup() {
+  pinMode(LED_BUILTIN, OUTPUT);
+}
+
+void loop() {
+  static byte state = 0;
+  state ^= 1;
+  digitalWrite(LED_BUILTIN, state);
+  delay(300);
+}
+:end
+trap: «İki kez uygularsan eski değere dönersin; kesme ile `loop` aynı biti çevirirse hiçbir şey olmamış gibi görünür.¦Applied twice, you are back at the old value; if an interrupt and `loop` flip the same bit, nothing seems to happen.»
+see: ^ bitToggle
+# <<=
+«Değişkenin bitlerini sola kaydırır.¦Moves the bits of a variable to the left.»
+use: x <<= n;
+code:
+void setup() {
+  Serial.begin(9600);
+  byte x = 0b01100000;
+  x <<= 1;
+  Serial.println(x);  // 192
+  x <<= 1;
+  Serial.println(x);  // 128
+}
+
+void loop() {
+}
+:end
+trap: «Soldan çıkan bitler kaybolur.¦Bits that leave on the left are lost.»
+see: << >>=
+# >>=
+«Değişkenin bitlerini sağa kaydırır.¦Moves the bits of a variable to the right.»
+use: x >>= n;
+code:
+void setup() {
+  Serial.begin(9600);
+  byte x = 0b1101;
+  for (; x > 0; x >>= 1) Serial.print(x & 1);
+  Serial.println();  // 1011
+}
+
+void loop() {
+}
+:end
+trap: «Eksi bir sayıda `while (x != 0)` hiç bitmez: -1 ne kadar kaydırsan da -1 kalır.¦For a negative number `while (x != 0)` never ends, because -1 stays -1 however often you move it.»
+see: >> <<=
+# ?:
+«Bir koşula göre iki değerden birini seçer; tek satırlık `if`.¦Chooses one of two values by a condition; an `if` in one line.»
+use: condition ? a : b
+gives: «Koşul doğruysa `a`, değilse `b`¦`a` when the condition is true, otherwise `b`»
+code:
+void setup() {
+  Serial.begin(9600);
+}
+
+void loop() {
+  int light = analogRead(A0);
+  Serial.println(light > 512 ? "day" : "night");
+  delay(300);
+}
+:end
+trap: «İki değerin türü uyuşmalıdır: `ok ? F("a") : "b"` hata verir.¦Both values need matching types: `ok ? F("a") : "b"` gives an error.»
+trap: «Uzun bir ifadenin içinde paranteze al: `3 + (a ? 1 : 2)`. Yoksa en son o hesaplanır.¦Put it into brackets inside a longer expression, as in `3 + (a ? 1 : 2)`; it is worked out very late.»
+see: if else
+# *p
+«Bir göstericinin gösterdiği yerdeki değere ulaşır.¦Reaches the value at the place a pointer points to.»
+use: *pointer
+use: type *pointer = &variable;
+param: pointer = «adres tutan değişken¦variable that holds an address»
+gives: «O adresteki değer; değiştirilebilir¦The value at this address; you can change it»
+code:
+void half(int *p) {
+  *p = *p / 2;
+}
+
+void setup() {
+  Serial.begin(9600);
+  int x = 90;
+  half(&x);
+  Serial.println(x);  // 45
+}
+
+void loop() {
+}
+:end
+trap: «Bir yeri göstermeyen göstericiye yazmak başka değişkenleri bozar ya da kartı çökertir. Göstericiyi tanımlarken bir adres ya da `nullptr` ver.¦Writing through a pointer that points nowhere damages other variables or crashes the board. Give a pointer an address or `nullptr` when you define it.»
+trap: «`*p++` değeri değil göstericiyi ilerletir. Değeri artırmak için `(*p)++` yaz.¦`*p++` moves the pointer, not the value. Write `(*p)++` to add to the value.»
+see: &x -> nullptr []
+lesson: 02-08-reference-pointer
+# &x
+«Bir değişkenin bellekteki adresini verir.¦Gives the address of a variable in memory.»
+use: &variable
+use: type &name = variable;
+gives: «Adres; tanımda kullanılınca değişkenin ikinci adı¦The address; in a definition, a second name for the variable»
+code:
+void swap(int &a, int &b) {
+  int t = a; a = b; b = t;
+}
+
+void setup() {
+  Serial.begin(9600);
+  int x = 1, y = 2;
+  swap(x, y);
+  Serial.println(x);  // 2
+  int *p = &y;
+  Serial.println(*p);  // 1
+}
+
+void loop() {
+}
+:end
+trap: «Fonksiyona `&` olmadan verilen değişkenin yalnız kopyası değişir.¦Without `&`, a function changes only a copy of the variable.»
+trap: «Fonksiyonun içindeki bir değişkenin adresini dışarı verme: fonksiyon bitince orası başka işe kullanılır.¦Do not hand out the address of a variable inside a function: the place is used for something else when the function ends.»
+see: *p & sizeof
+lesson: 02-08-reference-pointer
+# .
+«Bir nesnenin fonksiyonuna ya da bir `struct`'ın parçasına ulaşır.¦Reaches a function of an object or a part of a `struct`.»
+use: object.name
+code:
+struct Point { int x, y; };
+
+void setup() {
+  Serial.begin(9600);
+  Point p = {3, 4};
+  p.x = 10;
+  Serial.println(p.x + p.y);  // 14
+}
+
+void loop() {
+}
+:end
+trap: «Elindeki bir göstericiyse nokta yerine `->` gerekir.¦If you have a pointer, you need `->` instead of the point.»
+see: -> struct class
+# ->
+«Bir gösterici üzerinden nesnenin parçasına ya da fonksiyonuna ulaşır.¦Reaches a part or function of an object through a pointer.»
+use: pointer->name
+code:
+struct Motor { byte pin; int speed; };
+
+void stop(Motor *m) {
+  m->speed = 0;
+}
+
+void setup() {
+  Serial.begin(9600);
+  Motor left = {9, 200};
+  stop(&left);
+  Serial.println(left.speed);  // 0
+}
+
+void loop() {
+}
+:end
+trap: «`nullptr` üzerinden kullanmak AVR'de anlamsız değer okur, ESP32'de kartı yeniden başlatır.¦Used on a `nullptr`, it reads nonsense on AVR and restarts an ESP32.»
+see: . *p struct
+# ::
+«Bir adın hangi sınıfa, `enum class`'a ya da ad alanına ait olduğunu yazar.¦Says to which class, `enum class` or namespace a name belongs.»
+use: Owner::name
+use: ::name
+code:
+int level = 1;
+
+namespace pump {
+  int level = 7;
+}
+
+void setup() {
+  Serial.begin(9600);
+  int level = 3;
+  Serial.println(pump::level + ::level + level);  // 11
+}
+
+void loop() {
+}
+:end
+trap: «`::level` en dıştaki değişkendir. Aynı adı iki yerde kullanmak bunu gerektirir; farklı ad vermek daha iyidir.¦`::level` is the outermost variable. You need it only when a name is used twice; different names are better.»
+see: enum class .

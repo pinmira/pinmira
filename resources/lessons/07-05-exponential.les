@@ -1,0 +1,291 @@
+track: signals
+title: «Üstel süzgeç: tek sayıyla yumuşatma¦The exponential filter: smoothing with one number»
+goal: «Tek satırlık bir süzgeç yazabilir, istediğin tepki süresine göre katsayısını hesaplayabilirsin.¦You can write a filter in one line and work out its factor from the response time you want.»
+minutes: 15
+words: «Katsayı¦Factor» = «Yeni bilgiye verilen pay, 0 ile 1 arası¦The share given to new information, between 0 and 1»; «Zaman sabiti¦Time constant» = «Süzgecin yolun %63'ünü gittiği süre¦The time in which the filter covers 63% of the way»; «Kutup¦Pole» = «Süzgecin geçmişi her adımda çarptığı sayı¦The number by which the filter multiplies its past at every step»
+---
+«Bir arkadaşın var, fikrini **yavaş** değiştiriyor. Yeni bir şey duyunca tamamen inanmıyor; eski düşüncesinden yeni habere doğru küçük bir adım atıyor. Haber yanlışsa zararı küçük olur. Haber doğruysa ve tekrar tekrar gelirse sonunda oraya varır.¦You have a friend who changes his mind **slowly**. When he hears something new he does not believe it completely; he takes a small step from his old opinion towards the news. If the news is wrong, little harm is done. If it is right and comes again and again, he gets there in the end.»
+
+:::svg
+<svg viewBox="0 0 740 210"><path d="M60 40L700 40" fill="none" stroke="var(--good)" stroke-width="2" stroke-dasharray="6 4"/><text x="52" y="45" text-anchor="end" fill="var(--good)" font-size="14">«hedef¦target»</text><path d="M60 180L700 180" fill="none" stroke="var(--dim)" stroke-width="1.5"/><rect x="80" y="145" width="52" height="35" rx="2" fill="var(--live)"/><text x="106" y="198" text-anchor="middle" fill="var(--dim)" font-size="13">1.</text><rect x="156" y="118.8" width="52" height="26.2" rx="2" fill="var(--live)"/><rect x="156" y="145" width="52" height="35" rx="2" fill="var(--side)" stroke="var(--accent)" stroke-width="1.5"/><text x="182" y="198" text-anchor="middle" fill="var(--dim)" font-size="13">2.</text><rect x="232" y="99.1" width="52" height="19.7" rx="2" fill="var(--live)"/><rect x="232" y="118.8" width="52" height="61.2" rx="2" fill="var(--side)" stroke="var(--accent)" stroke-width="1.5"/><text x="258" y="198" text-anchor="middle" fill="var(--dim)" font-size="13">3.</text><rect x="308" y="84.3" width="52" height="14.8" rx="2" fill="var(--live)"/><rect x="308" y="99.1" width="52" height="80.9" rx="2" fill="var(--side)" stroke="var(--accent)" stroke-width="1.5"/><text x="334" y="198" text-anchor="middle" fill="var(--dim)" font-size="13">4.</text><rect x="384" y="73.2" width="52" height="11.1" rx="2" fill="var(--live)"/><rect x="384" y="84.3" width="52" height="95.7" rx="2" fill="var(--side)" stroke="var(--accent)" stroke-width="1.5"/><text x="410" y="198" text-anchor="middle" fill="var(--dim)" font-size="13">5.</text><rect x="460" y="64.9" width="52" height="8.3" rx="2" fill="var(--live)"/><rect x="460" y="73.2" width="52" height="106.8" rx="2" fill="var(--side)" stroke="var(--accent)" stroke-width="1.5"/><text x="486" y="198" text-anchor="middle" fill="var(--dim)" font-size="13">6.</text><rect x="536" y="58.7" width="52" height="6.2" rx="2" fill="var(--live)"/><rect x="536" y="64.9" width="52" height="115.1" rx="2" fill="var(--side)" stroke="var(--accent)" stroke-width="1.5"/><text x="562" y="198" text-anchor="middle" fill="var(--dim)" font-size="13">7.</text><rect x="612" y="54" width="52" height="4.7" rx="2" fill="var(--live)"/><rect x="612" y="58.7" width="52" height="121.3" rx="2" fill="var(--side)" stroke="var(--accent)" stroke-width="1.5"/><text x="638" y="198" text-anchor="middle" fill="var(--dim)" font-size="13">8.</text><text x="380" y="22" text-anchor="middle" fill="var(--ink)" font-size="14">«her adımda kalan yolun dörtte birini gider¦every step covers a quarter of the way that is left»</text></svg>
+:::
+
+«Bu süzgecin tamamı tek satırdır:¦The whole filter is a single line:»
+
+```
+smooth = smooth + a * (raw - smooth);
+```
+
+- «`raw - smooth` hedefe kalan yoldur.¦`raw - smooth` is the way that is left.»
+- «`a` bu yolun ne kadarını gideceğini söyler: 0,1 ise onda birini.¦`a` says how much of it to go: with 0.1, a tenth.»
+
+«[Geçen dersteki](lesson:07-04-average-median) süzgeçler son okumaları bir dizide tutuyordu. Bu süzgeç bütün geçmişi **tek sayıda** taşır.¦The filters of the [last lesson](lesson:07-04-average-median) kept the last readings in an array. This filter carries its whole past in **a single number**.»
+
+## «Peşinden koşan yıldız¦The star that runs after you»
+«`A0` sürgüsünü hızla oynat. `o` ham değerdir, `*` süzgecin çıkışı. Yıldız sana yetişmek için kaç satır harcıyor?¦Move the `A0` slider quickly. The `o` is the raw value, the `*` the output of the filter. How many lines does the star need to catch up?»
+
+:::run A0
+const float a = 0.1;
+float smooth = 0;
+
+void setup() {
+  Serial.begin(9600);
+  smooth = analogRead(A0);                  // «ilk değerden başla¦begin with the first value»
+}
+
+void loop() {
+  int raw = analogRead(A0);
+  smooth += a * (raw - smooth);
+  int o = raw / 26, star = lround(smooth / 26);
+  for (int i = 0; i < 41; i++) Serial.print(i == star ? '*' : i == o ? 'o' : ' ');
+  Serial.println(smooth, 0);
+  delay(100);
+}
+:::
+
+:::task
+«`a` için 0.5, sonra 0.02 dene. Sonra `setup` içindeki `smooth = …` satırını sil: ilk saniyelerde ne oluyor?¦Try 0.5 and then 0.02 for `a`. Then delete the line `smooth = …` in `setup`: what happens during the first seconds?»
+:::
+
+:::svg
+<svg viewBox="0 0 760 192"><path d="M60 180L610 180" fill="none" stroke="var(--dim)" stroke-width="1.5"/><path d="M60 135L65 134.8L70 119.3L75 144.5L80 126.2L85 144.2L90 115.6L95 123.3L100 113.5L105 129.3L110 121.6L115 127.4L120 131.3L125 123.8L130 135.7L135 128L140 119.1L145 124.5L150 128.5L155 106.4L160 124.5L165 130L170 123.6L175 129.4L180 128.3L185 56.6L190 36.4L195 53.4L200 52.1L205 47.9L210 36.5L215 55.5L220 58.9L225 32.6L230 66L235 56.7L240 47.9L245 34.2L250 61.7L255 74.2L260 48L265 58L270 56.9L275 49.7L280 51.7L285 51.1L290 57.3L295 42.6L300 40.8L305 53.3L310 57.4L315 47.4L320 49.5L325 62.4L330 57.5L335 44.7L340 54.4L345 56.4L350 51.8L355 53.9L360 53.6L365 70L370 38.7L375 51.9L380 61.1L385 45.3L390 51L395 53.5L400 44.7L405 34.4L410 48.9L415 40.1L420 35.3L425 62.3L430 58L435 47L440 68.1L445 55.9L450 42.6L455 44.7L460 48.7L465 69.7L470 33.6L475 48.9L480 47.1L485 49.4L490 68.2L495 65.8L500 63.9L505 37.3L510 60.7L515 55.7L520 55.8L525 48.7L530 49.3L535 51.3L540 64.3L545 80.3L550 52.2L555 51.3L560 43.1L565 54.5L570 58.8L575 50.1L580 66.8L585 62.5L590 62.2L595 51.2L600 35.8L605 47.1" fill="none" stroke="var(--dim)" stroke-width="1.3"/><path d="M60 135L65 134.9L70 127.1L75 135.8L80 131L85 137.6L90 126.6L95 124.9L100 119.2L105 124.2L110 122.9L115 125.2L120 128.2L125 126L130 130.8L135 129.4L140 124.3L145 124.4L150 126.4L155 116.4L160 120.5L165 125.2L170 124.4L175 126.9L180 127.6L185 92.1L190 64.2L195 58.8L200 55.5L205 51.7L210 44.1L215 49.8L220 54.3L225 43.5L230 54.7L235 55.7L240 51.8L245 43L250 52.3L255 63.3L260 55.6L265 56.8L270 56.9L275 53.3L280 52.5L285 51.8L290 54.5L295 48.6L300 44.7L305 49L310 53.2L315 50.3L320 49.9L325 56.2L330 56.8L335 50.8L340 52.6L345 54.5L350 53.1L355 53.5L360 53.6L365 61.8L370 50.3L375 51.1L380 56.1L385 50.7L390 50.8L395 52.1L400 48.4L405 41.4L410 45.1L415 42.6L420 38.9L425 50.6L430 54.3L435 50.7L440 59.4L445 57.6L450 50.1L455 47.4L460 48.1L465 58.9L470 46.2L475 47.6L480 47.3L485 48.4L490 58.3L495 62L500 63L505 50.1L510 55.4L515 55.5L520 55.6L525 52.2L530 50.8L535 51L540 57.7L545 69L550 60.6L555 56L560 49.5L565 52L570 55.4L575 52.8L580 59.8L585 61.1L590 61.6L595 56.4L600 46.1L605 46.6" fill="none" stroke="var(--live)" stroke-width="2"/><path d="M60 135L65 135L70 133.4L75 134.5L80 133.7L85 134.7L90 132.8L95 131.9L100 130L105 130L110 129.1L115 129L120 129.2L125 128.6L130 129.4L135 129.2L140 128.2L145 127.8L150 127.9L155 125.7L160 125.6L165 126.1L170 125.8L175 126.2L180 126.4L185 119.4L190 111.1L195 105.3L200 100L205 94.8L210 89L215 85.6L220 82.9L225 77.9L230 76.7L235 74.7L240 72L245 68.3L250 67.6L255 68.3L260 66.2L265 65.4L270 64.6L275 63.1L280 61.9L285 60.9L290 60.5L295 58.7L300 56.9L305 56.6L310 56.6L315 55.7L320 55.1L325 55.8L330 56L335 54.9L340 54.8L345 55L350 54.7L355 54.6L360 54.5L365 56L370 54.3L375 54.1L380 54.8L385 53.8L390 53.5L395 53.5L400 52.6L405 50.8L410 50.6L415 49.6L420 48.1L425 49.6L430 50.4L435 50.1L440 51.9L445 52.3L450 51.3L455 50.6L460 50.5L465 52.4L470 50.5L475 50.3L480 50L485 50L490 51.8L495 53.2L500 54.3L505 52.6L510 53.4L515 53.6L520 53.8L525 53.3L530 52.9L535 52.8L540 53.9L545 56.5L550 56.1L555 55.6L560 54.4L565 54.4L570 54.8L575 54.4L580 55.6L585 56.3L590 56.9L595 56.3L600 54.3L605 53.5" fill="none" stroke="var(--accent)" stroke-width="3.5"/><path d="M60 135L65 135L70 134.5L75 134.8L80 134.6L85 134.9L90 134.3L95 134L100 133.3L105 133.2L110 132.9L115 132.7L120 132.7L125 132.4L130 132.5L135 132.4L140 132L145 131.7L150 131.6L155 130.9L160 130.7L165 130.7L170 130.5L175 130.4L180 130.4L185 128.2L190 125.4L195 123.2L200 121.1L205 118.9L210 116.4L215 114.6L220 112.9L225 110.5L230 109.2L235 107.6L240 105.8L245 103.7L250 102.4L255 101.6L260 100L265 98.7L270 97.5L275 96L280 94.7L285 93.4L290 92.3L295 90.8L300 89.3L305 88.2L310 87.3L315 86.1L320 85L325 84.3L330 83.5L335 82.4L340 81.5L345 80.8L350 79.9L355 79.1L360 78.4L365 78.1L370 76.9L375 76.2L380 75.7L385 74.8L390 74.1L395 73.5L400 72.6L405 71.5L410 70.8L415 69.9L420 68.8L425 68.6L430 68.3L435 67.7L440 67.7L445 67.3L450 66.6L455 65.9L460 65.4L465 65.5L470 64.6L475 64.1L480 63.6L485 63.2L490 63.3L495 63.4L500 63.4L505 62.6L510 62.6L515 62.4L520 62.2L525 61.8L530 61.4L535 61.1L540 61.2L545 61.8L550 61.5L555 61.2L560 60.6L565 60.4L570 60.4L575 60.1L580 60.3L585 60.4L590 60.4L595 60.1L600 59.4L605 59" fill="none" stroke="var(--good)" stroke-width="3"/><text x="620" y="44" fill="var(--live)" font-size="14">«a = 0,5: titrek¦a = 0.5: jumpy»</text><text x="620" y="66" fill="var(--accent)" font-size="14">«a = 0,1¦a = 0.1»</text><text x="620" y="96" fill="var(--good)" font-size="14">«a = 0,03: geç¦a = 0.03: late»</text></svg>
+:::
+
+:::note
+«Önce **ne kadar gecikmeye razı olduğunu** söyle, katsayıyı ondan hesapla. “0,1 iyi görünüyor” demek, ölçüm hızını değiştirdiğin gün bozulur.¦First decide **how much delay you accept**, then work out the factor. “0.1 looks fine” breaks on the day you change the sampling rate.»
+:::
+
+## «Sık yapılan hatalar¦Common mistakes»
+| «Belirti¦What you see» | «Neden¦Cause» | «Çare¦Cure» |
+|---|
+| «Çıkış hiç kıpırdamıyor¦The output never moves» | «`a = 1/10` yazdın: iki tam sayının bölümü 0'dır¦You wrote `a = 1/10`: dividing two integers gives 0» | «`a = 0.1`¦`a = 0.1`» |
+| «Hedef 500, çıkış 491'de duruyor¦The target is 500, the output stops at 491» | «`smooth` bir `int`: küçük adımların küsuratı atılıyor¦`smooth` is an `int`: the fractions of the small steps are dropped» | «`float smooth`¦`float smooth`» |
+| «Açılışta değer sıfırdan tırmanıyor¦After the start the value climbs from zero» | «İlk değer verilmedi¦No first value was given» | «`smooth = analogRead(A0);` ile başla¦Begin with `smooth = analogRead(A0);`» |
+| «Yeni bir algılayıcı ekledin, süzgeç ağırlaştı¦You added another sensor and the filter became sluggish» | «Döngü yavaşladı; `a` okuma başınadır, saniye başına değil¦The loop got slower; `a` is per reading, not per second» | «Sabit aralıkla oku ([`millis`](lesson:04-01-millis))¦Read at fixed intervals ([`millis`](lesson:04-01-millis))» |
+
+## «Kısaca¦In short»
+- «Her okumada kalan yolun `a` kadarını git.¦With every reading go the share `a` of the way that is left.»
+- «Küçük `a`: düzgün ama geç. Büyük `a`: çabuk ama titrek.¦A small `a`: smooth but late. A large `a`: quick but jumpy.»
+- «Bütün geçmiş tek bir sayıda durur; dizi gerekmez.¦The whole past sits in a single number; no array needed.»
+- «İlk okumayla başla.¦Begin with the first reading.»
+
+:::quiz «a = 1 yaparsan süzgeç ne yapar?¦What does the filter do with a = 1?»
+- [x] «Hiçbir şey: çıkış ham değerin aynısıdır.¦Nothing: the output equals the raw value.» => «Evet. Yolun tamamını bir adımda gider.¦Yes. It goes the whole way in one step.»
+- [ ] «En iyi yumuşatmayı yapar.¦It smooths best.» => «Tersi: küçük a daha çok yumuşatır.¦The opposite: a small a smooths more.»
+- [ ] «Çıkış hiç değişmez.¦The output never changes.» => «O, a = 0 iken olur.¦That happens with a = 0.»
+:::
+
+:::quiz «Ölçümü saniyede 10 yerine 100 kez yapmaya başladın, a aynı kaldı. Ne değişir?¦You now measure 100 times per second instead of 10 and leave a unchanged. What changes?»
+- [ ] «Hiçbir şey¦Nothing» => «a adım başınadır. Adımlar 10 kat sıklaşınca süzgeç 10 kat hızlanır.¦a is per step. With ten times as many steps the filter gets ten times faster.»
+- [x] «Süzgeç 10 kat hızlanır, daha az yumuşatır.¦The filter gets 10 times faster and smooths less.» => «Doğru. Aynı davranış için a yaklaşık onda birine inmelidir.¦Right. For the same behaviour a has to fall to about a tenth.»
+- [ ] «Süzgeç yavaşlar.¦The filter gets slower.» => «Saniyede daha çok adım attığı için hızlanır.¦It takes more steps per second, so it gets faster.»
+:::
+
+:::quiz «Algılayıcı bir kez 1023 verdi (gerçeği 500), a = 0,1. Çıkış ne olur?¦The sensor once gives 1023 (the truth is 500), a = 0.1. What does the output do?»
+- [ ] «500'de kalır.¦It stays at 500.» => «Bunu ortanca yapardı. Üstel süzgeç her değere bir pay verir.¦A median would do that. The exponential filter gives every value a share.»
+- [x] «552'ye çıkar, sonra yavaşça döner.¦It rises to 552 and comes back slowly.» => «Evet: 500 + 0,1 · 523 = 552. Tek tük çılgın değerler için önce ortanca kullan.¦Yes: 500 + 0.1 · 523 = 552. Use a median first against single crazy values.»
+- [ ] «1023 olur.¦It becomes 1023.» => «Yalnız a = 1 iken.¦Only with a = 1.»
+:::
+
+:::deep «Katsayıyı süreden hesapla¦Work out the factor from the time»
+«Süzgeç, devredeki RC'nin sayısal ikizidir. Basamağa yanıtı y[n] = 1 − (1 − a)ⁿ; RC'ninki 1 − e^(−t/τ). İkisini t = n·T anında eşitle (T iki okuma arası, τ zaman sabiti):¦The filter is the digital twin of an RC circuit. Its response to a step is y[n] = 1 − (1 − a)ⁿ, that of the RC is 1 − e^(−t/τ). Set them equal at t = n·T (T is the time between readings, τ the time constant):»
+
+:::math
+a = 1 − e^(−T/τ)  ≈  T / τ     («T ≪ τ iken¦for T ≪ τ»)          f_c = 1 / (2π·τ)
+T = 10 ms, τ = «0,5¦0.5» s:   a = 1 − e^(−«0,02¦0.02») = «0,0198¦0.0198»          f_c = «0,32¦0.32» Hz
+:::
+
+| «Geçen süre¦Time passed» | 1 τ | 2 τ | 3 τ | 5 τ |
+|---|
+| «Gidilen yol¦Way covered» | «%63¦63 %» | «%86¦86 %» | «%95¦95 %» | «%99,3¦99.3 %» |
+
+- «**Kaçlık pencereye eşittir?** Rastgele gürültünün saçılmasını √(a / (2 − a)) katına indirir; M'lik ortalama 1/√M katına. Eşitlersen M = 2/a − 1: a = 0,1 ile 19'luk pencere aynı işi yapar (ikisi de 0,229).¦**Which window is it equal to?** It reduces the scatter of random noise to √(a / (2 − a)), an average over M to 1/√M. Setting them equal gives M = 2/a − 1: a = 0.1 does the same as a window of 19 (both 0.229).»
+- «**Okuma aralığı değişiyorsa** a'yı her adımda gerçek T ile hesapla. `exp` pahalıysa a = T / (τ + T) yeterlidir (yukarıdaki örnekte 0,0196).¦**If the time between readings varies**, work out a in every step from the real T. If `exp` is too expensive, a = T / (τ + T) is good enough (0.0196 in the example above).»
+- «**Yüksek geçiren** hâli bedavadır: `raw - smooth` yalnız hızlı değişimleri bırakır.¦The **high-pass** comes for free: `raw - smooth` keeps only the fast changes.»
+:::end
+
+:::deep «Baştan sona örnek: oda termometresi¦Example from start to end: a room thermometer»
+«Algılayıcı yarım saniyede bir okunuyor, saçılması 0,4 °C. Ekranda en çok 0,05 °C titreme istiyorsun. Yani gürültü 8'de 1'e inmeli:¦The sensor is read every half second and scatters by 0.4 °C. On the display you accept 0.05 °C. So the noise has to fall to one eighth:»
+
+:::math
+√(a / (2 − a)) = 1/8     →     a = 2 / (1 + 8²) = «0,031¦0.031»
+τ = −T / ln(1 − a) = «0,5¦0.5» s / «0,0313¦0.0313» = 16 s          «yolun %95'i¦95% of the way»: 3τ = 48 s
+«oda dakikada 0,1 °C ısınırsa gecikme¦lag if the room warms by 0.1 °C per minute» = 16 s · «0,1¦0.1» / 60 = «0,03¦0.03» °C
+:::
+
+«**Yorum.** Oda için kusursuz: gecikmenin bedeli saçılmadan küçüktür. Aynı süzgeci bir havyanın ucunda kullanırsan 48 saniye geç kalırsın. Gürültüyü 8 yerine 16 kat azaltmak istesen τ dört katına, 64 saniyeye çıkar: süzgeçte de her iyileşme bir öncekinden pahalıdır.¦**What it means.** Perfect for a room: the price of the lag is smaller than the scatter. The same filter on the tip of a soldering iron would be 48 seconds late. To reduce the noise 16 times instead of 8, τ has to grow fourfold to 64 seconds: with a filter, too, every improvement costs more than the last.»
+
+**«Okuma aralığı oynuyorsa¦If the time between readings varies»** «sabit `a` yanlış süre verir. Program okumaları 10 ya da 50 ms arayla, rastgele yapıyor ve yolun %63'üne ne zaman varıldığını ölçüyor. İstenen τ = 0,5 s:¦a constant `a` gives the wrong time. The program takes readings at random after 10 or 50 ms and measures when 63% of the way is covered. We want τ = 0.5 s:»
+
+:::run
+const float TAU = 0.5;                       // «saniye¦seconds»
+
+float timeTo63(bool correct) {
+  float y = 0, t = 0;
+  while (y < 0.632) {                        // «hedef 1¦the target is 1»
+    float T = random(2) ? 0.010 : 0.050;     // «bu okuma ne kadar sonra geldi?¦how long after the last one?»
+    t += T;
+    float a = 1 - exp(-(correct ? T : 0.010) / TAU);
+    y += a * (1 - y);
+  }
+  return t;
+}
+
+void setup() {
+  Serial.begin(9600);
+  float constant = 0, computed = 0;
+  for (int i = 0; i < 20; i++) {
+    constant += timeTo63(false);
+    computed += timeTo63(true);
+  }
+  Serial.print("«sabit a      ¦constant a   »  ");
+  Serial.print(constant / 20, 2);
+  Serial.println(" s");
+  Serial.print("«T'den a      ¦a from real T»  ");
+  Serial.print(computed / 20, 2);
+  Serial.println(" s");
+}
+
+void loop() {}
+:::
+
+«Sabit `a`, 10 ms için hesaplanmıştı; okumalar ortalama 30 ms'de bir gelince süzgeç üç kat ağırlaşır.¦The constant `a` was worked out for 10 ms; as the readings arrive every 30 ms on average, the filter is three times slower.»
+:::end
+
+:::deep «Kutup, kararlılık ve frekans yanıtı¦Pole, stability and frequency response»
+«Süzgeci y[n] = (1 − a)·y[n−1] + a·x[n] diye yazınca aktarım fonksiyonu çıkar:¦Written as y[n] = (1 − a)·y[n−1] + a·x[n], the filter has the transfer function:»
+
+:::math
+H(z) = a / (1 − (1 − a)·z⁻¹)          «kutup¦pole»: z = 1 − a
+|H(f)| = a / √(1 − 2(1 − a)·cos ω + (1 − a)²),   ω = 2π·f / f_s
+a = «0,1¦0.1»,  f = f_s / 20:   «0,1¦0.1» / √(1 − «1,8¦1.8» · «0,951¦0.951» + «0,81¦0.81») = «0,32¦0.32»
+«en yüksek frekansta¦at the highest frequency» f_s / 2:   a / (2 − a) = «0,053¦0.053»
+:::
+
+:::svg
+<svg viewBox="0 0 740 222"><circle cx="250" cy="112" r="84" fill="var(--side)" stroke="var(--ink)" stroke-width="2"/><path d="M80 112L440 112" fill="none" stroke="var(--dim)" stroke-width="1.5"/><path d="M250 14L250 210" fill="none" stroke="var(--dim)" stroke-width="1.5"/><text x="342" y="132" fill="var(--dim)" font-size="13">1</text><text x="158" y="132" text-anchor="end" fill="var(--dim)" font-size="13">−1</text><path d="M319.6 106l12 12M331.6 106l-12 12" fill="none" stroke="var(--good)" stroke-width="3.5"/><text x="321.6" y="138" text-anchor="end" fill="var(--good)" font-size="14" font-weight="600">«0,1¦0.1»</text><path d="M286 106l12 12M298 106l-12 12" fill="none" stroke="var(--live)" stroke-width="3.5"/><text x="292" y="96" text-anchor="middle" fill="var(--live)" font-size="14" font-weight="600">«0,5¦0.5»</text><path d="M202 106l12 12M214 106l-12 12" fill="none" stroke="var(--accent)" stroke-width="3.5"/><text x="208" y="96" text-anchor="middle" fill="var(--accent)" font-size="14" font-weight="600">«1,5¦1.5»</text><path d="M143.2 106l12 12M155.2 106l-12 12" fill="none" stroke="var(--bad)" stroke-width="3.5"/><text x="149.2" y="96" text-anchor="middle" fill="var(--bad)" font-size="14" font-weight="600">«2,2¦2.2»</text><text x="480" y="52" fill="var(--good)" font-size="14">«0,1  yavaş, düzgün¦0.1  slow and smooth»</text><text x="480" y="80" fill="var(--live)" font-size="14">«0,5  hızlı¦0.5  fast»</text><text x="480" y="108" fill="var(--accent)" font-size="14">«1,5  sağa sola salınarak varır¦1.5  arrives swinging»</text><text x="480" y="136" fill="var(--bad)" font-size="14">«2,2  çemberin dışında: patlar¦2.2  outside: blows up»</text><text x="480" y="178" fill="var(--dim)" font-size="14">«çarpı = kutup = 1 − a¦cross = pole = 1 − a»</text></svg>
+:::
+
+«Kutup, süzgecin geçmişi her adımda çarptığı sayıdır. Mutlak değeri 1'den küçükse geçmiş söner; büyükse büyür. Bu yüzden a 0'dan küçük ya da 2'den büyükse süzgeç **patlar**; tam 2'de hiç sönmeden salınır. Bir ayrıntı: süzgeç, frekans yükseldikçe sıfıra değil 0,053'e iner; en hızlı titreşimin %5'i hep geçer.¦The pole is the number by which the filter multiplies its past at every step. If its size is below 1 the past fades; above 1 it grows. With a below 0 or above 2 the filter therefore **blows up**; at exactly 2 it swings for ever. A detail: with rising frequency the filter does not go to zero but to 0.053; 5% of the fastest wobble always gets through.»
+
+«Tek kutup, sınırın üstünde yalnız 20 dB/dekat söndürür. Daha dik istersen iki tane arka arkaya koy (40 dB/dekat) ya da ikinci derece bir [sayısal süzgeç](lesson:07-06-fir-iir) kullan.¦A single pole only falls by 20 dB per decade above its limit. For something steeper put two in a row (40 dB per decade) or use a second-order [digital filter](lesson:07-06-fir-iir).»
+:::end
+
+:::deep «Tam sayı ile: neden 485'te takılıyor?¦With integers: why does it get stuck at 485?»
+«Uno'da `float` çarpması yavaştır. a = 1/16 için bölme yerine 4 bit kaydırma yeter. Ama doğrudan yazarsan sinsi bir hata çıkar:¦On the Uno a `float` multiplication is slow. For a = 1/16 a shift by 4 bits is enough. But written the direct way it has a nasty bug:»
+
+:::run
+void setup() {
+  Serial.begin(9600);
+  int up = 0, down = 1000;
+  long memory = 0;                          // «16 kat büyütülmüş değer¦the value, 16 times enlarged»
+  for (int n = 0; n < 400; n++) {
+    up   += (500 - up) >> 4;
+    down += (500 - down) >> 4;
+    memory += 500 - (memory >> 4);
+  }
+  Serial.println("«hedef 500, 400 adim sonra¦target 500, after 400 steps»:");
+  Serial.print("«asagidan, dogrudan ¦from below, direct»  ");
+  Serial.println(up);
+  Serial.print("«yukaridan, dogrudan¦from above, direct»  ");
+  Serial.println(down);
+  Serial.print("«buyutulmus bellek  ¦enlarged memory    »  ");
+  Serial.println(memory >> 4);
+}
+
+void loop() {}
+:::
+
+«Kalan yol 16'dan küçükken 15 >> 4 = 0 olur; süzgeç hedefe varmadan durur. Yukarıdan inerken eksi sayı kayar ve aşağı yuvarlanır, bu yüzden orada takılmaz: hata yöne bağlıdır ve bir termostatta kaçık bir histerezis gibi görünür. Çare, kesri saklamaktır: değeri 2ᵏ kat büyük tut, yalnız okurken küçült.¦When less than 16 is left, 15 >> 4 = 0 and the filter stops before the target. Coming from above, the negative number is shifted and rounds down, so it does not get stuck there: the error depends on the direction and looks like a strange hysteresis in a thermostat. The cure is to keep the fraction: store the value 2ᵏ times larger and only shrink it when you read it.»
+
+:::math
+|«takılma¦stuck»| ≤ 2ᵏ − 1 = 15          «bellek¦memory» ≤ 1023 · 2ᵏ:   k = 4 → 16 368 (int «yeter¦is enough»)
+:::
+
+«Kural: k > 5 için 10 bitlik okuma `int`'e (32767) sığmaz, `long` kullan. İlk değeri de büyüterek ver: `memory = (long)analogRead(A0) << 4`.¦Rule: for k > 5 a 10-bit reading no longer fits into an `int` (32767), use `long`. Give the first value enlarged as well: `memory = (long)analogRead(A0) << 4`.»
+
+«**Ne kazandırır?** Simüle edilen Uno'da `float` satırı 39,7 µs, kaydırmalı satır `int` ile 3,7 µs, `long` ile 5,3 µs sürüyor. Saniyede 1000 okumada bu, işlemcinin %4'ü yerine %0,4'üdür. RP2040'ta da kayan nokta birimi yoktur, ama açılış belleğindeki hızlı fonksiyonlarla bu satırın üç işlemi toplam 214 vuruş, yani 133 MHz'te 1,6 µs tutar; orada `float` ile yaz ve düşünme ([kartlara göre hesap hızı](lesson:02-02-arithmetic)).¦**What does it gain?** On the simulated Uno the `float` line takes 39.7 µs, the line with the shift 3.7 µs with `int` and 5.3 µs with `long`. At 1000 readings per second that is 0.4% of the processor instead of 4%. The RP2040 has no floating-point unit either, but with the fast functions in its boot memory the three operations of this line take 214 beats together, 1.6 µs at 133 MHz; there simply write it in `float` ([speed of arithmetic on different boards](lesson:02-02-arithmetic)).»
+:::end
+
+:::deep «Eğimi de tut: geride kalmayan süzgeç¦Keep the slope as well: a filter that does not lag»
+«Tek sayılı süzgeç, düzgün yükselen bir değerin hep gerisinde kalır; çünkü “birazdan da burada olacak” varsayar. İkinci bir sayı, değerin adım başına ne kadar arttığını (eğimi b) tutarsa süzgeç önce **tahmin eder**, sonra düzeltir (Holt'un çift üstel yöntemi):¦A filter with one number always lags behind a value that rises steadily, because it assumes “soon it will still be here”. If a second number holds how much the value grows per step (the slope b), the filter first **predicts** and then corrects (Holt's double exponential method):»
+
+:::math
+S = a·x + (1 − a)·(S₋₁ + b₋₁)          b = c·(S − S₋₁) + (1 − c)·b₋₁
+:::
+
+```
+float before = level;
+level = a * raw + (1 - a) * (level + slope);
+slope = c * (level - before) + (1 - c) * slope;
+```
+
+| a = «0,3¦0.3», c = «0,1¦0.1» | «Tek sayılı¦One number» | «Eğimli¦With slope» |
+|---|
+| «Adımda 1 artan değerde geride kalma¦Lag on a value rising by 1 per step» | «2,33¦2.33» | «0 (30 adım sonra 0,06)¦0 (0.06 after 30 steps)» |
+| «Gürültünün kalan bölümü¦Noise left» | «0,42¦0.42» | «0,46¦0.46» |
+| «0'dan 100'e basamakta en yüksek çıkış¦Highest output on a step from 0 to 100» | 100 | «112: hedefi aşar¦112: overshoots» |
+
+«Bedeli son satırdır: eğim, basamağı yükselen bir doğru sanır ve hedefi aşar. Yavaş değişen sıcaklık ve doluluk için uygundur, ani sıçrayan bir düğme değeri için değil. (Tablo hesaplandı; kod Uno için derlendi.) Bu, [Kalman süzgecinin](lesson:07-08-fusion) sabit katsayılı küçük kardeşidir.¦The price is in the last row: the slope takes a step for a rising line and overshoots. It suits slowly changing temperatures and tank levels, not a value that jumps. (The table is calculated; the code was compiled for the Uno.) It is the little brother of the [Kalman filter](lesson:07-08-fusion), with fixed factors.»
+:::end
+
+:::deep «Üç küçük ek: iyi başlangıç, iki hız, sınır¦Three small additions: a good start, two speeds, a limit»
+«**İyi başlangıç.** İlk okumayla başlamak, o okuma kötüyse hatasını uzun süre taşır: a = 0,05 iken 10 okuma sonra ilk değerin payı hâlâ 0,95⁹ = %63'tür. Başta düz ortalama gibi davran, sonra üstele geç:¦**A good start.** If you begin with the first reading and it is a bad one, its error stays for long: with a = 0.05 the first value still counts 0.95⁹ = 63% after 10 readings. Behave like a plain average at first, then turn exponential:»
+
+:::svg
+<svg viewBox="0 0 740 212"><path d="M60 120L650 120" fill="none" stroke="var(--dim)" stroke-width="1.5" stroke-dasharray="6 5"/><text x="660" y="125" fill="var(--dim)" font-size="14">«gerçek¦true»</text><circle cx="60" cy="32.6" r="3" fill="var(--dim)"/><circle cx="75" cy="151" r="3" fill="var(--dim)"/><circle cx="90" cy="110.4" r="3" fill="var(--dim)"/><circle cx="105" cy="94.8" r="3" fill="var(--dim)"/><circle cx="120" cy="133" r="3" fill="var(--dim)"/><circle cx="135" cy="153.6" r="3" fill="var(--dim)"/><circle cx="150" cy="121.7" r="3" fill="var(--dim)"/><circle cx="165" cy="107.9" r="3" fill="var(--dim)"/><circle cx="180" cy="92.2" r="3" fill="var(--dim)"/><circle cx="195" cy="150.8" r="3" fill="var(--dim)"/><circle cx="210" cy="152.7" r="3" fill="var(--dim)"/><circle cx="225" cy="102.1" r="3" fill="var(--dim)"/><circle cx="240" cy="108" r="3" fill="var(--dim)"/><circle cx="255" cy="81.2" r="3" fill="var(--dim)"/><circle cx="270" cy="95.1" r="3" fill="var(--dim)"/><circle cx="285" cy="122.6" r="3" fill="var(--dim)"/><circle cx="300" cy="126.9" r="3" fill="var(--dim)"/><circle cx="315" cy="55" r="3" fill="var(--dim)"/><circle cx="330" cy="127.3" r="3" fill="var(--dim)"/><circle cx="345" cy="139.9" r="3" fill="var(--dim)"/><circle cx="360" cy="148.8" r="3" fill="var(--dim)"/><circle cx="375" cy="117.6" r="3" fill="var(--dim)"/><circle cx="390" cy="116.3" r="3" fill="var(--dim)"/><circle cx="405" cy="128.7" r="3" fill="var(--dim)"/><circle cx="420" cy="121.6" r="3" fill="var(--dim)"/><circle cx="435" cy="113.1" r="3" fill="var(--dim)"/><circle cx="450" cy="102.5" r="3" fill="var(--dim)"/><circle cx="465" cy="92.3" r="3" fill="var(--dim)"/><circle cx="480" cy="114.7" r="3" fill="var(--dim)"/><circle cx="495" cy="165.3" r="3" fill="var(--dim)"/><circle cx="510" cy="102.2" r="3" fill="var(--dim)"/><circle cx="525" cy="155.9" r="3" fill="var(--dim)"/><circle cx="540" cy="124.3" r="3" fill="var(--dim)"/><circle cx="555" cy="157.3" r="3" fill="var(--dim)"/><circle cx="570" cy="119.9" r="3" fill="var(--dim)"/><circle cx="585" cy="139.7" r="3" fill="var(--dim)"/><circle cx="600" cy="114.6" r="3" fill="var(--dim)"/><circle cx="615" cy="36.5" r="3" fill="var(--dim)"/><circle cx="630" cy="121.2" r="3" fill="var(--dim)"/><circle cx="645" cy="98.7" r="3" fill="var(--dim)"/><path d="M60.0 32.6L75.0 38.5L90.0 42.1L105.0 44.8L120.0 49.2L135.0 54.4L150.0 57.7L165.0 60.3L180.0 61.9L195.0 66.3L210.0 70.6L225.0 72.2L240.0 74.0L255.0 74.3L270.0 75.4L285.0 77.7L300.0 80.2L315.0 78.9L330.0 81.4L345.0 84.3L360.0 87.5L375.0 89.0L390.0 90.4L405.0 92.3L420.0 93.8L435.0 94.7L450.0 95.1L465.0 95.0L480.0 96.0L495.0 99.4L510.0 99.6L525.0 102.4L540.0 103.5L555.0 106.2L570.0 106.9L585.0 108.5L600.0 108.8L615.0 105.2L630.0 106.0L645.0 105.6" fill="none" stroke="var(--bad)" stroke-width="3"/><path d="M60.0 32.6L75.0 91.8L90.0 98.0L105.0 97.2L120.0 104.4L135.0 112.6L150.0 113.9L165.0 113.1L180.0 110.8L195.0 114.8L210.0 118.2L225.0 116.9L240.0 116.2L255.0 113.7L270.0 112.5L285.0 113.1L300.0 113.9L315.0 110.6L330.0 111.5L345.0 112.9L360.0 114.7L375.0 114.9L390.0 114.9L405.0 115.6L420.0 115.9L435.0 115.8L450.0 115.1L465.0 114.0L480.0 114.0L495.0 116.6L510.0 115.9L525.0 117.9L540.0 118.2L555.0 120.1L570.0 120.1L585.0 121.1L600.0 120.8L615.0 116.6L630.0 116.8L645.0 115.9" fill="none" stroke="var(--good)" stroke-width="3"/><text x="76" y="34" fill="var(--dim)" font-size="14">«ilk okuma kötüydü¦the first reading was bad»</text><text x="300" y="36" fill="var(--bad)" font-size="14" font-weight="600">«hep a = 0,05: hatayı uzun taşır¦always a = 0.05: carries the error for long»</text><text x="380" y="196" text-anchor="middle" fill="var(--good)" font-size="14" font-weight="600">«önce 1/n, sonra a: hemen toparlar¦first 1/n, then a: recovers at once»</text></svg>
+:::
+
+```
+if (n < 1000) n++;                               // stop before the int overflows
+smooth += max(a, 1.0f / n) * (raw - smooth);     // n = 1, 2, 3 ...
+```
+
+«Sayacı durdurmazsan 16 bitlik `int` 65 536 okuma sonra yeniden 0 olur; 1 / 0 sonsuzdur ve `smooth` bir daha düzelmeyen `nan` değerine döner. Saniyede 100 okumayla bu 11 dakikada olur (benzetimde denendi).¦If you do not stop the counter, a 16-bit `int` is 0 again after 65,536 readings; 1 / 0 is infinite, and `smooth` turns into `nan` and never recovers. At 100 readings per second that takes 11 minutes (tried in the simulator).»
+
+«**İki hız.** Ses düzeyi göstergesi ani sesi hemen göstermeli, sonra yavaş inmelidir. Yöne göre iki katsayı kullan:¦**Two speeds.** A sound level meter should show a sudden sound at once and then fall slowly. Use two factors, depending on the direction:»
+
+```
+float a = raw > level ? 0.5 : 0.02;              // quick up, slow down
+level += a * (raw - level);
+```
+
+«Bu artık doğrusal bir süzgeç değildir: gürültülü bir sinyalde ortalamanın **üstüne** oturur. Tepe izlemek için istenen budur, sıcaklık için değil.¦This is no longer a linear filter: on a noisy signal it settles **above** the average. That is what you want for following peaks, not for a temperature.»
+
+«**Sınır.** Çılgın bir okuma çıkışı en çok `a · adım` kadar oynatsın:¦**A limit.** Let a crazy reading move the output by at most `a · step`:»
+
+```
+smooth += a * constrain(raw - smooth, -20, 20);
+```
+
+«500'deki süzgece gelen tek 1023, çıkışı 552 yerine 502 yapar. Bedeli: 300'lük gerçek bir basamakta (a = 0,1) hedefe 3 kala varış 44 yerine 159 okuma sürer. (Üç parça da Uno için derlendi.)¦A single 1023 moves a filter at 500 to 502 instead of 552. The price: a real step of 300 (a = 0.1) takes 159 readings instead of 44 to get within 3 of the target. (All three fragments were compiled for the Uno.)»
+:::end
+
+:::deep «Alıştırmalar ve yanıtları¦Exercises and answers»
+«**Orta.** Saniyede 10 okumayla a = 0,1 iyi çalışıyordu. Şimdi saniyede 100 okuyorsun. Aynı davranış için a tam olarak kaç olmalı?¦**Middle.** With 10 readings per second a = 0.1 worked well. Now you read 100 times per second. What must a be, exactly, for the same behaviour?»
+
+:::math
+(1 − a')¹⁰ = 1 − «0,1¦0.1»     →     a' = 1 − «0,9¦0.9»^(1/10) = «0,0105¦0.0105»
+:::
+
+«**Yanıt.** 10 küçük adım, bir büyük adımla aynı yolu gitmelidir. 0,01 yaklaşığı da işe yarar; a küçükken bölmek yeterlidir. Kazancın: aynı gecikmeyle 10 kat çok okuma ortalanır, bağımsız gürültü √10 kat azalır.¦**Answer.** Ten small steps must cover the same way as one large one. The estimate 0.01 works too; for small a, dividing is good enough. What you gain: with the same delay ten times as many readings are averaged, and independent noise falls by √10.»
+
+«**Zor.** Düzgün artan bir değerde (her okumada r kadar) süzgeç kalıcı olarak geride kalır. Ne kadar?¦**Hard.** On a value that rises steadily (by r with every reading) the filter lags behind for good. By how much?»
+
+:::math
+«geride kalma e sabitse¦if the lag e is constant»:   «çıkış da her adımda r artar¦the output also rises by r per step»
+a · (e + r) = r     →     e = r · (1 − a) / a
+a = «0,1¦0.1»:   e = 9 · r
+:::
+
+«**Yanıt.** 9 okumalık yol, yani yaklaşık τ kadar. Dene: `raw` yerine `n` (0, 1, 2 …) ver; çıkış 9 geriden gelir. Bir rampayı izlemen gerekiyorsa eğimi de tutan süzgeci kullan (yukarıda).¦**Answer.** The way of 9 readings, that is about τ. Try it: give the filter `n` (0, 1, 2 …) instead of `raw`; the output follows 9 behind. If you have to follow a ramp, use the filter that also keeps the slope (above).»
+:::end
+
+:::sources
+- S. W. Smith, *The Scientist and Engineer's Guide to Digital Signal Processing*, «bölüm 19 “Recursive Filters” (tek kutuplu süzgeçler, denklem 19-2 – 19-5)¦chapter 19 “Recursive Filters” (single pole filters, equations 19-2 – 19-5)» <https://www.dspguide.com/CH19.PDF>
+- Raspberry Pi, *RP2040 Datasheet*, «bölüm 2.8.3.2, tablo 170 (kayan nokta süreleri)¦section 2.8.3.2, table 170 (floating-point timings)» <https://datasheets.raspberrypi.com/rp2040/rp2040-datasheet.pdf>
+
+- NIST/SEMATECH, *e-Handbook of Statistical Methods*, 6.4.3.3 “Double Exponential Smoothing” <https://www.itl.nist.gov/div898/handbook/pmc/section4/pmc433.htm>
+
+- J. O. Smith, *Introduction to Digital Filters with Audio Applications*, “One-Pole” <https://ccrma.stanford.edu/~jos/filters/One_Pole.html>
+:::

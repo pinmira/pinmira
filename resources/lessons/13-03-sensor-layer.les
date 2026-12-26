@@ -1,0 +1,265 @@
+track: projects
+title: «Sera 3: algılayıcı katmanı ve testi¦Greenhouse 3: the sensor layer and its test»
+goal: «Ham sayıyı güvenilir bir yüzdeye çeviren, bozuk teli tanıyan ve kendini sınayan bir katman yazarsın.¦You write a layer that turns raw numbers into a trustworthy percentage, recognises a broken wire and tests itself.»
+minutes: 17
+words: «Ayar (kalibrasyon)¦Calibration» = «Bilinen iki durumda okunan sayılara göre ölçeği kurmak¦Setting the scale from the numbers read in two known situations»; «Ortanca (medyan)¦Median» = «Sıraya dizilen ölçümlerin ortadakine verilen ad¦The middle one of the readings when they stand in a row by size»; -1 = «Bu katmanda “ölçemedim” demek¦In this layer it means “I could not measure”»
+---
+«Tercüman, yabancı misafirin söylediğini sana senin dilinde aktarır. Anlamadığında da uydurmaz, “anlamadım” der. **Algılayıcı katmanı** da programın tercümanıdır: 409 gibi ham bir sayıyı “%50 nemli” diye aktarır; saçma bir sayı gelirse **-1**, yani “ölçemedim” der.¦An interpreter tells you in your language what a foreign guest said. If something was not understood, a good one does not invent an answer. The **sensor layer** is the interpreter of the program: it turns a raw number such as 409 into “50 % moist”, and for a nonsense number it returns **-1**, “I could not measure”.»
+
+:::svg
+<svg viewBox="0 0 760 232"><g fill="var(--on)" stroke="var(--accent)" stroke-width="2"><rect x="20" y="60" width="150" height="64" rx="9"/><rect x="214" y="60" width="150" height="64" rx="9"/><rect x="408" y="60" width="150" height="64" rx="9"/></g><rect x="604" y="60" width="140" height="64" rx="9" fill="var(--side)" stroke="var(--good)" stroke-width="2"/><g font-size="15" font-weight="600" fill="var(--ink)" text-anchor="middle"><text x="95" y="87">«5 kez oku¦read 5 times»</text><text x="289" y="87">«ortancayı al¦take the median»</text><text x="483" y="87">«olabilir mi?¦is it possible?»</text><text x="674" y="87">«yüzde¦percent»</text></g><g font-size="13" fill="var(--dim)" text-anchor="middle"><text x="95" y="109">«409 411 <tspan fill="var(--bad)">980</tspan> 410 408¦409 411 <tspan fill="var(--bad)">980</tspan> 410 408»</text><text x="289" y="109">«408 409 [410] 411 980¦408 409 [410] 411 980»</text><text x="483" y="109">100 … 700</text><text x="674" y="109">0 … 100</text></g><g stroke="var(--accent)" stroke-width="2.5" fill="none"><path d="M172 92H208M202 86l7 6-7 6"/><path d="M366 92H402M396 86l7 6-7 6"/><path d="M560 92H598M592 86l7 6-7 6"/></g><path d="M483 126V166M477 159l6 8 6-8" stroke="var(--bad)" stroke-width="2.5" fill="none"/><text x="483" y="192" text-anchor="middle" font-size="15" fill="var(--bad)">«hayır: -1 (ölçemedim)¦no: -1 (could not measure)»</text><text x="130" y="36" text-anchor="middle" font-size="13" fill="var(--dim)">«980 bir parazit iğnesi¦980 is a noise spike»</text></svg>
+:::
+
+## «Neden ortalama değil?¦Why not the average?»
+«Beş ölçümün ortalaması 523,6 olurdu: tek bir iğne sonucu 114 kaydırır. Ortanca 410'dur; iğne kenarda kalır. (Karşılaştırması [ortalama ve medyan](lesson:07-04-average-median), ayarın yöntemi [kalibrasyon](lesson:07-02-calibration) dersindedir.)¦The average of the five would be 523.6: one spike moves the result by 114. The median is 410; the spike stays at the edge. (They are compared in [average and median](lesson:07-04-average-median); the method of calibration is in [calibration](lesson:07-02-calibration).)»
+
+## «560 ve 260 nereden geldi?¦Where do 560 and 260 come from?»
+«Bu iki sayı kitaptan değil, saksıdan gelir. Bunu bir kez yaparsın:¦These two numbers do not come from a book but from the pot. You do this once:»
+
+1. «Algılayıcıyı, bitkinin tam susadığı kadar **kuru** toprağa batır. Beş dakika bekle, ham sayıyı beş kez yaz: 562, 559, 560, 561, 558. Ortadaki 560: `DRY_RAW`.¦Push the sensor into soil as **dry** as it is when the plant is thirsty. Wait five minutes and write down the raw number five times: 562, 559, 560, 561, 558. The middle one is 560: `DRY_RAW`.»
+2. «Toprağı doyana kadar sula, fazlası süzülsün. Aynı yere, aynı derinliğe batır, yine beş sayı: ortası 260: `WET_RAW`.¦Water the soil until it is full and let the rest drain. Same place, same depth, five numbers again; the middle one is 260: `WET_RAW`.»
+3. «Aradaki her sayı, iki noktayı birleştiren doğrunun üstündedir.¦Every number in between lies on the straight line through these two points.»
+
+:::svg
+<svg viewBox="0 0 760 236">
+<g fill="var(--bad)" fill-opacity="0.16"><rect x="80" y="30" width="90" height="150"/><rect x="710" y="30" width="40" height="150"/></g>
+<path d="M80 26V180H752" stroke="var(--dim)" stroke-width="2" fill="none"/>
+<path d="M170 50H314L584 180H710" stroke="var(--accent)" stroke-width="3.5" fill="none"/>
+<g stroke="var(--live)" stroke-width="1.5" stroke-dasharray="4 4" fill="none"><path d="M449 180V115H80"/></g>
+<g fill="var(--good)"><circle cx="314" cy="50" r="7"/><circle cx="584" cy="180" r="7"/></g><circle cx="449" cy="115" r="6" fill="var(--live)"/>
+<g fill="var(--ink)" font-size="14"><text x="326" y="44">«ıslak nokta¦wet point»</text><text x="594" y="168">«kuru nokta¦dry point»</text><text x="463" y="112">«409 → yaklaşık %50¦409 → about 50 %»</text></g>
+<g fill="var(--ink)" font-size="14" text-anchor="end"><text x="72" y="55">«%100¦100 %»</text><text x="72" y="120">«%50¦50 %»</text><text x="72" y="185">«%0¦0 %»</text></g>
+<g fill="var(--ink)" font-size="14" text-anchor="middle"><text x="170" y="200">100</text><text x="314" y="200">260</text><text x="449" y="200">409</text><text x="584" y="200">560</text><text x="710" y="200">700</text></g>
+<g fill="var(--bad)" font-size="14" text-anchor="middle"><text x="125" y="152">-1</text><text x="730" y="152">-1</text></g><text x="420" y="226" text-anchor="middle" fill="var(--dim)" font-size="14">«ham sayı (analogRead)¦raw number (analogRead)»</text>
+</svg>
+:::
+
+## «Sürüm 0.3¦Version 0.3»
+«Yeni bölüm 3'tür. Program açılınca önce **kendini sınar**: bilinen ham sayıları verir, yanıtları denetler. Sonra kaydırıcıyı okur. Öteki bölümler sürüm 0.2'den gelir.¦Part 3 is new. At the start the program first **tests itself**: it feeds in known raw numbers and checks the answers. Then it reads the slider. The other parts come from version 0.2.»
+
+:::run A0 D2
+// «Sera 0.3: algılayıcı katmanı¦Greenhouse 0.3: the sensor layer»
+// «---- 1. PIN PLANI ----¦---- 1. PIN PLAN ----»
+const byte SENSOR = A0, BUTTON = 2, PUMP = 8, LAMP = 13;
+
+// «---- 2. AYARLAR ----¦---- 2. SETTINGS ----»
+const int DRY_RAW = 560, WET_RAW = 260;           // «kuru ve ıslak toprakta ölçüldü¦measured in dry and in wet soil»
+const int LOWEST_RAW = 100, HIGHEST_RAW = 700;    // «bunların dışı: tel kopuk ya da kısa devre¦outside: the wire is broken or shorted»
+const unsigned long SHOT_MS = 3000;               // G3
+
+// «---- 3. ALGILAYICI KATMANI: yüzde ya da "olanaksız" için -1 ----¦---- 3. SENSOR LAYER: percent, or -1 for "impossible" ----»
+int toPercent(int raw) {
+  if (raw < LOWEST_RAW || raw > HIGHEST_RAW) return -1;
+  long p = (DRY_RAW - raw) * 100L / (DRY_RAW - WET_RAW);
+  return p < 0 ? 0 : p > 100 ? 100 : p;
+}
+
+int median(int *v, byte count) {                  // «araya sokarak sırala, ortadakini ver¦insertion sort, return the middle one»
+  for (byte i = 1; i < count; i++) {
+    int x = v[i];
+    byte k = i;
+    while (k > 0 && v[k - 1] > x) { v[k] = v[k - 1]; k--; }
+    v[k] = x;
+  }
+  return v[count / 2];
+}
+
+int readSoil() {
+  int v[5];
+  for (byte i = 0; i < 5; i++) v[i] = analogRead(SENSOR);
+  return toPercent(median(v, 5));
+}
+
+// «---- 6. TESTLER ----¦---- 6. TESTS ----»
+int failures = 0;
+void check(const __FlashStringHelper *what, bool ok) {
+  if (!ok) failures++;
+  Serial.print(ok ? F("«tamam ¦ok    »") : F("«HATA  ¦FAIL  »"));
+  Serial.println(what);
+}
+
+void selfTest() {
+  int spike[] = { 409, 411, 980, 410, 408 };
+  check(F("«ortanca igneyi atar¦median drops the spike»"), median(spike, 5) == 410);
+  check(F("«kuru = 0, islak = 100¦dry = 0, wet = 100»"), toPercent(560) == 0 && toPercent(260) == 100);
+  check(F("«orta = 50¦middle = 50»"), toPercent(410) == 50);
+  check(F("«kurudan kuru = 0¦drier than dry = 0»"), toPercent(561) == 0 && toPercent(700) == 0);
+  check(F("«islaktan islak = 100¦wetter than wet = 100»"), toPercent(259) == 100 && toPercent(100) == 100);
+  check(F("«G5: 99 ve 701 olanaksiz¦G5: 99 and 701 impossible»"), toPercent(99) == -1 && toPercent(701) == -1);
+  Serial.print(F("«hata sayisi: ¦failures: »"));
+  Serial.println(failures);
+}
+
+// «---- 7. ANA PROGRAM ----¦---- 7. MAIN PROGRAM ----»
+void setup() {
+  digitalWrite(PUMP, LOW);                        // «güvenli durum her şeyden önce¦safe state before anything else»
+  pinMode(PUMP, OUTPUT);
+  pinMode(LAMP, OUTPUT);
+  pinMode(BUTTON, INPUT_PULLUP);
+  Serial.begin(115200);
+  Serial.println(F("«Sera 0.3¦Greenhouse 0.3»"));
+  selfTest();
+}
+
+void loop() {
+  static unsigned long pressedAt = 0, lastReport = 0;
+  static bool buttonBefore = false;
+  unsigned long now = millis();
+
+  int percent = readSoil();
+  bool button = digitalRead(BUTTON) == LOW;
+  if (button && !buttonBefore) pressedAt = now;
+  buttonBefore = button;
+
+  bool pump = button && percent >= 0 && now - pressedAt < SHOT_MS;   // G3, G5
+  digitalWrite(PUMP, pump);
+  digitalWrite(LAMP, pump || percent < 0);
+
+  if (now - lastReport >= 1000) {
+    lastReport = now;
+    if (percent < 0) Serial.println(F("«nem: OLCEMEDIM¦moisture: COULD NOT MEASURE»"));
+    else { Serial.print(F("«nem¦moisture» % ")); Serial.println(percent); }
+  }
+}
+:::
+
+:::note
+«Pompa satırına bak: `percent >= 0` koşulu, algılayıcı bozukken düğmenin bile pompayı çalıştırmasını engelliyor. Bozuk ölçümle su vermek, gözü kapalı araba sürmektir.¦Look at the pump line: with a broken sensor, `percent >= 0` keeps even the button from running the pump. Watering without a measurement is driving with your eyes shut.»
+:::
+
+:::task
+«Algılayıcını değiştirdin: yenisi kuru toprakta 600, ıslakta 300 veriyor. Önce yalnız `DRY_RAW` ve `WET_RAW` sayılarını değiştir ve çalıştır: hangi testler kaldı, neden? Testleri `DRY_RAW`, `WET_RAW` adlarını kullanacak biçimde düzelt.¦You have a new sensor: 600 in dry and 300 in wet soil. First change only `DRY_RAW` and `WET_RAW` and run it: which tests fail, and why? Then rewrite the tests so that they use the names `DRY_RAW` and `WET_RAW`.»
+:::
+
+:::quiz «Katman, olanaksız değerde neden 0 değil de -1 döndürüyor?¦Why does the layer return -1 and not 0 for an impossible value?»
+- [ ] «-1 daha küçük olduğu için¦Because -1 is smaller» => «Önemli olan küçüklük değil, gerçek bir ölçümle karışmaması.¦Size does not matter; it must not be mistaken for a real reading.»
+- [x] «0 “kupkuru” demektir; karar katı pompayı açardı.¦0 means “bone dry”; the decision layer would start the pump.» => «Evet. “Ölçemedim” ile “kuru” aynı sayı olursa kopuk tel evi ıslatır.¦Yes. If “could not measure” and “dry” were the same number, a broken wire would flood the house.»
+- [ ] «`int` 0 tutamaz.¦An `int` cannot hold 0.» => «Tutar; sorun anlamın karışmasıdır.¦It can; the trouble is the mixed-up meaning.»
+:::
+
+:::quiz «Ayarı (560 ve 260) neden kendi toprağında yapmalısın?¦Why must you find the calibration numbers (560 and 260) in your own soil?»
+- [x] «Algılayıcı toprağın türünden, sıkışmasından ve tuzundan da etkilenir.¦The sensor also reacts to the kind of soil, how tight it is packed, and to salt.» => «Doğru. Aynı su, kumda ve saksı toprağında farklı sayı verir.¦Right. The same water gives different numbers in sand and in potting soil.»
+- [ ] «Uno her evde farklı sayar.¦An Uno counts differently in every house.» => «Kart farkı küçüktür; asıl fark topraktadır.¦Boards differ little; the soil makes the difference.»
+:::
+
+:::quiz «Beş ölçümün üçü parazit iğnesi: 409, 980, 985, 410, 978. Ortanca kaçtır?¦Three of the five readings are spikes: 409, 980, 985, 410, 978. What is the median?»
+- [ ] «410; ortanca iğneleri her zaman atar.¦410; the median always drops spikes.» => «Yalnız azınlıktaysalar. Sıraya diz: 409, 410, 978, 980, 985.¦Only while they are the minority. Put them in order: 409, 410, 978, 980, 985.»
+- [x] «978¦978» => «Evet. İğneler çoğunluğa geçince ortadaki de bir iğnedir. Neyse ki 978 olanaksız aralıktadır; katman -1 der.¦Yes. Once the spikes are the majority, the middle one is a spike too. Luckily 978 is in the impossible range, and the layer says -1.»
+- [ ] «752¦752» => «Bu ortalamadır. Ortanca toplamaz, sıraya dizer.¦That is the average. The median does not add; it sorts.»
+:::
+
+## «Sık yapılan hatalar¦Common mistakes»
+| «Ne görüyorsun?¦What do you see?» | «Neden?¦Why?» | «Çare¦Cure» |
+|---|
+| «Yüzde ters: sulayınca düşüyor.¦The percentage is upside down: it falls when you water.» | «`DRY_RAW` ile `WET_RAW` yer değiştirmiş.¦`DRY_RAW` and `WET_RAW` are swapped.» | «Kuru toprak **büyük** sayı verir.¦Dry soil gives the **large** number.» |
+| «Hep “OLCEMEDIM”.¦Always “COULD NOT MEASURE”.» | «Tel kopuk ya da ölçümler 100 – 700 dışında.¦The wire is broken, or the readings are outside 100 to 700.» | «Ham sayıyı yazdır; sınırı değil, önce teli düzelt.¦Print the raw number; repair the wire first, not the limit.» |
+| «Hep %100 ya da hep %0.¦Always 100 % or always 0 %.» | «Ayar başka bir toprakta ya da başka bir algılayıcıyla yapılmış.¦The calibration belongs to another soil or another sensor.» | «İki noktayı yeniden ölç.¦Measure the two points again.» |
+| «Bir teste HATA dedi, sen testi sildin.¦A test said FAIL, and you deleted the test.» | «Test doğruyu söylüyordu.¦The test was telling the truth.» | «Önce nedenini bul: kod mu yanlış, beklenti mi eskidi?¦Find out why first: is the code wrong or the expectation out of date?» |
+
+## «Kısaca¦In short»
+- «Katman ham sayıyı yüzdeye çevirir; saçma sayıda “ölçemedim” der.¦The layer turns a raw number into a percentage, and for nonsense it says “could not measure”.»
+- «Ortanca tek bir iğneyi atar, ortalama atamaz.¦The median throws a single spike out; the average cannot.»
+- «İki bilinen nokta ölçeği kurar: kuru ve ıslak.¦Two known points set the scale: dry and wet.»
+- «Program her açılışta kendini sınar.¦The program tests itself at every start.»
+
+:::deep «Hata bütçesi: “%50” ne kadar doğru?¦Error budget: how true is “50 %”?»
+«Ayar aralığı 560 − 260 = 300 basamak. Uno'da bir basamak 5 V / 1024 = 4,88 mV'tur, yani:¦The calibrated span is 560 − 260 = 300 steps. On the Uno a step is 5 V / 1024 = 4.88 mV, so:»
+
+:::math
+«bir basamak¦one step» = 100 / 300 ≈ «%0,33¦0.33 %» «nem¦moisture»
+:::
+
+«Bu, çözünürlüktür; doğruluk değil. Asıl hata beslemeden gelir. Algılayıcının kendi 3,3 V'luk düzenleyicisi vardır, çıkışı kartın 5 V'uyla birlikte **oynamaz**; ama ADC'nin cetveli o 5 V'tur. USB 4,75 V'a inerse 2,00 V'luk aynı çıkış:¦That is resolution, not accuracy. The big error comes from the supply. The sensor has its own 3.3 V regulator, so its output does **not** follow the 5 V of the board; but these 5 V are the ruler of the ADC. If USB drops to 4.75 V, the same output of 2.00 V reads:»
+
+:::math
+«2,00¦2.00» / «5,00¦5.00» × 1024 = 409  →  (560 − 409) / 3 = «%50¦50 %»
+«2,00¦2.00» / «4,75¦4.75» × 1024 = 431  →  (560 − 431) / 3 = «%43¦43 %»
+:::
+
+«Toprak hiç değişmeden nem 7 puan düşmüş görünür. Üç çare: AREF'e kararlı bir gerilim vermek (kartın 3,3 V bacağı gibi; ilk `analogRead`'den **önce** `analogReference(EXTERNAL)` yaz, yoksa çipin içindeki referans AREF'e bağladığın kaynakla kısa devre olur; sonra ayarı **ve** 100 / 700 sınırlarını baştan belirle: kuru toprağın 2,73 V'u artık 848 okunur ve eski sınırla “olanaksız” sayılırdı), 1,1 V'luk iç kaynağı ölçüp düzeltmek ([kendi kartın dersindeki](lesson:11-07-product) yöntem) ya da eşikleri bu paya göre seçmek. %30 ile %50 arasındaki geniş aralık, bu hatayı da karşılar.¦The moisture seems to fall by 7 points although the soil has not changed. Three cures: give AREF a stable voltage (such as the 3.3 V pin of the board; write `analogReference(EXTERNAL)` **before** the first `analogRead`, or the reference inside the chip is shorted to your source; then calibrate again **and** choose the limits 100 / 700 anew: the 2.73 V of dry soil now read 848, which the old limit would call “impossible”), measure the internal 1.1 V and correct for it (the method in [your own circuit](lesson:11-07-product)), or choose thresholds with this margin. The wide gap between 30 % and 50 % covers this error as well.»
+
+| «Hata kaynağı¦Source of error» | «Büyüklük¦Size» | «Düzelir mi?¦Can it be corrected?» |
+|---|
+| «basamak¦one step» | «%0,33¦0.33 %» | «gerek yok¦not needed» |
+| «parazit iğnesi¦noise spike» | «sınırsız¦unlimited» | «ortanca: 5 ölçümde 2 iğneye kadar¦median: up to 2 spikes in 5» |
+| «besleme −%5¦supply −5 %» | «7 puan¦7 points» | «evet, referansla¦yes, with a reference» |
+| «toprağın sıkışması, tuz¦packing of the soil, salt» | «büyük; bölgesel ayar ister¦large; needs local calibration» | «yalnız kendi toprağında¦only in your own soil» |
+:::end
+
+:::deep «Bu katmanı iyi yapan üç karar¦Three decisions that make this a good layer»
+- «**Saf işlev ayrı, donanım ayrı.** `toPercent` ve `median` pin bilmez; bu yüzden toprak, kart ve bekleme olmadan sınanır. `analogRead` tek satırdadır ve orada sınanacak bir mantık yoktur.¦**Pure functions here, hardware there.** `toPercent` and `median` know no pin, so they are tested without soil, board or waiting. `analogRead` stands in a single line with no logic to test.»
+- «**Hata, değer kadar açık döner.** Karar katı -1'i görmezden gelemez, çünkü 0'dan küçük bir yüzdeyle iş yapan her satır tuhaf görünür. Büyük programda bunun yerine “değer + geçerli mi” içeren bir yapı kullanılır.¦**An error is returned as clearly as a value.** The decision cannot overlook -1, because every line that works with a percentage below 0 looks odd. A bigger program returns a structure with “value + is it valid”.»
+- «**Test değerleri sınırlardan seçildi:** 99/100, 700/701, 259/260, 560/561. Yöntem [birim test](lesson:12-03-unit-test) dersindedir.¦**The test values were chosen at the boundaries:** 99/100, 700/701, 259/260, 560/561. The method is in the lesson on [unit tests](lesson:12-03-unit-test).»
+
+«Ortancanın bir bedeli vardır: beş `analogRead` yaklaşık 5 × 110 µs ≈ 0,55 ms sürer (dönüştürme 13 ADC darbesi, 125 kHz'te 104 µs, artı çağrı). Toprak saatler içinde değiştiği için önemsizdir. Beş ölçümün hepsi aynı iğnenin içine düşerse ortanca da yanılır; uzun parazitte ölçümleri birkaç milisaniye aralıkla al.¦The median has a price: five `analogRead` take about 5 × 110 µs ≈ 0.55 ms (a conversion is 13 ADC clocks, 104 µs at 125 kHz, plus the call). Soil changes over hours, so it does not matter. If all five readings fall into the same spike, the median is wrong too; for longer noise leave some milliseconds between them.»
+
+«**Yanlış ama olası değer** bu katmanda yakalanamaz: algılayıcı topraktan çıkıp havada kalırsa “kupkuru” der ve bu olanaklı bir sayıdır. Onu ancak sonuca bakarak yakalarız: su verdik, nem yükselmedi. Bu, G6'nın işidir ve beşinci derste gelir.¦**A wrong but possible value** cannot be caught here: a sensor that has fallen out of the soil says “bone dry”, which is a possible number. It shows only in the result: we gave water, but the moisture did not rise. That is the job of G6 in the fifth lesson.»
+:::end
+
+:::deep «%20'lik aralık yeter mi? Yayımlanmış ölçümlerle hesap¦Is a gap of 20 points enough? A calculation with published measurements»
+«Placidi ve arkadaşları bu türden iki ucuz algılayıcıyı kumda, aynı hacimde ve sekiz farklı nemde ölçtü. İki sonuç bize gerekli:¦Placidi and colleagues measured two cheap sensors of this kind in sand, at constant volume and eight different water contents. We need two of their results:»
+
+- «Yerinden oynatılmayan **tek** algılayıcının tekrar ölçümleri çok yakındır: standart sapma 3,3 mV'un altında.¦Repeated readings of **one** sensor that stays in its place are very close: standard deviation below 3.3 mV.»
+- «İki algılayıcı ve elle karıştırılan örnekler birlikte, eğrinin çevresinde 3σ = **0,124 V** dağılıyor.¦Two sensors and samples mixed by hand together scatter around the curve by 3σ = **0.124 V**.»
+
+«Bizim ölçekte %0 ile %100 arası 300 basamak, yani 300 × 4,88 mV = 1,465 V'tur:¦On our scale the way from 0 % to 100 % is 300 steps, or 300 × 4.88 mV = 1.465 V:»
+
+:::math
+«yerinde duran algılayıcı:  3 × 3,3 mV / 1,465 V = %0,7¦sensor that stays put:  3 × 3.3 mV / 1.465 V = 0.7 %»
+«başka algılayıcı, başka karışım:  0,124 V / 1,465 V = %8,5¦another sensor, another mix:  0.124 V / 1.465 V = 8.5 %»
+«besleme %5 düşerse (yukarıda):  7 puan¦supply 5 % low (above):  7 points»
+:::
+
+«Bu üç sayı aynı işi görmez. **Rastgele** olan (0,7 puan) her ölçümde değişir ve eşiği titretir; 20 puanlık aralık bunun yaklaşık 28 katıdır, rahat yeter. **Sistematik** olanlar (8,5 ve 7 puan) ise iki eşiği **birlikte** kaydırır: algılayıcı 8 puan az gösteriyorsa pompa %30 yerine gerçek %38'de açılır, %50 yerine %58'de kapanır. Aralık aynı kalır, bitki biraz ıslak ya da biraz kuru yaşar.¦These three numbers do not do the same thing. The **random** one (0.7 points) changes with every reading and makes the threshold tremble; the gap of 20 points is about 28 times larger, more than enough. The **systematic** ones (8.5 and 7 points) shift both thresholds **together**: if the sensor shows 8 points too little, the pump goes on at a true 38 % instead of 30 % and off at 58 % instead of 50 %. The gap stays the same; the plant lives a little wetter or a little drier.»
+
+«Öyleyse aralığı neden daraltmıyoruz? Gürültü 2 puana da izin verirdi. Alt sınırı koyan şey suyun **gecikmesi** ve pompanın kaç kez açılıp kapanacağıdır; ikisi de bir sonraki dersin konusu. İki algılayıcının birbirine uymaması ise ayrı bir kural verir: algılayıcıyı değiştirince ayarı baştan yap. Eğri bir algılayıcı için ikiden çok nokta kullanmak [kalibrasyon](lesson:07-02-calibration) dersindedir.¦So why not make the gap smaller? The noise would allow 2 points. What sets the lower limit is the **delay** of the water and how often the pump may switch; both belong to the next lesson. That two sensors do not agree gives another rule: after replacing the sensor, calibrate again. Using more than two points for a curved sensor is in the lesson on [calibration](lesson:07-02-calibration).»
+:::end
+
+:::deep «Alıştırmalar ve yanıtları¦Exercises and answers»
+«**Orta: görevin yanıtı.** Yalnız 600 ve 300 yazınca üç test kalır:¦**Middle: the answer to the task.** With only 600 and 300 changed, three tests fail:»
+
+| Test | «Yeni ayarla sonuç¦Result with the new calibration» |
+|---|
+| `toPercent(560) == 0` | «(600 − 560) / 3 = 13: kaldı¦(600 − 560) / 3 = 13: fails» |
+| `toPercent(410) == 50` | «(600 − 410) / 3 = 63: kaldı¦(600 − 410) / 3 = 63: fails» |
+| `toPercent(561) == 0` | «13: kaldı¦13: fails» |
+| `toPercent(259) == 100` | «113 → 100: geçti, ama şans eseri¦113 → 100: passes, but only by luck» |
+
+«Sayılar yerine adları yaz; o zaman testler her ayarla doğru kalır:¦Write the names instead of the numbers; then the tests stay right for every calibration:»
+
+```
+check(F("dry = 0, wet = 100"), toPercent(DRY_RAW) == 0 && toPercent(WET_RAW) == 100);
+check(F("middle = 50"), toPercent((DRY_RAW + WET_RAW) / 2) == 50);
+check(F("drier than dry = 0"), toPercent(DRY_RAW + 1) == 0 && toPercent(HIGHEST_RAW) == 0);
+check(F("wetter than wet = 100"), toPercent(WET_RAW - 1) == 100 && toPercent(LOWEST_RAW) == 100);
+check(F("impossible"), toPercent(LOWEST_RAW - 1) == -1 && toPercent(HIGHEST_RAW + 1) == -1);
+```
+
+«Simülatörde denendi: 600 ve 300 ile altı test de geçti. Bir ayrıntı: testte işlevin formülünü **yeniden yazma**. Aynı yanlışı iki kez yazarsan test onu onaylar; beklenen değer (0, 50, 100) elle bilinen bir sayı olmalıdır.¦Tried in the simulator: with 600 and 300 all six tests passed. One detail: do **not repeat the formula** of the function in the test. Write the same mistake twice and the test confirms it; the expected value (0, 50, 100) has to be a number you know by hand.»
+
+«**Orta 2.** Her ölçüm p = %10 olasılıkla bir iğne olsun, birbirinden bağımsız. Beşin ortancası ne sıklıkla yanılır? En az üç iğne gerekir:¦**Middle 2.** Let every reading be a spike with probability p = 10 %, independent of the others. How often is the median of five wrong? That takes at least three spikes:»
+
+:::math
+P = 10 p³(1−p)² + 5 p⁴(1−p) + p⁵ = «0,0081¦0.0081» + «0,00045¦0.00045» + «0,00001¦0.00001» = «%0,86¦0.86 %»
+«p = %1 ise:   10 × 10⁻⁶ ≈ 100 000'de bir¦for p = 1 %:   10 × 10⁻⁶ ≈ one in 100,000»
+:::
+
+«**Zor.** Katman “ölçemedim” diyor ama nedenini söylemiyor. Teli kopuk olanla 5 V'a kısa devre olanı ayır. Karar katmanı bunu öğrenmeden aynı kalabilir mi?¦**Hard.** The layer says “could not measure” but not why. Tell a broken wire from one that is shorted to 5 V. Can the decision layer stay as it is?»
+
+```
+int toPercent(int raw) {
+  if (raw < LOWEST_RAW) return -1;                // open wire (1 Mohm pulls A0 to GND) or short to GND
+  if (raw > HIGHEST_RAW) return -2;               // wire shorted to 5 V
+  long p = (DRY_RAW - raw) * 100L / (DRY_RAW - WET_RAW);
+  return p < 0 ? 0 : p > 100 ? 100 : p;
+}
+```
+
+«Kalabilir, çünkü karar `percent == -1` değil `percent < 0` diye soruyor: bütün “ölçemedim” türlerini baştan kabul etmiş. Simülatörde denendi: A0 = 0 V'ta “tel kopuk”, 5 V'ta “kısa devre” yazdı ve ikisinde de düğme pompayı çalıştırmadı. Yalnız `toPercent(701) == -1` testi değişmek zorundadır. İyi bir sınırın işareti budur: yeni bilgi eklenir, komşu katman farkına varmaz.¦It can, because the decision asks `percent < 0` and not `percent == -1`: it accepted every kind of “could not measure” from the beginning. Tried in the simulator: at A0 = 0 V it printed “wire open”, at 5 V “wire shorted”, and in both cases the button did not run the pump. Only the test `toPercent(701) == -1` has to change. That is the mark of a good boundary: new knowledge is added, and the layer next door does not notice.»
+:::end
+
+:::sources
+- P. Placidi vd., *Characterization of Low-Cost Capacitive Soil Moisture Sensors for IoT Networks*, Sensors 20(12), 2020, 3585, «bölüm 3–5 (dağılım: 4.1 ve 4.2)¦sections 3–5 (scatter: 4.1 and 4.2)» <https://www.mdpi.com/1424-8220/20/12/3585>
+- Microchip, *ATmega48A/PA/88A/PA/168A/PA/328/P Data Sheet*, DS40002061B, «bölüm 24 (ADC)¦chapter 24 (ADC)» <https://ww1.microchip.com/downloads/en/DeviceDoc/ATmega48A-PA-88A-PA-168A-PA-328-P-DS-DS40002061B.pdf>
+- ISTQB, *Certified Tester Foundation Level Syllabus* v4.0.1, «bölüm 4.2.2¦section 4.2.2» <https://istqb.org/wp-content/uploads/2024/11/ISTQB_CTFL_Syllabus_v4.0.1.pdf>
+:::

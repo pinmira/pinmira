@@ -1,0 +1,299 @@
+track: rtos
+title: «Mutex: tek anahtar ve bir Mars hikâyesi¦Mutex: one key, and a story from Mars»
+goal: «Ortak bir kaynağı mutex ile koruyabilir, öncelik terslenmesinin nasıl doğduğunu ve nasıl önlendiğini anlatabilirsin.¦You can protect a shared resource with a mutex and explain how priority inversion arises and how it is prevented.»
+minutes: 15
+words: «Mutex¦Mutex» = «Tek anahtar: elinde olan girer, bitince geri verir¦A single key: whoever holds it goes in and gives it back when done»; «Ortak kaynak¦Shared resource» = «Birden çok görevin kullandığı şey: seri port, ekran, bir değişken¦Something several tasks use: the serial port, a display, a variable»; «Öncelik terslenmesi¦Priority inversion» = «Yüksek öncelikli görevin, düşük öncelikliyi beklemek zorunda kalması¦A high-priority task has to wait for a low-priority one»
+---
+«İki kişi aynı kâğıda aynı anda yazarsa ne çıkar? “Mermerhabahaba”. İki görev aynı seri porta aynı anda yazarsa da öyle olur. Çözüm eski bir fikirdir: kapının **tek anahtarı** vardır. Anahtar kimdeyse o girer, işi bitince geri verir. Buna **mutex** denir.¦What happens if two people write on the same paper at the same time? “Hehellollo”. The same happens when two tasks print on the same serial port at once. The cure is an old idea: the door has **one key**. Whoever has the key goes in and gives it back when done. This is called a **mutex**.»
+
+:::svg
+<svg viewBox="0 0 760 250"><rect x="300" y="30" width="160" height="70" rx="8" fill="var(--side)" stroke="var(--ink)" stroke-width="1.5"/><text x="380" y="62" text-anchor="middle" fill="var(--ink)" font-size="15" font-weight="600">«Yazıcı¦Printer»</text><text x="380" y="81" text-anchor="middle" fill="var(--dim)" font-size="13">«ortak kaynak¦shared resource»</text><rect x="40" y="140" width="170" height="64" rx="8" fill="var(--on)" stroke="var(--live)" stroke-width="1.5"/><text x="125" y="169" text-anchor="middle" fill="var(--ink)" font-size="15" font-weight="600">«Görev A¦Task A»</text><text x="125" y="188" text-anchor="middle" fill="var(--dim)" font-size="13">«anahtar elinde: yazar¦has the key: prints»</text><rect x="550" y="140" width="170" height="64" rx="8" fill="var(--side)" stroke="var(--dim)" stroke-width="1.5"/><text x="635" y="169" text-anchor="middle" fill="var(--ink)" font-size="15" font-weight="600">«Görev B¦Task B»</text><text x="635" y="188" text-anchor="middle" fill="var(--dim)" font-size="13">«kapıda bekler¦waits at the door»</text><path d="M150 136 290.5 78.3" stroke="var(--live)" stroke-width="3" fill="none" stroke-linejoin="round"/><path d="M296 76L289.4 83.6L286 75.3Z" fill="var(--live)"/><path d="M610 136 469.5 78.3" stroke="var(--dim)" stroke-width="2" fill="none" stroke-linejoin="round" stroke-dasharray="6 6"/><path d="M464 76L474 75.3L470.6 83.6Z" fill="var(--dim)"/><circle cx="255" cy="104" r="9" fill="none" stroke="var(--live)" stroke-width="4"/><path d="M262 110 282 124" stroke="var(--live)" stroke-width="4" fill="none" stroke-linejoin="round"/><path d="M274 119 269 126" stroke="var(--live)" stroke-width="3" fill="none" stroke-linejoin="round"/><text x="560" y="92" text-anchor="middle" fill="var(--bad)" font-size="24" font-weight="700">✕</text><text x="380" y="238" text-anchor="middle" fill="var(--dim)" font-size="14">«tek anahtar var: işi biten, anahtarı geri verir¦there is one key: whoever is done gives it back»</text></svg>
+:::
+
+«Bunu gözünle gör. İki görev birer söz yazıyor, çekirdek sırayı harf harf dağıtıyor. Sonra **D2**'ye basılı tut: söze başlayan görev anahtarı alır ve bitirene kadar vermez.¦See it with your own eyes. Two tasks each print a phrase, and the kernel hands out the turns letter by letter. Then hold **D2**: whoever begins a phrase takes the key and keeps it until the end.»
+
+:::run D2
+const char *const «yazi¦text»[2] = {"«GUNAYDIN ¦GOOD MORNING »", "«iyi geceler ¦sleep well »"};
+byte «yer¦pos»[2] = {0, 0};                  // «her görev kaçıncı harfte?¦which letter has each task reached?»
+int8_t «sahip¦owner» = -1;                     // «anahtar kimde? -1: kimsede¦who has the key? -1: nobody»
+byte «soz¦phrases» = 0;
+
+void setup() {
+  Serial.begin(9600);
+  pinMode(2, INPUT_PULLUP);
+}
+
+void loop() {
+  bool «anahtarli¦useKey» = digitalRead(2) == LOW;
+  byte «gorev¦task» = random(2);              // «çekirdek sırayı ikisinden birine verir¦the kernel gives the turn to one of the two»
+  if («anahtarli¦useKey» && «sahip¦owner» >= 0 && «sahip¦owner» != «gorev¦task») return;   // «içeride öteki var: bekle¦the other one is inside: wait»
+
+  if («anahtarli¦useKey») «sahip¦owner» = «gorev¦task»;
+  Serial.print(«yazi¦text»[«gorev¦task»][«yer¦pos»[«gorev¦task»]++]);                 // «her sırada bir harf¦one letter per turn»
+  if («yazi¦text»[«gorev¦task»][«yer¦pos»[«gorev¦task»]] == 0) {                      // «söz bitti: anahtarı geri ver¦the phrase is done: give the key back»
+    «yer¦pos»[«gorev¦task»] = 0;
+    «sahip¦owner» = -1;
+    if (++«soz¦phrases» % 4 == 0) Serial.println();
+  }
+  delay(20);
+}
+:::
+
+## «Mars'ta ne oldu?¦What happened on Mars?»
+«1997'de Pathfinder uzay aracı Mars'a indi ama görev sırasında bilgisayarı kendi kendine yeniden başlamaya başladı. Neden, bir anahtardı. Hava ölçen düşük öncelikli görev anahtarı almış, tam o sırada orta öncelikli görevler araya girmişti. Yüksek öncelikli görev anahtarı bekliyordu, ama anahtarı tutan görev **çalışamıyordu ki geri versin**. Her turu denetleyen başka bir görev, yüksek görevin işini bitirmediğini görünce bilgisayarı yeniden başlattı.¦In 1997 the Pathfinder spacecraft landed on Mars, but during its mission the computer began to restart by itself. The reason was a key. A low-priority task that measured the weather had taken the key, and just then tasks of medium priority stepped in. The high-priority task was waiting for the key, but the task that held it **could not run to give it back**. Another task, which checked every round, saw that the high task had not finished and restarted the computer.»
+
+:::svg
+<svg viewBox="0 0 760 325"><text x="24" y="24" text-anchor="start" fill="var(--bad)" font-size="15" font-weight="600">«miras yok: orta görev, yüksek görevi bekletiyor¦no inheritance: the medium task keeps the high one waiting»</text><text x="136" y="58" text-anchor="end" fill="var(--ink)" font-size="14">«yüksek¦high»</text><path d="M150 65 725 65" stroke="var(--line)" stroke-width="1.5" fill="none" stroke-linejoin="round"/><rect x="226" y="40" width="23" height="25" rx="2" fill="var(--accent)"/><path d="M254 53 271 53" stroke="var(--bad)" stroke-width="3" fill="none" stroke-linejoin="round"/><path d="M279 53 296 53" stroke="var(--bad)" stroke-width="3" fill="none" stroke-linejoin="round"/><path d="M304 53 321 53" stroke="var(--bad)" stroke-width="3" fill="none" stroke-linejoin="round"/><path d="M329 53 346 53" stroke="var(--bad)" stroke-width="3" fill="none" stroke-linejoin="round"/><path d="M354 53 371 53" stroke="var(--bad)" stroke-width="3" fill="none" stroke-linejoin="round"/><path d="M379 53 396 53" stroke="var(--bad)" stroke-width="3" fill="none" stroke-linejoin="round"/><path d="M404 53 421 53" stroke="var(--bad)" stroke-width="3" fill="none" stroke-linejoin="round"/><path d="M429 53 446 53" stroke="var(--bad)" stroke-width="3" fill="none" stroke-linejoin="round"/><path d="M454 53 471 53" stroke="var(--bad)" stroke-width="3" fill="none" stroke-linejoin="round"/><path d="M479 53 496 53" stroke="var(--bad)" stroke-width="3" fill="none" stroke-linejoin="round"/><path d="M504 53 521 53" stroke="var(--bad)" stroke-width="3" fill="none" stroke-linejoin="round"/><path d="M529 53 546 53" stroke="var(--bad)" stroke-width="3" fill="none" stroke-linejoin="round"/><rect x="551" y="40" width="23" height="25" rx="2" fill="var(--live)"/><rect x="576" y="40" width="23" height="25" rx="2" fill="var(--live)"/><rect x="601" y="40" width="23" height="25" rx="2" fill="var(--accent)"/><text x="136" y="94" text-anchor="end" fill="var(--ink)" font-size="14">«orta¦medium»</text><path d="M150 101 725 101" stroke="var(--line)" stroke-width="1.5" fill="none" stroke-linejoin="round"/><rect x="276" y="76" width="23" height="25" rx="2" fill="var(--accent)"/><rect x="301" y="76" width="23" height="25" rx="2" fill="var(--accent)"/><rect x="326" y="76" width="23" height="25" rx="2" fill="var(--accent)"/><rect x="351" y="76" width="23" height="25" rx="2" fill="var(--accent)"/><rect x="376" y="76" width="23" height="25" rx="2" fill="var(--accent)"/><rect x="401" y="76" width="23" height="25" rx="2" fill="var(--accent)"/><rect x="426" y="76" width="23" height="25" rx="2" fill="var(--accent)"/><rect x="451" y="76" width="23" height="25" rx="2" fill="var(--accent)"/><rect x="476" y="76" width="23" height="25" rx="2" fill="var(--accent)"/><text x="136" y="130" text-anchor="end" fill="var(--ink)" font-size="14">«düşük¦low»</text><path d="M150 137 725 137" stroke="var(--line)" stroke-width="1.5" fill="none" stroke-linejoin="round"/><rect x="151" y="112" width="23" height="25" rx="2" fill="var(--accent)"/><rect x="176" y="112" width="23" height="25" rx="2" fill="var(--live)"/><rect x="201" y="112" width="23" height="25" rx="2" fill="var(--live)"/><rect x="251" y="112" width="23" height="25" rx="2" fill="var(--live)"/><rect x="501" y="112" width="23" height="25" rx="2" fill="var(--live)"/><rect x="526" y="112" width="23" height="25" rx="2" fill="var(--live)"/><rect x="626" y="112" width="23" height="25" rx="2" fill="var(--accent)"/><text x="24" y="172" text-anchor="start" fill="var(--good)" font-size="15" font-weight="600">«miras var: düşük görev kısa süre yükselir¦with inheritance: the low task is raised for a short time»</text><text x="136" y="206" text-anchor="end" fill="var(--ink)" font-size="14">«yüksek¦high»</text><path d="M150 213 725 213" stroke="var(--line)" stroke-width="1.5" fill="none" stroke-linejoin="round"/><rect x="226" y="188" width="23" height="25" rx="2" fill="var(--accent)"/><path d="M254 201 271 201" stroke="var(--bad)" stroke-width="3" fill="none" stroke-linejoin="round"/><path d="M279 201 296 201" stroke="var(--bad)" stroke-width="3" fill="none" stroke-linejoin="round"/><path d="M304 201 321 201" stroke="var(--bad)" stroke-width="3" fill="none" stroke-linejoin="round"/><rect x="326" y="188" width="23" height="25" rx="2" fill="var(--live)"/><rect x="351" y="188" width="23" height="25" rx="2" fill="var(--live)"/><rect x="376" y="188" width="23" height="25" rx="2" fill="var(--accent)"/><text x="136" y="242" text-anchor="end" fill="var(--ink)" font-size="14">«orta¦medium»</text><path d="M150 249 725 249" stroke="var(--line)" stroke-width="1.5" fill="none" stroke-linejoin="round"/><rect x="401" y="224" width="23" height="25" rx="2" fill="var(--accent)"/><rect x="426" y="224" width="23" height="25" rx="2" fill="var(--accent)"/><rect x="451" y="224" width="23" height="25" rx="2" fill="var(--accent)"/><rect x="476" y="224" width="23" height="25" rx="2" fill="var(--accent)"/><rect x="501" y="224" width="23" height="25" rx="2" fill="var(--accent)"/><rect x="526" y="224" width="23" height="25" rx="2" fill="var(--accent)"/><rect x="551" y="224" width="23" height="25" rx="2" fill="var(--accent)"/><rect x="576" y="224" width="23" height="25" rx="2" fill="var(--accent)"/><rect x="601" y="224" width="23" height="25" rx="2" fill="var(--accent)"/><text x="136" y="278" text-anchor="end" fill="var(--ink)" font-size="14">«düşük¦low»</text><path d="M150 285 725 285" stroke="var(--line)" stroke-width="1.5" fill="none" stroke-linejoin="round"/><rect x="151" y="260" width="23" height="25" rx="2" fill="var(--accent)"/><rect x="176" y="260" width="23" height="25" rx="2" fill="var(--live)"/><rect x="201" y="260" width="23" height="25" rx="2" fill="var(--live)"/><rect x="251" y="260" width="23" height="25" rx="2" fill="var(--live)"/><rect x="276" y="260" width="23" height="25" rx="2" fill="var(--live)"/><rect x="301" y="260" width="23" height="25" rx="2" fill="var(--live)"/><rect x="626" y="260" width="23" height="25" rx="2" fill="var(--accent)"/><rect x="150" y="298" width="18" height="16" rx="2" fill="var(--live)"/><text x="174" y="311" text-anchor="start" fill="var(--ink)" font-size="13">«anahtar elinde¦holds the key»</text><rect x="330" y="298" width="18" height="16" rx="2" fill="var(--accent)"/><text x="354" y="311" text-anchor="start" fill="var(--ink)" font-size="13">«anahtarsız çalışıyor¦runs without the key»</text><path d="M548 306 572 306" stroke="var(--bad)" stroke-width="3" fill="none" stroke-linejoin="round"/><text x="580" y="311" text-anchor="start" fill="var(--ink)" font-size="13">«anahtarı bekliyor¦waits for the key»</text></svg>
+:::
+
+«Çözüm zarif: yüksek görev anahtarı beklediği sürece, anahtarı tutan görev **onun önceliğini ödünç alır**. Kimse araya giremez, işini bitirir, anahtarı verir ve eski yerine döner. Buna **öncelik mirası** denir. Dünya'dan gönderilen küçük bir değişiklik bunu açtı ve sorun bitti.¦The cure is elegant: while the high task waits for the key, the task that holds it **borrows its priority**. Nobody can step in; it finishes, gives the key back and returns to its old place. This is called **priority inheritance**. A small change sent from Earth switched it on, and the problem was gone.»
+
+## «Dene: mirası aç ve kapat¦Try it: switch inheritance on and off»
+«**A0**, orta görevin ne kadar uzun çalıştığını ayarlar. **D2**'ye basılı tutunca miras açılır. `K` anahtar elinde çalışıyor, `#` anahtarsız çalışıyor, `-` anahtarı bekliyor demektir.¦**A0** sets how long the medium task runs. While you hold **D2**, inheritance is on. `K` means running with the key, `#` running without it, `-` waiting for the key.»
+
+:::run A0 D2
+struct «Gorev¦Task» { const char *«isler¦steps»; byte «gelis¦arrives»; byte «yer¦pos»; };   // «isler: '#' anahtarsız, 'K' anahtarlı dilim¦steps: '#' a slice without, 'K' a slice with the key»
+char «orta¦medium»[21];
+«Gorev¦Task» g[3] = { {"#KK#", 3, 0}, {«orta¦medium», 5, 0}, {"#KKKKK#", 0, 0} };   // «yüksek, orta, düşük¦high, medium, low»
+const byte «SON¦END» = 32;
+char «cizgi¦chart»[3][«SON¦END» + 1];
+
+bool «hazir¦ready»(byte i, byte «dilim¦slot») { return «dilim¦slot» >= g[i].«gelis¦arrives» && g[i].«isler¦steps»[g[i].«yer¦pos»] != 0; }
+bool «anahtarIster¦needsKey»(byte i) { return g[i].«isler¦steps»[g[i].«yer¦pos»] == 'K'; }
+
+void setup() { Serial.begin(9600); pinMode(2, INPUT_PULLUP); }
+
+void loop() {
+  bool «miras¦inherit» = digitalRead(2) == LOW;
+  byte «boy¦length» = map(analogRead(A0), 0, 1023, 2, 20);
+  for (byte i = 0; i < 21; i++) «orta¦medium»[i] = i < «boy¦length» ? '#' : 0;
+  int8_t «sahip¦owner» = -1;                              // «anahtar kimde? -1: kimsede¦who has the key? -1: nobody»
+  byte «bitis¦finish» = 0;
+  for (byte i = 0; i < 3; i++) { g[i].«yer¦pos» = 0; «cizgi¦chart»[i][«SON¦END»] = 0; }
+
+  for (byte «dilim¦slot» = 0; «dilim¦slot» < «SON¦END»; «dilim¦slot»++) {
+    int8_t «secilen¦chosen» = -1;
+    byte «enYuksek¦highest» = 0;
+    for (byte i = 0; i < 3; i++) {
+      «cizgi¦chart»[i][«dilim¦slot»] = '.';
+      if (!«hazir¦ready»(i, «dilim¦slot»)) continue;
+      if («anahtarIster¦needsKey»(i) && «sahip¦owner» >= 0 && «sahip¦owner» != i) { «cizgi¦chart»[i][«dilim¦slot»] = '-'; continue; }
+      byte «oncelik¦priority» = 3 - i;
+      if («miras¦inherit» && «sahip¦owner» == i && «hazir¦ready»(0, «dilim¦slot») && «anahtarIster¦needsKey»(0)) «oncelik¦priority» = 3;   // «ödünç alınan öncelik¦the borrowed priority»
+      if («oncelik¦priority» > «enYuksek¦highest») { «enYuksek¦highest» = «oncelik¦priority»; «secilen¦chosen» = i; }
+    }
+    if («secilen¦chosen» < 0) continue;
+    «cizgi¦chart»[«secilen¦chosen»][«dilim¦slot»] = g[«secilen¦chosen»].«isler¦steps»[g[«secilen¦chosen»].«yer¦pos»];
+    if («anahtarIster¦needsKey»(«secilen¦chosen»)) «sahip¦owner» = «secilen¦chosen»;           // «anahtarı al¦take the key»
+    g[«secilen¦chosen»].«yer¦pos»++;
+    if («sahip¦owner» == «secilen¦chosen» && !«anahtarIster¦needsKey»(«secilen¦chosen»)) «sahip¦owner» = -1;   // «geri ver¦give it back»
+    if («secilen¦chosen» == 0) «bitis¦finish» = «dilim¦slot» + 1;
+  }
+
+  Serial.println(«miras¦inherit» ? "«MIRAS ACIK¦INHERITANCE ON»" : "«miras kapali¦inheritance off»");
+  Serial.print("«yuksek¦high  » "); Serial.println(«cizgi¦chart»[0]);
+  Serial.print("«orta  ¦medium» "); Serial.println(«cizgi¦chart»[1]);
+  Serial.print("«dusuk ¦low   » "); Serial.println(«cizgi¦chart»[2]);
+  Serial.print("«yuksek gorev bitti, dilim¦high task finished in slice» "); Serial.println(«bitis¦finish»);
+  Serial.println();
+  delay(1200);
+}
+:::
+
+:::task
+«A0'ı sağa çek: miras kapalıyken yüksek görevin bitişi nasıl değişiyor? Miras açıkken değişiyor mu? İki durum için bitiş sayılarını yaz.¦Move A0 to the right: how does the finish of the high task change with inheritance off? Does it change with inheritance on? Write down the finish numbers for both.»
+:::
+
+## «Sık yapılan hatalar¦Common mistakes»
+
+| «Ne görürsün?¦What you see» | «Neden?¦Why?» | «Çare¦Cure» |
+|---|
+| «bir süre çalışıyor, sonra herkes susuyor¦it works for a while, then everybody goes silent» | «hata durumunda fonksiyondan `return` ile çıkılmış, anahtar geri verilmemiş¦in an error case the function was left with `return`, and the key was not given back» | «her çıkış yolunda geri ver¦give it back on every way out» |
+| «tek görev kendi kendine kilitleniyor¦one task locks itself out» | «anahtarı almışken, aynı anahtarı isteyen başka bir işlevi çağırmış¦while holding the key it called another function that wants the same key» | «kilidi tek katmanda al ya da özyineli mutex kullan¦take the lock in one layer only, or use a recursive mutex» |
+| «mutex var ama yazılar yine karışıyor¦there is a mutex, but the texts are still mixed up» | «bir yerde anahtar alınmadan yazılıyor¦somewhere the port is used without taking the key» | «kaynağa yalnız tek bir işlevden eriş¦touch the resource from one function only» |
+
+:::quiz «Mutex ile ikili semafor arasındaki asıl fark nedir?¦What is the real difference between a mutex and a binary semaphore?»
+- [x] «Mutex'in sahibi vardır; alan geri verir ve öncelik mirası çalışır.¦A mutex has an owner; whoever takes it gives it back, and priority inheritance works.» => «Doğru. Semafor haber taşır ve geri verilmez; mutex kapıyı korur.¦Right. A semaphore carries news and is not returned; a mutex guards a door.»
+- [ ] «Mutex daha hızlıdır.¦A mutex is faster.» => «Fark hızda değil, anlamdadır: biri kaynak korur, öteki olay bildirir.¦The difference is the meaning, not the speed: one protects a resource, the other reports an event.»
+- [ ] «Mutex yalnız iki görevle çalışır.¦A mutex works with two tasks only.» => «Kaç görev olursa olsun anahtar aynı anda tek görevdedir.¦With any number of tasks, one task holds the key at a time.»
+:::
+
+:::quiz «Anahtarı alan görev, içeride 2 saniyelik bir bekleme yapıyor. Ne yanlış?¦The task that took the key waits inside for 2 seconds. What is wrong?»
+- [ ] «Hiçbir şey, beklerken işlemci boştur.¦Nothing, the processor is free while it waits.» => «İşlemci boştur ama anahtar değildir; ötekiler kapıda kalır.¦The processor is free, but the key is not; the others stand at the door.»
+- [x] «Anahtarı isteyen herkes 2 saniye bekler.¦Everybody who wants the key waits 2 seconds.» => «Evet. Anahtar elindeyken yalnız kaynağa dokun, bekleme ve hesabı dışarıda yap.¦Yes. While you hold the key, only touch the resource; wait and calculate outside.»
+- [ ] «Çekirdek anahtarı geri alır.¦The kernel takes the key back.» => «Mutex zorla geri alınmaz; sahibi verene kadar onundur.¦A mutex is not taken away by force; it belongs to its owner until given back.»
+:::
+
+## «Kısaca¦In short»
+- «Ortak şeyin tek anahtarı vardır: al, kullan, geri ver.¦A shared thing has one key: take it, use it, give it back.»
+- «Anahtar elindeyken bekleme ve uzun hesap yapma.¦While you hold the key, do not wait and do no long calculations.»
+- «Düşük görev anahtarı tutarken orta görev araya girerse yüksek görev bekler: öncelik terslenmesi.¦If a medium task steps in while a low one holds the key, the high one waits: priority inversion.»
+- «Miras, anahtarı tutanı geçici olarak öne alır.¦Inheritance moves the holder to the front for a while.»
+
+:::deep «Öncelik mirası: bekleme neden sınırlı olur?¦Priority inheritance: why is the waiting bounded?»
+«Miras yokken yüksek görevin bekleme süresi, araya giren orta görevlerin toplamıdır; **sınırı yoktur**. Mirasla bekleme yalnız anahtarın içeride geçirdiği süreye iner. Sha, Rajkumar ve Lehoczky'nin gösterdiği sınırlar:¦Without inheritance, the high task waits for the sum of all medium tasks that step in; there is **no bound**. With inheritance, the waiting shrinks to the time spent inside with the key. The bounds shown by Sha, Rajkumar and Lehoczky:»
+
+- «Bir görev, kendisinden düşük öncelikli **her görev için en çok bir** kritik bölge süresince bekler (teorem 3).¦A task waits for **at most one** critical section of **each** task with lower priority (theorem 3).»
+- «Onu bekletebilecek m semafor varsa en çok m kez bekler (teorem 6).¦If m semaphores can block it, it is blocked at most m times (theorem 6).»
+
+:::math
+R = Cᵢ + Bᵢ + Σ ⌈R/Tⱼ⌉ · Cⱼ
+«Bᵢ: düşük önceliklilerin, i'yi bekletebilecek en uzun kritik bölgelerinden gelen süre¦Bᵢ: time from the longest critical sections of lower tasks that can block i»
+«çizimde:  C = 4, B = 3 dilim   →   mirasla R = 7,   mirassız R = 16 (orta görev uzadıkça artar)¦in the drawing:  C = 4, B = 3 slices   →   R = 7 with inheritance,   R = 16 without (grows with the medium task)»
+:::
+
+«Temel protokolün iki açığı kalır: iç içe iki kilitle **kilitlenme** olabilir ve beklemeler **zincirlenebilir**. Aynı makaledeki *öncelik tavanı* protokolü ikisini de kapatır: her kilidin bir tavan önceliği vardır ve bir görev en çok **bir** kritik bölge süresince bekler.¦Two gaps remain in the basic protocol: two nested locks can **deadlock**, and blocking can form **chains**. The *priority ceiling* protocol in the same paper closes both: every lock has a ceiling priority, and a task is blocked for **one** critical section at most.»
+
+«FreeRTOS temel mirasın sadeleştirilmiş hâlini uygular: birden çok mutex tutan görev, hepsini bırakana kadar yükseltilmiş öncelikte kalır. Kitabı da şunu ekler: miras terslenmeyi yok etmez, yalnız süresini sınırlar; doğru çalışması için ona güvenen tasarım yapma.¦FreeRTOS uses a simplified form of basic inheritance: a task that holds several mutexes keeps the raised priority until it has released all of them. Its book adds: inheritance does not remove the inversion, it only bounds it; do not build a design that relies on it.»
+:::end
+
+:::deep «Hangi koruma ne zaman?¦Which protection, and when?»
+| | «Ne kadar sürer?¦For how long?» | «Kesme içinde¦In an interrupt» | «Not¦Note» |
+|---|
+| «Kritik bölge (kesmeler kapalı)¦Critical section (interrupts off)» | «birkaç komut¦a few instructions» | «ESP32'de `_ISR` biçimi¦`_ISR` form on the ESP32» | «herkesi durdurur; içinde bekleme yasak¦stops everybody; waiting inside is forbidden» |
+| Mutex | «kısa işlemler¦short operations» | «hayır¦no» | «sahibi var, miras var¦has an owner and inheritance» |
+| «Bekçi görev¦Gatekeeper task» | «her uzunlukta¦any length» | «kuyrukla¦through a queue» | «kaynağa tek görev dokunur; terslenme ve kilitlenme olmaz¦one task touches the resource; no inversion, no deadlock» |
+
+«Bu dersteki ESP32 programlarını yalnız derleyici sınadı (Arduino-ESP32 4.0.0); gerçek kartta denenmediler.¦The ESP32 programs in this lesson were checked by the compiler only (Arduino-ESP32 4.0.0); they were not tried on a real board.»
+
+```
+// ESP32 (Arduino-ESP32 4.0.0)
+SemaphoreHandle_t «kapi¦door»;
+
+void «yaz¦printLine»(const char *«ad¦name», int n) {
+  if (xSemaphoreTake(«kapi¦door», pdMS_TO_TICKS(50)) != pdTRUE) return;   // «sonsuza dek bekleme: süre koy¦do not wait for ever: set a time limit»
+  Serial.print(«ad¦name»);                                                // «üç parça, araya kimse giremez¦three parts, nobody can get in between»
+  Serial.print(": ");
+  Serial.println(n);
+  xSemaphoreGive(«kapi¦door»);                                            // «her çıkışta geri ver¦give it back on every way out»
+}
+
+void «gorev¦worker»(void *«ad¦name») {
+  for (int n = 0;; n++) {
+    «yaz¦printLine»((const char *)«ad¦name», n);
+    vTaskDelay(pdMS_TO_TICKS(100));
+  }
+}
+
+void setup() {
+  Serial.begin(115200);
+  «kapi¦door» = xSemaphoreCreateMutex();                                  // «ikili semafor değil: miras yalnız mutex'te¦not a binary semaphore: only a mutex inherits»
+  if (!«kapi¦door») return;
+  xTaskCreate(«gorev¦worker», "A", 3072, (void *)"A", 1, nullptr);
+  xTaskCreate(«gorev¦worker», "B", 3072, (void *)"B", 1, nullptr);
+}
+
+void loop() { vTaskDelay(portMAX_DELAY); }
+```
+
+- «Mars'taki kayıtlar: hata, aracın laboratuvardaki eşinde 18 saatten kısa sürede yeniden üretildi ve nedeni hemen görüldü, çünkü izleme kaydı uçuş yazılımında da duruyordu. Ders: **izlemeyi teslim edilen sürümden silme.**¦From the Mars records: the fault was reproduced on the twin in the laboratory in less than 18 hours, and its cause was plain at once, because the trace facility was part of the flight software. The lesson: **do not remove tracing from the version you deliver.**»
+- «Mutex kesmede kullanılmaz: kesme bekleyemez ve miras alacak bir önceliği yoktur.¦A mutex is not used in an interrupt: an interrupt cannot wait and has no task priority to inherit.»
+:::end
+
+:::deep «Baştan sona örnek: aynı yolu kullanan ekran ve algılayıcı¦A worked example: a display and a sensor on the same bus»
+«Ekran ile algılayıcı aynı [I²C](lesson:05-02-i2c) yolundadır, yolu bir mutex korur. Algılayıcı görevi 10 ms'de bir okur ve 1 ms sürer. Düşük öncelikli ekran görevi 128 × 64 noktalık resmin tamamını, 1024 baytı, tek seferde yollar.¦A display and a sensor share one [I²C](lesson:05-02-i2c) bus, guarded by a mutex. The sensor task reads every 10 ms and needs 1 ms. The display task with low priority sends the whole picture of 128 × 64 dots, 1024 bytes, in one go.»
+
+:::math
+«400 kHz, bayt başına 9 bit:   1024 · 9 / 400 000 = 23 ms   →   B = 23 ms¦400 kHz, 9 bits per byte:   1024 · 9 / 400,000 = 23 ms   →   B = 23 ms»
+«algılayıcı:   R = 1 + 23 = 24 ms > 10 ms   ✕   (miras açık olsa bile)¦sensor:   R = 1 + 23 = 24 ms > 10 ms   ✕   (even with inheritance)»
+«sayfa sayfa (8 × 128 bayt):   B = 2,9 ms   →   R ≈ 4 ms   ✓¦page by page (8 × 128 bytes):   B = 2.9 ms   →   R ≈ 4 ms   ✓»
+:::
+
+:::svg
+<svg viewBox="0 0 760 302"><text x="24" y="28" text-anchor="start" fill="var(--ink)" font-size="15" font-weight="600">«resim tek parça: 23 ms¦picture in one piece: 23 ms»</text><text x="702" y="28" text-anchor="end" fill="var(--bad)" font-size="14">«algılayıcı 21 ms bekler¦the sensor waits 21 ms»</text><text x="138" y="61" text-anchor="end" fill="var(--ink)" font-size="14">«algılayıcı¦sensor»</text><rect x="150" y="42" width="552" height="26" rx="0" fill="var(--side)" stroke="var(--line)" stroke-width="1"/><text x="138" y="95" text-anchor="end" fill="var(--ink)" font-size="14">«ekran¦display»</text><rect x="150" y="76" width="552" height="26" rx="0" fill="var(--side)" stroke="var(--line)" stroke-width="1"/><rect x="151" y="78" width="421.2" height="22" rx="2" fill="var(--live)"/><rect x="186.8" y="51" width="386.4" height="8" rx="0" fill="var(--bad)"/><rect x="574.2" y="44" width="16.4" height="22" rx="2" fill="var(--accent)"/><path d="M186.8 34 186.8 43" stroke="var(--ink)" stroke-width="2" fill="none" stroke-linejoin="round"/><path d="M186.8 49L182.3 40L191.3 40Z" fill="var(--ink)"/><text x="24" y="152" text-anchor="start" fill="var(--ink)" font-size="15" font-weight="600">«sayfa sayfa: 8 × 3 ms¦page by page: 8 × 3 ms»</text><text x="702" y="152" text-anchor="end" fill="var(--good)" font-size="14">«algılayıcı 1 ms bekler¦the sensor waits 1 ms»</text><text x="138" y="185" text-anchor="end" fill="var(--ink)" font-size="14">«algılayıcı¦sensor»</text><rect x="150" y="166" width="552" height="26" rx="0" fill="var(--side)" stroke="var(--line)" stroke-width="1"/><text x="138" y="219" text-anchor="end" fill="var(--ink)" font-size="14">«ekran¦display»</text><rect x="150" y="200" width="552" height="26" rx="0" fill="var(--side)" stroke="var(--line)" stroke-width="1"/><rect x="151" y="202" width="53.2" height="22" rx="2" fill="var(--live)"/><rect x="186.8" y="175" width="18.4" height="8" rx="0" fill="var(--good)"/><rect x="206.2" y="168" width="16.4" height="22" rx="2" fill="var(--accent)"/><rect x="224.6" y="202" width="53.2" height="22" rx="2" fill="var(--live)"/><rect x="279.8" y="202" width="53.2" height="22" rx="2" fill="var(--live)"/><rect x="335" y="202" width="53.2" height="22" rx="2" fill="var(--live)"/><rect x="390.2" y="202" width="53.2" height="22" rx="2" fill="var(--live)"/><rect x="445.4" y="202" width="53.2" height="22" rx="2" fill="var(--live)"/><rect x="500.6" y="202" width="53.2" height="22" rx="2" fill="var(--live)"/><rect x="555.8" y="202" width="53.2" height="22" rx="2" fill="var(--live)"/><path d="M186.8 158 186.8 167" stroke="var(--ink)" stroke-width="2" fill="none" stroke-linejoin="round"/><path d="M186.8 173L182.3 164L191.3 164Z" fill="var(--ink)"/><text x="150" y="290" text-anchor="start" fill="var(--dim)" font-size="13">«ok: algılayıcının sırası geldi (2. ms); ince çubuk: anahtarı bekliyor¦arrow: the sensor is due (at 2 ms); thin bar: waiting for the key»</text></svg>
+:::
+
+«Miras burada işe yaramaz: anahtarı tutanın önünü açar, ama işini kısaltmaz. Kısaltmak senin işindir. Resim yine 23 ms'de gider; yalnız her sayfadan sonra anahtar bırakılıp yeniden istenir. Kural: **en uzun tutma süresini ölç ve yaz**; bu sayı bütün yüksek görevlerin hesabına girer.¦Inheritance does not help here: it clears the way for the holder but does not shorten its work. Shortening it is up to you. The picture still takes 23 ms; the key is just given back and asked for again after every page. The rule: **measure and write down the longest time a key is held**; this number enters the calculation of every higher task.»
+
+```
+unsigned long «basladi¦started» = micros();
+// «... anahtar elindeyken yapılan iş ...¦... the work done with the key in hand ...»
+unsigned long «tuttu¦held» = micros() - «basladi¦started»;
+if («tuttu¦held» > «enUzun¦longest») «enUzun¦longest» = «tuttu¦held»;      // «bu değişken de ortaktır: anahtarı bırakmadan ÖNCE yaz¦this variable is shared as well: write it BEFORE releasing the key»
+```
+
+«Ölçüme, tutulurken araya giren daha yüksek öncelikli görevler de girer. Sayı ilk gün 3 ms, bir ay sonra 40 ms çıkıyorsa birisi anahtarın içine yeni bir iş koymuştur.¦The measurement also contains higher tasks that step in while the key is held. If the number is 3 ms on the first day and 40 ms a month later, somebody has put new work inside the key.»
+
+«C++'ta anahtarı unutmamanın sağlam bir yolu vardır: anahtarı bir nesne tutar, nesne yok olunca anahtar kendiliğinden bırakılır. Fonksiyondan nasıl çıkarsan çık çalışır.¦In C++ there is a reliable way not to forget the key: an object holds it, and when the object disappears, the key is released by itself. It works however you leave the function.»
+
+```
+// ESP32 (Arduino-ESP32 4.0.0)
+SemaphoreHandle_t «yol¦bus»;
+
+struct «Tutan¦Guard» {
+  SemaphoreHandle_t «kilit¦lock»;
+  bool «aldi¦taken»;
+  «Tutan¦Guard»(SemaphoreHandle_t k, uint32_t ms) : «kilit¦lock»(k), «aldi¦taken»(xSemaphoreTake(k, pdMS_TO_TICKS(ms)) == pdTRUE) {}
+  ~«Tutan¦Guard»() { if («aldi¦taken») xSemaphoreGive(«kilit¦lock»); }          // «her çıkışta çalışır¦runs on every way out»
+  «Tutan¦Guard»(const «Tutan¦Guard» &) = delete;                       // «anahtar kopyalanamaz¦a key cannot be copied»
+};
+
+bool «oku¦readSensor»(int &«deger¦value») {
+  «Tutan¦Guard» t(«yol¦bus», 5);
+  if (!t.«aldi¦taken») return false;                           // «alınamadı: bırakılacak bir şey yok¦not taken: nothing to release»
+  «deger¦value» = analogRead(34);
+  if («deger¦value» == 0) return false;                        // «erken çıkış; anahtar yine de bırakılır¦early return; the key is released all the same»
+  return true;
+}
+
+void setup() {
+  Serial.begin(115200);
+  «yol¦bus» = xSemaphoreCreateMutex();
+}
+
+void loop() {
+  int d;
+  if («yol¦bus» && «oku¦readSensor»(d)) Serial.println(d);
+  delay(500);
+}
+```
+:::end
+
+:::deep «Zincirleme bekleme ve öncelik tavanı¦Chained blocking and the priority ceiling»
+«Yüksek görev önce A, sonra B anahtarını ister. A'yı bir düşük görev 3 dilim, B'yi başka bir düşük görev 4 dilim tutar. Mirasla bile **ikisini de** bekler:¦A high task wants key A first and then key B. One low task holds A for 3 slices, another holds B for 4. Even with inheritance it waits for **both**:»
+
+| «Yöntem¦Method» | «bekleme sınırı¦bound on waiting» | «R (C = 3), benzetimde en kötü¦R (C = 3), worst in the simulation» |
+|---|
+| «temel miras¦basic inheritance» | «3 + 4 = 7¦3 + 4 = 7» | 8 |
+| «öncelik tavanı¦priority ceiling» | «en büyüğü: 4¦the largest one: 4» | 6 |
+
+«**Tavan nasıl çalışır?** Her anahtarın bir tavanı vardır: onu kullanan görevlerin en yüksek önceliği. En basit biçiminde anahtarı alan görev **hemen** tavana yükselir, kimsenin istemesini beklemez. Böylece A tutulurken B'yi alacak başka bir görev araya giremez; ikinci bekleme hiç doğmaz. Aynı nedenle kilitlenme de olamaz. Bu yalnız **tek çekirdekte** ve anahtar elindeyken hiç beklenmezse doğrudur: ikinci çekirdekteki görev yine araya girebilir.¦**How does the ceiling work?** Every key has a ceiling: the highest priority among the tasks that use it. In the simplest form, a task that takes the key rises to the ceiling **at once**, without waiting for somebody to ask. While A is held, no other task can step in and take B; the second wait never arises. For the same reason there can be no deadlock. This holds only **on one core**, and only if nobody waits while holding a key: a task on a second core can still step in.»
+
+- «FreeRTOS'un mutex'i tavanı bilmez. Aynı etkiyi `vTaskPrioritySet` ile elle ya da işi [bekçi göreve](lesson:09-04-queue) vererek elde edersin.¦The mutex of FreeRTOS does not know a ceiling. You get the same effect by hand with `vTaskPrioritySet`, or by giving the work to a gatekeeper task with a [queue](lesson:09-04-queue).»
+- «Tablodaki R'ler sınırdan (10 ve 7) biraz küçüktür: düşük görevin anahtarı alabilmesi için en az bir dilim önce başlamış olması gerekir.¦The values of R are a little below the bounds (10 and 7): a low task must have started at least one slice earlier to hold the key at all.»
+- «**Zamanlayıcıyı durdurmak** (`vTaskSuspendAll`) bütün görevler için tek bir tavan gibidir: kesmeler çalışır, görev değişmez. Çok kısa işler için uygundur; içinde beklemek yasaktır. **ESP32'de koruma sayılmaz:** yalnız çağrıldığı çekirdeği durdurur, öteki çekirdek ortak veriye dokunmayı sürdürür; orada mutex ya da spinlock kullan.¦**Suspending the scheduler** (`vTaskSuspendAll`) is like one ceiling for all tasks: interrupts run, tasks do not change. It suits very short work; waiting inside is forbidden. **On the ESP32 it is no protection:** it stops only the core that called it, and the other core goes on touching the shared data; use a mutex or a spinlock there.»
+:::end
+
+:::deep «Alıştırmalar ve yanıtları¦Exercises and answers»
+«**Orta.** Yüksek görev 2 ms, orta görev 5 ms sürer. İki düşük görev aynı anahtarı 4 ve 3 ms tutar; yüksek görev de o anahtarı ister, orta görev istemez. Miras açık. Yüksek ve orta görev en geç ne zaman biter?¦**Medium.** The high task takes 2 ms, the medium one 5 ms. Two low tasks hold the same key for 4 and 3 ms; the high task wants this key too, the medium one does not. Inheritance is on. When do the high and the medium task end at the latest?»
+
+:::math
+«yüksek:   tek anahtar var   →   tek bekleme, en uzunu: B = 4          R = 2 + 4 = 6 ms¦high:   there is one key   →   one wait, the longest: B = 4          R = 2 + 4 = 6 ms»
+«orta:       yüksek görev (2) + mirasla öne geçen düşük görev (4)          R = 5 + 2 + 4 = 11 ms¦medium:   the high task (2) + the low one lifted by inheritance (4)          R = 5 + 2 + 4 = 11 ms»
+:::
+
+«*Yanıt:* 6 ve 11 ms (benzetimde görülen en kötü değerler 5 ve 10). Şaşırtıcı olan ortadakidir: anahtarı hiç kullanmadığı hâlde 4 ms bekler, çünkü mirası alan düşük görev onun önüne geçer. Miras kapatılırsa orta görev rahatlar (7), ama yüksek görev 10'a çıkar ve orta görev uzadıkça büyür.¦*Answer:* 6 and 11 ms (the worst values seen in the simulation are 5 and 10). The medium one is the surprise: it never uses the key and still waits 4 ms, because the low task goes ahead of it with the borrowed priority. Without inheritance the medium task is better off (7), but the high one rises to 10 and grows with the length of the medium task.»
+
+«**Zor.** Bu işlevde üç hata var. Bul ve düzelt.¦**Hard.** This function has three faults. Find and fix them.»
+
+```
+void «kaydet¦save»(int «deger¦value») {
+  xSemaphoreTake(«kapi¦door», pdMS_TO_TICKS(50));
+  if («deger¦value» < 0) return;
+  «dosyayaYaz¦writeToFile»(«deger¦value»);
+  delay(200);                          // «kart rahatlasın¦give the card a rest»
+  xSemaphoreGive(«kapi¦door»);
+}
+```
+
+1. «Dönüş değerine bakılmıyor. 50 ms içinde alınamazsa işlev anahtarsız yazar ve sonunda **başkasının** anahtarını geri vermeye kalkar.¦The return value is ignored. If the key does not come within 50 ms, the function writes without it and in the end tries to give back the key of **somebody else**.»
+2. «`return` anahtarı bırakmadan çıkıyor. Değer denetimi anahtar alınmadan **önce** yapılmalıdır.¦`return` leaves without releasing the key. The value should be checked **before** the key is taken.»
+3. «Anahtar elindeyken 200 ms bekleniyor; B = 200 ms olur. Bekleme `xSemaphoreGive`'den sonraya alınır.¦It waits 200 ms with the key in hand; B becomes 200 ms. The wait belongs after `xSemaphoreGive`.»
+:::end
+
+:::sources
+- L. Sha, R. Rajkumar, J. P. Lehoczky, *Priority Inheritance Protocols: An Approach to Real-Time Synchronization*, «IEEE Transactions on Computers 39 (9), 1990, s. 1175-1185, teorem 3 ve 6, bölüm IV¦IEEE Transactions on Computers 39 (9), 1990, pp. 1175-1185, theorems 3 and 6, section IV» <https://www.math.unipd.it/~tullio/RTS/2009/SRL-1990.pdf>
+- G. E. Reeves (NASA JPL), *What really happened on Mars?*, «Pathfinder yazılım ekibi başkanının mektubu, 15 Aralık 1997¦letter by the leader of the Pathfinder software team, 15 December 1997» <https://www.cs.unc.edu/~anderson/teach/comp790/papers/mars_pathfinder_long_version.html>
+- FreeRTOS, *Mastering the FreeRTOS Real Time Kernel*, «bölüm 8.2, 8.2.2, 8.3.2, 8.3.3, 8.3.5 ve 8.4¦sections 8.2, 8.2.2, 8.3.2, 8.3.3, 8.3.5 and 8.4» <https://github.com/FreeRTOS/FreeRTOS-Kernel-Book/blob/main/ch08.md>
+- Espressif, *ESP-IDF Programming Guide*, "FreeRTOS (IDF)" ("Scheduler Suspension") <https://docs.espressif.com/projects/esp-idf/en/stable/esp32/api-reference/system/freertos_idf.html>
+:::

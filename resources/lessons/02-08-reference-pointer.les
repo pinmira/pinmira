@@ -1,0 +1,375 @@
+track: language
+title: «Referans ve işaretçi: kutunun kendisine ulaşmak¦Reference and pointer: reaching the box itself»
+goal: «Bir fonksiyonun senin kutunu değiştirmesini sağlayabilir, adres ile değeri birbirinden ayırabilirsin.¦You can let a function change your own box, and you can tell an address from a value.»
+minutes: 16
+words: «Adres¦Address» = «Kutunun bellekteki yeri: bir sayıdır¦The place of a box in memory: it is a number»; «Referans¦Reference» = «Var olan kutuya takılan ikinci ad¦A second name for a box that already exists»; «İşaretçi¦Pointer» = «İçinde adres duran kutu¦A box that holds an address»
+---
+«Arkadaşın resmine bir güneş eklesin istiyorsun. Ona resmin **fotokopisini** verirsen güneşi kopyaya çizer; senin resmin aynı kalır. **Resmin kendisini** verirsen senin resmin değişir.¦You want a friend to add a sun to your picture. Give him a **photocopy**, and he draws the sun on the copy; your picture stays the same. Give him **the picture itself**, and your picture changes.»
+
+«[Fonksiyonlar](lesson:02-03-functions) normalde fotokopi alır. Parametrenin önüne `&` koyarsan kutunun **kendisini** verirsin. Buna **referans** denir: aynı kutuya takılan ikinci bir ad.¦[Functions](lesson:02-03-functions) normally get a photocopy. Put `&` in front of the parameter, and you hand over the box **itself**. This is a **reference**: a second name for the same box.»
+
+:::svg
+<svg viewBox="0 0 760 252">
+<text x="185" y="24" text-anchor="middle" fill="var(--ink)" font-size="17" font-family="Consolas, monospace">f(int x)</text><text x="575" y="24" text-anchor="middle" fill="var(--ink)" font-size="17" font-family="Consolas, monospace">f(int &amp;x)</text>
+<g fill="var(--on)" stroke="var(--accent)" stroke-width="2.5"><rect x="50" y="70" width="90" height="64" rx="8"/><rect x="530" y="70" width="90" height="64" rx="8"/></g><rect x="230" y="70" width="90" height="64" rx="8" fill="var(--side)" stroke="var(--dim)" stroke-width="2.5" stroke-dasharray="6 5"/>
+<path d="M146 102H222M214 95l8 7-8 7" stroke="var(--dim)" stroke-width="2.5" fill="none"/><text x="184" y="90" text-anchor="middle" fill="var(--dim)" font-size="14">«kopya¦copy»</text>
+<g fill="var(--ink)" font-size="26" font-weight="600" text-anchor="middle"><text x="95" y="111">5</text><text x="275" y="111" fill="var(--bad)">6</text><text x="575" y="111" fill="var(--good)">6</text></g>
+<g font-family="Consolas, monospace" font-size="17" text-anchor="middle" fill="var(--ink)"><text x="95" y="58">a</text><text x="275" y="58">x</text><text x="535" y="58">a</text><text x="615" y="58">x</text></g><text x="575" y="58" text-anchor="middle" fill="var(--dim)" font-size="14">«ve¦and»</text>
+<g fill="var(--ink)" font-size="15" text-anchor="middle"><text x="185" y="172">«x = x + 1; kopyayı değiştirir¦x = x + 1; changes the copy»</text><text x="575" y="172">«x = x + 1; a'yı değiştirir¦x = x + 1; changes a»</text></g>
+<g font-size="16" text-anchor="middle" font-weight="600"><text x="185" y="202" fill="var(--bad)">«a hâlâ 5¦a is still 5»</text><text x="575" y="202" fill="var(--good)">«a artık 6¦a is now 6»</text></g>
+<path d="M380 14V216" stroke="var(--line)" stroke-width="2"/>
+<text x="380" y="240" text-anchor="middle" fill="var(--dim)" font-size="14">«Solda iki kutu, sağda iki adı olan tek kutu.¦Two boxes on the left, one box with two names on the right.»</text>
+</svg>
+:::
+
+## «İşaretçi: üstünde adres yazan kâğıt¦Pointer: a slip of paper with an address»
+«Bellekteki her kutunun bir **adresi** vardır; sokaktaki kapı numarası gibi. **İşaretçi**, içinde bir adres yazan küçük kâğıttır. Eşyanın kendisi değil, nerede olduğudur.¦Every box in memory has an **address**, like a house number in a street. A **pointer** is a small slip with an address on it. It is not the thing itself but where to find it.»
+
+:::svg
+<svg viewBox="0 0 760 186">
+<rect x="120" y="60" width="150" height="66" rx="8" fill="var(--side)" stroke="var(--good)" stroke-width="2.5"/><rect x="480" y="60" width="150" height="66" rx="8" fill="var(--on)" stroke="var(--accent)" stroke-width="2.5"/>
+<g font-family="Consolas, monospace" text-anchor="middle"><text x="195" y="101" fill="var(--good)" font-size="22">0x10E</text><text x="555" y="102" fill="var(--ink)" font-size="26">42</text></g>
+<path d="M274 93H470M461 85l9 8-9 8" stroke="var(--good)" stroke-width="3" fill="none"/>
+<g font-family="Consolas, monospace" font-size="17" fill="var(--ink)" text-anchor="middle"><text x="195" y="46">p</text><text x="555" y="46">«deger¦value»</text></g>
+<g font-size="15" fill="var(--dim)" text-anchor="middle"><text x="195" y="152">«içinde adres var¦holds an address»</text><text x="555" y="152">«0x10E adresindeki kutu¦the box at address 0x10E»</text><text x="372" y="80">«git, bak¦go and look»</text></g>
+</svg>
+:::
+
+- «`&deger` → “deger'in **adresi**”¦`&value` → “the **address** of value”»
+- «`int *p = &deger;` → “p, bir int'in adresini tutan kâğıt”¦`int *p = &value;` → “p is a slip that holds the address of an int”»
+- «`*p` → “kâğıttaki adrese **git**, oradaki kutu”¦`*p` → “**go** to the address on the slip; the box there”»
+
+:::run
+void «yer_degistir¦exchange»(int &a, int &b) {  // «kutuların kendisi gelir¦gets the boxes themselves»
+  int «bos¦spare» = a;
+  a = b;
+  b = «bos¦spare»;
+}
+
+void setup() {
+  Serial.begin(9600);
+  int x = 3;
+  int y = 8;
+  «yer_degistir¦exchange»(x, y);
+  Serial.print("x = "); Serial.print(x);
+  Serial.print("  y = "); Serial.println(y);
+
+  int «deger¦value» = 42;
+  int *p = &«deger¦value»;                 // «p'ye adresi yaz¦write the address into p»
+  *p = 7;                          // «adrese git, oradaki kutuya 7 koy¦go there and put 7 into the box»
+  Serial.print("«deger¦value» = "); Serial.println(«deger¦value»);
+}
+
+void loop() {
+}
+:::
+
+## «Belki de hiçbir kutu¦Perhaps no box at all»
+«“Listede 7 var mı, varsa hangi kutuda?” Aradığını bulan fonksiyon kutunun **adresini** verir. Peki bulamazsa? Kâğıda özel bir söz yazar: `nullptr`, yani “**hiçbir yer**”. Kâğıdı alan, gitmeden önce ona bakmalıdır.¦“Is there a 7 in the list, and if so, in which box?” A function that finds it gives you the **address** of the box. And if it finds nothing? It writes a special word on the slip: `nullptr`, meaning “**nowhere**”. Whoever gets the slip must look at it before setting off.»
+
+:::svg
+<svg viewBox="0 0 760 206">
+<g stroke-width="2.5"><g fill="var(--on)" stroke="var(--accent)"><rect x="330" y="36" width="80" height="54"/><rect x="410" y="36" width="80" height="54"/><rect x="570" y="36" width="80" height="54"/></g><rect x="490" y="36" width="80" height="54" fill="var(--on)" stroke="var(--good)" stroke-width="4"/><rect x="60" y="36" width="140" height="54" rx="8" fill="var(--side)" stroke="var(--good)"/><rect x="60" y="126" width="140" height="54" rx="8" fill="var(--side)" stroke="var(--bad)"/></g>
+<g fill="var(--ink)" font-size="22" font-weight="600" text-anchor="middle"><text x="370" y="71">2</text><text x="450" y="71">4</text><text x="530" y="71">7</text><text x="610" y="71">8</text></g>
+<g font-size="16" text-anchor="middle" font-family="Consolas, monospace"><text x="130" y="68" fill="var(--good)">0x104</text><text x="130" y="158" fill="var(--bad)">nullptr</text></g>
+<path d="M206 63H276V112H530V98M523 105l7-8 7 8" stroke="var(--good)" stroke-width="3" fill="none"/><path d="M206 153H300" stroke="var(--bad)" stroke-width="3" fill="none"/><path d="M304 141l20 24M324 141l-20 24" stroke="var(--bad)" stroke-width="3.5"/>
+<g font-size="15"><text x="130" y="24" text-anchor="middle" fill="var(--dim)">«7 aranınca¦looking for 7»</text><text x="130" y="116" text-anchor="middle" fill="var(--dim)">«9 aranınca¦looking for 9»</text><text x="340" y="158" fill="var(--bad)">«gidilecek kutu yok: önce sor!¦no box to go to: ask first!»</text></g>
+</svg>
+:::
+
+:::run
+const int «pinler¦pins»[4] = {2, 4, 7, 8};
+
+const int *«bul¦find»(int «aranan¦wanted») {
+  for (int i = 0; i < 4; i++) {
+    if («pinler¦pins»[i] == «aranan¦wanted») return &«pinler¦pins»[i];   // «kutunun adresi¦the address of the box»
+  }
+  return nullptr;                                // «hiçbir yer¦nowhere»
+}
+
+void «yaz¦report»(int «aranan¦wanted») {
+  const int *p = «bul¦find»(«aranan¦wanted»);
+  Serial.print(«aranan¦wanted»);
+  if (p == nullptr) {                            // «gitmeden önce sor¦ask before you go»
+    Serial.println(": «yok¦not there»");
+  } else {
+    Serial.print(": «kutu¦box» ");
+    Serial.println(p - «pinler¦pins»);                   // «baştan kaç kutu ileride?¦how many boxes from the start?»
+  }
+}
+
+void setup() {
+  Serial.begin(9600);
+  «yaz¦report»(7);
+  «yaz¦report»(9);
+}
+
+void loop() {
+}
+:::
+
+:::note
+«Seçebiliyorsan referans kullan: yazımı sadedir ve her zaman bir kutuya bağlıdır. İşaretçi, “belki hiçbir kutu” demek gerektiğinde ya da sıradaki kutuya geçmek istediğinde işe yarar.¦If you can choose, use a reference: it is easier to write and always belongs to a box. A pointer is useful when you need to say “maybe no box at all”, or when you want to move on to the next box.»
+:::
+
+:::task
+«`void sinirla(int &x)` fonksiyonunu yaz: x 0'dan küçükse 0, 255'ten büyükse 255 olsun, yoksa hiç değişmesin. 300, −20 ve 100 ile dene. Sayıyı önce bir kutuya koy (`int a = 300; sinirla(a);`); `sinirla(300)` hata verir, çünkü ortada değiştirilecek kutu yoktur.¦Write the function `void limit(int &x)`: if x is below 0 it becomes 0, if it is above 255 it becomes 255, otherwise it stays as it is. Try 300, −20 and 100. Put the number into a box first (`int a = 300; limit(a);`); `limit(300)` is an error, because there is no box to change.»
+:::
+
+## «Sık yapılan hatalar¦Common mistakes»
+| «Belirti¦What you see» | «Neden¦Cause» | «Çare¦Cure» |
+|---|
+| «Fonksiyon çalışıyor, benim sayım değişmiyor¦The function works, but my number does not change» | «parametrede `&` yok; fonksiyon fotokopiyi değiştirdi¦the parameter has no `&`; the function changed the photocopy» | `void f(int &x)` |
+| cannot bind non-const lvalue reference … to an rvalue | «`sinirla(300)`: ortada kutu yok; ya da kutunun türü başka (`byte`)¦`limit(300)`: there is no box, or the box has another type (`byte`)» | «önce aynı türden bir kutuya koy¦put it into a box of the same type first» |
+| «Kart ara sıra bozuluyor¦The board fails now and then» | «`int *p; *p = 5;` kâğıtta adres yazmıyordu¦`int *p; *p = 5;` there was no address on the slip» | «`int *p = nullptr;` ve kullanmadan önce sor¦`int *p = nullptr;` and ask before you use it» |
+| «İkinci işaretçi `int` çıktı¦The second pointer turned out to be an `int`» | «`int* a, b;` yıldız yalnız a'ya aittir¦`int* a, b;` the star belongs only to a» | «her birini ayrı satıra yaz¦write each on a line of its own» |
+
+:::quiz «`int a = 4; int *p = &a; *p = 9;` Ne değişti?¦`int a = 4; int *p = &a; *p = 9;` What has changed?»
+- [x] «a artık 9¦a is now 9» => «Evet. `*p` “p'nin gösterdiği kutu” demektir, o da a'dır.¦Yes. `*p` means “the box p points to”, and that is a.»
+- [ ] «p artık 9¦p is now 9» => «p'yi değiştirmek için yıldızsız `p = …` yazılır. Burada p'nin içindeki adres aynı kaldı.¦To change p you write `p = …` without the star. Here the address in p stayed the same.»
+- [ ] «Hiçbiri; 9 yeni bir kutuya gitti.¦Nothing; the 9 went into a new box.» => «Yeni kutu yapılmadı; var olan kutuya adresiyle ulaşıldı.¦No new box was made; an existing box was reached through its address.»
+:::
+
+:::quiz «Büyük bir struct'ı yalnız okuyacak bir fonksiyona nasıl vermek en iyisidir?¦What is the best way to hand a large struct to a function that only reads it?»
+- [ ] «Kopya olarak: f(Olcum o)¦As a copy: f(Reading r)» => «Doğru çalışır, ama her çağrıda bütün baytlar kopyalanır.¦It works, but all the bytes are copied at every call.»
+- [ ] «Referans olarak: f(Olcum &o)¦As a reference: f(Reading &r)» => «Kopya yok, ama fonksiyon kutunu yanlışlıkla değiştirebilir.¦No copy, but the function could change your box by mistake.»
+- [x] «Mühürlü referans olarak: f(const Olcum &o)¦As a sealed reference: f(const Reading &r)» => «Doğru. Kopya yok ve derleyici değişikliğe izin vermez.¦Right. No copy, and the compiler allows no change.»
+:::
+
+## «Kısaca¦In short»
+- «Fonksiyon normalde kopya alır; `&` ile kutunun kendisini alır.¦A function normally gets a copy; with `&` it gets the box itself.»
+- «Adres, kutunun bellekteki yeridir; işaretçi o adresi tutar.¦An address is the place of a box in memory; a pointer holds that address.»
+- «`*p` “oraya git” demektir.¦`*p` means “go there”.»
+- «`nullptr` hiçbir yer demektir; gitmeden önce sor.¦`nullptr` means nowhere; ask before you go.»
+
+:::deep «İşaretçi hesabı: +1 kaç bayt eder?¦Pointer arithmetic: how many bytes is +1?»
+«İşaretçiye 1 eklemek adresi 1 değil, gösterdiği türün **boyu kadar** ilerletir. `a[i]` yazımı da bunun kısaltmasıdır: `*(a + i)`.¦Adding 1 to a pointer moves the address not by 1 but by the **size of the type** it points to. `a[i]` is short for this: `*(a + i)`.»
+
+:::run
+int list[3] = {10, 20, 30};
+long big[2] = {1, 2};
+
+void address(const char *name, const void *p) {
+  Serial.print(name);
+  Serial.print(" = 0x");
+  Serial.println((unsigned int)p, HEX);
+}
+
+void setup() {
+  Serial.begin(9600);
+  address("list    ", list);
+  address("list + 1", list + 1);        // «+2 bayt¦+2 bytes»
+  address("big     ", big);
+  address("big  + 1", big + 1);         // «+4 bayt¦+4 bytes»
+  Serial.println(*(list + 2));          // 30
+  Serial.println(&list[2] - &list[0]);  // «2: eleman sayısı, bayt değil¦2: elements, not bytes»
+}
+
+void loop() {
+}
+:::
+
+:::math
+«adres(p + n) = adres(p) + n × sizeof(*p)¦address(p + n) = address(p) + n × sizeof(*p)»
+«q − p = (adres(q) − adres(p)) / sizeof(*p)¦q − p = (address(q) − address(p)) / sizeof(*p)»
+:::
+
+| «Yazılış¦Written» | «Anlamı¦Meaning» |
+|---|
+| `const int *p` | «kutu mühürlü: `*p` değişmez, p başka yere bakabilir¦the box is sealed: `*p` cannot change, p may point elsewhere» |
+| `int *const p` | «kâğıt mühürlü: p hep aynı yere bakar, `*p` değişir¦the slip is sealed: p always points to the same place, `*p` may change» |
+| `volatile uint8_t *p` | «kutu kendiliğinden değişebilir: her erişim gerçekten yapılır¦the box may change by itself: every access really happens» |
+| `void *p` | «türü bilinmeyen adres; hesap yapılamaz¦address of unknown type; no arithmetic» |
+| `nullptr` | «hiçbir kutu¦no box at all» |
+
+«Donanım yazmaçlarına da böyle ulaşılır: ATmega328P'de PORTB veri belleğinin 0x25 adresindedir ve `PORTB` aslında `*(volatile uint8_t *)0x25` demektir.¦Hardware registers are reached this way too: on the ATmega328P, PORTB is at address 0x25 of the data memory, and `PORTB` really means `*(volatile uint8_t *)0x25`.»
+
+:::warn
+«`nullptr`'ı izlemek masaüstünde programı durdurur. AVR'de bellek koruması yoktur: 0 adresi R0 yazmacıdır, okuma sessizce bir sayı döndürür, yazma ise o yazmacı bozar.¦Following `nullptr` stops a program on a desktop computer. The AVR has no memory protection: address 0 is register R0, so a read quietly returns some number and a write spoils that register.»
+:::
+:::end
+
+:::deep «Ömür: adres duruyor ama ev yıkıldı¦Lifetime: the address is there but the house is gone»
+«İşaretçi ya da referans, gösterdiği nesnenin ömrünü **uzatmaz**. Nesnenin yeri geri verildiğinde ömrü biter ([basic.life]); elindeki adres o anda anlamsızlaşır. Buna sarkan işaretçi (dangling) denir. Bilinen dört biçimi:¦A pointer or reference does **not** extend the life of what it points to. When the storage of the object is given back, its life ends ([basic.life]), and the address in your hand becomes meaningless. This is a dangling pointer. Four well-known forms:»
+
+```
+int *f() { int local = 5; return &local; }        // 1. the frame closes, the box is gone
+
+const char *g() { String s = "abc"; return s.c_str(); }   // 2. s frees its text here
+
+const char *t = s.c_str();  s += "more";  use(t); // 3. s may have moved its text
+
+free(p);  *p = 1;                                 // 4. used after it was given back
+```
+
+- «GCC 1. biçimi yakalar (`-Wreturn-local-addr`); 7.3 sürümü bu durumda geriye 0 adresini verdi. 2. ve 3. biçim için bu sürüm uyarmaz.¦GCC catches form 1 (`-Wreturn-local-addr`); version 7.3 even returned address 0 in this case. This version gives no warning for forms 2 and 3.»
+- «Belirti çoğu zaman gecikir: [yığın çerçevesi](lesson:02-03-functions) bir sonraki çağrıya kadar eski değeri tutar, bu yüzden hata denemede görünmeyebilir.¦The symptom is often delayed: the [stack frame](lesson:02-03-functions) keeps the old value until the next call, so the mistake may not show in a test.»
+
+«**Nasıl seçilir?** Sıra C++ Core Guidelines ile uyumludur (F.16, F.17, F.60):¦**How to choose?** The order follows the C++ Core Guidelines (F.16, F.17, F.60):»
+
+| «Fonksiyon ne yapacak?¦What will the function do?» | «Yaz¦Write» |
+|---|
+| «küçük bir değeri okuyacak¦read a small value» | `int x` |
+| «büyük bir nesneyi okuyacak¦read a large object» | `const T &x` |
+| «nesneyi değiştirecek¦change the object» | `T &x` |
+| «nesne olmayabilir¦the object may be absent» | `T *x`, «önce¦first» `if (x)` |
+
+«“Küçük” ne demektir? AVR'de bir referans 2 bayttır; 2 bayta kadar olan değeri kopyalamak daha ucuzdur. Core Guidelines genel sınırı iki ya da üç makine sözcüğü olarak verir.¦What is “small”? On the AVR a reference takes 2 bytes, so copying a value of up to 2 bytes is cheaper. The Core Guidelines give two or three machine words as the general limit.»
+
+«**Tür uydurma:** `*(uint32_t *)&f` ile bir float'ın bitlerine bakmak standarda göre tanımsızdır; bir nesneye yalnız kendi türüyle ya da `char` türleriyle ulaşılır ([basic.lval]). Doğrusu baytları kopyalamaktır; derleyici bunu bedelsiz yapar:¦**Pretending another type:** looking at the bits of a float with `*(uint32_t *)&f` is undefined by the standard; an object may be accessed only through its own type or the `char` types ([basic.lval]). The right way is to copy the bytes, which the compiler does at no cost:»
+
+```
+uint32_t bits;
+memcpy(&bits, &f, sizeof bits);
+```
+:::end
+
+:::deep «Referans makinede nedir? Boş işaretçi her kartta başka davranır¦What is a reference in the machine? A null pointer behaves differently on every board»
+«İki işlevi derleyip yan yana koyduk: `void addR(int &x)` ve `void addP(int *x)`. Hem AVR'de hem Cortex-M0+'ta çıkan komutlar **harfi harfine aynıdır**. Referans, derlenmiş programda bir adrestir; farkı yalnız dilin kurallarıdır: baştan bağlanır, sonra başka kutuya çevrilemez, boş olamaz.¦We built two functions and laid them side by side: `void addR(int &x)` and `void addP(int *x)`. On the AVR and on the Cortex-M0+ the instructions are **the same to the letter**. In the finished program a reference is an address; it differs only in the rules of the language: it is bound from the start, cannot be turned to another box, and cannot be empty.»
+
+```
+ldr  r3, [r0]        // Cortex-M0+: fetch from the address
+adds r3, r3, #1
+str  r3, [r0]        // put back:  the same for int &x and int *x
+bx   lr
+```
+
+«Boş işaretçiyi izlemek tanımsız davranıştır. Gerçekte ne olacağı 0 adresinde ne durduğuna bağlıdır:¦Following a null pointer is undefined behaviour. What really happens depends on what lives at address 0:»
+
+| | «0 adresinde¦At address 0» | «`nullptr`'dan okumak¦Reading through `nullptr`» |
+|---|
+| ATmega328P | «R0 yazmacı¦register R0» | «sessizce bir sayı¦quietly gives some number» |
+| RP2040 | «16 KB'lık açılış ROM'u¦the 16 KB boot ROM» | «ROM'daki baytlar; hata yok¦bytes of the ROM; no error» |
+| STM32F103 | «açılışta Flash'ın takma adresi¦an alias of the Flash after start-up» | «vektör tablosunun başı; hata yok¦the start of the vector table; no error» |
+| ESP32 | «geçersiz bölge¦an invalid region» | «LoadProhibited istisnası, yeniden başlama¦LoadProhibited exception and a restart» |
+
+- «Yani dört aileden üçü **susar**. “Kart çökmedi, demek ki işaretçi doğru” sonucu çıkarılamaz. ESP32'nin çökmesi iyiliktir: iletideki EXCVADDR 0 ise boş işaretçi, 0'a yakın küçük bir sayı ise boş bir `struct`'ın üyesi okunmuştur.¦So three of the four families **say nothing**. “The board did not crash, so the pointer is right” does not follow. The crash of the ESP32 is a kindness: if EXCVADDR in the message is 0, it was a null pointer; if it is a small number near 0, a member of a null `struct` was read.»
+- «**Hiza:** 4 baytlık bir sayıyı 4'e bölünmeyen adresten okumak AVR'de sorun değildir, Cortex-M0+'ta HardFault verir. ESP32'nin belgesi bunun için LoadStoreAlignment hatasını sayar, ama çekirdeğin ayar dosyası hizasız okumayı donanımın karşıladığını yazar (kartta denenmedi). Bayt tamponunun ortasını `(uint32_t *)` diye okuyan kod bu yüzden Uno'da çalışır, Pico'da çöker. Çare her kartta aynıdır: `memcpy`.¦**Alignment:** reading a 4-byte number from an address that is not divisible by 4 is no problem on an AVR and gives a HardFault on a Cortex-M0+. For the ESP32 the manual lists the error LoadStoreAlignment, yet the configuration file of its core says that the hardware handles unaligned loads (not tried on a board). So code that reads the middle of a byte buffer as `(uint32_t *)` works on an Uno and crashes on a Pico. The cure is the same on every board: `memcpy`.»
+- «**`->` yazımı:** `p->ms`, `(*p).ms` demektir: adrese git, sonra bölmeyi al.¦**The sign `->`:** `p->ms` means `(*p).ms`: go to the address, then take the compartment.»
+:::end
+
+:::deep «Bağlı liste: birbirini gösteren kutular¦A linked list: boxes that point to each other»
+«Dizide sıra, kutuların bellekteki yerinden gelir. **Bağlı listede** her kutu sıradakinin adresini kendi taşır; kutular bellekte dağınık durabilir. Araya yeni bir kutu sokmak için kimse yerinden oynamaz, yalnız iki kâğıt değişir:¦In an array the order comes from the place of the boxes in memory. In a **linked list** every box carries the address of the next one; the boxes may be scattered. To put a new box in between, nobody moves; only two slips change:»
+
+:::svg
+<svg viewBox="0 0 760 222">
+<g stroke-width="2.5"><g fill="var(--side)" stroke="var(--accent)"><rect x="150" y="30" width="130" height="50" rx="8"/><rect x="510" y="30" width="130" height="50" rx="8"/></g><rect x="330" y="132" width="130" height="50" rx="8" fill="var(--on)" stroke="var(--good)"/></g>
+<path d="M216 30V80M576 30V80" stroke="var(--accent)" stroke-width="2"/><path d="M396 132V182" stroke="var(--good)" stroke-width="2"/>
+<g fill="var(--ink)" font-size="21" font-weight="600" text-anchor="middle"><text x="183" y="62">5</text><text x="543" y="62">20</text><text x="363" y="164">11</text></g><text x="608" y="61" text-anchor="middle" fill="var(--dim)" font-size="15">null</text>
+<g fill="none" stroke-width="3"><path d="M248 55H502" stroke="var(--bad)" stroke-dasharray="7 6" stroke-width="2"/><path d="M248 60V157H322M314 150l8 7-8 7" stroke="var(--good)"/><path d="M428 157H526V88M519 96l7-8 7 8" stroke="var(--good)"/><path d="M70 55H142M134 48l8 7-8 7" stroke="var(--dim)" stroke-width="2.5"/></g>
+<g fill="var(--dim)" font-size="15"><text x="60" y="60" text-anchor="end">head</text></g>
+<g font-size="14"><text x="375" y="46" text-anchor="middle" fill="var(--bad)">«eski yol, silindi¦old way, deleted»</text><text x="196" y="126" text-anchor="middle" fill="var(--good)">«2. değişir¦2. changes»</text><text x="546" y="126" fill="var(--good)">«1. yazılır¦1. is written»</text></g>
+<text x="380" y="212" text-anchor="middle" fill="var(--dim)" font-size="14">«Önce yeni kutunun kâğıdı, sonra komşununki. Ters sırada liste kopar.¦First the slip of the new box, then the neighbour's. The other way round the list breaks.»</text>
+</svg>
+:::
+
+| | «Dizi¦Array» | «Bağlı liste¦Linked list» |
+|---|
+| «n. elemana ulaşmak¦Reaching element n» | «tek hesap¦one sum» | «n adım yürümek¦walking n steps» |
+| «Araya eklemek¦Inserting» | «sonrakilerin hepsini kaydırmak¦moving all that follow» | «iki adres yazmak¦writing two addresses» |
+| «Eleman başına ek yer (Uno)¦Extra room per element (Uno)» | 0 | «2 bayt¦2 bytes» |
+
+«Öbek şart değildir. Kutuları baştan sabit sayıda yaparsan (`Node pool[8];`) liste yalnız sırayı tutar; gömülü yazılımda sık görülen biçim budur. Kaybolan bir `next` ise bütün kuyruğu kaybettirir; bu yüzden küçük ve sabit işlerde dizi yeğlenir.¦A heap is not required. Make a fixed number of boxes at the start (`Node pool[8];`), and the list only keeps the order; in embedded software this form is common. But one lost `next` loses the whole rest, so for small, fixed jobs prefer an array.»
+:::end
+
+:::deep «İşin de adresi vardır: fonksiyon işaretçisi¦A job has an address too: the function pointer»
+«Fonksiyon da bellekte bir yerde durur. Adını parantezsiz yazınca adresini verir; `void (*job)()` “girdisi ve sonucu olmayan bir işin adresi” demektir. Bir komut listesi böyle `if` zinciri olmaktan çıkar, **tablo** olur:¦A function lives somewhere in memory too. Its name without brackets gives its address; `void (*job)()` means “the address of a job that takes nothing and gives nothing”. A list of commands then stops being a chain of `if`s and becomes a **table**:»
+
+:::run
+void on()  { digitalWrite(13, HIGH); Serial.println("on"); }
+void off() { digitalWrite(13, LOW);  Serial.println("off"); }
+void help();                                  // «içi aşağıda: tabloyu kullanıyor¦its inside is below: it uses the table»
+
+struct Command { char key; void (*job)(); const char *text; };
+const Command table[] = {
+  {'1', on,   "lamp on"},
+  {'0', off,  "lamp off"},
+  {'?', help, "this list"}
+};
+
+void help() {
+  for (const Command &c : table) { Serial.print(c.key); Serial.print("  "); Serial.println(c.text); }
+}
+
+bool run(char key) {
+  for (const Command &c : table) {
+    if (c.key == key) { c.job(); return true; }   // «adresteki işi yap¦do the job at that address»
+  }
+  return false;
+}
+
+void setup() {
+  pinMode(13, OUTPUT);
+  Serial.begin(9600);
+  help();
+}
+
+void loop() {
+  if (Serial.available() > 0) run(Serial.read());
+}
+:::
+
+- «**Yeni komut, tek satırdır.** Arama kodu hiç değişmez, yardım metni de kendiliğinden doğru kalır.¦**A new command is one line.** The code that searches never changes, and the help text stays right by itself.»
+- «**AVR'de fonksiyon adresi bayt değil kelime sayar:** bir denemede `on` için yazdırılan 0x87, Flash'ta 0x10E baytıydı. Bu yüzden fonksiyon adresini sıradan bir işaretçiye çevirip okumak yanlış yere bakar ([assembly okumak](lesson:06-07-assembly)).¦**On an AVR the address of a function counts words, not bytes:** in one trial `on` was printed as 0x87, which is byte 0x10E in Flash. Turning it into an ordinary pointer and reading there looks in the wrong place ([reading assembly](lesson:06-07-assembly)).»
+- «**Boş olabilir:** `nullptr` duran bir işi çağırmak 0 adresine atlar; AVR'de program baştan başlar: değişkenler ilk değerlerini yeniden alır, ama donanım yazmaçları sıfırlanmaz; denemede LED pini çıkış olarak yanık kaldı. Çağırmadan önce sor.¦**It may be empty:** calling a job that is `nullptr` jumps to address 0; on an AVR the program starts again: the variables get their first values once more, but the hardware registers are not reset; in our trial the LED pin was still an output and still on. Ask before you call.»
+:::end
+
+:::deep «Alıştırmalar ve yanıtları¦Exercises and answers»
+«**Orta.** Bir fonksiyon iki sonuç versin: dizinin en küçüğü ve en büyüğü. `return` tek değer verir; öbürünü nasıl dışarı alırsın?¦**Middle.** Let a function give two results: the smallest and the largest value of an array. `return` hands back only one; how do you get the other one out?»
+
+```
+void minMax(const int *a, int n, int &low, int &high) {
+  low = high = a[0];
+  for (int i = 1; i < n; i++) {
+    if (a[i] < low)  low = a[i];
+    if (a[i] > high) high = a[i];
+  }
+}
+int v[] = {7, -3, 12, 4}, low, high;
+minMax(v, 4, low, high);              // low = -3, high = 12
+```
+
+«Çağıran satırda `low` ile `high`'ın değişeceği görünmez. İkiden çok sonuç varsa bir `struct` döndürmek daha okunaklıdır (F.21).¦The calling line does not show that `low` and `high` will change. For more than two results returning a `struct` is easier to read (F.21).»
+
+«**Zor.** Bağlı listeye **sıralı** ekleyen fonksiyonu yaz. Baş boşken, en başa, ortaya ve en sona eklerken ayrı ayrı `if` kullanma.¦**Hard.** Write the function that inserts into a linked list **in order**. Do not use separate `if`s for the empty list, the front, the middle and the end.»
+
+«**Yanıt.** İşin sırrı kutuyu değil, **kâğıdın kendisini** göstermektir: `Node **p`, “değiştirilecek kâğıt hangisi?” sorusunun yanıtıdır.¦**Answer.** The trick is to point not at a box but at **the slip itself**: `Node **p` answers the question “which slip has to be changed?”.»
+
+:::run
+struct Node { int value; Node *next; };
+
+void insertSorted(Node *&head, Node &n) {
+  Node **p = &head;                                       // «ilk kâğıt: baş¦the first slip: the head»
+  while (*p != nullptr && (*p)->value < n.value) p = &(*p)->next;
+  n.next = *p;                                            // «1. yeni kutu sıradakini göstersin¦1. the new box points to the next»
+  *p = &n;                                                // «2. kâğıt yeni kutuyu göstersin¦2. the slip points to the new box»
+}
+
+Node pool[4] = {{20, nullptr}, {5, nullptr}, {11, nullptr}, {40, nullptr}};
+Node *head = nullptr;
+
+void setup() {
+  Serial.begin(9600);
+  for (Node &n : pool) {
+    insertSorted(head, n);
+    for (Node *k = head; k != nullptr; k = k->next) { Serial.print(k->value); Serial.print(' '); }
+    Serial.println();
+  }
+}
+
+void loop() {
+}
+:::
+:::end
+
+:::sources
+- ISO C++, *Working Draft*, [expr.add], «işaretçi hesabı¦pointer arithmetic» <https://eel.is/c++draft/expr.add>
+- ISO C++, *Working Draft*, [basic.life], «nesnenin ömrü¦object lifetime» <https://eel.is/c++draft/basic.life>
+- ISO C++, *Working Draft*, [basic.lval], «nesneye hangi türle ulaşılır¦types through which an object may be accessed» <https://eel.is/c++draft/basic.lval>
+- B. Stroustrup, H. Sutter (ed.), *C++ Core Guidelines*, F.16, F.17, F.21, F.60 <https://isocpp.github.io/CppCoreGuidelines/CppCoreGuidelines>
+- Microchip, *ATmega48A/PA/88A/PA/168A/PA/328/P Data Sheet*, DS40002061B, «bölüm 8.3 (veri belleği) ve 14.4 (PORTB adresi)¦sections 8.3 (data memory) and 14.4 (address of PORTB)» <https://ww1.microchip.com/downloads/en/DeviceDoc/ATmega48A-PA-88A-PA-168A-PA-328-P-DS-DS40002061B.pdf>
+- Raspberry Pi, *RP2040 Datasheet*, «2.4.8 (hizasız erişim), 2.6.1 (ROM'un adresi)¦2.4.8 (unaligned access), 2.6.1 (address of the ROM)» <https://datasheets.raspberrypi.com/rp2040/rp2040-datasheet.pdf>
+- STMicroelectronics, *RM0008: STM32F10xxx reference manual*, «bölüm 3.4 (0 adresinin takma eşlemesi)¦section 3.4 (what address 0 is an alias of)» <https://www.st.com/resource/en/reference_manual/rm0008-stm32f101xx-stm32f102xx-stm32f103xx-stm32f105xx-and-stm32f107xx-advanced-armbased-32bit-mcus-stmicroelectronics.pdf>
+- Espressif, *ESP-IDF Programming Guide*, “Fatal Errors”, LoadProhibited, LoadStoreAlignment <https://docs.espressif.com/projects/esp-idf/en/stable/esp32/api-guides/fatal-errors.html>
+- Espressif, *ESP-IDF*, core-isa.h (ESP32), XCHAL_UNALIGNED_LOAD_HW <https://github.com/espressif/esp-idf/blob/master/components/xtensa/esp32/include/xtensa/config/core-isa.h>
+:::

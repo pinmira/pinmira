@@ -1,0 +1,358 @@
+track: inside
+title: «Flash'ı defter gibi kullanmak¦Using Flash as a notebook»
+goal: «EEPROM'u olmayan bir kartta ayar ve dosya saklayabilir, belleğin kaç yıl dayanacağını önceden hesaplayabilirsin.¦You can keep settings and files on a board without EEPROM and work out beforehand how many years the memory will last.»
+minutes: 19
+words: «Sektör¦Sector» = «Flash'ın bir kerede silinen parçası; çoğu kartta 4096 bayt¦The piece of Flash that is erased in one go; 4096 bytes on many boards»; «Günlük¦Log» = «Eskiyi silmeden hep sona yazılan kayıt¦A record that is only added to at the end, without erasing the old»; NVS = «ESP32'nin adla ayar saklayan günlüğü¦The log in which an ESP32 keeps settings by name»; LittleFS = «Karttaki Flash'ta dosya tutan düzen¦A system that keeps files in the Flash of the board»
+---
+«Uno'nun ayarları için küçük bir defteri vardır: [EEPROM](lesson:06-10-storage). ESP32'de ve Pico'da o defter yoktur. Onlar ayarı programın durduğu **Flash**'ın boş bir köşesine yazar. Ama Flash'ın garip bir kuralı var: boş satıra yazabilirsin, tek bir satırı ise **silemezsin**. Silmek istersen bütün sayfayı silersin. ([Neden?](lesson:06-11-memory-architectures))¦An Uno has a small notebook for its settings: the [EEPROM](lesson:06-10-storage). An ESP32 and a Pico have none. They write settings into a free corner of the **Flash** that holds the program. But Flash has a strange rule: you can write on an empty line, but you **cannot erase** a single line. If you want to erase, you erase the whole page. ([Why?](lesson:06-11-memory-architectures))»
+
+«Silgisiz bir defterde değişen bir sayıyı nasıl tutarsın? Yenisini **alt satıra** yazarsın. Okurken en alttaki geçerlidir. Sayfa dolunca yalnız son değerleri temiz bir sayfaya geçirir, eskisini silersin.¦How do you keep a changing number in a notebook without an eraser? You write the new one on the **next line**. When you read, the lowest one counts. When the page is full, you copy only the last values to a clean page and erase the old one.»
+
+:::svg
+<svg viewBox="0 0 760 300"><rect x="20" y="40" width="200" height="214" rx="8" fill="var(--side)" stroke="var(--accent)" stroke-width="2.5"/><text x="120" y="28" text-anchor="middle" fill="var(--ink)" font-size="15" font-weight="600">«sayfa 0: yazıyoruz¦page 0: writing»</text><rect x="34" y="52" width="172" height="22" rx="3" fill="var(--side)" stroke="var(--live)" stroke-width="2.2"/><text x="120" y="68" text-anchor="middle" fill="var(--ink)" font-size="14" font-weight="600" font-family="Consolas, monospace">L 3</text><rect x="34" y="77" width="172" height="22" rx="3" fill="var(--side)" stroke="var(--line)" stroke-width="1.2"/><text x="120" y="93" text-anchor="middle" fill="var(--dim)" font-size="14" font-family="Consolas, monospace">V 1</text><path d="M94 88H146" stroke="var(--bad)" stroke-width="1.8" fill="none" stroke-linejoin="round" stroke-linecap="round"/><rect x="34" y="102" width="172" height="22" rx="3" fill="var(--side)" stroke="var(--line)" stroke-width="1.2"/><text x="120" y="118" text-anchor="middle" fill="var(--dim)" font-size="14" font-family="Consolas, monospace">V 2</text><path d="M94 113H146" stroke="var(--bad)" stroke-width="1.8" fill="none" stroke-linejoin="round" stroke-linecap="round"/><rect x="34" y="127" width="172" height="22" rx="3" fill="var(--side)" stroke="var(--good)" stroke-width="2.2"/><text x="120" y="143" text-anchor="middle" fill="var(--ink)" font-size="14" font-weight="600" font-family="Consolas, monospace">V 3</text><rect x="34" y="152" width="172" height="22" rx="3" fill="var(--side)" stroke="var(--line)" stroke-width="1.2"/><rect x="34" y="177" width="172" height="22" rx="3" fill="var(--side)" stroke="var(--line)" stroke-width="1.2"/><rect x="34" y="202" width="172" height="22" rx="3" fill="var(--side)" stroke="var(--line)" stroke-width="1.2"/><rect x="34" y="227" width="172" height="22" rx="3" fill="var(--side)" stroke="var(--line)" stroke-width="1.2"/><text x="120" y="278" text-anchor="middle" fill="var(--good)" font-size="14">«son V geçerlidir: 3¦the last V counts: 3»</text><rect x="280" y="40" width="200" height="214" rx="8" fill="var(--side)" stroke="var(--accent)" stroke-width="2.5"/><text x="380" y="28" text-anchor="middle" fill="var(--ink)" font-size="15" font-weight="600">«sayfa 0: doldu¦page 0: full»</text><rect x="294" y="52" width="172" height="22" rx="3" fill="var(--side)" stroke="var(--live)" stroke-width="2.2"/><text x="380" y="68" text-anchor="middle" fill="var(--ink)" font-size="14" font-weight="600" font-family="Consolas, monospace">L 3</text><rect x="294" y="77" width="172" height="22" rx="3" fill="var(--side)" stroke="var(--line)" stroke-width="1.2"/><text x="380" y="93" text-anchor="middle" fill="var(--dim)" font-size="14" font-family="Consolas, monospace">V 1</text><path d="M354 88H406" stroke="var(--bad)" stroke-width="1.8" fill="none" stroke-linejoin="round" stroke-linecap="round"/><rect x="294" y="102" width="172" height="22" rx="3" fill="var(--side)" stroke="var(--line)" stroke-width="1.2"/><text x="380" y="118" text-anchor="middle" fill="var(--dim)" font-size="14" font-family="Consolas, monospace">V 2</text><path d="M354 113H406" stroke="var(--bad)" stroke-width="1.8" fill="none" stroke-linejoin="round" stroke-linecap="round"/><rect x="294" y="127" width="172" height="22" rx="3" fill="var(--side)" stroke="var(--line)" stroke-width="1.2"/><text x="380" y="143" text-anchor="middle" fill="var(--dim)" font-size="14" font-family="Consolas, monospace">V 3</text><path d="M354 138H406" stroke="var(--bad)" stroke-width="1.8" fill="none" stroke-linejoin="round" stroke-linecap="round"/><rect x="294" y="152" width="172" height="22" rx="3" fill="var(--side)" stroke="var(--line)" stroke-width="1.2"/><text x="380" y="168" text-anchor="middle" fill="var(--dim)" font-size="14" font-family="Consolas, monospace">V 4</text><path d="M354 163H406" stroke="var(--bad)" stroke-width="1.8" fill="none" stroke-linejoin="round" stroke-linecap="round"/><rect x="294" y="177" width="172" height="22" rx="3" fill="var(--side)" stroke="var(--line)" stroke-width="1.2"/><text x="380" y="193" text-anchor="middle" fill="var(--dim)" font-size="14" font-family="Consolas, monospace">V 5</text><path d="M354 188H406" stroke="var(--bad)" stroke-width="1.8" fill="none" stroke-linejoin="round" stroke-linecap="round"/><rect x="294" y="202" width="172" height="22" rx="3" fill="var(--side)" stroke="var(--line)" stroke-width="1.2"/><text x="380" y="218" text-anchor="middle" fill="var(--dim)" font-size="14" font-family="Consolas, monospace">V 6</text><path d="M354 213H406" stroke="var(--bad)" stroke-width="1.8" fill="none" stroke-linejoin="round" stroke-linecap="round"/><rect x="294" y="227" width="172" height="22" rx="3" fill="var(--side)" stroke="var(--good)" stroke-width="2.2"/><text x="380" y="243" text-anchor="middle" fill="var(--ink)" font-size="14" font-weight="600" font-family="Consolas, monospace">V 7</text><text x="380" y="278" text-anchor="middle" fill="var(--bad)" font-size="14">«sonra bütün sayfa silinir¦then the whole page is erased»</text><rect x="540" y="40" width="200" height="214" rx="8" fill="var(--side)" stroke="var(--good)" stroke-width="2.5"/><text x="640" y="28" text-anchor="middle" fill="var(--ink)" font-size="15" font-weight="600">«sayfa 1: temiz sayfa¦page 1: a clean page»</text><rect x="554" y="52" width="172" height="22" rx="3" fill="var(--side)" stroke="var(--live)" stroke-width="2.2"/><text x="640" y="68" text-anchor="middle" fill="var(--ink)" font-size="14" font-weight="600" font-family="Consolas, monospace">L 3</text><rect x="554" y="77" width="172" height="22" rx="3" fill="var(--side)" stroke="var(--good)" stroke-width="2.2"/><text x="640" y="93" text-anchor="middle" fill="var(--ink)" font-size="14" font-weight="600" font-family="Consolas, monospace">V 8</text><rect x="554" y="102" width="172" height="22" rx="3" fill="var(--side)" stroke="var(--line)" stroke-width="1.2"/><rect x="554" y="127" width="172" height="22" rx="3" fill="var(--side)" stroke="var(--line)" stroke-width="1.2"/><rect x="554" y="152" width="172" height="22" rx="3" fill="var(--side)" stroke="var(--line)" stroke-width="1.2"/><rect x="554" y="177" width="172" height="22" rx="3" fill="var(--side)" stroke="var(--line)" stroke-width="1.2"/><rect x="554" y="202" width="172" height="22" rx="3" fill="var(--side)" stroke="var(--line)" stroke-width="1.2"/><rect x="554" y="227" width="172" height="22" rx="3" fill="var(--side)" stroke="var(--line)" stroke-width="1.2"/><text x="640" y="278" text-anchor="middle" fill="var(--good)" font-size="14">«yalnız son değerler taşınır¦only the last values move»</text><path d="M486 63L534 63" stroke="var(--live)" stroke-width="2.5" fill="none" stroke-linejoin="round" stroke-linecap="round"/><path d="M526.1 58.69L534 63L526.1 67.31" stroke="var(--live)" stroke-width="2.5" fill="none" stroke-linejoin="round" stroke-linecap="round"/></svg>
+:::
+
+## «Dene: silgisiz defter¦Try it: the notebook without an eraser»
+«Bu program iki sayfalık küçük bir Flash'ı RAM'de **taklit eder**. `V` ses düzeyi, `L` ışıktır. Satırın sonunda kaç yazma ve kaç silme yapıldığı durur. `--` boş satırdır.¦This program **imitates** a small Flash of two pages in RAM. `V` is the volume, `L` the light. At the end of the line you see how many writes and how many erases there were. `--` is an empty line.»
+
+:::run
+const byte LINES = 8;                     // «sayfadaki satır¦lines on a page»
+const unsigned int EMPTY = 0xFFFF;        // «silinmiş satır: hep 1¦an erased line: all ones»
+unsigned int page[2][LINES];              // «üst bayt ad, alt bayt değer¦upper byte: name, lower byte: value»
+byte active = 0;
+int writes = 0, erases = 0;
+
+void flashErase(byte p) {
+  for (byte i = 0; i < LINES; i++) page[p][i] = EMPTY;
+  erases++;
+}
+void flashWrite(byte p, byte line, unsigned int v) {
+  page[p][line] &= v;                     // «Flash'ın kuralı: yalnız 1 → 0¦the rule of Flash: only 1 to 0»
+}
+
+int load(char name) {                     // «sondan başa ara: en yenisi¦search from the end: the newest»
+  for (int i = LINES - 1; i >= 0; i--)
+    if (page[active][i] >> 8 == (byte)name) return page[active][i] & 0xFF;
+  return -1;
+}
+
+void save(char name, byte value) {
+  byte line = 0;
+  while (line < LINES && page[active][line] != EMPTY) line++;
+  if (line == LINES) {                    // «sayfa dolu: çevir¦page full: turn over»
+    byte other = 1 - active;
+    flashErase(other);
+    line = 0;
+    for (char n = 'A'; n <= 'Z'; n++) {   // «son değerleri taşı¦carry over the last values»
+      int v = load(n);
+      if (v >= 0 && n != name) flashWrite(other, line++, (unsigned int)n << 8 | v);
+    }
+    active = other;
+  }
+  flashWrite(active, line, (unsigned int)name << 8 | value);
+  writes++;
+}
+
+void show() {
+  Serial.print(active ? "page 1: " : "page 0: ");
+  for (byte i = 0; i < LINES; i++) {
+    if (page[active][i] == EMPTY) { Serial.print("--  "); continue; }
+    Serial.print((char)(page[active][i] >> 8));
+    Serial.print(page[active][i] & 0xFF);
+    Serial.print("  ");
+  }
+  Serial.print("  writes ");   Serial.print(writes);
+  Serial.print("  erases ");   Serial.println(erases);
+}
+
+void setup() {
+  Serial.begin(9600);
+  flashErase(0);
+  save('L', 3);
+}
+
+void loop() {
+  static byte volume = 1;
+  save('V', volume++);
+  show();
+  if (volume % 10 == 0) save('L', volume / 10);
+  delay(150);
+}
+:::
+
+«Her yazmada silseydi, yüz yazma yüz silme ederdi. Günlük tutunca yaklaşık on beş silme yeter. Flash'ı eskiten silmek olduğu için defter çok daha uzun yaşar.¦If it erased at every write, a hundred writes would mean a hundred erases. With the log about fifteen are enough. Erasing is what wears Flash out, so the notebook lives much longer.»
+
+## «Bunu kendin yazman gerekmez¦You do not have to write this yourself»
+| «Ne saklayacaksın?¦What do you want to keep?» | «Ne kullanırsın?¦What do you use?» |
+|---|
+| «birkaç ayar: ses, dil, WiFi adı¦a few settings: volume, language, WiFi name» | «ESP32'de `Preferences`; Uno'da `EEPROM`¦`Preferences` on an ESP32; `EEPROM` on an Uno» |
+| «dosya: web sayfası, ölçüm kaydı¦files: a web page, a record of readings» | «`LittleFS`; kartın kendi Flash'ında¦`LittleFS`, in the Flash of the board» |
+| «çok veri, bilgisayarda açılacak¦a lot of data, to be opened on a computer» | «SD kart¦an SD card» |
+
+:::warn
+«Hiçbiri sınırsız değildir: ayarı `loop` içinde her turda yazma, yalnız **değişince** yaz. Bir de şunu unutma: Flash'a şifrelenmeden yazılan bir WiFi parolasını, kartı eline alan herkes okuyabilir. ([Cihaz güvenliği](lesson:10-08-device-security))¦None of them is unlimited: do not write a setting in every round of `loop`, write it only when it **changes**. And remember: anyone who holds the board can read a WiFi password that is stored in Flash without encryption. ([Device security](lesson:10-08-device-security))»
+:::
+
+:::task
+«`LINES` değerini 16 yap ve yüz yazmada kaç silme olduğunu say. 8 satırla karşılaştır: silme sayısı neden yarının da altına indi? İpucu: her sayfada kaç satır taşınan eski değerlere gidiyor? Sonra üçüncü bir ayar ekle (`B`, parlaklık) ve silme sayısına bak.¦Set `LINES` to 16 and count the erases in a hundred writes. Compare with 8 lines: why did the erases drop to less than half? A hint: how many lines of each page go to the values that were carried over? Then add a third setting (`B`, brightness) and look at the erases again.»
+:::
+
+:::quiz «Flash'ta duran 5 sayısını 6 yapmak istiyorsun. Neden üstüne yazamazsın?¦You want to change a 5 in Flash into a 6. Why can you not simply write over it?»
+- [ ] «Flash yalnız okunur.¦Flash can only be read.» => «Yazılır; programın kendisi de öyle yüklendi. Ama kuralı vardır.¦It can be written; that is how the program got there. But there is a rule.»
+- [x] «Yazmak yalnız 1'i 0 yapar; 6 için bir 0'ın 1 olması gerekir.¦Writing only turns 1 into 0; for a 6, a 0 would have to become 1.» => «Doğru: 101 → 110. Ortadaki 0'ı 1 yapmanın tek yolu bütün sayfayı silmektir.¦Right: 101 → 110. The only way to make the 0 in the middle a 1 is to erase the whole page.»
+- [ ] «6 daha büyük, yer yetmez.¦6 is bigger and does not fit.» => «İkisi de bir bayta sığar. Sorun boy değil, bitlerin yönüdür.¦Both fit into a byte. The problem is not the size but the direction of the bits.»
+:::
+
+:::quiz «Defterde sırayla V4, V5, L2, V6 yazıyor. Ses düzeyi (V) kaç?¦The notebook says V4, V5, L2, V6, in this order. What is the volume (V)?»
+- [ ] 4 => «İlk yazılan en eskisidir.¦The first one written is the oldest.»
+- [ ] 2 => «O ışığın (L) değeri. Son satıra değil, o adın son satırına bakılır.¦That is the light (L). You look for the last line with that name.»
+- [x] 6 => «Evet. Aynı adın en sondaki satırı geçerlidir.¦Yes. The last line with the same name counts.»
+:::
+
+:::quiz «Dakikada bir ölçümü bir yıl boyunca saklamak ve sonra bilgisayarda açmak istiyorsun. Hangisi?¦You want to store one reading a minute for a year and open it on a computer later. Which one?»
+- [ ] «`Preferences`, her ölçüme bir ad.¦`Preferences`, with a name for each reading.» => «525 600 ad eder. Ayar için yapılmıştır, uzun kayıt için değil.¦That makes 525,600 names. It is made for settings, not for long records.»
+- [x] «SD karttaki bir dosya.¦A file on an SD card.» => «Doğru. Satır başına 8 bayttan yılda yaklaşık 4,2 MB eder. SD kart rahat alır; ESP32'nin hazır ayarında dosyalara ayrılan yer ise yalnız 1,4 MB'dir.¦Right. At 8 bytes a line it is about 4.2 MB a year. An SD card takes that easily, while the default setting of an ESP32 leaves only 1.4 MB for files.»
+- [ ] «RAM'de bir dizi.¦An array in RAM.» => «Elektrik gidince silinir, üstelik sığmaz.¦It is lost without power, and it does not fit either.»
+:::
+
+«Python mu yazıyorsun? Aynı konu MicroPython ile: [Dosyalar, açılış ve ayarlar: elektrik gidince ne kalır?](lesson:14-08-files).¦Do you write Python? The same subject in MicroPython: [Files, start-up and settings: what stays when the power goes?](lesson:14-08-files).»
+
+:::deep «Sayfa çevirme: elektrik ne zaman giderse gitsin¦Turning the page: whenever the power fails»
+«Sayfa çevirmek birkaç adımdır. Tam ortasında elektrik giderse ne olur? Çözüm, her sayfanın başına durumunu yazmaktır: **silinmiş**, **kopyalanıyor**, **geçerli**. Durum değerleri öyle seçilir ki geçişler yalnız 1'i 0 yapar (0xFF → 0x0F → 0x00); böylece durumu değiştirmek için silmek gerekmez. ESP32'nin NVS'i de aynı yolu kullanır. Aşağıda dolu bir sayfaya 5 yazılıyor:¦Turning the page takes several steps. What if the power fails right in the middle? The answer is to write the state at the head of each page: **erased**, **copying**, **valid**. The values are chosen so that each change only turns 1s into 0s (0xFF → 0x0F → 0x00); no erase is needed to change the state. The NVS of the ESP32 works the same way. Below, a 5 is written when the page is full:»
+
+:::svg
+<svg viewBox="0 0 760 262"><text x="20" y="92" fill="var(--ink)" font-size="14" font-weight="600">«sayfa 0¦page 0»</text><text x="20" y="156" fill="var(--ink)" font-size="14" font-weight="600">«sayfa 1¦page 1»</text><text x="20" y="230" fill="var(--ink)" font-size="14" font-weight="600">«okunan¦you read»</text><text x="155" y="28" text-anchor="middle" fill="var(--accent)" font-size="15" font-weight="600">«başta¦at first»</text><text x="287" y="28" text-anchor="middle" fill="var(--accent)" font-size="15" font-weight="600">«adım 1¦step 1»</text><text x="419" y="28" text-anchor="middle" fill="var(--accent)" font-size="15" font-weight="600">«adım 2¦step 2»</text><text x="551" y="28" text-anchor="middle" fill="var(--accent)" font-size="15" font-weight="600">«adım 3¦step 3»</text><text x="683" y="28" text-anchor="middle" fill="var(--accent)" font-size="15" font-weight="600">«adım 4¦step 4»</text><text x="287" y="48" text-anchor="middle" fill="var(--dim)" font-size="13">«işaretle¦mark»</text><text x="419" y="48" text-anchor="middle" fill="var(--dim)" font-size="13">«5’i yaz¦write 5»</text><text x="551" y="48" text-anchor="middle" fill="var(--dim)" font-size="13">«eskiyi sil¦erase old»</text><text x="683" y="48" text-anchor="middle" fill="var(--dim)" font-size="13">«geçerli yap¦make valid»</text><rect x="96" y="64" width="118" height="44" rx="6" fill="var(--side)" stroke="var(--good)" stroke-width="2.5"/><text x="155" y="83" text-anchor="middle" fill="var(--ink)" font-size="13" font-weight="600">«geçerli¦valid»</text><text x="155" y="100" text-anchor="middle" fill="var(--ink)" font-size="13" font-family="Consolas, monospace">1 2 3 4</text><rect x="228" y="64" width="118" height="44" rx="6" fill="var(--side)" stroke="var(--good)" stroke-width="2.5"/><text x="287" y="83" text-anchor="middle" fill="var(--ink)" font-size="13" font-weight="600">«geçerli¦valid»</text><text x="287" y="100" text-anchor="middle" fill="var(--ink)" font-size="13" font-family="Consolas, monospace">1 2 3 4</text><rect x="360" y="64" width="118" height="44" rx="6" fill="var(--side)" stroke="var(--good)" stroke-width="2.5"/><text x="419" y="83" text-anchor="middle" fill="var(--ink)" font-size="13" font-weight="600">«geçerli¦valid»</text><text x="419" y="100" text-anchor="middle" fill="var(--ink)" font-size="13" font-family="Consolas, monospace">1 2 3 4</text><rect x="492" y="64" width="118" height="44" rx="6" fill="var(--side)" stroke="var(--dim)" stroke-width="1.5" stroke-dasharray="5 4"/><text x="551" y="83" text-anchor="middle" fill="var(--dim)" font-size="13">«silinmiş¦erased»</text><text x="551" y="100" text-anchor="middle" fill="var(--dim)" font-size="13" font-family="Consolas, monospace">- - - -</text><rect x="624" y="64" width="118" height="44" rx="6" fill="var(--side)" stroke="var(--dim)" stroke-width="1.5" stroke-dasharray="5 4"/><text x="683" y="83" text-anchor="middle" fill="var(--dim)" font-size="13">«silinmiş¦erased»</text><text x="683" y="100" text-anchor="middle" fill="var(--dim)" font-size="13" font-family="Consolas, monospace">- - - -</text><rect x="96" y="128" width="118" height="44" rx="6" fill="var(--side)" stroke="var(--dim)" stroke-width="1.5" stroke-dasharray="5 4"/><text x="155" y="147" text-anchor="middle" fill="var(--dim)" font-size="13">«silinmiş¦erased»</text><text x="155" y="164" text-anchor="middle" fill="var(--dim)" font-size="13" font-family="Consolas, monospace">- - - -</text><rect x="228" y="128" width="118" height="44" rx="6" fill="var(--side)" stroke="var(--live)" stroke-width="2.5"/><text x="287" y="147" text-anchor="middle" fill="var(--ink)" font-size="13" font-weight="600">«kopyalanıyor¦copying»</text><text x="287" y="164" text-anchor="middle" fill="var(--ink)" font-size="13" font-family="Consolas, monospace">- - - -</text><rect x="360" y="128" width="118" height="44" rx="6" fill="var(--side)" stroke="var(--live)" stroke-width="2.5"/><text x="419" y="147" text-anchor="middle" fill="var(--ink)" font-size="13" font-weight="600">«kopyalanıyor¦copying»</text><text x="419" y="164" text-anchor="middle" fill="var(--ink)" font-size="13" font-family="Consolas, monospace">5 - - -</text><rect x="492" y="128" width="118" height="44" rx="6" fill="var(--side)" stroke="var(--live)" stroke-width="2.5"/><text x="551" y="147" text-anchor="middle" fill="var(--ink)" font-size="13" font-weight="600">«kopyalanıyor¦copying»</text><text x="551" y="164" text-anchor="middle" fill="var(--ink)" font-size="13" font-family="Consolas, monospace">5 - - -</text><rect x="624" y="128" width="118" height="44" rx="6" fill="var(--side)" stroke="var(--good)" stroke-width="2.5"/><text x="683" y="147" text-anchor="middle" fill="var(--ink)" font-size="13" font-weight="600">«geçerli¦valid»</text><text x="683" y="164" text-anchor="middle" fill="var(--ink)" font-size="13" font-family="Consolas, monospace">5 - - -</text><rect x="130" y="206" width="50" height="36" rx="18" fill="var(--side)" stroke="var(--accent)" stroke-width="2.5"/><text x="155" y="230" text-anchor="middle" fill="var(--ink)" font-size="18" font-weight="600">4</text><rect x="262" y="206" width="50" height="36" rx="18" fill="var(--side)" stroke="var(--accent)" stroke-width="2.5"/><text x="287" y="230" text-anchor="middle" fill="var(--ink)" font-size="18" font-weight="600">4</text><rect x="394" y="206" width="50" height="36" rx="18" fill="var(--side)" stroke="var(--accent)" stroke-width="2.5"/><text x="419" y="230" text-anchor="middle" fill="var(--ink)" font-size="18" font-weight="600">4</text><rect x="526" y="206" width="50" height="36" rx="18" fill="var(--side)" stroke="var(--good)" stroke-width="2.5"/><text x="551" y="230" text-anchor="middle" fill="var(--ink)" font-size="18" font-weight="600">5</text><rect x="658" y="206" width="50" height="36" rx="18" fill="var(--side)" stroke="var(--good)" stroke-width="2.5"/><text x="683" y="230" text-anchor="middle" fill="var(--ink)" font-size="18" font-weight="600">5</text><path d="M485 58V246" stroke="var(--bad)" stroke-width="1.8" fill="none" stroke-dasharray="6 5" stroke-linejoin="round" stroke-linecap="round"/></svg>
+:::
+
+«Kesik çizginin solunda kesilirse kart eski değeri (4), sağında kesilirse yeni değeri (5) okur. Üçüncü bir sonuç yoktur; böyle bir işleme **atomik** denir. Açılışta çalışan onarma kuralı kısadır. Tablo ST'nin iki sayfalı düzeninden sadeleştirildi:¦If the power fails to the left of the dashed line, the board reads the old value (4), to the right of it the new one (5). There is no third result; such an operation is called **atomic**. The repair rule that runs at every start is short. The table is simplified from ST's scheme with two pages:»
+
+| «Eski sayfa¦Old page» | «Yeni sayfa¦New page» | «Ne olmuş?¦What happened?» | «Onarma¦Repair» |
+|---|
+| «geçerli¦valid» | «silinmiş¦erased» | «hiçbir şey¦nothing» | — |
+| «geçerli¦valid» | «kopyalanıyor¦copying» | «kopya yarım olabilir¦the copy may be unfinished» | «yeniyi sil, eskiyle sür¦erase the new one, go on with the old» |
+| «silinmiş¦erased» | «kopyalanıyor¦copying» | «kopya bitti, eskisi silindi¦the copy is complete, the old one is erased» | «yeniyi geçerli yap¦make the new one valid» |
+| «başka her durum¦anything else» | | «hiç yazılmamış ya da bozuk¦never used, or damaged» | «ikisini de silip baştan başla¦erase both and start afresh» |
+
+«Doğru olduğunu göstermenin en iyi yolu elektriği **her adımda** kesmektir. Bu program beş kez aynı işi yapar, her seferinde bir adım sonra keser, onarır ve okur:¦The best way to show that it is right is to cut the power at **every** step. This program does the same job five times, cuts one step later each time, repairs and reads:»
+
+:::run
+const byte LINES = 4;
+const byte CLEAN = 0xFF, COPYING = 0x0F, VALID = 0x00;   // «yalnız 1 → 0¦only 1 to 0»
+
+struct Page { byte state; byte line[LINES]; };
+Page flash[2];
+int stepsLeft;                          // «0 olunca elektrik gider¦the power fails at 0»
+
+bool power() {
+  if (stepsLeft == 0) return false;
+  stepsLeft--;
+  return true;
+}
+void put(byte &cell, byte value) { if (power()) cell &= value; }
+void erase(Page &p)              { if (power()) memset(&p, CLEAN, sizeof p); }
+
+byte used(const Page &p) {
+  byte n = 0;
+  while (n < LINES && p.line[n] != CLEAN) n++;
+  return n;
+}
+
+void save(byte value) {
+  Page &a = flash[0].state == VALID ? flash[0] : flash[1];
+  Page &b = &a == &flash[0] ? flash[1] : flash[0];
+  if (used(a) < LINES) { put(a.line[used(a)], value); return; }
+  put(b.state, COPYING);                // «adım 1¦step 1»
+  put(b.line[0], value);                // «adım 2¦step 2»
+  erase(a);                             // «adım 3¦step 3»
+  put(b.state, VALID);                  // «adım 4¦step 4»
+}
+
+void recover() {                        // «her açılışta çalışır¦runs at every start»
+  for (byte i = 0; i < 2; i++) {
+    Page &p = flash[i], &other = flash[1 - i];
+    if (p.state != COPYING) continue;
+    if (other.state == VALID) erase(p);   // «kopya yarım olabilir: at¦maybe unfinished: drop it»
+    else put(p.state, VALID);             // «eskisi yok, demek kopya tam¦old one gone: copy is complete»
+  }
+}
+
+int load() {
+  for (byte i = 0; i < 2; i++) {
+    byte n = used(flash[i]);
+    if (flash[i].state == VALID && n > 0) return flash[i].line[n - 1];
+  }
+  return -1;
+}
+
+void setup() {
+  Serial.begin(9600);
+  for (int cut = 0; cut <= 4; cut++) {
+    stepsLeft = 100;
+    erase(flash[0]);
+    erase(flash[1]);
+    put(flash[0].state, VALID);
+    for (byte v = 1; v <= LINES; v++) save(v);   // «sayfa 0 doldu, son değer 4¦page 0 is full, newest is 4»
+
+    stepsLeft = cut;                    // «bu kadar adım sonra elektrik yok¦no power after so many steps»
+    save(5);
+
+    stepsLeft = 100;                    // «elektrik geri geldi¦the power is back»
+    recover();
+    Serial.print("cut after step ");
+    Serial.print(cut);
+    Serial.print(": the board reads ");
+    Serial.println(load());
+  }
+}
+
+void loop() {
+}
+:::
+
+- «**Modelin sınırı.** Burada her adım ya olur ya olmaz. Gerçekte bir silme ya da yazma yarıda kalabilir: sayfa silinmiş görünür ama bazı bitleri kararsızdır. Bu yüzden gerçek düzenler her kayda bir [CRC](lesson:05-04-packet-crc) ekler ve boş sandıkları sayfanın gerçekten boş olduğunu okuyarak sınar.¦**The limit of the model.** Here a step either happens or not. In reality an erase or a write can stop halfway: the page looks erased, but some bits are unstable. That is why real systems add a [CRC](lesson:05-04-packet-crc) to every record and read a page they believe to be empty to check that it is.»
+- «**Kart sıfırlanırsa da kesilir.** Ayrı bir EEPROM çipi başladığı yazmayı kendi bitirir. Çipin kendi Flash'ına yazarken bir reset ise, besleme sağlam olsa bile işi yarıda keser.¦**A reset cuts it too.** A separate EEPROM chip finishes a write it has begun by itself. When the chip writes to its own Flash, a reset stops the job halfway, even if the supply is fine.»
+:::end
+
+:::deep «Hazır düzenler: NVS, LittleFS, SD ve Uno'nun EEPROM'u¦Ready-made systems: NVS, LittleFS, SD and the EEPROM of the Uno»
+«**NVS** yukarıdaki defterin büyütülmüş hâlidir. Bir sayfa 4096 baytlık bir sektördür ve 32 baytlık 126 satır tutar: ad (en çok 15 harf), tür, değer ve CRC32. Sayfaların sıra numarası vardır; en büyüğü en yenisidir.¦**NVS** is the notebook above, grown up. A page is a sector of 4096 bytes and holds 126 lines of 32 bytes each: a name (up to 15 letters), a type, a value and a CRC32. The pages carry a sequence number; the highest is the newest.»
+
+:::svg
+<svg viewBox="0 0 760 218"><rect x="16" y="44" width="134" height="110" rx="6" fill="var(--side)" stroke="var(--accent)" stroke-width="2.5"/><rect x="26" y="52" width="114" height="12" rx="2" fill="var(--bg)" stroke="var(--line)" stroke-width="1"/><path d="M30 58H136" stroke="var(--bad)" stroke-width="1.5" fill="none" stroke-linejoin="round" stroke-linecap="round"/><rect x="26" y="68" width="114" height="12" rx="2" fill="var(--accent)" stroke="var(--accent)" stroke-width="1" fill-opacity="0.45"/><rect x="26" y="84" width="114" height="12" rx="2" fill="var(--bg)" stroke="var(--line)" stroke-width="1"/><path d="M30 90H136" stroke="var(--bad)" stroke-width="1.5" fill="none" stroke-linejoin="round" stroke-linecap="round"/><rect x="26" y="100" width="114" height="12" rx="2" fill="var(--bg)" stroke="var(--line)" stroke-width="1"/><path d="M30 106H136" stroke="var(--bad)" stroke-width="1.5" fill="none" stroke-linejoin="round" stroke-linecap="round"/><rect x="26" y="116" width="114" height="12" rx="2" fill="var(--accent)" stroke="var(--accent)" stroke-width="1" fill-opacity="0.45"/><rect x="26" y="132" width="114" height="12" rx="2" fill="var(--bg)" stroke="var(--line)" stroke-width="1"/><path d="M30 138H136" stroke="var(--bad)" stroke-width="1.5" fill="none" stroke-linejoin="round" stroke-linecap="round"/><text x="83" y="28" text-anchor="middle" fill="var(--ink)" font-size="14" font-weight="600">«sıra¦no.» #7</text><text x="83" y="174" text-anchor="middle" fill="var(--ink)" font-size="14" font-weight="600">«dolu¦full»</text><rect x="163" y="44" width="134" height="110" rx="6" fill="var(--side)" stroke="var(--accent)" stroke-width="2.5"/><rect x="173" y="52" width="114" height="12" rx="2" fill="var(--bg)" stroke="var(--line)" stroke-width="1"/><path d="M177 58H283" stroke="var(--bad)" stroke-width="1.5" fill="none" stroke-linejoin="round" stroke-linecap="round"/><rect x="173" y="68" width="114" height="12" rx="2" fill="var(--bg)" stroke="var(--line)" stroke-width="1"/><path d="M177 74H283" stroke="var(--bad)" stroke-width="1.5" fill="none" stroke-linejoin="round" stroke-linecap="round"/><rect x="173" y="84" width="114" height="12" rx="2" fill="var(--accent)" stroke="var(--accent)" stroke-width="1" fill-opacity="0.45"/><rect x="173" y="100" width="114" height="12" rx="2" fill="var(--accent)" stroke="var(--accent)" stroke-width="1" fill-opacity="0.45"/><rect x="173" y="116" width="114" height="12" rx="2" fill="var(--bg)" stroke="var(--line)" stroke-width="1"/><path d="M177 122H283" stroke="var(--bad)" stroke-width="1.5" fill="none" stroke-linejoin="round" stroke-linecap="round"/><rect x="173" y="132" width="114" height="12" rx="2" fill="var(--accent)" stroke="var(--accent)" stroke-width="1" fill-opacity="0.45"/><text x="230" y="28" text-anchor="middle" fill="var(--ink)" font-size="14" font-weight="600">«sıra¦no.» #8</text><text x="230" y="174" text-anchor="middle" fill="var(--ink)" font-size="14" font-weight="600">«dolu¦full»</text><rect x="310" y="44" width="134" height="110" rx="6" fill="var(--side)" stroke="var(--good)" stroke-width="2.5"/><rect x="320" y="52" width="114" height="12" rx="2" fill="var(--good)" stroke="var(--good)" stroke-width="1" fill-opacity="0.45"/><rect x="320" y="68" width="114" height="12" rx="2" fill="var(--good)" stroke="var(--good)" stroke-width="1" fill-opacity="0.45"/><rect x="320" y="84" width="114" height="12" rx="2" fill="var(--good)" stroke="var(--good)" stroke-width="1" fill-opacity="0.45"/><rect x="320" y="100" width="114" height="12" rx="2" fill="var(--bg)" stroke="var(--line)" stroke-width="1"/><rect x="320" y="116" width="114" height="12" rx="2" fill="var(--bg)" stroke="var(--line)" stroke-width="1"/><rect x="320" y="132" width="114" height="12" rx="2" fill="var(--bg)" stroke="var(--line)" stroke-width="1"/><text x="377" y="28" text-anchor="middle" fill="var(--ink)" font-size="14" font-weight="600">«sıra¦no.» #9</text><text x="377" y="174" text-anchor="middle" fill="var(--good)" font-size="14" font-weight="600">«yazılan¦in use»</text><rect x="457" y="44" width="134" height="110" rx="6" fill="var(--side)" stroke="var(--line)" stroke-width="2.5"/><rect x="467" y="52" width="114" height="12" rx="2" fill="var(--bg)" stroke="var(--line)" stroke-width="1"/><rect x="467" y="68" width="114" height="12" rx="2" fill="var(--bg)" stroke="var(--line)" stroke-width="1"/><rect x="467" y="84" width="114" height="12" rx="2" fill="var(--bg)" stroke="var(--line)" stroke-width="1"/><rect x="467" y="100" width="114" height="12" rx="2" fill="var(--bg)" stroke="var(--line)" stroke-width="1"/><rect x="467" y="116" width="114" height="12" rx="2" fill="var(--bg)" stroke="var(--line)" stroke-width="1"/><rect x="467" y="132" width="114" height="12" rx="2" fill="var(--bg)" stroke="var(--line)" stroke-width="1"/><text x="524" y="28" text-anchor="middle" fill="var(--dim)" font-size="14" font-weight="600">—</text><text x="524" y="174" text-anchor="middle" fill="var(--ink)" font-size="14" font-weight="600">«boş¦empty»</text><rect x="604" y="44" width="134" height="110" rx="6" fill="var(--side)" stroke="var(--line)" stroke-width="2.5"/><rect x="614" y="52" width="114" height="12" rx="2" fill="var(--bg)" stroke="var(--line)" stroke-width="1"/><rect x="614" y="68" width="114" height="12" rx="2" fill="var(--bg)" stroke="var(--line)" stroke-width="1"/><rect x="614" y="84" width="114" height="12" rx="2" fill="var(--bg)" stroke="var(--line)" stroke-width="1"/><rect x="614" y="100" width="114" height="12" rx="2" fill="var(--bg)" stroke="var(--line)" stroke-width="1"/><rect x="614" y="116" width="114" height="12" rx="2" fill="var(--bg)" stroke="var(--line)" stroke-width="1"/><rect x="614" y="132" width="114" height="12" rx="2" fill="var(--bg)" stroke="var(--line)" stroke-width="1"/><text x="671" y="28" text-anchor="middle" fill="var(--dim)" font-size="14" font-weight="600">—</text><text x="671" y="174" text-anchor="middle" fill="var(--ink)" font-size="14" font-weight="600">«boş¦empty»</text><text x="380" y="204" text-anchor="middle" fill="var(--dim)" font-size="13">«üstü çizili satır: aynı adın eski değeri; sayfa boşaltılırken taşınmaz¦crossed out: an old value of the same name; it is not carried over»</text></svg>
+:::
+
+```
+#include <Preferences.h>
+
+Preferences store;
+
+void setup() {
+  Serial.begin(115200);
+  // «“lamp” çekmecesi, okumak ve yazmak için¦the drawer “lamp”, for reading and writing»
+  store.begin("lamp", false);
+
+  int starts = store.getInt("starts", 0) + 1;     // «ad daha yoksa 0¦0 if the name does not exist yet»
+  store.putInt("starts", starts);
+
+  int bright = store.getInt("bright", 128);       // «biri değiştirene kadar 128¦128 until somebody changes it»
+  Serial.printf("start %d, brightness %d, ", starts, bright);
+  Serial.printf("free entries %u\n", (unsigned)store.freeEntries());
+  store.end();
+}
+
+void loop() {
+}
+```
+
+«**LittleFS** aynı iki fikri dosyalara taşır: küçük günlükler ve **yerinde değiştirmek yerine kopyalayarak** yazma. Dosyanın değişen bloğu boş bir bloğa yazılır, en son dizindeki işaret çevrilir; kesinti olursa eski dosya durur. Dosya komutları SD kartta da aynıdır. Aşağıdaki işlevler belleği parametre olarak alır, bu yüzden ikisiyle de kullanılır (ESP32):¦**LittleFS** brings the same two ideas to files: small logs, and writing **by copying instead of changing in place**. The changed block of a file goes to a free block, and only at the end the pointer in the directory is switched; after a power cut the old file is still there. The commands for files are the same on an SD card. The functions below take the memory as a parameter, so they can be used with both (ESP32):»
+
+```
+#include <LittleFS.h>
+#include <SD.h>
+
+void addLine(fs::FS &disk, const char *name, float value) {
+  File f = disk.open(name, "a");      // «"a": sona ekle, yoksa oluştur¦"a": write at the end, create if missing»
+  if (!f) { Serial.println("cannot open the file"); return; }
+  f.println(value);
+  f.close();                          // «ancak şimdi güvenle saklandı¦only now it is safely stored»
+}
+
+void dump(fs::FS &disk, const char *name) {
+  File f = disk.open(name, "r");
+  while (f && f.available()) Serial.write(f.read());
+  f.close();
+}
+
+void list(fs::FS &disk) {
+  File folder = disk.open("/", "r");
+  while (File f = folder.openNextFile()) {
+    Serial.print(f.name());
+    Serial.print("  ");
+    Serial.println(f.size());
+  }
+}
+
+void setup() {
+  Serial.begin(115200);
+  if (!LittleFS.begin()) Serial.println("no file system");
+  addLine(LittleFS, "/log.txt", 21.5);
+  dump(LittleFS, "/log.txt");
+  list(LittleFS);
+  if (LittleFS.exists("/old.txt")) LittleFS.remove("/old.txt");
+
+  if (SD.begin(5)) addLine(SD, "/log.txt", 21.5);     // «aynı işlev, başka bellek¦the same function, another memory»
+}
+
+void loop() {
+}
+```
+
+«İki kod da ESP32 için derlendi, kartta denenmedi. Pico'da (arduino-pico) aynı üç işlev derlenir, ama kartın adı `SD` değil `SDFS`'tir ve seçme pini `SDFSConfig` ile verilir. `begin()` başarısızsa bellek biçimlenmemiştir ya da dosyaya yer ayrılmamıştır. ESP32'de `LittleFS.begin(true)` açılamayan belleği biçimler: ilk açılışta bu gerekir, ama düzen sonradan bozulursa bütün dosyalar da silinir. Pico'da `begin()` bunu kendiliğinden yapar; ayrılan yer ise kart ayarlarından seçilir. SD kart 3,3 V ister. ([Bağlantı](lesson:06-10-storage))¦Both programs were compiled for the ESP32 but not tried on a board. On a Pico (arduino-pico) the same three functions compile, but the card is called `SDFS`, not `SD`, and its select pin is given with `SDFSConfig`. If `begin()` fails, the memory is not formatted, or no room was set aside for files. On an ESP32 `LittleFS.begin(true)` formats a memory that cannot be opened: you need that at the first start, but if the file system is damaged later, all files are erased as well. On a Pico `begin()` does this by itself; the room is chosen in the board settings. An SD card needs 3.3 V. ([Wiring](lesson:06-10-storage))»
+
+| | Preferences (NVS) | «`EEPROM` kitaplığı, Pico¦`EEPROM` library, Pico» | LittleFS | «SD kart (FAT)¦SD card (FAT)» |
+|---|
+| «Birim¦Unit» | «ad ve değer¦name and value» | «bayt adresi¦byte address» | «dosya¦file» | «dosya¦file» |
+| «Bir kayıt¦One save» | «32 baytlık satır eklenir¦a line of 32 bytes is added» | «`commit()` 4096 baytlık sektörü siler, kopyayı geri yazar¦`commit()` erases the sector of 4096 bytes and writes the copy back» | «değişen blok kopyalanır¦the changed block is copied» | «bloklar yerinde yenilenir¦blocks are rewritten in place» |
+| «Kesinti¦Power cut» | «eski değer kalır¦the old value stays» | «silme ile yazma arasında hepsi kaybolur¦all is lost between erase and write» | «eski dosya kalır¦the old file stays» | «dosya ya da tablo bozulabilir¦file or table may be damaged» |
+| «Ne için?¦What for?» | «ayarlar¦settings» | «eski kodu taşımak¦moving old code» | «kayıt, web sayfası¦records, web pages» | «büyük kayıt¦large records» |
+
+«**Uno'nun gerçek EEPROM'u** bayt bayt silinip yazılır; sayfa çevirmek gerekmez. Bütününü gezmek, temizlemek ve sınamak birer döngüdür:¦**The real EEPROM of the Uno** erases and writes byte by byte; there is no page to turn. Walking through all of it, clearing it and checking it are one loop each:»
+
+```
+// «boş bayt 0xFF'tir; update zaten boş olanı atlar¦an empty byte is 0xFF; update skips those»
+void clearAll() {
+  for (unsigned int i = 0; i < EEPROM.length(); i++) EEPROM.update(i, 0xFF);
+}
+// «CRC-16; EEPROM[i] bir baytı okur¦CRC-16; EEPROM[i] reads one byte»
+unsigned int crcOfAll() {
+  unsigned int crc = 0xFFFF;
+  for (unsigned int i = 0; i < EEPROM.length(); i++) {
+    crc ^= (unsigned int)EEPROM[i] << 8;
+    for (byte b = 0; b < 8; b++) crc = crc & 0x8000 ? crc << 1 ^ 0x1021 : crc << 1;
+  }
+  return crc;
+}
+```
+
+«Dolu bir EEPROM'u temizlemek 1024 × 3,3 ms = 3,4 saniye sürer ve her gözden bir yazma hakkı alır; bu yüzden `setup` içine koyma, bir düğmeye bağla.¦Clearing a full EEPROM takes 1024 × 3.3 ms = 3.4 seconds and uses up one write of every cell; so do not put it into `setup`, tie it to a button.»
+
+«**Kendi bağladığın bir Flash çipi (W25Q, SPI)** aynı kurallara uyar, ama işi sen sıraya koyarsın. Her yazma ve silmeden önce `0x06` (yazma izni) yollanır; izin bir işten sonra kendiliğinden kapanır ve unutursan çip komutu **sessizce atlar**. Sonra `0x02`, üç baytlık adres ve en çok 256 bayt veri gelir; 256 baytlık sayfanın sonunu geçen veri sayfanın başına sarar. En sonunda `0x05` ile durum baytı sorulur ve en alttaki bit (BUSY) 0 olana kadar beklenir: 4096 baytlık bir sektörü silmek çoğu zaman 45 ms, en çok 400 ms sürer.¦**A Flash chip you connect yourself (W25Q, SPI)** follows the same rules, but you put the steps in order. Before every write and erase you send `0x06` (write enable); the permission ends by itself after one job, and if you forget it the chip **silently skips** the command. Then come `0x02`, an address of three bytes and up to 256 bytes of data; data beyond the end of a 256-byte page wraps round to its beginning. Finally you ask for the status byte with `0x05` and wait until its lowest bit (BUSY) is 0: erasing a sector of 4096 bytes usually takes 45 ms and 400 ms at most.»
+:::end
+
+:::deep «Kaç yıl dayanır? Yıpranma hesabı¦How many years? The wear calculation»
+«Flash'ı eskiten silmedir. Bir sayfaya u kayıt sığıyor ve N sektör sırayla kullanılıyorsa, her sektör u × N kayıtta bir silinir. E silme dayanımı, W yıldaki kayıt sayısıdır:¦Erasing is what wears Flash out. If a page holds u records and N sectors are used in turn, each sector is erased once in u × N records. E is the endurance in erases, W the number of records per year:»
+
+:::math
+«ömür (yıl) = E × u × N / W¦life (years) = E × u × N / W»
+«NVS, 5 sektör, 10 ayar:   u = 126 − 10 = 116      E = 100 000¦NVS, 5 sectors, 10 settings:   u = 126 − 10 = 116      E = 100,000»
+«saniyede bir:   W = 31,5 milyon   →   100 000 × 116 × 5 / 31,5 milyon = 1,8 yıl¦once a second:   W = 31.5 million   →   100,000 × 116 × 5 / 31.5 million = 1.8 years»
+:::
+
+| «Düzen¦System» | «E × u × N, toplam kayıt¦E × u × N, records in all» | «Dakikada bir¦Once a minute» | «Saniyede bir¦Once a second» |
+|---|
+| «NVS, 20 KB (5 sektör), 10 ayar¦NVS, 20 KB (5 sectors), 10 settings» | «58 milyon¦58 million» | «110 yıl¦110 years» | «1,8 yıl¦1.8 years» |
+| «Pico, `EEPROM.commit()`¦Pico, `EEPROM.commit()`» | «100 000¦100,000» | «69 gün¦69 days» | «28 saat¦28 hours» |
+| «STM32F103, 2 sayfa × 1 KB, 4 baytlık kayıt¦STM32F103, 2 pages × 1 KB, records of 4 bytes» | «5,1 milyon¦5.1 million» | «9,7 yıl¦9.7 years» | «59 gün¦59 days» |
+
+«Dayanım, Pico'da da kullanılan türden bir Flash parçasının (W25Q16JV) veri sayfasından alındı: sektör başına en az 100 000 silme. STM32F103'ün kendi Flash'ı yalnız 10 000 silmeye söz verir. Sektörlerin eşit kullanıldığı **varsayıldı**. 20 yılı aşan sonuçlara güvenme: üretici veriyi de ancak yaklaşık 20 yıl saklamaya söz verir.¦The endurance is from the data sheet of a Flash chip of the kind used with the Pico (W25Q16JV): at least 100,000 erases per sector. The STM32F103's own Flash promises only 10,000. It is **assumed** that the sectors are used evenly. Do not trust results beyond 20 years: the maker promises to keep the data for only about that long.»
+
+- «**Pico'daki tuzak.** `EEPROM.write` yalnız RAM'deki kopyayı değiştirir; `commit()` ise tek bir bayt için bile bütün sektörü siler. `commit()`'i her `write`'tan sonra değil, bütün değişiklikler bitince çağır.¦**The trap on a Pico.** `EEPROM.write` changes only the copy in RAM, while `commit()` erases the whole sector even for a single byte. Call `commit()` when all changes are done, not after every `write`.»
+- «**Silme uzun sürer.** Bir sektörün silinmesi tipik 45 ms, en çok 400 ms'dir ve bu sırada Flash'taki kod çalışamaz. 115 200 baud'da 400 ms'de 4608 harf gelebilir. Kaydı, kaçırılacak bir şeyin olmadığı ana koy.¦**Erasing takes long.** Erasing a sector takes 45 ms typically and 400 ms at most, and code in Flash cannot run meanwhile. At 115,200 baud 4608 letters can arrive in 400 ms. Save at a moment when there is nothing to miss.»
+- «**Bekleyip yaz.** Kullanıcı ses düğmesini çevirirken örneğin elli ara değer oluşur. Son değişiklikten 5 saniye sonra bir kez yaz; ömür bu durumda elli katına çıkar.¦**Wait, then write.** While the user turns the volume knob there may be, say, fifty values in between. Write once, 5 seconds after the last change; in that case the life becomes fifty times longer.»
+- «**Son nefeste yazmak.** Beslemenin düştüğünü algılayıp son değeri yazmak istersen bir kondansatör gerekir: C = I × t / ΔV. 50 mA, 50 ms ve 1,5 V'luk düşüş **varsayarsan** 0,05 × 0,05 / 1,5 = 1,7 mF eder. Sayfayı önceden silinmiş tutmak bu süreyi kısaltır.¦**Writing with the last breath.** If you want to notice the falling supply and store the last value, you need a capacitor: C = I × t / ΔV. **Assuming** 50 mA, 50 ms and a drop of 1.5 V, that is 0.05 × 0.05 / 1.5 = 1.7 mF. Keeping a page erased in advance shortens the time.»
+- «**Sürüm numarası sakla.** Yeni yazılım ayarların düzenini değiştirebilir. İlk alana düzenin numarasını yaz; tanımadığın numarada varsayılan değerleri kullan.¦**Store a version number.** New software may change the layout of the settings. Put the number of the layout into the first field, and use the default values if you do not know the number.»
+:::end
+
+:::sources
+- STMicroelectronics, AN2594, *EEPROM emulation in STM32F10x microcontrollers*, «Rev 3, bölüm 2.1, 3.2 – 3.4, Tablo 1, 2 ve 3¦Rev 3, sections 2.1, 3.2 to 3.4, Tables 1, 2 and 3» <https://www.st.com/resource/en/application_note/cd00165693-eeprom-emulation-in-stm32f10x-microcontrollers-stmicroelectronics.pdf>
+- Espressif, *ESP-IDF Programming Guide*, “Non-Volatile Storage Library”, «Internals: sayfalar, durumlar, 126 satır¦Internals: pages, states, 126 entries» <https://docs.espressif.com/projects/esp-idf/en/stable/esp32/api-reference/storage/nvs_flash.html>
+- Espressif, *ESP-IDF Programming Guide*, “Concurrency Constraints for Flash on SPI1”, «yazarken önbelleğin kapanması¦caches disabled while writing» <https://docs.espressif.com/projects/esp-idf/en/stable/esp32/api-reference/peripherals/spi_flash/spi_flash_concurrency.html>
+- Espressif, *Arduino core for ESP32*, “Preferences”, default.csv, «20 KB'lik nvs ve 1,4 MB'lik dosya bölümü¦the partitions for nvs (20 KB) and files (1.4 MB)» <https://docs.espressif.com/projects/arduino-esp32/en/latest/api/preferences.html>
+- Espressif, *Arduino core for ESP32*, LittleFS.cpp, «begin(true) ne zaman biçimler¦when begin(true) formats» <https://github.com/espressif/arduino-esp32/blob/master/libraries/LittleFS/src/LittleFS.cpp>
+- E. F. Philhower, *arduino-pico*, LittleFS.h, «kendiliğinden biçimleme¦formatting by itself» <https://github.com/earlephilhower/arduino-pico/blob/master/libraries/LittleFS/src/LittleFS.h>
+- littlefs, *DESIGN.md*, «günlük, yazarken kopyalama, yıpranma¦logs, copy-on-write, wear leveling» <https://github.com/littlefs-project/littlefs/blob/master/DESIGN.md>
+- Winbond, *W25Q16JV*, «dayanım, saklama, sektör silme süresi¦endurance, retention, sector erase time» <https://www.winbond.com/resource-files/w25q16jv%20spi%20revh%2004082019%20plus.pdf>
+- E. F. Philhower, *arduino-pico*, EEPROM.cpp, «commit: sektörü silme, kopyayı yazma¦commit: erasing the sector, writing the copy» <https://github.com/earlephilhower/arduino-pico/blob/master/libraries/EEPROM/src/EEPROM.cpp>
+- STMicroelectronics, *STM32F103x8, STM32F103xB*, DS5319, «Tablo 28 ve 29¦Tables 28 and 29» <https://www.st.com/resource/en/datasheet/stm32f103c8.pdf>
+- Microchip, *ATmega48A/PA/88A/PA/168A/PA/328/P Data Sheet*, DS40002061B, «bölüm 8.4 (EEPROM, 3,3 ms)¦section 8.4 (EEPROM, 3.3 ms)» <https://ww1.microchip.com/downloads/en/DeviceDoc/ATmega48A-PA-88A-PA-168A-PA-328-P-DS-DS40002061B.pdf>
+- Arduino, *ArduinoCore-avr*, EEPROM.h, «length, update, EEPROM[]¦length, update, EEPROM[]» <https://github.com/arduino/ArduinoCore-avr/blob/master/libraries/EEPROM/src/EEPROM.h>
+:::

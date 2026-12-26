@@ -1,0 +1,352 @@
+track: talk
+title: «USB nasıl çalışır?¦How does USB work?»
+goal: «USB'ye takılan bir cihazın kendini nasıl tanıttığını ve kartının neden seri port olarak göründüğünü açıklayabilirsin.¦You can explain how a device introduces itself on USB and why your board shows up as a serial port.»
+minutes: 17
+words: «Tanımlayıcı¦Descriptor» = «Cihazın kendini anlattığı hazır bilgi listesi¦A fixed list in which the device describes itself»; «Uç nokta¦Endpoint» = «Cihazın içindeki numaralı kapı; veri oradan girer ya da çıkar¦A numbered door in the device where data goes in or out»; «Sınıf¦Class» = «Cihazın türü: klavye, bellek, seri port…¦The kind of device: keyboard, memory, serial port…»
+---
+«Fareyi takıyorsun, bilgisayar onu birkaç saniyede tanıyor. Hiçbir ayar yapmadın. Bunu sağlayan, USB'nin iki kuralıdır: **yalnız bilgisayar sorar** ve **her cihaz kendini tanıtır**.¦You plug in a mouse and the computer knows it within seconds. You did not set anything. Two rules of USB make this possible: **only the computer asks**, and **every device introduces itself**.»
+
+:::svg
+<svg viewBox="0 0 740 282"><rect x="280" y="16" width="180" height="54" rx="8" fill="var(--on)" stroke="var(--accent)" stroke-width="2"/><text x="370" y="40" text-anchor="middle" fill="var(--ink)" font-size="16" font-weight="600">«Bilgisayar¦Computer»</text><text x="370" y="60" text-anchor="middle" fill="var(--dim)" font-size="13">«tek soran¦the only one who asks»</text><rect x="320" y="118" width="100" height="36" rx="6" fill="var(--side)" stroke="var(--line)" stroke-width="1.5"/><text x="370" y="141" text-anchor="middle" fill="var(--ink)" font-size="14">«Çoklayıcı¦Hub»</text><path d="M370 70L370 118" fill="none" stroke="var(--dim)" stroke-width="3"/><path d="M370 154L80 206" fill="none" stroke="var(--dim)" stroke-width="2"/><rect x="20" y="206" width="120" height="40" rx="6" fill="var(--side)" stroke="var(--line)" stroke-width="2"/><text x="80" y="231" text-anchor="middle" fill="var(--ink)" font-size="15" font-weight="600">«Klavye¦Keyboard»</text><text x="80" y="268" text-anchor="middle" fill="var(--dim)" font-size="13">«“yok”¦“no”»</text><path d="M370 154L275 206" fill="none" stroke="var(--good)" stroke-width="3"/><rect x="215" y="206" width="120" height="40" rx="6" fill="var(--side)" stroke="var(--good)" stroke-width="2"/><text x="275" y="231" text-anchor="middle" fill="var(--ink)" font-size="15" font-weight="600">«Fare¦Mouse»</text><text x="275" y="268" text-anchor="middle" fill="var(--good)" font-size="13">«“evet, 3 sola”¦“yes, 3 left”»</text><path d="M370 154L470 206" fill="none" stroke="var(--dim)" stroke-width="2"/><rect x="410" y="206" width="120" height="40" rx="6" fill="var(--side)" stroke="var(--line)" stroke-width="2"/><text x="470" y="231" text-anchor="middle" fill="var(--ink)" font-size="15" font-weight="600">«Kart¦Board»</text><text x="470" y="268" text-anchor="middle" fill="var(--dim)" font-size="13">«“yok”¦“no”»</text><path d="M370 154L640 206" fill="none" stroke="var(--dim)" stroke-width="2"/><rect x="580" y="206" width="120" height="40" rx="6" fill="var(--side)" stroke="var(--line)" stroke-width="2"/><text x="640" y="231" text-anchor="middle" fill="var(--ink)" font-size="15" font-weight="600">«Bellek¦Memory stick»</text><text x="640" y="268" text-anchor="middle" fill="var(--dim)" font-size="13">«“yok”¦“no”»</text><text x="560" y="48" text-anchor="middle" fill="var(--accent)" font-size="14">«“yeni bir şey var mı?”¦“anything new?”»</text></svg>
+:::
+
+«Bir öğretmen düşün: sınıfta sırayla “Yeni bir şeyin var mı?” diye soruyor. Kimse sorulmadan konuşmaz. Fareyi oynatman bile bilgisayara haber gitmesi demek değildir; fare, **bir sonraki soruyu bekler**. Soru saniyede yüzlerce kez geldiği için bunu fark etmezsin.¦Think of a teacher who asks each pupil in turn: “Do you have anything new?” Nobody speaks unasked. Even when you move the mouse, no message is sent to the computer; the mouse **waits for the next question**. You do not notice, because the question comes hundreds of times per second.»
+
+## «Soruyu sen izle¦Watch the questions»
+«Çalıştır ve `D2` düğmesine bas: fareye tıklamış oluyorsun. Haber ne zaman gidiyor? (Gerçekte her soru binlerce kat hızlıdır.)¦Run it and press the `D2` button: that is a click of the mouse. When does the news travel? (In reality each question is thousands of times faster.)»
+
+:::run D2
+const char *NAMES[] = {"«Klavye  ¦Keyboard  »", "«Fare    ¦Mouse     »", "«Kart    ¦Board     »"};
+
+void setup() {
+  Serial.begin(9600);
+  pinMode(2, INPUT_PULLUP);
+}
+
+void loop() {
+  for (int device = 0; device < 3; device++) {
+    Serial.print(NAMES[device]);
+    Serial.print("«yeni bir sey var mi?  ¦anything new?  »");
+    delay(200);
+    if (device == 1 && digitalRead(2) == LOW) Serial.println("«EVET: tiklandi¦YES: clicked»");
+    else if (device == 2 && random(3) == 0) Serial.println("«EVET: 23.5 C¦YES: 23.5 C»");
+    else Serial.println("«yok¦no»");
+  }
+}
+:::
+
+:::task
+«Düğmeye çok kısa bas ve bırak. Bazen tıklama kayboluyor. Neden? Programı, tıklamayı soru gelene kadar **hatırlayacak** biçimde değiştir. İpucu: `delay(200)` yerine 200 kez `delay(1)` yaz, her seferinde düğmeye bak ve gördüğünü bir `bool` değişkende sakla.¦Press the button very briefly. Sometimes the click is lost. Why? Change the program so that it **remembers** the click until the question comes. A hint: instead of `delay(200)` write `delay(1)` 200 times, look at the button each time and keep what you saw in a `bool` variable.»
+:::
+
+## «Tanışma töreni¦The introduction»
+:::svg
+<svg viewBox="0 0 740 304"><text x="140" y="24" text-anchor="middle" fill="var(--ink)" font-size="15" font-weight="600">«Bilgisayar¦Computer»</text><text x="600" y="24" text-anchor="middle" fill="var(--ink)" font-size="15" font-weight="600">«Cihaz¦Device»</text><path d="M140 34L140 292" fill="none" stroke="var(--line)" stroke-width="2"/><path d="M600 34L600 292" fill="none" stroke="var(--line)" stroke-width="2"/><path d="M596 58L144 58" fill="none" stroke="var(--live)" stroke-width="2.5"/><path d="M151.2 61.5L144 58L151.2 54.5" fill="none" stroke="var(--live)" stroke-width="2.5"/><text x="370" y="51" text-anchor="middle" fill="var(--ink)" font-size="14">«fişe takıldı: bir direnç teli kaldırır¦plugged in: a resistor lifts one wire»</text><path d="M144 89L596 89" fill="none" stroke="var(--accent)" stroke-width="2.5"/><path d="M588.8 85.5L596 89L588.8 92.5" fill="none" stroke="var(--accent)" stroke-width="2.5"/><text x="370" y="82" text-anchor="middle" fill="var(--ink)" font-size="14">«reset; şimdilik adresin 0¦reset; for now your address is 0»</text><path d="M144 120L596 120" fill="none" stroke="var(--accent)" stroke-width="2.5"/><path d="M588.8 116.5L596 120L588.8 123.5" fill="none" stroke="var(--accent)" stroke-width="2.5"/><text x="370" y="113" text-anchor="middle" fill="var(--ink)" font-size="14">«“kimsin?”¦“who are you?”»</text><path d="M596 151L144 151" fill="none" stroke="var(--good)" stroke-width="2.5"/><path d="M151.2 154.5L144 151L151.2 147.5" fill="none" stroke="var(--good)" stroke-width="2.5"/><text x="370" y="144" text-anchor="middle" fill="var(--ink)" font-size="14">«“2341:0043, seri port gibiyim”¦“2341:0043, I am a kind of serial port”»</text><path d="M144 182L596 182" fill="none" stroke="var(--accent)" stroke-width="2.5"/><path d="M588.8 178.5L596 182L588.8 185.5" fill="none" stroke="var(--accent)" stroke-width="2.5"/><text x="370" y="175" text-anchor="middle" fill="var(--ink)" font-size="14">«“bundan sonra adresin 7”¦“from now on your address is 7”»</text><path d="M144 213L596 213" fill="none" stroke="var(--accent)" stroke-width="2.5"/><path d="M588.8 209.5L596 213L588.8 216.5" fill="none" stroke="var(--accent)" stroke-width="2.5"/><text x="370" y="206" text-anchor="middle" fill="var(--ink)" font-size="14">«“kaç kapın var, ne kadar akım istersin?”¦“how many doors, how much current?”»</text><path d="M596 244L144 244" fill="none" stroke="var(--good)" stroke-width="2.5"/><path d="M151.2 247.5L144 244L151.2 240.5" fill="none" stroke="var(--good)" stroke-width="2.5"/><text x="370" y="237" text-anchor="middle" fill="var(--ink)" font-size="14">«liste¦list»</text><path d="M144 275L596 275" fill="none" stroke="var(--accent)" stroke-width="2.5"/><path d="M588.8 271.5L596 275L588.8 278.5" fill="none" stroke="var(--accent)" stroke-width="2.5"/><text x="370" y="268" text-anchor="middle" fill="var(--ink)" font-size="14">«“1 numaralı düzenle başla”¦“start with setup number 1”»</text></svg>
+:::
+
+- «Her cihazda iki numara yazılıdır: üretici (VID) ve ürün (PID). Bilgisayar sürücüyü bunlara bakarak seçer.¦Two numbers are written into every device: the maker (VID) and the product (PID). The computer uses them to choose the driver.»
+- «Cihaz **sınıfını** da söyler. “Klavyeyim” ya da “seri portum” diyen cihaz için ayrı sürücü gerekmez; işletim sistemi bu sınıfları zaten bilir.¦The device also names its **class**. A device that says “I am a keyboard” or “I am a serial port” needs no extra driver; the operating system already knows these classes.»
+
+## «Kartın neden seri port gibi görünüyor?¦Why does your board look like a serial port?»
+:::svg
+<svg viewBox="0 0 700 200"><text x="20" y="28" fill="var(--ink)" font-size="15" font-weight="600">«Uno: iki çip¦Uno: two chips»</text><rect x="20" y="42" width="120" height="44" rx="8" fill="var(--side)" stroke="var(--line)" stroke-width="1.5"/><text x="80" y="69" text-anchor="middle" fill="var(--ink)" font-size="14">«Bilgisayar¦Computer»</text><rect x="270" y="42" width="130" height="44" rx="8" fill="var(--side)" stroke="var(--accent)" stroke-width="1.5"/><text x="335" y="69" text-anchor="middle" fill="var(--ink)" font-size="14">«USB çipi¦USB chip»</text><rect x="530" y="42" width="130" height="44" rx="8" fill="var(--side)" stroke="var(--accent)" stroke-width="1.5"/><text x="595" y="69" text-anchor="middle" fill="var(--ink)" font-size="14">«ana çip¦main chip»</text><path d="M140 64L270 64" fill="none" stroke="var(--good)" stroke-width="3"/><text x="205" y="54" text-anchor="middle" fill="var(--good)" font-size="13">USB</text><path d="M400 64L530 64" fill="none" stroke="var(--live)" stroke-width="3"/><text x="465" y="54" text-anchor="middle" fill="var(--live)" font-size="13">TX / RX</text><text x="465" y="82" text-anchor="middle" fill="var(--dim)" font-size="12">«baud burada geçerli¦baud counts here»</text><text x="20" y="130" fill="var(--ink)" font-size="15" font-weight="600">«Pico, ESP32-S3, Leonardo: tek çip¦Pico, ESP32-S3, Leonardo: one chip»</text><rect x="20" y="144" width="120" height="44" rx="8" fill="var(--side)" stroke="var(--line)" stroke-width="1.5"/><text x="80" y="171" text-anchor="middle" fill="var(--ink)" font-size="14">«Bilgisayar¦Computer»</text><rect x="270" y="144" width="390" height="44" rx="8" fill="var(--side)" stroke="var(--accent)" stroke-width="1.5"/><text x="465" y="171" text-anchor="middle" fill="var(--ink)" font-size="14">«USB birimi ana çipin içinde¦the USB unit is inside the main chip»</text><path d="M140 166L270 166" fill="none" stroke="var(--good)" stroke-width="3"/><text x="205" y="156" text-anchor="middle" fill="var(--good)" font-size="13">USB</text></svg>
+:::
+
+«Uno'da USB'yi konuşan ikinci, küçük bir çip vardır. Bilgisayara “ben bir seri portum” der ve gelenleri ana çipe [TX/RX telleriyle](lesson:05-01-serial-line) aktarır. Yeni kartların çoğunda USB birimi ana çipin içindedir; orada `Serial.begin(115200)` içindeki sayının önemi kalmaz, çünkü arada gerçek bir seri tel yoktur.¦On the Uno a second, small chip speaks USB. It tells the computer “I am a serial port” and passes everything on to the main chip through the [TX/RX wires](lesson:05-01-serial-line). On many newer boards the USB unit is inside the main chip; there the number in `Serial.begin(115200)` does not matter, because no real serial wire lies in between.»
+
+## «Sık görülen takılmalar¦Common hitches»
+| «Belirti¦What you see» | «Neden¦Cause» | «Çare¦Cure» |
+|---|
+| «LED yanıyor, port yok¦The LED is on, but there is no port» | «Kabloda veri telleri yok¦The cable has no data wires» | «Daha önce dosya kopyaladığın bir kabloyla dene¦Try a cable that has already copied files» |
+| «“Port meşgul”, “erişim engellendi”¦“Port busy”, “access denied”» | «Portu başka bir pencere açmış; Windows'ta port aynı anda tek programındır¦Another window has opened the port; on Windows it belongs to one program at a time» | «Öteki seri ekranı kapat¦Close the other serial monitor» |
+| «Tek çipli kartta ilk yazılar kayıp¦On a one-chip board the first lines are missing» | «Program, sen seri ekranı açmadan yazmaya başladı¦The program wrote before you opened the serial monitor» | «`while (!Serial && millis() < 3000) {}` ile en çok 3 saniye bekle¦Wait up to 3 seconds with `while (!Serial && millis() < 3000) {}`» |
+| «Tek çipli kartta port yüklemeden sonra yok oldu¦On a one-chip board the port is gone after an upload» | «Program çöktü ya da kesmeleri kapattı; USB'yi de o çip konuşuyordu¦The program crashed or switched interrupts off; the same chip was speaking USB» | «Karttaki düğmeyle yükleyiciyi aç, sağlam bir program yükle¦Start the loader with the button on the board and upload a sound program» |
+
+## «Kısaca¦In short»
+- «USB'de yalnız bilgisayar sorar; cihaz sırası gelince cevap verir.¦On USB only the computer asks; a device answers when it is its turn.»
+- «Her cihaz takılınca kendini tanıtır: numarası, türü, kapıları, istediği akım.¦Every device introduces itself when plugged in: number, kind, doors, current it wants.»
+- «Uno'da USB'yi küçük ikinci çip konuşur, yeni kartların çoğunda ana çip.¦On the Uno a small second chip speaks USB, on many newer boards the main chip does.»
+- «Port görünmüyorsa önce kabloya bak.¦If no port appears, look at the cable first.»
+
+:::quiz «Fareyi oynattın. Haber bilgisayara nasıl ulaşır?¦You moved the mouse. How does the news reach the computer?»
+- [ ] «Fare hemen bir mesaj gönderir.¦The mouse sends a message at once.» => «USB'de cihaz kendiliğinden konuşamaz.¦On USB a device cannot speak on its own.»
+- [x] «Fare bekler, bilgisayar sorunca söyler.¦The mouse waits and tells it when the computer asks.» => «Evet. Bilgisayar her birkaç milisaniyede bir sorar.¦Yes. The computer asks every few milliseconds.»
+- [ ] «Bilgisayar farenin içini sürekli okur.¦The computer reads the inside of the mouse all the time.» => «Yalnız sorduğu anda, küçük paketlerle bilgi alır.¦It only gets information at the moment it asks, in small packets.»
+:::
+
+:::quiz «Kart takılı ama bilgisayar yeni bir port göstermiyor. İlk neye bakarsın?¦The board is plugged in but no new port appears. What do you check first?»
+- [x] «Kablo yalnız şarj kablosu olabilir.¦The cable may be a charging cable only.» => «Evet. Şarj kablosunda yalnız iki besleme teli vardır; LED yanar ama tanışma hiç başlayamaz.¦Yes. A charging cable has only the two supply wires; the LED lights up, but the introduction can never start.»
+- [ ] «Baud ayarı yanlıştır.¦The baud rate is wrong.» => «Baud, port göründükten sonra önem kazanır; portun görünmesi tanışmaya bağlıdır.¦Baud matters only after the port has appeared; whether it appears depends on the introduction.»
+- [ ] «Programda Serial.begin yoktur.¦Serial.begin is missing in the program.» => «Uno'da USB'yi ayrı çip konuşur; senin programın boş olsa da port görünür.¦On the Uno a separate chip speaks USB; the port appears even if your program is empty.»
+:::
+
+:::quiz «Neden çoğu klavye sürücü istemez?¦Why do most keyboards need no driver?»
+- [ ] «Bilgisayar bütün markaların sürücüsünü içerir.¦The computer contains drivers for all brands.» => «Marka önemli değildir; cihaz “HID sınıfındanım” der ve bütün klavyeler aynı dili konuşur.¦The brand does not matter; the device says “I belong to the HID class”, and all keyboards speak the same language.»
+- [x] «Ortak bir sınıfa uyarlar.¦They follow a common class.» => «Doğru. Kendi kartını da böyle klavye gibi tanıtabilirsin.¦Right. You can also let your own board introduce itself as a keyboard.»
+:::
+
+:::deep «Tanımlayıcı ağacı: Uno kendini nasıl anlatır?¦The tree of descriptors: how does the Uno describe itself?»
+:::svg
+<svg viewBox="0 0 740 256"><path d="M370 66V84M195 84H545M195 84V102M545 84V102M195 152V176M455 176V190M635 176V190M455 176H635M545 152V176M195 176V190" fill="none" stroke="var(--dim)" stroke-width="2"/><rect x="260" y="16" width="220" height="50" rx="6" fill="var(--side)" stroke="var(--accent)" stroke-width="2"/><text x="370" y="37" text-anchor="middle" fill="var(--ink)" font-size="14" font-weight="600">«Cihaz 2341:0043¦Device 2341:0043»</text><text x="370" y="56" text-anchor="middle" fill="var(--dim)" font-size="12">«düzen 1: 100 mA¦configuration 1: 100 mA»</text><rect x="95" y="102" width="200" height="50" rx="6" fill="var(--side)" stroke="var(--line)" stroke-width="2"/><text x="195" y="123" text-anchor="middle" fill="var(--ink)" font-size="14" font-weight="600">«Arayüz 0: denetim¦Interface 0: control»</text><text x="195" y="142" text-anchor="middle" fill="var(--dim)" font-size="12">«sınıf 02 (CDC)¦class 02 (CDC)»</text><rect x="445" y="102" width="200" height="50" rx="6" fill="var(--side)" stroke="var(--line)" stroke-width="2"/><text x="545" y="123" text-anchor="middle" fill="var(--ink)" font-size="14" font-weight="600">«Arayüz 1: veri¦Interface 1: data»</text><text x="545" y="142" text-anchor="middle" fill="var(--dim)" font-size="12">«sınıf 0A (CDC veri)¦class 0A (CDC data)»</text><rect x="120" y="190" width="150" height="50" rx="6" fill="var(--side)" stroke="var(--live)" stroke-width="2"/><text x="195" y="211" text-anchor="middle" fill="var(--ink)" font-size="14" font-weight="600">«Uç 0x82¦Endpoint 0x82»</text><text x="195" y="230" text-anchor="middle" fill="var(--dim)" font-size="12">«haber, 8 bayt¦news, 8 bytes»</text><rect x="375" y="190" width="160" height="50" rx="6" fill="var(--side)" stroke="var(--good)" stroke-width="2"/><text x="455" y="211" text-anchor="middle" fill="var(--ink)" font-size="14" font-weight="600">«Uç 0x04¦Endpoint 0x04»</text><text x="455" y="230" text-anchor="middle" fill="var(--dim)" font-size="12">«karta doğru, 64 bayt¦to the board, 64 bytes»</text><rect x="555" y="190" width="160" height="50" rx="6" fill="var(--side)" stroke="var(--good)" stroke-width="2"/><text x="635" y="211" text-anchor="middle" fill="var(--ink)" font-size="14" font-weight="600">«Uç 0x83¦Endpoint 0x83»</text><text x="635" y="230" text-anchor="middle" fill="var(--dim)" font-size="12">«bilgisayara, 64 bayt¦to the computer, 64 bytes»</text></svg>
+:::
+
+«Tanımlayıcılar art arda dizilmiş kayıtlardır. Her kaydın ilk baytı kendi **uzunluğu**, ikincisi **türüdür**. Bilmediğin bir türü uzunluğu kadar atlayıp geçersin; biçim bu sayede yıllardır bozulmadan büyür. Program, Uno'nun USB çipindeki açık kaynak yazılımın gönderdiği 62 baytı çözüyor:¦Descriptors are records in a row. The first byte of each is its own **length**, the second its **type**. You skip an unknown type by its length, which is why the format could grow for years without breaking. The program decodes the 62 bytes sent by the open-source firmware in the USB chip of the Uno:»
+
+:::run
+const byte CONFIG[] = {
+  9, 2, 62, 0, 2, 1, 0, 0xC0, 50,                                // «düzen¦configuration»
+  9, 4, 0, 0, 1, 0x02, 0x02, 0x01, 0,                            // «arayüz 0¦interface 0»
+  5, 0x24, 0, 0x01, 0x10,  4, 0x24, 2, 6,  5, 0x24, 6, 0, 1,     // «CDC kayıtları¦CDC records»
+  7, 5, 0x82, 3, 8, 0, 255,                                      // «uç 0x82¦endpoint 0x82»
+  9, 4, 1, 0, 2, 0x0A, 0, 0, 0,                                  // «arayüz 1¦interface 1»
+  7, 5, 0x04, 2, 64, 0, 1,
+  7, 5, 0x83, 2, 64, 0, 1 };
+const char *KINDS[] = {"control", "isochronous", "bulk", "interrupt"};
+
+void setup() {
+  Serial.begin(9600);
+  unsigned at = 0;
+  while (at + 1 < sizeof(CONFIG) && CONFIG[at] >= 2) {
+    const byte *d = CONFIG + at;
+    if (d[1] == 2) {
+      Serial.print("«duzen: en cok akim¦configuration: current at most» mA ");
+      Serial.println(d[8] * 2);                                  // «birim 2 mA¦unit 2 mA»
+    } else if (d[1] == 4) {
+      Serial.print(" «arayuz, sinif¦interface, class» 0x");
+      Serial.println(d[5], HEX);
+    } else if (d[1] == 5) {
+      Serial.print("   «uc¦endpoint» ");
+      Serial.print(d[2] & 0x0F);
+      Serial.print(d[2] & 0x80 ? " IN   " : " OUT  ");           // «bilgisayara göre¦seen from the computer»
+      Serial.print(KINDS[d[3] & 3]);
+      Serial.print(", «bayt¦bytes» ");
+      Serial.println(d[4]);
+    }
+    at += d[0];                                                  // «sonraki kayıt¦next record»
+  }
+}
+
+void loop() {}
+:::
+
+- «Yön hep **bilgisayara göredir**: IN bilgisayara giren, OUT ondan çıkan veridir. Uç numarasının en büyük biti yönü gösterir.¦The direction is always **seen from the computer**: IN enters it, OUT leaves it. The top bit of the endpoint number is the direction.»
+- «Uç 0 her cihazda vardır, listelenmez; tanışma onun üstünden yapılır. Tam hızlı bir cihazda ona ek olarak en çok 15 giriş ve 15 çıkış ucu olabilir.¦Endpoint 0 exists in every device and is not listed; the introduction uses it. A full-speed device can have up to 15 IN and 15 OUT endpoints in addition.»
+- «Bir cihaz aynı anda birkaç sınıf olabilir (seri port + klavye): her arayüz kendi sınıfını söyler.¦One device can belong to several classes at once (serial port + keyboard): every interface names its own class.»
+
+| «Sınıf¦Class» | «Ne?¦What?» | «Kartla ne işe yarar?¦What is it good for on a board?» |
+|---|
+| 02 + 0A | CDC | «seri port¦serial port» |
+| 03 | HID | «klavye, fare, oyun kolu¦keyboard, mouse, gamepad» |
+| 08 | «Yığın bellek¦Mass storage» | «dosya sürükleyerek program yükleme¦loading a program by dragging a file» |
+| 01 | «Ses¦Audio» | «mikrofon, MIDI¦microphone, MIDI» |
+| FF | «Üreticiye özel¦Vendor specific» | «kendi sürücün gerekir¦needs a driver of its own» |
+:::end
+
+:::deep «Dört aktarım türü ve gerçek hız¦Four kinds of transfer and the real speed»
+«Bilgisayar tam hızda (12 Mbit/s) her **1 ms**'de bir çerçeve başlatır ve cihazlara söz dağıtır. Bir alışveriş üç pakettir: soru (adres + uç), veri, onay. Cihazın verisi yoksa NAK der; bu hata değil, “şimdi yok” demektir.¦At full speed (12 Mbit/s) the computer starts a frame every **1 ms** and hands out turns. One exchange has three packets: question (address + endpoint), data, confirmation. A device without data answers NAK; that is not an error, it means “not now”.»
+
+| «Tür¦Kind» | «Söz verilen¦What is promised» | «Paket (tam hız)¦Packet (full speed)» | «Örnek¦Example» |
+|---|
+| control | «teslim¦delivery» | 64 | «tanışma, ayar¦introduction, settings» |
+| bulk | «teslim, süre sözü yok¦delivery, no promise on time» | 64 | «bellek, seri port¦memory, serial port» |
+| interrupt | «en geç N ms'de bir sorulur¦asked at least every N ms» | 64 | «klavye, fare¦keyboard, mouse» |
+| isochronous | «sabit pay, tekrar yok¦fixed share, no retry» | 1023 | «ses, kamera¦sound, camera» |
+
+:::math
+«bulk, en çok¦bulk at most» = 19 «paket¦packets» · 64 B / 1 ms = «1,216¦1.216» MB/s     (12 Mbit/s = «1,5¦1.5» MB/s)
+«Uno'nun seri teli¦serial wire of the Uno», 115200 = «11,5¦11.5» kB/s     →     1 : 106
+:::
+
+«Yani Uno'da darboğaz USB değil, iki çip arasındaki seri teldir. USB'si içeride olan kartta sınır çok daha yukarıdadır, ama yalnız **büyük parçalarla** yazarsan: her `Serial.write` tek baytlık bir paket olarak giderse bir çerçeveye 1216 yerine en çok 107 bayt sığar, çünkü her paketin 13 baytlık yükü vardır.¦So on the Uno the bottleneck is not USB but the serial wire between the two chips. On a board with USB inside, the limit is much higher, but only if you write **large pieces**: if every `Serial.write` leaves as a packet of one byte, a frame holds at most 107 bytes instead of 1216, because every packet carries 13 bytes of overhead.»
+
+- «**Ses ve denetim farkı:** ses paketleri bozulursa tekrarlanmaz, küçük bir çıt duyulur; geç gelen ses daha kötüdür. Dosyada tam tersi istenir.¦**Sound versus files:** damaged sound packets are not repeated, you hear a small click; sound that comes late would be worse. For a file the opposite is wanted.»
+- «**Gecikme:** bir soruya 1 ms'lik adımlarla cevap alırsın. Bilgisayardan motor denetlemek bu yüzden kararsızdır; hızlı döngü kartta kalmalıdır.¦**Delay:** answers come in steps of 1 ms. Controlling a motor from the computer is therefore shaky; the fast loop belongs on the board.»
+:::end
+
+:::deep «Bir paketin içi: telde gerçekten ne var?¦Inside one packet: what is really on the wire?»
+«Bütün tanışma şu 35 vuruşla başlar. Bilgisayar, adresi 0 olan cihazın 0 numaralı kapısına “şimdi sana bir istek geliyor” der. Tam hızda bu 2,9 µs sürer.¦Every introduction begins with these 35 beats. The computer tells door 0 of the device with address 0: “a request for you comes next”. At full speed this takes 2.9 µs.»
+
+:::svg
+<svg viewBox="0 0 760 164"><rect x="47" y="24" width="150" height="78" rx="4" fill="var(--side)" stroke="var(--live)" stroke-width="1.5"/><text x="122" y="122" text-anchor="middle" fill="var(--ink)" font-size="13">«saat ayarı¦clock sync»</text><rect x="199" y="24" width="150" height="78" rx="4" fill="var(--side)" stroke="var(--accent)" stroke-width="1.5"/><text x="274" y="122" text-anchor="middle" fill="var(--ink)" font-size="13">«tür: SETUP¦kind: SETUP»</text><rect x="351" y="24" width="131" height="78" rx="4" fill="var(--side)" stroke="var(--good)" stroke-width="1.5"/><text x="416.5" y="122" text-anchor="middle" fill="var(--ink)" font-size="13">«adres 0¦address 0»</text><rect x="484" y="24" width="74" height="78" rx="4" fill="var(--side)" stroke="var(--good)" stroke-width="1.5"/><text x="521" y="122" text-anchor="middle" fill="var(--ink)" font-size="12">«kapı 0¦door 0»</text><rect x="560" y="24" width="93" height="78" rx="4" fill="var(--side)" stroke="var(--dim)" stroke-width="1.5"/><text x="606.5" y="122" text-anchor="middle" fill="var(--ink)" font-size="13">CRC</text><rect x="655" y="24" width="55" height="78" rx="4" fill="var(--side)" stroke="var(--bad)" stroke-width="1.5"/><text x="682.5" y="122" text-anchor="middle" fill="var(--ink)" font-size="12">«son¦end»</text><text x="55.5" y="40" text-anchor="middle" fill="var(--dim)" font-size="12">0</text><text x="74.5" y="40" text-anchor="middle" fill="var(--dim)" font-size="12">0</text><text x="93.5" y="40" text-anchor="middle" fill="var(--dim)" font-size="12">0</text><text x="112.5" y="40" text-anchor="middle" fill="var(--dim)" font-size="12">0</text><text x="131.5" y="40" text-anchor="middle" fill="var(--dim)" font-size="12">0</text><text x="150.5" y="40" text-anchor="middle" fill="var(--dim)" font-size="12">0</text><text x="169.5" y="40" text-anchor="middle" fill="var(--dim)" font-size="12">0</text><text x="188.5" y="40" text-anchor="middle" fill="var(--dim)" font-size="12">1</text><text x="207.5" y="40" text-anchor="middle" fill="var(--dim)" font-size="12">1</text><text x="226.5" y="40" text-anchor="middle" fill="var(--dim)" font-size="12">0</text><text x="245.5" y="40" text-anchor="middle" fill="var(--dim)" font-size="12">1</text><text x="264.5" y="40" text-anchor="middle" fill="var(--dim)" font-size="12">1</text><text x="283.5" y="40" text-anchor="middle" fill="var(--dim)" font-size="12">0</text><text x="302.5" y="40" text-anchor="middle" fill="var(--dim)" font-size="12">1</text><text x="321.5" y="40" text-anchor="middle" fill="var(--dim)" font-size="12">0</text><text x="340.5" y="40" text-anchor="middle" fill="var(--dim)" font-size="12">0</text><text x="359.5" y="40" text-anchor="middle" fill="var(--dim)" font-size="12">0</text><text x="378.5" y="40" text-anchor="middle" fill="var(--dim)" font-size="12">0</text><text x="397.5" y="40" text-anchor="middle" fill="var(--dim)" font-size="12">0</text><text x="416.5" y="40" text-anchor="middle" fill="var(--dim)" font-size="12">0</text><text x="435.5" y="40" text-anchor="middle" fill="var(--dim)" font-size="12">0</text><text x="454.5" y="40" text-anchor="middle" fill="var(--dim)" font-size="12">0</text><text x="473.5" y="40" text-anchor="middle" fill="var(--dim)" font-size="12">0</text><text x="492.5" y="40" text-anchor="middle" fill="var(--dim)" font-size="12">0</text><text x="511.5" y="40" text-anchor="middle" fill="var(--dim)" font-size="12">0</text><text x="530.5" y="40" text-anchor="middle" fill="var(--dim)" font-size="12">0</text><text x="549.5" y="40" text-anchor="middle" fill="var(--dim)" font-size="12">0</text><text x="568.5" y="40" text-anchor="middle" fill="var(--dim)" font-size="12">0</text><text x="587.5" y="40" text-anchor="middle" fill="var(--dim)" font-size="12">1</text><text x="606.5" y="40" text-anchor="middle" fill="var(--dim)" font-size="12">0</text><text x="625.5" y="40" text-anchor="middle" fill="var(--dim)" font-size="12">0</text><text x="644.5" y="40" text-anchor="middle" fill="var(--dim)" font-size="12">0</text><path d="M20 52H46V88H65V52H84V88H103V52H122V88H141V52H160V88H179H198H217V52H236H255H274V88H293H312V52H331V88H350V52H369V88H388V52H407V88H426V52H445V88H464V52H483V88H502V52H521V88H540V52H559V88H578H597V52H616V88H635V52H654V88H692V52H731" fill="none" stroke="var(--accent)" stroke-width="2.5"/><text x="18" y="20" fill="var(--dim)" font-size="13">D+</text><text x="240" y="150" text-anchor="middle" fill="var(--dim)" font-size="14">«0: tel yön değiştirir¦0: the wire changes»</text><text x="510" y="150" text-anchor="middle" fill="var(--dim)" font-size="14">«1: tel olduğu gibi kalır¦1: the wire stays as it is»</text></svg>
+:::
+
+- «**Saat ayarı (SYNC):** yedi 0 ve bir 1. Sıfırlar teli her vuruşta çevirir; alıcı kendi saatini bu kenarlara oturtur.¦**Clock sync (SYNC):** seven 0s and a 1. The zeros flip the wire at every beat, and the receiver sets its own clock to these edges.»
+- «**Tür (PID):** dört bit ve bu dört bitin tersi. 1011 ardından 0100 gelmezse paket bozuktur ve atılır.¦**Kind (PID):** four bits and then the same four inverted. If 1011 is not followed by 0100, the packet is damaged and dropped.»
+- «**Adres 7 bit, kapı 4 bit:** bu yüzden bir bilgisayara en çok 127 cihaz bağlanır (0, henüz adres almamış cihaza ayrılmıştır).¦**Address 7 bits, door 4 bits:** hence at most 127 devices on one computer (0 is reserved for a device that has no address yet).»
+- «**CRC:** soru paketinde 5 bit, veri paketinde 16 bit; tek ve çift bit hatalarının hepsini yakalar ([CRC nasıl çalışır](lesson:05-04-packet-crc)).¦**CRC:** 5 bits in a question, 16 bits in a data packet; both catch all errors of one or two bits ([how a CRC works](lesson:05-04-packet-crc)).»
+- «**Son:** iki vuruş boyunca iki tel birden düşük kalır. Hiçbir veri biti böyle görünmez.¦**End:** for two beats both wires stay low together. No data bit ever looks like that.»
+
+«Program paketi kurar: CRC'yi hesaplar, gerekirse bit doldurur ve teldeki düzeyleri yazar (J: D+ yüksek, K: D+ düşük).¦The program builds the packet: it works out the CRC, stuffs a bit where needed and prints the levels on the wire (J: D+ high, K: D+ low).»
+
+:::run
+char level = 'J';
+byte ones = 0, stuffed = 0;
+
+void send(bool bit) {                          // «tele bir bit koy¦put one bit on the wire»
+  if (!bit) level = level == 'J' ? 'K' : 'J';  // «0: çevir¦0: change»
+  Serial.print(level);
+  ones = bit ? ones + 1 : 0;
+  if (ones == 6) { stuffed++; send(0); }       // «altı 1'den sonra bir 0 ekle¦after six 1s insert a 0»
+}
+
+void token(const char *name, byte pid, byte address, byte door) {
+  level = 'J';
+  ones = stuffed = 0;
+  Serial.print(name);
+  for (int i = 0; i < 8; i++) send(i == 7);    // SYNC
+  Serial.print(' ');
+  for (int i = 0; i < 8; i++) send(pid >> i & 1);
+  Serial.print(' ');
+  unsigned int fields = address | door << 7;
+  byte crc = 0x1F;
+  for (int i = 0; i < 11; i++) {
+    bool bit = fields >> i & 1, top = crc >> 4 & 1;
+    send(bit);
+    crc = (crc << 1) & 0x1F;
+    if (bit != top) crc ^= 0x05;               // x^5 + x^2 + 1
+  }
+  Serial.print(' ');
+  for (int i = 4; i >= 0; i--) send(!(crc >> i & 1));
+  Serial.print("   «doldurma¦stuffed» ");
+  Serial.println(stuffed);
+}
+
+void setup() {
+  Serial.begin(9600);
+  token("SETUP 0:0    ", 0x2D, 0, 0);
+  token("IN    7:3    ", 0x69, 7, 3);
+  token("IN    127:15 ", 0x69, 127, 15);
+}
+
+void loop() {}
+:::
+
+«Son satırda adres ve kapının 11 biti de 1'dir; araya bir 0 girer ve paket bir vuruş uzar. Yani USB'nin hızı biraz da **ne gönderdiğine** bağlıdır.¦In the last line all 11 bits of address and door are 1; a 0 is inserted and the packet grows by one beat. So the speed of USB also depends a little on **what you send**.»
+
+:::math
+«1 ms'lik çerçeve¦frame of 1 ms» = 12 000 «bit¦bits» = 1500 B
+«bir alışverişin yükü¦overhead of one exchange» = 3 (SYNC) + 3 (PID) + 2 («adres¦address») + 2 (CRC16) + 3 («ara¦gaps») = 13 B
+64 B: 1500 / 77 = «19,48¦19.48» → 19 · 64 = 1216 B/ms          1 B: 1500 / 14 → 107 B/ms
+«64 bayt 0xFF: 512 bir + 85 doldurma¦64 bytes 0xFF: 512 ones + 85 stuffed»: 12 000 / 701 → 17 · 64 = 1088 B/ms
+:::
+:::end
+
+:::deep «Fişin elektriği: algılama, bitler ve akım¦The electricity of the plug: detection, bits and current»
+- «**Takıldığı nasıl anlaşılır?** Bilgisayar tarafında iki veri teli de 15 kΩ ile toprağa çekilidir. Cihaz, tellerden birini 1,5 kΩ ile 3,3 V dolayına çeker: D+ ise tam hız, D− ise düşük hız. Kart bu direnci programla bırakırsa (Leonardo'nun çipinde `UDCON` yazmacının `DETACH` biti) bilgisayar “çıkarıldı” sanır.¦**How is a device noticed?** On the side of the computer both data wires are pulled to ground with 15 kΩ. The device pulls one of them to about 3.3 V with 1.5 kΩ: D+ means full speed, D− low speed. If the board switches this resistor off by program (the `DETACH` bit of the register `UDCON` in the chip of the Leonardo), the computer thinks it was unplugged.»
+- «**Bitler farksaldır** ([RS-485 gibi](lesson:05-06-rs485-modbus)) ve NRZI ile kodlanır: 0'da tel değişir, 1'de değişmez. Altı 1'den sonra araya bir 0 konur ([CAN'deki bit doldurma](lesson:05-07-can)); alıcı saatini bu kenarlardan düzeltir.¦**The bits are differential** ([like RS-485](lesson:05-06-rs485-modbus)) and coded as NRZI: a 0 changes the wire, a 1 leaves it. After six 1s a 0 is inserted ([bit stuffing as in CAN](lesson:05-07-can)); the receiver corrects its clock at these edges.»
+- «**Akım bütçesi:** tanışma bitene kadar en çok 100 mA, sonra tanımlayıcıda istenen kadar, USB 2.0'da en çok 500 mA. Motor ve LED şeridi bu bütçeye sığmaz; ayrı kaynak kullan, toprakları birleştir.¦**Current budget:** at most 100 mA until the introduction is over, then as much as the descriptor asks for, at most 500 mA in USB 2.0. Motors and LED strips do not fit in; use a separate supply and join the grounds.»
+- «**USB-C fişinde** ek bir konuşma vardır. Kablonun iki ucu aynıdır; iki bilgisayar birbirine bağlansa 5 V'lar çarpışırdı. Bu yüzden veren taraf 5 V'u ancak CC telinde kartın 5,1 kΩ'luk direncini (Rd) gördükten sonra açar.¦**A USB-C plug** adds one more talk. Both ends of the cable are alike, so two computers could be joined and their 5 V outputs would fight. The source therefore switches its 5 V on only after it has seen the 5.1 kΩ resistor (Rd) of the board on the CC wire.»
+
+:::svg
+<svg viewBox="0 0 740 192"><text x="135" y="20" text-anchor="middle" fill="var(--ink)" font-size="14" font-weight="600">«Bilgisayar ya da adaptör¦Computer or charger»</text><rect x="20" y="30" width="230" height="150" rx="8" fill="var(--side)" stroke="var(--line)" stroke-width="1.5"/><text x="615" y="20" text-anchor="middle" fill="var(--ink)" font-size="14" font-weight="600">«Kart¦Board»</text><rect x="510" y="30" width="210" height="150" rx="8" fill="var(--side)" stroke="var(--accent)" stroke-width="1.5"/><text x="48" y="62" text-anchor="middle" fill="var(--dim)" font-size="13">5 V</text><path d="M64 58L150 58" fill="none" stroke="var(--live)" stroke-width="2"/><path d="M150 58L150 70" fill="none" stroke="var(--live)" stroke-width="2"/><rect x="141" y="70" width="18" height="38" rx="3" fill="var(--on)" stroke="var(--live)" stroke-width="1.5"/><text x="133" y="94" text-anchor="end" fill="var(--ink)" font-size="14">Rp</text><path d="M150 108L150 120" fill="none" stroke="var(--live)" stroke-width="2"/><path d="M150 120L575 120" fill="none" stroke="var(--live)" stroke-width="2.5"/><circle cx="150" cy="120" r="4" fill="var(--live)"/><rect x="566" y="128" width="18" height="34" rx="3" fill="var(--on)" stroke="var(--good)" stroke-width="1.5"/><path d="M575 120L575 128" fill="none" stroke="var(--live)" stroke-width="2"/><path d="M575 162L575 172" fill="none" stroke="var(--dim)" stroke-width="2"/><path d="M563 172L587 172" fill="none" stroke="var(--dim)" stroke-width="2"/><text x="592" y="150" fill="var(--ink)" font-size="13">«Rd 5,1 kΩ¦Rd 5.1 kΩ»</text><text x="380" y="108" text-anchor="middle" fill="var(--live)" font-size="14">«CC teli¦CC wire»</text><text x="380" y="146" text-anchor="middle" fill="var(--dim)" font-size="13">«gerilim = verilebilecek akım¦voltage = current on offer»</text><text x="135" y="166" text-anchor="middle" fill="var(--dim)" font-size="13">«5 V’u, Rd’yi görünce açar¦gives 5 V once it sees Rd»</text></svg>
+:::
+
+| «Verenin söylediği¦What the source offers» | «Rp (5 V'a)¦Rp (to 5 V)» |
+|---|
+| «USB 2.0'ın verdiği (500 mA)¦what USB 2.0 gives (500 mA)» | 56 kΩ |
+| «5 V'ta 1,5 A¦1.5 A at 5 V» | 22 kΩ |
+| «5 V'ta 3 A¦3 A at 5 V» | 10 kΩ |
+
+- «Kendi kartını çizerken CC1 ve CC2'nin **her birine** ayrı 5,1 kΩ koy. Dirençler unutulursa kart, eski tip prizden gelen kabloyla çalışır (o priz 5 V'u hiç sormadan verir), iki ucu C olan kabloyla ise hiç açılmaz.¦When you draw your own board, give CC1 and CC2 **one 5.1 kΩ each**. If they are forgotten, the board works with a cable from an old-style socket (which gives its 5 V without asking) but stays dead with a cable that has C on both ends.»
+
+- «**Saat:** tam hızda gönderici ±%0,25 doğru olmalıdır. İç RC osilatörle USB, ancak saat bilgisayarın 1 ms'lik çerçevelerine göre düzeltilirse çalışır; bu yüzden USB'li kartların çoğunda bir kristal görürsün.¦**Clock:** at full speed the sender must be accurate to ±0.25%. USB from an internal RC oscillator only works if the clock is corrected with the 1 ms frames of the computer; that is why you find a crystal on most boards with USB.»
+
+:::note
+«USB'si içeride olan kartta çöken program, portu da götürür. Bu yüzden Leonardo türü kartlarda port 1200 baud ile açılıp kapatılınca çip kendini yeniden başlatır ve yükleyiciye geçer. Port hiç görünmüyorsa karttaki reset ya da BOOT düğmesi son çaredir.¦On a board with USB inside, a crashed program takes the port with it. That is why boards like the Leonardo restart into the loader when the port is opened and closed at 1200 baud. If no port shows up at all, the reset or BOOT button on the board is the last resort.»
+:::
+:::end
+
+:::deep «Kartın klavye olsun: HID raporu¦Let your board be a keyboard: the HID report»
+«HID sınıfından bir cihaz, “hangi tuşlar basılı” bilgisini kısa bir **raporla** verir. Basit klavyenin raporu 8 bayttır ve bilgisayar açılırken bile anlaşılır: bir bayt yardımcı tuşlar (Ctrl, Shift…), bir boş bayt, sonra en çok altı tuş numarası. Numara harf değil **tuşun yeridir**; hangi harfin çıkacağına bilgisayardaki klavye düzeni karar verir.¦A device of the HID class tells “which keys are down” in a short **report**. The report of a simple keyboard has 8 bytes and is understood even while a computer is starting: one byte for the helper keys (Ctrl, Shift…), one empty byte, then up to six key numbers. The number is not a letter but the **place of the key**; the keyboard layout in the computer decides which letter appears.»
+
+«Uno'nun ana çipi USB konuşmaz, ama raporu kurabilir. `D2`'ye bas ve değişen baytları izle:¦The main chip of the Uno does not speak USB, but it can build the report. Press `D2` and watch the bytes change:»
+
+:::run D2
+byte report[8];                                // «0: yardımcı tuşlar, 2-7: tuşlar¦0: helper keys, 2-7: keys»
+byte sent[8] = {1};
+
+void setup() {
+  Serial.begin(9600);
+  pinMode(2, INPUT_PULLUP);
+}
+
+void loop() {
+  bool down = digitalRead(2) == LOW;
+  report[0] = down ? 0x02 : 0;                 // «sol Shift¦left Shift»
+  report[2] = down ? 0x04 : 0;                 // «“A” tuşunun numarası¦the number of the A key»
+  if (memcmp(report, sent, 8) != 0) {          // «yalnız değişince söyle¦tell only when it changes»
+    memcpy(sent, report, 8);
+    for (byte b : report) { if (b < 16) Serial.print('0'); Serial.print(b, HEX); Serial.print(' '); }
+    Serial.println(down ? "  «Shift + A basildi¦Shift + A down»" : "  «hepsi birakildi¦all released»");
+  }
+  delay(10);
+}
+:::
+
+- «**Bırakmak da haberdir.** Tuş bırakılınca sıfırlarla dolu bir rapor gitmezse bilgisayar tuşu basılı sanır ve harfi tekrarlar: “aaaaaa”.¦**Letting go is news too.** If no report full of zeros follows, the computer believes the key is still down and repeats the letter: “aaaaaa”.»
+- «Bilgisayar raporu 10 ms'de bir isterse bir tuş vuruşu en çok 10 ms bekler; saniyede en çok 50 bas-bırak geçer.¦If the computer asks every 10 ms, a key waits 10 ms at most, and at most 50 press-and-release pairs pass per second.»
+
+«USB'si içeride olan bir kartta aynı işi kitaplık yapar. Bu program Raspberry Pi Pico için derlendi:¦On a board with USB inside, a library does the same. This program was compiled for a Raspberry Pi Pico:»
+
+```
+#include <Keyboard.h>
+
+void setup() {
+  pinMode(2, INPUT_PULLUP);      // the key
+  pinMode(3, INPUT_PULLUP);      // safety: types only while D3 is tied to GND
+  Keyboard.begin();
+}
+
+void loop() {
+  if (digitalRead(3) == LOW && digitalRead(2) == LOW) {
+    Keyboard.print("Hello");
+    while (digitalRead(2) == LOW) delay(10);
+  }
+  delay(10);
+}
+```
+
+:::warn
+«Klavye olan kart, o anda **açık olan pencereye** yazar; bu bir silme onayı da olabilir. Programa hep bir emniyet pini koy ve başlangıçta hiçbir şey yazdırma. Yoksa durmadan yazan kartı yeniden programlaman bile zorlaşır.¦A board that is a keyboard types into **whatever window is open**, which may be asking whether to delete something. Always add a safety pin, and never type at the start. Otherwise a board that types without end is hard even to reprogram.»
+:::
+
+| «Çip¦Chip» | «Uç nokta (0 dışında)¦Endpoints (besides 0)» | «Uç noktaların belleği¦Memory for the endpoints» |
+|---|
+| ATmega32U4 (Leonardo) | 6 | 832 B |
+| STM32F103 | «programla seçilir¦chosen by program» | «512 B, CAN ile ortak¦512 B, shared with CAN» |
+| RP2040 (Pico) | «15 giriş + 15 çıkış¦15 IN + 15 OUT» | «4096 B, 3840'ı veriye¦4096 B, 3840 for data» |
+| ESP32-S3 (USB OTG) | «6, en çok 5 giriş (0 dahil)¦6, at most 5 IN (0 included)» | «kuyruklar, boyu seçilir¦queues of chosen size» |
+
+«Seri port (3 uç) + klavye (1) + bellek (2) Leonardo'nun altı ucunu tam doldurur; dördüncü bir görev için yer kalmaz.¦Serial port (3 endpoints) + keyboard (1) + memory stick (2) fill the six endpoints of the Leonardo exactly; there is no room for a fourth job.»
+:::end
+
+:::deep «Alıştırmalar ve yanıtları¦Exercises and answers»
+«**Orta.** Bir cihazın listesinde şu kayıt var: `7, 5, 0x81, 3, 8, 0, 10`. Bu kapı ne iş yapar, en çok kaç haber/s taşır?¦**Middle.** The list of a device contains the record `7, 5, 0x81, 3, 8, 0, 10`. What does this door do, and how many messages per second can it carry?»
+
+«**Yanıt.** 7 bayt uzunluğunda, türü 5: uç nokta. 0x81'in en büyük biti 1, yani yön IN, kapı 1. 3 = interrupt. En çok 8 bayt, 10 ms'de bir sorulur: en çok 100 haber/s. 8 baytlık raporu ve sorma aralığıyla bu, tipik bir klavye kapısıdır. Yukarıdaki çözücü programda `CONFIG`'e bu 7 baytı ekle ve kendin gör: `endpoint 1 IN interrupt, bytes 8`.¦**Answer.** 7 bytes long, type 5: an endpoint. The top bit of 0x81 is 1, so the direction is IN and the door is 1. 3 = interrupt. At most 8 bytes, asked every 10 ms: at most 100 messages per second. With its 8-byte report and this interval it is a typical keyboard door. Add these 7 bytes to `CONFIG` in the decoder above and see for yourself: `endpoint 1 IN interrupt, bytes 8`.»
+
+«**Zor.** Uno üç analog girişi saniyede 1000 kez okuyup 115200 baud ile bilgisayara gönderecek. `1023,1023,1023` gibi satırlar sığar mı? Sığmazsa ne yaparsın?¦**Hard.** An Uno is to read three analog inputs 1000 times per second and send them to the computer at 115200 baud. Do lines like `1023,1023,1023` fit? If not, what do you do?»
+
+:::math
+«okuma¦reading»: 3 · 104 µs = 312 µs < 1000 µs     «→ sorun yok¦→ fine»
+«yazı¦text»: 3 · 4 + 2 + 2 = 16 B     →  16 000 B/s > 11 520 B/s     «→ sığmaz¦→ does not fit»
+«ikili¦binary»: 1 «işaret¦marker» + 3 · 2 + 1 CRC = 8 B     →  8000 B/s = «%69¦69 %»     «→ sığar¦→ fits»
+:::
+
+«**Yanıt.** Yazı satırlarında `Serial.println` tampon dolunca bekler ve hız kendiliğinden düşer: 11 520 / 16 = en çok 720 satır/s. Üstelik hata vermez, yalnız zaman ekseni yanlış olur. Simülatörde ölçülen: yazıyla 705, ikili paketle 1000 satır/s. Paketin biçimi [CRC'li paket](lesson:05-04-packet-crc) dersindedir. USB'si içeride olan kartta ikisi de sığar.¦**Answer.** With text lines `Serial.println` waits once the buffer is full, and the rate quietly falls to 11,520 / 16 = 720 lines/s at most; there is no error message, only the time axis is wrong. Measured in the simulator: 705 lines/s as text, 1000 as binary packets. The form of the packet is in the lesson on [packets with a CRC](lesson:05-04-packet-crc). On a board with USB inside both fit.»
+:::end
+
+:::sources
+- USB Implementers Forum, *Universal Serial Bus Specification*, Revision 2.0, «bölüm 4.4, 4.7, 5.3.1, 5.5–5.8 (tablo 5-9), 7.1.5, 7.1.7–7.1.11, 7.2.1, 8.2–8.4 (paketler, CRC), 9.1.2 ve 9.6¦sections 4.4, 4.7, 5.3.1, 5.5–5.8 (table 5-9), 7.1.5, 7.1.7–7.1.11, 7.2.1, 8.2–8.4 (packets, CRC), 9.1.2 and 9.6» <https://www.usb.org/document-library/usb-20-specification>
+- USB Implementers Forum, *Device Class Definition for Human Interface Devices (HID)*, Version 1.11, «ek B.1, F.3¦appendices B.1, F.3» <https://www.usb.org/sites/default/files/documents/hid1_11.pdf>
+- USB Implementers Forum, *HID Usage Tables*, 1.5, «bölüm 10 (tuş numaraları)¦chapter 10 (key numbers)» <https://www.usb.org/sites/default/files/hut1_5.pdf>
+- STMicroelectronics, *AN5225: Introduction to USB Type-C Power Delivery*, Rev 7, «bölüm 4.1, tablo 5 ve 6¦section 4.1, tables 5 and 6» <https://www.st.com/resource/en/application_note/an5225-introduction-to-usb-typec-power-delivery-for-stm32-mcus-and-mpus-stmicroelectronics.pdf>
+- Microchip, *AN1953: Introduction to USB Type-C*, DS00001953A, «bölüm 3 (Rp, Rd, 5 V'un ne zaman açıldığı)¦chapter 3 (Rp, Rd, when the 5 V is switched on)» <https://ww1.microchip.com/downloads/en/appnotes/00001953a.pdf>
+- Microchip, *ATmega16U4/32U4 Data Sheet*, «bölüm 21, 22 (USB)¦chapters 21, 22 (USB)» <https://ww1.microchip.com/downloads/en/DeviceDoc/Atmel-7766-8-bit-AVR-ATmega16U4-32U4_Datasheet.pdf>
+- Raspberry Pi, *RP2040 Datasheet*, «bölüm 4.1¦section 4.1» <https://datasheets.raspberrypi.com/rp2040/rp2040-datasheet.pdf>
+- Espressif, *ESP32-S3 Series Datasheet*, v2.2, «bölüm 4.2.1.7¦section 4.2.1.7» <https://www.espressif.com/sites/default/files/documentation/esp32-s3_datasheet_en.pdf>
+- STMicroelectronics, *STM32F103x8/xB Data Sheet*, DS5319 Rev 20, «bölüm 2.3.20 ve bellek haritası¦section 2.3.20 and memory map» <https://www.st.com/resource/en/datasheet/stm32f103c8.pdf>
+
+- USB Implementers Forum, *Defined Class Codes* <https://www.usb.org/defined-class-codes>
+- Arduino, *ArduinoCore-avr* 1.8.8, firmwares/atmegaxxu2/arduino-usbserial, Descriptors.c; cores/arduino/CDC.cpp, USBCore.cpp; boards.txt (VID/PID) <https://github.com/arduino/ArduinoCore-avr/blob/master/firmwares/atmegaxxu2/arduino-usbserial/Descriptors.c>
+:::

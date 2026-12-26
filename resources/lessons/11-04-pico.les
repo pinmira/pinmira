@@ -1,0 +1,345 @@
+track: families
+title: «RP2040 ve RP2350: pinleri çalan küçük makineler¦RP2040 and RP2350: small machines that play the pins»
+goal: «PIO'nun ne olduğunu, zamanlamayı işlemciden nasıl aldığını anlatır ve küçük bir PIO programını okursun.¦You can explain what PIO is, how it takes the timing off the processor, and read a small PIO program.»
+minutes: 14
+words: PIO = «Pinleri kendi başına süren küçük, programlanabilir birim¦A small programmable unit that drives pins by itself»; «Durum makinesi¦State machine» = «PIO'nun içindeki, 9 çeşit komut bilen küçük yürütücü¦The little worker inside PIO that knows 9 kinds of instruction»; FIFO = «İlk girenin ilk çıktığı kuyruk¦A queue: first in, first out»
+---
+«Müzik kutusunu düşün: silindirin üstündeki çiviler hangi telin ne zaman çalacağını söyler. Sen kurarsın, sonra başka işine bakarsın; müzik şaşmaz. İlk Pico kartının çipi RP2040'ta böyle sekiz küçük kutu vardır. Adı **PIO**.¦Think of a music box: the pins on its cylinder say which note plays when. You wind it up and do something else; the music stays in time. The RP2040, the chip of the first Pico board, has eight such little boxes. They are called **PIO**.»
+
+:::svg
+<svg viewBox="0 0 760 236"><rect x="20" y="50" width="170" height="104" rx="10" fill="var(--side)" stroke="var(--line)"/><rect x="290" y="30" width="230" height="144" rx="10" fill="var(--on)" stroke="var(--accent)" stroke-width="2"/><g fill="var(--side)" stroke="var(--dim)"><rect x="312" y="66" width="186" height="26" rx="4"/><rect x="312" y="98" width="186" height="26" rx="4"/><rect x="312" y="130" width="186" height="26" rx="4"/></g><g fill="var(--ink)" font-size="15" text-anchor="middle"><text x="105" y="94">«İşlemci¦Processor»</text><text x="405" y="54" font-weight="600">«PIO programı¦PIO program»</text></g><g fill="var(--ink)" font-size="14" font-family="Consolas, monospace"><text x="324" y="84">«pini aç, 1 bekle¦pin on, wait 1»</text><text x="324" y="116">«pini kapat, 1 bekle¦pin off, wait 1»</text><text x="324" y="148">«başa dön¦back to the top»</text></g><text x="105" y="118" text-anchor="middle" font-size="13" fill="var(--dim)">«kurar ve bırakır¦winds it up, lets go»</text><g stroke="var(--accent)" stroke-width="2.5" fill="none"><path d="M192 102H282M276 96l7 6-7 6"/><path d="M522 102H566M560 96l7 6-7 6"/></g><path d="M580 118V86H606V118H632V86H658V118H684V86H710V118H736" stroke="var(--live)" stroke-width="3" fill="none"/><text x="237" y="90" text-anchor="middle" font-size="13" fill="var(--dim)">«başlat¦start»</text><text x="658" y="148" text-anchor="middle" font-size="14" fill="var(--ink)">«pin: hep aynı ritim¦pin: always in time»</text><text x="380" y="218" text-anchor="middle" font-size="14" fill="var(--dim)">«İşlemci başka iş yapsa da ritim bozulmaz.¦The rhythm holds even when the processor is busy.»</text></svg>
+:::
+
+## «Neden buna ihtiyaç var?¦Why do we need it?»
+«Bir pini kodla açıp kapatırken araya kesme girerse sinyal gecikir. Yavaş bir LED'de fark etmez; renkli LED şeridi ya da ekran gibi hızlı sinyallerde görüntü bozulur. PIO bu işi işlemcinin elinden alır.¦When code switches a pin and an interrupt comes in between, the signal is late. A slow LED does not mind; with fast signals such as LED strips or displays the picture breaks. PIO takes this job away from the processor.»
+
+## «Uno'da bir PIO kuralım¦Let us build a PIO on the Uno»
+«Aşağıdaki program Uno'da gerçek PIO komutlarını okuyan küçük bir **taklit** çalıştırır. Dizideki sayılar Pico'ya yüklenecek sayıların aynısıdır; yalnız saat çok yavaştır ki gözün yetişsin. D13'teki LED üç kez yanar, sonra bekler.¦The program below runs a small **model** on the Uno that reads real PIO instructions. The numbers in the list are the very ones a Pico would get; only the clock is very slow, so that your eye can follow. The LED on D13 flashes three times, then waits.»
+
+:::run
+// «Gercek PIO komutlari (RP2040 veri sayfasi, bolum 3.4)¦Real PIO instructions (RP2040 data sheet, section 3.4)»
+const unsigned int program[] = {
+  0xE081,   // 0: set pindirs, 1
+  0xE022,   // 1: set x, 2
+  0xE101,   // 2: set pins, 1 [1]
+  0xE100,   // 3: set pins, 0 [1]
+  0x0042,   // 4: jmp x--, 2
+  0xEF00,   // 5: set pins, 0 [15]
+  0x0001,   // 6: jmp 1
+};
+const unsigned long CYCLE_MS = 100;   // «bir PIO darbesi (gercekte 125 MHz'te 8 ns)¦one PIO cycle (in reality 8 ns at 125 MHz)»
+byte pc = 0, x = 0, waiting = 0;
+
+void pioCycle() {
+  if (waiting > 0) { waiting--; return; }
+  unsigned int op = program[pc];
+  byte kind = op >> 13;               // «ustteki 3 bit: komut turu¦top 3 bits: kind of instruction»
+  byte hold = (op >> 8) & 31;         // «sonraki 5 bit: ek bekleme¦next 5 bits: extra wait»
+  byte what = (op >> 5) & 7;          // «sonraki 3 bit: hedef ya da kosul¦next 3 bits: target or condition»
+  byte value = op & 31;               // «son 5 bit: deger ya da adres¦last 5 bits: value or address»
+  Serial.print(pc);
+  pc++;
+  if (kind == 7) {                    // SET
+    if (what == 0) digitalWrite(13, value & 1);
+    if (what == 1) x = value;
+    if (what == 4) pinMode(13, value & 1 ? OUTPUT : INPUT);
+    Serial.print(F(": SET "));
+    Serial.println(value);
+  } else if (kind == 0) {             // JMP
+    bool jump = what == 0 || (what == 2 && x > 0);
+    if (what == 2) x--;
+    if (jump) pc = value;
+    Serial.println(jump ? F(": «JMP, atladi¦JMP, taken»") : F(": «JMP, atlamadi¦JMP, not taken»"));
+  }
+  waiting = hold;
+}
+
+void setup() { Serial.begin(115200); }
+
+void loop() {
+  static unsigned long last = 0;
+  if (millis() - last >= CYCLE_MS) {
+    last += CYCLE_MS;
+    pioCycle();
+  }
+}
+:::
+
+:::task
+«Üç yanıp sönmeyi beşe çıkar. Tek bir sayıyı değiştirmen yeter; hangisi ve yeni değeri ne? (`set x, 2` üç tur demektir, çünkü sayı sıfıra kadar iner.)¦Turn three flashes into five. Changing one number is enough: which one, and what is its new value? (`set x, 2` means three rounds, because it counts down to zero.)»
+:::
+
+## «Sık yapılan hatalar¦Common mistakes»
+| «Belirti¦Symptom» | «Neden¦Cause» | «Çare¦Cure» |
+|---|
+| «`set x, 5` yazdın, LED beş değil altı kez yandı.¦You wrote `set x, 5`, and the LED flashed six times, not five.» | «`jmp x--` sıfıra kadar iner ve sıfırda da bir tur vardır.¦`jmp x--` counts down to zero, and zero is a round as well.» | «Tur sayısının bir eksiğini yaz.¦Write one less than the number of rounds.» |
+| «Pico bilgisayarda disk gibi görünmüyor.¦The Pico does not show up as a disk on the computer.» | «BOOTSEL düğmesi, kablo **takılırken** basılı değildi.¦The BOOTSEL button was not held **while** the cable was plugged in.» | «Kabloyu çek, düğmeye bas, kabloyu tak, sonra bırak.¦Unplug, hold the button, plug in, then let go.» |
+| «Gerçek PIO programı çalışıyor ama pin kıpırdamıyor.¦The real PIO program runs, but the pin does not move.» | «Pin hâlâ işlemcinindir; PIO'ya verilmemiş.¦The pin still belongs to the processor; it was not handed to PIO.» | «`pio_gpio_init(pio0, PIN);` satırını ekle.¦Add the line `pio_gpio_init(pio0, PIN);`.» |
+| «`EEPROM.write` ile yazdığın sayı elektrik gidince kayboluyor.¦A number written with `EEPROM.write` is lost when the power goes.» | «Pico'da gerçek EEPROM yoktur; sayı henüz yalnız RAM'dedir.¦A Pico has no real EEPROM; so far the number is only in RAM.» | «Sonunda `EEPROM.commit();` çağır.¦Call `EEPROM.commit();` at the end.» |
+
+:::quiz «PIO bir sinyal üretirken işlemci uzun bir hesaba dalarsa ne olur?¦What happens if the processor starts a long calculation while PIO makes a signal?»
+- [x] «Sinyal bozulmaz.¦The signal is not disturbed.» => «Evet. PIO'nun kendi komut belleği ve kendi saat bölücüsü vardır.¦Yes. PIO has its own instruction memory and its own clock divider.»
+- [ ] «Sinyal hesap bitene kadar durur.¦The signal stops until the calculation is done.» => «Bu, pini kodla sürerken olur; PIO bunun için vardır.¦That happens when code drives the pin; PIO exists to avoid it.»
+- [ ] «İşlemci hesabı yarıda keser.¦The processor breaks off its calculation.» => «PIO işlemciyi bölmez; yalnız veri bittiğinde isterse haber verir.¦PIO does not disturb the processor; it may signal when it runs out of data.»
+:::
+
+:::quiz «Bir RP2040'ta PIO'nun yapamayacağı iş hangisi?¦Which job can PIO not do on an RP2040?»
+- [ ] «Bir seri port daha eklemek¦Adding one more serial port» => «Bu, PIO'nun en yaygın kullanımlarındandır.¦That is one of its most common uses.»
+- [x] «Sıcaklık değerlerinin ortalamasını almak¦Averaging temperature readings» => «Doğru. PIO toplama komutu bilmez; bit taşır, pin sürer, bekler. Hesap işlemcinindir.¦Right. PIO has no add instruction; it moves bits, drives pins and waits. Arithmetic is for the processor.»
+- [ ] «İşlemci meşgulken LED şeridine veri göndermek¦Sending data to an LED strip while the processor is busy» => «Tam da bunun için yapılmıştır.¦This is what it was made for.»
+:::
+
+## «Kısaca¦In short»
+- «PIO, pinleri işlemciden bağımsız süren küçük bir makinedir.¦PIO is a little machine that drives pins without the processor.»
+- «Her komut bir darbe sürer; istersen bekleme eklersin.¦Every instruction takes one cycle, and you can add waiting.»
+- «İşlemci sayıları kuyruğa koyar, PIO sırayla alır.¦The processor puts numbers into a queue, and PIO takes them in order.»
+- «PIO hesap yapmaz; hesap işlemcinindir.¦PIO does no arithmetic; that is the job of the processor.»
+
+«Python mu yazıyorsun? Aynı konu MicroPython ile: [MicroPython: kartla doğrudan konuş](lesson:14-01-first-program).¦Do you write Python? The same subject in MicroPython: [MicroPython: talk to the board directly](lesson:14-01-first-program).»
+
+:::deep «PIO'nun zamanlaması ve saat bölücü¦Timing of PIO and the clock divider»
+«Bir PIO bloğunda dört durum makinesi ve ortak **32 komutluk** bellek vardır; RP2040'ta iki blok bulunur. Her komut, beklemeye düşmedikçe tam **1 darbe** sürer; köşeli parantezdeki sayı 31'e kadar ek bekleme koyar. Bu yüzden dalganın her kenarı önceden bellidir.¦A PIO block has four state machines that share a memory of **32 instructions**; the RP2040 has two blocks. Unless it stalls, every instruction takes exactly **1 cycle**, and the number in square brackets adds up to 31 more. So every edge of the wave is known in advance.»
+
+:::svg
+<svg viewBox="0 0 760 214"><g stroke="var(--line)"><path d="M100 76V160"/><path d="M160 76V160"/><path d="M220 76V160"/><path d="M280 76V160"/><path d="M340 76V160"/><path d="M400 76V160"/><path d="M460 76V160"/><path d="M520 76V160"/><path d="M580 76V160"/><path d="M640 76V160"/><path d="M700 76V160"/></g><path d="M100 140V100H220V140H400V100H520V140H700" stroke="var(--live)" stroke-width="3" fill="none"/><g fill="var(--on)" stroke="var(--accent)"><rect x="101" y="40" width="118" height="30" rx="5"/><rect x="221" y="40" width="118" height="30" rx="5"/><rect x="341" y="40" width="58" height="30" rx="5"/><rect x="401" y="40" width="118" height="30" rx="5"/><rect x="521" y="40" width="118" height="30" rx="5"/><rect x="641" y="40" width="58" height="30" rx="5"/></g><g font-size="13" fill="var(--ink)" text-anchor="middle"><text x="160" y="60">set 1 [1]</text><text x="280" y="60">set 0 [1]</text><text x="370" y="60">jmp</text><text x="460" y="60">set 1 [1]</text><text x="580" y="60">set 0 [1]</text><text x="670" y="60">jmp</text></g><text x="88" y="125" text-anchor="end" font-size="14" fill="var(--ink)">pin</text><g font-size="14" fill="var(--dim)" text-anchor="middle"><text x="130" y="180">1</text><text x="190" y="180">2</text><text x="250" y="180">3</text><text x="310" y="180">4</text><text x="370" y="180">5</text><text x="430" y="180">1</text><text x="490" y="180">2</text><text x="550" y="180">3</text><text x="610" y="180">4</text><text x="670" y="180">5</text><text x="400" y="204">«saat darbesi: bir tur = 5 darbe¦clock cycles: one round = 5 cycles»</text></g></svg>
+:::
+
+«Hızı saat bölücü ayarlar: 16 bit tam, 8 bit kesirli kısım. Seri portta bit başına 8 darbe kullanan bir program için 115200 baud, 125 MHz'te:¦The speed is set by the clock divider: 16 bits of whole and 8 bits of fraction. For a serial program with 8 cycles per bit, 115200 baud from 125 MHz:»
+
+:::math
+div = 125 000 000 / (8 × 115 200) = «135,634¦135.634»  →  135 + 162/256 = «135,6328¦135.6328»
+«hız¦rate» = 125 000 000 / (8 × «135,6328¦135.6328») = 115 «200,7¦200.7» baud   («hata¦error» ≈ «%0,0006¦0.0006 %»)
+:::
+
+«Kesirli bölme ortalamada doğrudur ama bazı darbeleri bir saat uzatır. Bölen küçükse bu titreme önemli olur; o zaman tam sayı bölen seç ya da sistem saatini değiştir. Aynı sebeple veri sayfası hızlı seri hatlarda 300'ün katları yerine 1 Mbaud'un tam katlarını ya da tam bölümlerini önerir.¦A fractional divider is right on average but makes some cycles one clock longer. With a small divider this jitter matters; choose a whole number or change the system clock. For the same reason the data sheet recommends even divisions or multiples of 1 Mbaud for fast serial lines rather than multiples of 300.»
+
+- «**Darboğaz veri akışıdır.** Her yönde 4 sözcüklük FIFO vardır. İşlemci yetişemezse durum makinesi `out` ya da `pull` komutunda **durur**; çıkış son düzeyinde kalır. Kesintisiz akış için DMA kullanılır.¦**The bottleneck is the flow of data.** Each direction has a FIFO of 4 words. If the processor is late, the state machine **stalls** at `out` or `pull` and the pin keeps its last level. DMA keeps the stream going.»
+- «**32 komut küçüktür.** Dört makine aynı programı paylaşabilir (örneğin dört LED şeridi); dört ayrı büyük program sığmaz.¦**32 instructions are few.** Four machines can share one program (four LED strips, for example); four different big programs do not fit.»
+:::end
+
+:::deep «Baştan sona bir örnek: uzaktan kumanda ışığı¦An example from start to end: the light of a remote control»
+«Birçok televizyon kumandası, gözün görmediği bir ışığı saniyede 38 000 kez yakıp söndürür ve bunu kısa **demetler** hâlinde yollar. İşlemci bunu kodla yaparsa başka iş yapamaz. İşi bölelim: işlemci yalnız “kaç kez” der, gerisini PIO yapar.¦Many television remotes switch a light that the eye cannot see on and off 38,000 times a second and send it in short **bursts**. A processor that did this in code could do nothing else. Let us divide the job: the processor only says “how many times”, and PIO does the rest.»
+
+:::svg
+<svg viewBox="0 0 760 196"><rect x="16" y="56" width="128" height="58" rx="8" fill="var(--side)" stroke="var(--line)"/><g fill="var(--on)" stroke="var(--accent)" stroke-width="1.5"><rect x="218" y="60" width="46" height="50" rx="4"/><rect x="268" y="60" width="46" height="50" rx="4"/></g><g fill="none" stroke="var(--dim)" stroke-width="1.5" stroke-dasharray="4 4"><rect x="318" y="60" width="46" height="50" rx="4"/><rect x="368" y="60" width="46" height="50" rx="4"/></g><rect x="488" y="56" width="112" height="58" rx="8" fill="var(--on)" stroke="var(--accent)" stroke-width="2"/><path d="M618 102V70H624V102H632V70H638V102H646V70H652V102H688V70H694V102H702V70H708V102H716V70H722V102H744" stroke="var(--live)" stroke-width="2.5" fill="none"/><g stroke="var(--accent)" stroke-width="2.5" fill="none"><path d="M148 85H208M202 79l7 6-7 6"/><path d="M420 85H480M474 79l7 6-7 6"/></g><g font-size="15" fill="var(--ink)" text-anchor="middle"><text x="80" y="90">«İşlemci¦Processor»</text><text x="241" y="90">341</text><text x="291" y="90">341</text><text x="544" y="90">PIO</text></g><g font-size="13" fill="var(--dim)" text-anchor="middle"><text x="178" y="72">put</text><text x="450" y="72">pull</text><text x="316" y="44">«kuyruk: 4 sözcük¦queue: 4 words»</text><text x="680" y="44">«demetler¦bursts»</text></g><text x="80" y="140" text-anchor="middle" font-size="13" fill="var(--bad)">«doluysa bekler¦waits if it is full»</text><text x="544" y="140" text-anchor="middle" font-size="13" fill="var(--bad)">«boşsa bekler¦waits if it is empty»</text><text x="380" y="180" text-anchor="middle" font-size="14" fill="var(--dim)">«Kuyrukta sayı oldukça işlemci serbesttir.¦The processor is free as long as numbers are in the queue.»</text></svg>
+:::
+
+«**1. Dalgayı darbelere böl.** Işık sürenin yaklaşık üçte birinde yansın: 26 darbenin 9'unda açık, 17'sinde kapalı.¦**1. Divide the wave into cycles.** The light shall be on for about a third of the time: 9 of 26 cycles on, 17 off.»
+
+| «Komut¦Instruction» | «Sayı¦Number» | «Süre¦Time» | «Ne yapar?¦What it does» |
+|---|
+| `pull block` | 0x80A0 | 1 | «kuyruktan bir sözcük alır; boşsa bekler¦takes a word from the queue; waits if empty» |
+| `mov x, osr` | 0xA027 | 1 | «onu sayaca koyar¦puts it into the counter» |
+| `set pins, 1 [8]` | 0xE801 | 1 + 8 = 9 | «ışık açık¦light on» |
+| `set pins, 0 [15]` | 0xEF00 | 1 + 15 = 16 | «ışık kapalı¦light off» |
+| `jmp x--, 2` | 0x0042 | 1 | «sayaç bitene kadar 2 numaralı komuta döner¦goes back to instruction 2 until the counter is used up» |
+
+«**2. Saati hesapla** (sistem saati 125 MHz iken):¦**2. Calculate the clock** (with a system clock of 125 MHz):»
+
+:::math
+26 × 38 000 = 988 000 «darbe/s¦cycles/s»        div = 125 000 000 / 988 000 = «126,518¦126.518»  →  126 + 133/256
+«gerçek¦real»: 125 000 000 / («126,5195¦126.5195» × 26) = «37 999,6¦37,999.6» Hz
+«9 ms'lik demet¦a burst of 9 ms»:  38 000 × «0,009¦0.009» = 342 «tur¦rounds»  →  341 «yaz¦is written»
+:::
+
+«**3. Önce yavaş dene.** Uno'daki taklit bu beş sayıyı yaklaşık on bin kat yavaş yürütür ve kuyruğu da taklit eder. İlk iki sözcük hazırdır; kuyruk boşalınca makine `PULL` komutunda **bekler**. Kutuya 1–9 arası bir rakam yaz: o kadar kez yanar. Arka arkaya altı rakam gönderirsen kuyruğun dolduğunu görürsün.¦**3. Try it slowly first.** The model on the Uno runs these five numbers about ten thousand times slower and imitates the queue as well. Two words are waiting at the start; when the queue is empty, the machine **waits** at `PULL`. Type a digit from 1 to 9 and it flashes that often. Send six digits in a row to see the queue fill up.»
+
+:::run
+const unsigned int program[] = {
+  0x80A0,   // 0: pull block
+  0xA027,   // 1: mov x, osr
+  0xE801,   // 2: set pins, 1 [8]
+  0xEF00,   // 3: set pins, 0 [15]
+  0x0042,   // 4: jmp x--, 2
+};
+const byte LENGTH = sizeof(program) / sizeof(program[0]);
+const unsigned long CYCLE_MS = 10;     // «bir PIO darbesi (gercekte yaklasik 1 us)¦one PIO cycle (about 1 us in reality)»
+
+unsigned long queue[4];                // «islemciden makineye giden kuyruk¦the queue from the processor to the machine»
+byte used = 0, pc = 0, waiting = 0;
+unsigned long x = 0, osr = 0;
+bool stalled = false;
+
+bool put(unsigned long word) {
+  if (used == 4) return false;         // «dolu¦full»
+  queue[used++] = word;
+  return true;
+}
+
+void pioCycle() {
+  if (waiting > 0) { waiting--; return; }
+  unsigned int op = program[pc];
+  byte kind = op >> 13, what = (op >> 5) & 7, value = op & 31;
+  byte next = (pc + 1) % LENGTH;
+  if (kind == 4) {                     // PULL
+    if (used == 0) {
+      if (!stalled) Serial.println(F("«PULL: kuyruk bos, bekliyor¦PULL: queue empty, waiting»"));
+      stalled = true;
+      return;                          // «ayni komutta kal¦stay at the same instruction»
+    }
+    stalled = false;
+    osr = queue[0];
+    used--;
+    for (byte i = 0; i < used; i++) queue[i] = queue[i + 1];
+    Serial.print(F("«PULL: gelen ¦PULL: got »"));
+    Serial.println(osr);
+  }
+  if (kind == 5) x = osr;              // MOV
+  if (kind == 7) digitalWrite(13, value & 1);   // SET
+  if (kind == 0) {                     // JMP
+    Serial.print('.');
+    if (what == 2 && x-- > 0) next = value;
+    else Serial.println();
+  }
+  pc = next;
+  waiting = (op >> 8) & 31;
+}
+
+void setup() {
+  Serial.begin(115200);
+  pinMode(13, OUTPUT);
+  put(1);                              // «2 tur¦2 rounds»
+  put(4);                              // «5 tur¦5 rounds»
+}
+
+void loop() {
+  static unsigned long last = 0;
+  if (millis() - last >= CYCLE_MS) {
+    last += CYCLE_MS;
+    pioCycle();
+  }
+  if (Serial.available()) {
+    char c = Serial.read();
+    if (c >= '1' && c <= '9' && !put(c - '1')) Serial.println(F("«kuyruk dolu¦queue full»"));
+  }
+}
+:::
+
+«**4. Gerçek Pico'ya koy** (derlendi, kartta denenmedi). Kullanılan çekirdek Pico'yu 200 MHz ile çalıştırır; kod bu yüzden böleni çipin gerçek saatinden hesaplar (202 + 110/256). GPIO15'e 330 Ω dirençle bir kızılötesi LED bağlanır:¦**4. Put it on a real Pico** (compiled, not tried on a board). The core used here runs the Pico at 200 MHz, so the code calculates the divider from the real clock of the chip (202 + 110/256). An infrared LED with a 330 Ω resistor goes to GPIO15:»
+
+```
+#include <hardware/pio.h>
+#include <hardware/clocks.h>
+
+const uint16_t code[] = { 0x80A0, 0xA027, 0xE801, 0xEF00, 0x0042 };
+const pio_program_t carrier = { .instructions = code, .length = 5, .origin = -1, .pio_version = 0 };
+const uint PIN = 15;
+int sm;
+
+void setup() {
+  int offset = pio_add_program(pio0, &carrier);
+  sm = pio_claim_unused_sm(pio0, true);
+  pio_sm_config c = pio_get_default_sm_config();
+  sm_config_set_set_pins(&c, PIN, 1);
+  sm_config_set_wrap(&c, offset, offset + 4);
+  sm_config_set_clkdiv(&c, clock_get_hz(clk_sys) / (38000.0f * 26));
+  pio_gpio_init(pio0, PIN);
+  pio_sm_set_consecutive_pindirs(pio0, sm, PIN, 1, true);   // «çıkış¦output»
+  pio_sm_init(pio0, sm, offset, &c);
+  pio_sm_set_enabled(pio0, sm, true);
+}
+
+void loop() {
+  pio_sm_put_blocking(pio0, sm, 342 - 1);   // «9 ms'lik bir demet¦one burst of 9 ms»
+  delay(100);
+}
+```
+
+«Bu bir kumandanın tamamı değildir: gerçek kumanda, demetlerin ve aralarındaki sessizliğin süresiyle bitleri anlatır. Sessizliği de PIO'ya saydırmak için ikinci bir sayaç döngüsü eklenir.¦This is not a whole remote control: a real one tells bits by the lengths of the bursts and of the silence between them. To let PIO count the silence too, add a second counting loop.»
+:::end
+
+:::deep «Pico'da gerçek kod ve RP2350'nin farkları¦The real code for a Pico and what RP2350 changes»
+«Aynı komutlar bu kez gerçek PIO'ya yüklenir (rp2040 çekirdeği ile Pico için derlendi). Bölen burada da gerçek saatten hesaplanır. En büyük bölen 65536'dır; 125 MHz'te bile bu 1907 Hz eder ve programı gözle görülecek kadar yavaşlatmaz. Çıkışa osiloskop ya da mantık çözümleyici bağla.¦The same instructions, this time loaded into the real PIO (compiled for the Pico with the rp2040 core). Here too the divider is calculated from the real clock. The largest divider is 65536; even from 125 MHz that gives 1907 Hz, still too fast for the eye. Connect an oscilloscope or a logic analyser.»
+
+```
+#include <hardware/pio.h>
+#include <hardware/clocks.h>
+
+const uint16_t code[] = { 0xE081, 0xE022, 0xE101, 0xE100, 0x0042, 0xEF00 };
+const pio_program_t flash3 = { .instructions = code, .length = 6, .origin = -1, .pio_version = 0 };
+const uint PIN = 15;
+
+void setup() {
+  int offset = pio_add_program(pio0, &flash3);          // «JMP adreslerini de kaydırır¦also moves the JMP addresses»
+  int sm = pio_claim_unused_sm(pio0, true);
+  pio_sm_config c = pio_get_default_sm_config();
+  sm_config_set_set_pins(&c, PIN, 1);                   // «SET komutu bu pine gider¦SET drives this pin»
+  sm_config_set_wrap(&c, offset + 1, offset + 5);       // «5'ten sonra 1'e bedava dönüş¦free return from 5 to 1»
+  sm_config_set_clkdiv(&c, clock_get_hz(clk_sys) / 1e6f); // «1 darbe = 1 µs¦one cycle = 1 µs»
+  pio_gpio_init(pio0, PIN);
+  pio_sm_init(pio0, sm, offset, &c);
+  pio_sm_set_enabled(pio0, sm, true);
+}
+
+void loop() {}                                          // «işlemci serbest¦the processor is free»
+```
+
+| | RP2040 | RP2350 |
+|---|
+| «Çekirdek¦Cores» | «2 × Cortex-M0+, 133 MHz (çekirdek gerilimi 1,15 V ise 200)¦2 × Cortex-M0+, 133 MHz (200 with a core supply of 1.15 V)» | «2 × Cortex-M33 (küsurat birimli) ya da 2 × Hazard3 (RISC-V), 150 MHz¦2 × Cortex-M33 (with FPU) or 2 × Hazard3 (RISC-V), 150 MHz» |
+| RAM | 264 KB | 520 KB |
+| «PIO durum makinesi¦PIO state machines» | 2 × 4 = 8 | 3 × 4 = 12 |
+| «Güvenlik¦Security» | – | «imzalı açılış, OTP, TrustZone¦signed boot, OTP, TrustZone» |
+| «En düşük uyku¦Lowest sleep» | «0,18¦0.18» mA (DORMANT) | «188 µW (P1.7) ≈ 57 µA, 3,3 V¦188 µW (P1.7) ≈ 57 µA, 3.3 V» |
+
+- «**Uyku:** DORMANT'ta bütün saatler durur; öteki kipler ve öteki çipler [uyku kipleri](lesson:11-09-sleep-modes) dersindedir.¦**Sleep:** in DORMANT all clocks stop; the other modes and the other chips are in the lesson on [sleep modes](lesson:11-09-sleep-modes).»
+- «**Program Flash'ı çipin dışındadır.** Kod 16 KB önbellekten çalışır; önbellekte olmayan satır QSPI hattından gelir ve süre oynar. Zamanı önemli bir kesmeyi `__not_in_flash_func` ile RAM'e koy.¦**The program Flash is outside the chip.** Code runs from a 16 KB cache; a line that is not there comes over QSPI and the time varies. Put a time-critical interrupt into RAM with `__not_in_flash_func`.»
+- «**RP2350'nin A2 sürümünde E9 hatası:** giriş yapılan bir pin orta düzeyde kalırsa yaklaşık 120 µA sızdırır ve 2,2 V dolayında asılı kalır; çipin iç pull-down direnci bunu yenemez. Çözüm: dışarıya 8,2 kΩ ya da daha küçük bir pull-down.¦**Erratum E9 of RP2350 stepping A2:** an input left between the two levels leaks about 120 µA and hangs near 2.2 V; the internal pull-down is too weak to win. Cure: an external pull-down of 8.2 kΩ or less.»
+:::end
+
+:::deep «Uno'dan Pico'ya geçerken neler değişir?¦What changes on the way from an Uno to a Pico?»
+| | Uno (ATmega328P) | Pico (RP2040) |
+|---|
+| «Pin gerilimi¦Pin voltage» | 5 V | «3,3 V; 5 V verme¦3.3 V; never give it 5 V» |
+| «Bütün pinlerin toplam akımı¦Current of all pins together» | «200 mA (mutlak sınır)¦200 mA (absolute limit)» | «50 mA¦50 mA» |
+| `int` | 16 bit | 32 bit |
+| ADC | 10 bit | «12 bit okur, etkin çözünürlüğü 8,7 bit¦reads 12 bits, effective resolution 8.7 bits» |
+| EEPROM | «1 KB, çipte¦1 KB on the chip» | «yok; Flash'ta 4 KB ile taklit edilir¦none; imitated with 4 KB of Flash» |
+| «Çekirdek¦Cores» | 1 | 2 |
+
+- «**Toplam akım kolayca unutulur.** Uno'da her biri 10 mA çeken on LED (100 mA) sınırın altındadır; aynı devre Pico'da sınırın iki katıdır. Pico'da LED başına 2–4 mA seç ya da LED'leri transistörle sür.¦**The total current is easily forgotten.** Ten LEDs with 10 mA each (100 mA) stay below the limit on an Uno; the same circuit is twice the limit of a Pico. Use 2–4 mA for each LED there or drive them with transistors.»
+- «**12 bit yazar, 8,7 bit ölçer.** Veri sayfası etkin bit sayısını 8,7 verir; ayrıca 512, 1536, 2560 ve 3584 değerlerinde basamak hatası büyür (RP2040-E11). Ortalama almak gürültüyü azaltır, bu dört basamağı düzeltmez.¦**It writes 12 bits and measures 8.7.** The data sheet gives 8.7 effective bits, and at the values 512, 1536, 2560 and 3584 the step error peaks (RP2040-E11). Averaging lowers the noise but does not repair these four steps.»
+- «**Flash'taki EEPROM çabuk yıpranır.** Çekirdeğin belgesi, yazma ömrünün gerçek EEPROM'unki kadar olmadığını yazar. Her saniye `commit()` çağırma; yalnız değer değişince yaz.¦**The EEPROM in Flash wears out sooner.** The documentation of the core says that it does not stand as many writes as a real EEPROM. Do not call `commit()` every second; write only when the value has changed.»
+- «**İkinci çekirdek bir işlevle açılır.** `setup1` ve `loop1` yazman yeter; kod ikinci çekirdekte yürür:¦**The second core opens with one function.** Write `setup1` and `loop1`, and that code runs on the second core:»
+
+```
+volatile uint32_t rounds = 0;
+
+void setup() { Serial.begin(115200); }
+
+void loop() {                    // «birinci çekirdek: saniyede bir rapor¦first core: a report every second»
+  uint32_t before = rounds;
+  delay(1000);
+  Serial.println(rounds - before);
+}
+
+void setup1() {}
+
+void loop1() { rounds++; }       // «ikinci çekirdek: hiç durmadan sayar¦second core: counts without a pause»
+```
+
+«Bu kod Pico için derlendi. Burada tek bir sayıyı yalnız **bir** çekirdek yazdığı için sorun çıkmaz. İki çekirdek aynı değişkeni artırırsa sayımlar kaybolur: [yarış](lesson:09-06-race). İki çekirdekli kipte 8 KB'lik yığın da ikiye bölünür; çekirdek başına 4 KB kalır.¦This code was compiled for the Pico. It is safe because only **one** core writes the number. If both cores increase the same variable, counts get lost: see [the race](lesson:09-06-race). With two cores the stack of 8 KB is split as well, which leaves 4 KB for each.»
+:::end
+
+:::deep «Alıştırmalar ve yanıtları¦Exercises and answers»
+«**Orta.** 0xE301 hangi PIO komutudur ve kaç darbe sürer? Sonra `set pins, 0 [7]` komutunu sayıya çevir.¦**Middle.** Which PIO instruction is 0xE301, and how many cycles does it take? Then turn `set pins, 0 [7]` into a number.»
+
+:::math
+0xE301 = 111 00011 000 00001   →   SET,  «bekleme¦wait» 3,  pins,  1   =   set pins, 1 [3]   →   1 + 3 = 4 «darbe¦cycles»
+set pins, 0 [7]   =   111 00111 000 00000   =   0xE700
+:::
+
+«**Zor.** 125 MHz sistem saatinden, sürenin %25'inde açık olan 1 MHz'lik bir dalga üret. Hiçbir kenar titremesin. Mümkün mü?¦**Hard.** From a system clock of 125 MHz make a wave of 1 MHz that is on for 25 % of the time. No edge may jitter. Is it possible?»
+
+«**Yanıt.** Bir dalga 125 sistem darbesidir ve dörtte biri 31,25 eder. Kenar yalnız bir sistem darbesinde olabilir; demek ki 125 MHz'te **tam** %25 hiçbir bölenle çıkmaz. En yakını, bölen 1 ile 31 darbe açık, 94 darbe kapalıdır: %24,8 (`set pins, 1 [30]`, sonra `[31]`, `[31]` ve `[29]` beklemeli üç `set pins, 0`). İki komutla yetinen çözüm bölen 5 ile 25 darbenin 6'sıdır: `set pins, 1 [5]`, `set pins, 0 [18]`; dolu oran %24.¦**Answer.** One wave is 125 system clocks, and a quarter of it is 31.25. An edge can fall only on a system clock, so from 125 MHz no divider gives **exactly** 25 %. The nearest is 31 clocks on and 94 off with a divider of 1, that is 24.8 % (`set pins, 1 [30]`, then three times `set pins, 0` with the waits `[31]`, `[31]` and `[29]`). Two instructions are enough for 6 of 25 cycles with a divider of 5: `set pins, 1 [5]`, `set pins, 0 [18]`, on for 24 % of the time.»
+
+«Peki 8 + 24 = 32 PIO darbesi (`0xE701`, `0xF700`) ve bölen 125 / 32 = 3,90625? Küsuratlı bölen burada **titretmez**: küsur 29/32'dir, 32 darbede tam sayıya tamamlanır ve her dalga aynı yerden başlar. Açık süre her dalgada aynıdır, 31 ya da 32 sistem darbesi. Kenarlar, ancak küsurların toplamı dalganın sonunda tam sayı olmuyorsa oynar; kumanda örneği öyledir (bir dalga 3289 ya da 3290 darbe). Tam %25 istiyorsan saati değiştir: 200 MHz'te bir dalga 200 darbedir; bölen 50 ile `set pins, 1` ve `set pins, 0 [2]` yeter. (Titreme, veri sayfasındaki bölücü kuralı bilgisayarda canlandırılarak hesaplandı.)¦And 8 + 24 = 32 PIO cycles (`0xE701`, `0xF700`) with a divider of 125 / 32 = 3.90625? Here the fractional divider does **not** jitter: the fraction is 29/32, it adds up to a whole number after 32 cycles, and every wave starts at the same place. The time on is the same in every wave, 31 or 32 system clocks. Edges move only if the fractions do not add up to a whole number at the end of the wave, as in the example of the remote control (one wave is 3289 or 3290 clocks). If it has to be exactly 25 %, change the clock: at 200 MHz a wave is 200 clocks, and with a divider of 50 `set pins, 1` and `set pins, 0 [2]` are enough. (The jitter was calculated by simulating the rule of the divider in the data sheet.)»
+:::end
+
+:::sources
+- Raspberry Pi, *RP2040 Datasheet*, «bölüm 3.1–3.5 (PIO), 2.6.3 (XIP), 2.15.3 (saat), 4.9.3–4.9.4 (ADC), 5.5.3.4 (Tablo 646), 5.7.2¦sections 3.1–3.5 (PIO), 2.6.3 (XIP), 2.15.3 (clocks), 4.9.3–4.9.4 (ADC), 5.5.3.4 (table 646), 5.7.2» <https://datasheets.raspberrypi.com/rp2040/rp2040-datasheet.pdf>
+- Raspberry Pi, *RP2350 Datasheet*, «bölüm 1, 14.9.7.2, ek D.5.1 (RP2350-E9)¦chapter 1, section 14.9.7.2, appendix D.5.1 (RP2350-E9)» <https://datasheets.raspberrypi.com/rp2350/rp2350-datasheet.pdf>
+- Raspberry Pi, *Raspberry Pi Pico Datasheet*, «bölüm 4.1 (BOOTSEL)¦section 4.1 (BOOTSEL)» <https://datasheets.raspberrypi.com/pico/pico-datasheet.pdf>
+- E. F. Philhower, *Arduino-Pico Documentation*, EEPROM Library, Multicore Processing <https://arduino-pico.readthedocs.io/en/latest/multicore.html>
+- Microchip, *ATmega48A/PA/88A/PA/168A/PA/328/P Data Sheet*, DS40002061B, «bölüm 29.1¦section 29.1» <https://ww1.microchip.com/downloads/en/DeviceDoc/ATmega48A-PA-88A-PA-168A-PA-328-P-DS-DS40002061B.pdf>
+:::

@@ -1,0 +1,348 @@
+group: «I2C (Wire)¦I2C (Wire)»
+---
+# Wire
+«Kartın I2C hattı: iki telle (SDA, SCL) birçok sensör ve ekranla konuşur. Her cihazın bir adresi vardır.¦The I2C bus of the board: two wires (SDA, SCL) for many sensors and displays. Every device has an address.»
+use: #include <Wire.h>
+use: Wire.begin()
+code:
+#include <Wire.h>
+
+void setup() {
+  Serial.begin(9600);
+  Wire.begin();
+  Wire.beginTransmission(0x27);
+  Serial.println(Wire.endTransmission() == 0 ? "found" : "nobody");
+}
+
+void loop() {
+}
+:end
+trap: «Aynı adresli iki cihaz birbirini bozar. Çoğu modülde adresi değiştiren bir köprü ya da pin vardır.¦Two devices with the same address disturb each other. Most modules have a bridge or pin to change the address.»
+boards: «ESP32'de ikinci hat için `Wire1` vardır.¦ESP32 has `Wire1` for a second bus.»
+see: Wire.begin Wire.beginTransmission Wire.requestFrom SPI Stream
+lesson: 05-02-i2c
+# Wire.begin
+«I2C hattını açar; iki telle birçok sensör ve ekranla konuşulur.¦Opens the I2C bus, which talks to many sensors and displays over two wires.»
+use: Wire.begin()
+use: Wire.begin(address)
+param: address = «yalnız kart hattın **cihaz** tarafı olacaksa: kendi adresi, 8-119¦only when the board is a **device** on the bus: its own address, 8-119»
+code:
+#include <Wire.h>
+
+void setup() {
+  Serial.begin(9600);
+  Wire.begin();
+  for (byte a = 8; a < 120; a++) {
+    Wire.beginTransmission(a);
+    if (Wire.endTransmission() == 0) Serial.println(a, HEX);
+  }
+  Serial.println("scan done");
+}
+
+void loop() {
+}
+:end
+trap: «Hattın iki teli de dirençle besleme gerilimine çekilmelidir. Modüllerin çoğunda bu dirençler vardır; tek başına bir çipte 4,7 kΩ ekle.¦Both wires need a resistor to the supply voltage. Most modules have them; add 4.7 kΩ to a bare chip.»
+trap: «Pin 0 ve 1 gibi istediğin pini kullanamazsın: Uno ve Nano'da hat A4 (SDA) ve A5'tir (SCL).¦You cannot use any pin you like: on Uno and Nano the bus is on A4 (SDA) and A5 (SCL).»
+boards: «Mega: 20 (SDA), 21 (SCL). Leonardo: 2, 3. ESP32: 21, 22; başka pinler için `Wire.begin(sda, scl)`.¦Mega: 20 (SDA), 21 (SCL). Leonardo: 2, 3. ESP32: 21, 22; use `Wire.begin(sda, scl)` for other pins.»
+see: Wire.beginTransmission Wire.requestFrom Wire.setClock
+lesson: 05-02-i2c
+# Wire.end
+«I2C hattını kapatır; iki pin yeniden normal pin olur.¦Closes the I2C bus; its two pins become normal pins again.»
+use: Wire.end()
+code:
+#include <Wire.h>
+
+void setup() {
+  Serial.begin(9600);
+  Wire.begin();
+  Wire.end();
+  pinMode(A4, OUTPUT);
+  digitalWrite(A4, HIGH);
+  Serial.println("bus closed");  // bus closed
+}
+
+void loop() {
+}
+:end
+trap: «Kapattıktan sonra yeniden konuşmak için `Wire.begin()` gerekir. AVR'de hız da 100 kHz'e döner; `setClock` çağrısını yinele.¦You need `Wire.begin()` before you talk again. On AVR the speed is back at 100 kHz too; repeat `setClock`.»
+see: Wire.begin
+# Wire.beginTransmission
+«Bir I2C cihazına gönderilecek mesajı başlatır.¦Starts a message to an I2C device.»
+use: Wire.beginTransmission(address)
+param: address = «cihazın 7 bitlik adresi, `0x3C` gibi¦7-bit address of the device, such as `0x3C`»
+code:
+#include <Wire.h>
+
+void setup() {
+  Serial.begin(9600);
+  Wire.begin();
+  Wire.beginTransmission(0x68);
+  Wire.write(0x6B);
+  Wire.write(0);
+  byte error = Wire.endTransmission();
+  Serial.println(error);
+}
+
+void loop() {
+}
+:end
+trap: «Bu satır hatta hiçbir şey göndermez; her şey `Wire.endTransmission()` ile gider.¦This line sends nothing; everything goes out with `Wire.endTransmission()`.»
+trap: «Bazı belgeler adresi 8 bit yazar (`0x78`). Wire 7 bit ister: ikiye böl, `0x3C` olur.¦Some documents give an 8-bit address (`0x78`). Wire wants 7 bits: divide by two, which gives `0x3C`.»
+see: Wire.write Wire.endTransmission
+lesson: 05-02-i2c
+# Wire.endTransmission
+«Hazırlanan mesajı gönderir ve cihazın cevap verip vermediğini söyler.¦Sends the message and tells whether the device answered.»
+use: Wire.endTransmission()
+use: Wire.endTransmission(stop)
+param: stop = «`true` (olağan): hattı bırakır, `false`: hattı tutar, ardından okuma gelir¦`true` (default): releases the bus, `false`: keeps it for a read that follows»
+gives: «0: tamam, 1: mesaj çok uzun, 2: adrese cevap yok, 3: veri kabul edilmedi, 4: başka hata, 5: süre doldu¦0: fine, 1: message too long, 2: nobody answers the address, 3: data not accepted, 4: other error, 5: timeout»
+code:
+#include <Wire.h>
+
+void setup() {
+  Serial.begin(9600);
+  Wire.begin();
+}
+
+void loop() {
+  Wire.beginTransmission(0x3C);
+  byte error = Wire.endTransmission();
+  Serial.println(error == 0 ? "found" : "no answer");
+  delay(500);
+}
+:end
+trap: «Sonuca bakmazsan kopuk bir teli fark etmezsin: program çalışmaya devam eder ve eski ya da anlamsız değerler gösterir.¦If you ignore the result, you do not notice a loose wire: the program goes on and shows old or meaningless values.»
+trap: «ESP32'de `endTransmission(false)` henüz bir şey göndermez ve hep 0 verir. Adres ararken parantezi boş bırak.¦On ESP32 `endTransmission(false)` sends nothing yet and always gives 0. Leave the brackets empty when you search for addresses.»
+see: Wire.beginTransmission Wire.requestFrom Wire.setWireTimeout
+# Wire.requestFrom
+«Bir I2C cihazından verilen sayıda bayt ister.¦Asks an I2C device for a number of bytes.»
+use: Wire.requestFrom(address, count)
+use: Wire.requestFrom(address, count, stop)
+param: address = «cihazın 7 bitlik adresi¦7-bit address of the device»
+param: count = «bayt sayısı; Uno'da en çok 32¦number of bytes; 32 at most on the Uno»
+param: stop = «`true` (olağan): sonunda hattı bırakır¦`true` (default): releases the bus at the end»
+gives: «Gerçekten gelen bayt sayısı; cihaz yoksa 0¦The number of bytes that really came; 0 without the device»
+code:
+#include <Wire.h>
+
+void setup() {
+  Serial.begin(9600);
+  Wire.begin();
+}
+
+void loop() {
+  if (Wire.requestFrom(0x48, 2) == 2) {
+    int raw = Wire.read() << 8;
+    raw |= Wire.read();
+    Serial.println(raw);
+  } else Serial.println("no answer");
+  delay(500);
+}
+:end
+trap: «Uno'da 32'den fazlasını istersen yalnız 32 bayt gelir ve uyarı verilmez. Uzun veriyi parçalara böl.¦If you ask for more than 32 bytes on the Uno, only 32 come, without a warning. Read long data in parts.»
+trap: «Çoğu sensörde önce hangi yazmacı istediğini yazmalısın: `beginTransmission`, `write(register)`, `endTransmission(false)`, sonra `requestFrom`.¦Most sensors must first be told which register you want: `beginTransmission`, `write(register)`, `endTransmission(false)`, then `requestFrom`.»
+boards: «ESP32'de sınır 128 bayttır; `Wire.setBufferSize` ile büyür.¦The limit is 128 bytes on ESP32; `Wire.setBufferSize` raises it.»
+see: Wire.read Wire.available Wire.endTransmission
+lesson: 05-02-i2c
+# Wire.write
+«I2C mesajına bayt ekler.¦Adds bytes to an I2C message.»
+use: Wire.write(byte)
+use: Wire.write(text)
+use: Wire.write(array, length)
+param: byte = «0-255¦0-255»
+param: text = «karakter dizisi¦characters in quotes»
+param: array = «gönderilecek baytlar¦bytes to send»
+param: length = «kaç bayt¦how many bytes»
+gives: «Eklenen bayt sayısı; yer kalmadıysa 0¦The number of bytes added; 0 when there is no space»
+code:
+#include <Wire.h>
+
+void setup() {
+  Serial.begin(9600);
+  Wire.begin();
+  Wire.beginTransmission(0x20);
+  int added = 0;
+  for (int i = 0; i < 40; i++) added += Wire.write(i);
+  Wire.endTransmission();
+  Serial.println(added);  // 32
+}
+
+void loop() {
+}
+:end
+trap: «Uno'da bir mesaj en çok 32 bayttır; fazlası sessizce atılır. EEPROM çiplerine yazarken adres baytlarını da say.¦A message has at most 32 bytes on the Uno; the rest is dropped silently. Count the address bytes too when you write to an EEPROM chip.»
+trap: «`Wire.write(300)` yalnız alt baytı (44) gönderir. Önce `highByte`, sonra `lowByte` yaz.¦`Wire.write(300)` sends only the low byte (44). Write `highByte` first, then `lowByte`.»
+see: Wire.beginTransmission Wire.endTransmission highByte
+# Wire.read
+«I2C ile gelen baytlardan sıradakini verir.¦Gives the next of the bytes received over I2C.»
+use: Wire.read()
+gives: «0-255; bayt kalmadıysa -1¦0-255; -1 when no byte is left»
+code:
+#include <Wire.h>
+
+void setup() {
+  Serial.begin(9600);
+  Wire.begin();
+  Wire.requestFrom(0x68, 1);
+  Serial.println(Wire.available() ? Wire.read() : -1);
+}
+
+void loop() {
+}
+:end
+trap: «İki baytı tek satırda birleştirme: `Wire.read() << 8 | Wire.read()` ifadesinde hangisinin önce okunacağı belli değildir. İki satır yaz.¦Do not join two bytes in one line: in `Wire.read() << 8 | Wire.read()` it is not fixed which one is read first. Write two lines.»
+trap: «Sonucu denetlemeden `byte` içine koyarsan -1, 255 olur ve gerçek ölçüm sanılır.¦If you put the result into a `byte` without a check, -1 becomes 255 and looks like a real value.»
+see: Wire.requestFrom Wire.available
+# Wire.available
+«I2C ile gelmiş, henüz okunmamış bayt sayısını verir.¦Gives the number of bytes received over I2C and not read yet.»
+use: Wire.available()
+gives: «Bayt sayısı¦The number of bytes»
+code:
+#include <Wire.h>
+
+void setup() {
+  Serial.begin(9600);
+  Wire.begin();
+  Wire.requestFrom(0x68, 6);
+  while (Wire.available()) Serial.println(Wire.read(), HEX);
+  Serial.println("done");
+}
+
+void loop() {
+}
+:end
+trap: «Veriyi beklemek için kullanma: `while (Wire.available() < 6);` cihaz yoksa sonsuza kadar döner. `requestFrom` zaten bekler ve gelen sayıyı verir.¦Do not wait with it: `while (Wire.available() < 6);` runs for ever without the device. `requestFrom` already waits and gives the number that came.»
+see: Wire.read Wire.requestFrom
+# Wire.setClock
+«I2C hattının hızını ayarlar.¦Sets the speed of the I2C bus.»
+use: Wire.setClock(frequency)
+param: frequency = «hertz: 100000 (olağan) ya da 400000 (hızlı)¦hertz: 100000 (default) or 400000 (fast)»
+code:
+#include <Wire.h>
+
+void setup() {
+  Serial.begin(9600);
+  Wire.begin();
+  Wire.setClock(400000);
+  Serial.println(TWBR);  // 12
+}
+
+void loop() {
+}
+:end
+trap: «`Wire.begin()` hızı 100 kHz'e geri alır; `setClock` satırı ondan **sonra** gelir.¦`Wire.begin()` sets the speed back to 100 kHz; `setClock` comes **after** it.»
+trap: «Hız, hattaki en yavaş cihaza uymalıdır. Uzun kablolarda 400 kHz hata verir.¦The speed must suit the slowest device on the bus. 400 kHz fails with long wires.»
+boards: «Uno'da yaklaşık 31 kHz'in altı ayarlanamaz.¦The Uno cannot go below about 31 kHz.»
+see: Wire.begin
+# Wire.onReceive
+«Kart I2C cihazıyken, karşıdan veri gelince çalışacak fonksiyonu seçer.¦When the board is an I2C device, chooses the function that runs when data arrives.»
+use: Wire.onReceive(function)
+param: function = «`void ad(int count)` biçiminde bir fonksiyon; `count` gelen bayt sayısı¦function of the form `void name(int count)`; `count` is the number of bytes»
+code:
+#include <Wire.h>
+volatile byte last = 0;
+
+void received(int) {
+  while (Wire.available()) last = Wire.read();
+}
+void setup() {
+  Serial.begin(9600);
+  Wire.begin(8);
+  Wire.onReceive(received);
+}
+void loop() {
+  Serial.println(last);
+  delay(500);
+}
+:end
+trap: «AVR'de fonksiyon kesme içinde çalışır: kısa tut, `delay` ve `Serial.print` kullanma, ortak değişkenleri `volatile` yap.¦On AVR the function runs inside an interrupt: keep it short, do not use `delay` or `Serial.print`, and make shared variables `volatile`.»
+see: Wire.onRequest Wire.begin volatile
+# Wire.onRequest
+«Kart I2C cihazıyken, karşı taraf veri isteyince çalışacak fonksiyonu seçer.¦When the board is an I2C device, chooses the function that runs when the other side asks for data.»
+use: Wire.onRequest(function)
+param: function = «`void ad()` biçiminde bir fonksiyon; içinde `Wire.write` ile cevap verir¦function of the form `void name()`; it answers with `Wire.write`»
+code:
+#include <Wire.h>
+volatile byte level = 0;
+void answer() {
+  Wire.write(level);
+}
+void setup() {
+  Serial.begin(9600);
+  Wire.begin(8);
+  Wire.onRequest(answer);
+}
+void loop() {
+  level = analogRead(A0) / 4;
+  Serial.println(level);
+  delay(300);
+}
+:end
+trap: «Cevabı burada ölçme: ölçüm sürerken hat bekler. Değeri `loop` içinde hazırla, burada yalnız gönder.¦Do not measure here: the bus waits meanwhile. Prepare the value in `loop` and only send it here.»
+see: Wire.onReceive Wire.write
+# Wire.setWireTimeout
+«AVR'de takılan bir I2C hattını ne kadar sonra bırakacağını ayarlar.¦On AVR, sets how long to wait before giving up on a stuck I2C bus.»
+use: Wire.setWireTimeout(us, reset)
+param: us = «mikrosaniye; 0 = sınırsız bekle, parantez boşsa 25000¦microseconds; 0 = wait for ever, 25000 with empty brackets»
+param: reset = «`true`: süre dolunca I2C donanımı da yeniden başlatılır¦`true`: restart the I2C hardware as well after the timeout»
+code:
+#include <Wire.h>
+
+void setup() {
+  Serial.begin(9600);
+  Wire.begin();
+  Wire.setWireTimeout(3000, true);
+}
+
+void loop() {
+  Wire.beginTransmission(0x3C);
+  if (Wire.endTransmission() == 5) Serial.println("bus stuck");
+  else Serial.println("bus works");
+  delay(500);
+}
+:end
+trap: «Olağan durumda sınır yoktur: bir cihaz hattı tutarsa program `Wire` içinde sonsuza kadar bekler. Gerçek bir cihazda bu satırı mutlaka yaz.¦By default there is no limit: when a device holds the bus, the program waits inside `Wire` for ever. Always use this line in a real product.»
+boards: «Yalnız AVR. ESP32'de `Wire.setTimeOut(ms)` vardır, olağan süre 50 ms'dir.¦AVR only. ESP32 has `Wire.setTimeOut(ms)` with a default of 50 ms.»
+see: Wire.getWireTimeoutFlag Wire.clearWireTimeoutFlag Wire.endTransmission
+# Wire.getWireTimeoutFlag
+«AVR'de son denetimden beri I2C hattında süre dolup dolmadığını söyler.¦On AVR, tells whether an I2C timeout has happened since the last check.»
+use: Wire.getWireTimeoutFlag()
+gives: «Süre dolduysa `true`¦`true` after a timeout»
+code:
+#include <Wire.h>
+
+void setup() {
+  Serial.begin(9600);
+  Wire.begin();
+  Wire.setWireTimeout(3000, true);
+  Wire.requestFrom(0x40, 2);
+  if (Wire.getWireTimeoutFlag()) Wire.clearWireTimeoutFlag();
+  Serial.println("checked");  // checked
+}
+
+void loop() {
+}
+:end
+trap: «İşaret kendiliğinden silinmez. `clearWireTimeoutFlag()` çağırmazsan eski hatayı yeniden görürsün.¦The flag does not clear itself. Without `clearWireTimeoutFlag()` you see the old error again.»
+boards: «Yalnız AVR.¦AVR only.»
+see: Wire.setWireTimeout Wire.clearWireTimeoutFlag
+# Wire.clearWireTimeoutFlag
+«AVR'de I2C süre aşımı işaretini siler.¦On AVR, clears the I2C timeout flag.»
+use: Wire.clearWireTimeoutFlag()
+code:
+#include <Wire.h>
+
+void setup() {
+  Serial.begin(9600);
+  Wire.begin();
+  Wire.setWireTimeout(25000, true);
+  Wire.clearWireTimeoutFlag();
+  Serial.println(Wire.getWireTimeoutFlag());  // 0
+}
+
+void loop() {
+}
+:end
+boards: «Yalnız AVR.¦AVR only.»
+see: Wire.getWireTimeoutFlag Wire.setWireTimeout

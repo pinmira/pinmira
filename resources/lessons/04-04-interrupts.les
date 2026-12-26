@@ -1,0 +1,313 @@
+track: time
+title: «Kesme ve volatile¦Interrupts and volatile»
+goal: «Kısa bir olayı kaçırmadan yakalayabilir, kesme ile ana program arasında veriyi güvenle taşıyabilirsin.¦You can catch a short event without missing it and pass data safely between an interrupt and the main program.»
+minutes: 16
+words: «Kesme¦Interrupt» = «Donanımın işlemciye “şimdi buna bak” demesi¦The hardware telling the processor “look at this now”»; «Kesme işlevi (ISR)¦Interrupt service routine (ISR)» = «Kesme gelince çalışan kısa fonksiyon¦The short function that runs when an interrupt arrives»; volatile = «Derleyiciye “bu değişken habersiz değişebilir, her sefer yeniden oku” demek¦Tells the compiler “this variable may change on its own; read it again each time”»; «Bayrak¦Flag» = «“Oldu” diye işaretleyen küçük değişken¦A small variable that says “it happened”»
+---
+«Kitap okuyorsun ve misafir bekliyorsun. İki yolun var. Her sayfada kalkıp kapıya bakmak (buna **yoklama** denir) ya da **zili** beklemek. Zil çalınca kaldığın sayfayı işaretler, kapıyı açar, döner ve aynı satırdan okumaya devam edersin. Kesme, işlemcinin zilidir.¦You are reading a book and expect a visitor. You have two ways. Get up at every page and look at the door (this is called **polling**), or wait for the **bell**. When it rings you mark the page, open the door, come back and go on reading at the same line. An interrupt is the bell of the processor.»
+
+:::svg
+<svg viewBox="0 0 760 260"><text x="20" y="70" fill="var(--ink)" font-size="14" font-weight="600">«ana program¦main program»</text><text x="20" y="175" fill="var(--accent)" font-size="14" font-weight="600">«kesme işlevi¦interrupt routine»</text><rect x="170" y="46" width="200" height="40" rx="3" fill="var(--good)" stroke="var(--good)" stroke-width="1.5" fill-opacity="0.3"/><text x="270" y="71" text-anchor="middle" fill="var(--ink)" font-size="14">«kitabı okuyor¦reading the book»</text><rect x="510" y="46" width="220" height="40" rx="3" fill="var(--good)" stroke="var(--good)" stroke-width="1.5" fill-opacity="0.3"/><text x="620" y="71" text-anchor="middle" fill="var(--ink)" font-size="14">«aynı satırdan devam¦goes on at the same line»</text><rect x="385" y="150" width="110" height="40" rx="3" fill="var(--accent)" stroke="var(--accent)" stroke-width="1.5" fill-opacity="0.4"/><text x="440" y="175" text-anchor="middle" fill="var(--ink)" font-size="14">«kapıyı aç¦open the door»</text><path d="M370 86L388 146" stroke="var(--ink)" stroke-width="2.5" fill="none" stroke-linejoin="round" stroke-linecap="round"/><path d="M382.31 140.38L388 146L389.66 138.17" stroke="var(--ink)" stroke-width="2.5" fill="none" stroke-linejoin="round" stroke-linecap="round"/><path d="M494 150L510 90" stroke="var(--ink)" stroke-width="2.5" fill="none" stroke-linejoin="round" stroke-linecap="round"/><path d="M511.9 97.77L510 90L504.49 95.8" stroke="var(--ink)" stroke-width="2.5" fill="none" stroke-linejoin="round" stroke-linecap="round"/><path d="M370 16L370 42" stroke="var(--live)" stroke-width="4" fill="none" stroke-linejoin="round" stroke-linecap="round"/><path d="M366.16 34.98L370 42L373.84 34.98" stroke="var(--live)" stroke-width="4" fill="none" stroke-linejoin="round" stroke-linecap="round"/><text x="382" y="30" fill="var(--live)" font-size="14" font-weight="600">«zil: D2 pini LOW oldu¦bell: pin D2 went LOW»</text><text x="300" y="128" text-anchor="middle" fill="var(--dim)" font-size="14">«yeri işaretle¦mark the place»</text><text x="580" y="128" text-anchor="middle" fill="var(--dim)" font-size="14">«işarete dön¦back to the mark»</text><path d="M170 226L735 226" stroke="var(--dim)" stroke-width="1.5" fill="none" stroke-linejoin="round" stroke-linecap="round"/><path d="M729.73 228.88L735 226L729.73 223.12" stroke="var(--dim)" stroke-width="1.5" fill="none" stroke-linejoin="round" stroke-linecap="round"/><text x="452" y="248" text-anchor="middle" fill="var(--dim)" font-size="14">«zaman¦time»</text></svg>
+:::
+
+## «Dene: yoklama ile zili yarıştır¦Try it: polling against the bell»
+«Program kasten yavaştır: her tur 900 ms bekler. Aynı düğmeyi hem yoklama hem kesme sayar. **Bas: D2** ile kısa kısa bas ve iki sayıyı izle.¦The program is slow on purpose: every round waits 900 ms. The same button is counted both by polling and by an interrupt. Tap **Press D2** a few times and watch the two numbers.»
+
+:::run D2
+volatile int rings = 0;                 // «kesme değiştirir: volatile¦changed by the interrupt: volatile»
+
+void onRing() {                         // «kısa tut: yalnız say¦keep it short: only count»
+  rings++;
+}
+
+int polled = 0;
+int before = HIGH;
+
+void setup() {
+  Serial.begin(9600);
+  pinMode(2, INPUT_PULLUP);
+  pinMode(13, OUTPUT);
+  attachInterrupt(digitalPinToInterrupt(2), onRing, FALLING);
+}
+
+void loop() {
+  int now = digitalRead(2);             // «turda bir kez bak¦look once per round»
+  if (now == LOW && before == HIGH) polled++;
+  before = now;
+
+  noInterrupts();                       // «iki baytı bölünmeden oku¦read both bytes in one piece»
+  int count = rings;
+  interrupts();
+
+  Serial.print("polled: ");
+  Serial.print(polled);
+  Serial.print("   interrupt: ");
+  Serial.println(count);
+
+  digitalWrite(13, !digitalRead(13));
+  delay(900);                           // «uzun bir iş yapıyoruz¦we are busy with a long job»
+}
+:::
+
+## «Zil hangi anda çalar?¦At which moment does the bell ring?»
+«`attachInterrupt`'a hangi değişimi beklediğini söylersin. Yukarı çekilmiş bir düğmede basmak **düşüş**, bırakmak **yükseliş**tir.¦You tell `attachInterrupt` which change you are waiting for. With a pulled-up button, pressing is a **fall** and letting go a **rise**.»
+
+:::svg
+<svg viewBox="0 0 760 246"><text x="20" y="48" fill="var(--dim)" font-size="14">«düğme¦button»</text><path d="M150 28H280V56H540V28H740" fill="none" stroke="var(--accent)" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/><text x="280" y="22" text-anchor="middle" fill="var(--dim)" font-size="13">«basıldı¦pressed»</text><text x="540" y="22" text-anchor="middle" fill="var(--dim)" font-size="13">«bırakıldı¦released»</text><path d="M280 62L280 226" fill="none" stroke="var(--dim)" stroke-width="1.5" stroke-dasharray="3 5" stroke-linejoin="round" stroke-linecap="round"/><path d="M540 62L540 226" fill="none" stroke="var(--dim)" stroke-width="1.5" stroke-dasharray="3 5" stroke-linejoin="round" stroke-linecap="round"/><text x="20" y="95" fill="var(--ink)" font-size="14" font-family="monospace">FALLING</text><path d="M150 90L740 90" fill="none" stroke="var(--line)" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round"/><circle cx="280" cy="90" r="7" fill="var(--live)"/><text x="20" y="135" fill="var(--ink)" font-size="14" font-family="monospace">RISING</text><path d="M150 130L740 130" fill="none" stroke="var(--line)" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round"/><circle cx="540" cy="130" r="7" fill="var(--live)"/><text x="20" y="175" fill="var(--ink)" font-size="14" font-family="monospace">CHANGE</text><path d="M150 170L740 170" fill="none" stroke="var(--line)" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round"/><circle cx="280" cy="170" r="7" fill="var(--live)"/><circle cx="540" cy="170" r="7" fill="var(--live)"/><text x="20" y="215" fill="var(--ink)" font-size="14" font-family="monospace">LOW</text><path d="M150 210L740 210" fill="none" stroke="var(--line)" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round"/><circle cx="280" cy="210" r="4" fill="var(--bad)"/><circle cx="293" cy="210" r="4" fill="var(--bad)"/><circle cx="306" cy="210" r="4" fill="var(--bad)"/><circle cx="319" cy="210" r="4" fill="var(--bad)"/><circle cx="332" cy="210" r="4" fill="var(--bad)"/><circle cx="345" cy="210" r="4" fill="var(--bad)"/><circle cx="358" cy="210" r="4" fill="var(--bad)"/><circle cx="371" cy="210" r="4" fill="var(--bad)"/><circle cx="384" cy="210" r="4" fill="var(--bad)"/><circle cx="397" cy="210" r="4" fill="var(--bad)"/><circle cx="410" cy="210" r="4" fill="var(--bad)"/><circle cx="423" cy="210" r="4" fill="var(--bad)"/><circle cx="436" cy="210" r="4" fill="var(--bad)"/><circle cx="449" cy="210" r="4" fill="var(--bad)"/><circle cx="462" cy="210" r="4" fill="var(--bad)"/><circle cx="475" cy="210" r="4" fill="var(--bad)"/><circle cx="488" cy="210" r="4" fill="var(--bad)"/><circle cx="501" cy="210" r="4" fill="var(--bad)"/><circle cx="514" cy="210" r="4" fill="var(--bad)"/><circle cx="527" cy="210" r="4" fill="var(--bad)"/><text x="738" y="196" text-anchor="end" fill="var(--bad)" font-size="13">«basılı oldukça durmadan¦again and again while low»</text></svg>
+:::
+
+## «Üç kural¦Three rules»
+1. «**Kısa tut.** Uno'da kesme sürerken başka kesme çalışmaz. `delay` ve `Serial.print` oraya konmaz; yalnız say, işaretle, çık.¦**Keep it short.** On the Uno no other interrupt runs while one is running. No `delay` and no `Serial.print` in there; just count, mark and leave.»
+2. «**Paylaşılan değişken `volatile` olsun.** Yoksa derleyici eski kopyayı kullanabilir ve değişikliği hiç görmez.¦**Make shared variables `volatile`.** Otherwise the compiler may use an old copy and never see the change.»
+3. «**Bir bayttan büyük değeri korumalı oku.** Tam okurken zil çalarsa yarısı eski, yarısı yeni sayı çıkar.¦**Protect the reading of values larger than one byte.** If the bell rings in the middle, half of the number is old and half is new.»
+
+:::svg
+<svg viewBox="0 0 760 230"><text x="190" y="24" text-anchor="middle" fill="var(--bad)" font-size="15" font-weight="600">«volatile yok¦without volatile»</text><text x="570" y="24" text-anchor="middle" fill="var(--good)" font-size="15" font-weight="600">«volatile var¦with volatile»</text><rect x="30" y="50" width="130" height="60" rx="8" fill="var(--side)" stroke="var(--line)" stroke-width="1.5"/><text x="95" y="74" text-anchor="middle" fill="var(--dim)" font-size="14">«işlemcinin eli¦processor»</text><text x="95" y="97" text-anchor="middle" fill="var(--bad)" font-size="15" font-weight="600">done = 0</text><rect x="230" y="50" width="120" height="60" rx="8" fill="var(--on)" stroke="var(--accent)" stroke-width="1.5"/><text x="290" y="74" text-anchor="middle" fill="var(--dim)" font-size="14">«bellek¦memory»</text><text x="290" y="97" text-anchor="middle" fill="var(--ink)" font-size="15" font-weight="600">done = 1</text><path d="M290 150L290 114" stroke="var(--accent)" stroke-width="2.5" fill="none" stroke-linejoin="round" stroke-linecap="round"/><path d="M293.84 121.02L290 114L286.16 121.02" stroke="var(--accent)" stroke-width="2.5" fill="none" stroke-linejoin="round" stroke-linecap="round"/><text x="290" y="170" text-anchor="middle" fill="var(--accent)" font-size="14">«kesme yazdı¦interrupt wrote it»</text><path d="M166 80L226 80" stroke="var(--dim)" stroke-width="2" fill="none" stroke-dasharray="5 6" stroke-linejoin="round" stroke-linecap="round"/><path d="M188 72L204 88" stroke="var(--bad)" stroke-width="3" fill="none" stroke-linejoin="round" stroke-linecap="round"/><path d="M204 72L188 88" stroke="var(--bad)" stroke-width="3" fill="none" stroke-linejoin="round" stroke-linecap="round"/><text x="95" y="140" text-anchor="middle" fill="var(--bad)" font-size="14">«eski kopyaya bakar¦looks at its old copy»</text><rect x="410" y="50" width="130" height="60" rx="8" fill="var(--side)" stroke="var(--line)" stroke-width="1.5"/><text x="475" y="74" text-anchor="middle" fill="var(--dim)" font-size="14">«işlemcinin eli¦processor»</text><text x="475" y="97" text-anchor="middle" fill="var(--good)" font-size="15" font-weight="600">done = 1</text><rect x="610" y="50" width="120" height="60" rx="8" fill="var(--on)" stroke="var(--accent)" stroke-width="1.5"/><text x="670" y="74" text-anchor="middle" fill="var(--dim)" font-size="14">«bellek¦memory»</text><text x="670" y="97" text-anchor="middle" fill="var(--ink)" font-size="15" font-weight="600">done = 1</text><path d="M670 150L670 114" stroke="var(--accent)" stroke-width="2.5" fill="none" stroke-linejoin="round" stroke-linecap="round"/><path d="M673.84 121.02L670 114L666.16 121.02" stroke="var(--accent)" stroke-width="2.5" fill="none" stroke-linejoin="round" stroke-linecap="round"/><text x="670" y="170" text-anchor="middle" fill="var(--accent)" font-size="14">«kesme yazdı¦interrupt wrote it»</text><path d="M606 80L546 80" stroke="var(--good)" stroke-width="3" fill="none" stroke-linejoin="round" stroke-linecap="round"/><path d="M553.02 76.16L546 80L553.02 83.84" stroke="var(--good)" stroke-width="3" fill="none" stroke-linejoin="round" stroke-linecap="round"/><text x="475" y="140" text-anchor="middle" fill="var(--good)" font-size="14">«her turda yeniden okur¦reads it again each time»</text><text x="380" y="212" text-anchor="middle" fill="var(--dim)" font-size="15" font-family="Consolas, monospace">while (!done) {}</text></svg>
+:::
+
+:::task
+«Programdaki `900` sayısını `50` yap. Yoklama artık basışları kaçırıyor mu? Kesmenin gerçekten gerektiği iki durum yaz. İpucu: olay ne kadar kısa, program ne kadar meşgul?¦Change the `900` in the program to `50`. Does polling still miss presses? Write down two cases in which an interrupt is really needed. Hint: how short is the event, how busy is the program?»
+:::
+
+## «Sık yapılan hatalar¦Common mistakes»
+| «Ne görürsün?¦What do you see?» | «Neden¦Cause» | «Çare¦Cure» |
+|---|---|---|
+| «Kesme hiç gelmiyor, hata da yok¦The interrupt never comes, and there is no error» | «`attachInterrupt(2, …)` yazılmış. Uno'da 2 numaralı kesme yoktur; D2'nin kesmesi 0'dır¦`attachInterrupt(2, …)` was written. The Uno has no interrupt number 2; that of D2 is 0» | `digitalPinToInterrupt(2)` |
+| «Kart durmadan yeniden başlıyor¦The board restarts again and again» | «Kesme açılmış ama `ISR` yok ya da adı yanlış yazılmış; işlemci başa atlar. Derleyici “misspelled” diye uyarır¦The interrupt is on but there is no `ISR`, or its name is misspelled; the processor jumps to the start. The compiler warns “misspelled”» | `ISR(TIMER1_COMPA_vect)` |
+| «Kesmenin içindeki `delay(10)` yanlış sürüyor¦`delay(10)` in the interrupt takes the wrong time» | «Saat o sırada ilerlemez. Benzetimde 10 yerine 1,2–1,9 ms sürdü¦The clock stands still meanwhile. In the simulator it took 1.2–1.9 ms instead of 10» | «Kesmede bekleme; işareti koy, çık¦Never wait in an interrupt; set a mark and leave» |
+| «`LOW` seçilince program donuyor gibi¦With `LOW` the program seems frozen» | «Bacak LOW oldukça kesme biter bitmez yine gelir; toplam 40 ms süren iki basışta 6882 kez¦While the pin is LOW the interrupt comes again at once; 6882 times in two presses of 40 ms together» | «Tek olay için `FALLING`¦`FALLING` for a single event» |
+
+:::quiz «Kesme işlevinin içine neden delay(10) konmaz?¦Why is there no delay(10) inside an interrupt routine?»
+- [ ] «delay orada hata verir.¦delay gives an error there.» => «Derlenir; bu yüzden tehlikelidir.¦It compiles, and that is what makes it dangerous.»
+- [x] «Bütün program ve öbür kesmeler o süre durur.¦The whole program and all other interrupts stand still.» => «Doğru. Üstelik `delay`, kendisi de kesmeyle ilerleyen saate dayandığı için güvenilmez olur.¦Right. In addition `delay` relies on a clock that itself runs on interrupts, so it becomes unreliable.»
+- [ ] «10 ms çok kısa olduğu için işe yaramaz.¦10 ms is too short to be of use.» => «10 ms bir işlemci için 160 000 darbedir; çok uzundur.¦10 ms are 160,000 cycles for the processor; that is very long.»
+:::
+
+:::quiz «Kesme `done = true` yapıyor, ana program `while (!done) {}` ile bekliyor ama hiç çıkmıyor. Neden?¦The interrupt sets `done = true`, the main program waits with `while (!done) {}` but never leaves. Why?»
+- [x] «done volatile değil; derleyici bellekten bir kez okumuş.¦done is not volatile; the compiler read it from memory only once.» => «Evet. Döngünün içinde onu değiştiren bir şey görmediği için yeniden okumayı gereksiz sayar.¦Yes. It sees nothing in the loop that changes it, so it considers reading again unnecessary.»
+- [ ] «Kesme gelmiyor.¦The interrupt never comes.» => «Olabilir ama önce buna bak: LED yakmak gibi görünür bir iş ekleyip kesmenin geldiğini sına.¦Possible, but check it: add something visible to the interrupt, such as an LED.»
+- [ ] «while döngüsü kesmeleri kapatır.¦A while loop switches interrupts off.» => «Döngüler kesmeye dokunmaz.¦Loops do not touch interrupts.»
+:::
+
+:::quiz «Düğme için kesme kullanmak iyi bir fikir midir?¦Is an interrupt a good idea for a push button?»
+- [ ] «Evet, hiçbir basış kaçmaz.¦Yes, no press is ever missed.» => «Hiçbir **sıçrama** da kaçmaz: tek basış birkaç kez sayılabilir.¦Neither is any **bounce**: one press may count several times.»
+- [x] «Çoğu zaman hayır; parmak yavaştır ve kontak sıçrar.¦Usually not; a finger is slow and the contact bounces.» => «Doğru. Kesme; enkoder, darbe sayma, uyandırma gibi kısa ya da seyrek olaylar içindir. [Sıçrama dersi](lesson:04-02-debounce)¦Right. Interrupts are for short or rare events: encoders, pulse counting, waking up. [Bounce lesson](lesson:04-02-debounce)»
+:::
+
+## «Kısaca¦In short»
+- «Kesme, işlemcinin zilidir: işini bırakır, zile bakar, kaldığı yerden sürer.¦An interrupt is the bell of the processor: it leaves its work, answers, and goes on where it was.»
+- «Kesme fonksiyonu kısa olur: say, işaretle, çık.¦The interrupt function is short: count, mark, leave.»
+- «Paylaşılan değişken `volatile`'dır; bir bayttan büyükse okurken korunur.¦A shared variable is `volatile`; if it is larger than one byte, protect the reading.»
+- «Kısa ya da seyrek olaylar için kullan, parmak için değil.¦Use it for short or rare events, not for fingers.»
+
+«Python mu yazıyorsun? Aynı konu MicroPython ile: [Beklemeden zaman: saat, Timer ve kesme kuralları](lesson:14-06-ticks-irq).¦Do you write Python? The same subject in MicroPython: [Time without waiting: the clock, Timer and the rules for interrupts](lesson:14-06-ticks-irq).»
+
+:::deep «Gecikme: zilden ilk satıra kaç darbe?¦Latency: how many cycles from the bell to the first line?»
+«ATmega328P'de kesme yanıtı **en az 4 darbedir**: program sayacı yığına konur. Vektördeki `JMP` 3 darbe daha alır. Sonra derleyicinin ürettiği giriş kodu, kullanılacak yazmaçları saklar. `attachInterrupt` bir fonksiyon işaretçisi üzerinden çağırdığı için **bütün** değişebilir yazmaçları saklamak zorundadır.¦On the ATmega328P the interrupt response takes **at least 4 cycles**: the program counter goes onto the stack. The `JMP` in the vector takes 3 more. Then the entry code written by the compiler saves the registers it will use. `attachInterrupt` calls through a function pointer and must therefore save **all** registers that may change.»
+
+:::svg
+<svg viewBox="0 0 760 220"><text x="20" y="74" fill="var(--ink)" font-size="14" font-weight="600">ISR(INT0_vect)</text><rect x="170" y="50" width="32" height="36" rx="0" fill="var(--live)" stroke="var(--bg)" stroke-width="1" fill-opacity="0.75"/><rect x="202" y="50" width="24" height="36" rx="0" fill="var(--accent)" stroke="var(--bg)" stroke-width="1" fill-opacity="0.75"/><rect x="226" y="50" width="80" height="36" rx="0" fill="var(--bad)" stroke="var(--bg)" stroke-width="1" fill-opacity="0.75"/><rect x="306" y="50" width="16" height="36" rx="0" fill="var(--good)" stroke="var(--bg)" stroke-width="1" fill-opacity="0.75"/><text x="334" y="74" fill="var(--ink)" font-size="14" font-weight="600">«19 darbe = 1,2 µs¦19 cycles = 1.2 µs»</text><text x="20" y="144" fill="var(--ink)" font-size="14" font-weight="600">attachInterrupt</text><rect x="170" y="120" width="32" height="36" rx="0" fill="var(--live)" stroke="var(--bg)" stroke-width="1" fill-opacity="0.75"/><rect x="202" y="120" width="24" height="36" rx="0" fill="var(--accent)" stroke="var(--bg)" stroke-width="1" fill-opacity="0.75"/><rect x="226" y="120" width="256" height="36" rx="0" fill="var(--bad)" stroke="var(--bg)" stroke-width="1" fill-opacity="0.75"/><rect x="482" y="120" width="32" height="36" rx="0" fill="var(--dim)" stroke="var(--bg)" stroke-width="1" fill-opacity="0.75"/><rect x="514" y="120" width="24" height="36" rx="0" fill="var(--accent)" stroke="var(--bg)" stroke-width="1" fill-opacity="0.75"/><rect x="538" y="120" width="16" height="36" rx="0" fill="var(--good)" stroke="var(--bg)" stroke-width="1" fill-opacity="0.75"/><text x="566" y="144" fill="var(--ink)" font-size="14" font-weight="600">«48 darbe = 3,0 µs¦48 cycles = 3.0 µs»</text><rect x="170" y="176" width="12" height="12" rx="2" fill="var(--live)" stroke="none" stroke-width="1.5" fill-opacity="0.8"/><text x="188" y="187" fill="var(--dim)" font-size="14">«yanıt¦response»</text><rect x="270" y="176" width="12" height="12" rx="2" fill="var(--accent)" stroke="none" stroke-width="1.5" fill-opacity="0.8"/><text x="288" y="187" fill="var(--dim)" font-size="14">«atlama¦jump»</text><rect x="360" y="176" width="12" height="12" rx="2" fill="var(--bad)" stroke="none" stroke-width="1.5" fill-opacity="0.8"/><text x="378" y="187" fill="var(--dim)" font-size="14">«yazmaç saklama¦saving registers»</text><rect x="520" y="176" width="12" height="12" rx="2" fill="var(--dim)" stroke="none" stroke-width="1.5" fill-opacity="0.8"/><text x="538" y="187" fill="var(--dim)" font-size="14">«işaretçi okuma¦reading the pointer»</text><rect x="170" y="196" width="12" height="12" rx="2" fill="var(--good)" stroke="none" stroke-width="1.5" fill-opacity="0.8"/><text x="188" y="207" fill="var(--dim)" font-size="14">«senin kodun¦your code»</text></svg>
+:::
+
+«Sayılar, derlenmiş programın ilk komutuna kadar simülatörde sayıldı; el hesabı aynı sonucu verir (4 + 3 + 32 + 4 + 3 + 2 = 48). Gerçek girişte buna pin eşzamanlayıcısı eklenir. Asıl belirsizlik ise şuradan gelir:¦The numbers were counted in the simulator up to the first instruction of the compiled program; the sum by hand agrees (4 + 3 + 32 + 4 + 3 + 2 = 48). On a real input the pin synchroniser is added. The real uncertainty comes from elsewhere:»
+
+:::math
+«t_en_kötü = süren komut (≤ 4 darbe) + en uzun kesme-kapalı bölge + araya giren ISR'ler + yukarıdaki sabit pay¦t_worst = current instruction (≤ 4 cycles) + longest interrupts-off section + other ISRs in between + the fixed part above»
+:::
+
+«400 farklı anda tetiklenen aynı ölçümde ortanca 48, en büyük değer 137 darbe (8,6 µs) çıktı; fark, o sırada çalışan Timer0 (`millis`) kesmesidir. Sert zaman isteyen işte ISR yerine donanım kullanılır: giriş yakalama (Timer1 ICP1) kenarın zamanını ISR gecikmesinden bağımsız kaydeder.¦Triggered at 400 different moments, the same measurement gave a median of 48 and a maximum of 137 cycles (8.6 µs); the difference is the Timer0 interrupt (`millis`) running at that time. For hard timing use hardware instead of an ISR: input capture (Timer1, ICP1) records the time of an edge regardless of the latency.»
+
+«**Öncelik.** Aynı anda bekleyen kesmelerden vektör adresi küçük olan önce gelir (RESET, INT0, INT1, PCINT0…). Çalışan bir ISR bölünmez, çünkü donanım I bitini siler; `RETI` geri açar. **Bayrak tektir:** ISR'ye girilmeden aynı olay iki kez olursa ikincisi kaybolur.¦**Priority.** Of the interrupts waiting at the same time the one with the lower vector address goes first (RESET, INT0, INT1, PCINT0…). A running ISR is not interrupted because the hardware clears the I bit; `RETI` sets it again. **There is only one flag:** if the same event happens twice before the ISR starts, the second one is lost.»
+:::end
+
+:::deep «Kritik bölge ve atomiklik¦Critical sections and atomicity»
+«8 bitlik işlemci 16 bitlik sayıyı iki komutla okur. Araya kesme girerse okunan sayı hiç var olmamış bir sayıdır (**yırtık okuma**).¦An 8-bit processor reads a 16-bit number with two instructions. If an interrupt comes in between, the number read has never existed (a **torn read**).»
+
+:::svg
+<svg viewBox="0 0 760 200"><text x="130" y="30" text-anchor="middle" fill="var(--ink)" font-size="14" font-weight="600">«1. alt bayt okunur¦1. low byte is read»</text><rect x="60" y="50" width="70" height="44" rx="3" fill="var(--side)" stroke="var(--line)" stroke-width="1.5"/><text x="95" y="78" text-anchor="middle" fill="var(--ink)" font-size="15" font-weight="600">0x00</text><rect x="130" y="50" width="70" height="44" rx="3" fill="var(--side)" stroke="var(--good)" stroke-width="2.5"/><text x="165" y="78" text-anchor="middle" fill="var(--ink)" font-size="15" font-weight="600">FF</text><text x="130" y="122" text-anchor="middle" fill="var(--dim)" font-size="14">«elimde: FF¦I have: FF»</text><text x="380" y="30" text-anchor="middle" fill="var(--ink)" font-size="14" font-weight="600">«2. kesme gelir, +1¦2. interrupt, +1»</text><rect x="310" y="50" width="70" height="44" rx="3" fill="var(--side)" stroke="var(--bad)" stroke-width="2.5"/><text x="345" y="78" text-anchor="middle" fill="var(--ink)" font-size="15" font-weight="600">0x01</text><rect x="380" y="50" width="70" height="44" rx="3" fill="var(--side)" stroke="var(--bad)" stroke-width="2.5"/><text x="415" y="78" text-anchor="middle" fill="var(--ink)" font-size="15" font-weight="600">00</text><text x="380" y="122" text-anchor="middle" fill="var(--dim)" font-size="14">«bellek: 0x0100¦memory: 0x0100»</text><text x="630" y="30" text-anchor="middle" fill="var(--ink)" font-size="14" font-weight="600">«3. üst bayt okunur¦3. high byte is read»</text><rect x="560" y="50" width="70" height="44" rx="3" fill="var(--side)" stroke="var(--good)" stroke-width="2.5"/><text x="595" y="78" text-anchor="middle" fill="var(--ink)" font-size="15" font-weight="600">0x01</text><rect x="630" y="50" width="70" height="44" rx="3" fill="var(--side)" stroke="var(--line)" stroke-width="1.5"/><text x="665" y="78" text-anchor="middle" fill="var(--ink)" font-size="15" font-weight="600">00</text><text x="630" y="122" text-anchor="middle" fill="var(--bad)" font-size="14" font-weight="600">«sonuç: 0x01FF = 511¦result: 0x01FF = 511»</text><path d="M222 72L262 72" stroke="var(--dim)" stroke-width="2.5" fill="none" stroke-linejoin="round" stroke-linecap="round"/><path d="M254.98 75.84L262 72L254.98 68.16" stroke="var(--dim)" stroke-width="2.5" fill="none" stroke-linejoin="round" stroke-linecap="round"/><path d="M472 72L512 72" stroke="var(--dim)" stroke-width="2.5" fill="none" stroke-linejoin="round" stroke-linecap="round"/><path d="M504.98 75.84L512 72L504.98 68.16" stroke="var(--dim)" stroke-width="2.5" fill="none" stroke-linejoin="round" stroke-linecap="round"/><text x="380" y="170" text-anchor="middle" fill="var(--ink)" font-size="15" font-weight="600">«Doğru değer 255 ya da 256 idi. Okunan 511.¦The true value was 255 or 256. The reading is 511.»</text></svg>
+:::
+
+«Aşağıdaki program bunu üretir: kesme sayıyı 0x00FF ile 0x0100 arasında değiştirir, ana program 20 000 kez okur ve iki değerden biri olmayanları sayar.¦The program below produces it: an interrupt switches the number between 0x00FF and 0x0100, the main program reads it 20,000 times and counts every value that is neither.»
+
+:::run
+volatile unsigned int shared = 0x00FF;
+
+ISR(TIMER1_COMPA_vect) {                 // «saniyede 25 000 kez¦25,000 times per second»
+  shared = shared == 0x00FF ? 0x0100 : 0x00FF;
+}
+
+void setup() {
+  Serial.begin(9600);
+  TCCR1A = 0;
+  TCCR1B = _BV(WGM12) | _BV(CS10);       // «CTC, bölme yok¦CTC, no prescaling»
+  OCR1A = 639;                           // 640 / 16 MHz = 40 us
+  TIMSK1 = _BV(OCIE1A);
+}
+
+void loop() {
+  unsigned int torn = 0, safeTorn = 0;
+  for (unsigned int i = 0; i < 20000; i++) {
+    unsigned int a = shared;             // «korumasız¦unprotected»
+    if (a != 0x00FF && a != 0x0100) torn++;
+
+    noInterrupts();                      // «korumalı¦protected»
+    unsigned int b = shared;
+    interrupts();
+    if (b != 0x00FF && b != 0x0100) safeTorn++;
+  }
+  Serial.print("torn: ");
+  Serial.print(torn);
+  Serial.print("   protected: ");
+  Serial.println(safeTorn);
+}
+:::
+
+- «**`volatile` atomiklik vermez.** Yalnız her erişimin bellekten yapılmasını sağlar. avr-libc'nin kendi örneği bu hatayı 16 bitlik bir sayaçla gösterir.¦**`volatile` does not give atomicity.** It only makes every access go to memory. The avr-libc manual shows this very fault with a 16-bit counter.»
+- «**Tek bayt da güvende değildir:** `count++` oku–artır–yaz üç komuttur. Hem ISR hem ana program yazıyorsa biri kaybolur. Bir tarafın yalnız yazıp öbürünün yalnız okuduğu tasarım bunu önler.¦**A single byte is not safe either:** `count++` is three instructions, read–add–write. If both the ISR and the main program write it, one change is lost. Let one side only write and the other only read.»
+- «**Durumu geri yükle:** kütüphane kodunda `noInterrupts()/interrupts()` yerine `SREG` saklanır ya da `ATOMIC_BLOCK(ATOMIC_RESTORESTATE)` kullanılır; yoksa kesmeleri kapalı bekleyen bir çağıranın korumasını bozarsın.¦**Restore the old state:** library code saves `SREG` or uses `ATOMIC_BLOCK(ATOMIC_RESTORESTATE)` instead of `noInterrupts()/interrupts()`; otherwise it breaks the protection of a caller that had interrupts off.»
+- «**Kısa tut:** korumalı bölgeye yalnız kopyalamayı koy, hesabı dışarıda yap. Derleyici uçucu olmayan pahalı bir işlemi (avr-libc'nin örneğinde bölme) `cli()` ile `sei()` arasına **taşıyabilir**; süre önemliyse üretilen koda bak.¦**Keep it short:** put only the copying inside and calculate outside. The compiler **may move** an expensive non-volatile operation (a division in the avr-libc example) between `cli()` and `sei()`; if the time matters, look at the generated code.»
+- «Birden çok baytlık veri akışında bayrak yerine [olay kuyruğu](lesson:04-06-event-queue) kullanılır.¦For a stream of data use an [event queue](lesson:04-06-event-queue) instead of a flag.»
+:::end
+
+:::deep «Bir kesme ne kadar tutar? Baştan sona hesap¦What does an interrupt cost? A sum from start to end»
+«Yukarıdaki gecikme, zilden **ilk satıra** kadardı. Bütçe için bütünü gerekir: girişten `RETI`'nin sonuna kadar kaç darbe gider? Bir sayacı artıran kesmeler, benzetimde sayıldı:¦The latency above was the time from the bell to the **first line**. A budget needs the whole: how many cycles pass from acceptance to the end of `RETI`? Interrupts that add 1 to a counter, counted in the simulator:»
+
+| «Kesme¦Interrupt» | «Darbe¦Cycles» | «Süre¦Time» |
+|---|---|---|
+| «`attachInterrupt`, 16 bit sayaç¦`attachInterrupt`, 16-bit counter» | 95 | «5,9¦5.9» µs |
+| «`ISR(INT0_vect)`, 16 bit sayaç¦`ISR(INT0_vect)`, 16-bit counter» | 44 | «2,8¦2.8» µs |
+| «`ISR(INT0_vect)`, 8 bit sayaç¦`ISR(INT0_vect)`, 8-bit counter» | 35 | «2,2¦2.2» µs |
+| «Timer0, `millis`'in kendisi (saniyede 977 kez)¦Timer0, `millis` itself (977 times per second)» | 98 | «6,1¦6.1» µs |
+
+«**Örnek.** Bir akış ölçer litre başına 450 darbe veriyor ve en çok dakikada 30 litre geçiyor (varsayılan değerler). `attachInterrupt` yeter mi?¦**Example.** A flow meter gives 450 pulses per litre, and at most 30 litres pass per minute (assumed values). Is `attachInterrupt` good enough?»
+
+:::math
+«f = 450 · 30 / 60 = 225 darbe/s¦f = 450 · 30 / 60 = 225 pulses/s»
+«yük = 225 · 5,9 µs = 1,3 ms/s = %0,13¦load = 225 · 5.9 µs = 1.3 ms/s = 0.13%»
+«kuramsal son sınır (yük %100): 1 / 5,9 µs = 168 000 darbe/s¦limit in theory (load 100%): 1 / 5.9 µs = 168,000 pulses/s»
+:::
+
+«225 darbe için rahat rahat yeter. 10 kHz'lik bir enkoderde yük %5,9'a, 100 kHz'te %59'a çıkar; orada iş [donanım sayacına](lesson:08-07-encoder) verilir.¦For 225 pulses it is plenty. With an encoder at 10 kHz the load rises to 5.9%, at 100 kHz to 59%; there the job goes to [counting hardware](lesson:08-07-encoder).»
+
+«Yükten önce bozulan başka bir şey vardır: **bayrak tek bitliktir**. Kesmelerin en uzun kapalı kaldığı süreye birden çok darbe sığarsa sayı eksilir. Yani koşul ortalama değil, en kötü andır: iki darbe arası > en uzun kapalı bölüm + kesmenin kendi süresi.¦Something else breaks before the load does: **the flag is a single bit**. If more than one pulse fits into the longest time with interrupts off, some are not counted. So the condition is not about the average but about the worst moment: gap between two pulses > longest interrupts-off section + the interrupt itself.»
+:::end
+
+:::deep «Her bacağa bir zil: pin değişim kesmesi¦A bell for every pin: pin change interrupts»
+«`attachInterrupt` Uno'da yalnız D2 ve D3'te çalışır. Oysa ATmega328P'de bütün bacaklar için ikinci bir zil düzeni vardır. Bedeli: bacaklar **üç gruba** ayrılmıştır ve her grubun **tek** zili vardır; hangi bacağın, hangi yöne değiştiğini sen bulursun.¦On the Uno `attachInterrupt` works only on D2 and D3. Yet the ATmega328P has a second set of bells for all pins. The price: the pins form **three groups** with **one** bell each; which pin changed, and in which direction, is for you to find out.»
+
+| «Grup¦Group» | «Bacaklar¦Pins» | «Kesme adı¦Interrupt name» | «Maske¦Mask» |
+|---|---|---|---|
+| 0 | D8–D13 | `PCINT0_vect` | `PCMSK0` |
+| 1 | A0–A5 | `PCINT1_vect` | `PCMSK1` |
+| 2 | D0–D7 | `PCINT2_vect` | `PCMSK2` |
+
+:::run D4 D5 D6
+volatile byte pins;                       // «son değişimde D0-D7'nin hâli¦state of D0 to D7 at the last change»
+
+ISR(PCINT2_vect) {                        // «D0-D7 için tek zil¦one bell for D0 to D7»
+  pins = PIND;
+}
+
+void setup() {
+  Serial.begin(9600);
+  for (int pin = 4; pin <= 6; pin++) pinMode(pin, INPUT_PULLUP);
+  PCMSK2 = _BV(PCINT20) | _BV(PCINT21) | _BV(PCINT22);   // «D4, D5, D6'yı dinle¦listen to D4, D5, D6»
+  PCICR = _BV(PCIE2);                                    // «zili aç¦switch the bell on»
+  pins = PIND;
+}
+
+void loop() {
+  static byte before = 0x70;              // «üçü de bırakılmış¦all three released»
+  byte now = pins & 0x70, differ = now ^ before;
+  before = now;
+  for (int pin = 4; pin <= 6; pin++) {
+    if (!bitRead(differ, pin)) continue;
+    Serial.print("D");
+    Serial.print(pin);
+    Serial.println(bitRead(now, pin) ? " released" : " pressed");
+  }
+}
+:::
+
+- «Tek bayt okunduğu için `pins` korumasız okunabilir; iki bayt olsaydı okunamazdı.¦`pins` is a single byte, so it may be read without protection; two bytes could not.»
+- «Kesme koştuğunda bacak eski hâline dönmüş olabilir. Çok kısa darbede zil çalar ama `PIND` değişmemiş görünür.¦By the time the interrupt runs the pin may be back. After a very short pulse the bell rings, yet `PIND` looks unchanged.»
+- «Seri hattın RX'i D0'dır ve grup 2'dedir. Maskeye D0'ı katarsan gelen her harf kesme üretir.¦RX of the serial line is D0 and belongs to group 2. Put D0 into the mask and every arriving letter raises interrupts.»
+- «Aynı grupta iki ayrı kitaplık (örneğin bir yazılımsal seri hat ile senin kodun) aynı `ISR` adını tanımlarsa bağlama hatası alırsın: “multiple definition of __vector_5”.¦If two libraries (say a software serial port and your own code) define the `ISR` of the same group, linking fails: “multiple definition of __vector_5”.»
+:::end
+
+:::deep «Başka kartlarda: öncelik, çekirdek, bellek¦On other boards: priority, cores, memory»
+| | Uno | RP2040 | STM32F103 | ESP32 |
+|---|---|---|---|---|
+| «Hangi bacak?¦Which pins?» | «D2, D3; gruplarla hepsi¦D2, D3; all by groups» | «hepsi, 4 koşul: iki kenar, iki düzey¦all, 4 conditions: two edges, two levels» | «16 hat; bacaklar bu hatları paylaşır¦16 lines, shared by the pins» | «hepsi¦all» |
+| «Öncelik düzeyi¦Priority levels» | «yok¦none» | 4 | 16 | «1–7, hatta göre sabit¦1–7, fixed for each line» |
+| «Kesme içinde kesme¦Interrupt inside an interrupt» | «hayır¦no» | «önceliği yüksekse evet¦yes, if its priority is higher» | «önceliği yüksekse evet¦yes, if its priority is higher» | «önceliği yüksekse evet¦yes, if its priority is higher» |
+
+- «**Gecikme** oralarda da sıfır değildir: RP2040'ın belgesi en öncelikli kesme için, beklemesiz bellekte, en çok 15 darbe der.¦**The latency** is not zero there either: for the interrupt of highest priority and memory without wait states the data sheet of the RP2040 gives at most 15 cycles.»
+- «**Öncelikli çiplerde** “kesmede kimse beni bölemez” kuralı geçmez. Paylaşılan veriyi kesmenin içinde de koruman gerekebilir.¦**On chips with priorities** the rule “nobody interrupts an interrupt” no longer holds. You may have to protect shared data inside the interrupt too.»
+- «**ESP32'de bellek.** Flash'a yazılırken önbellek kapanır ve Flash'taki kod çalışamaz. O sırada da gelebilecek kesme fonksiyonu RAM'de durmalıdır; `IRAM_ATTR` bunu sağlar.¦**Memory on the ESP32.** While flash is being written the cache is off and code in flash cannot run. An interrupt function that may come at that time has to sit in RAM; `IRAM_ATTR` puts it there.»
+- «**ESP32'de iki çekirdek.** Kesmeleri kapatmak yalnız o çekirdeği susturur, öbürü değişkene dokunmayı sürdürür. Bu yüzden iki tarafı da durduran bir kilit kullanılır:¦**Two cores on the ESP32.** Switching interrupts off silences only one core; the other goes on touching the variable. So a lock is used that stops both sides:»
+
+```
+portMUX_TYPE lock = portMUX_INITIALIZER_UNLOCKED;
+volatile uint32_t rings = 0;
+volatile uint64_t lastUs = 0;             // «64 bit: kilit ister¦64 bits: needs the lock»
+
+void IRAM_ATTR onRing() {
+  portENTER_CRITICAL_ISR(&lock);
+  rings = rings + 1;
+  lastUs = esp_timer_get_time();
+  portEXIT_CRITICAL_ISR(&lock);
+}
+```
+
+«(ESP32 için yalnız derlendi, kartta denenmedi. Ana program aynı kilidi `portENTER_CRITICAL(&lock)` ile alır.)¦(Only compiled for the ESP32, not tried on a board. The main program takes the same lock with `portENTER_CRITICAL(&lock)`.)»
+:::end
+
+:::deep «Alıştırmalar ve yanıtları¦Exercises and answers»
+«**Orta.** D2'deki düğmenin kaç ms basılı kaldığını kesmeyle ölç. Ana program yalnız sonucu yazsın.¦**Middle.** Measure with an interrupt how many ms the button on D2 stays pressed. The main program shall only print the result.»
+
+«*Yanıt.* Tek fonksiyon iki kenarda da çalışır; hangi kenar olduğunu bacağa bakarak anlar:¦*Answer.* One function serves both edges; it looks at the pin to see which one it was:»
+
+```
+volatile unsigned long downAt, length;
+volatile bool ready = false;
+
+void onEdge() {                             // attachInterrupt(..., onEdge, CHANGE)
+  if (digitalRead(2) == LOW) downAt = millis();
+  else if (millis() - downAt >= 20) {         // «sıçrama değil¦not a bounce»
+    length = millis() - downAt;
+    ready = true;
+  }
+}
+
+void loop() {
+  if (!ready) return;
+  noInterrupts(); unsigned long n = length; ready = false; interrupts();
+  Serial.println(n);
+}
+```
+
+«Gerçek düğmede sıçrama çok kısa ek ölçümler üretir. 20 ms sınırı bu yüzden **kesmenin içindedir**: dışarıda olsaydı kısa bir ölçüm, ana program okumadan doğrusunun üstüne yazılabilirdi.¦With a real button the bounce adds very short extra results. That is why the limit of 20 ms is **inside the interrupt**: outside, a short result could overwrite the right one before the main program reads it.»
+
+«**Zor.** Aynı Uno'da bir tekerlek algılayıcısı kesmeyle sayılıyor ve 60 LED'lik bir şerit sürülüyor. Şerit kitaplığı gönderirken [kesmeleri 1,8 ms kapatıyor](lesson:05-08-one-wire). Hiç darbe kaybetmeden en çok kaç Hz sayılabilir? Daha hızlısı için ne yaparsın?¦**Hard.** One Uno counts a wheel sensor by interrupt and drives a strip of 60 LEDs. While sending, the strip library [switches interrupts off for 1.8 ms](lesson:05-08-one-wire). What is the highest rate you can count without losing a pulse? What do you do for a faster one?»
+
+«*Yanıt.* Kapalı bölümde donanım yalnız bir darbeyi hatırlar. İkincisi, kesmeler açılıp ilk kesme `count++`'a varmadan gelmemelidir:¦*Answer.* During the closed section the hardware remembers a single pulse. The second one must not come before interrupts are on again and the first has been served:»
+
+:::math
+«T > 1,8 ms + 5,9 µs   →   f < 1 / 1,806 ms ≈ 550 Hz¦T > 1.8 ms + 5.9 µs   →   f < 1 / 1.806 ms ≈ 550 Hz»
+:::
+
+«Daha hızlısı için saymayı kesmeden al: Timer1, D5'e (T1) gelen darbeleri donanımla sayar (`TCCR1A = 0; TCCR1B = _BV(CS12) | _BV(CS11) | _BV(CS10);`; ilk satır olmazsa kartın açılışta kurduğu PWM kipi kalır ve sayaç yalnız 255'e kadar gidip geri döner) ve kesmelerin açık olup olmadığına bakmaz. Program arada bir `TCNT1`'i okur ve farkı alır.¦For more, take the counting away from interrupts: Timer1 counts pulses on D5 (T1) in hardware (`TCCR1A = 0; TCCR1B = _BV(CS12) | _BV(CS11) | _BV(CS10);`; without the first of the two the PWM mode set at start remains, and the counter only goes up to 255 and back) and does not care whether interrupts are on. The program reads `TCNT1` now and then and takes the difference.»
+:::end
+
+:::sources
+- Microchip, *ATmega48A/PA/88A/PA/168A/PA/328/P Data Sheet*, DS40002061B, «bölüm 7.7 ve 7.7.1 (kesme düzeni, 4 darbe), 12.4 (vektörler), 13 (dış kesmeler), 16.6 (giriş yakalama)¦sections 7.7 and 7.7.1 (interrupt handling, 4 cycles), 12.4 (vectors), 13 (external interrupts), 16.6 (input capture)» <https://ww1.microchip.com/downloads/en/DeviceDoc/ATmega48A-PA-88A-PA-168A-PA-328-P-DS-DS40002061B.pdf>
+- AVR-LibC, *User Manual*, util/atomic.h, «atomik bloklar¦atomically executed code blocks» <https://avrdudes.github.io/avr-libc/avr-libc-user-manual/group__util__atomic.html>
+- AVR-LibC, J. Waclawek, *Problems with Reordering Code* <https://avrdudes.github.io/avr-libc/avr-libc-user-manual/optimization.html>
+- Arduino, *ArduinoCore-avr 1.8.8*, WInterrupts.c <https://github.com/arduino/ArduinoCore-avr/blob/master/cores/arduino/WInterrupts.c>
+- AVR-LibC, *User Manual*, avr/interrupt.h, «BADISR_vect, eksik kesme fonksiyonu¦BADISR_vect, missing handler» <https://avrdudes.github.io/avr-libc/avr-libc-user-manual/group__avr__interrupts.html>
+- Raspberry Pi, *RP2040 Datasheet*, «bölüm 2.4.3 (Cortex-M0+, kesme gecikmesi), 2.19.3 (GPIO kesmeleri)¦sections 2.4.3 (Cortex-M0+, interrupt latency), 2.19.3 (GPIO interrupts)» <https://datasheets.raspberrypi.com/rp2040/rp2040-datasheet.pdf>
+- Arm, *Cortex-M0+ Devices Generic User Guide*, DUI 0662B, «bölüm 1.1.2 (NVIC, dört öncelik düzeyi)¦section 1.1.2 (NVIC, four priority levels)» <https://documentation-service.arm.com/static/5f04abc8dbdee951c1cdc9f7>
+- STMicroelectronics, *STM32F103x8/xB Data Sheet*, DS5319, «bölüm 2.3.5 (NVIC), 2.3.6 (EXTI)¦sections 2.3.5 (NVIC), 2.3.6 (EXTI)» <https://www.st.com/resource/en/datasheet/stm32f103c8.pdf>
+- Espressif, *ESP-IDF Programming Guide*, Interrupt Allocation, «IRAM'de güvenli kesme fonksiyonları¦IRAM-Safe Interrupt Handlers» <https://docs.espressif.com/projects/esp-idf/en/stable/esp32/api-reference/system/intr_alloc.html>
+:::

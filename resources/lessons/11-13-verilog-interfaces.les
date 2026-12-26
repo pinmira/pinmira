@@ -1,0 +1,484 @@
+track: families
+title: «Verilog modülleri nasıl konuşur?¦How Verilog modules talk to each other»
+goal: «İki modülü veri kaybetmeden birbirine bağlar, bir modülü işlemcinin yazabileceği yazmaçlarla donatır, dışarıdan gelen sinyali güvenle içeri alırsın.¦You can connect two modules without losing data, give a module registers that a processor can write, and bring in an outside signal safely.»
+minutes: 28
+words: «Arayüz¦Interface» = «İki modülün hangi tellerle ve hangi kuralla konuştuğu¦Which wires two modules use to talk, and by which rule»; valid = «“Masada senin için bir şey var” diyen tel¦The wire that says “there is something for you”»; ready = «“Alabilirim” diyen tel¦The wire that says “I can take it”»; «El sıkışma¦Handshake» = «Verinin yalnız iki taraf da evet deyince geçmesi¦Data passes only when both sides say yes»; «Yazmaç haritası¦Register map» = «Bir modülün numaralı çekmecelerinin listesi¦The list of the numbered drawers of a module»
+---
+«Lokantada aşçı ile garson arasında bir pencere vardır. Aşçı tabağı pencereye koyar ve “**hazır!**” der. Garson eli boşsa “**alabilirim**” der. Tabak yalnız ikisi de evet deyince el değiştirir. Garson doluysa aşçı tabağı pencerede tutar, yere bırakmaz. [Verilog modülleri](lesson:11-12-verilog) de böyle anlaşır; çünkü hepsi aynı anda çalışır ve kimse ötekinin ne zaman hazır olacağını bilmez.¦In a restaurant there is a window between the cook and the waiter. The cook puts a plate into the window and says “**it is here!**”. The waiter says “**I can take it**” when both hands are free. The plate changes hands only when both say yes. If the waiter is busy, the cook leaves the plate in the window and does not drop it. [Verilog modules](lesson:11-12-verilog) agree in the same way, because all of them work at once and none knows when the other will be free.»
+
+## «İki tel: valid ve ready¦Two wires: valid and ready»
+«Veriyi veren modül **valid** telini yükseltir: “verim geçerli”. Alan modül **ready** telini yükseltir: “alabilirim”. Saat vurduğunda ikisi de 1 ise veri **geçmiştir**. Biri 0 ise hiçbir şey olmaz ve veren aynı veriyi tutmayı sürdürür.¦The module that gives data raises the wire **valid**: “my data counts”. The module that takes it raises **ready**: “I can take it”. If both are 1 when the clock beats, the data **has passed**. If one of them is 0, nothing happens, and the giver keeps holding the same data.»
+
+:::svg
+<svg viewBox="0 0 760 322"><g fill="var(--on)" stroke="var(--accent)" stroke-width="2"><rect x="90" y="16" width="170" height="92" rx="9"/><rect x="500" y="16" width="170" height="92" rx="9"/></g><g font-size="15" font-weight="600" fill="var(--ink)" text-anchor="middle"><text x="175" y="66">«veren (aşçı)¦giver (cook)»</text><text x="585" y="66">«alan (garson)¦taker (waiter)»</text></g><g stroke="var(--accent)" stroke-width="2.5" fill="none"><path d="M262 38H496M489 32l7 6-7 6"/></g><path d="M262 66H496M489 60l7 6-7 6" stroke="var(--good)" stroke-width="2.5" fill="none"/><path d="M498 94H264M271 88l-7 6 7 6" stroke="var(--live)" stroke-width="2.5" fill="none"/><g font-size="13" fill="var(--ink)" text-anchor="middle"><text x="380" y="32">data</text><text x="380" y="60">valid</text><text x="380" y="88">ready</text></g><g font-size="15" fill="var(--ink)" text-anchor="end"><text x="136" y="156">clk</text><text x="136" y="196">data</text><text x="136" y="238">valid</text><text x="136" y="278">ready</text></g><g stroke="var(--line)" stroke-width="1.5" stroke-dasharray="4 4"><path d="M190 140V292"/><path d="M280 140V292"/><path d="M370 140V292"/><path d="M460 140V292"/><path d="M550 140V292"/><path d="M640 140V292"/></g><path d="M150 162H190V140H235V162H280V140H325V162H370V140H415V162H460V140H505V162H550V140H595V162H640V140H685V162H730" stroke="var(--dim)" stroke-width="2" fill="none"/><g fill="var(--side)" stroke="var(--accent)" stroke-width="2"><rect x="196" y="176" width="178" height="28" rx="5"/><rect x="376" y="176" width="88" height="28" rx="5"/><rect x="556" y="176" width="88" height="28" rx="5"/></g><g font-size="15" fill="var(--ink)" text-anchor="middle"><text x="240" y="195">A</text><text x="420" y="195">B</text><text x="600" y="195">C</text></g><path d="M150 244H194V222H466V244H554V222H646V244H730" stroke="var(--good)" stroke-width="2.5" fill="none"/><path d="M150 262H194V284H284V262H466V284H554V262H730" stroke="var(--live)" stroke-width="2.5" fill="none"/><g fill="var(--good)"><circle cx="370" cy="300" r="6"/><circle cx="460" cy="300" r="6"/><circle cx="640" cy="300" r="6"/></g><circle cx="280" cy="300" r="5" fill="none" stroke="var(--bad)" stroke-width="2.5"/><g font-size="13" fill="var(--dim)"><text x="384" y="305">«A geçti¦A passed»</text><text x="474" y="305">«B geçti¦B passed»</text><text x="654" y="305">«C geçti¦C passed»</text><text x="268" y="305" text-anchor="end">«alan dolu: A bekler¦taker busy: A waits»</text></g></svg>
+:::
+
+«Çizimdeki kesikli çizgiler saat vuruşlarıdır. İkinci vuruşta `ready` 0'dır; veren A'yı değiştirmez. Üçüncü vuruşta iki tel de 1'dir ve A geçer.¦The dashed lines are the beats of the clock. At the second beat `ready` is 0, so the giver does not change A. At the third beat both wires are 1 and A passes.»
+
+## «Kurala uymayan ne kaybeder?¦What is lost without the rule?»
+«Aşağıdaki Uno modelinde iki veren aynı alıcıya sayı uzatır. **Kibar** olan, sayısı alınana kadar bekler. **Aceleci** olan `ready` teline bakmaz, her vuruşta yeni sayıya geçer. Alan her sayıdan sonra iki vuruş meşguldür. **D2**'yi basılı tutarsan hiç almaz. D10 valid, D11 ready, D12 geçiş lambasıdır.¦In the Uno model below two givers offer numbers to the same kind of taker. The **polite** one waits until its number is taken. The **hasty** one ignores `ready` and moves to a new number at every beat. After each number the taker is busy for two beats. While you hold **D2** it takes nothing at all. D10 is valid, D11 ready, and D12 shows a transfer.»
+
+:::run D2
+const byte WORK = 2;                      // «alan bir sayıyla kaç vuruş uğraşır?¦beats the taker needs for one number»
+unsigned int polite = 1, hasty = 1;       // «uzatılan sayılar¦the numbers on offer»
+unsigned int gotPolite = 0, gotHasty = 0;
+byte busyA = 0, busyB = 0;                // «iki alan: kaç vuruş daha dolu?¦two takers: busy for how many more beats?»
+byte rest = 0;                            // «kibar verenin elinde bir şey yok¦the polite giver has nothing to give»
+
+void setup() {
+  Serial.begin(9600);
+  pinMode(2, INPUT_PULLUP);
+  for (byte p = 10; p <= 12; p++) pinMode(p, OUTPUT);
+}
+
+void loop() {
+  bool open = digitalRead(2) == HIGH;
+  bool valid = rest == 0;
+  bool ready = busyA == 0 && open;
+  bool passed = valid && ready;           // «kural: ikisi de 1 ise geçer¦the rule: it passes if both are 1»
+  bool taken = busyB == 0 && open;        // «acelecinin karşısındaki alan¦the taker of the hasty giver»
+  digitalWrite(10, valid);
+  digitalWrite(11, ready);
+  digitalWrite(12, passed);
+
+  Serial.print(F("valid ")); Serial.print(valid);
+  Serial.print(F(" ready ")); Serial.print(ready);
+  Serial.print(F("  «kibar¦polite» "));
+  if (valid) Serial.print(polite); else Serial.print('-');
+  Serial.print(passed ? F(" -> OK ") : F("       "));
+  Serial.print(F("  «aceleci¦hasty» ")); Serial.print(hasty);
+  Serial.println(taken ? F(" -> OK") : F(" «kayip¦lost»"));
+
+  // «saat vuruşu¦the beat of the clock»
+  if (passed) { gotPolite++; polite++; busyA = WORK; if (polite % 4 == 0) rest = 2; }
+  else { if (busyA) busyA--; if (rest) rest--; }
+  if (taken) { gotHasty++; busyB = WORK; }
+  else if (busyB) busyB--;
+  hasty++;                                // «ready'ye bakmadan geçer¦moves on without looking at ready»
+
+  if (hasty % 16 == 0) {
+    Serial.print(F("«alinan: kibar¦received: polite» ")); Serial.print(gotPolite);
+    Serial.print('/'); Serial.print(polite - 1);
+    Serial.print(F("  «aceleci¦hasty» ")); Serial.print(gotHasty);
+    Serial.print('/'); Serial.println(hasty - 1);
+  }
+  delay(200);
+}
+:::
+
+:::task
+«Alanı hızlandır: `WORK` değerini 0 yap. Aceleci veren artık sayı kaybediyor mu? Sonra D2'ye bas ve yeniden bak. (Yanıt: alan hep hazırken kayıp yoktur; ilk duraklamada geri gelir. Bir kez çalışmış olması, kurala uyduğunu göstermez.)¦Make the taker faster: set `WORK` to 0. Does the hasty giver still lose numbers? Then press D2 and look again. (Answer: nothing is lost while the taker is always ready; the loss returns at the first pause. That it worked once does not show that it follows the rule.)»
+:::
+
+## «Üç çeşit bağlantı¦Three kinds of connection»
+| «Bağlantı¦Connection» | «Benzetme¦It is like» | «Ne zaman?¦When?» |
+|---|
+| «Dış teller¦Outside wires» | «evin prizleri: her aletin fişi başka¦the sockets of a house: every device has its own plug» | «LED, motor, ekran bacakları; ortak bir kuralı yoktur¦contacts of LEDs, motors, displays; there is no common rule» |
+| «Akış (stream)¦Stream» | «mutfak penceresi: valid ve ready¦the kitchen window: valid and ready» | «ardı ardına gelen veri: ses, görüntü, seri hat¦data in a row: sound, pictures, a serial line» |
+| «Yazmaç haritası¦Register map» | «numaralı çekmeceler¦numbered drawers» | «işlemcinin ayar yazması, durum okuması¦a processor writes settings and reads a state» |
+
+:::quiz «valid 1, ready 0 iken saat vurdu. Veren ne yapmalı?¦valid is 1 and ready is 0 when the clock beats. What must the giver do?»
+- [ ] «Bir sonraki veriye geçmeli.¦Move on to the next data.» => «O zaman bekleyen veri kaybolur; aceleci verenin yaptığı buydu.¦Then the waiting data is lost; that is what the hasty giver did.»
+- [x] «Aynı veriyi ve valid'i olduğu gibi tutmalı.¦Keep the same data and keep valid as it is.» => «Evet. Tabak pencerede kalır; ready 1 olunca geçer.¦Yes. The plate stays in the window and passes once ready is 1.»
+- [ ] «valid'i 0 yapıp ready'yi beklemeli.¦Set valid to 0 and wait for ready.» => «Alan da önce valid'i bekliyor olabilir. İkisi de ötekini beklerse hat sonsuza dek kilitlenir.¦The taker may be waiting for valid first. If both wait for the other, the connection is stuck for ever.»
+:::
+
+:::quiz «İşlemci parlaklığı ayda bir değiştiriyor. LED modülüne nasıl bağlanmalı?¦A processor changes the brightness once a month. How should it be connected to the LED module?»
+- [x] «Yazmaç haritasıyla: sayıyı bir çekmeceye yazar.¦With a register map: it writes the number into a drawer.» => «Doğru. Modül yazmacı saklar ve o sayıyla kendi başına çalışır.¦Right. The module keeps the register and goes on working with that number by itself.»
+- [ ] «Akışla: her vuruşta parlaklığı yollar.¦With a stream: it sends the brightness at every beat.» => «Çalışır ama hat boşuna dolar. Akış, her biri yeni olan verinin işidir.¦It works but fills the line for nothing. A stream is for data in which every item is new.»
+:::
+
+:::quiz «Bir düğmeyi doğrudan `if (button)` diye kullanmak neden tehlikelidir?¦Why is it dangerous to use a push button directly as `if (button)`?»
+- [ ] «Düğmenin gerilimi FPGA'ya fazla gelir.¦The voltage of a button is too high for an FPGA.» => «Gerilim uygun seçilmiş olsa bile sorun kalır; sorun zamanlamadadır.¦The trouble stays even with the right voltage; it is about timing.»
+- [x] «Tam vuruş anında değişebilir; iki yazmaç onu farklı görebilir.¦It may change right at the beat, and two registers may see it differently.» => «Evet. Çare, önce arka arkaya iki yazmaçtan geçirmektir (aşağıda).¦Yes. The cure is to pass it through two registers in a row first (see below).»
+- [ ] «`if` yalnız sayılarla çalışır.¦`if` only works with numbers.» => «Tek bit de bir sayıdır; `if (button)` geçerlidir.¦One bit is a number too; `if (button)` is valid.»
+:::
+
+:::deep «El sıkışmanın kuralları, bir ara durak ve UART¦The rules of the handshake, a stop on the way, and a UART»
+«Aynı fikir birçok standartta vardır; Arm'ın AXI-Stream'inde tellerin adı `TVALID` ve `TREADY`dir. Kurallar kısadır:¦The same idea is found in many standards; in Arm's AXI-Stream the wires are called `TVALID` and `TREADY`. The rules are short:»
+
+- «Geçiş, saat vuruşunda ikisi de 1 ise olur; hangisinin önce yükseldiği önemsizdir.¦A transfer happens when both are 1 at the beat; it does not matter which rose first.»
+- «Veren, valid'i yükseltmek için ready'yi **bekleyemez**. Yükselttikten sonra geçiş olana dek valid'i ve veriyi değiştiremez.¦The giver **must not wait** for ready before it raises valid. Once raised, valid and the data must not change until the transfer.»
+- «Alan, valid'i bekleyebilir. Yasak yalnız bir tarafta olduğu için iki taraf birbirini sonsuza dek bekleyemez.¦The taker may wait for valid. Because the ban is on one side only, the two cannot wait for each other for ever.»
+- «Sıfırlama sürerken (`rst` 1 iken) valid 0 olmalıdır. Aşağıdaki durak o sırada ready der ama aldığını saklamaz; uzatılan veri kaybolur (denedik).¦During the reset (while `rst` is 1) valid must be 0. The stop below says ready at that time but does not keep what it takes; data offered then is lost (we tried it).»
+
+«Aşağıdaki modül bir **ara duraktır**: bir veriyi tutar, uzun bir yolu ortasından böler ve her vuruşta bir veri geçirebilir.¦The module below is a **stop on the way**: it holds one item, cuts a long path in the middle, and can still pass one item at every beat.»
+
+```
+module stage #(
+  parameter integer W = 8
+) (
+  input  wire         clk,
+  input  wire         rst,
+  input  wire [W-1:0] in_data,
+  input  wire         in_valid,
+  output wire         in_ready,
+  output reg  [W-1:0] out_data,
+  output reg          out_valid,
+  input  wire         out_ready
+);
+  assign in_ready = !out_valid || out_ready;
+
+  always @(posedge clk) begin
+    if (in_ready) begin
+      out_data  <= in_data;
+      out_valid <= in_valid;
+    end
+    if (rst) out_valid <= 1'b0;
+  end
+endmodule
+```
+
+- «`assign in_ready = …`: yerim boşsa **ya da** içindekini bu vuruşta veriyorsam yenisini alabilirim. `||` “veya”, `!` “değil” demektir. “Ya da”dan sonrası olmasaydı dolan durak bir daha boşalmaz, hep aynı veriyi verirdi (denedik).¦`assign in_ready = …`: I can take a new item if I am empty **or** if I give mine away at this beat. `||` means “or”, `!` means “not”. Without the part after “or” a full stop would never empty again and would give the same item for ever (we tried it).»
+- «`out_valid <= in_valid`: girişte bir şey yoksa durak boşalır. Veri çöp olabilir, valid 0 olduğu sürece kimse bakmaz; bu yüzden yalnız `out_valid` sıfırlanır.¦`out_valid <= in_valid`: if there is nothing at the input, the stop becomes empty. The data may be rubbish; nobody looks at it while valid is 0. That is why only `out_valid` is reset.»
+
+«Benzetim çıktısı: girişte 1, 2, 3, 4 bekliyor; alan 4. ve 5. vuruşta dolu:¦The output of the simulation: 1, 2, 3, 4 wait at the input; the taker is busy at beats 4 and 5:»
+
+| «Vuruş¦Beat» | 1 | 2 | 3 | 4 | 5 | 6 | 7 |
+|---|
+| `in_data` | 1 | 2 | 3 | 4 | 4 | 4 | – |
+| `in_ready` | 1 | 1 | 1 | **0** | **0** | 1 | 1 |
+| `out_data` | – | 1 | 2 | 3 | 3 | 3 | 4 |
+| `out_ready` | 1 | 1 | 1 | **0** | **0** | 1 | 1 |
+
+«Durma isteği `out_ready`den `in_ready`ye **aynı vuruşta** geçer. Arka arkaya on durak koyarsan bu tel on kapıdan geçen uzun bir yol olur; o zaman ready de yazmaçlanır ve iki kişilik durak (skid buffer) ya da FIFO kullanılır. FIFO, girdiği sırayla çıkaran bir kuyruktur; hızı değişen iki tarafın arasını doldurur.¦The wish to stop passes from `out_ready` to `in_ready` **within the same beat**. Put ten stops in a row and this wire becomes a long path through ten gates; then ready gets a register as well, and one uses a stop with two places (a skid buffer) or a FIFO. A FIFO is a queue that gives out items in the order they came; it evens out two sides whose speed varies.»
+
+«**Seri verici (UART)**, akışı bacakta bir [seri çerçeveye](lesson:05-01-serial-line) çevirir. Bir baytı alınca on bitlik çerçeve bitene kadar ready'yi indirir:¦A **serial transmitter (UART)** turns the stream into [serial frames](lesson:05-01-serial-line) on a pin. After taking a byte it lowers ready until the frame of ten bits is done:»
+
+```
+module uart_tx #(
+  parameter integer DIV = 104
+) (
+  input  wire       clk,
+  input  wire       rst,
+  input  wire [7:0] data,
+  input  wire       valid,
+  output wire       ready,
+  output wire       tx
+);
+  reg [9:0] shift;
+  reg [3:0] left;
+  reg [$clog2(DIV)-1:0] timer;
+
+  assign ready = (left == 0);
+  assign tx    = shift[0];
+
+  always @(posedge clk) begin
+    if (left == 0) begin
+      if (valid) begin
+        shift <= {1'b1, data, 1'b0};
+        left  <= 4'd10;
+        timer <= DIV - 1;
+      end
+    end else if (timer != 0) begin
+      timer <= timer - 1'b1;
+    end else begin
+      shift <= {1'b1, shift[9:1]};
+      left  <= left - 4'd1;
+      timer <= DIV - 1;
+    end
+    if (rst) begin
+      shift <= 10'b11_1111_1111;
+      left  <= 4'd0;
+    end
+  end
+endmodule
+```
+
+- «`{1'b1, data, 1'b0}` parçaları yan yana dizer: bitiş biti, sekiz veri biti, başla biti. En sağdaki bit önce çıkar.¦`{1'b1, data, 1'b0}` puts pieces side by side: stop bit, eight data bits, start bit. The right-most bit leaves first.»
+- «`timer` bir bitin kaç vuruş süreceğini sayar. Sıfıra gelince `shift` bir sağa kayar; soldan 1 girer, böylece hat boştayken yüksek kalır.¦`timer` counts how many beats one bit lasts. At zero `shift` moves one place to the right; a 1 enters on the left, so the idle line stays high.»
+- «`tx` doğrudan bir yazmaç bitidir; arada kapı olmadığından bacakta kısa iğneler oluşmaz. DIV en az 2 olmalıdır.¦`tx` is directly a bit of a register; with no gate in between there are no short spikes on the pin. DIV must be at least 2.»
+
+:::math
+DIV = f_clk / baud = 12 000 000 / 115 200 = «104,17¦104.17» → 104
+«gerçek hız¦real speed» = 12 000 000 / 104 = 115 385 baud   («sapma¦error» +%«0,16¦0.16»)
+«bir bayt¦one byte» = 10 × 104 + 1 = 1041 «vuruş¦beats» = «86,8¦86.8» µs
+:::
+
+«İki modülü bağlamak, telleri adlarıyla eşlemektir. İkisi de aynı kuralı bildiği için araya başka mantık gerekmez:¦Connecting the two modules means matching their wires by name. Both know the same rule, so nothing else is needed in between:»
+
+```
+module talker (
+  input  wire       clk,
+  input  wire       rst,
+  input  wire [7:0] data,
+  input  wire       valid,
+  output wire       ready,
+  output wire       tx
+);
+  wire [7:0] d;
+  wire       v, r;
+
+  stage #(.W(8)) hold (
+    .clk(clk), .rst(rst),
+    .in_data(data), .in_valid(valid), .in_ready(ready),
+    .out_data(d), .out_valid(v), .out_ready(r)
+  );
+
+  uart_tx #(.DIV(104)) sender (
+    .clk(clk), .rst(rst),
+    .data(d), .valid(v), .ready(r), .tx(tx)
+  );
+endmodule
+```
+:::end
+
+:::deep «Yazmaç haritası, PWM ve işlemciye bağlama¦Register map, PWM and the way to a processor»
+«İşlemci bir modülü [bellek gibi](lesson:06-03-memory-map) görür: bir adrese yazar, bir adresten okur. En yalın hat beş sinyaldir: `addr` (hangi çekmece), `write` ve `wdata` (yaz), `read` ve `rdata` (oku).¦A processor sees a module [like memory](lesson:06-03-memory-map): it writes to an address and reads from an address. The simplest bus has five signals: `addr` (which drawer), `write` and `wdata`, `read` and `rdata`.»
+
+:::svg
+<svg viewBox="0 0 760 240"><rect x="20" y="66" width="130" height="110" rx="9" fill="var(--side)" stroke="var(--line)" stroke-width="2"/><rect x="290" y="20" width="450" height="204" rx="12" fill="none" stroke="var(--line)" stroke-width="2"/><text x="85" y="126" font-size="15" font-weight="600" fill="var(--ink)" text-anchor="middle">«işlemci¦processor»</text><text x="724" y="42" font-size="15" font-weight="600" fill="var(--ink)" text-anchor="end">module pwm</text><g fill="var(--on)" stroke="var(--accent)" stroke-width="2"><rect x="314" y="40" width="150" height="34"/><rect x="314" y="74" width="150" height="34"/><rect x="314" y="108" width="150" height="34"/><rect x="314" y="142" width="150" height="34"/><rect x="314" y="176" width="150" height="34"/></g><g font-size="14" fill="var(--ink)"><text x="326" y="62">0   top = 99</text><text x="326" y="96">1   level = 10</text><text x="326" y="130">2   level = 50</text><text x="326" y="164">3   level = 90</text><text x="326" y="198">4   «sayaç¦counter»</text></g><g stroke="var(--accent)" stroke-width="2.5" fill="none"><path d="M152 90H286M279 84l7 6-7 6"/><path d="M152 122H286M279 116l7 6-7 6"/></g><path d="M288 154H154M161 148l-7 6 7 6" stroke="var(--good)" stroke-width="2.5" fill="none"/><g font-size="13" fill="var(--ink)" text-anchor="middle"><text x="218" y="84">addr, wdata</text><text x="218" y="116">write, read</text><text x="218" y="148">rdata</text></g><g fill="var(--side)" stroke="var(--good)" stroke-width="2"><rect x="520" y="76" width="80" height="30" rx="5"/><rect x="520" y="110" width="80" height="30" rx="5"/><rect x="520" y="144" width="80" height="30" rx="5"/></g><g font-size="14" fill="var(--ink)" text-anchor="middle"><text x="560" y="96">&lt;</text><text x="560" y="130">&lt;</text><text x="560" y="164">&lt;</text></g><g stroke="var(--accent)" stroke-width="2" fill="none"><path d="M466 91H516M510 86l6 5-6 5"/><path d="M466 125H516M510 120l6 5-6 5"/><path d="M466 159H516M510 154l6 5-6 5"/></g><path d="M466 194H560V178M554 185l6-7 6 7" stroke="var(--live)" stroke-width="2.5" fill="none"/><g stroke="var(--good)" stroke-width="2.5" fill="none"><path d="M602 91H630V82H638V98H686V82H694V98H720"/><path d="M602 125H630V116H658V132H686V116H714V132H720"/><path d="M602 159H630V150H676V166H686V150H720"/></g><text x="656" y="206" font-size="13" fill="var(--dim)" text-anchor="middle">«sayaç &lt; level ise 1¦1 if counter &lt; level»</text></svg>
+:::
+
+```
+module pwm #(
+  parameter integer CH = 3
+) (
+  input  wire          clk,
+  input  wire          rst,
+  input  wire [2:0]    addr,
+  input  wire          write,
+  input  wire [7:0]    wdata,
+  input  wire          read,
+  output reg  [7:0]    rdata,
+  output reg  [CH-1:0] out
+);
+  reg [7:0] top;
+  reg [7:0] count;
+  reg [7:0] level [0:CH-1];
+  integer i;
+
+  always @(posedge clk) begin
+    count <= (count >= top) ? 8'd0 : count + 8'd1;
+    for (i = 0; i < CH; i = i + 1)
+      out[i] <= (count < level[i]);
+
+    if (write) begin
+      if (addr == 0)       top <= wdata;
+      else if (addr <= CH) level[addr - 1] <= wdata;
+    end
+    if (read) begin
+      if (addr == 0)       rdata <= top;
+      else if (addr <= CH) rdata <= level[addr - 1];
+      else                 rdata <= count;
+    end
+    if (rst) begin
+      count <= 8'd0;
+      top   <= 8'd99;
+      for (i = 0; i < CH; i = i + 1)
+        level[i] <= 8'd0;
+    end
+  end
+endmodule
+```
+
+- «`reg [7:0] level [0:CH-1];` CH tane sekiz bitlik ayrı yazmaçtır. Sağdaki sınır kaçıncı yazmaç, soldaki kaçıncı bit olduğunu söyler. SystemVerilog'da iki sınır da solda durabilir; o zaman hepsi tek uzun sayı gibi de kullanılır (packed).¦`reg [7:0] level [0:CH-1];` makes CH separate registers of eight bits. The range on the right says which register, the one on the left which bit. In SystemVerilog both may stand on the left; then all of them can also be used as one long number (packed).»
+- «**`for` zamanda dönmez.** CH tane karşılaştırıcı yan yana kurulur ve hepsi her vuruşta çalışır. CH = 3 yerine 16 yazmak programı yavaşlatmaz, devreyi büyütür. (O zaman `addr` de genişlemelidir: 16 kanal ile `top` ve sayaç 18 adres ister, bu da ⌈log₂ 18⌉ = 5 bittir.)¦**The `for` does not loop in time.** It builds CH comparators side by side, and all of them work at every beat. Writing 16 instead of 3 does not slow anything down; it makes the circuit bigger. (Then `addr` must grow too: 16 channels plus `top` and the counter need 18 addresses, which is ⌈log₂ 18⌉ = 5 bits.)»
+- «**Yazma** aynı vuruşta girer. **Okumada** `rdata` bir vuruş sonra hazırdır; işlemci tarafı bunu bilmelidir.¦A **write** goes in at the same beat. For a **read**, `rdata` is ready one beat later; the processor side has to know this.»
+- «**Kanalları kaydırmak:** her kanala bir yerine iki yazmaç ver, “şu sayıda aç” ve “şu sayıda kapat”. Böylece kanallar aynı anda değil, sırayla açılır; besleme akımı tek bir sıçrama yerine küçük basamaklarla artar.¦**Shifting the channels:** give each channel two registers instead of one, “on at this count” and “off at that count”. Then the channels switch on one after another instead of all together, and the supply current rises in small steps rather than in one jump.»
+- «**32 bitlik yolda tek bayt yazmak:** veriyle birlikte dört ek tel gider; her biri bir baytın gerçekten yazılıp yazılmayacağını söyler (Wishbone'da `SEL`). Onlar olmasaydı işlemci önce okumak, sonra birleştirip yazmak zorunda kalırdı.¦**Writing one byte on a 32-bit bus:** four extra wires travel with the data; each says whether its byte is really to be written (`SEL` in Wishbone). Without them the processor would have to read first, combine and write back.»
+- «Dönem ortasında `level` değişirse o dönem yanlış uzunlukta bir darbe çıkabilir. Motor sürerken yeni değer bir bekleme yazmacına alınır, sayaç başa dönünce etkin olur; ATmega328P'nin zamanlayıcıları da PWM'de böyle yapar.¦If `level` changes in the middle of a period, that period may get a pulse of a wrong length. When driving a motor, the new value goes into a waiting register first and takes effect when the counter starts again; the timers of the ATmega328P do the same in PWM.»
+
+:::math
+«doluluk¦duty» = level / (top + 1)          top = 99 → level = «yüzde¦percent»
+f_PWM = f_clk / (top + 1) = 12 MHz / 100 = 120 kHz
+«daha yavaş: sayacı yalnız “tick” gelince ilerlet¦slower: let the counter move only when “tick” comes»: 12 MHz / (100 × 120) = 1 kHz
+:::
+
+«Uno modeli: `loop` içindeki üst bölüm devreyi oynar, alttaki işlemciyi. Kutuya `1 80` yazıp gönder: 1 numaralı çekmeceye 80 konur ve D9 parlar. Yalnız `1` yazarsan okur.¦The Uno model: the upper part of `loop` plays the circuit, the lower part the processor. Type `1 80` into the box and send it: 80 goes into drawer 1 and D9 gets brighter. If you type only `1`, it reads.»
+
+:::run
+byte top = 99, count = 0;
+byte level[3] = {10, 50, 90};                    // D9, D10, D11
+
+void writeReg(byte addr, byte value) {
+  if (addr == 0) top = value;
+  else if (addr <= 3) level[addr - 1] = value;
+}
+
+byte readReg(byte addr) {
+  if (addr == 0) return top;
+  if (addr <= 3) return level[addr - 1];
+  return count;
+}
+
+void setup() {
+  Serial.begin(9600);
+  for (byte p = 9; p <= 11; p++) pinMode(p, OUTPUT);
+  for (byte a = 0; a <= 3; a++) {
+    Serial.print(a);
+    Serial.print(F(" = "));
+    Serial.println(readReg(a));
+  }
+}
+
+void loop() {
+  // «devre: her turda bir vuruş¦the circuit: one beat per round»
+  for (byte i = 0; i < 3; i++) digitalWrite(9 + i, count < level[i]);
+  count = count >= top ? 0 : count + 1;
+
+  // «işlemci: “adres değer” yazar, “adres” okur¦the processor: “address value” writes, “address” reads»
+  static char line[12];
+  static byte n = 0;
+  if (!Serial.available()) return;
+  char c = Serial.read();
+  if (c != '\n') { if (c != '\r' && n < sizeof(line) - 1) line[n++] = c; return; }
+  line[n] = 0;
+  n = 0;
+  int addr, value;
+  int got = sscanf(line, "%d %d", &addr, &value);
+  if (got < 1 || addr < 0 || addr > 4) { Serial.println(F("0 ... 4 ?")); return; }
+  if (got == 2) writeReg(addr, constrain(value, 0, 255));
+  Serial.print(got == 2 ? F("«yazildi¦written» ") : F("«okundu¦read» "));
+  Serial.print(addr);
+  Serial.print(F(" = "));
+  Serial.println(readReg(addr));
+}
+:::
+
+«**İşlemci nerede?** Dört yaygın yol vardır:¦**Where is the processor?** There are four common ways:»
+
+| «Yol¦Way» | «Nasıl?¦How?» | «Bedeli¦Price» |
+|---|
+| «SPI ile dışarıdan¦Outside, over SPI» | «ayrı bir mikrodenetleyici adres ve değer yollar¦a separate microcontroller sends address and value» | «4 tel; yavaş; teller önce eşzamanlanır (aşağıda)¦4 wires; slow; they have to be synchronised first (see below)» |
+| «Paralel bellek hattı¦Parallel memory bus» | «FPGA, işlemciye dış bellek gibi görünür¦the FPGA looks like external memory» | «onlarca bacak¦dozens of pins» |
+| «FPGA içinde işlemci¦Processor inside the FPGA» | «işlemci de Verilog ile kurulur (soft core)¦the processor is built in Verilog too (soft core)» | «hücre ve bellek harcar¦uses cells and memory» |
+| «İkisi tek çipte¦Both on one chip» | «hazır işlemci + FPGA alanı¦a ready-made processor + an FPGA area» | «pahalı, karmaşık¦expensive, complex» |
+
+:::math
+«Uno'dan SPI, 2 MHz¦SPI from an Uno, 2 MHz»:  («adres¦address» 8 + «değer¦value» 8 bit) / 2 MHz = 8 µs
+«çip içi hat, 12 MHz¦bus inside the chip, 12 MHz»:  1 «vuruş¦beat» = 83 ns
+:::
+
+«Uno SPI'yi 8 MHz'e kadar sürebilir, ama 12 MHz'lik bir saat bu hızı eşzamanlayamaz: 8 MHz'te bir düzey 62,5 ns sürer, oysa 1,5 vuruştan (125 ns) uzun kalmalıdır (aşağıda). 2 MHz'te bir düzey 250 ns sürer.¦An Uno can drive SPI at up to 8 MHz, but a clock of 12 MHz cannot synchronise that: at 8 MHz a level lasts 62.5 ns, yet it has to stay longer than 1.5 beats (125 ns; see below). At 2 MHz a level lasts 250 ns.»
+
+«**Meşgul çekmece ve boru hatlı hat.** Yanıtı uzun süren bir modül “bekle” diyebilmelidir. Açık Wishbone B4 standardında iki kip vardır. Standart kipte işlemci her istekten sonra onayı (`ACK`) bekler. Boru hatlı kipte beklemeden yeni istek yollar; modül yetişemezse `STALL` ile durdurur, onaylar sonra sırayla gelir. Yanıtı L = 3 vuruş süren bir bellekten 16 değer okumak (basit bir model: istek 1 vuruş):¦**A busy drawer and the pipelined bus.** A module that takes long to answer must be able to say “wait”. The open standard Wishbone B4 has two modes. In standard mode the processor waits for the acknowledgement (`ACK`) after every request. In pipelined mode it sends new requests without waiting; a module that cannot follow stops it with `STALL`, and the acknowledgements arrive later in order. Reading 16 values from a memory that needs L = 3 beats to answer (a simple model: 1 beat per request):»
+
+:::math
+«tek tek¦one by one»:  16 × (1 + 3) = 64 «vuruş¦beats»          «boru hatlı¦pipelined»:  16 + 3 = 19 «vuruş¦beats»
+:::
+
+«Hazır modüllere **IP çekirdeği** denir. Aynı arayüzü konuşan bloklar yan yana dizilebilir; arayüzü farklı olan için çevirici yazarsın. Kullanmadan önce lisansına ve sınama düzeneği olup olmadığına bak.¦Ready-made modules are called **IP cores**. Blocks that speak the same interface can be put side by side; for a different one you write an adapter. Before using one, look at its licence and whether it comes with a test bench.»
+:::end
+
+:::deep «Dışarıdan gelen sinyal: eşzamanlayıcı ve enkoder¦Signals from outside: synchroniser and encoder»
+«Düğme, enkoder, başka bir çip: hiçbiri senin saatini bilmez ve tam vuruş anında değişebilir. O zaman flip-flop bir süre [kararsız](lesson:11-08-fpga) kalır. Çare, sinyali kullanmadan önce arka arkaya iki yazmaçtan geçirmektir; kararsızlığın durulması için bir tam vuruş kazanırsın. Üçüncü bir yazmaç bir önceki vuruşun değerini tutar; ikisini karşılaştırmak **değişimi** gösterir.¦A button, an encoder, another chip: none of them knows your clock, and each may change right at the beat. Then a flip-flop stays [metastable](lesson:11-08-fpga) for a while. The cure is to pass the signal through two registers in a row before you use it; this gives the first one a whole beat to settle. A third register holds the value of the beat before; comparing the two shows a **change**.»
+
+:::svg
+<svg viewBox="0 0 760 262"><g fill="var(--on)" stroke-width="2.5"><rect x="170" y="30" width="80" height="60" rx="6" stroke="var(--bad)"/><rect x="330" y="30" width="80" height="60" rx="6" stroke="var(--good)"/><rect x="490" y="30" width="80" height="60" rx="6" stroke="var(--good)"/></g><g font-size="15" font-weight="600" fill="var(--ink)" text-anchor="middle"><text x="210" y="65">sa[0]</text><text x="370" y="65">sa[1]</text><text x="530" y="65">sa[2]</text></g><g stroke="var(--accent)" stroke-width="2.5" fill="none"><path d="M100 60H166M159 54l7 6-7 6"/><path d="M252 60H326M319 54l7 6-7 6"/><path d="M412 60H486M479 54l7 6-7 6"/></g><g font-size="13" fill="var(--dim)" text-anchor="middle"><text x="210" y="112">«kararsız kalabilir¦may be metastable»</text><text x="370" y="112">«güvenle kullan¦safe to use»</text><text x="530" y="112">«bir vuruş önceki¦one beat older»</text></g><g font-size="15" fill="var(--ink)" text-anchor="end"><text x="90" y="65">a</text><text x="136" y="154">a</text><text x="136" y="190">sa[1]</text><text x="136" y="226">sa[2]</text></g><g stroke="var(--line)" stroke-width="1.5" stroke-dasharray="4 4"><path d="M210 134V236"/><path d="M290 134V236"/><path d="M370 134V236"/><path d="M450 134V236"/><path d="M530 134V236"/><path d="M610 134V236"/><path d="M690 134V236"/></g><path d="M150 158H240V138H730" stroke="var(--accent)" stroke-width="2.5" fill="none"/><path d="M150 194H374V174H730" stroke="var(--good)" stroke-width="2.5" fill="none"/><path d="M150 230H454V210H730" stroke="var(--good)" stroke-width="2.5" fill="none"/><rect x="376" y="176" width="78" height="56" rx="4" fill="none" stroke="var(--live)" stroke-width="2.5"/><text x="414" y="254" font-size="13" fill="var(--dim)" text-anchor="middle">«ikisi farklı: tam bir vuruş süren “değişti” işareti¦the two differ: a “changed” mark for exactly one beat»</text></svg>
+:::
+
+«[Enkoderin](lesson:08-07-encoder) iki kanalı bununla birkaç satırda çözülür:¦With this the two channels of an [encoder](lesson:08-07-encoder) take only a few lines:»
+
+```
+module encoder (
+  input  wire clk,
+  input  wire rst,
+  input  wire a,
+  input  wire b,
+  output reg signed [15:0] position
+);
+  reg [2:0] sa, sb;
+  wire step = sa[1] ^ sa[2] ^ sb[1] ^ sb[2];
+  wire up   = sa[1] ^ sb[2];
+
+  always @(posedge clk) begin
+    sa <= {sa[1:0], a};
+    sb <= {sb[1:0], b};
+    if (rst)       position <= 0;
+    else if (step) position <= up ? position + 1 : position - 1;
+  end
+endmodule
+```
+
+- «`{sa[1:0], a}` iki biti sola kaydırır, sağdan yenisini alır: bir kaydırmalı yazmaç. İndis büyüdükçe değer eskir.¦`{sa[1:0], a}` moves two bits to the left and takes the new one on the right: a shift register. The higher the index, the older the value.»
+- «`^` “farklı mı?” sorusudur. Kanallardan biri değiştiyse `step` bir vuruş 1 olur. Yön için A'nın yenisi B'nin eskisiyle karşılaştırılır; ileri dönüşte (00 → 10 → 11 → 01) bu dört adımda da 1 verir.¦`^` asks “are they different?”. If one of the channels changed, `step` is 1 for one beat. For the direction the new A is compared with the old B; turning forward (00 → 10 → 11 → 01) this gives 1 in all four steps.»
+- «İki kanal birlikte değişirse `step` 0 kalır ve adım sessizce kaybolur. Bunu `(sa[1]^sa[2]) & (sb[1]^sb[2])` ile yakalayıp bir hata sayacına yazabilirsin.¦If both channels change together, `step` stays 0 and the count is lost in silence. You can catch this with `(sa[1]^sa[2]) & (sb[1]^sb[2])` and count it as an error.»
+- «`rst` en az üç vuruş sürmelidir. Daha kısa sürerse, açılışta 1 olan bir kanal üç yazmacı henüz doldurmamıştır ve sahte bir adım sayılır (denedik).¦`rst` must last at least three beats. If it is shorter, a channel that is 1 at the start has not yet filled its three registers and is counted as a false step (we tried it).»
+
+«Sinyal ne kadar hızlı olabilir? Ölçü, değerin alıcının saatinde ardışık **üç kenar** boyunca, yani 1,5 vuruş değişmeden kalmasıdır:¦How fast may the signal be? The measure is that a value stays the same for **three edges** in a row of the receiving clock, which is 1.5 beats:»
+
+:::math
+«en kısa süre¦shortest time» = «1,5¦1.5» × 83 ns = 125 ns   →   «en çok¦at most» 8 000 000 «değişim/s¦changes/s»
+:::
+
+«Uno'da saniyede 120 000 değişim çipin bütün zamanını yiyordu; burada bu iş 22 flip-flop ve 46 tablodur (LUT; Yosys 0.72, iCE40 için), işlemciye hiç dokunmaz.¦On the Uno 120,000 changes per second ate up all the time of the chip; here the job takes 22 flip-flops and 46 tables (LUTs; Yosys 0.72 for the iCE40), and no processor is involved.»
+
+:::warn
+«Eşzamanlayıcı **tek bit** içindir. 8 bitlik bir sayıyı bit bit geçirirsen bitler farklı vuruşlarda varabilir ve hiç var olmamış bir sayı okursun. Enkoder bu kuralı bozmaz: iki kanaldan her adımda yalnız biri değişir. Sayılar için ya veriyi sabit tutup yalnız “hazır” bitini eşzamanla ya da iki saatli bir FIFO kullan. Göndereceğin sinyal de önce kendi tarafındaki bir yazmaçtan çıkmalıdır. Eşzamanlayıcı [düğmenin sıçramasını](lesson:04-02-debounce) süzmez; onun için ayrıca beklemek gerekir.¦A synchroniser is for **one bit**. If you pass a number of 8 bits this way, its bits may arrive at different beats and you read a number that never existed. The encoder does not break this rule: only one of its two channels changes in each step. For numbers, either hold the data still and synchronise only a “ready” bit, or use a FIFO with two clocks. A signal you send out should also come from a register on your own side. A synchroniser does not remove the [bounce of a button](lesson:04-02-debounce); that needs a waiting time as well.»
+:::
+:::end
+
+:::deep «Boru hattı ve zamanlama kapanışı¦Pipelining and timing closure»
+«Her yazmaç, önündeki mantığın sonucunu bir vuruş içinde bekler. En uzun yol vuruştan uzunsa sonuç yetişmez. Üç sayıyı toplamak iki toplayıcıyı arka arkaya koyar; ortaya yazmaç koyarsan her yarı kendi vuruşunu alır:¦Every register expects the result of the logic in front of it within one beat. If the longest path takes more than a beat, the result comes too late. Adding three numbers puts two adders in a row; with a register in the middle each half gets a beat of its own:»
+
+```
+module sum3 (
+  input  wire        clk,
+  input  wire [15:0] a,
+  input  wire [15:0] b,
+  input  wire [15:0] c,
+  output reg  [15:0] sum
+);
+  reg [15:0] ab, c1;
+
+  always @(posedge clk) begin
+    ab  <= a + b;
+    c1  <= c;
+    sum <= ab + c1;
+  end
+endmodule
+```
+
+«`c1` satırı unutulursa ilk toplam, bir sonraki üçlünün `c` değeriyle toplanır. Boru hattında sık yapılan bir hatadır bu: birlikte gelen her şey **birlikte** beklemelidir (`valid` da). Benzetim çıktısı:¦If you forget the line with `c1`, the first sum is added to the `c` of the next three numbers. This is a typical mistake with pipelines: everything that arrives together must wait **together** (`valid` too). The output of the simulation:»
+
+| «Vuruş¦Beat» | «a, b, c¦a, b, c» | ab | c1 | sum |
+|---|
+| 1 | 1, 10, 100 | x | x | x |
+| 2 | 2, 20, 200 | 11 | 100 | x |
+| 3 | 3, 30, 300 | 22 | 200 | **111** |
+| 4 | – | 33 | 300 | **222** |
+| 5 | – | – | – | **333** |
+
+«Toplamlar 16 bitte tutulur; üç sayı birlikte 65 535'i aşarsa fazlası sessizce kesilir (60 000 + 10 000 + 5 → 4 469). Taşma olmasın istiyorsan `ab`yi 17, `sum`u 18 bit yap.¦The sums are kept in 16 bits; if the three numbers together exceed 65,535, the excess is cut off in silence (60,000 + 10,000 + 5 → 4,469). To avoid the overflow make `ab` 17 and `sum` 18 bits wide.»
+
+«Sonuç iki vuruş geç gelir (gecikme) ama her vuruşta bir sonuç çıkar (verim). Bir yolun **payı** (slack), vuruştan yolun süresi çıkınca kalandır; sıfırdan küçükse devre bu saatte çalışmaz:¦The result comes two beats late (latency), but one result comes out at every beat (throughput). The **slack** of a path is what is left of the beat after the path; below zero the circuit does not work at this clock:»
+
+:::svg
+<svg viewBox="0 0 760 214"><g font-size="15" fill="var(--ink)" text-anchor="end"><text x="166" y="58">«iki toplayıcı¦two adders»</text><text x="166" y="114">«1. yarı¦first half»</text><text x="166" y="164">«2. yarı¦second half»</text></g><g fill="var(--on)" stroke="var(--bad)" stroke-width="2"><rect x="180" y="36" width="228" height="34" rx="5"/><rect x="408" y="36" width="228" height="34" rx="5"/></g><g fill="var(--on)" stroke="var(--good)" stroke-width="2"><rect x="180" y="92" width="228" height="34" rx="5"/><rect x="180" y="142" width="228" height="34" rx="5"/></g><g font-size="14" fill="var(--ink)" text-anchor="middle"><text x="294" y="58">«4,55¦4.55» ns</text><text x="522" y="58">«4,55¦4.55» ns</text><text x="294" y="114">«4,55¦4.55» ns</text><text x="294" y="164">«4,55¦4.55» ns</text></g><path d="M180 22V184" stroke="var(--dim)" stroke-width="2"/><path d="M514 22V30M514 76V184" stroke="var(--live)" stroke-width="3"/><g stroke="var(--good)" stroke-width="2" fill="none"><path d="M414 134H508M421 129l-7 5 7 5M501 129l7 5-7 5"/></g><g font-size="13" fill="var(--good)"><text x="526" y="138">«pay¦slack» +«2,1¦2.1» ns</text></g><text x="526" y="92" font-size="13" fill="var(--bad)">«pay¦slack» −«2,4¦2.4» ns</text><g font-size="13" fill="var(--dim)" text-anchor="middle"><text x="180" y="204">«vuruş¦beat»</text><text x="514" y="204">«sonraki vuruş: 6,67 ns (150 MHz)¦next beat: 6.67 ns (150 MHz)»</text></g></svg>
+:::
+
+:::math
+«kurulum¦setup»:   T ≥ t_cq + t_«mantık¦logic» + t_«yol¦wire» + t_su          «pay¦slack» = T − («sağ taraf¦right side»)
+«tutma¦hold»:   t_cq,min + t_«mantık,min¦logic,min» ≥ t_h
+«16 bit toplayıcı, iCE40 HX¦16-bit adder, iCE40 HX»: 220 MHz → «yazmaçtan yazmaca¦register to register» 1/220 MHz = «4,55¦4.55» ns
+«hedef¦target» 150 MHz:  T = «6,67¦6.67» ns     «tek parça, en çok¦in one piece, at most» 2 × «4,55 = 9,1¦4.55 = 9.1» ns     «bölünmüş¦split» «4,55¦4.55» ns
+:::
+
+«(İki toplayıcının toplamı kötümser bir kestirimdir: her 4,55 ns'nin içinde birer yazmaç gecikmesi de vardır. 220 MHz üreticinin 1,14 V ve 85 °C için verdiği değerdir. Çizim yalnız payın nasıl hesaplandığını gösterir; son sözü aracın raporu söyler. Yosys üç sayıyı daha akıllıca toplar: HX1K için nextpnr tek parça devreye 193–208 MHz, bölünmüşe 245–254 MHz verdi. Yani 150 MHz'e tek parça da yetişir, 220 MHz'e yalnız bölünmüşü.)¦(The sum for two adders is a pessimistic estimate: each 4.55 ns also contains the delay of a register. 220 MHz is the value of the maker for 1.14 V and 85 °C. The drawing only shows how slack is calculated; the report of the tool has the last word. Yosys adds three numbers in a smarter way: for the HX1K nextpnr gave the circuit in one piece 193–208 MHz and the split one 245–254 MHz. So 150 MHz works even in one piece, 220 MHz only when split.)»
+
+«**Zamanlama kapanışı**, bütün payları sıfırın üstüne çıkarma işidir. Sıra şöyledir:¦**Timing closure** is the work of getting every slack above zero. The order:»
+
+1. «Araca saatini söyle (nextpnr'de `--freq 12` ya da `set_frequency`). Söylemezsen neye yetişeceğini bilemez.¦Tell the tool your clock (`--freq 12` or `set_frequency` in nextpnr). Otherwise it does not know what to aim for.»
+2. «Rapordaki **en kötü** yolu bul; adından hangi satır olduğu anlaşılır.¦Find the **worst** path in the report; its name tells you which line it is.»
+3. «Yolu böl (boru hattı), işi azalt ya da sonucu bir vuruş önce hesapla.¦Split the path (pipelining), do less in it, or compute the result one beat earlier.»
+4. «Çok yere giden bir yazmacı çoğalt; uzun teller de süredir.¦Duplicate a register that feeds many places; long wires take time too.»
+5. «Saat alanı geçişlerini tek tek işaretle; araç onların payını anlamlı hesaplayamaz.¦Mark the clock domain crossings one by one; the tool cannot compute a meaningful slack for them.»
+
+«Kurulum hatası saati yavaşlatınca geçer. **Tutma** hatası geçmez: formülünde T yoktur. Çok kısa bir yolda yeni veri, eskisi henüz alınmadan varır; bunu yol çizen araç gecikme ekleyerek düzeltir.¦A setup failure goes away with a slower clock. A **hold** failure does not: T is not in its formula. On a very short path the new data arrives before the old has been taken; the routing tool repairs this by adding delay.»
+
+:::note
+«Bu derste ne denetlendi? Modüller dersin metninden okunup bu ders için yazılmış küçük bir Verilog benzeticisinde çalıştırıldı: el sıkışma rastgele duraklamalarla, UART ayrı yazılmış bir alıcıyla, PWM ayrı bir modelle, enkoder rastgele dönüşlerle karşılaştırıldı. Icarus Verilog 13 hepsini uyarısız derledi, kısa denemelerde aynı sonuçları verdi; Yosys 0.72 iCE40 için sentezledi. FPGA'da çalıştırılmadı. Zamanlama çizimindeki sayılar veri sayfasından yapılmış hesaptır.¦What was checked in this lesson? The modules were read from the text of the lesson and run in a small Verilog simulator written for it: the handshake with random pauses, the UART against a separately written receiver, the PWM against a separate model, the encoder with random turns. Icarus Verilog 13 built all of them without a warning and gave the same results in short trials; Yosys 0.72 synthesised them for the iCE40. They were not run in an FPGA. The figures in the timing drawing are calculated from the data sheet.»
+:::
+:::end
+
+:::sources
+- Arm, *AMBA AXI-Stream Protocol Specification*, IHI 0051B, 2021, «bölüm 2.2 (el sıkışma) ve 2.8.2 (sıfırlama)¦sections 2.2 (handshake) and 2.8.2 (reset)» <https://documentation-service.arm.com/static/64819f1516f0f201aa6b963c>
+- D. Gisselquist, *Building Formal Assumptions to Describe Wishbone Behaviour*, ZipCPU, 2017, «`sel`: bayt başına bir bit¦`sel`: one bit per byte» <https://zipcpu.com/zipcpu/2017/11/07/wb-formal.html>
+- OpenCores, *Wishbone B4: WISHBONE System-on-Chip Interconnection Architecture*, 2010, «bölüm 3.1.3 (standart ve boru hatlı kip)¦section 3.1.3 (standard and pipelined mode)» <https://cdn.opencores.org/downloads/wbspec_b4.pdf>
+- C. E. Cummings, *Clock Domain Crossing (CDC) Design & Verification Techniques Using SystemVerilog*, SNUG Boston 2008, «bölüm 3.2–3.6, 4.1.1 ve 5¦sections 3.2–3.6, 4.1.1 and 5» <https://web.archive.org/web/20201112023511/http://www.sunburst-design.com/papers/CummingsSNUG2008Boston_CDC.pdf>
+- MIT OpenCourseWare, *6.111 Introductory Digital Systems Laboratory*, 2006, «ders 4 ve 5 (kurulum, tutma, en kısa vuruş)¦lectures 4 and 5 (setup, hold, minimum period)» <https://ocw.mit.edu/courses/6-111-introductory-digital-systems-laboratory-spring-2006/pages/lecture-notes/>
+- Lattice Semiconductor, *iCE40 LP/HX Family Data Sheet*, FPGA-DS-02029-4.3, «Tablo 4.21¦table 4.21» <https://www.latticesemi.com/view_document?document_id=49312>
+- YosysHQ, *nextpnr documentation*, «saat kısıtları¦clock constraints» <https://github.com/YosysHQ/nextpnr/blob/master/docs/constraints.md>
+- Microchip, *ATmega48A/PA/88A/PA/168A/PA/328/P Data Sheet*, DS40002061B, «bölüm 16.7 (OCR1x'in çift tamponu) ve 19.5.2 (SPI hızı)¦sections 16.7 (double buffering of OCR1x) and 19.5.2 (SPI speed)» <https://ww1.microchip.com/downloads/en/DeviceDoc/ATmega48A-PA-88A-PA-168A-PA-328-P-DS-DS40002061B.pdf>
+:::

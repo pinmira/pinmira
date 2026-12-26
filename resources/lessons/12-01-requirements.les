@@ -1,0 +1,259 @@
+track: professional
+title: «İstekleri yazmak: “hızlı” kaç milisaniyedir?¦Writing requirements: how many milliseconds is “fast”?»
+goal: «Bir isteği, yapılıp yapılmadığı ölçülebilen tek bir cümleye çevirirsin.¦You turn a wish into one sentence that can be measured as done or not done.»
+minutes: 13
+words: «Gereksinim¦Requirement» = «Ürünün uyması gereken, sınanabilir tek cümle¦One testable sentence the product has to meet»; «Sınama¦Test» = «İsteğin tutup tutmadığını ölçerek görmek¦Finding out by measuring whether a requirement holds»; «Sınır değeri¦Limit» = «Geçti ile kaldı arasındaki sayı¦The number between pass and fail»
+---
+«Pizzacıya “Güzel bir pizza getir, çabuk olsun” dersen ne geleceği belli olmaz. “Orta boy, mantarlı, 30 dakika içinde” dersen hem o hem sen, işin **bitip bitmediğini** aynı biçimde anlarsınız. Yazılımda da böyledir.¦If you tell the pizza shop “Bring a nice pizza, and be quick”, anything may arrive. Say “medium, with mushrooms, within 30 minutes” and both of you will agree on whether it was **done**. Software is the same.»
+
+## «Beş kutuluk cümle¦A sentence with five boxes»
+:::svg
+<svg viewBox="0 0 760 214"><g font-size="14" text-anchor="middle"><rect x="12" y="50" width="196" height="54" rx="8" fill="var(--on)" stroke="var(--live)" stroke-width="2"/><rect x="220" y="50" width="110" height="54" rx="8" fill="var(--on)" stroke="var(--dim)" stroke-width="2"/><rect x="342" y="50" width="160" height="54" rx="8" fill="var(--on)" stroke="var(--accent)" stroke-width="2"/><rect x="514" y="50" width="122" height="54" rx="8" fill="var(--on)" stroke="var(--good)" stroke-width="2"/><rect x="648" y="50" width="100" height="54" rx="8" fill="var(--on)" stroke="var(--dim)" stroke-width="2"/><g fill="var(--ink)" font-size="15"><text x="110" y="82">«Düğmeye basılınca¦When the button is pressed»</text><text x="275" y="82">«lamba¦the lamp»</text><text x="422" y="82">«tam parlaklıkla¦shall light fully»</text><text x="575" y="82">«50 ms içinde¦within 50 ms»</text><text x="698" y="82">«yanmalıdır.¦R1»</text></g><g fill="var(--dim)"><text x="110" y="32">«ne zaman?¦when?»</text><text x="275" y="32">«kim?¦who?»</text><text x="422" y="32">«nasıl?¦does what?»</text><text x="575" y="32">«ne kadar?¦how much?»</text><text x="698" y="32">«zorunlu¦number»</text></g></g><g font-size="15" fill="var(--ink)"><text x="380" y="150" text-anchor="middle" fill="var(--bad)">«Kötü: “Lamba hızlı ve güvenilir yanmalı.”¦Bad: “The lamp should light up fast and reliably.”»</text><text x="380" y="182" text-anchor="middle" fill="var(--dim)" font-size="14">«Neye göre hızlı? Kim ölçecek? Kaç kez denenecek?¦Fast compared with what? Who measures? How many tries?»</text></g></svg>
+:::
+
+«Uçak motoru yazılımlarında çalışan mühendisler, iyi cümlelerin hep aynı birkaç kalıba uyduğunu görüp adını **EARS** koydu:¦Engineers who worked on jet engine software noticed that good sentences always follow a few patterns, and called them **EARS**:»
+
+| «Kalıp¦Pattern» | «Örnek¦Example» |
+|---|
+| «Her zaman¦Always» | «Lamba 5 V ile çalışmalıdır.¦The lamp shall run on 5 V.» |
+| «Bir olay olunca¦When something happens» | «Düğmeye basılınca lamba 50 ms içinde yanmalıdır.¦When the button is pressed, the lamp shall light within 50 ms.» |
+| «Bir durum sürdükçe¦While something lasts» | «Pil zayıfken lamba yarı parlaklıkta yanmalıdır.¦While the battery is low, the lamp shall burn at half brightness.» |
+| «Bir şey ters giderse¦If something goes wrong» | «Düğme 10 s basılı kalırsa lamba sönmelidir.¦If the button is held for 10 s, then the lamp shall go off.» |
+| «Bir özellik varsa¦Where there is a feature» | «Hareket algılayıcısı takılıysa lamba harekette yanmalıdır.¦Where a motion sensor is fitted, the lamp shall light on motion.» |
+
+## «İsteği sınayan program¦A program that tests the requirement»
+«Aşağıda bir lamba ve onu sınayan bir hakem var. Program ana işini yaparken (süresini **A0** ile ayarla) düğmeye rastgele anlarda basılır. Hakem en kötü gecikmeyi ölçer ve R1'e göre karar verir. Kaydırıcıyı yavaşça sağa çek: istek hangi sayıda bozuluyor?¦Here are a lamp and a referee. While the program does its main job (set its length with **A0**), the button is pressed at random moments. The referee measures the worst delay and judges by R1. Move the slider slowly to the right: at which number does the requirement break?»
+
+:::run A0
+const unsigned long R1_LIMIT_MS = 50;     // «R1: düğmeye basılınca lamba 50 ms içinde yanmalıdır¦R1: when pressed, the lamp shall light within 50 ms»
+const int LAMP = 13;
+
+// «Ürün: önce uzun bir iş yapar, sonra düğmeye bakar. Düğmeye arada bir anda basılır.¦The product: does a long job, then looks at the button. The press comes at some moment in between.»
+unsigned long oneTry(unsigned long jobMs) {
+  unsigned long start = millis();
+  unsigned long pressAt = start + random(jobMs + 1);
+  while (millis() - start < jobMs) {}     // «ana iş¦the main job»
+  digitalWrite(LAMP, HIGH);               // «düğme şimdi görüldü¦the button is noticed now»
+  unsigned long late = millis() - pressAt;
+  delay(5);
+  digitalWrite(LAMP, LOW);
+  return late;
+}
+
+void setup() {
+  Serial.begin(9600);
+  pinMode(LAMP, OUTPUT);
+  randomSeed(1);
+}
+
+void loop() {
+  unsigned long job = map(analogRead(A0), 0, 1023, 0, 90);
+  unsigned long worst = 0;
+  for (int i = 0; i < 10; i++) {
+    unsigned long late = oneTry(job);
+    if (late > worst) worst = late;
+  }
+
+  Serial.print(F("«is¦job» "));
+  Serial.print(job);
+  Serial.print(F(" ms | «10 denemede en kotu¦worst of 10» "));
+  Serial.print(worst);
+  Serial.print(F(" ms | R1: "));
+  Serial.println(worst <= R1_LIMIT_MS ? F("«GECTI¦PASS»") : F("«KALDI¦FAIL»"));
+}
+:::
+
+:::note
+«Sınırın hemen üstünde bazen GEÇTİ, bazen KALDI yazar. On deneme en kötü anı her zaman yakalamaz. Kaç deneme gerektiği derinde hesaplanıyor.¦Just above the limit it sometimes says PASS and sometimes FAIL. Ten tries do not always hit the worst moment. How many are needed is worked out in the deep part.»
+:::
+
+:::task
+«Evdeki bir aletin (kettle, asansör, kapı zili) üç isteğini EARS kalıplarıyla yaz: biri olay, biri durum, biri ters giden bir şey için. Her cümlede bir sayı ya da görülebilen bir sonuç olsun. Sonra bir arkadaşına ver: nasıl sınayacağını sana sormadan söyleyebiliyor mu?¦Write three requirements of a device at home (kettle, lift, door bell) with EARS patterns: one for an event, one for a state, one for something going wrong. Each needs a number or a visible result. Give them to a friend: can they say how to test them without asking you?»
+:::
+
+## «Sık yapılan hatalar¦Common mistakes»
+| «Belirti¦Symptom» | «Neden¦Cause» | «Çare¦Cure» |
+|---|
+| «Aynı ürüne biri “geçti”, öteki “kaldı” diyor.¦One person says “pass”, another says “fail” for the same product.» | «Cümlede sayı yok: “hızlı”, “kolay”, “yeterli”.¦The sentence has no number: “fast”, “easy”, “sufficient”.» | «Sayıyı, birimini ve koşulu yaz.¦Write the number, its unit and the condition.» |
+| «Sınama yarı geçti, yarı kaldı.¦The test half passed and half failed.» | «Bir cümlede iki istek var.¦One sentence holds two requirements.» | «Cümleyi ikiye böl, ikisine de numara ver.¦Split it and give each part a number.» |
+| «Bir pin değişti ve istek listesi de değişti.¦One pin changed, and the list of requirements had to change too.» | «“Ne” yerine “nasıl” yazılmış.¦It says “how” instead of “what”.» | «İstenen sonucu yaz; pini tasarıma bırak.¦Write the wanted result; leave the pin to the design.» |
+| «İş bitti, ama isteyen “bunu istememiştim” diyor.¦The job is done, but the person who asked says “I did not want this”.» | «Kimse **neden** diye sormadı.¦Nobody asked **why**.» | «Her isteğin yanına bir satır gerekçe yaz ve baştan birlikte oku.¦Add one line of reason to each requirement and read them together at the start.» |
+
+:::quiz «Hangisi sınanabilir bir gereksinimdir?¦Which one is a testable requirement?»
+- [ ] «Kart az elektrik harcamalıdır.¦The board shall use little electricity.» => «“Az” kaç miliamperdir? İki kişi iki farklı sonuca varır.¦How many milliamps are “little”? Two people reach two verdicts.»
+- [ ] «Program iyi yazılmış olmalıdır.¦The program shall be well written.» => «İyi olmanın ölçüsü yok; ancak “uyarısız derlenmelidir” gibi bir cümle sınanır.¦There is no measure for good; “shall build without warnings” could be tested.»
+- [x] «Uykudayken kart 3 V'ta en çok 20 µA çekmelidir.¦While asleep, the board shall draw at most 20 µA at 3 V.» => «Evet. Durum, koşul ve sınır bellidir; bir ölçü aletiyle karar verilir.¦Yes. State, condition and limit are given; a meter decides.»
+:::
+
+:::quiz «“Nem 35'in altına inince röle 1. pinden sürülmelidir.” Bu cümlenin kusuru ne?¦“When moisture falls below 35, the relay shall be driven from pin 1.” What is wrong with it?»
+- [x] «**Ne** istendiğini değil, **nasıl** yapılacağını söylüyor.¦It says **how** to do it, not **what** is wanted.» => «Doğru. İstenen, sulamanın başlamasıdır; pin seçimi tasarımın işidir. (35'in birimi de yok.)¦Right. What is wanted is that watering starts; the pin is for the design to choose. (And 35 has no unit.)»
+- [ ] «İçinde sayı var.¦It contains a number.» => «Sayı kusur değil, erdemdir; eksik olan birimidir.¦A number is a virtue, not a fault; what is missing is its unit.»
+- [ ] «Çok kısa.¦It is too short.» => «Kısa olması iyidir; her cümlede tek istek olmalı.¦Short is good; one requirement for each sentence.»
+:::
+
+## «Kısaca¦In short»
+- «İyi istek tek cümledir: ne zaman, kim, ne yapar, ne kadar.¦A good requirement is one sentence: when, who, does what, how much.»
+- «Ölçemiyorsan sınayamazsın.¦What you cannot measure you cannot test.»
+- «Nasıl yapılacağını değil, ne istendiğini yaz.¦Write what is wanted, not how it is done.»
+- «Ters giden durum için de bir cümle yaz.¦Write a sentence for the case that something goes wrong too.»
+
+:::deep «Sınanabilirlik: yöntem, pay ve deneme sayısı¦Testability: method, margin and number of tries»
+«NASA'nın denetim listesi her istek için sorar: sistemin bunu karşıladığı **sınama, gösterim, inceleme ya da çözümlemeyle** gösterilebilir mi ve ölçüt yazılabilir mi? Aynı liste “hızlı, kolay, yeterli, sağlam, en aza indirmek, uygun” gibi sınanamaz sözcükleri tek tek yasaklar. İsteğin yanına **gerekçesi** de yazılır; 50 ms'nin nereden geldiği bilinmezse kimse onu değiştirmeye cesaret edemez.¦The checklist of NASA asks of each requirement: can it be shown by **test, demonstration, inspection or analysis**, and can the criterion be stated? The same list bans words that cannot be verified, such as fast, easy, sufficient, robust, minimise, appropriate. Each requirement also gets its **rationale**; if nobody knows where the 50 ms come from, nobody dares to change them.»
+
+«**En kötü durum önce hesaplanır, sonra ölçülür.** Düğmeyi her turda bir kez okuyan bir döngüde:¦**Calculate the worst case first, then measure it.** In a loop that reads the button once per turn:»
+
+:::math
+t_max = T_«iş¦job» + t_«okuma¦read»        t_«ort¦avg» = T_«iş¦job» / 2 + t_«okuma¦read»
+:::
+
+«Basış anı tura eşit dağılıyorsa, bir denemenin gecikmesi en kötü değerin %90'ının altında kalma olasılığı 0,9'dur. En az birinin üst %10'a düştüğünden %95 emin olmak için gereken deneme sayısı:¦If the press is spread evenly over the turn, one try stays below 90 % of the worst value with probability 0.9. To be 95 % sure that at least one falls into the top 10 %, the number of tries is:»
+
+:::math
+0,9ⁿ ≤ «0,05¦0.05»   ⇒   n ≥ ln «0,05¦0.05» / ln «0,9¦0.9» = «28,4¦28.4»   ⇒   n = 29
+:::
+
+«Programdaki 10 deneme bu güveni yalnız 1 − 0,9¹⁰ = %65 verir. Bu yüzden “birkaç kez denedim, çalıştı” bir sınama sonucu değildir.¦The 10 tries of the program give a confidence of only 1 − 0.9¹⁰ = 65 %. That is why “I tried it a few times and it worked” is not a test result.»
+
+- «**Ölçüm payı bırak.** Ölçü aletin ±1 ms yanılıyorsa sınır 50 değil 49 ms olarak sınanır; yoksa sınırdaki bozuk ürün geçer.¦**Leave a margin for the meter.** If it may be off by ±1 ms, test against 49 instead of 50 ms; otherwise a bad product near the limit passes.»
+- «**Tek cümle, tek istek.** “Yanmalı ve ses çıkarmalı” yarısı tutunca ne geçer ne kalır.¦**One sentence, one requirement.** “Shall light and beep” neither passes nor fails when half of it works.»
+- «**Bilinmeyeni işaretle.** Sayı henüz belli değilse en iyi tahminini yaz ve “çözülecek” diye işaretle; kimin, ne zamana kadar netleştireceğini ekle.¦**Mark what is unknown.** If a number is not known yet, write your best estimate, mark it “to be resolved” and add who will settle it and by when.»
+:::end
+
+:::deep «İzlenebilirlik: istek, kod ve sınama arasında ip¦Traceability: threads between requirement, code and test»
+:::svg
+<svg viewBox="0 0 760 236"><g font-size="15" fill="var(--dim)" text-anchor="middle"><text x="110" y="24">«Gereksinim¦Requirement»</text><text x="380" y="24">«Kod¦Code»</text><text x="650" y="24">«Sınama¦Test»</text></g><g fill="var(--on)" stroke="var(--accent)"><rect x="20" y="40" width="180" height="44" rx="8"/><rect x="20" y="104" width="180" height="44" rx="8"/><rect x="290" y="40" width="180" height="44" rx="8"/><rect x="290" y="104" width="180" height="44" rx="8"/><rect x="560" y="40" width="180" height="44" rx="8"/></g><g fill="none" stroke="var(--bad)" stroke-width="2" stroke-dasharray="6 4"><rect x="560" y="104" width="180" height="44" rx="8"/><rect x="290" y="168" width="180" height="44" rx="8"/></g><g font-size="15" fill="var(--ink)" text-anchor="middle"><text x="110" y="67">«R1: 50 ms içinde¦R1: within 50 ms»</text><text x="110" y="131">«R2: 10 s basılıysa sön¦R2: off if held for 10 s»</text><text x="380" y="67">readButton()</text><text x="380" y="131">autoOff()</text><text x="650" y="67">«T1: gecikme¦T1: delay»</text><text x="650" y="131" fill="var(--bad)">«sınaması yok¦no test»</text><text x="380" y="195" fill="var(--bad)">discoMode()</text></g><g stroke="var(--good)" stroke-width="2.5" fill="none"><path d="M202 62H288"/><path d="M472 62H558"/><path d="M202 126H288"/></g><path d="M472 126H558" stroke="var(--bad)" stroke-width="2" stroke-dasharray="6 4" fill="none"/><text x="110" y="195" text-anchor="middle" font-size="14" fill="var(--bad)">«isteği olmayan kod¦code nobody asked for»</text></svg>
+:::
+
+«İki yön ayrı soruları yanıtlar. **Aşağı doğru:** her isteğin kodu ve sınaması var mı? (R2'nin sınaması yok.) **Yukarı doğru:** her kod parçasını isteyen var mı? (`discoMode` sahipsiz: ya unutulmuş bir istek ya da silinmesi gereken kod.) NASA bu bağı yazılım projelerinde zorunlu tutar; küçük projede dört sütunluk bir tablo yeter:¦The two directions answer different questions. **Downwards:** does every requirement have code and a test? (R2 has no test.) **Upwards:** did anybody ask for each piece of code? (`discoMode` has no owner: a forgotten requirement or code to delete.) NASA makes this link mandatory for software projects; for a small one, a table with four columns is enough:»
+
+| No | «Gereksinim¦Requirement» | «Kod¦Code» | «Sınama ve sonuç¦Test and result» |
+|---|
+| R1 | «Basılınca 50 ms içinde yan¦Light within 50 ms» | button.cpp | «T1: 29 deneme, en kötü 23 ms, geçti¦T1: 29 tries, worst 23 ms, pass» |
+| R2 | «10 s basılıysa sön¦Off if held for 10 s» | lamp.cpp | «T2: henüz yok¦T2: not yet» |
+
+«Asıl kazanç değişiklikte gelir: R1 50 ms'den 20 ms'ye inerse hangi dosyaya ve hangi sınamaya dokunulacağı tablodan okunur. Numarayı bir kez ver ve silinen isteğin numarasını yeniden kullanma.¦The real gain comes with change: if R1 goes from 50 ms to 20 ms, the table shows which file and which test are touched. Give a number once, and never reuse the number of a deleted requirement.»
+:::end
+
+:::deep «Baştan sona bir örnek: bir dilekten altı gereksinime¦An example from start to end: from a wish to six requirements»
+«Dilek: “Gece kalkınca koridor kendiliğinden aydınlansın; pil bir ay yetsin.” Önce belirsiz sözler bulunur ve isteyene sorulur. (Yanıtlar örnektir.)¦The wish: “When I get up at night, the corridor shall light up by itself; the battery shall last a month.” First find the vague words and ask the person who made the wish. (The answers are examples.)»
+
+| «Belirsiz söz¦Vague word» | «Soru¦Question» | «Yanıt¦Answer» |
+|---|
+| «kalkınca¦get up» | «Ne algılanacak, ne kadar uzaktan?¦What is sensed, from how far?» | «3 m içindeki hareket¦movement within 3 m» |
+| «gece¦at night» | «Ne kadar karanlık?¦How dark?» | «10 lüksün altı (lüks: aydınlık birimi)¦below 10 lux (lux: the unit of illumination)» |
+| «aydınlansın¦light up» | «Ne kadar çabuk, ne kadar süre?¦How soon, for how long?» | «0,5 s içinde, 60 s boyunca¦within 0.5 s, for 60 s» |
+| «bir ay¦a month» | «Hangi pille, gecede kaç kez?¦With which cells, how often a night?» | «üç yeni AA, gecede 10 kez¦three new AA cells, 10 times a night» |
+
+| No | «Gereksinim¦Requirement» | «Nasıl kanıtlanır?¦How is it shown?» |
+|---|
+| R1 | «Ortam 10 lüksten karanlıkken 3 m içinde hareket olunca lamba 0,5 s içinde yanmalıdır.¦While it is darker than 10 lux, when something moves within 3 m, the lamp shall light within 0.5 s.» | «sınama: 29 deneme¦test: 29 tries» |
+| R2 | «Son hareketten 60 s ± 5 s sonra lamba sönmelidir.¦The lamp shall go off 60 s ± 5 s after the last movement.» | «sınama: kronometre¦test: stopwatch» |
+| R3 | «Lamba sönükken ortam 10 lüksten aydınlıksa hareket lambayı yakmamalıdır.¦While the lamp is off and it is brighter than 10 lux, movement shall not switch the lamp on.» | «sınama: ışıkta hareket¦test: move in the light» |
+| R4 | «Üç yeni AA pil ve gecede 10 yanışla cihaz en az 30 gün çalışmalıdır.¦With three new AA cells and 10 lightings a night, the device shall run for at least 30 days.» | «çözümleme ve akım ölçümü¦analysis and a measured current» |
+| R5 | «Pil gerilimi 3,3 V'un altındayken lamba 5 s'de bir kırpmalıdır.¦While the battery is below 3.3 V, the lamp shall blink every 5 s.» | «sınama: ayarlı güç kaynağı¦test: adjustable supply» |
+| R6 | «Hareket algılayıcısı yanıt vermezse lamba sönük kalmalıdır.¦If the motion sensor does not answer, then the lamp shall stay off.» | «sınama: algılayıcının telini çek¦test: pull the wire of the sensor» |
+
+«R3'teki “lamba sönükken” sözü boşuna değildir. “Aydınlıkken lamba yanmamalıdır” yazsaydık, R1'in yaktığı lamba koridoru aydınlatır ve R3 onu hemen söndürmek isterdi: iki istek çelişirdi.¦The words “while the lamp is off” in R3 are there for a reason. With “while it is bright, the lamp shall stay off”, the lamp switched on by R1 would light the corridor, and R3 would want it off at once: the two requirements would contradict each other.»
+
+«R4 bu hâliyle 30 gün sürecek bir sınama ister. Onu **türetilmiş** isteklere bölersek masada bir saatte ölçülür. Pil için [pilli tasarım](lesson:11-06-battery) dersindeki 2080 mAh, lamba için 40 mA **varsayılıyor**:¦As it stands, R4 needs a test of 30 days. Split into **derived** requirements it is measured on the bench in an hour. 2080 mAh for the cells as in the lesson on [battery design](lesson:11-06-battery) and 40 mA for the lamp are **assumed**:»
+
+:::math
+«günlük bütçe¦budget per day» = 2080 mAh / 30 = «69,3¦69.3» mAh
+«lamba¦lamp» = 10 × 60 s × 40 mA = 24 000 mA·s = «6,7¦6.7» mAh
+«beklemeye kalan¦left for waiting» = («69,3¦69.3» − «6,7¦6.7») / 24 h = «2,6¦2.6» mA
+:::
+
+:::svg
+<svg viewBox="0 0 760 142"><g stroke-width="1.5"><rect x="40" y="46" width="66" height="44" rx="3" fill="var(--on)" stroke="var(--live)"/><rect x="106" y="46" width="589" height="44" rx="3" fill="var(--on)" stroke="var(--accent)"/><rect x="695" y="46" width="25" height="44" rx="3" fill="none" stroke="var(--good)" stroke-dasharray="4 3"/></g><g font-size="15" fill="var(--ink)" text-anchor="middle"><text x="73" y="73">«6,7¦6.7»</text><text x="400" y="73">«24 saat beklemek: 2,5 mA × 24 h = 60 mAh¦24 hours of waiting: 2.5 mA × 24 h = 60 mAh»</text></g><g font-size="14" text-anchor="middle"><text x="73" y="32" fill="var(--ink)">«lamba¦lamp»</text><text x="690" y="32" fill="var(--good)">«pay 2,6¦spare 2.6»</text><text x="380" y="124" fill="var(--dim)">«Bir günün bütçesi: 69,3 mAh. Pili lamba değil, beklemek bitirir.¦The budget of one day: 69.3 mAh. Not the lamp but the waiting empties the battery.»</text></g></svg>
+:::
+
+- «**R4.1:** Lamba yanarken cihaz en çok 40 mA çekmelidir.¦**R4.1:** While the lamp is lit, the device shall draw at most 40 mA.»
+- «**R4.2:** Lamba sönükken cihaz en çok 2,5 mA çekmelidir.¦**R4.2:** While the lamp is off, the device shall draw at most 2.5 mA.»
+
+«İki sayı da ölçü aletiyle bir dakikada denetlenir ve ikisi birlikte R4'ü **kanıtlar**, yeter ki pilin 2080 mAh verdiği varsayımı da ayrıca sınansın. Türetilmiş istek, dayandığı varsayımla birlikte yazılır; varsayım çökerse hangi isteğin düştüğü görülür.¦A meter checks both numbers in a minute, and together they **prove** R4, provided the assumption that the cells give 2080 mAh is tested too. Write a derived requirement together with the assumption it rests on; if the assumption falls, you see which requirement falls with it.»
+:::end
+
+:::deep «Cümleyi makineye denetlet; sonra sor: doğru şeyi mi istedik?¦Let a machine check the sentence; then ask: did we want the right thing?»
+«Sınanamaz sözcükleri aramak için insana gerek yoktur. Program iki örnek cümleyi denetler; sonra kutuya kendi cümleni yaz. (Türkçe harfler program içinde `\xC4\xB1` gibi iki baytlık kodlarla durur; bkz. [metin](lesson:02-05-text).)¦Nobody is needed to look for words that cannot be tested. The program checks two sample sentences; then type your own into the box. (The Turkish version of the program holds Turkish letters as two-byte codes such as `\xC4\xB1`; see [text](lesson:02-05-text).)»
+
+:::run
+const char *const WEAK[] = { «"h\xC4\xB1zl", "hizl", "kolay", "yeterli", "uygun", "g\xC3\xBCvenilir", "sa\xC4\x9Flam", " az "¦"fast", "easy", "easily", "sufficient", "robust", "reliabl", "appropriate", "little"» };
+const char *const MUST[] = { «"mal\xC4\xB1", "meli", "mali"¦"shall"» };
+const char JOIN[] = " «ve¦and» ";
+
+bool has(const char *text, const char *part) { return strcasestr(text, part) != NULL; }
+
+void check(const char *text) {
+  byte faults = 0;
+  bool number = false, must = false;
+  for (const char *p = text; *p; p++) if (isdigit(*p)) number = true;
+  for (const char *m : MUST) if (has(text, m)) must = true;
+
+  Serial.println(text);
+  if (!must)   { faults++; Serial.println(F("  - «zorunluluk yok (-mali, -meli)¦no shall: is it required?»")); }
+  if (!number) { faults++; Serial.println(F("  - «sayi yok: sinir nerede?¦no number: where is the limit?»")); }
+  if (has(text, JOIN)) { faults++; Serial.println(F("  - «ve: iki istek olabilir¦and: perhaps two requirements»")); }
+  for (const char *w : WEAK) if (has(text, w)) {
+    faults++;
+    Serial.print(F("  - «olculemez sozcuk: ¦cannot be measured: »"));
+    Serial.println(w);
+  }
+  Serial.println(faults ? F("  => «yeniden yaz¦write it again»") : F("  => «gorunur kusur yok¦no visible fault»"));
+}
+
+void setup() {
+  Serial.begin(9600);
+  check("«Lamba h\xC4\xB1zl\xC4\xB1 ve g\xC3\xBCvenilir olmal\xC4\xB1.¦The lamp should be fast and reliable.»");
+  check("«D\xC3\xBC\xC4\x9Fmeye bas\xC4\xB1l\xC4\xB1nca lamba 50 ms i\xC3\xA7inde yanmal\xC4\xB1.¦When the button is pressed, the lamp shall light within 50 ms.»");
+}
+
+void loop() {
+  static char line[100];
+  static byte n = 0;
+  while (Serial.available()) {
+    char c = Serial.read();
+    if (c == '\r') continue;
+    if (c != '\n') { if (n < sizeof(line) - 1) line[n++] = c; continue; }
+    line[n] = 0;
+    if (n) check(line);
+    n = 0;
+  }
+}
+:::
+
+«“Görünür kusur yok” iyi demek değildir. “Lamba 3 ms içinde yanmalı” cümlesi bu denetimden geçer; ama ne zaman yanacağını söylemez ve insan gözü 3 ms'yi fark etmediği için gereksiz pahalıdır. Makine biçime bakar; içeriğe insan bakar.¦“No visible fault” does not mean good. “The lamp shall light within 3 ms” passes this check, yet it does not say when, and it is needlessly expensive because the eye does not notice 3 ms. The machine looks at the form; people look at the content.»
+
+| «Kanıt yolu¦Way to show it» | «Ne yapılır?¦What is done» | «Lambadan örnek¦Example from the lamp» |
+|---|
+| «Sınama¦Test» | «ölçü aletiyle sayı alınır¦a number is measured» | «gecikme, akım¦delay, current» |
+| «Gösterim¦Demonstration» | «çalıştığı izlenir, ölçülmez¦it is watched working, not measured» | «hareket edince yanıyor¦it lights on movement» |
+| «İnceleme¦Inspection» | «bakılır, okunur¦looked at, read» | «pil kapağı vidalı mı, etiket var mı?¦is the lid screwed, is there a label?» |
+| «Çözümleme¦Analysis» | «hesap ya da benzetim¦calculation or simulation» | «pil ömrü (R4)¦battery life (R4)» |
+
+- «**İki ayrı soru vardır.** *Doğrulama* (verification): ürünü **doğru yaptık mı**, yani yazılan isteklere uyuyor mu? *Geçerleme* (validation): **doğru ürünü** mü yaptık, yani isteyenin derdi bitti mi? Bütün istekleri tutan ama kimsenin kullanmadığı bir lamba ilkinden geçer, ikincisinden kalır.¦**There are two questions.** *Verification*: did we build the product **right**, does it meet the written requirements? *Validation*: did we build the **right product**, is the person's problem solved? A lamp that meets every requirement and that nobody uses passes the first and fails the second.»
+- «**Geçerlemeyi sona bırakma.** Karton kutu ve USB ile beslenen bir ilk örnek, ikinci soruyu ilk haftada yanıtlar; o zaman istek değiştirmek bir satır silmektir.¦**Do not leave validation to the end.** A first model in a cardboard box, fed from USB, answers the second question in the first week, when changing a requirement still means deleting a line.»
+- «**İstek şişmesi:** küçük eklerin fark edilmeden birikmesidir. Her yeni istek numara, gerekçe ve bedel (süre, akım, bellek) ile listeye girsin; bedeli yazılmayan ek kabul edilmesin.¦**Requirements creep** is the unnoticed growth by small additions. Each new requirement enters the list with a number, a reason and its price (time, current, memory); without a price it is not accepted.»
+:::end
+
+:::deep «Alıştırmalar ve yanıtları¦Exercises and answers»
+«**Orta.** Şu üç cümleyi sınanabilir hâle getir: a) “Cihaz kolay kurulmalı.” b) “Ekran güneşte okunmalı ve az akım çekmeli.” c) “Sıcaklık yükselince fan `D9` pininden PWM ile sürülmeli.”¦**Middle.** Make these three sentences testable: a) “The device shall be easy to set up.” b) “The display shall be readable in the sun and use little current.” c) “When it gets warm, the fan shall be driven from pin `D9` with PWM.”»
+
+«**Yanıt** (sayılar örnektir). a) “Cihazı ilk kez gören 10 kişiden en az 9'u, yalnız kâğıttaki yönergeyle kurulumu 5 dakikada bitirmelidir.” Kolaylık da ölçülür: insan sayısı ve süreyle. b) İki ayrı istek: “Ekran 50 000 lükste, 40 cm'den okunabilmelidir.” ve “Ekran en çok 20 mA çekmelidir.” c) “Sıcaklık 40 °C'nin üstündeyken fan çalışmalıdır.” Pin ve PWM tasarımın işidir; “yükselince” de bir sayı olur. Bir şey hâlâ eksik: fan ne zaman **duracak**? Eşikte sürekli açılıp kapanmasın diye ikinci bir sınır gerekir ([histerezis](lesson:08-01-onoff)).¦**Answer** (the numbers are examples). a) “At least 9 of 10 people who see the device for the first time shall finish the set-up in 5 minutes with the printed sheet only.” Ease can be measured too, by people and time. b) Two requirements: “The display shall be readable from 40 cm at 50,000 lux.” and “The display shall draw at most 20 mA.” c) “While the temperature is above 40 °C, the fan shall run.” Pin and PWM belong to the design, and “gets warm” becomes a number. Something is still missing: when does the fan **stop**? A second limit keeps it from switching all the time at the threshold ([hysteresis](lesson:08-01-onoff)).»
+
+«**Zor.** R1'i %99 güvenle sınamak ve en kötü %5'lik bölgeye en az bir kez düşmek istiyorsun. Kaç rastgele deneme gerekir? Bu sayıyı bire indirmenin bir yolu var mı?¦**Hard.** You want to test R1 with 99 % confidence of hitting the worst 5 % at least once. How many random tries does it take? Is there a way to bring this number down to one?»
+
+:::math
+«0,95¦0.95»ⁿ ≤ «0,01¦0.01»   ⇒   n ≥ ln «0,01¦0.01» / ln «0,95¦0.95» = «89,8¦89.8»   ⇒   n = 90
+:::
+
+«**Yanıt.** 90 deneme. Ama en kötü anın **ne zaman** olduğunu biliyorsan rastgele basmana gerek yoktur: dersin ilk programında en uzun gecikme, düğmeye işin tam **başında** basılınca çıkar. `pressAt = start` yazıp tek ölçümde en kötü değeri görürsün. Rastgele deneme, en kötü durumu bilmediğin yerde gereklidir; bildiğin yerde onu kur ve ölç. Güvenli olan ikisini birden yapmaktır, çünkü bildiğini sandığın en kötü durum yanlış olabilir.¦**Answer.** 90 tries. But if you know **when** the worst moment is, there is no need for chance: in the first program of the lesson the longest delay comes when the button is pressed exactly at the **beginning** of the job. Write `pressAt = start`, and one measurement shows the worst value. Random tries are for places where you do not know the worst case; where you know it, set it up and measure. The safe way is to do both, because the worst case you believe in may be the wrong one.»
+:::end
+
+:::sources
+- A. Mavin, *EARS: Easy Approach to Requirements Syntax, Official Guide* <https://alistairmavin.com/ears/>
+- NASA, *Systems Engineering Handbook*, «ek C: How to Write a Good Requirement¦appendix C: How to Write a Good Requirement» <https://www.nasa.gov/reference/appendix-c-how-to-write-a-good-requirement/>
+- NASA, *Systems Engineering Handbook*, «bölüm 5.3 (Product Verification) ve 5.4 (Product Validation)¦sections 5.3 (Product Verification) and 5.4 (Product Validation)» <https://www.nasa.gov/reference/5-3-product-verification/>
+- NASA, *Systems Engineering Handbook*, «bölüm 6.2, Requirements Management¦section 6.2, Requirements Management» <https://www.nasa.gov/reference/6-2-requirements-management/>
+- NASA, *Software Engineering Handbook*, SWE-050 Software Requirements <https://swehb.nasa.gov/display/SWEHBVD/SWE-050+-+Software+Requirements>
+- NASA, *Software Engineering Handbook*, SWE-052 Bidirectional Traceability <https://swehb.nasa.gov/display/SWEHBVD/SWE-052+-+Bidirectional+Traceability>
+:::

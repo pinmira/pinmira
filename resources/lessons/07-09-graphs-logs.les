@@ -1,0 +1,296 @@
+track: signals
+title: «Grafiği ve veri kaydını okumak¦Reading graphs and data logs»
+goal: «Bir ölçüm kaydına bakıp arızayı tanıyabilir, şüpheli değerleri kurala göre işaretleyebilirsin.¦You can look at a log, recognise a fault and mark suspicious values by a rule.»
+minutes: 18
+words: «Kayıt¦Log» = «Zamanıyla birlikte saklanan ölçümler¦Measurements stored together with their time»; «Aykırı değer¦Outlier» = «Ötekilerden çok uzakta duran değer¦A value that lies far away from the others»; «Eğilim¦Trend» = «Değerlerin uzun sürede artıp azalması¦Values rising or falling over a long time»
+---
+«Doktor önce hastaya **bakar**, sonra tahlil ister. Veride de öyle: önce çiz, sonra hesapla. Gözün, hiçbir formülün aramadığı şeyleri bir bakışta görür.¦A doctor first **looks** at the patient and then asks for tests. It is the same with data: first draw it, then calculate. Your eye sees things at a glance that no formula was looking for.»
+
+## «Altı şekil, altı neden¦Six shapes, six causes»
+:::svg
+<svg viewBox="0 0 760 300"><rect x="20" y="26" width="225" height="84" rx="5" fill="var(--side)" stroke="var(--line)" stroke-width="1.5"/><path d="M28 64.5L32.6 55.9L37.2 61.6L41.8 61.5L46.4 63.4L51 64.5L55.6 63.3L60.2 66L64.8 68.8L69.4 69.4L74 70.5L78.6 64.6L83.2 63.3L87.8 59L92.4 63.5L97 64.4L101.6 62.9L106.2 65.6L110.8 73.2L115.4 61.3L120 67.4L124.6 64.6L129.2 66.6L133.8 53.6L138.4 60.9L143 63.9L147.6 70.2L152.2 61.9L156.8 69.2L161.4 60.8L166 71.8L170.6 65.9L175.2 61.7L179.8 69.1L184.4 65.1L189 64.9L193.6 61.6L198.2 67.5L202.8 62.7L207.4 56.9L212 71.7L216.6 69.1L221.2 63.6L225.8 68.2L230.4 71.1L235 59.6" fill="none" stroke="var(--good)" stroke-width="2.2"/><text x="132" y="17" text-anchor="middle" fill="var(--ink)" font-size="15" font-weight="600">«titreme¦jumping»</text><text x="132" y="130" text-anchor="middle" fill="var(--dim)" font-size="13">«normal gürültü¦normal noise»</text><rect x="265" y="26" width="225" height="84" rx="5" fill="var(--side)" stroke="var(--line)" stroke-width="1.5"/><path d="M273 80.6L277.6 79.4L282.2 78.6L286.8 79L291.4 83L296 87L300.6 77.2L305.2 81.4L309.8 77L314.4 75.2L319 79.5L323.6 75.8L328.2 68.6L332.8 70.8L337.4 77.5L342 72.2L346.6 70.8L351.2 68.2L355.8 66.9L360.4 68.6L365 68.3L369.6 64.1L374.2 70.5L378.8 61.6L383.4 63.4L388 65.2L392.6 64.6L397.2 61.3L401.8 65.8L406.4 67.8L411 58.5L415.6 54.3L420.2 58.6L424.8 57.1L429.4 56.6L434 58.7L438.6 53.7L443.2 51.6L447.8 53.2L452.4 49.7L457 54.9L461.6 50.2L466.2 52.5L470.8 50.9L475.4 47.8L480 47.3" fill="none" stroke="var(--live)" stroke-width="2.2"/><text x="377" y="17" text-anchor="middle" fill="var(--ink)" font-size="15" font-weight="600">«yavaş kayma¦slow drift»</text><text x="377" y="130" text-anchor="middle" fill="var(--dim)" font-size="13">«ısınma, yaşlanma¦warming up, ageing»</text><rect x="510" y="26" width="225" height="84" rx="5" fill="var(--side)" stroke="var(--line)" stroke-width="1.5"/><path d="M518 63.1L522.6 63.7L527.2 69.5L531.8 61.8L536.4 70.7L541 66.1L545.6 64.9L550.2 66.1L554.8 64.4L559.4 65.8L564 69L568.6 63.4L573.2 32.1L577.8 68.8L582.4 65.8L587 66.1L591.6 64.9L596.2 67.8L600.8 65.4L605.4 66.5L610 61.1L614.6 67.1L619.2 92.1L623.8 66.2L628.4 62.5L633 58.9L637.6 67.2L642.2 65.6L646.8 68.8L651.4 68.2L656 67.7L660.6 31.7L665.2 63.2L669.8 63.3L674.4 67.5L679 65.5L683.6 70.5L688.2 64.2L692.8 66.7L697.4 69.3L702 68.2L706.6 64.2L711.2 65.7L715.8 64L720.4 67.4L725 65.5" fill="none" stroke="var(--bad)" stroke-width="2.2"/><text x="622" y="17" text-anchor="middle" fill="var(--ink)" font-size="15" font-weight="600">«sıçrama¦spikes»</text><text x="622" y="130" text-anchor="middle" fill="var(--dim)" font-size="13">«gevşek tel, parazit¦loose wire, noise»</text><rect x="20" y="176" width="225" height="84" rx="5" fill="var(--side)" stroke="var(--line)" stroke-width="1.5"/><path d="M28 232.7L32.6 236.7L37.2 232.5L41.8 232.4L46.4 234.1L51 229.6L55.6 225.5L60.2 227.6L64.8 231.9L69.4 235.5L74 232.6L78.6 233.9L83.2 231.5L87.8 228.4L92.4 232.2L97 236.3L101.6 227.9L106.2 231.8L110.8 227.8L115.4 234.7L120 224.4L124.6 235.7L129.2 231.6L133.8 229.5L138.4 205.9L143 200.4L147.6 202.9L152.2 192.8L156.8 195.9L161.4 200.9L166 203.3L170.6 203.3L175.2 197.5L179.8 200.5L184.4 196.9L189 199.6L193.6 203.2L198.2 192.5L202.8 196.5L207.4 200.1L212 199L216.6 194L221.2 195.5L225.8 201.8L230.4 193.5L235 199.9" fill="none" stroke="var(--accent)" stroke-width="2.2"/><text x="132" y="167" text-anchor="middle" fill="var(--ink)" font-size="15" font-weight="600">«basamak¦step»</text><text x="132" y="280" text-anchor="middle" fill="var(--dim)" font-size="13">«biri bir şeyi değiştirdi¦somebody changed something»</text><rect x="265" y="176" width="225" height="84" rx="5" fill="var(--side)" stroke="var(--line)" stroke-width="1.5"/><path d="M273 214.2L277.6 216.9L282.2 212.6L286.8 205.7L291.4 209.6L296 204L300.6 201.7L305.2 204.2L309.8 197.6L314.4 200.3L319 203.7L323.6 201.6L328.2 202.4L332.8 205L337.4 211.7L342 211.6L346.6 215.6L351.2 222.9L355.8 223.3L360.4 218.4L365 229L369.6 226.7L374.2 224.1L378.8 231.1L383.4 229.9L388 229.9L392.6 229.9L397.2 229.9L401.8 229.9L406.4 229.9L411 229.9L415.6 229.9L420.2 229.9L424.8 229.9L429.4 229.9L434 229.9L438.6 229.9L443.2 229.9L447.8 229.9L452.4 229.9L457 229.9L461.6 229.9L466.2 229.9L470.8 229.9L475.4 229.9L480 229.9" fill="none" stroke="var(--bad)" stroke-width="2.2"/><text x="377" y="167" text-anchor="middle" fill="var(--ink)" font-size="15" font-weight="600">«donup kalma¦frozen»</text><text x="377" y="280" text-anchor="middle" fill="var(--dim)" font-size="13">«algılayıcı ya da program takıldı¦sensor or program hangs»</text><rect x="510" y="176" width="225" height="84" rx="5" fill="var(--side)" stroke="var(--line)" stroke-width="1.5"/><path d="M518 209.7L522.6 202.1L527.2 193.8L531.8 191L536.4 190L541 190L545.6 190L550.2 190L554.8 190L559.4 190L564 190L568.6 202.3L573.2 207.6L577.8 218.4L582.4 224.6L587 229.9L591.6 238.8L596.2 241L600.8 246.2L605.4 246.1L610 244.9L614.6 243L619.2 235.2L623.8 228L628.4 223.1L633 211.8L637.6 204.5L642.2 197.6L646.8 190L651.4 190L656 190L660.6 190L665.2 190L669.8 190L674.4 190L679 191.9L683.6 196.8L688.2 208.4L692.8 216.5L697.4 219.2L702 230.7L706.6 239.3L711.2 246.2L715.8 246.8L720.4 241.4L725 245" fill="none" stroke="var(--bad)" stroke-width="2.2"/><text x="622" y="167" text-anchor="middle" fill="var(--ink)" font-size="15" font-weight="600">«tavana vurma¦clipping»</text><text x="622" y="280" text-anchor="middle" fill="var(--dim)" font-size="13">«ölçüm aralığı yetmiyor¦range is too small»</text></svg>
+:::
+
+«Bir grafiği okurken sırayla sor: Birimi ne? Zaman nereden nereye? Değerler **mümkün mü**? Şekil bunlardan hangisine benziyor? O anda dünyada ne oldu?¦When you read a graph, ask in this order: what is the unit? From when to when? Are the values **possible**? Which of these shapes does it look like? What happened in the world at that moment?»
+
+## «Arızayı önce sen bul¦Find the fault yourself first»
+«Bir seranın 24 saatlik sıcaklık kaydı. İçinde **iki** arıza var. Çalıştır, gözünle ara. Sonra `HELP` değerini `true` yap.¦The temperature log of a greenhouse over 24 hours. There are **two** faults in it. Run it and look for them. Then set `HELP` to `true`.»
+
+:::run
+const bool HELP = false;
+const float LOG[] = {18.2, 18.0, 17.8, 17.7, 17.9, 18.4, 19.6, 21.2, 22.9, 24.1, 25.0, 25.6,
+                     -127, 25.9, 25.7, 25.1, 24.0, 22.8, 22.8, 22.8, 22.8, 22.8, 19.4, 18.9};
+
+void setup() {
+  Serial.begin(9600);
+  int equal = 0;
+  for (int hour = 0; hour < 24; hour++) {
+    float v = LOG[hour];
+    equal = hour > 0 && v == LOG[hour - 1] ? equal + 1 : 0;
+    if (hour < 10) Serial.print(' ');
+    Serial.print(hour);
+    Serial.print(":00  ");
+    Serial.print(v, 1);
+    Serial.print("\t");
+    int column = constrain(lround((v - 16) * 3), 0, 32);
+    for (int i = 0; i < column; i++) Serial.print(' ');
+    Serial.print('*');
+    if (HELP && (v < -40 || v > 80)) Serial.print("   «<- imkansiz: kablo?¦<- impossible: cable?»");
+    if (HELP && equal >= 3) Serial.print("   «<- donmus¦<- frozen»");
+    Serial.println();
+  }
+}
+
+void loop() {}
+:::
+
+- «`-127` bir sıcaklık değildir. DS18B20 için çok kullanılan DallasTemperature kitaplığı, algılayıcı cevap vermeyince bu sayıyı döndürür. Ortalamaya katarsan bütün günü bozar.¦`-127` is not a temperature. DallasTemperature, a widely used library for the DS18B20, returns this number when the sensor does not answer. If you include it in the average, it spoils the whole day.»
+- «Basamağı ince olan bir ölçüm hep azıcık **titrer**. Beş saat boyunca tıpatıp aynı kalan sayı, sakin bir hava değil, büyük olasılıkla donmuş bir algılayıcıdır.¦A measurement with fine steps always **jitters** a little. A number that stays exactly the same for five hours is not calm weather but most likely a frozen sensor.»
+
+:::task
+«Listeye bir arıza daha sakla (örneğin 14:00'ten sonra her değere 5 ekle) ve bir arkadaşına buldur. Program neden bunu bulamıyor? Hangi kuralı eklerdin?¦Hide another fault in the list (for example add 5 to every value after 14:00) and let a friend find it. Why does the program not find it? Which rule would you add?»
+:::
+
+## «Ortalama her şeyi söylemez¦The average does not tell everything»
+:::svg
+<svg viewBox="0 0 740 190"><path d="M40 156L240 156" fill="none" stroke="var(--dim)" stroke-width="1.5"/><path d="M40 97.5L240 97.5" fill="none" stroke="var(--line)" stroke-width="1.5" stroke-dasharray="5 4"/><path d="M42 88.6L47 87.8L52 102.8L57 92L62 95.9L67 100.8L72 83.3L77 107.4L82 106.3L87 105L92 80.7L97 102.8L102 73.1L107 113.9L112 109.4L117 130.7L122 108.5L127 95.5L132 87.5L137 109.4L142 103.3L147 78.2L152 102.9L157 95.3L162 88.4L167 109.2L172 80.7L177 99.1L182 86.5L187 100.4L192 93.1L197 80.9L202 93.8L207 120.1L212 100.3L217 101.6L222 99L227 94.2L232 117.7L237 73.9" fill="none" stroke="var(--good)" stroke-width="2.2"/><text x="140" y="178" text-anchor="middle" fill="var(--ink)" font-size="14">«ortalama 50, s 12¦mean 50, s 12»</text><path d="M280 156L480 156" fill="none" stroke="var(--dim)" stroke-width="1.5"/><path d="M280 97.5L480 97.5" fill="none" stroke="var(--line)" stroke-width="1.5" stroke-dasharray="5 4"/><path d="M282 111.6L287 108.4L292 110.9L297 110.9L302 110.5L307 110.9L312 109.5L317 108.5L322 107.6L327 107.5L332 112.2L337 109.3L342 109.6L347 110.4L352 109.9L357 110.3L362 112.1L367 111.6L372 108.9L377 110.4L382 83.2L387 86L392 86.2L397 85.1L402 85.1L407 83.8L412 86.1L417 84.1L422 84.7L427 86.6L432 85.5L437 85.6L442 83.8L447 83.4L452 84.3L457 86.1L462 84.2L467 85L472 86.2L477 84.2" fill="none" stroke="var(--accent)" stroke-width="2.2"/><text x="380" y="178" text-anchor="middle" fill="var(--ink)" font-size="14">«ortalama 50, s 12¦mean 50, s 12»</text><path d="M520 156L720 156" fill="none" stroke="var(--dim)" stroke-width="1.5"/><path d="M520 97.5L720 97.5" fill="none" stroke="var(--line)" stroke-width="1.5" stroke-dasharray="5 4"/><path d="M522 101.4L527 99.6L532 102.5L537 103.9L542 96.9L547 104.7L552 101L557 99.9L562 96.5L567 101.1L572 95.5L577 101.6L582 101.5L587 101.7L592 100.4L597 101.3L602 104L607 101.4L612 101.8L617 94.2L622 102.6L627 97.1L632 102L637 95L642 98.9L647 100.7L652 93.8L657 21L662 92.3L667 94.6L672 98.1L677 101.1L682 100.3L687 100.6L692 96.4L697 100.1L702 97.5L707 97.6L712 98.8L717 101" fill="none" stroke="var(--bad)" stroke-width="2.2"/><text x="620" y="178" text-anchor="middle" fill="var(--ink)" font-size="14">«ortalama 50, s 12¦mean 50, s 12»</text></svg>
+:::
+
+«Üç kaydın ortalaması ve saçılması **aynı**. Birincisi sağlıklı, ikincisinde bir şey değişmiş, üçüncüsünde bir arıza anı var. Yalnız sayılara baksaydın üçü de aynı görünürdü.¦The three logs have the **same** average and the same scatter. The first is healthy, in the second something has changed, the third has one moment of trouble. With the numbers alone, all three would look the same.»
+
+## «Önce eksene bak¦Look at the axis first»
+:::svg
+<svg viewBox="0 0 740 172"><text x="198" y="20" text-anchor="middle" fill="var(--ink)" font-size="15" font-weight="600">«eksen 21–22: “ısındı!”¦axis 21–22: “it got hot!”»</text><path d="M54 130L342 130" fill="none" stroke="var(--dim)" stroke-width="1.5"/><path d="M54 130L54 34" fill="none" stroke="var(--dim)" stroke-width="1.5"/><text x="46" y="135" text-anchor="end" fill="var(--dim)" font-size="13">21</text><path d="M54 130L342 130" fill="none" stroke="var(--line)" stroke-width="1"/><text x="46" y="43" text-anchor="end" fill="var(--dim)" font-size="13">22</text><path d="M54 38L342 38" fill="none" stroke="var(--line)" stroke-width="1"/><path d="M66 102.4L90 93.2L114 102.4L138 84.0L162 93.2L186 74.8L210 84.0L234 74.8L258 65.6L282 74.8L306 65.6L330 56.4" fill="none" stroke="var(--bad)" stroke-width="3"/><text x="568" y="20" text-anchor="middle" fill="var(--ink)" font-size="15" font-weight="600">«eksen 0–30: “hiçbir şey olmadı”¦axis 0–30: “nothing happened”»</text><path d="M424 130L712 130" fill="none" stroke="var(--dim)" stroke-width="1.5"/><path d="M424 130L424 34" fill="none" stroke="var(--dim)" stroke-width="1.5"/><text x="416" y="135" text-anchor="end" fill="var(--dim)" font-size="13">0</text><path d="M424 130L712 130" fill="none" stroke="var(--line)" stroke-width="1"/><text x="416" y="104.3" text-anchor="end" fill="var(--dim)" font-size="13">10</text><path d="M424 99.3L712 99.3" fill="none" stroke="var(--line)" stroke-width="1"/><text x="416" y="73.7" text-anchor="end" fill="var(--dim)" font-size="13">20</text><path d="M424 68.7L712 68.7" fill="none" stroke="var(--line)" stroke-width="1"/><text x="416" y="43" text-anchor="end" fill="var(--dim)" font-size="13">30</text><path d="M424 38L712 38" fill="none" stroke="var(--line)" stroke-width="1"/><path d="M436 64.7L460 64.4L484 64.7L508 64.1L532 64.4L556 63.8L580 64.1L604 63.8L628 63.5L652 63.8L676 63.5L700 63.1" fill="none" stroke="var(--good)" stroke-width="3"/><text x="370" y="160" text-anchor="middle" fill="var(--dim)" font-size="14">«aynı on iki sayı¦the same twelve numbers»</text></svg>
+:::
+
+«Sayılar aynı, hikâye başka. Bir grafiği inandırıcı kılan çoğu zaman **eksenidir**. İkisi de yanlış değildir: soru “hasta mı?” ise yarım derece önemlidir, “soba yandı mı?” ise değildir. Ekseni, sorduğun soruya göre seç.¦The numbers are the same, the story is not. What makes a graph convincing is often its **axis**. Neither is wrong: if the question is “is somebody ill?”, half a degree matters; if it is “was the stove lit?”, it does not. Choose the axis for the question you ask.»
+
+## «Sık yapılan hatalar¦Common mistakes»
+| «Belirti¦What you see» | «Neden¦Cause» | «Çare¦Cure» |
+|---|
+| «Hesap tablosunda 21,4 iki sütuna bölünmüş¦In the spreadsheet a value written as 21,4 is split over two columns» | «Virgül hem ayraç hem ondalık işareti sayıldı¦The comma was taken both as separator and as decimal sign» | «Ayracı `;` yap ya da açarken biçimi seç¦Use `;` as separator or choose the format when opening» |
+| «Boş geçen bir saat grafikte dümdüz bir çizgi¦An hour without data is a straight line in the graph» | «Çizim, iki uzak noktayı birleştirdi¦The drawing joined two distant points» | «Boşluğu boş bırak, noktaları da göster¦Leave the gap open and show the points as well» |
+| «Kayıt 49 gün sonra başa döndü¦After 49 days the time starts again at 0» | «`millis()` 32 bittir ve taşar¦`millis()` has 32 bits and overflows» | «Gün sayacı ekle ya da [gerçek saat](lesson:10-05-time) yaz¦Add a counter of days or write the [real time](lesson:10-05-time)» |
+
+## «Kısaca¦In short»
+- «Önce çiz, sonra hesapla.¦Draw first, calculate later.»
+- «Birim, zaman aralığı ve eksen: şekle bakmadan önce üçünü oku.¦Unit, time span and axis: read all three before you look at the shape.»
+- «İmkânsız değer ve donmuş değer iki ayrı arızadır.¦An impossible value and a frozen value are two different faults.»
+- «Ham kaydı silme; işaretle ve nedenini yaz.¦Do not delete raw data; mark it and note why.»
+
+:::quiz «Kaydında bir tane çok uçuk değer var. Ne yaparsın?¦There is one wild value in your log. What do you do?»
+- [ ] «Silerim, zaten yanlış.¦I delete it, it is wrong anyway.» => «Belki gerçek bir olaydı: kapı açıldı, sigorta attı. Silinen kayıt geri gelmez.¦Perhaps it was a real event: a door opened, a fuse blew. A deleted record never comes back.»
+- [x] «Ham kaydı saklar, değeri işaretler, nedenini ararım.¦I keep the raw log, mark the value and look for the cause.» => «Evet. Hesaba katmayabilirsin, ama kattığını ya da katmadığını yazmalısın.¦Yes. You may leave it out of the calculation, but write down whether you did.»
+- [ ] «Ortalamaya katarım, dürüstlük böyle olur.¦I include it in the average; that is honest.» => «Önce nedenini bilmen gerekir. İmkânsız bir değeri katmak dürüstlük değil, yanıltmadır.¦First you have to know the cause. Including an impossible value is not honest, it is misleading.»
+:::
+
+:::quiz «Sıcaklık her gün saat 15'te en yüksek, buzdolabı motoru da o saatte en çok çalışıyor. Motor mu ısıtıyor?¦The temperature peaks every day at 3 pm, and the fridge motor runs most at that hour. Is the motor heating the room?»
+- [ ] «Evet, ikisi birlikte değişiyor.¦Yes, both change together.» => «Birlikte değişmek neden olmak değildir.¦Changing together is not the same as causing.»
+- [x] «Belli olmaz; ikisinin ortak nedeni öğleden sonra sıcağı olabilir.¦You cannot tell; the afternoon heat may cause both.» => «Doğru. Anlamak için birini sen değiştir: motoru bir gün o saatte kapat.¦Right. To find out, change one yourself: switch the motor off at that hour for a day.»
+:::
+
+:::quiz «Saniyede bir ölçüyorsun ama kayda yalnız dakikalık ortalamayı yazıyorsun. Ne kaybolur?¦You measure every second but only store the average of each minute. What gets lost?»
+- [ ] «Hiçbir şey, ortalama hepsini içerir.¦Nothing, the average contains everything.» => «1 saniyelik bir sıçrama ortalamada 60 kat küçülür ve görünmez olur.¦A spike of 1 second becomes 60 times smaller in the average and disappears.»
+- [x] «Kısa sıçramalar¦Short spikes» => «Evet. Yanına en küçük ve en büyüğü de yaz; üç sayı hikâyeyi korur.¦Yes. Store the minimum and maximum as well; three numbers keep the story.»
+:::
+
+:::deep «Aykırı değeri kurala bağla: neden 3σ yetmez?¦Outliers by rule: why 3σ is not enough»
+«Alışılmış kural “ortalamadan 3 s uzaktaysa aykırıdır” der. Ama aykırı değer hem ortalamayı kendine çeker hem s'yi şişirir. n değerde z'nin ulaşabileceği **en büyük** sayı (n − 1)/√n'dir:¦The usual rule says “more than 3 s from the mean is an outlier”. But the outlier pulls the mean towards itself and inflates s. Among n values the **largest** possible z is (n − 1)/√n:»
+
+:::math
+n = 10:   z_max = 9 / √10 = «2,85¦2.85» < 3     →     «kural hiçbir şeyi yakalayamaz¦the rule can never catch anything»
+M_i = «0,6745¦0.6745» · (x_i − «ortanca¦median») / MAD          |M_i| > «3,5¦3.5»   →   «aykırı¦outlier»
+:::
+
+«MAD, ortancadan sapmaların ortancasıdır; aykırı değerler onu oynatamaz. 0,6745, çan eğrisinde MAD'ı s'nin yerine koyan katsayıdır.¦MAD is the median of the distances from the median; outliers cannot move it. The factor 0.6745 makes MAD comparable to s for a bell curve.»
+
+:::svg
+<svg viewBox="0 0 720 130"><path d="M50 96L690 96" fill="none" stroke="var(--dim)" stroke-width="1.5"/><path d="M60 96L60 102" fill="none" stroke="var(--dim)" stroke-width="1.5"/><text x="60" y="118" text-anchor="middle" fill="var(--dim)" font-size="13">20</text><path d="M180 96L180 102" fill="none" stroke="var(--dim)" stroke-width="1.5"/><text x="180" y="118" text-anchor="middle" fill="var(--dim)" font-size="13">22</text><path d="M300 96L300 102" fill="none" stroke="var(--dim)" stroke-width="1.5"/><text x="300" y="118" text-anchor="middle" fill="var(--dim)" font-size="13">24</text><path d="M420 96L420 102" fill="none" stroke="var(--dim)" stroke-width="1.5"/><text x="420" y="118" text-anchor="middle" fill="var(--dim)" font-size="13">26</text><path d="M540 96L540 102" fill="none" stroke="var(--dim)" stroke-width="1.5"/><text x="540" y="118" text-anchor="middle" fill="var(--dim)" font-size="13">28</text><path d="M660 96L660 102" fill="none" stroke="var(--dim)" stroke-width="1.5"/><text x="660" y="118" text-anchor="middle" fill="var(--dim)" font-size="13">30</text><rect x="50" y="20" width="622.7" height="26" rx="3" fill="var(--on)" stroke="var(--bad)" stroke-width="1.5"/><text x="438" y="38" text-anchor="middle" fill="var(--ink)" font-size="13">«ortalama + 3s = 30,2: çılgın değer içeride¦mean + 3s = 30.2: the crazy value is inside»</text><rect x="118.9" y="54" width="62.3" height="26" rx="3" fill="var(--on)" stroke="var(--good)" stroke-width="1.5"/><text x="191.1" y="72" fill="var(--ink)" font-size="13">«ortanca ± 0,5: dışarıda¦median ± 0.5: it is outside»</text><circle cx="138" cy="96" r="5" fill="var(--good)"/><circle cx="150" cy="96" r="5" fill="var(--good)"/><circle cx="144" cy="96" r="5" fill="var(--good)"/><circle cx="156" cy="96" r="5" fill="var(--good)"/><circle cx="144" cy="96" r="5" fill="var(--good)"/><circle cx="162" cy="96" r="5" fill="var(--good)"/><circle cx="150" cy="96" r="5" fill="var(--good)"/><circle cx="648" cy="96" r="5" fill="var(--bad)"/><circle cx="156" cy="96" r="5" fill="var(--good)"/><circle cx="150" cy="96" r="5" fill="var(--good)"/></svg>
+:::
+
+:::run
+const int N = 10;
+const float DATA[N] = {21.3, 21.5, 21.4, 21.6, 21.4, 21.7, 21.5, 29.8, 21.6, 21.5};
+
+float median(const float *p) {
+  float s[N];
+  memcpy(s, p, sizeof(s));
+  for (int i = 1; i < N; i++) {
+    float v = s[i];
+    int j = i;
+    while (j > 0 && s[j - 1] > v) { s[j] = s[j - 1]; j--; }
+    s[j] = v;
+  }
+  return (s[(N - 1) / 2] + s[N / 2]) / 2;
+}
+
+void setup() {
+  Serial.begin(9600);
+  float mean = 0, q = 0, away[N];
+  for (float v : DATA) mean += v / N;
+  for (float v : DATA) q += sq(v - mean);
+  float s = sqrt(q / (N - 1)), mid = median(DATA);
+  for (int i = 0; i < N; i++) away[i] = fabs(DATA[i] - mid);
+  float mad = median(away);
+  Serial.println("«deger   z       M¦value   z       M»");
+  for (float v : DATA) {
+    float m = 0.6745 * (v - mid) / mad;
+    Serial.print(v, 1);
+    Serial.print("\t");
+    Serial.print((v - mean) / s, 2);
+    Serial.print("\t");
+    Serial.print(m, 1);
+    Serial.println(fabs(m) > 3.5 ? "   «<- aykiri¦<- outlier»" : "");
+  }
+}
+
+void loop() {}
+:::
+
+- «Değerlerin yarısından çoğu aynıysa MAD = 0 olur ve bölme patlar; alt sınır koy (örneğin bir ADC basamağı).¦If more than half of the values are equal, MAD = 0 and the division blows up; set a lower limit (for example one ADC step).»
+- «**Kutu kuralı:** Q1 − 1,5·IQR ile Q3 + 1,5·IQR dışındakiler hafif, 3·IQR dışındakiler ağır aykırıdır. Dağılım çan değilse daha uygundur.¦**The box rule:** values outside Q1 − 1.5·IQR and Q3 + 1.5·IQR are mild outliers, those beyond 3·IQR extreme ones. It suits distributions that are not bell-shaped.»
+- «Eğilimi olan kayıtta önce eğilimi çıkar, yoksa gün ortası “aykırı” görünür.¦If the log has a trend, remove it first, otherwise midday looks like an “outlier”.»
+:::end
+
+:::deep «Gözün göremediği değişim: birikimli toplam¦A change the eye cannot see: the cumulative sum»
+«Bir odanın kliması zayıflıyor; sıcaklık daha ancak saçılması kadar arttı. Tek tek bakınca hiçbir okuma aykırı değildir. Ama hepsi **aynı yöne** kaçar. Bu kaçıkları topla (CUSUM):¦The cooling of a room is getting weaker; so far the temperature has risen by no more than its own scatter. Looked at one by one, no reading is an outlier. But they all lean **the same way**. Add up these deviations (CUSUM):»
+
+:::math
+S = max(0, S + (x − μ)/s − «0,5¦0.5»)          alarm: S > 5
+:::
+
+:::svg
+<svg viewBox="0 0 740 216"><path d="M70 62L620 62" fill="none" stroke="var(--line)" stroke-width="1.2"/><path d="M70 29L620 29" fill="none" stroke="var(--bad)" stroke-width="1.3" stroke-dasharray="5 4"/><text x="630" y="34" fill="var(--bad)" font-size="13">«3s sınırı¦3s limit»</text><path d="M70.0 57.9L76.9 34.1L83.8 50.0L90.7 49.7L97.6 54.9L104.5 57.8L111.4 54.5L118.3 62.0L125.2 69.7L132.1 71.5L139.0 74.3L145.9 58.3L152.8 54.6L159.7 42.6L166.6 55.2L173.5 57.7L180.4 53.4L187.3 60.9L194.2 81.8L201.1 49.0L208.0 65.9L214.9 58.3L221.8 63.8L228.7 31.0L235.6 47.9L242.5 56.1L249.4 73.6L256.3 50.7L263.2 70.9L270.1 47.7L277.0 77.9L283.9 61.8L290.8 50.2L297.7 70.4L304.6 59.5L311.5 58.9L318.4 50.0L325.3 66.2L332.2 52.8L339.1 37.1L346.0 66.6L352.9 59.5L359.8 44.4L366.7 57.1L373.6 65.0L380.5 33.3L387.4 38.6L394.3 37.0L401.2 37.2L408.1 41.3L415.0 59.0L421.9 76.7L428.8 43.8L435.7 61.8L442.6 49.0L449.5 45.1L456.4 63.9L463.3 53.4L470.2 29.6L477.1 40.7L484.0 68.1L490.9 51.8L497.8 49.5L504.7 42.9L511.6 40.9L518.5 50.2L525.4 52.2L532.3 39.5L539.2 65.9L546.1 36.4L553.0 45.7L559.9 55.3L566.8 56.3L573.7 47.0L580.6 66.5L587.5 76.5L594.4 45.4L601.3 33.1L608.2 51.6L615.1 49.3" fill="none" stroke="var(--live)" stroke-width="2"/><path d="M346 18L346 182" fill="none" stroke="var(--dim)" stroke-width="1.3" stroke-dasharray="4 4"/><text x="338" y="112" text-anchor="end" fill="var(--dim)" font-size="13">«ortalama burada arttı¦the mean rose here»</text><path d="M70 176L620 176" fill="none" stroke="var(--dim)" stroke-width="1.5"/><path d="M70 160.5L620 160.5" fill="none" stroke="var(--bad)" stroke-width="1.3" stroke-dasharray="5 4"/><path d="M70.0 176.0L76.9 169.7L83.8 167.9L90.7 165.9L97.6 165.5L104.5 165.8L111.4 165.3L118.3 166.8L125.2 170.5L132.1 174.8L139.0 176.0L145.9 176.0L152.8 175.5L159.7 171.6L166.6 171.2L173.5 171.5L180.4 170.7L187.3 171.9L194.2 176.0L201.1 173.9L208.0 176.0L214.9 176.0L221.8 176.0L228.7 168.8L235.6 166.3L242.5 166.2L249.4 171.1L256.3 169.4L263.2 173.5L270.1 171.0L277.0 176.0L283.9 176.0L290.8 174.2L297.7 176.0L304.6 176.0L311.5 176.0L318.4 174.2L325.3 176.0L332.2 175.0L339.1 169.5L346.0 172.3L352.9 173.2L359.8 169.8L366.7 169.9L373.6 172.3L380.5 165.8L387.4 160.8L394.3 155.3L401.2 149.8L408.1 145.6L415.0 146.3L421.9 151.9L428.8 148.4L435.7 149.9L442.6 147.7L449.5 144.5L456.4 146.6L463.3 145.7L470.2 138.1L477.1 133.7L484.0 137.0L490.9 135.6L497.8 133.6L504.7 129.8L511.6 125.4L518.5 123.7L525.4 122.5L532.3 117.7L539.2 120.3L546.1 114.7L553.0 111.6L559.9 111.3L566.8 111.2L573.7 108.5L580.6 111.4L587.5 117.0L594.4 113.9L601.3 107.3L608.2 105.9L615.1 103.9" fill="none" stroke="var(--good)" stroke-width="3"/><circle cx="394.3" cy="155.3" r="6" fill="var(--good)"/><text x="62" y="66" text-anchor="end" fill="var(--live)" font-size="13">«ham¦raw»</text><text x="62" y="174" text-anchor="end" fill="var(--good)" font-size="14">S</text><text x="630" y="165.5" fill="var(--bad)" font-size="13">«alarm sınırı¦alarm limit»</text><text x="345" y="204" text-anchor="middle" fill="var(--dim)" font-size="13">«ham çizgide zor görünen küçük artış, toplamda tırmanış olur¦hard to see in the raw line; in the sum a small rise becomes a climb»</text></svg>
+:::
+
+«Her adımda yarım s'lik bir pay düşülür; sağlam çalışırken toplam hep sıfıra döner. Ortalama 1 s kayarsa toplam adım başına yaklaşık 0,5 tırmanır. Aşağı kaymalar için aynı toplamın eksi işaretlisi ikinci bir sayıda tutulur.¦At every step a share of half an s is taken off; while all is well the sum keeps falling back to zero. If the mean moves by 1 s, the sum climbs by about 0.5 per step. For downward changes a second number holds the same sum with the opposite sign.»
+
+:::run
+float randomNear(float spread) {
+  long s = 0;
+  for (int i = 0; i < 6; i++) s += random(-1000, 1001);
+  return s / 1000.0 * spread / 1.414;
+}
+
+void setup() {
+  Serial.begin(115200);
+  const float GOOD = 21.5, S = 0.5;
+  float sum = 0;
+  bool single = false, added = false;
+  for (int n = 1; n <= 100; n++) {
+    float x = GOOD + randomNear(S);
+    if (n > 60) x += 0.5;                          // «60. okumadan sonra yarım derece¦half a degree more after reading 60»
+    sum = max(0.0f, sum + (x - GOOD) / S - 0.5f);
+    if (n % 5 == 0) {
+      Serial.print(n);
+      Serial.print("\t");
+      Serial.print(x, 1);
+      Serial.print("\t");
+      for (int i = 0; i < min(40, (int)sum); i++) Serial.print('#');
+      Serial.println();
+    }
+    if (!single && x > GOOD + 3 * S) { single = true; Serial.print("  «tek okuma siniri asti¦a single reading crossed 3s» "); Serial.println(n); }
+    if (!added && sum > 5) { added = true; Serial.print("  «birikimli toplam: alarm¦cumulative sum: alarm» "); Serial.println(n); }
+  }
+}
+
+void loop() {}
+:::
+
+| «Ortalama ne kadar kaydı? (s: saçılma)¦How far did the mean move? (s: scatter)» | «0 (yanlış alarm)¦0 (false alarm)» | «0,5¦0.5»·s | 1·s | 2·s |
+|---|
+| «3s kuralı: ortalama kaç okuma sonra?¦3s rule: after how many readings on average?» | 740 | 158 | 44 | 6 |
+| «birikimli toplam¦cumulative sum» | 950 | 37 | 10 | 4 |
+
+«(Her biri 3000 koşuluk benzetim, tek yönlü.) Birikimli toplam küçük kaymaları dört kat erken yakalar, üstelik daha az yanlış alarm verir. Büyük ve ani arızada iki kural da iyidir; ikisini birlikte kullan. Şart: μ ve s, sağlam günlerin kaydından gelmeli.¦(Simulation, 3000 runs each, one direction.) The cumulative sum catches small shifts four times earlier and even gives fewer false alarms. For large, sudden faults both rules are good; use them together. One condition: μ and s must come from a log of healthy days.»
+:::end
+
+:::deep «Fark gerçek mi? Standart hata ve bağımlı örnekler¦Is the difference real? Standard error and dependent samples»
+«Fan kapalıyken 20 ölçüm: 24,1 ± 0,6 °C; açıkken 20 ölçüm: 23,7 ± 0,7 °C (±, tek ölçümün s'si). Fan işe yarıyor mu? Farkı, farkın kendi belirsizliğiyle karşılaştır:¦20 readings with the fan off: 24.1 ± 0.6 °C; 20 with the fan on: 23.7 ± 0.7 °C (± is s of a single reading). Does the fan help? Compare the difference with its own uncertainty:»
+
+:::math
+u = √(s₁²/n₁ + s₂²/n₂) = √(«0,36¦0.36»/20 + «0,49¦0.49»/20) = «0,21¦0.21» °C
+t = («24,1¦24.1» − «23,7¦23.7») / «0,21¦0.21» = «1,9¦1.9»
+:::
+
+«2'nin altında: “belki”. Dört kat ölçüm alırsan ve fark sürerse t iki katına çıkar. Ama bu hesap ölçümlerin **bağımsız** olduğunu varsayar. Saniyede bir okunan oda sıcaklığı bir öncekinin neredeyse aynısıdır; komşuların ilintisi ρ ise ve ilinti her adımda ρ katına iniyorsa ortalamanın karesel sapması 1 + 2(ρ + ρ² + …) = (1 + ρ)/(1 − ρ) kat büyür; etkin örnek sayısı düşer:¦Below 2: “maybe”. With four times as many readings, and if the difference stays, t doubles. But the calculation assumes that the readings are **independent**. A room temperature read every second is almost the same as the one before; if neighbours are correlated with ρ and the correlation falls by ρ with every step, the variance of the mean grows by 1 + 2(ρ + ρ² + …) = (1 + ρ)/(1 − ρ), and the effective number of samples falls:»
+
+:::math
+n_eff ≈ n · (1 − ρ) / (1 + ρ)          n = 1000, ρ = «0,9¦0.9»   →   n_eff = 53
+:::
+
+«1000 satırlık kayıt, 53 bağımsız ölçüm kadar bilgi taşır. “Çok verim var” sözü bu yüzden yanıltır. Karşılaştırmalarda ölçümleri **dönüşümlü** al (fan açık, kapalı, açık, kapalı): yavaş değişen her şey iki tarafa da eşit dağılır.¦A log of 1000 lines carries as much information as 53 independent readings. That is why “I have lots of data” is misleading. When you compare, **alternate** (fan on, off, on, off): everything that changes slowly is then shared equally by both sides.»
+:::end
+
+:::deep «Eğilim gerçek mi? Ne kadar uzun kaydetmeli?¦Is the trend real? How long must you record?»
+«Buzdolabın yavaş yavaş ısınıyor olabilir: 30 günlük kayda çizilen [en iyi doğru](lesson:07-02-calibration) günde 0,02 °C artıyor, günlük değerler çevresinde s = 0,3 °C saçılıyor. Eğimin de bir belirsizliği vardır:¦Your fridge may be getting warmer: the [best line](lesson:07-02-calibration) through a log of 30 days rises by 0.02 °C per day, and the daily values scatter around it by s = 0.3 °C. A slope has an uncertainty as well:»
+
+:::math
+u_b = s / √Σ(t − t̄)²          «eşit aralıkla¦for equal steps»: Σ(t − t̄)² = n·(n² − 1) / 12
+n = 30:   «2247,5¦2247.5»     →     u_b = «0,3¦0.3» / «47,4¦47.4» = «0,0063¦0.0063» °C/«gün¦day»     →     «0,02¦0.02» / «0,0063¦0.0063» = «3,2¦3.2»
+:::
+
+| «Kayıt süresi¦Length of the log» | «10 gün¦10 days» | «30 gün¦30 days» | «90 gün¦90 days» |
+|---|
+| «Eğimin belirsizliği (°C/gün)¦Uncertainty of the slope (°C/day)» | «0,033¦0.033» | «0,0063¦0.0063» | «0,0012¦0.0012» |
+| «0,02'lik eğim kaç u eder?¦A slope of 0.02 is how many u?» | «0,6: belli değil¦0.6: unknown» | «3,2: gerçek¦3.2: real» | «16: kesin¦16: certain» |
+
+- «Süre üç katına çıkınca eğim **beş kat** keskinleşir (n^1,5); aynı günde üç kat sık ölçmek yalnız √3 kazandırır. Eğilim arıyorsan sık değil **uzun** kaydet.¦Three times the length makes the slope **five times** sharper (n^1.5); measuring three times as often on the same days only gains √3. If you look for a trend, record **longer**, not more often.»
+- «Bir yönde giden parça bütünün eğilimi olmayabilir: 10–16 arası oda sıcaklığı her gün yükselir. Kayıt, bilinen döngünün (gün, hafta) tam katını kapsamalı.¦A stretch that goes one way need not be the trend of the whole: the temperature of a room rises every day from 10 to 16 o'clock. The log should cover whole cycles (days, weeks).»
+- «Artıklar rastgele dağılmıyorsa ya da komşu değerler birbirine bağlıysa bu hesap fazla iyimserdir.¦If the residuals are not random or neighbouring values depend on each other, this calculation is too optimistic.»
+:::end
+
+:::deep «İyi bir kayıt nasıl tutulur?¦How to keep a good log»
+```
+time_ms,seq,raw,temp_C,status
+60000,1,214,21.4,0
+61000,2,216,21.6,0
+62000,3,,,2
+63000,4,215,21.5,0
+```
+
+- «**Zaman ve sıra numarası:** eksik satır, ancak sıra numarası atlayınca görünür.¦**Time and sequence number:** a missing line only shows because the number jumps.»
+- «**Ham değer:** kalibrasyonu sonradan düzeltirsen eski kaydı yeniden hesaplayabilirsin.¦**Raw value:** if you correct the calibration later, you can recalculate the old log.»
+- «**Durum sütunu:** -127 ya da 0 gibi sahte sayı yazma; boş bırak ve neden kodunu yaz.¦**Status column:** do not write fake numbers such as -127 or 0; leave the field empty and store a reason code.»
+- «**Birim** sütun adında dursun: `temp_C`, `flow_L_min`.¦Put the **unit** into the column name: `temp_C`, `flow_L_min`.»
+
+«**Yer hesabı.** Satır başına 24 bayt, saniyede bir satır:¦**How much space?** 24 bytes per line, one line per second:»
+
+:::math
+24 · 86 400 = «2,07¦2.07» MB / «gün¦day»          «dakikada bir¦once a minute»: «34,6¦34.6» kB / «gün¦day»
+«Uno'nun EEPROM'u¦EEPROM of the Uno»: 1024 B = 42 «satır¦lines»
+:::
+
+«Kayıt [hafıza kartına](lesson:06-10-storage) da yazılabilir. Yer azsa seyreltmenin iki dürüst yolu vardır: her aralığın **en küçük, en büyük ve ortalamasını** yazmak, ya da yalnız değer belirli bir banttan çıkınca yazmak (değişince kaydet). İkincisinde “değişmedi” ile “kart öldü” ayırt edilsin diye ara sıra bir yaşam satırı ekle.¦A log can also go onto a [memory card](lesson:06-10-storage). If space is short there are two honest ways to keep fewer lines: store **minimum, maximum and average** of each interval, or write only when the value leaves a certain band (log on change). In the second case add a sign of life now and then, so that “unchanged” can be told from “the board is dead”.»
+:::end
+
+:::deep «Alıştırmalar ve yanıtları¦Exercises and answers»
+«**Orta.** “3 s'den uzaksa aykırıdır” kuralı en az kaç değerle bir şey yakalayabilir?¦**Middle.** From how many values on can the rule “more than 3 s away is an outlier” catch anything at all?»
+
+:::math
+(n − 1) / √n > 3:          n = 10:  «2,85¦2.85»          n = 11:  «3,02¦3.02»
+:::
+
+«**Yanıt.** 11. Daha az değerde kural, veri ne kadar saçma olursa olsun susar. Az veride MAD kuralını kullan.¦**Answer.** 11. With fewer values the rule stays silent, however absurd the data. With little data use the MAD rule.»
+
+«**Zor.** Kartında 32 KB'lık bir EEPROM var; değer saniyede bir ölçülüyor. Bir ay dayanacak ve kısa sıçramaları saklayacak bir kayıt tasarla.¦**Hard.** Your board has an EEPROM of 32 KB; a value is measured every second. Design a log that lasts a month and keeps short spikes.»
+
+:::math
+«satır¦line»: «saat¦time» 4 B + min, max, «ortalama¦mean» 3 · 2 B = 10 B
+32 768 / 10 = 3276 «satır¦lines»          10 «dakikada bir¦minutes each»: 144 / «gün¦day» → «22,7¦22.7» «gün¦days»
+15 «dakikada bir¦minutes each»: 96 / «gün¦day» → 34 «gün¦days»
+:::
+
+«**Yanıt.** 15 dakikada bir; her satırda en küçük, en büyük ve ortalama. Bir saniyelik sıçrama en büyük değerde kalır. Saati yazmak yerine yalnız ilk satırın saatini ve sabit aralığı saklarsan satır 6 bayta iner ve 57 gün olur; bedeli, bir satır atlanırsa bütün saatlerin kaymasıdır. Yazma ömrünü de denetle ([kalıcı bellek](lesson:06-10-storage)).¦**Answer.** One line every 15 minutes with minimum, maximum and mean. A spike of one second survives in the maximum. If you store only the time of the first line and a fixed interval, a line shrinks to 6 bytes and you get 57 days; the price is that one skipped line shifts all later times. Check the write endurance as well ([lasting storage](lesson:06-10-storage)).»
+:::end
+
+:::sources
+- NIST/SEMATECH, *e-Handbook of Statistical Methods*, 1.3.5.17 “Detection of Outliers” <https://www.itl.nist.gov/div898/handbook/eda/section3/eda35h.htm>
+- NIST/SEMATECH, *e-Handbook of Statistical Methods*, 7.1.6 “What are outliers in the data?” <https://www.itl.nist.gov/div898/handbook/prc/section1/prc16.htm>
+- NIST/SEMATECH, *e-Handbook of Statistical Methods*, 6.3.2.3 “Cusum Control Charts” <https://www.itl.nist.gov/div898/handbook/pmc/section3/pmc323.htm>
+- NIST/SEMATECH, *e-Handbook of Statistical Methods*, 4.4.3.1 “Least Squares” <https://www.itl.nist.gov/div898/handbook/pmd/section4/pmd431.htm>
+
+- M. Burton, *DallasTemperature*, DallasTemperature.h, `DEVICE_DISCONNECTED_C` <https://github.com/milesburton/Arduino-Temperature-Control-Library/blob/master/DallasTemperature.h>
+- J. Matejka, G. Fitzmaurice, *Same Stats, Different Graphs*, CHI 2017 <https://www.research.autodesk.com/app/uploads/2023/03/same-stats-different-graphs.pdf_rec2hRjLLGgM7Cn2T.pdf>
+- JCGM, *Guide to the expression of uncertainty in measurement*, JCGM 100:2008, «bölüm 4.2.3 (ortalamanın belirsizliği) ve 5.2 (ilintili girdiler)¦sections 4.2.3 (uncertainty of the mean) and 5.2 (correlated inputs)» <https://www.bipm.org/documents/20126/2071204/JCGM_100_2008_E.pdf>
+:::

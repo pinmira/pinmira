@@ -1,0 +1,311 @@
+track: connected
+title: «IP, TCP ve HTTP: mektup nasıl ulaşır?¦IP, TCP and HTTP: how does a letter arrive?»
+goal: «Bir isteğin ağda hangi zarflarla gittiğini, kaybolan parçanın nasıl geri geldiğini anlatabilir ve bir HTTP isteğini okuyabilirsin.¦You can explain in which envelopes a request travels and how a lost piece comes back, and you can read an HTTP request.»
+minutes: 17
+words: IP = «Zarfın üstündeki adres: hangi cihaz?¦The address on the envelope: which device?»; «Port¦Port» = «O cihazdaki kapı numarası: hangi program?¦The door number on that device: which program?»; TCP = «Parçaları numaralayıp kaybolanı yeniden gönderen kural¦The rules that number the pieces and send lost ones again»; HTTP = «İstek ve yanıtın dili: “bana şu sayfayı ver”¦The language of request and answer: “give me this page”»
+---
+«Uzaktaki bir arkadaşına 100 sayfalık bir mektup yollayacaksın, ama postane yalnız küçük zarfları kabul ediyor ve arada bir zarf kaybediyor. Ne yaparsın? Sayfaları **numaralarsın**, her zarfa **adres** yazarsın, arkadaşın da “12 geldi, 13 gelmedi” diye yanıt verir. İnternet tam olarak böyle çalışır.¦You want to send a letter of 100 pages to a friend, but the post office only takes small envelopes and loses one now and then. What do you do? You **number** the pages, write the **address** on every envelope, and your friend answers “12 is here, 13 is missing”. The Internet works exactly like that.»
+
+:::svg
+<svg viewBox="0 0 760 195"><rect x="30" y="30" width="700" height="150" rx="8" fill="var(--side)" stroke="var(--dim)" stroke-width="2"/><text x="46" y="54" text-anchor="start" fill="var(--ink)" font-size="15" font-weight="600">«IP zarfı: kime? 203.0.113.5¦IP envelope: to whom? 203.0.113.5»</text><rect x="150" y="66" width="560" height="100" rx="8" fill="var(--on)" stroke="var(--accent)" stroke-width="2"/><text x="166" y="90" text-anchor="start" fill="var(--ink)" font-size="15" font-weight="600">«TCP zarfı: hangi kapı? 80 · kaçıncı sayfa? 1¦TCP envelope: which door? 80 · which page? 1»</text><rect x="300" y="102" width="392" height="50" rx="6" fill="var(--live)"/><text x="496" y="133" text-anchor="middle" fill="var(--accent-ink)" font-size="15" font-weight="600">«HTTP: “GET /hava — sayfayı ver”¦HTTP: “GET /weather — give me the page”»</text><text x="90" y="110" text-anchor="middle" fill="var(--dim)" font-size="13">«20 bayt¦20 bytes»</text><text x="226" y="132" text-anchor="middle" fill="var(--dim)" font-size="13">«20 bayt¦20 bytes»</text></svg>
+:::
+
+- «**IP** zarfı doğru **cihaza** götürür. Yalnız adrese bakar; ulaşıp ulaşmadığını umursamaz.¦**IP** brings the envelope to the right **device**. It only looks at the address and does not care whether it arrives.»
+- «**TCP** doğru **programa** (kapıya) götürür, parçaları sıraya dizer, kaybolanı yeniden yollar.¦**TCP** brings it to the right **program** (door), puts the pieces in order and sends lost ones again.»
+- «**HTTP** ne istediğini söyler: “bana hava durumu sayfasını ver”.¦**HTTP** says what you want: “give me the weather page”.»
+
+:::svg
+<svg viewBox="0 0 760 340"><text x="140" y="26" text-anchor="middle" fill="var(--ink)" font-size="15" font-weight="600">«Kart¦Board»</text><text x="620" y="26" text-anchor="middle" fill="var(--ink)" font-size="15" font-weight="600">«Sunucu¦Server»</text><path d="M140 36 140 330" stroke="var(--dim)" stroke-width="2" fill="none" stroke-linejoin="round"/><path d="M620 36 620 330" stroke="var(--dim)" stroke-width="2" fill="none" stroke-linejoin="round"/><path d="M146 58 608 69.8" stroke="var(--accent)" stroke-width="2.5" fill="none" stroke-linejoin="round"/><path d="M614 70L604.9 74.3L605.1 65.3Z" fill="var(--accent)"/><text x="380" y="57" text-anchor="middle" fill="var(--ink)" font-size="14">«“Konuşalım mı?” (SYN)¦“Shall we talk?” (SYN)»</text><path d="M614 98 152 109.8" stroke="var(--good)" stroke-width="2.5" fill="none" stroke-linejoin="round"/><path d="M146 110L154.9 105.3L155.1 114.3Z" fill="var(--good)"/><text x="380" y="97" text-anchor="middle" fill="var(--ink)" font-size="14">«“Olur, duyuyorsun değil mi?” (SYN, ACK)¦“Yes, can you hear me?” (SYN, ACK)»</text><path d="M146 138 608 149.8" stroke="var(--accent)" stroke-width="2.5" fill="none" stroke-linejoin="round"/><path d="M614 150L604.9 154.3L605.1 145.3Z" fill="var(--accent)"/><text x="380" y="137" text-anchor="middle" fill="var(--ink)" font-size="14">«“Duyuyorum” (ACK) + sayfa 1¦“I hear you” (ACK) + page 1»</text><path d="M614 178 152 189.8" stroke="var(--good)" stroke-width="2.5" fill="none" stroke-linejoin="round"/><path d="M146 190L154.9 185.3L155.1 194.3Z" fill="var(--good)"/><text x="380" y="177" text-anchor="middle" fill="var(--ink)" font-size="14">«“1 geldi”¦“1 has arrived”»</text><path d="M146 218 394 223.9" stroke="var(--bad)" stroke-width="2.5" fill="none" stroke-linejoin="round" stroke-dasharray="7 5"/><path d="M400 224L390.9 228.3L391.1 219.3Z" fill="var(--bad)"/><text x="414" y="231" text-anchor="start" fill="var(--bad)" font-size="14" font-weight="600">«✕ kayboldu¦✕ lost»</text><text x="270" y="214" text-anchor="middle" fill="var(--ink)" font-size="14">«sayfa 2¦page 2»</text><path d="M146 258 608 269.8" stroke="var(--accent)" stroke-width="2.5" fill="none" stroke-linejoin="round"/><path d="M614 270L604.9 274.3L605.1 265.3Z" fill="var(--accent)"/><text x="380" y="257" text-anchor="middle" fill="var(--ink)" font-size="14">«süre doldu: sayfa 2 yeniden¦time is up: page 2 again»</text><path d="M614 298 152 309.8" stroke="var(--good)" stroke-width="2.5" fill="none" stroke-linejoin="round"/><path d="M146 310L154.9 305.3L155.1 314.3Z" fill="var(--good)"/><text x="380" y="297" text-anchor="middle" fill="var(--ink)" font-size="14">«“2 geldi”¦“2 has arrived”»</text><path d="M126 224 118 224 118 258 126 258" stroke="var(--dim)" stroke-width="1.5" fill="none" stroke-linejoin="round"/><text x="110" y="246" text-anchor="end" fill="var(--dim)" font-size="13">«bekler¦waits»</text></svg>
+:::
+
+## «Dene: kayıplı bir hatta mektup yolla¦Try it: send a letter over a lossy line»
+«Program bir cümleyi üçer harflik parçalara böler ve kayıplı bir hattan yollar. **A0** her zarfın kaybolma olasılığıdır (%0 – %60). Onay da kaybolabilir! Karşı taraf cümleyi yine de tam alıyor mu?¦The program cuts a sentence into pieces of three letters and sends them over a lossy line. **A0** is the chance that an envelope gets lost (0 – 60 %). The acknowledgement can be lost too! Does the other side still get the whole sentence?»
+
+:::run A0
+const char «metin¦letter»[] = "«KART MERHABA DIYOR!¦THE BOARD SAYS HELLO»";
+char «gelen¦received»[80];
+byte «beklenen¦expected» = 0;                    // «karşı tarafın beklediği parça numarası¦the piece the other side is waiting for»
+int «gonderim¦sent» = 0;
+
+bool «kayboldu¦lost»() {
+  int «kayip¦loss» = map(analogRead(A0), 0, 1023, 0, 60);
+  return random(100) < «kayip¦loss»;
+}
+
+// «Karşı taraf: sırası gelen parçayı ekler, aynısı yine gelirse eklemez.¦The other side: adds the next piece, ignores one it already has.»
+void «karsiTaraf¦otherSide»(byte «no¦number», const char *«parca¦piece») {
+  if («no¦number» == «beklenen¦expected») { strncat(«gelen¦received», «parca¦piece», sizeof «gelen¦received» - 1 - strlen(«gelen¦received»)); «beklenen¦expected»++; }   // «yer kadar ekle, taşırma¦add only what fits»
+  else Serial.print("  («ikinci kez geldi, atildi¦came twice, dropped»)");
+}
+
+void setup() { Serial.begin(9600); }
+
+void loop() {
+  «gelen¦received»[0] = 0; «beklenen¦expected» = 0; «gonderim¦sent» = 0;
+  for (byte «no¦number» = 0; «no¦number» * 3 < (int)strlen(«metin¦letter»); «no¦number»++) {
+    bool «onay¦acked» = false;
+    while (!«onay¦acked») {                   // «onay gelene kadar aynı parça¦the same piece until it is acknowledged»
+      char «parca¦piece»[4] = {0};
+      strncpy(«parca¦piece», «metin¦letter» + «no¦number» * 3, 3);
+      «gonderim¦sent»++;
+      Serial.print('#'); Serial.print(«no¦number»); Serial.print(" ["); Serial.print(«parca¦piece»); Serial.print("] ");
+      if («kayboldu¦lost»()) Serial.print("--X  «kayboldu¦lost»");
+      else {
+        Serial.print("--> ");
+        «karsiTaraf¦otherSide»(«no¦number», «parca¦piece»);
+        if («kayboldu¦lost»()) Serial.print(" X--  «onay kayboldu¦acknowledgement lost»");
+        else { Serial.print(" <-- «onay¦ack»"); «onay¦acked» = true; }
+      }
+      Serial.println();
+      delay(«onay¦acked» ? 80 : 300);         // «onay yoksa süre dolana kadar bekle¦no ack: wait until the time is up»
+    }
+  }
+  Serial.print("«Ulasan¦Arrived»: "); Serial.print(«gelen¦received»);
+  Serial.print("   («zarf¦envelopes»: "); Serial.print(«gonderim¦sent»); Serial.println(")\n");
+  delay(1500);
+}
+:::
+
+:::task
+«A0'ı en sağa çek. Zarf sayısı kaç kata çıkıyor? Cümle hiç bozuk ulaşıyor mu? `no == beklenen` denetimini `true` yaparsan ne olur?¦Move A0 all the way to the right. How many times more envelopes are needed? Does the sentence ever arrive damaged? What happens if you replace the check `number == expected` by `true`?»
+:::
+
+## «Sık yapılan hatalar¦Common mistakes»
+| «Belirti¦What you see» | «Neden¦Reason» | «Çare¦Cure» |
+|---|
+| «“Bağlantı reddedildi” yanıtı hemen geliyor¦“Connection refused” comes at once» | «Cihaz orada ama o kapıda (portta) dinleyen program yok¦The device is there, but no program listens at that door (port)» | «Port numarasını ve karşı programın çalıştığını denetle¦Check the port number and that the program over there is running» |
+| «Hiç yanıt yok, süre doluyor¦No answer at all, time runs out» | «Adres yanlış, cihaz kapalı ya da bir güvenlik duvarı zarfı atıyor¦Wrong address, device switched off, or a firewall drops the envelope» | «Aynı ağdaki bilgisayardan aynı adresi dene¦Try the same address from a computer in the same network» |
+| «Sunucu 400 diyor¦The server says 400» | «Başlıklardan sonraki boş satır unutuldu ya da uzunluk yanlış¦The empty line after the headers is missing, or the length is wrong» | «`Content-Length` gövdenin bayt sayısına eşit olmalı¦`Content-Length` must be the number of bytes in the body» |
+| «Kod 301, sayfa boş¦Code 301, the page is empty» | «Sunucu seni başka bir adrese yolluyor; çoğu zaman https'e¦The server sends you to another address, often to https» | «`Location` başlığını oku ve o adrese git¦Read the header `Location` and go there» |
+| «Yanıtın yalnız yarısı okunuyor¦Only half of the answer is read» | «Hepsi tek seferde gelir sanılıyor¦The program expects all of it at once» | «Uzunluk tamamlanana kadar oku¦Read until the length is complete» |
+
+:::quiz «Mesajın her baytı ulaşmalı, biraz beklemek sorun değil. TCP mi, UDP mi?¦Every byte of the message must arrive, a little waiting is fine. TCP or UDP?»
+- [x] TCP => «Doğru. TCP kaybolanı fark edip yeniden yollar.¦Right. TCP notices what is lost and sends it again.»
+- [ ] «UDP, çünkü daha hızlıdır¦UDP, because it is faster» => «UDP zarfı atar ve unutur; kaybolan parçayı kimse fark etmez. Canlı ses gibi “eskisi işe yaramaz” veriler için uygundur.¦UDP throws the envelope and forgets it; nobody notices a lost piece. It suits data that is worthless when late, such as live sound.»
+- [ ] «İkisi aynıdır¦They are the same» => «İkisi de IP zarfı içinde gider ama yalnız TCP sıra numarası ve onay kullanır.¦Both travel in IP envelopes, but only TCP uses sequence numbers and acknowledgements.»
+:::
+
+:::quiz «TCP “ulaştı” dedi. Sunucu veriyi işledi diyebilir misin?¦TCP says “arrived”. Can you say that the server has processed the data?»
+- [ ] «Evet, onay bunun içindir.¦Yes, that is what the acknowledgement is for.» => «Onay, baytların karşı bilgisayara vardığını söyler; programın onları okuyup okumadığını söylemez.¦It says that the bytes reached the other computer, not that the program has read them.»
+- [x] «Hayır, uygulamanın kendi yanıtını beklemeliyim.¦No, I must wait for the answer of the application itself.» => «Evet. HTTP'de bu, “200 OK” gibi durum satırıdır.¦Yes. In HTTP this is the status line, such as “200 OK”.»
+- [ ] «Hayır, TCP onayı güvenilmezdir.¦No, TCP acknowledgements cannot be trusted.» => «Güvenilirdir ama başka bir soruya yanıt verir.¦They can, but they answer a different question.»
+:::
+
+## «Kısaca¦In short»
+- «IP doğru cihazı, port doğru programı bulur.¦IP finds the right device, the port finds the right program.»
+- «TCP parçaları numaralar, sıraya dizer ve kaybolanı yeniden yollar.¦TCP numbers the pieces, puts them in order and sends lost ones again.»
+- «HTTP istek ve yanıt dilidir; yanıtın başındaki sayı sonucu söyler.¦HTTP is the language of request and answer; the number at the start tells the result.»
+- «“Ulaştı”, “işlendi” demek değildir. Yanıtı bekle.¦“Arrived” does not mean “done”. Wait for the answer.»
+
+:::deep «Bir HTTP isteği neye benzer?¦What does an HTTP request look like?»
+«HTTP/1.1 düz metindir. Satırlar CR LF ile biter, boş satır başlıkları gövdeden ayırır. Gövdenin nerede bittiğini `Content-Length` söyler.¦HTTP/1.1 is plain text. Lines end with CR LF, and an empty line separates the headers from the body. `Content-Length` tells where the body ends.»
+
+```
+POST /api/temperature HTTP/1.1        «istek satırı: yöntem, yol, sürüm¦request line: method, path, version»
+Host: example.com
+Content-Type: application/json
+Content-Length: 14
+                                      «boş satır: başlıklar bitti¦empty line: end of the headers»
+{"value":21.5}
+
+HTTP/1.1 201 Created                  «durum satırı¦status line»
+Content-Length: 0
+```
+
+| «Yöntem¦Method» | «Anlamı¦Meaning» | «Güvenli¦Safe» | «Yinelenebilir (idempotent)¦Idempotent» |
+|---|
+| GET | «ver¦give» | «evet¦yes» | «evet¦yes» |
+| PUT | «bunun yerine şunu koy¦replace it with this» | «hayır¦no» | «evet¦yes» |
+| DELETE | «sil¦delete» | «hayır¦no» | «evet¦yes» |
+| POST | «işle, ekle¦process, add» | «hayır¦no» | «**hayır**¦**no**» |
+
+«Bu tablo gömülü sistemde önemlidir: yanıt gelmezse isteğin ulaşıp ulaşmadığını bilemezsin. GET, PUT ve DELETE'i yeniden göndermek zararsızdır. POST'u kör biçimde yinelersen aynı ölçüm iki kez kaydedilir; iletiye benzersiz bir numara koyup sunucuda ayıklarsın ([yeniden deneme](lesson:05-05-timeout-retry)).¦This table matters in embedded systems: without an answer you do not know whether the request arrived. Sending GET, PUT and DELETE again does no harm. If you blindly repeat a POST, the same measurement is stored twice; give every message a unique number and let the server sort out duplicates ([retrying](lesson:05-05-timeout-retry)).»
+
+- «**2xx** oldu, **3xx** başka yerde, **4xx** sen yanlış yaptın (olduğu gibi yineleme; 408 “geç kaldın” gibi birkaç kod ayrıdır), **5xx** sunucu yapamadı (sonra yeniden dene).¦**2xx** done, **3xx** somewhere else, **4xx** your mistake (do not repeat it as it is; a few codes such as 408 “too slow” are exceptions), **5xx** the server failed (try again later).»
+
+```
+// ESP32 (Arduino-ESP32 4.0.0)
+#include <WiFi.h>
+#include <HTTPClient.h>
+
+bool «gonder¦sendValue»(float «deger¦value») {
+  NetworkClient «ag¦net»;
+  HTTPClient http;
+  http.setConnectTimeout(3000);                    // «süre koymayan program donar¦a program without time limits freezes»
+  http.setTimeout(3000);
+  if (!http.begin(«ag¦net», "http://192.168.1.10/api/temperature")) return false;
+  http.addHeader("Content-Type", "application/json");
+  int «sonuc¦code» = http.POST("{\"value\":" + String(«deger¦value», 1) + "}");
+  http.end();
+  Serial.printf("HTTP %d\n", «sonuc¦code»);               // «eksi sayı: bağlantı hatası, artı sayı: sunucunun yanıtı¦negative: connection error, positive: answer of the server»
+  return «sonuc¦code» >= 200 && «sonuc¦code» < 300;
+}
+
+void setup() {
+  Serial.begin(115200);
+  WiFi.begin("network-name", "password");
+}
+
+void loop() {
+  if (WiFi.isConnected()) «gonder¦sendValue»(21.5);
+  delay(10000);
+}
+```
+
+«Bu ESP32 programı Arduino-ESP32 4.0.0 için derlendi, ama gerçek kartta denenmedi.¦This ESP32 program was compiled for Arduino-ESP32 4.0.0, but not tried on a real board.»
+:::end
+
+:::deep «Bedel: bayt ve gidiş dönüş¦The price: bytes and round trips»
+:::math
+«IPv4 başlığı 20 B + TCP başlığı 20 B = 40 B (seçeneksiz)¦IPv4 header 20 B + TCP header 20 B = 40 B (without options)»
+«5 baytlık ölçüm:       5 / 45 = %11 verim          1436 baytlık parça:   1436 / 1476 = %97¦measurement of 5 bytes:   5 / 45 = 11 % efficiency          piece of 1436 bytes:   1436 / 1476 = 97 %»
+:::
+
+:::svg
+<svg viewBox="0 0 760 150"><text x="138" y="55" text-anchor="end" fill="var(--ink)" font-size="14">«ilk istek¦first request»</text><rect x="150" y="30" width="152" height="38" rx="3" fill="var(--line)"/><text x="226" y="54" text-anchor="middle" fill="var(--ink)" font-size="14" font-weight="600">«ad sor¦name»</text><rect x="306" y="30" width="152" height="38" rx="3" fill="var(--live)"/><text x="382.0" y="54" text-anchor="middle" fill="var(--accent-ink)" font-size="14" font-weight="600">«el sıkış¦handshake»</text><rect x="462" y="30" width="152" height="38" rx="3" fill="var(--accent)"/><text x="538.0" y="54" text-anchor="middle" fill="var(--accent-ink)" font-size="14" font-weight="600">«iste, al¦ask, get»</text><text x="626" y="55" text-anchor="start" fill="var(--ink)" font-size="14">«120 ms¦120 ms»</text><text x="138" y="115" text-anchor="end" fill="var(--ink)" font-size="14">«açık bağlantıda¦open connection»</text><rect x="150" y="90" width="152" height="38" rx="3" fill="var(--accent)"/><text x="226.0" y="114" text-anchor="middle" fill="var(--accent-ink)" font-size="14" font-weight="600">«iste, al¦ask, get»</text><text x="314" y="115" text-anchor="start" fill="var(--ink)" font-size="14">40 ms</text><text x="150" y="142" text-anchor="start" fill="var(--dim)" font-size="13">«her kutu bir gidiş dönüş (RTT), örnekte 40 ms¦every box is one round trip (RTT), 40 ms in this example»</text></svg>
+:::
+
+- «**Bağlantıyı açık tut** (*keep-alive*): sık istekte her seferinde ad sorup el sıkışmak süreyi üç katına çıkarır. TLS eklenince fark daha da büyür.¦**Keep the connection open** (*keep-alive*): with frequent requests, asking for the name and shaking hands every time triples the time. With TLS the difference grows further.»
+- «**Yeniden gönderme süresi** ölçülen gidiş dönüşten hesaplanır: RTO = SRTT + 4·RTTVAR, en az 1 saniye önerilir ve her başarısızlıkta ikiye katlanır. Zayıf WiFi'de tek bir kayıp bu yüzden bir saniyelik takılma olarak görünebilir.¦**The retransmission time** is calculated from the measured round trip: RTO = SRTT + 4·RTTVAR; at least 1 second is recommended, and it doubles after every failure. On weak WiFi a single loss may therefore show up as a stall of a second.»
+- «**Kapanan bağlantı iz bırakır:** kapatan taraf, geç kalan paketler yeni bağlantıya karışmasın diye 2·MSL boyunca TIME-WAIT durumunda bekler. Arduino-ESP32 4.0.0'da MSL 60 s'dir ve en çok 16 bağlantı kaydı vardır; yer kalmayınca lwIP bekleyenlerin en eskisini atar. Sık aç-kapa yapan kartta bu bekleme pratikte kısalır; bağlantıyı açık tutmak daha temizdir.¦**A closed connection leaves a trace:** the side that closes waits in TIME-WAIT for 2·MSL, so that late packets do not get mixed up with a new connection. In Arduino-ESP32 4.0.0 the MSL is 60 s and there are 16 connection records at most; when they run out, lwIP drops the oldest waiting one. On a board that opens and closes often this wait is cut short in practice; keeping the connection open is cleaner.»
+
+| | TCP | UDP |
+|---|
+| «Başlık¦Header» | 20 B | 8 B |
+| «Sıra ve yeniden gönderme¦Order and retransmission» | «var¦yes» | «yok, gerekiyorsa sen yazarsın¦no, write it yourself if needed» |
+| «İleti sınırı¦Message borders» | «**yok**: bayt akışıdır¦**none**: it is a stream of bytes» | «var: paket neyse odur¦yes: a packet stays a packet» |
+| «Örnek¦Example» | HTTP, MQTT, TLS | DNS, NTP |
+
+:::warn
+«TCP bir bayt akışıdır. “100 bayt yolladım” demek, karşı tarafta tek okumada 100 bayt çıkacak demek değildir; 60 + 40 gelebilir. Uzunluğu bilinen ya da ayraçla biten iletiler tasarla ve gelenleri biriktir.¦TCP is a stream of bytes. Sending 100 bytes does not mean that the other side reads 100 at once; it may get 60 + 40. Design messages with a known length or an end mark, and collect what arrives.»
+:::
+:::end
+
+:::deep «Pencere: onay beklemeden göndermek¦The window: sending without waiting for each acknowledgement»
+«Yukarıdaki program her parçadan sonra durur ve onayı bekler. Buna *dur ve bekle* denir; doğrudur ama yavaştır, çünkü hat zamanın çoğunda boştur. TCP bunun yerine alıcının bildirdiği **pencere** kadar baytı art arda yollar ve onaylar geldikçe pencereyi ileri kaydırır.¦The program above stops after every piece and waits for the acknowledgement. This is called *stop and wait*; it is correct but slow, because the line is idle most of the time. Instead, TCP sends as many bytes in a row as the **window** announced by the receiver allows, and moves the window forward as the acknowledgements come in.»
+
+:::svg
+<svg viewBox="0 0 760 300"><text x="190" y="24" text-anchor="middle" fill="var(--ink)" font-size="15" font-weight="600">«Dur ve bekle¦Stop and wait»</text><text x="570" y="24" text-anchor="middle" fill="var(--ink)" font-size="15" font-weight="600">«Pencere: 4 parça¦Window: 4 pieces»</text><path d="M80 40L80 270" stroke="var(--dim)" stroke-width="2" fill="none" stroke-linejoin="round" stroke-linecap="round"/><path d="M300 40L300 270" stroke="var(--dim)" stroke-width="2" fill="none" stroke-linejoin="round" stroke-linecap="round"/><path d="M460 40L460 270" stroke="var(--dim)" stroke-width="2" fill="none" stroke-linejoin="round" stroke-linecap="round"/><path d="M680 40L680 270" stroke="var(--dim)" stroke-width="2" fill="none" stroke-linejoin="round" stroke-linecap="round"/><path d="M80 56L298 96" stroke="var(--accent)" stroke-width="2.5" fill="none" stroke-linejoin="round" stroke-linecap="round"/><path d="M290.4 98.51L298 96L291.79 90.96" stroke="var(--accent)" stroke-width="2.5" fill="none" stroke-linejoin="round" stroke-linecap="round"/><path d="M300 100L82 140" stroke="var(--good)" stroke-width="2" fill="none" stroke-dasharray="6 5" stroke-linejoin="round" stroke-linecap="round"/><path d="M88.21 134.96L82 140L89.6 142.51" stroke="var(--good)" stroke-width="2" fill="none" stroke-linejoin="round" stroke-linecap="round"/><text x="66" y="61" text-anchor="end" fill="var(--accent)" font-size="15" font-weight="600">1</text><path d="M80 156L298 196" stroke="var(--accent)" stroke-width="2.5" fill="none" stroke-linejoin="round" stroke-linecap="round"/><path d="M290.4 198.51L298 196L291.79 190.96" stroke="var(--accent)" stroke-width="2.5" fill="none" stroke-linejoin="round" stroke-linecap="round"/><path d="M300 200L82 240" stroke="var(--good)" stroke-width="2" fill="none" stroke-dasharray="6 5" stroke-linejoin="round" stroke-linecap="round"/><path d="M88.21 234.96L82 240L89.6 242.51" stroke="var(--good)" stroke-width="2" fill="none" stroke-linejoin="round" stroke-linecap="round"/><text x="66" y="161" text-anchor="end" fill="var(--accent)" font-size="15" font-weight="600">2</text><path d="M460 56L678 96" stroke="var(--accent)" stroke-width="2.5" fill="none" stroke-linejoin="round" stroke-linecap="round"/><path d="M670.4 98.51L678 96L671.79 90.96" stroke="var(--accent)" stroke-width="2.5" fill="none" stroke-linejoin="round" stroke-linecap="round"/><path d="M680 100L462 140" stroke="var(--good)" stroke-width="2" fill="none" stroke-dasharray="6 5" stroke-linejoin="round" stroke-linecap="round"/><path d="M468.21 134.96L462 140L469.6 142.51" stroke="var(--good)" stroke-width="2" fill="none" stroke-linejoin="round" stroke-linecap="round"/><path d="M460 68L678 108" stroke="var(--accent)" stroke-width="2.5" fill="none" stroke-linejoin="round" stroke-linecap="round"/><path d="M670.4 110.51L678 108L671.79 102.96" stroke="var(--accent)" stroke-width="2.5" fill="none" stroke-linejoin="round" stroke-linecap="round"/><path d="M680 112L462 152" stroke="var(--good)" stroke-width="2" fill="none" stroke-dasharray="6 5" stroke-linejoin="round" stroke-linecap="round"/><path d="M468.21 146.96L462 152L469.6 154.51" stroke="var(--good)" stroke-width="2" fill="none" stroke-linejoin="round" stroke-linecap="round"/><path d="M460 80L678 120" stroke="var(--accent)" stroke-width="2.5" fill="none" stroke-linejoin="round" stroke-linecap="round"/><path d="M670.4 122.51L678 120L671.79 114.96" stroke="var(--accent)" stroke-width="2.5" fill="none" stroke-linejoin="round" stroke-linecap="round"/><path d="M680 124L462 164" stroke="var(--good)" stroke-width="2" fill="none" stroke-dasharray="6 5" stroke-linejoin="round" stroke-linecap="round"/><path d="M468.21 158.96L462 164L469.6 166.51" stroke="var(--good)" stroke-width="2" fill="none" stroke-linejoin="round" stroke-linecap="round"/><path d="M460 92L678 132" stroke="var(--accent)" stroke-width="2.5" fill="none" stroke-linejoin="round" stroke-linecap="round"/><path d="M670.4 134.51L678 132L671.79 126.96" stroke="var(--accent)" stroke-width="2.5" fill="none" stroke-linejoin="round" stroke-linecap="round"/><path d="M680 136L462 176" stroke="var(--good)" stroke-width="2" fill="none" stroke-dasharray="6 5" stroke-linejoin="round" stroke-linecap="round"/><path d="M468.21 170.96L462 176L469.6 178.51" stroke="var(--good)" stroke-width="2" fill="none" stroke-linejoin="round" stroke-linecap="round"/><text x="446" y="61" text-anchor="end" fill="var(--accent)" font-size="15" font-weight="600">1</text><text x="446" y="100" text-anchor="end" fill="var(--accent)" font-size="15" font-weight="600">4</text><path d="M460 192L678 232" stroke="var(--accent)" stroke-width="2.5" fill="none" stroke-linejoin="round" stroke-linecap="round"/><path d="M670.4 234.51L678 232L671.79 226.96" stroke="var(--accent)" stroke-width="2.5" fill="none" stroke-linejoin="round" stroke-linecap="round"/><path d="M460 204L678 244" stroke="var(--accent)" stroke-width="2.5" fill="none" stroke-linejoin="round" stroke-linecap="round"/><path d="M670.4 246.51L678 244L671.79 238.96" stroke="var(--accent)" stroke-width="2.5" fill="none" stroke-linejoin="round" stroke-linecap="round"/><path d="M460 216L678 256" stroke="var(--accent)" stroke-width="2.5" fill="none" stroke-linejoin="round" stroke-linecap="round"/><path d="M670.4 258.51L678 256L671.79 250.96" stroke="var(--accent)" stroke-width="2.5" fill="none" stroke-linejoin="round" stroke-linecap="round"/><path d="M460 228L678 268" stroke="var(--accent)" stroke-width="2.5" fill="none" stroke-linejoin="round" stroke-linecap="round"/><path d="M670.4 270.51L678 268L671.79 262.96" stroke="var(--accent)" stroke-width="2.5" fill="none" stroke-linejoin="round" stroke-linecap="round"/><text x="446" y="197" text-anchor="end" fill="var(--accent)" font-size="15" font-weight="600">5</text><text x="446" y="236" text-anchor="end" fill="var(--accent)" font-size="15" font-weight="600">8</text><text x="190" y="292" text-anchor="middle" fill="var(--dim)" font-size="14">«iki gidiş dönüşte 2 parça¦2 pieces in two round trips»</text><text x="570" y="292" text-anchor="middle" fill="var(--dim)" font-size="14">«aynı sürede 8 parça¦8 pieces in the same time»</text></svg>
+:::
+
+:::math
+«en yüksek hız = pencere / RTT¦highest speed = window / RTT»
+«dur ve bekle, 1 parça:      1436 B / 40 ms ≈ 36 kB/s¦stop and wait, 1 piece:      1436 B / 40 ms ≈ 36 kB/s»
+«ESP32, pencere 5760 B:   5760 B / 40 ms = 144 kB/s          evde, RTT 5 ms:   1,15 MB/s¦ESP32, window 5760 B:   5760 B / 40 ms = 144 kB/s          at home, RTT 5 ms:   1.15 MB/s»
+:::
+
+- «**Hız hattan değil, uzaklıktan sınırlanır.** Evdeki bir sunucudan (5 ms) inen dosya, 40 ms uzaktaki sunucudan sekiz kat yavaş iner; telsiz aynıdır, RTT büyümüştür. Bu 5760 B, Arduino-ESP32 4.0.0'ın derleme ayarıdır (`LWIP_TCP_WND_DEFAULT`), yani dört parçadır.¦**The limit is the distance, not the line.** A file comes eight times slower from a server 40 ms away than from one at home (5 ms); the radio is the same, the RTT has grown. The 5760 B are a build setting of Arduino-ESP32 4.0.0 (`LWIP_TCP_WND_DEFAULT`), that is four pieces.»
+- «**Pencere sıfıra inerse** gönderen durur. Program gelen veriyi okumazsa olan budur: tampon dolar, karşı taraf susar. “Bağlantı açık ama veri akmıyor” hatasında önce, okumayı aksatan uzun bir `delay` ara.¦**When the window drops to zero**, the sender stops. That is what happens if the program does not read what arrives: the buffer fills up and the other side falls silent. If “the connection is open but no data flows”, first look for a long `delay` that keeps the program from reading.»
+- «**Bellek bedeli:** onaylanmamış her bayt, yinelenebilmesi için gönderenin RAM'inde durur (bu pakette 5744 B'ye kadar, bağlantı başına). Az RAM'li bir kart bu yüzden küçük pencere kullanır.¦**The price in memory:** every byte not yet acknowledged stays in the RAM of the sender so that it can be repeated (up to 5744 B per connection in this package). That is why a board with little RAM uses a small window.»
+:::end
+
+:::deep «Adresler ve bir paketin yolculuğu¦Addresses, and the journey of a packet»
+«IPv4 adresi 32 bittir. `192.168.1.37/24` yazımında ilk 24 bit ağı, son 8 bit cihazı söyler. Hedefin ilk 24 biti aynıysa kart doğrudan ona yollar; değilse paketi **ağ geçidine** (modeme) verir.¦An IPv4 address has 32 bits. In `192.168.1.37/24` the first 24 bits name the network, the last 8 the device. If the first 24 bits of the target are the same, the board sends to it directly; if not, it hands the packet to the **gateway** (the router).»
+
+:::math
+«/24  →  maske 255.255.255.0  →  2⁸ − 2 = 254 cihaz (ağ ve yayın adresi hariç)¦/24  →  mask 255.255.255.0  →  2⁸ − 2 = 254 devices (without network and broadcast address)»
+:::
+
+- «`10/8`, `172.16/12` ve `192.168/16` özel aralıklardır; İnternet'te yönlendirilmezler. Modem bunları kendi adresiyle değiştirir. Bu yüzden modemde port yönlendirmesi açmadıkça dışarıdan biri evindeki karta ulaşamaz; kart dışarıya bağlanır, tersi olmaz.¦`10/8`, `172.16/12` and `192.168/16` are private ranges; they are not routed on the Internet. The router replaces them by its own address. That is why nobody outside can reach the board in your home unless you forward a port in the router; the board connects outward, not the other way round.»
+- «Adresi adıyla bulmak DNS'in işidir: `example.com` → IP. DNS yanıtının bir ömrü vardır; adresi programa sabit yazma.¦Finding the address for a name is the job of DNS: `example.com` → IP. An answer has a limited life; do not write the address into the program.»
+- «32 bit yalnız 2³² ≈ 4,3 milyar adres eder; özel aralıklar ve modemdeki değiştirme (NAT) bu yüzden vardır. **IPv6** adresleri 128 bittir. Programında adresi sayı olarak değil ad olarak yazarsan, kart ve ağ da destekliyorsa ikisiyle çalışır.¦32 bits give only 2³² ≈ 4.3 billion addresses; that is why there are private ranges and the replacement in the router (NAT). **IPv6** addresses have 128 bits. If your program uses names instead of numbers, it works with both, provided that board and network support them.»
+
+## «Baştan sona örnek: 4 karakterlik ölçümün yolculuğu¦A full example: the journey of a reading of 4 characters»
+«Kart `192.168.1.37`, modem `192.168.1.1`, sunucu `example.com`. Kart ağa az önce girdi, adresini aldı ve “21.5” değerini yukarıdaki POST isteğiyle yollayacak. Sırayla olanlar:¦The board is `192.168.1.37`, the router `192.168.1.1`, the server `example.com`. The board has just joined the network, has its address and wants to send the value “21.5” with the POST request from above. One after the other:»
+
+| «Adım¦Step» | «Ne olur?¦What happens» | «Bayt (IP düzeyinde)¦Bytes (IP level)» |
+|---|
+| 1. ARP | «“192.168.1.1 kimde?” sorusu herkese gider; modem donanım adresini yazar. İki ileti, 28'er bayt.¦“Who has 192.168.1.1?” goes to everybody; the router answers with its hardware address. Two messages of 28 bytes.» | 56 |
+| 2. DNS | «“example.com hangi adres?” (57) ve yanıtı (73); UDP ile¦“Which address is example.com?” (57) and the answer (73); over UDP» | 130 |
+| 3. TCP | «SYN 44, SYN-ACK 44, ACK 40¦SYN 44, SYN-ACK 44, ACK 40» | 128 |
+| 4. HTTP | «istek 119 + 40, onayı 40; yanıt 43 + 40, onayı 40¦request 119 + 40, its acknowledgement 40; answer 43 + 40, its acknowledgement 40» | 322 |
+| 5. «Kapanış¦Closing» | «iki yönde FIN ve onayı, 4 × 40¦FIN and its acknowledgement in both directions, 4 × 40» | 160 |
+| «**toplam**¦**total**» | | **796** |
+
+:::svg
+<svg viewBox="0 0 760 290"><rect x="20" y="24" width="130" height="44" rx="8" fill="var(--on)" stroke="var(--accent)" stroke-width="1.5"/><text x="85" y="51" text-anchor="middle" fill="var(--ink)" font-size="15" font-weight="600">«Kart¦Board»</text><rect x="310" y="24" width="140" height="44" rx="8" fill="var(--side)" stroke="var(--live)" stroke-width="1.5"/><text x="380" y="51" text-anchor="middle" fill="var(--ink)" font-size="15" font-weight="600">«Modem¦Router»</text><rect x="610" y="24" width="130" height="44" rx="8" fill="var(--side)" stroke="var(--good)" stroke-width="1.5"/><text x="675" y="51" text-anchor="middle" fill="var(--ink)" font-size="15" font-weight="600">«Sunucu¦Server»</text><path d="M156 46L302 46" stroke="var(--accent)" stroke-width="2.5" fill="none" stroke-linejoin="round" stroke-linecap="round"/><path d="M294.98 49.84L302 46L294.98 42.16" stroke="var(--accent)" stroke-width="2.5" fill="none" stroke-linejoin="round" stroke-linecap="round"/><path d="M456 46L602 46" stroke="var(--accent)" stroke-width="2.5" fill="none" stroke-linejoin="round" stroke-linecap="round"/><path d="M594.98 49.84L602 46L594.98 42.16" stroke="var(--accent)" stroke-width="2.5" fill="none" stroke-linejoin="round" stroke-linecap="round"/><rect x="20" y="100" width="340" height="170" rx="8" fill="var(--side)" stroke="var(--dim)" stroke-width="1.5"/><text x="36" y="126" fill="var(--dim)" font-size="14">«dış zarf → modemin donanım adresi¦outer envelope → router hardware»</text><rect x="36" y="142" width="308" height="112" rx="8" fill="var(--on)" stroke="var(--accent)" stroke-width="1.5"/><text x="52" y="170" fill="var(--ink)" font-size="14">«kimden: 192.168.1.37¦from: 192.168.1.37»</text><text x="52" y="198" fill="var(--ink)" font-size="14" font-weight="600">«kime: 203.0.113.5¦to: 203.0.113.5»</text><text x="52" y="230" fill="var(--dim)" font-size="14">TCP + HTTP</text><rect x="400" y="100" width="340" height="170" rx="8" fill="var(--side)" stroke="var(--dim)" stroke-width="1.5"/><text x="416" y="126" fill="var(--dim)" font-size="14">«dış zarf → bir sonraki durak¦outer envelope → the next stop»</text><rect x="416" y="142" width="308" height="112" rx="8" fill="var(--on)" stroke="var(--accent)" stroke-width="1.5"/><text x="432" y="170" fill="var(--bad)" font-size="14">«kimden: 198.51.100.7 (modem)¦from: 198.51.100.7 (router)»</text><text x="432" y="198" fill="var(--ink)" font-size="14" font-weight="600">«kime: 203.0.113.5¦to: 203.0.113.5»</text><text x="432" y="230" fill="var(--dim)" font-size="14">TCP + HTTP</text><path d="M366 186L394 186" stroke="var(--dim)" stroke-width="2" fill="none" stroke-linejoin="round" stroke-linecap="round"/><path d="M386.98 189.84L394 186L386.98 182.16" stroke="var(--dim)" stroke-width="2" fill="none" stroke-linejoin="round" stroke-linecap="round"/></svg>
+:::
+
+- «**Dış zarf her durakta değişir.** Kart, modemin donanım adresini yazar; çünkü ancak yanındakiyle konuşabilir. İçteki IP zarfının **hedefi** ise sona kadar aynı kalır.¦**The outer envelope changes at every stop.** The board writes the hardware address of the router on it, because it can only talk to its neighbour. The **target** on the IP envelope inside stays the same to the end.»
+- «**Gönderen adresi** modemde değişir (NAT): özel adres dışarıda geçmez. Modem bir tabloda “bu kapıya gelen yanıt 37'ye aittir” diye tutar. Uzun süre susan bağlantının satırı silinebilir (RFC 5382 en az 2 saat 4 dakika beklenmesini ister); bu yüzden arada bir küçük bir ileti yollanır.¦**The address of the sender** changes in the router (NAT): a private address is not valid outside. The router keeps a table that says “answers to this port belong to 37”. If a connection is silent for long, its line may be deleted (RFC 5382 asks for a wait of at least 2 hours 4 minutes); that is why a small message is sent now and then.»
+- «**Verim:** 4 karakter için 796 bayt. Bağlantı açık kalırsa 1., 2., 3. ve 5. adım düşer, 322 bayt kalır. Aynı değer [MQTT](lesson:10-04-mqtt) ile birkaç on bayttır.¦**Efficiency:** 796 bytes for 4 characters. If the connection stays open, steps 1, 2, 3 and 5 fall away and 322 bytes are left. The same value takes a few dozen bytes with [MQTT](lesson:10-04-mqtt).»
+
+«Sayım, her onayı ayrı paket kabul eder; gerçekte onay çoğu zaman giden verinin zarfına biner. Telsizin kendi başlıkları da sayılmadı.¦The count takes every acknowledgement as a packet of its own; in reality it often travels in the envelope of outgoing data. The headers of the radio itself are not counted.»
+:::end
+
+:::deep «TCP'yi kim yürütür? Alıştırmalar ve yanıtları¦Who runs TCP? Exercises and answers»
+| | «TCP/IP nerede çalışır?¦Where does TCP/IP run?» | «Aynı anda¦At once» |
+|---|
+| ESP32 | «yazılımda (lwIP), işlemcinin süresinden ve RAM'inden¦in software (lwIP), using time and RAM of the processor» | «16 soket¦16 sockets» |
+| «Uno + W5500 (Ethernet çipi)¦Uno + W5500 (Ethernet chip)» | «ayrı çipin donanımında; Uno ona SPI ile “bağlan, yolla” der¦in the hardware of the separate chip; the Uno tells it “connect, send” over SPI» | «8 soket, 32 KB ortak tampon¦8 sockets, 32 KB of shared buffer» |
+
+«**Orta.** Ağ `192.168.1.0`, maske `255.255.255.192`. `192.168.1.37`, `192.168.1.80` adresine doğrudan mı yollar, modeme mi verir? Bu ağda kaç cihaz olabilir?¦**Medium.** The network is `192.168.1.0`, the mask `255.255.255.192`. Does `192.168.1.37` send to `192.168.1.80` directly or through the router? How many devices fit into this network?»
+
+:::math
+«192 = 1100 0000₂   →   /26   →   2⁶ − 2 = 62 cihaz¦192 = 1100 0000₂   →   /26   →   2⁶ − 2 = 62 devices»
+«37 & 192 = 0          80 & 192 = 64          0 ≠ 64: başka ağ, modeme verir¦37 & 192 = 0          80 & 192 = 64          0 ≠ 64: another network, so it goes to the router»
+:::
+
+«**Zor.** TCP yanıtı rastgele yerlerinden bölünmüş getirebilir. Durum kodunu ve gövdeyi, parçalar nasıl gelirse gelsin doğru okuyan bir program yaz.¦**Hard.** TCP may deliver an answer cut at random places. Write a program that reads the status code and the body correctly, however the pieces arrive.»
+
+:::run
+const char «yanit¦answer»[] = "HTTP/1.1 200 OK\r\nServer: demo\r\nContent-Length: 10\r\n\r\n{\"t\":21.5}";
+enum { «DURUM¦STATUS», «BASLIK¦HEADERS», «GOVDE¦BODY», «BITTI¦DONE» } «asama¦stage»;
+char «satir¦line»[32], «govde¦body»[24];
+byte n, g;
+int «kod¦code», «kalan¦left»;
+
+void «basla¦begin»() { «asama¦stage» = «DURUM¦STATUS»; n = g = 0; «kod¦code» = «kalan¦left» = 0; }
+
+void «oku¦take»(char c) {                               // «her bayt tek tek: parçanın nerede bittiği önemsiz¦byte by byte: it does not matter where a piece ends»
+  if («asama¦stage» == «GOVDE¦BODY») {
+    if (g < sizeof «govde¦body» - 1) «govde¦body»[g++] = c;    // «uzun gövde taşmasın¦a long body must not overflow»
+    if (--«kalan¦left» == 0) { «govde¦body»[g] = 0; «asama¦stage» = «BITTI¦DONE»; }
+    return;
+  }
+  if («asama¦stage» == «BITTI¦DONE» || c == '\r') return;
+  if (c != '\n') { if (n < sizeof «satir¦line» - 1) «satir¦line»[n++] = c; return; }
+  «satir¦line»[n] = 0;                                  // «bir satır tamamlandı¦one line is complete»
+  if («asama¦stage» == «DURUM¦STATUS») { «kod¦code» = atoi(«satir¦line» + 9); «asama¦stage» = «BASLIK¦HEADERS»; }          // «"HTTP/1.1 " 9 karakter¦"HTTP/1.1 " has 9 characters»
+  else if (n == 0) «asama¦stage» = «kalan¦left» > 0 ? «GOVDE¦BODY» : «BITTI¦DONE»;                     // «boş satır: başlıklar bitti¦empty line: end of the headers»
+  else if (!strncasecmp(«satir¦line», "Content-Length:", 15)) «kalan¦left» = atoi(«satir¦line» + 15);
+  n = 0;
+}
+
+void setup() { Serial.begin(9600); randomSeed(analogRead(A0)); }
+
+void loop() {
+  «basla¦begin»();
+  Serial.print("«parcalar¦pieces»: ");
+  for (byte «sira¦next» = 0; «sira¦next» < sizeof «yanit¦answer» - 1;) {
+    byte «parca¦piece» = random(1, 20);                  // «ağ istediği yerden böler¦the network cuts where it likes»
+    Serial.print(«parca¦piece»); Serial.print(' ');
+    while («parca¦piece»-- && «sira¦next» < sizeof «yanit¦answer» - 1) «oku¦take»(«yanit¦answer»[«sira¦next»++]);
+  }
+  Serial.println();
+  if («asama¦stage» == «BITTI¦DONE») { Serial.print("«kod¦code» "); Serial.print(«kod¦code»); Serial.print(", «govde¦body» "); Serial.println(«govde¦body»); }
+  else Serial.println("«eksik geldi¦incomplete»");
+  delay(1200);
+}
+:::
+
+«Yanıt: parçalar her turda başka yerden bölünür, sonuç hep `200` ve `{"t":21.5}` olur. Püf noktası, programın “bir okuma = bir ileti” varsaymaması, yalnız **nerede kaldığını** bilmesidir. Sınamak için `Content-Length: 10` yerine 12 yaz: program gövdenin bitmediğini görür ve “eksik geldi” der. Verilen uzunluğa güvenip bekleyen gerçek bir programda burada bir süre sınırı gerekir.¦Answer: the pieces are cut differently every time, the result is always `200` and `{"t":21.5}`. The point is that the program does not assume “one read = one message”; it only remembers **where it is**. To test it, write 12 instead of 10 after `Content-Length:`: the program sees that the body is not finished and says “incomplete”. A program that waits for the promised length needs a time limit at this place.»
+:::end
+
+:::sources
+- IETF, *RFC 9293 Transmission Control Protocol*, «bölüm 3.1, 3.5 (şekil 6), 3.3.2 ve 3.7.1¦sections 3.1, 3.5 (figure 6), 3.3.2 and 3.7.1» <https://www.rfc-editor.org/rfc/rfc9293>
+- IETF, *RFC 9110 HTTP Semantics*, «bölüm 9.2.1, 9.2.2 ve 15¦sections 9.2.1, 9.2.2 and 15» <https://www.rfc-editor.org/rfc/rfc9110>
+- IETF, *RFC 9112 HTTP/1.1*, «bölüm 2.1, 3 ve 6.2¦sections 2.1, 3 and 6.2» <https://www.rfc-editor.org/rfc/rfc9112>
+- IETF, *RFC 6298 Computing TCP's Retransmission Timer*, «bölüm 2 ve 5¦sections 2 and 5» <https://www.rfc-editor.org/rfc/rfc6298>
+- IETF, *RFC 791 Internet Protocol*, «bölüm 3.1¦section 3.1» <https://www.rfc-editor.org/rfc/rfc791>
+- IETF, *RFC 768 User Datagram Protocol* <https://www.rfc-editor.org/rfc/rfc768>
+- IETF, *RFC 1918 Address Allocation for Private Internets*, «bölüm 3¦section 3» <https://www.rfc-editor.org/rfc/rfc1918>
+- IETF, *RFC 826 An Ethernet Address Resolution Protocol*, «"Packet format"¦"Packet format"» <https://www.rfc-editor.org/rfc/rfc826>
+- IETF, *RFC 1035 Domain Names*, «bölüm 4.1 (ileti biçimi)¦section 4.1 (message format)» <https://www.rfc-editor.org/rfc/rfc1035>
+- IETF, *RFC 3022 Traditional IP Network Address Translator*, «bölüm 2 ve 3¦sections 2 and 3» <https://www.rfc-editor.org/rfc/rfc3022>
+- IETF, *RFC 5382 NAT Behavioral Requirements for TCP*, «bölüm 5, REQ-5¦section 5, REQ-5» <https://www.rfc-editor.org/rfc/rfc5382>
+- IETF, *RFC 8200 Internet Protocol, Version 6*, «bölüm 1 ve 3¦sections 1 and 3» <https://www.rfc-editor.org/rfc/rfc8200>
+- Espressif, *esp-lwip*, src/core/tcp.c (tcp_alloc, tcp_kill_timewait) <https://github.com/espressif/esp-lwip/blob/2.2.0-esp/src/core/tcp.c>
+- Espressif, *esp32-libs 4.0.0*, sdkconfig («pencere, tampon, MSL, soket sayısı¦window, buffer, MSL, number of sockets») <https://github.com/espressif/esp32-arduino-lib-builder>
+- WIZnet, *W5500 Datasheet*, «sürüm 1.1.0, "Features"¦version 1.1.0, "Features"» <https://docs.wiznet.io/img/products/w5500/W5500_ds_v110e.pdf>
+:::

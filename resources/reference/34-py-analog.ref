@@ -1,0 +1,138 @@
+group: «MicroPython: analog giriş ve PWM¦MicroPython: analog input and PWM»
+lang: python
+---
+# ADC
+«Gerilim ölçen girişi açar.¦Opens an input that measures a voltage.»
+use: ADC(pin)
+use: ADC(ADC.CORE_TEMP)
+param: pin = «ölçüm yapabilen bir pin; Pico'da 26, 27 ya da 28. `ADC.CORE_TEMP`: Pico'nun içindeki sıcaklık algılayıcısı¦a pin that can measure; on a Pico 26, 27 or 28. `ADC.CORE_TEMP`: the temperature sensor inside the Pico»
+gives: «ADC nesnesi; değeri `read_u16()` ile okunur¦The ADC object; read it with `read_u16()`»
+code:
+from machine import ADC
+knob = ADC(26)
+value = knob.read_u16()
+print(value, "of 65535")
+print(value * 3.3 / 65535, "V")
+:end
+trap: «Pine 3,3 V'tan fazlasını verme; pil ya da 5 V ölçmek için gerilim bölücü kullan.¦Do not put more than 3.3 V on the pin; use a voltage divider to measure a battery or 5 V.»
+trap: «Pico'da `ADC(0)` GP0 değil, GP26'daki 0. kanaldır. Pin numarası yazmak daha anlaşılırdır: `ADC(26)`.¦On a Pico `ADC(0)` is not GP0 but channel 0 at GP26. The pin number is clearer: `ADC(26)`.»
+boards: «Pico: 0-3,3 V. ESP32: pin 32-39 her zaman ölçer; 0, 2, 4, 12-15 ve 25-27 WiFi açıkken ölçemez. 2,45 V'a kadar ölçmek için `ADC(Pin(34), atten=ADC.ATTN_11DB)` yaz. ESP8266: yalnız `ADC(0)`, en çok 1,0 V.¦Pico: 0-3.3 V. ESP32: pins 32-39 always measure; 0, 2, 4, 12-15 and 25-27 cannot while WiFi is on. Write `ADC(Pin(34), atten=ADC.ATTN_11DB)` to measure up to 2.45 V. ESP8266: only `ADC(0)`, 1.0 V at most.»
+see: ADC.read_u16 ADC.read_uv Pin
+lesson: 14-05-adc-pwm
+# ADC.read_u16
+«Gerilimi ölçer ve 0 ile 65535 arasında bir sayı verir.¦Measures the voltage and gives a number from 0 to 65535.»
+use: adc.read_u16()
+gives: «0: 0 V, 65535: ölçüm aralığının sonu (Pico'da 3,3 V)¦0: 0 V, 65535: end of the range (3.3 V on a Pico)»
+code:
+from machine import ADC
+import time
+knob = ADC(26)
+for i in range(5):
+    percent = knob.read_u16() * 100 // 65535
+    print("knob:", percent)
+    time.sleep_ms(200)
+total = sum(knob.read_u16() for i in range(16))
+print("calm:", total // 16)
+:end
+trap: «Ölçüm titrer; tek değere güvenme. Birkaç ölçümün ortalamasını al.¦Readings jitter; do not trust a single one. Take the mean of several.»
+trap: «Aralık her kartta 0-65535'tir ama gerçek çözünürlük Pico'da ve ESP32'de 12 bit, ESP8266'da 10 bittir: sayılar 16'şar ya da 64'er atlar.¦The range is 0-65535 on every board, but the true resolution is 12 bits on Pico and ESP32 and 10 bits on the ESP8266: the numbers move in steps of 16 or 64.»
+see: ADC ADC.read_uv PWM.duty_u16
+lesson: 14-05-adc-pwm
+# ADC.read_uv
+«Gerilimi mikrovolt olarak ölçer (ESP32).¦Measures the voltage in microvolts (ESP32).»
+use: adc.read_uv()
+gives: «Mikrovolt; 1000000 = 1 V¦Microvolts; 1000000 = 1 V»
+code:
+from machine import ADC
+adc = ADC(26)
+if hasattr(adc, "read_uv"):
+    volts = adc.read_uv() / 1000000
+else:
+    volts = adc.read_u16() * 3.3 / 65535
+print(f"{volts:.3f} V")
+:end
+trap: «Pico'da ve ESP8266'da bu komut yoktur, AttributeError gelir. Orada `read_u16()` ile kendin hesapla.¦Pico and ESP8266 do not have this command and raise an AttributeError. Calculate from `read_u16()` there.»
+boards: «ESP32, fabrikada yazılan düzeltme değerlerini kullanır; bu yüzden `read_u16()` ile hesaplamaktan daha doğrudur. Sonuç 1000'in katıdır.¦The ESP32 uses the correction values written at the factory, so this is more exact than calculating from `read_u16()`. The result is a multiple of 1000.»
+see: ADC.read_u16 ADC
+lesson: 14-05-adc-pwm
+# PWM
+«Pini hızla açıp kapatır; açık kalma oranı parlaklığı, hızı ya da sesi ayarlar.¦Switches a pin on and off quickly; the share of the time it is on sets brightness, speed or sound.»
+use: PWM(Pin(number), freq=1000, duty_u16=32768)
+param: freq = «saniyedeki açma kapama sayısı, hertz¦how often per second, in hertz»
+param: duty_u16 = «açık kalma oranı: 0 hiç, 65535 sürekli¦share of the time it is on: 0 never, 65535 always»
+gives: «PWM nesnesi¦The PWM object»
+code:
+from machine import Pin, PWM
+import time
+led = PWM(Pin(15), freq=1000)
+for i in range(0, 65536, 2048):
+    led.duty_u16(i)
+    time.sleep_ms(20)
+led.deinit()
+print("done")
+:end
+trap: «Pico'da yan yana iki pin (0-1, 2-3, ... 14-15) aynı frekansı paylaşır; birininkini değiştirince ötekininki de değişir. GP16'dan sonra sayım baştan başlar: GP16, GP0 ile hem frekansı hem oranı paylaşır.¦On a Pico two neighbouring pins (0-1, 2-3, ... 14-15) share one frequency; changing one changes the other. From GP16 on the count starts again: GP16 shares both frequency and duty with GP0.»
+trap: «Program bitse de PWM sürer. Durdurmak için `deinit()` çağır.¦PWM goes on when the program ends. Call `deinit()` to stop it.»
+trap: «Motoru ya da büyük bir LED'i doğrudan pine bağlama; araya transistör ya da sürücü koy.¦Do not connect a motor or a big LED straight to the pin; put a transistor or a driver in between.»
+boards: «ESP32: 16 çıkış ama en çok 8 ayrı frekans. ESP8266: bütün pinlerde tek frekans, 1-1000 Hz; pin 16'da yoktur.¦ESP32: 16 outputs, but 8 different frequencies at most. ESP8266: one frequency for all pins, 1-1000 Hz; not on pin 16.»
+see: PWM.freq PWM.duty_u16 PWM.duty_ns Pin
+lesson: 14-05-adc-pwm
+# PWM.freq
+«PWM'in frekansını okur ya da ayarlar.¦Reads or sets the frequency of a PWM.»
+use: pwm.freq()
+use: pwm.freq(hz)
+param: hz = «tam sayı, hertz; Pico'da en az 8¦whole number in hertz; at least 8 on a Pico»
+gives: «Parantez boşsa frekans¦The frequency when the brackets are empty»
+code:
+from machine import Pin, PWM
+import time
+buzzer = PWM(Pin(16), freq=440, duty_u16=32768)
+for hz in (262, 330, 392):
+    buzzer.freq(hz)
+    print(buzzer.freq())
+    time.sleep_ms(300)
+buzzer.deinit()
+:end
+trap: «Ondalıklı sayı kabul etmez: `pwm.freq(261.6)` hata verir. `round(261.6)` yaz.¦It does not take decimals: `pwm.freq(261.6)` is an error. Write `round(261.6)`.»
+trap: «Çok küçük değerde Pico ValueError verir (“freq too small”). Saniyede bir yanıp sönme için `Timer` kullan.¦For very small values a Pico raises a ValueError (“freq too small”). Use a `Timer` to blink once a second.»
+see: PWM PWM.duty_u16 Timer
+lesson: 14-05-adc-pwm
+# PWM.duty_u16
+«Pinin açık kalma oranını ayarlar ya da okur.¦Sets or reads the share of the time the pin is on.»
+use: pwm.duty_u16(value)
+use: pwm.duty_u16()
+param: value = «0 ile 65535 arası; 32768 yarı yarıya¦0 to 65535; 32768 is half of the time»
+gives: «Parantez boşsa şimdiki oran¦The present value when the brackets are empty»
+code:
+from machine import Pin, PWM
+import time
+led = PWM(Pin(15), freq=1000)
+for percent in (0, 5, 25, 100):
+    led.duty_u16(percent * 65535 // 100)
+    print(percent, "%")
+    time.sleep_ms(400)
+led.deinit()
+:end
+trap: «Göz yarı oranı yarı parlaklık olarak görmez. Eşit adım için değerin karesini al: `x * x // 65535`.¦The eye does not see half the value as half as bright. Square it for even steps: `x * x // 65535`.»
+trap: «Yalnız tam sayı alır; `65535 * 0.5` sonucunu `int()` ile çevir.¦It takes whole numbers only; convert `65535 * 0.5` with `int()`.»
+see: PWM ADC.read_u16 PWM.duty_ns
+lesson: 14-05-adc-pwm
+# PWM.duty_ns
+«Darbenin uzunluğunu nanosaniye olarak ayarlar; servo için kullanışlıdır.¦Sets the length of the pulse in nanoseconds; handy for servos.»
+use: pwm.duty_ns(ns)
+param: ns = «nanosaniye; 1000000 = 1 ms¦nanoseconds; 1000000 = 1 ms»
+gives: «Parantez boşsa şimdiki uzunluk¦The present length when the brackets are empty»
+code:
+from machine import Pin, PWM
+import time
+servo = PWM(Pin(17), freq=50)
+for us in (1000, 1500, 2000):
+    servo.duty_ns(us * 1000)
+    print(us, "us")
+    time.sleep_ms(600)
+servo.deinit()
+:end
+trap: «Birim nanosaniyedir. 1500 yazarsan 1,5 mikrosaniye olur ve servo kıpırdamaz; 1500 µs için `1500 * 1000` yaz.¦The unit is nanoseconds. With 1500 you get 1.5 microseconds and the servo does not move; write `1500 * 1000` for 1500 µs.»
+trap: «Servoyu 3V3 ucundan besleme; hareket ederken çok akım çeker. 5 V kaynağa bağla ve GND'leri birleştir.¦Do not supply a servo from the 3V3 pin; it draws a lot of current when it moves. Use a 5 V supply and join the GNDs.»
+see: PWM PWM.freq
+lesson: 14-05-adc-pwm

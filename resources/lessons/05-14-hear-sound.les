@@ -1,0 +1,366 @@
+track: talk
+title: «Sesi duymak: mikrofon, ses düzeyi ve el çırpma¦Hearing sound: microphone, level and a clap»
+goal: «Doğru mikrofonu seçip bağlayabilir, sesin gücünü ölçebilir, gürültülü odada bile el çırpmayı tanıyan bir program yazabilirsin.¦You can choose and connect the right microphone, measure how strong a sound is, and write a program that recognises a clap even in a noisy room.»
+minutes: 20
+words: «Mikrofon¦Microphone» = «Havanın titreşimini gerilime ya da sayıya çeviren parça¦A part that turns vibrating air into a voltage or into numbers»; «Pencere¦Window» = «Birlikte incelenen kısa zaman parçası¦A short piece of time that is examined as a whole»; «Eşik¦Threshold» = «Aşılınca “oldu” dediğimiz sınır¦The limit beyond which we say “it happened”»; dB = «Desibel: seslerin oranını ölçen birim; +20 dB on kat dalga boyudur¦Decibel: a unit for ratios of sound; +20 dB is a wave ten times as high»
+---
+«Kulağının içinde ince bir zar vardır; hava titreyince o da titrer. Mikrofonun da böyle bir zarı vardır. Aradaki fark: mikrofon titremeyi sana değil karta anlatır, hem de **sayılarla**.¦Inside your ear there is a thin skin; when the air vibrates, it vibrates too. A microphone has such a skin as well. The difference: it tells about the vibration not to you but to the board, and it does so **in numbers**.»
+
+:::svg
+<svg viewBox="0 0 760 182"><path d="M40.2 85.0A14 14 0 0 1 40.2 99.0" fill="none" stroke="var(--live)" stroke-width="2.5"/><path d="M50.6 79.0A26 26 0 0 1 50.6 105.0" fill="none" stroke="var(--live)" stroke-width="2.5"/><path d="M61.1 73.0A38 38 0 0 1 61.1 111.0" fill="none" stroke="var(--live)" stroke-width="2.5"/><circle cx="28" cy="92" r="6" fill="var(--live)"/><text x="46" y="150" text-anchor="middle" fill="var(--ink)" font-size="14" font-weight="600">«ses¦sound»</text><circle cx="118" cy="92" r="26" fill="var(--on)" stroke="var(--accent)" stroke-width="2"/><path d="M104 70L104 114" fill="none" stroke="var(--accent)" stroke-width="3"/><text x="118" y="150" text-anchor="middle" fill="var(--ink)" font-size="14" font-weight="600">«zar¦skin»</text><path d="M144 92L164 92" fill="none" stroke="var(--dim)" stroke-width="2"/><path d="M168 92L169.5 90.7L171 89.5L172.5 88.6L174 88.1L175.5 88L177 88.4L178.5 89.3L180 90.4L181.5 91.7L183 93.1L184.5 94.3L186 95.3L187.5 95.8L189 96L190.5 95.7L192 94.9L193.5 93.9L195 92.6L196.5 91.2L198 90L199.5 88.9L201 88.2L202.5 88L204 88.2L205.5 88.9L207 89.9L208.5 91.1L210 92.5L211.5 93.8L213 94.9L214.5 95.6L216 96L217.5 95.9L219 95.3L220.5 94.4L222 93.2L223.5 91.8L225 90.5L226.5 89.3L228 88.5L229.5 88.1L231 88.1L232.5 88.5L234 89.4L235.5 90.6" fill="none" stroke="var(--accent)" stroke-width="2"/><text x="202" y="74" text-anchor="middle" fill="var(--dim)" font-size="13">«milivolt¦millivolts»</text><path d="M240 92L262 92" fill="none" stroke="var(--dim)" stroke-width="2"/><path d="M262 60V124L326 92Z" fill="var(--side)" stroke="var(--good)" stroke-width="2"/><text x="292" y="150" text-anchor="middle" fill="var(--ink)" font-size="14" font-weight="600">«yükselteç¦amplifier»</text><path d="M326 92L344 92" fill="none" stroke="var(--dim)" stroke-width="2"/><path d="M350 92L486 92" fill="none" stroke="var(--line)" stroke-width="1.5" stroke-dasharray="5 4"/><path d="M350 92L351.5 86.2L353 80.5L354.5 75.2L356 70.2L357.5 65.7L359 61.8L360.5 58.6L362 56.3L363.5 54.7L365 54L366.5 54.2L368 55.3L369.5 57.3L371 60.1L372.5 63.6L374 67.7L375.5 72.5L377 77.7L378.5 83.2L380 88.9L381.5 94.8L383 100.5L384.5 106.1L386 111.3L387.5 116L389 120.2L390.5 123.8L392 126.6L393.5 128.6L395 129.7L396.5 130L398 129.3L399.5 127.8L401 125.5L402.5 122.4L404 118.5L405.5 114.1L407 109.1L408.5 103.7L410 98.1L411.5 92.3L413 86.5L414.5 80.8L416 75.4L417.5 70.4L419 65.9L420.5 62L422 58.8L423.5 56.4L425 54.8L426.5 54L428 54.2L429.5 55.3L431 57.2L432.5 59.9L434 63.4L435.5 67.5L437 72.2L438.5 77.4L440 82.9L441.5 88.7L443 94.5L444.5 100.2L446 105.8L447.5 111L449 115.8L450.5 120L452 123.6L453.5 126.5L455 128.5L456.5 129.7L458 130L459.5 129.4L461 127.9L462.5 125.6L464 122.5L465.5 118.7L467 114.3L468.5 109.4L470 104L471.5 98.4L473 92.6L474.5 86.8L476 81.1L477.5 75.7L479 70.6L480.5 66.1L482 62.2L483.5 58.9L485 56.5" fill="none" stroke="var(--good)" stroke-width="2.5"/><text x="418" y="150" text-anchor="middle" fill="var(--ink)" font-size="14" font-weight="600">«volt¦volts»</text><text x="490" y="58" fill="var(--dim)" font-size="12">5 V</text><text x="490" y="96" fill="var(--dim)" font-size="12">«2,5 V¦2.5 V»</text><text x="490" y="134" fill="var(--dim)" font-size="12">0 V</text><path d="M528 92L566 92" fill="none" stroke="var(--dim)" stroke-width="2.5"/><path d="M558.8 88.5L566 92L558.8 95.5" fill="none" stroke="var(--dim)" stroke-width="2.5"/><path d="M588 134L588 92" fill="none" stroke="var(--line)" stroke-width="2"/><circle cx="588" cy="92" r="4" fill="var(--accent)"/><path d="M606 134L606 65.3" fill="none" stroke="var(--line)" stroke-width="2"/><circle cx="606" cy="65.3" r="4" fill="var(--accent)"/><path d="M624 134L624 54" fill="none" stroke="var(--line)" stroke-width="2"/><circle cx="624" cy="54" r="4" fill="var(--accent)"/><path d="M642 134L642 64.7" fill="none" stroke="var(--line)" stroke-width="2"/><circle cx="642" cy="64.7" r="4" fill="var(--accent)"/><path d="M660 134L660 91.2" fill="none" stroke="var(--line)" stroke-width="2"/><circle cx="660" cy="91.2" r="4" fill="var(--accent)"/><path d="M678 134L678 118.1" fill="none" stroke="var(--line)" stroke-width="2"/><circle cx="678" cy="118.1" r="4" fill="var(--accent)"/><path d="M696 134L696 130" fill="none" stroke="var(--line)" stroke-width="2"/><circle cx="696" cy="130" r="4" fill="var(--accent)"/><path d="M714 134L714 119.9" fill="none" stroke="var(--line)" stroke-width="2"/><circle cx="714" cy="119.9" r="4" fill="var(--accent)"/><path d="M732 134L732 93.6" fill="none" stroke="var(--line)" stroke-width="2"/><circle cx="732" cy="93.6" r="4" fill="var(--accent)"/><text x="660" y="150" text-anchor="middle" fill="var(--ink)" font-size="14" font-weight="600">«sayılar¦numbers»</text><text x="660" y="172" text-anchor="middle" fill="var(--dim)" font-size="13">512, 872, 1023, 880…</text></svg>
+:::
+
+«Dalga bir yukarı bir aşağı gider. Kart eksi gerilim ölçemediği için modül sessizlikte **ortada** durur: 5 V'la beslenen birçok modülde bu 2,5 V, yani 512 dolayıdır. Ses bu ortanın iki yanına taşar. Seninki başka bir sayıda duruyorsa bozuk değildir; aşağıdaki programlar yine çalışır.¦The wave goes up and down. As the board cannot measure negative voltages, the module rests in the **middle** when it is quiet: with many modules at 5 V this is 2.5 V, a number around 512. Sound swings to both sides of this middle. If yours rests at another number it is not broken; the programs below still work.»
+
+## «Hangi mikrofon?¦Which microphone?»
+| «Tür¦Kind» | «Ne verir?¦What does it give?» | «Nereye bağlanır?¦Where does it go?» |
+|---|
+| «Çıplak elektret kapsül¦Bare electret capsule» | «milivoltun küçük bir parçası¦a small part of a millivolt» | «önce bir yükseltece¦to an amplifier first» |
+| «Yükselteçli analog modül¦Analog module with amplifier» | «ortası çoğu zaman 2,5 V olan bir dalga¦a wave around a middle, often 2.5 V» | «Uno: analog bacak (A0)¦Uno: analog pin (A0)» |
+| «PDM mikrofon¦PDM microphone» | «saniyede milyonlarca tek bit¦millions of single bits per second» | «ESP32, RP2040¦ESP32, RP2040» |
+| «I2S mikrofon¦I2S microphone» | «hazır sayılar¦finished numbers» | «ESP32, RP2040, STM32¦ESP32, RP2040, STM32» |
+
+:::warn
+«Küçük dijital mikrofonların çoğu **3,3 V** ister; 5 V onları bozar. Bağlarken kartın fişini çek. Ve unutma: mikrofon insanları da duyar. Kayıt yapacaksan önce izin al; çoğu iş için sesi saklamana gerek yok, yalnız **düzeyini** saklaman yeter.¦Most small digital microphones want **3.3 V**; 5 V destroys them. Unplug the board while connecting. And remember: a microphone hears people too. If you want to record, ask for permission first; most jobs do not need the sound itself, only its **level**.»
+:::
+
+## «Ses ne kadar güçlü?¦How strong is the sound?»
+«Tek bir sayıya bakmak yetmez: dalga tam ortadan geçerken güçlü ses de 512 görünür. Bu yüzden kısa bir **pencere** boyunca bak, en büyükle en küçüğün farkını al. Bu fark dalganın boyudur.¦Looking at a single number is not enough: when the wave crosses the middle, even a loud sound shows 512. So look for a short **window** of time and take the largest minus the smallest. This difference is the height of the wave.»
+
+«Simülatörde mikrofon yoktur; sesi program uyduruyor ve **A0** sürgüsü gücünü ayarlıyor. Gerçek modülü A0'a bağlayınca `MICROPHONE`'u `true` yap.¦There is no microphone in the simulator; the program makes up a sound and the slider **A0** sets its strength. When you connect a real module to A0, set `MICROPHONE` to `true`.»
+
+:::run A0
+const bool MICROPHONE = false;              // «gerçek mikrofon A0'da ise true yap¦set to true with a real microphone on A0»
+const int MIC = A0;
+
+int hear() {                                // «tek bir bakış: 0-1023, sessizlik ortada¦one look: 0-1023, silence is in the middle»
+  if (MICROPHONE) return analogRead(MIC);
+  static int loud = 0;                      // «sanal ses: sürgü gücünü ayarlar¦make-believe sound: the slider sets its strength»
+  static byte n = 0;
+  if (n++ == 0) loud = analogRead(MIC) / 2;
+  return constrain(512 + loud * sin(micros() * 0.0008) + random(-3, 4), 0, 1023);
+}
+
+void setup() {
+  Serial.begin(115200);
+}
+
+void loop() {
+  int low = 1023, high = 0;
+  unsigned long start = millis();
+  while (millis() - start < 50) {           // «50 ms boyunca bak¦look for 50 ms»
+    int x = hear();
+    low = min(low, x);
+    high = max(high, x);
+  }
+  int height = high - low;                  // «dalganın boyu¦height of the wave»
+  for (int i = 0; i < height / 20; i++) Serial.print('#');
+  Serial.print(' ');
+  Serial.println(height);
+}
+:::
+
+:::task
+«Pencereyi `50` yerine `1` yap ve bak: sayı neden zıplamaya başladı? Dalganın bir turu yaklaşık 8 ms sürüyor.¦Change the window from `50` to `1` and look: why does the number start to jump? One turn of the wave takes about 8 ms.»
+:::
+
+## «El çırpınca yanan lamba¦A lamp that listens for a clap»
+:::svg
+<svg viewBox="0 0 760 188"><path d="M56 150L744 150" fill="none" stroke="var(--dim)" stroke-width="1.5"/><path d="M56 150L56 138.6" fill="none" stroke="var(--dim)" stroke-width="2.4"/><path d="M60 150L60 139.4" fill="none" stroke="var(--dim)" stroke-width="2.4"/><path d="M64 150L64 135.9" fill="none" stroke="var(--dim)" stroke-width="2.4"/><path d="M68 150L68 137.8" fill="none" stroke="var(--dim)" stroke-width="2.4"/><path d="M72 150L72 138.2" fill="none" stroke="var(--dim)" stroke-width="2.4"/><path d="M76 150L76 134.3" fill="none" stroke="var(--dim)" stroke-width="2.4"/><path d="M80 150L80 128.7" fill="none" stroke="var(--dim)" stroke-width="2.4"/><path d="M84 150L84 129.5" fill="none" stroke="var(--dim)" stroke-width="2.4"/><path d="M88 150L88 129.5" fill="none" stroke="var(--dim)" stroke-width="2.4"/><path d="M92 150L92 134.6" fill="none" stroke="var(--dim)" stroke-width="2.4"/><path d="M96 150L96 131.2" fill="none" stroke="var(--dim)" stroke-width="2.4"/><path d="M100 150L100 133.5" fill="none" stroke="var(--dim)" stroke-width="2.4"/><path d="M104 150L104 134.4" fill="none" stroke="var(--dim)" stroke-width="2.4"/><path d="M108 150L108 135" fill="none" stroke="var(--dim)" stroke-width="2.4"/><path d="M112 150L112 133.9" fill="none" stroke="var(--dim)" stroke-width="2.4"/><path d="M116 150L116 126.7" fill="none" stroke="var(--dim)" stroke-width="2.4"/><path d="M120 150L120 127.8" fill="none" stroke="var(--dim)" stroke-width="2.4"/><path d="M124 150L124 128.2" fill="none" stroke="var(--dim)" stroke-width="2.4"/><path d="M128 150L128 128.4" fill="none" stroke="var(--dim)" stroke-width="2.4"/><path d="M132 150L132 134.8" fill="none" stroke="var(--dim)" stroke-width="2.4"/><path d="M136 150L136 133.9" fill="none" stroke="var(--dim)" stroke-width="2.4"/><path d="M140 150L140 131.1" fill="none" stroke="var(--dim)" stroke-width="2.4"/><path d="M144 150L144 130.5" fill="none" stroke="var(--dim)" stroke-width="2.4"/><path d="M148 150L148 129.7" fill="none" stroke="var(--dim)" stroke-width="2.4"/><path d="M152 150L152 129.9" fill="none" stroke="var(--dim)" stroke-width="2.4"/><path d="M156 150L156 138.4" fill="none" stroke="var(--dim)" stroke-width="2.4"/><path d="M160 150L160 133.7" fill="none" stroke="var(--dim)" stroke-width="2.4"/><path d="M164 150L164 133.6" fill="none" stroke="var(--dim)" stroke-width="2.4"/><path d="M168 150L168 135.8" fill="none" stroke="var(--dim)" stroke-width="2.4"/><path d="M172 150L172 139.6" fill="none" stroke="var(--dim)" stroke-width="2.4"/><path d="M176 150L176 137.2" fill="none" stroke="var(--dim)" stroke-width="2.4"/><path d="M180 150L180 141.6" fill="none" stroke="var(--dim)" stroke-width="2.4"/><path d="M184 150L184 133.7" fill="none" stroke="var(--dim)" stroke-width="2.4"/><path d="M188 150L188 134.9" fill="none" stroke="var(--dim)" stroke-width="2.4"/><path d="M192 150L192 55.8" fill="none" stroke="var(--accent)" stroke-width="2.4"/><path d="M196 150L196 76.9" fill="none" stroke="var(--accent)" stroke-width="2.4"/><path d="M200 150L200 92.8" fill="none" stroke="var(--dim)" stroke-width="2.4"/><path d="M204 150L204 104.8" fill="none" stroke="var(--dim)" stroke-width="2.4"/><path d="M208 150L208 113.9" fill="none" stroke="var(--dim)" stroke-width="2.4"/><path d="M212 150L212 120.7" fill="none" stroke="var(--dim)" stroke-width="2.4"/><path d="M216 150L216 140.7" fill="none" stroke="var(--dim)" stroke-width="2.4"/><path d="M220 150L220 141.8" fill="none" stroke="var(--dim)" stroke-width="2.4"/><path d="M224 150L224 140" fill="none" stroke="var(--dim)" stroke-width="2.4"/><path d="M228 150L228 141.7" fill="none" stroke="var(--dim)" stroke-width="2.4"/><path d="M232 150L232 144.3" fill="none" stroke="var(--dim)" stroke-width="2.4"/><path d="M236 150L236 142.7" fill="none" stroke="var(--dim)" stroke-width="2.4"/><path d="M240 150L240 137.5" fill="none" stroke="var(--dim)" stroke-width="2.4"/><path d="M244 150L244 144.9" fill="none" stroke="var(--dim)" stroke-width="2.4"/><path d="M248 150L248 144.6" fill="none" stroke="var(--dim)" stroke-width="2.4"/><path d="M252 150L252 138.5" fill="none" stroke="var(--dim)" stroke-width="2.4"/><path d="M256 150L256 141.5" fill="none" stroke="var(--dim)" stroke-width="2.4"/><path d="M260 150L260 138.5" fill="none" stroke="var(--dim)" stroke-width="2.4"/><path d="M264 150L264 138.7" fill="none" stroke="var(--dim)" stroke-width="2.4"/><path d="M268 150L268 139.5" fill="none" stroke="var(--dim)" stroke-width="2.4"/><path d="M272 150L272 132.4" fill="none" stroke="var(--dim)" stroke-width="2.4"/><path d="M276 150L276 139.9" fill="none" stroke="var(--dim)" stroke-width="2.4"/><path d="M280 150L280 137.2" fill="none" stroke="var(--dim)" stroke-width="2.4"/><path d="M284 150L284 138.7" fill="none" stroke="var(--dim)" stroke-width="2.4"/><path d="M288 150L288 133.9" fill="none" stroke="var(--dim)" stroke-width="2.4"/><path d="M292 150L292 136.9" fill="none" stroke="var(--dim)" stroke-width="2.4"/><path d="M296 150L296 135.6" fill="none" stroke="var(--dim)" stroke-width="2.4"/><path d="M300 150L300 131.2" fill="none" stroke="var(--dim)" stroke-width="2.4"/><path d="M304 150L304 134.9" fill="none" stroke="var(--dim)" stroke-width="2.4"/><path d="M308 150L308 132.1" fill="none" stroke="var(--dim)" stroke-width="2.4"/><path d="M312 150L312 128.3" fill="none" stroke="var(--dim)" stroke-width="2.4"/><path d="M316 150L316 136" fill="none" stroke="var(--dim)" stroke-width="2.4"/><path d="M320 150L320 136" fill="none" stroke="var(--dim)" stroke-width="2.4"/><path d="M324 150L324 134.1" fill="none" stroke="var(--dim)" stroke-width="2.4"/><path d="M328 150L328 128.6" fill="none" stroke="var(--dim)" stroke-width="2.4"/><path d="M332 150L332 129.9" fill="none" stroke="var(--dim)" stroke-width="2.4"/><path d="M336 150L336 133.6" fill="none" stroke="var(--dim)" stroke-width="2.4"/><path d="M340 150L340 132.7" fill="none" stroke="var(--dim)" stroke-width="2.4"/><path d="M344 150L344 134.3" fill="none" stroke="var(--dim)" stroke-width="2.4"/><path d="M348 150L348 131.6" fill="none" stroke="var(--dim)" stroke-width="2.4"/><path d="M352 150L352 135.9" fill="none" stroke="var(--dim)" stroke-width="2.4"/><path d="M356 150L356 129.6" fill="none" stroke="var(--dim)" stroke-width="2.4"/><path d="M360 150L360 127.9" fill="none" stroke="var(--dim)" stroke-width="2.4"/><path d="M364 150L364 127.6" fill="none" stroke="var(--dim)" stroke-width="2.4"/><path d="M368 150L368 130.2" fill="none" stroke="var(--dim)" stroke-width="2.4"/><path d="M372 150L372 128.4" fill="none" stroke="var(--dim)" stroke-width="2.4"/><path d="M376 150L376 138.3" fill="none" stroke="var(--dim)" stroke-width="2.4"/><path d="M380 150L380 136" fill="none" stroke="var(--dim)" stroke-width="2.4"/><path d="M384 150L384 129.8" fill="none" stroke="var(--dim)" stroke-width="2.4"/><path d="M388 150L388 132.2" fill="none" stroke="var(--dim)" stroke-width="2.4"/><path d="M392 150L392 136.4" fill="none" stroke="var(--dim)" stroke-width="2.4"/><path d="M396 150L396 131.7" fill="none" stroke="var(--dim)" stroke-width="2.4"/><path d="M400 150L400 135.4" fill="none" stroke="var(--dim)" stroke-width="2.4"/><path d="M404 150L404 134" fill="none" stroke="var(--dim)" stroke-width="2.4"/><path d="M408 150L408 139.8" fill="none" stroke="var(--dim)" stroke-width="2.4"/><path d="M412 150L412 141.3" fill="none" stroke="var(--dim)" stroke-width="2.4"/><path d="M416 150L416 139.3" fill="none" stroke="var(--dim)" stroke-width="2.4"/><path d="M420 150L420 142.8" fill="none" stroke="var(--dim)" stroke-width="2.4"/><path d="M424 150L424 140.8" fill="none" stroke="var(--dim)" stroke-width="2.4"/><path d="M428 150L428 135.3" fill="none" stroke="var(--dim)" stroke-width="2.4"/><path d="M432 150L432 141.9" fill="none" stroke="var(--dim)" stroke-width="2.4"/><path d="M436 150L436 145.4" fill="none" stroke="var(--dim)" stroke-width="2.4"/><path d="M440 150L440 129.3" fill="none" stroke="var(--dim)" stroke-width="2.4"/><path d="M444 150L444 128.2" fill="none" stroke="var(--dim)" stroke-width="2.4"/><path d="M448 150L448 122.1" fill="none" stroke="var(--dim)" stroke-width="2.4"/><path d="M452 150L452 126.4" fill="none" stroke="var(--dim)" stroke-width="2.4"/><path d="M456 150L456 127.1" fill="none" stroke="var(--dim)" stroke-width="2.4"/><path d="M460 150L460 128.9" fill="none" stroke="var(--dim)" stroke-width="2.4"/><path d="M464 150L464 119.9" fill="none" stroke="var(--dim)" stroke-width="2.4"/><path d="M468 150L468 125.3" fill="none" stroke="var(--dim)" stroke-width="2.4"/><path d="M472 150L472 41" fill="none" stroke="var(--accent)" stroke-width="2.4"/><path d="M476 150L476 61.4" fill="none" stroke="var(--accent)" stroke-width="2.4"/><path d="M480 150L480 76.6" fill="none" stroke="var(--accent)" stroke-width="2.4"/><path d="M484 150L484 87.8" fill="none" stroke="var(--accent)" stroke-width="2.4"/><path d="M488 150L488 96.1" fill="none" stroke="var(--dim)" stroke-width="2.4"/><path d="M492 150L492 102.3" fill="none" stroke="var(--dim)" stroke-width="2.4"/><path d="M496 150L496 126.3" fill="none" stroke="var(--dim)" stroke-width="2.4"/><path d="M500 150L500 121.2" fill="none" stroke="var(--dim)" stroke-width="2.4"/><path d="M504 150L504 123.1" fill="none" stroke="var(--dim)" stroke-width="2.4"/><path d="M508 150L508 115.1" fill="none" stroke="var(--dim)" stroke-width="2.4"/><path d="M512 150L512 123.3" fill="none" stroke="var(--dim)" stroke-width="2.4"/><path d="M516 150L516 118.7" fill="none" stroke="var(--dim)" stroke-width="2.4"/><path d="M520 150L520 115.7" fill="none" stroke="var(--dim)" stroke-width="2.4"/><path d="M524 150L524 118.8" fill="none" stroke="var(--dim)" stroke-width="2.4"/><path d="M528 150L528 112.5" fill="none" stroke="var(--dim)" stroke-width="2.4"/><path d="M532 150L532 117.2" fill="none" stroke="var(--dim)" stroke-width="2.4"/><path d="M536 150L536 119.1" fill="none" stroke="var(--dim)" stroke-width="2.4"/><path d="M540 150L540 117" fill="none" stroke="var(--dim)" stroke-width="2.4"/><path d="M544 150L544 120.5" fill="none" stroke="var(--dim)" stroke-width="2.4"/><path d="M548 150L548 116.3" fill="none" stroke="var(--dim)" stroke-width="2.4"/><path d="M552 150L552 117.8" fill="none" stroke="var(--dim)" stroke-width="2.4"/><path d="M556 150L556 111.3" fill="none" stroke="var(--dim)" stroke-width="2.4"/><path d="M560 150L560 111.7" fill="none" stroke="var(--dim)" stroke-width="2.4"/><path d="M564 150L564 115" fill="none" stroke="var(--dim)" stroke-width="2.4"/><path d="M568 150L568 119.7" fill="none" stroke="var(--dim)" stroke-width="2.4"/><path d="M572 150L572 117.6" fill="none" stroke="var(--dim)" stroke-width="2.4"/><path d="M576 150L576 117.8" fill="none" stroke="var(--dim)" stroke-width="2.4"/><path d="M580 150L580 118.4" fill="none" stroke="var(--dim)" stroke-width="2.4"/><path d="M584 150L584 118.4" fill="none" stroke="var(--dim)" stroke-width="2.4"/><path d="M588 150L588 112.3" fill="none" stroke="var(--dim)" stroke-width="2.4"/><path d="M592 150L592 119.9" fill="none" stroke="var(--dim)" stroke-width="2.4"/><path d="M596 150L596 121.2" fill="none" stroke="var(--dim)" stroke-width="2.4"/><path d="M600 150L600 112.9" fill="none" stroke="var(--dim)" stroke-width="2.4"/><path d="M604 150L604 117" fill="none" stroke="var(--dim)" stroke-width="2.4"/><path d="M608 150L608 113.3" fill="none" stroke="var(--dim)" stroke-width="2.4"/><path d="M612 150L612 119.7" fill="none" stroke="var(--dim)" stroke-width="2.4"/><path d="M616 150L616 115.2" fill="none" stroke="var(--dim)" stroke-width="2.4"/><path d="M620 150L620 118.3" fill="none" stroke="var(--dim)" stroke-width="2.4"/><path d="M624 150L624 117.4" fill="none" stroke="var(--dim)" stroke-width="2.4"/><path d="M628 150L628 118.5" fill="none" stroke="var(--dim)" stroke-width="2.4"/><path d="M632 150L632 121.5" fill="none" stroke="var(--dim)" stroke-width="2.4"/><path d="M636 150L636 126" fill="none" stroke="var(--dim)" stroke-width="2.4"/><path d="M640 150L640 26.5" fill="none" stroke="var(--accent)" stroke-width="2.4"/><path d="M644 150L644 50.8" fill="none" stroke="var(--accent)" stroke-width="2.4"/><path d="M648 150L648 69.1" fill="none" stroke="var(--accent)" stroke-width="2.4"/><path d="M652 150L652 83" fill="none" stroke="var(--accent)" stroke-width="2.4"/><path d="M656 150L656 93.5" fill="none" stroke="var(--dim)" stroke-width="2.4"/><path d="M660 150L660 101.4" fill="none" stroke="var(--dim)" stroke-width="2.4"/><path d="M664 150L664 121.6" fill="none" stroke="var(--dim)" stroke-width="2.4"/><path d="M668 150L668 123.4" fill="none" stroke="var(--dim)" stroke-width="2.4"/><path d="M672 150L672 121.8" fill="none" stroke="var(--dim)" stroke-width="2.4"/><path d="M676 150L676 124.7" fill="none" stroke="var(--dim)" stroke-width="2.4"/><path d="M680 150L680 123.4" fill="none" stroke="var(--dim)" stroke-width="2.4"/><path d="M684 150L684 123.1" fill="none" stroke="var(--dim)" stroke-width="2.4"/><path d="M688 150L688 127.1" fill="none" stroke="var(--dim)" stroke-width="2.4"/><path d="M692 150L692 120.4" fill="none" stroke="var(--dim)" stroke-width="2.4"/><path d="M696 150L696 119.8" fill="none" stroke="var(--dim)" stroke-width="2.4"/><path d="M700 150L700 128.4" fill="none" stroke="var(--dim)" stroke-width="2.4"/><path d="M704 150L704 119" fill="none" stroke="var(--dim)" stroke-width="2.4"/><path d="M708 150L708 118.7" fill="none" stroke="var(--dim)" stroke-width="2.4"/><path d="M712 150L712 121.3" fill="none" stroke="var(--dim)" stroke-width="2.4"/><path d="M716 150L716 127" fill="none" stroke="var(--dim)" stroke-width="2.4"/><path d="M720 150L720 118" fill="none" stroke="var(--dim)" stroke-width="2.4"/><path d="M724 150L724 125.2" fill="none" stroke="var(--dim)" stroke-width="2.4"/><path d="M728 150L728 116.2" fill="none" stroke="var(--dim)" stroke-width="2.4"/><path d="M732 150L732 118.7" fill="none" stroke="var(--dim)" stroke-width="2.4"/><path d="M736 150L736 124.2" fill="none" stroke="var(--dim)" stroke-width="2.4"/><path d="M740 150L740 122.6" fill="none" stroke="var(--dim)" stroke-width="2.4"/><path d="M56 130.7L60 131.4L64 131.8L68 132.3L72 132.8L76 132.9L80 132.6L84 132.3L88 132.1L92 132.3L96 132.2L100 132.3L104 132.5L108 132.7L112 132.8L116 132.3L120 131.9L124 131.6L128 131.3L132 131.6L136 131.8L140 131.8L144 131.7L148 131.5L152 131.4L156 131.9L160 132.1L164 132.2L168 132.5L172 133.1L176 133.4L180 134.1L184 134.1L188 134.1L192 127.6L196 123.4L200 120.8L204 119.5L208 119L212 119.2L216 121L220 122.7L224 124.1L228 125.6L232 127.2L236 128.5L240 129.2L244 130.5L248 131.7L252 132.3L256 133L260 133.5L264 133.9L268 134.4L272 134.2L276 134.7L280 134.9L284 135.2L288 135.1L292 135.3L296 135.3L300 134.9L304 134.9L308 134.7L312 134.2L316 134.3L320 134.5L324 134.4L328 133.9L332 133.6L336 133.6L340 133.5L344 133.6L348 133.4L352 133.6L356 133.3L360 132.8L364 132.4L368 132.2L372 131.9L376 132.4L380 132.7L384 132.5L388 132.5L392 132.8L396 132.7L400 132.9L404 133L408 133.6L412 134.2L416 134.7L420 135.3L424 135.8L428 135.7L432 136.3L436 137L440 136.4L444 135.7L448 134.6L452 133.9L456 133.3L460 133L464 131.9L468 131.3L472 123.8L476 118.6L480 115.1L484 112.8L488 111.4L492 110.7L496 112L500 112.7L504 113.6L508 113.7L512 114.5L516 114.9L520 114.9L524 115.3L528 115L532 115.2L536 115.5L540 115.7L544 116.1L548 116.1L552 116.2L556 115.8L560 115.5L564 115.4L568 115.8L572 115.9L576 116.1L580 116.3L584 116.5L588 116.1L592 116.4L596 116.8L600 116.5L604 116.5L608 116.3L612 116.6L616 116.4L620 116.6L624 116.7L628 116.8L632 117.2L636 117.9L640 110.3L644 105.4L648 102.3L652 100.7L656 100.1L660 100.2L664 102L668 103.8L672 105.3L676 106.9L680 108.3L684 109.5L688 111L692 111.8L696 112.4L700 113.8L704 114.2L708 114.6L712 115.1L716 116.1L720 116.3L724 117L728 117L732 117.1L736 117.7L740 118.1" fill="none" stroke="var(--good)" stroke-width="3"/><path d="M56 95.5L60 97L64 97.8L68 98.9L72 99.9L76 100.2L80 99.4L84 98.9L88 98.4L92 98.8L96 98.6L100 98.9L104 99.2L108 99.7L112 99.9L116 98.8L120 98L124 97.4L128 96.8L132 97.4L136 97.8L140 97.7L144 97.5L148 97.1L152 96.9L156 98.1L160 98.4L164 98.6L168 99.3L172 100.5L176 101.2L180 102.7L184 102.6L188 102.7L192 89L196 80.1L200 74.8L204 72L208 71L212 71.3L216 75L220 78.7L224 81.7L228 84.8L232 88L236 90.8L240 92.4L244 95.1L248 97.6L252 98.7L256 100.4L260 101.3L264 102.2L268 103.2L272 102.9L276 103.9L280 104.3L284 105L288 104.7L292 105L296 105.1L300 104.4L304 104.4L308 103.9L312 102.8L316 103.1L320 103.4L324 103.3L328 102.3L332 101.6L336 101.6L340 101.4L344 101.6L348 101.2L352 101.6L356 100.9L360 100L364 99.1L368 98.7L372 98L376 99.1L380 99.8L384 99.2L388 99.2L392 99.9L396 99.7L400 100.2L404 100.4L408 101.5L412 102.9L416 103.8L420 105.2L424 106.2L428 106.1L432 107.2L436 108.8L440 107.4L444 106L448 103.6L452 102.2L456 101L460 100.2L464 97.9L468 96.8L472 81L476 70L480 62.7L484 57.9L488 55L492 53.4L496 56.1L500 57.7L504 59.6L508 59.8L512 61.5L516 62.2L520 62.4L524 63L528 62.6L532 62.9L536 63.6L540 63.9L544 64.7L548 64.8L552 65.1L556 64.2L560 63.5L564 63.4L568 64.2L572 64.5L576 64.8L580 65.2L584 65.6L588 64.8L592 65.5L596 66.3L600 65.7L604 65.7L608 65.2L612 65.8L616 65.5L620 65.8L624 66L628 66.3L632 67.1L636 68.7L640 52.7L644 42.2L648 35.9L652 32.5L656 31.3L660 31.5L664 35.2L668 39L672 42.1L676 45.5L680 48.4L684 51L688 54.1L692 55.7L696 57.1L700 59.9L704 60.8L708 61.6L712 62.8L716 64.9L720 65.2L724 66.8L728 66.6L732 66.9L736 68.2L740 69" fill="none" stroke="var(--bad)" stroke-width="2" stroke-dasharray="6 4"/><text x="194" y="16" text-anchor="middle" fill="var(--accent)" font-size="14" font-weight="600">«alkış!¦clap!»</text><text x="474" y="16" text-anchor="middle" fill="var(--accent)" font-size="14" font-weight="600">«alkış!¦clap!»</text><text x="644" y="16" text-anchor="middle" fill="var(--accent)" font-size="14" font-weight="600">«alkış!¦clap!»</text><text x="56" y="176" fill="var(--dim)" font-size="13">«gri: pencerenin yüksekliği¦grey: height of each window»</text><text x="300" y="176" fill="var(--good)" font-size="13">«yeşil: odanın gürültüsü¦green: noise of the room»</text><text x="540" y="176" fill="var(--bad)" font-size="13">«kesikli: eşik, onunla yükselir¦dashed: threshold, rises with it»</text></svg>
+:::
+
+«Sabit bir sınır koyarsan sessiz odada çalışır, vantilatör açılınca lamba deli gibi yanıp söner. Çözüm kulağının yaptığıdır: odaya **alış**. Program odanın gürültüsünü yavaşça izler ve ondan çok daha güçlü, ani bir ses arar. Çırptıktan sonra da kısa bir süre kulağını kapatır; yankı ikinci çırpma sayılmasın.¦With a fixed limit it works in a quiet room, but once the fan is on the lamp goes mad. The answer is what your ear does: **get used** to the room. The program follows the noise of the room slowly and looks for a sudden sound that is much stronger. After a clap it closes its ears for a moment, so that the echo does not count as a second clap.»
+
+:::run A0 D2
+const bool MICROPHONE = false;              // «gerçek mikrofon A0'da ise true yap¦set to true with a real microphone on A0»
+const int MIC = A0, CLAP = 2, LAMP = 13;
+float room = 20;                            // «odanın alışılmış gürültüsü¦the usual noise of the room»
+unsigned long deafUntil = 1000;             // «ilk saniye yalnız odayı dinle¦the first second only listens to the room»
+bool lit = false;
+
+int hear() {
+  if (MICROPHONE) return analogRead(MIC);
+  static int noise = 0;
+  static byte n = 0;
+  static bool before = true;
+  static unsigned long hit = 0;
+  if (n++ % 64 == 0) {
+    noise = analogRead(MIC) / 8 + 3;        // «sürgü: odanın gürültüsü¦slider: noise of the room»
+    bool now = digitalRead(CLAP);
+    if (before && !now) hit = millis() + 1; // «düğme: el çırpma¦button: a clap»
+    before = now;
+  }
+  int strength = noise + (hit && millis() - hit < 30 ? 350 : 0);
+  return constrain(512 + random(-strength, strength + 1), 0, 1023);
+}
+
+void setup() {
+  Serial.begin(115200);
+  pinMode(CLAP, INPUT_PULLUP);
+  pinMode(LAMP, OUTPUT);
+}
+
+void loop() {
+  int low = 1023, high = 0;
+  unsigned long start = millis();
+  while (millis() - start < 10) {           // «çırpma kısadır: 10 ms'lik pencere¦a clap is short: a window of 10 ms»
+    int x = hear();
+    low = min(low, x);
+    high = max(high, x);
+  }
+  int height = high - low;
+  if (height > 2.5 * room + 100 && millis() > deafUntil) {
+    lit = !lit;
+    digitalWrite(LAMP, lit);
+    deafUntil = millis() + 250;             // «yankıyı ikinci çırpma sanma¦do not take the echo for a second clap»
+    Serial.print("«ALKIS¦CLAP»  «ses¦sound» ");
+    Serial.print(height);
+    Serial.print("  «oda¦room» ");
+    Serial.print(room, 0);
+    Serial.println(lit ? "  -> «lamba acik¦lamp on»" : "  -> «lamba kapali¦lamp off»");
+  }
+  room += (height - room) / 64;             // «odaya yavaşça alış¦get used to the room slowly»
+  static int count = 0;
+  if (++count % 60 == 0) { Serial.print("«oda¦room» "); Serial.println(room, 0); }
+}
+:::
+
+«D2 düğmesi el çırpar, A0 vantilatörü açar. Sürgüyü sonuna kadar götür: çırpma yine bulunur.¦The button D2 claps, A0 turns up the fan. Push the slider all the way: the clap is still found.»
+
+:::task
+«Lambayı **iki kez** çırpınca değişecek yap: ilk çırpmadan sonra 250 ms ile 800 ms arasında ikincisi gelirse. Bir ipucu: son çırpmanın anını `millis()` ile sakla. ([Durum makinesi](lesson:04-03-state-machine) de olur.)¦Make the lamp change only after **two** claps: when a second one comes between 250 ms and 800 ms after the first. A hint: store the moment of the last clap with `millis()`. (A [state machine](lesson:04-03-state-machine) works too.)»
+:::
+
+:::quiz «Modül sessiz odada 0 değil 512 gösteriyor. Neden?¦In a quiet room the module shows 512 and not 0. Why?»
+- [ ] «Oda hiçbir zaman tam sessiz değildir.¦A room is never really quiet.» => «Doğru ama o birkaç basamaklık oynamadır; 512 sesten gelmez.¦True, but that is a jitter of a few steps; the 512 does not come from sound.»
+- [x] «Dalga iki yana gider; modül ortada durur ki alt yarısı kesilmesin.¦The wave goes both ways; the module rests in the middle so that the lower half is not cut off.» => «Evet. Güçlü ses 0 ile 1023 arasını doldurur.¦Yes. A loud sound fills the range from 0 to 1023.»
+- [ ] «Mikrofon bozuk.¦The microphone is broken.» => «Bozuk ya da bağlı olmayan modül çoğu zaman 0'da, 1023'te ya da anlamsızca gezinen bir sayıda kalır.¦A broken or unconnected module mostly sits at 0, at 1023 or wanders around without sense.»
+:::
+
+:::quiz «Vantilatör açılınca lamba kendi kendine yanıp sönüyor. En iyi çare hangisi?¦When the fan runs the lamp switches by itself. What is the best cure?»
+- [ ] «Eşiği iyice yükseltmek¦A much higher fixed threshold» => «Vantilatörde susar ama sessiz odada hafif çırpmayı artık duymaz.¦It keeps quiet with the fan, but no longer hears a soft clap in a quiet room.»
+- [x] «Eşiği odanın gürültüsüne göre oynatmak¦A threshold that moves with the noise of the room» => «Doğru. Aranan şey “yüksek ses” değil, “odadan çok daha yüksek ve ani” sestir.¦Right. We do not look for “a loud sound” but for “much louder than the room, and sudden”.»
+- [ ] «Mikrofonu daha sık okumak¦Reading the microphone more often» => «Vantilatörü daha ayrıntılı duyarsın, o kadar.¦You would only hear the fan in more detail.»
+:::
+
+:::quiz «Ses 60 dB'den 80 dB'e çıktı. Mikrofondaki dalga kaç kat büyüdü?¦The sound rose from 60 dB to 80 dB. By what factor did the wave at the microphone grow?»
+- [ ] «1,33 kat (80 / 60)¦1.33 (80 / 60)» => «Desibel bölünmez; farkı orana karşılık gelir.¦Decibels are not divided; their difference stands for a ratio.»
+- [ ] «20 kat¦20» => «+20 dB, “20 kat” demek değildir.¦+20 dB does not mean “20 times”.»
+- [x] «10 kat¦10» => «Evet: 10^(20/20) = 10. Her +6 dB yaklaşık iki kattır.¦Yes: 10^(20/20) = 10. Every +6 dB is about a factor of two.»
+:::
+
+:::deep «İki sıfır: dB SPL, dBFS ve RMS¦Two zeros: dB SPL, dBFS and RMS»
+«Desibel bir oranın logaritmasıdır; neye göre ölçüldüğü yazılmazsa anlamsızdır. **dB SPL** havadaki basınçtır, sıfırı 20 µPa'dır (duyma eşiği). **dBFS** sayıların dünyasıdır, sıfırı çeviricinin gösterebildiği en büyük değerdir; bu yüzden değerler eksidir, en çok sıfır olur.¦A decibel is the logarithm of a ratio; without saying compared with what, it means nothing. **dB SPL** is the pressure in the air, its zero is 20 µPa (the threshold of hearing). **dBFS** is the world of numbers, its zero is the largest value the converter can show; so the values are negative, zero at most.»
+
+:::math
+L_SPL = 20 · log₁₀(p / 20 µPa)          1 Pa  →  94 dB SPL
+L_FS = 20 · log₁₀(x / «tam ölçek¦full scale»)          «yarısı¦half»  →  −6 dBFS
+RMS = √( Σ(x − «ortalama¦mean»)² / N )          «sinüste¦for a sine»: RMS = «tepe¦peak» / √2   (−3 dB)
+:::
+
+:::svg
+<svg viewBox="0 0 760 180"><rect x="60" y="74" width="165" height="30" rx="0" fill="var(--side)"/><rect x="660" y="74" width="70" height="30" rx="0" fill="var(--on)"/><rect x="225" y="74" width="435" height="30" rx="0" fill="var(--on)" stroke="var(--good)" stroke-width="2"/><path d="M60 68L60 74" fill="none" stroke="var(--dim)" stroke-width="1.5"/><path d="M110 68L110 74" fill="none" stroke="var(--dim)" stroke-width="1.5"/><path d="M160 68L160 74" fill="none" stroke="var(--dim)" stroke-width="1.5"/><path d="M210 68L210 74" fill="none" stroke="var(--dim)" stroke-width="1.5"/><path d="M260 68L260 74" fill="none" stroke="var(--dim)" stroke-width="1.5"/><path d="M310 68L310 74" fill="none" stroke="var(--dim)" stroke-width="1.5"/><path d="M360 68L360 74" fill="none" stroke="var(--dim)" stroke-width="1.5"/><path d="M410 68L410 74" fill="none" stroke="var(--dim)" stroke-width="1.5"/><path d="M460 68L460 74" fill="none" stroke="var(--dim)" stroke-width="1.5"/><path d="M510 68L510 74" fill="none" stroke="var(--dim)" stroke-width="1.5"/><path d="M560 68L560 74" fill="none" stroke="var(--dim)" stroke-width="1.5"/><path d="M610 68L610 74" fill="none" stroke="var(--dim)" stroke-width="1.5"/><path d="M660 68L660 74" fill="none" stroke="var(--dim)" stroke-width="1.5"/><path d="M710 68L710 74" fill="none" stroke="var(--dim)" stroke-width="1.5"/><text x="60" y="62" text-anchor="middle" fill="var(--dim)" font-size="13">0</text><path d="M60 104L60 110" fill="none" stroke="var(--dim)" stroke-width="1.5"/><text x="60" y="125" text-anchor="middle" fill="var(--dim)" font-size="13">−120</text><text x="160" y="62" text-anchor="middle" fill="var(--dim)" font-size="13">20</text><path d="M160 104L160 110" fill="none" stroke="var(--dim)" stroke-width="1.5"/><text x="160" y="125" text-anchor="middle" fill="var(--dim)" font-size="13">−100</text><text x="260" y="62" text-anchor="middle" fill="var(--dim)" font-size="13">40</text><path d="M260 104L260 110" fill="none" stroke="var(--dim)" stroke-width="1.5"/><text x="260" y="125" text-anchor="middle" fill="var(--dim)" font-size="13">−80</text><text x="360" y="62" text-anchor="middle" fill="var(--dim)" font-size="13">60</text><path d="M360 104L360 110" fill="none" stroke="var(--dim)" stroke-width="1.5"/><text x="360" y="125" text-anchor="middle" fill="var(--dim)" font-size="13">−60</text><text x="460" y="62" text-anchor="middle" fill="var(--dim)" font-size="13">80</text><path d="M460 104L460 110" fill="none" stroke="var(--dim)" stroke-width="1.5"/><text x="460" y="125" text-anchor="middle" fill="var(--dim)" font-size="13">−40</text><text x="560" y="62" text-anchor="middle" fill="var(--dim)" font-size="13">100</text><path d="M560 104L560 110" fill="none" stroke="var(--dim)" stroke-width="1.5"/><text x="560" y="125" text-anchor="middle" fill="var(--dim)" font-size="13">−20</text><text x="660" y="62" text-anchor="middle" fill="var(--dim)" font-size="13">120</text><path d="M660 104L660 110" fill="none" stroke="var(--dim)" stroke-width="1.5"/><text x="660" y="125" text-anchor="middle" fill="var(--dim)" font-size="13">0</text><text x="725" y="40" text-anchor="end" fill="var(--ink)" font-size="14" font-weight="600">«dB SPL: havada¦dB SPL: in the air»</text><text x="725" y="150" text-anchor="end" fill="var(--ink)" font-size="14" font-weight="600">«dBFS: sayılarda¦dBFS: in the numbers»</text><text x="210" y="22" text-anchor="middle" fill="var(--ink)" font-size="13">«fısıltı¦whisper»</text><path d="M210 28L210 46" fill="none" stroke="var(--line)" stroke-width="1.5"/><text x="360" y="22" text-anchor="middle" fill="var(--ink)" font-size="13">«konuşma¦talking»</text><path d="M360 28L360 46" fill="none" stroke="var(--line)" stroke-width="1.5"/><text x="460" y="22" text-anchor="middle" fill="var(--ink)" font-size="13">«kapı zili¦doorbell»</text><path d="M460 28L460 46" fill="none" stroke="var(--line)" stroke-width="1.5"/><text x="560" y="22" text-anchor="middle" fill="var(--ink)" font-size="13">«saç kurutma¦hair dryer»</text><path d="M560 28L560 46" fill="none" stroke="var(--line)" stroke-width="1.5"/><text x="142.5" y="94" text-anchor="middle" fill="var(--dim)" font-size="13">«mikrofonun hışırtısı¦hiss of the microphone»</text><text x="440" y="94" text-anchor="middle" fill="var(--ink)" font-size="13">«işe yarar aralık: 87 dB¦useful range: 87 dB»</text><text x="695" y="94" text-anchor="middle" fill="var(--bad)" font-size="13">«taşar¦clips»</text><path d="M530 74L530 170" fill="none" stroke="var(--live)" stroke-width="2" stroke-dasharray="5 4"/><text x="524" y="170" text-anchor="end" fill="var(--live)" font-size="13">94 dB SPL = −26 dBFS</text></svg>
+:::
+
+«Çizim, belgesinde “94 dB SPL'de −26 dBFS, SNR 61 dBA, en çok 120 dB SPL” yazan bir dijital mikrofon içindir. Kendi hışırtısı 94 − 61 = 33 dBA'dır: fısıltının dolayı. **Tuzak:** dBFS'in iki tanımı vardır. Yukarıdaki formül RMS'i tam ölçeğe böler; tam ölçekli sinüs −3 dBFS, 94 dB SPL'lik ses de −29 dBFS eder. Mikrofonun belgesi ise tam ölçekli sinüsü 0 dBFS sayar, bu yüzden aynı sese −26 der. İki sayı da doğrudur; tanımı yazmayan karşılaştırma 3 dB yanılır. Bu derste hep birinci tanım kullanılır.¦The drawing is for a digital microphone whose data sheet says “−26 dBFS at 94 dB SPL, SNR 61 dBA, 120 dB SPL at most”. Its own hiss is at 94 − 61 = 33 dBA, about a whisper. **A trap:** there are two definitions of dBFS. The formula above divides the RMS by full scale; a full-scale sine is then −3 dBFS and a sound of 94 dB SPL is −29 dBFS. The data sheet of the microphone calls a full-scale sine 0 dBFS and so gives −26 for the same sound. Both numbers are right; a comparison that does not name the definition is wrong by 3 dB. This lesson always uses the first one.»
+
+:::run A0
+const bool MICROPHONE = false;
+const int MIC = A0, N = 256;                      // «pencere: 256 örnek¦window: 256 samples»
+const float OFFSET = 0;                           // «ölçtüğün gerçek düzeye göre ayarla¦set it with a level you measured»
+
+int hear() {
+  if (MICROPHONE) return analogRead(MIC);
+  static int loud = 0;
+  static byte n = 0;
+  static float phase = 0;
+  if (n++ == 0) loud = analogRead(MIC) / 2;
+  phase += TWO_PI * 16 / 256;                     // «pencereye tam 16 dalga sığar¦exactly 16 waves fit into the window»
+  if (phase > TWO_PI) phase -= TWO_PI;
+  return 512 + lround(loud * sin(phase)) + random(-1, 2);   // «çevirici bir basamak oynar¦the converter jitters by one step»
+}
+
+void setup() {
+  Serial.begin(115200);
+}
+
+void loop() {
+  long sum = 0, squares = 0;
+  int low = 1023, high = 0;
+  for (int i = 0; i < N; i++) {
+    int x = hear();
+    sum += x;                                     // «ortalama = sessizlik düzeyi¦average = level of silence»
+    long d = x - 512;
+    squares += d * d;
+    low = min(low, x);
+    high = max(high, x);
+  }
+  float mean = (float)sum / N - 512;
+  float rms = sqrt((float)squares / N - mean * mean);
+  float dbfs = 20 * log10(max(rms, 0.01) / 512);  // «tam ölçek: 512 basamak¦full scale: 512 steps»
+  Serial.print("«tepeden tepeye¦peak to peak» ");
+  Serial.print(high - low);
+  Serial.print("   RMS ");
+  Serial.print(rms, 1);
+  Serial.print("   ");
+  Serial.print(dbfs, 1);
+  Serial.print(" dBFS   ");
+  Serial.print(dbfs + OFFSET, 0);
+  Serial.println(" dB");
+  delay(250);
+}
+:::
+
+«Sürgü sıfırdayken bile −56 dBFS dolayı görürsün: 10 bitlik çeviricinin bir basamaklık titremesi. Tam ölçekli sinüs −3 dBFS'tir. `OFFSET`'i bulmak için sabit bir ses çal, bilinen bir ölçerle mikrofonun yanında ölç: 70 dB okuyorsan ve program −31 diyorsa `OFFSET` 101'dir. Bu yalnız o modül ve o kazanç ayarı için geçerlidir.¦Even with the slider at zero you see about −56 dBFS: the converter with its 10 bits jitters by one step. A full-scale sine is −3 dBFS. To find `OFFSET` play a steady sound and measure it next to the microphone with a meter you trust: if it says 70 dB and the program −31, `OFFSET` is 101. This holds only for that module and that gain setting.»
+
+- «**Tepe mi, RMS mi?** Tepeden tepeye değer hızlıdır ama tek bir çıtırtıyla zıplar. RMS sesin gücünü ölçer ve durulur. El çırpmada tepe, gürültü ölçümünde RMS kullan.¦**Peak or RMS?** Peak to peak is quick, but a single crackle makes it jump. RMS measures the power of the sound and is steadier. Use the peak for a clap and RMS for measuring noise.»
+- «**dBA** kulağa göre düzeltilmiş düzeydir: kulak kalın sesleri zayıf duyduğu için onlar kısılır. Buradaki program düzeltme yapmaz; kalın uğultusu bol bir odada ses ölçerden yüksek gösterir.¦**dBA** is a level corrected for the ear: low sounds are turned down, because the ear hears them weakly. The program here does not correct; in a room with a lot of low hum it shows more than a sound level meter.»
+:::end
+
+:::deep «Analog yol: milivolttan basamağa¦The analog way: from millivolts to steps»
+«Tipik bir elektret kapsülün belgesinde “−44 dB (0 dB = 1 V/Pa)” yazar. Konuşmanın Uno'da kaç basamak ettiğini hesaplayalım:¦The data sheet of a typical electret capsule says “−44 dB (0 dB = 1 V/Pa)”. Let us work out how many steps talking makes on the Uno:»
+
+:::math
+«kapsül¦capsule»:   10^(−44/20) = «6,3¦6.3» mV/Pa
+«konuşma, 60 dB SPL¦talking, 60 dB SPL»:   20 µPa · 10^(60/20) = «0,02¦0.02» Pa   →   «6,3¦6.3» · «0,02¦0.02» = «0,13¦0.13» mV
+«Uno'nun bir basamağı¦one step of the Uno»:   5 V / 1024 = «4,9¦4.9» mV          «39 kat fazla¦39 times too much»
+«1000 kat (60 dB) yükselt¦amplify by 1000 (60 dB)»:   «0,13¦0.13» V RMS = «0,36¦0.36» V «tepeden tepeye¦peak to peak» = 73 «basamak¦steps»
+:::
+
+| «Kazanç¦Gain» | «Konuşma (60 dB SPL)¦Talking (60 dB SPL)» | «Taşma başlar (hesap)¦Clipping starts (calculated)» |
+|---|
+| «40 dB (100 kat)¦40 dB (100 times)» | «7 basamak¦7 steps» | 103 dB SPL |
+| «60 dB (1000 kat)¦60 dB (1000 times)» | «73 basamak¦73 steps» | 83 dB SPL |
+
+- «**Kazanç bir uzlaşmadır:** yüksek kazançta fısıltıyı duyarsın ama kapı çarpması kesilir. Ayar vidasını, en güçlü beklediğin seste dalga 0 ve 1023'e **değmeyecek** kadar aç.¦**Gain is a compromise:** with a high gain you hear a whisper, but a slamming door is cut off. Turn the screw so that with the loudest sound you expect the wave does **not touch** 0 and 1023.»
+- «**Orta her modülde 2,5 V değildir.** MAX9814'lü bir modülün çıkışı 1,23 V'ta durur (Uno'da 252 dolayı); RMS hesabı ortalamayı bu yüzden çıkarır. 3,3 V'luk bir karta bağladığın modülü de 3,3 V ile besle: 5 V'a çıkan bir sinyal o kartın pinini bozar.¦**The middle is not 2.5 V in every module.** The output of a module with the MAX9814 rests at 1.23 V (about 252 on the Uno); this is why the RMS calculation subtracts the average. If your board runs at 3.3 V, feed the module with 3.3 V too: a signal that rises to 5 V destroys the pin of such a board.»
+- «**Otomatik kazançlı (AGC) modülle düzey ölçme.** Zayıf sesi kendisi açar, güçlü sesi kısar; konuşma tanımak için iyidir, ama “ne kadar gürültülü?” sorusunun cevabını siler.¦**Do not measure levels with a module that has automatic gain (AGC).** It turns weak sounds up and loud ones down; that is good for recognising speech but wipes out the answer to “how loud is it?”.»
+- «Kapsül kendi başına çalışmaz: 2,2 kΩ dolayı bir dirençle beslenir ve sinyali bir kondansatörle alınır. Modülde bunlar hazırdır. Temiz besleme ver; [gürültü](lesson:03-09-noise-ground) aynı yoldan içeri girer.¦The capsule does not work on its own: it is fed through a resistor of about 2.2 kΩ and its signal is taken through a capacitor. A module has these on board. Give it a clean supply; [noise](lesson:03-09-noise-ground) comes in the same way.»
+
+| «Ne arıyorsun?¦What are you looking for?» | «En ince ses¦Highest sound» | «Örnek/saniye¦Samples/second» | Uno |
+|---|
+| «gürültü düzeyi, alkış¦noise level, a clap» | «önemsiz¦unimportant» | «birkaç bin¦a few thousand» | «evet¦yes» |
+| «ıslık, düdük (2 kHz)¦whistle (2 kHz)» | 2 kHz | «4000'den çok¦more than 4000» | «evet¦yes» |
+| «konuşma¦speech» | «3,2¦3.2» kHz | 8000 | «sınırda¦on the edge» |
+| «müzik¦music» | 20 kHz | 44 100 | «hayır¦no» |
+
+«`analogRead` 104 µs sürer: en çok 9600 örnek/s. Yarısından ince sesler hayalet olarak içeri girer; [önleyici süzgeç](lesson:07-03-sampling) ADC'den önce gelmelidir. Islığı tanımak için düzey yetmez, frekansa bakılır: [Goertzel](lesson:07-07-frequency) tam bu iştir. Bir kelimeyi ya da bozulan bir makineyi sesinden tanımak için her pencere birkaç [özet sayıya](lesson:07-15-features) indirilir.¦`analogRead` takes 104 µs: 9600 samples/s at most. Sounds above half of that come in as ghosts; the [filter against them](lesson:07-03-sampling) has to sit before the ADC. For a whistle the level is not enough, you look at the frequency: that is a job for [Goertzel](lesson:07-07-frequency). To recognise a word or a failing machine by its sound, every window is reduced to a few [summary numbers](lesson:07-15-features).»
+:::end
+
+:::deep «Pencere, tampon ve DMA¦Window, buffer and DMA»
+«**Pencere ne kadar uzun olsun?** En az, duymak istediğin en kalın sesin bir turu: 50 Hz için 20 ms. Uzun pencere durulur ama çabuk olayları yayar: 30 ms'lik bir çırpma 10 ms'lik pencereyi doldurur, 500 ms'lik pencerede ise RMS'i en çok √(30/500) = 0,24'üne iner (−12 dB).¦**How long should the window be?** At least one turn of the lowest sound you want to hear: 20 ms for 50 Hz. A long window is steady but smears quick events: a clap of 30 ms fills a window of 10 ms, but in a window of 500 ms its RMS falls to √(30/500) = 0.24 at most (−12 dB).»
+
+«**Boşluk kalmamalı.** Program sonucu yazdırırken mikrofon susmaz. Örnekleri tek tek toplayan bir program, işlem sırasında gelenleri kaçırır. Hızlı kartlarda bunu [DMA](lesson:06-08-dma) çözer: donanım örnekleri işlemciye sormadan bir tampona yazar, dolunca ötekine geçer.¦**There must be no gap.** The microphone does not fall silent while your program prints. A program that collects sample by sample misses those that arrive meanwhile. On fast boards [DMA](lesson:06-08-dma) solves this: the hardware writes samples to one buffer without asking the processor, and moves to the other when it is full.»
+
+:::svg
+<svg viewBox="0 0 760 158"><text x="118" y="47" text-anchor="end" fill="var(--ink)" font-size="14" font-weight="600">«DMA doldurur¦DMA fills»</text><text x="118" y="101" text-anchor="end" fill="var(--ink)" font-size="14" font-weight="600">«program işler¦program works»</text><rect x="130" y="28" width="128" height="30" rx="5" fill="var(--on)" stroke="var(--accent)" stroke-width="2"/><text x="194" y="48" text-anchor="middle" fill="var(--ink)" font-size="14" font-weight="600">A</text><rect x="262" y="82" width="74" height="30" rx="5" fill="var(--side)" stroke="var(--accent)" stroke-width="2"/><text x="299" y="102" text-anchor="middle" fill="var(--ink)" font-size="14" font-weight="600">A</text><text x="362" y="102" text-anchor="middle" fill="var(--dim)" font-size="13">«boş¦free»</text><path d="M260 60L270 80" fill="none" stroke="var(--dim)" stroke-width="1.8"/><path d="M269.9 74L270 80L265.2 76.3" fill="none" stroke="var(--dim)" stroke-width="1.8"/><rect x="262" y="28" width="128" height="30" rx="5" fill="var(--on)" stroke="var(--good)" stroke-width="2"/><text x="326" y="48" text-anchor="middle" fill="var(--ink)" font-size="14" font-weight="600">B</text><rect x="394" y="82" width="74" height="30" rx="5" fill="var(--side)" stroke="var(--good)" stroke-width="2"/><text x="431" y="102" text-anchor="middle" fill="var(--ink)" font-size="14" font-weight="600">B</text><text x="494" y="102" text-anchor="middle" fill="var(--dim)" font-size="13">«boş¦free»</text><path d="M392 60L402 80" fill="none" stroke="var(--dim)" stroke-width="1.8"/><path d="M401.9 74L402 80L397.2 76.3" fill="none" stroke="var(--dim)" stroke-width="1.8"/><rect x="394" y="28" width="128" height="30" rx="5" fill="var(--on)" stroke="var(--accent)" stroke-width="2"/><text x="458" y="48" text-anchor="middle" fill="var(--ink)" font-size="14" font-weight="600">A</text><rect x="526" y="82" width="74" height="30" rx="5" fill="var(--side)" stroke="var(--accent)" stroke-width="2"/><text x="563" y="102" text-anchor="middle" fill="var(--ink)" font-size="14" font-weight="600">A</text><text x="626" y="102" text-anchor="middle" fill="var(--dim)" font-size="13">«boş¦free»</text><path d="M524 60L534 80" fill="none" stroke="var(--dim)" stroke-width="1.8"/><path d="M533.9 74L534 80L529.2 76.3" fill="none" stroke="var(--dim)" stroke-width="1.8"/><rect x="526" y="28" width="128" height="30" rx="5" fill="var(--on)" stroke="var(--good)" stroke-width="2"/><text x="590" y="48" text-anchor="middle" fill="var(--ink)" font-size="14" font-weight="600">B</text><path d="M130 128L258 128" fill="none" stroke="var(--dim)" stroke-width="1.5"/><path d="M130 123L130 133" fill="none" stroke="var(--dim)" stroke-width="1.5"/><path d="M258 123L258 133" fill="none" stroke="var(--dim)" stroke-width="1.5"/><text x="194" y="148" text-anchor="middle" fill="var(--dim)" font-size="13">«512 / 16 000 = 32 ms¦512 / 16,000 = 32 ms»</text><text x="314.8" y="148" fill="var(--bad)" font-size="13">«program 32 ms içinde yetişmeli; yoksa örnek kaybolur¦the program has to finish within 32 ms, or samples are lost»</text></svg>
+:::
+
+:::math
+«süre¦time» = N / f_s = 512 / 16 000 = 32 ms          «bayt¦bytes» = N · «kanal¦channels» · «bayt/örnek¦bytes/sample» = 512 · 2 · 4 = 4096
+«ESP32, 240 MHz¦ESP32, 240 MHz»:   240 · 10⁶ · «0,032¦0.032» / 512 = 15 000 «çevrim/örnek¦cycles/sample»
+«tampon sayısı¦number of buffers» > «en uzun gecikme¦longest delay» / «bir tamponun süresi¦time of one buffer»          100 ms / 32 ms  →  4
+:::
+
+- «Büyük tampon güvenlidir ama **gecikme** getirir: 32 ms'lik tampon, sesi en erken 32 ms sonra görmen demektir. Yankı ve müzik aletinde küçük (8 ms), kayıtta büyük tampon seç.¦A large buffer is safe but brings **delay**: with 32 ms you see a sound 32 ms late at the earliest. Choose small ones (8 ms) for an echo or an instrument and large ones for recording.»
+- «Uno'da DMA yoktur; aynı fikir [kesme](lesson:04-04-interrupts) ve iki küçük dizi ile kurulur: ADC bitince kesme örneği diziye yazar, dizi dolunca ana program işler. 2048 bayt bellekte 2 · 256 bayt, 8 bitte 27 ms'lik iki tampon eder.¦The Uno has no DMA; the same idea is built with an [interrupt](lesson:04-04-interrupts) and two small arrays: when the ADC is done the interrupt stores the sample, and when an array is full the main program works on it. Of its 2048 bytes 2 · 256 make two buffers of 27 ms each at 8 bits.»
+:::end
+
+:::deep «Dijital mikrofon ve ESP32: düzey ölçer ve yankı¦A digital microphone and the ESP32: level meter and echo»
+| «Mikrofon (INMP441)¦Microphone (INMP441)» | ESP32 | «Not¦Note» |
+|---|
+| VDD, GND | **«3,3¦3.3» V**, GND | «yanına 0,1 µF; 3,63 V üstü bozar¦0.1 µF next to it; above 3.63 V it is destroyed» |
+| SCK | GPIO 26 | 64 · 16 000 = «1,024¦1.024» MHz |
+| WS | GPIO 25 | «16 kHz¦16 kHz» |
+| SD | GPIO 33 | «GND'ye 100 kΩ önerilir¦100 kΩ to GND is recommended» |
+| L/R | GND | «GND: sol kanal, VDD: sağ kanal¦GND: left channel, VDD: right channel» |
+
+«Aynı iki vuruş teline ikinci bir mikrofon daha bağlanabilir; L/R'si VDD'ye gider ve sağ kanalda konuşur: iki kulak.¦A second microphone fits on the same two beat wires; its L/R goes to VDD and it talks in the right channel: two ears.»
+
+```
+// ESP32 (Arduino-ESP32 4.0.0), I2S / PDM
+#include <ESP_I2S.h>
+const bool PDM = false;                          // «PDM mikrofonda true yap¦set to true for a PDM microphone»
+const int RATE = 16000, N = 512;                 // «512 örnek = 32 ms¦512 samples = 32 ms»
+const float SPL = 94 + 29;                       // «94 dB SPL, -29 dBFS (RMS) verir¦94 dB SPL gives -29 dBFS (RMS)»
+int32_t raw[2 * N];                              // «sol, sağ, sol, sağ...¦left, right, left, right...»
+I2SClass i2s;
+
+float sample(int i) {                            // -1 ... 1
+  if (PDM) return ((int16_t *)raw)[i] / 32768.0f;
+  return (raw[2 * i] >> 8) / 8388608.0f;         // «24 bit, üst tarafa dayalı; yalnız sol kanal¦24 bits at the top end; left channel only»
+}
+
+void setup() {
+  Serial.begin(115200);
+  bool ok;
+  if (PDM) {
+    i2s.setPinsPdmRx(26, 33);                    // CLK, DATA
+    ok = i2s.begin(I2S_MODE_PDM_RX, RATE, I2S_DATA_BIT_WIDTH_16BIT, I2S_SLOT_MODE_MONO);
+  } else {
+    i2s.setPins(26, 25, -1, 33);                 // «SCK, WS, çıkış yok, SD¦SCK, WS, no output, SD»
+    ok = i2s.begin(I2S_MODE_STD, RATE, I2S_DATA_BIT_WIDTH_32BIT, I2S_SLOT_MODE_STEREO);
+  }
+  if (!ok) Serial.println("I2S!");
+}
+
+void loop() {
+  const size_t want = PDM ? N * 2 : N * 8;
+  if (i2s.readBytes((char *)raw, want) != want) return;      // «DMA doldurur, biz bekleriz: 32 ms¦the DMA fills it, we wait: 32 ms»
+  float sum = 0, squares = 0;
+  for (int i = 0; i < N; i++) { float x = sample(i); sum += x; squares += x * x; }
+  float mean = sum / N, rms = sqrtf(fmaxf(squares / N - mean * mean, 1e-12f)), dbfs = 20 * log10f(rms);
+  static float slow = -90;
+  slow += 0.05f * (dbfs - slow);                 // «odanın düzeyi¦level of the room»
+  Serial.printf("%6.1f dBFS  ~%3.0f dB SPL  %s\n", dbfs, dbfs + SPL, dbfs > slow + 15 ? "«ALKIS?¦CLAP?»" : "");
+}
+```
+
+- «**Kaydırma tuzağı.** 24 bitlik sayı 32 bitlik kutunun **üstünde** durur. `>> 8` yapmazsan sayı 256 kat büyük görünür; 16 bit okumaya çalışırsan bu mikrofon hiç çalışmaz, çünkü her çerçevede tam 64 vuruş ister.¦**The shifting trap.** The 24-bit number sits at the **top** of a 32-bit box. Without `>> 8` it looks 256 times too large; and if you try to read 16 bits this microphone does not work at all, because it needs exactly 64 beats in every frame.»
+- «İlk 2¹⁸ vuruş boyunca (1,024 MHz'te 0,26 s) mikrofon yalnız sıfır yollar. Hep sıfır geliyorsa önce L/R'ye ve kanala bak: yanlış kanalı okuyor olabilirsin.¦For the first 2¹⁸ beats (0.26 s at 1.024 MHz) the microphone sends only zeros. If zeros go on for ever, look at L/R and the channel first: you may be reading the wrong one.»
+- «PDM mikrofonda yalnız iki tel vardır: saat ve veri. Bitleri örneğe çeviren süzgeci ([nasıl?](lesson:05-10-sound)) ESP32'nin donanımı yapar; program 16 bitlik hazır sayılar okur.¦A PDM microphone has only two wires: clock and data. The filter that turns bits into samples ([how?](lesson:05-10-sound)) is done by the hardware of the ESP32; the program reads finished 16-bit numbers.»
+
+«**Yankı makinesi.** Mikrofonu [bir önceki dersin](lesson:05-13-make-sound) yükselteciyle birleştir: SCK ve WS ortaktır, yükseltecin DIN'i GPIO 22'ye gider. Hoparlörü mikrofondan uzağa koy ve kısık başla. Hoparlörün sesi mikrofona yeterince güçlü dönerse her turda büyür ve sistem **ötmeye** başlar (geri besleme).¦**An echo machine.** Combine the microphone with the amplifier of [the previous lesson](lesson:05-13-make-sound): SCK and WS are shared, DIN of the amplifier goes to GPIO 22. Put the loudspeaker far from the microphone and start softly. If its sound comes back to the microphone strongly enough, it grows with every round and the system begins to **howl** (feedback).»
+
+```
+// ESP32 (Arduino-ESP32 4.0.0), I2S
+#include <ESP_I2S.h>
+const int RATE = 16000, N = 128, DELAY = RATE * 3 / 10;     // «0,3 saniyelik yankı¦an echo of 0.3 seconds»
+int16_t past[DELAY];                             // «son 0,3 saniye: 9600 bayt¦the last 0.3 seconds: 9600 bytes»
+int32_t block[2 * N];
+I2SClass i2s;
+
+void setup() {
+  i2s.setPins(26, 25, 22, 33);                   // «SCK, WS, yükselteç DIN, mikrofon SD¦SCK, WS, DIN of the amplifier, SD of the microphone»
+  i2s.begin(I2S_MODE_STD, RATE, I2S_DATA_BIT_WIDTH_32BIT, I2S_SLOT_MODE_STEREO);
+}
+
+void loop() {
+  static int at = 0;
+  if (i2s.readBytes((char *)block, sizeof block) != sizeof block) return;
+  for (int i = 0; i < N; i++) {
+    int32_t now = block[2 * i] >> 14;            // «24 bitten 18'e: mikrofon sinyali küçüktür¦from 24 to 18 bits: the signal of a microphone is small»
+    int32_t y = constrain(now + past[at] / 2, -32768, 32767);
+    past[at] = y;                                // «yankının yankısı: her seferinde yarı güçte¦echo of the echo: half as strong each time»
+    at = (at + 1) % DELAY;
+    block[2 * i] = block[2 * i + 1] = y << 12;   // «kısık çal¦play it softly»
+  }
+  i2s.write((uint8_t *)block, sizeof block);
+}
+```
+
+«İki program da ESP32 için hatasız ve uyarısız derlendi ve kitaplıklarıyla birlikte bağlandı (Arduino-ESP32 4.0.0), ama gerçek bir mikrofonla denenmediler. Bacak numaraları bir öneridir; [I2S'i](lesson:05-10-sound) ESP32'nin çoğu bacağına bağlayabilirsin.¦Both programs were compiled for the ESP32 and linked with their libraries without errors or warnings (Arduino-ESP32 4.0.0), but they were not tried with a real microphone. The pin numbers are a suggestion; [I2S](lesson:05-10-sound) can go to most pins of the ESP32.»
+:::end
+
+:::sources
+- Analog Devices, *AN-1112: Microphone Specifications Explained*, Rev. A, 2012, «“Sensitivity”, “Signal-to-Noise Ratio”, “Maximum Acoustic Input”, şekil 3¦“Sensitivity”, “Signal-to-Noise Ratio”, “Maximum Acoustic Input”, figure 3» <https://blog.mbedded.ninja/misc/microphones/AN-1112-Analog-Devices-App-Note-Microphone-Specifications-Explained.pdf>
+- STMicroelectronics, *AN4426: Tutorial for MEMS microphones*, «duyarlılık, dB SPL ve dBFS¦sensitivity, dB SPL and dBFS» <https://www.st.com/resource/en/application_note/an4426-tutorial-for-mems-microphones-stmicroelectronics.pdf>
+- InvenSense, *INMP441 Omnidirectional Microphone with Bottom Port and I2S Digital Output*, DS-INMP441-00 Rev. 1.1, 2014, «tablo 1–4, “Startup”, “I2S Data Interface”, “Digital Microphone Sensitivity” (0 dBFS tanımı)¦tables 1–4, “Startup”, “I2S Data Interface”, “Digital Microphone Sensitivity” (definition of 0 dBFS)» <https://microcontroller-course.web.cern.ch/Project_Material/resources/INMP441.pdf>
+- CUI Inc., *CMA-4544PF-W electret condenser microphone*, 2008, «duyarlılık, 2,2 kΩ ile ölçüm¦sensitivity, measured with 2.2 kΩ» <https://cdn-shop.adafruit.com/datasheets/CMA-4544PF-W.pdf>
+- Maxim Integrated, *MAX9814 Microphone Amplifier with AGC and Low-Noise Microphone Bias*, «kazanç 40/50/60 dB, AGC, çıkışın orta gerilimi¦gain of 40/50/60 dB, AGC, middle voltage of the output» <https://cdn-shop.adafruit.com/datasheets/MAX9814.pdf>
+- S. W. Smith, *The Scientist and Engineer's Guide to Digital Signal Processing*, «bölüm 22, tablo 22-1 ve 22-2¦chapter 22, tables 22-1 and 22-2» <https://www.dspguide.com/CH22.PDF>
+- «Dünya Sağlık Örgütü¦World Health Organization», *Deafness and hearing loss: Safe listening*, «ses düzeyi örnekleri¦examples of sound levels» <https://www.who.int/news-room/questions-and-answers/item/deafness-and-hearing-loss-safe-listening>
+- Espressif, *ESP-IDF Programming Guide*, “Inter-IC Sound (I2S)”, «“How to Prevent Data Lost”, PDM RX¦“How to Prevent Data Lost”, PDM RX» <https://docs.espressif.com/projects/esp-idf/en/stable/esp32/api-reference/peripherals/i2s.html>
+- Espressif, *Arduino-ESP32: I2S* <https://docs.espressif.com/projects/arduino-esp32/en/latest/api/i2s.html>
+- Microchip, *ATmega48A/PA/88A/PA/168A/PA/328/P Data Sheet*, DS40002061B, «bölüm 24 (ADC çevrim süresi)¦chapter 24 (ADC conversion time)» <https://ww1.microchip.com/downloads/en/DeviceDoc/ATmega48A-PA-88A-PA-168A-PA-328-P-DS-DS40002061B.pdf>
+:::

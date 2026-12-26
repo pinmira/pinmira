@@ -1,0 +1,270 @@
+track: inside
+title: «Saat kaynağı: çipin metronomu¦The clock source: the chip's metronome»
+goal: «Bir kartın saatinin günde ne kadar şaştığını hesaplayabilir ve işine göre doğru saat kaynağını seçebilirsin.¦You can calculate how far the clock of a board drifts per day and choose the right clock source for a job.»
+minutes: 15
+words: «Osilatör¦Oscillator» = «Kendi kendine düzenli titreşen, saat darbelerini üreten devre¦A circuit that swings regularly by itself and makes the clock pulses»; «Kristal¦Crystal» = «Elektrik verince hep aynı hızda titreşen küçük kuvars parçası¦A small piece of quartz that always vibrates at the same rate when powered»; ppm = «Milyonda bir; saat hatasının birimi¦Parts per million; the unit of clock error»; PLL = «Yavaş bir saatten hızlı bir saat üreten devre¦A circuit that makes a fast clock from a slow one»
+---
+«Orkestrada herkes şefin **metronomuna** uyar. Metronom biraz hızlı giderse bütün parça hızlanır, kimse yanlış çaldığını fark etmez. Çipte de böyledir: `millis`, seri hat, PWM… hepsi aynı metronoma bakar. O şaşarsa hepsi birlikte şaşar.¦In an orchestra everybody follows the **metronome** of the conductor. If it runs a little fast, the whole piece speeds up and nobody notices playing wrongly. A chip is the same: `millis`, the serial line, PWM… all of them look at one metronome. If it is off, all of them are off together.»
+
+:::svg
+<svg viewBox="0 0 760 270"><circle cx="90" cy="125" r="46" fill="var(--on)" stroke="var(--live)" stroke-width="3"/><text x="90" y="121" text-anchor="middle" fill="var(--ink)" font-size="15" font-weight="600">16 MHz</text><text x="90" y="141" text-anchor="middle" fill="var(--dim)" font-size="13">«metronom¦metronome»</text><path d="M138 125L196 125" stroke="var(--live)" stroke-width="3" fill="none" stroke-linejoin="round" stroke-linecap="round"/><path d="M188.98 128.84L196 125L188.98 121.16" stroke="var(--live)" stroke-width="3" fill="none" stroke-linejoin="round" stroke-linecap="round"/><path d="M200 45L200 205" stroke="var(--live)" stroke-width="3" fill="none" stroke-linejoin="round" stroke-linecap="round"/><path d="M200 45L250 45" stroke="var(--live)" stroke-width="2.5" fill="none" stroke-linejoin="round" stroke-linecap="round"/><path d="M242.98 48.84L250 45L242.98 41.16" stroke="var(--live)" stroke-width="2.5" fill="none" stroke-linejoin="round" stroke-linecap="round"/><rect x="254" y="27" width="120" height="36" rx="5" fill="var(--side)" stroke="var(--accent)" stroke-width="1.5"/><text x="314" y="50" text-anchor="middle" fill="var(--ink)" font-size="14" font-weight="600">÷ 1</text><path d="M376 45L420 45" stroke="var(--accent)" stroke-width="2.5" fill="none" stroke-linejoin="round" stroke-linecap="round"/><path d="M412.98 48.84L420 45L412.98 41.16" stroke="var(--accent)" stroke-width="2.5" fill="none" stroke-linejoin="round" stroke-linecap="round"/><text x="430" y="50" fill="var(--ink)" font-size="14">«işlemci: 16 milyon adım/s¦processor: 16 million steps/s»</text><path d="M200 98L250 98" stroke="var(--live)" stroke-width="2.5" fill="none" stroke-linejoin="round" stroke-linecap="round"/><path d="M242.98 101.84L250 98L242.98 94.16" stroke="var(--live)" stroke-width="2.5" fill="none" stroke-linejoin="round" stroke-linecap="round"/><rect x="254" y="80" width="120" height="36" rx="5" fill="var(--side)" stroke="var(--good)" stroke-width="1.5"/><text x="314" y="103" text-anchor="middle" fill="var(--ink)" font-size="14" font-weight="600">÷ 64 ÷ 256</text><path d="M376 98L420 98" stroke="var(--good)" stroke-width="2.5" fill="none" stroke-linejoin="round" stroke-linecap="round"/><path d="M412.98 101.84L420 98L412.98 94.16" stroke="var(--good)" stroke-width="2.5" fill="none" stroke-linejoin="round" stroke-linecap="round"/><text x="430" y="103" fill="var(--ink)" font-size="14">«millis: 1,024 ms’de bir¦millis: every 1.024 ms»</text><path d="M200 151L250 151" stroke="var(--live)" stroke-width="2.5" fill="none" stroke-linejoin="round" stroke-linecap="round"/><path d="M242.98 154.84L250 151L242.98 147.16" stroke="var(--live)" stroke-width="2.5" fill="none" stroke-linejoin="round" stroke-linecap="round"/><rect x="254" y="133" width="120" height="36" rx="5" fill="var(--side)" stroke="var(--good)" stroke-width="1.5"/><text x="314" y="156" text-anchor="middle" fill="var(--ink)" font-size="14" font-weight="600">÷ 64 ÷ 510</text><path d="M376 151L420 151" stroke="var(--good)" stroke-width="2.5" fill="none" stroke-linejoin="round" stroke-linecap="round"/><path d="M412.98 154.84L420 151L412.98 147.16" stroke="var(--good)" stroke-width="2.5" fill="none" stroke-linejoin="round" stroke-linecap="round"/><text x="430" y="156" fill="var(--ink)" font-size="14">«PWM: 490 Hz¦PWM: 490 Hz»</text><path d="M200 205L250 205" stroke="var(--live)" stroke-width="2.5" fill="none" stroke-linejoin="round" stroke-linecap="round"/><path d="M242.98 208.84L250 205L242.98 201.16" stroke="var(--live)" stroke-width="2.5" fill="none" stroke-linejoin="round" stroke-linecap="round"/><rect x="254" y="187" width="120" height="36" rx="5" fill="var(--side)" stroke="var(--good)" stroke-width="1.5"/><text x="314" y="210" text-anchor="middle" fill="var(--ink)" font-size="14" font-weight="600">÷ 16 ÷ 104</text><path d="M376 205L420 205" stroke="var(--good)" stroke-width="2.5" fill="none" stroke-linejoin="round" stroke-linecap="round"/><path d="M412.98 208.84L420 205L412.98 201.16" stroke="var(--good)" stroke-width="2.5" fill="none" stroke-linejoin="round" stroke-linecap="round"/><text x="430" y="210" fill="var(--ink)" font-size="14">«seri hat: 9615 baud¦serial line: 9615 baud»</text><text x="380" y="254" text-anchor="middle" fill="var(--dim)" font-size="14">«Tek kaynak, hepsi ondan bölünür. Kaynak %1 şaşarsa hepsi %1 şaşar.¦One source, all divided from it. If it is 1 % off, everything is 1 % off.»</text></svg>
+:::
+
+## «Ne kadar şaşar?¦How far off is it?»
+«Saat hatası **ppm** ile söylenir: milyonda bir. 1 ppm, 11,6 günde 1 saniyedir. Uno'nun metronomu ucuz bir seramik parçadır ve birkaç bin ppm şaşabilir; bu günde dakikalar eder. Kol saatindeki kristal birkaç on ppm'dir.¦Clock error is given in **ppm**, parts per million. 1 ppm is 1 second in 11.6 days. The metronome of an Uno is a cheap ceramic part and may be a few thousand ppm off, which makes minutes per day. The crystal in a wristwatch is a few tens of ppm.»
+
+:::svg
+<svg viewBox="0 0 760 260"><path d="M60 190L730 190" stroke="var(--dim)" stroke-width="2" fill="none" stroke-linejoin="round" stroke-linecap="round"/><path d="M724.73 192.88L730 190L724.73 187.12" stroke="var(--dim)" stroke-width="2" fill="none" stroke-linejoin="round" stroke-linecap="round"/><path d="M90 184L90 196" stroke="var(--dim)" stroke-width="2" fill="none" stroke-linejoin="round" stroke-linecap="round"/><text x="90" y="214" text-anchor="middle" fill="var(--dim)" font-size="14">1</text><path d="M212 184L212 196" stroke="var(--dim)" stroke-width="2" fill="none" stroke-linejoin="round" stroke-linecap="round"/><text x="212" y="214" text-anchor="middle" fill="var(--dim)" font-size="14">10</text><path d="M334 184L334 196" stroke="var(--dim)" stroke-width="2" fill="none" stroke-linejoin="round" stroke-linecap="round"/><text x="334" y="214" text-anchor="middle" fill="var(--dim)" font-size="14">100</text><path d="M456 184L456 196" stroke="var(--dim)" stroke-width="2" fill="none" stroke-linejoin="round" stroke-linecap="round"/><text x="456" y="214" text-anchor="middle" fill="var(--dim)" font-size="14">1000</text><path d="M578 184L578 196" stroke="var(--dim)" stroke-width="2" fill="none" stroke-linejoin="round" stroke-linecap="round"/><text x="578" y="214" text-anchor="middle" fill="var(--dim)" font-size="14">10 000</text><path d="M700 184L700 196" stroke="var(--dim)" stroke-width="2" fill="none" stroke-linejoin="round" stroke-linecap="round"/><text x="700" y="214" text-anchor="middle" fill="var(--dim)" font-size="14">100 000</text><rect x="248.73" y="70" width="85.27" height="22" rx="4" fill="var(--accent)" stroke="var(--accent)" stroke-width="1.5" fill-opacity="0.55"/><text x="344" y="86" fill="var(--accent)" font-size="14" font-weight="600">«kuvars kristal¦quartz crystal»</text><rect x="514.21" y="110" width="68.84" height="22" rx="4" fill="var(--live)" stroke="var(--live)" stroke-width="1.5" fill-opacity="0.55"/><text x="504.21" y="126" text-anchor="end" fill="var(--live)" font-size="14" font-weight="600">«seramik rezonatör (Uno)¦ceramic resonator (Uno)»</text><rect x="578" y="150" width="122" height="22" rx="4" fill="var(--bad)" stroke="var(--bad)" stroke-width="1.5" fill-opacity="0.55"/><text x="568" y="166" text-anchor="end" fill="var(--bad)" font-size="14" font-weight="600">«çip içi RC¦RC inside the chip»</text><text x="390" y="244" text-anchor="middle" fill="var(--dim)" font-size="14">«hata, ppm (sağa gittikçe kötü)¦error in ppm (worse to the right)»</text></svg>
+:::
+
+## «Dene: günler geçsin¦Try it: let days go by»
+«Sürgü metronomun hatasıdır: 0 ile 5000 ppm arası. Program zamanı hızlandırır, her satır bir gündür. Kartın saati gerçek saatten kaç saniye ayrılıyor?¦The slider is the error of the metronome, from 0 to 5000 ppm. The program speeds up time: each line is one day. By how many seconds does the clock of the board leave the true time?»
+
+:::run A0
+int day = 0;
+float drift = 0;                              // «saniye olarak birikmiş hata¦collected error in seconds»
+
+void setup() {
+  Serial.begin(9600);
+}
+
+void loop() {
+  long ppm = map(analogRead(A0), 0, 1023, 0, 5000);
+  drift += 86400.0 * ppm / 1000000;           // «günde 86400 saniye¦86400 seconds per day»
+  day++;
+
+  Serial.print("day ");
+  Serial.print(day);
+  Serial.print("   ");
+  Serial.print(ppm);
+  Serial.print(" ppm   off by ");
+  Serial.print(drift, 0);
+  Serial.print(" s = ");
+  Serial.print(drift / 60, 1);
+  Serial.println(" min");
+  delay(400);
+}
+:::
+
+## «Düzeltilmiş saat¦A corrected clock»
+«Metronomun **hep aynı** hızda şaşıyorsa onu yenisiyle değiştirmeden de düzeltebilirsin: ne kadar şaştığını ölçer, hesapta geri alırsın. Bu programın kartı saniyede 5 milisaniye ileri gidiyor (5000 ppm). Soldaki kartın saydığı, sağdaki düzeltilmiş süredir.¦If your metronome is always off by the **same** amount, you can correct it without replacing it: measure how far it is off and take that back in the calculation. The board of this program runs 5 milliseconds per second fast (5000 ppm). On the left is what the board counts, on the right the corrected time.»
+
+:::run
+const long PPM = 5000;                     // «kart bu kadar hızlı: ölçülür¦the board is this much fast: measured»
+
+unsigned long «duzelt¦corrected»(unsigned long ms) {
+  long s = ms / 1000;                      // «geçen saniye¦seconds gone by»
+  return ms - (s / 1000 * PPM + s % 1000 * PPM / 1000);   // «her saniyeden 5 ms çıkar¦take 5 ms off every second»
+}
+
+void setup() {
+  Serial.begin(9600);
+}
+
+void loop() {
+  static unsigned long «son¦last» = 0;
+  if (millis() - «son¦last» < 1000) return;
+  «son¦last» += 1000;
+  Serial.print(«son¦last»);
+  Serial.print("   ");
+  Serial.println(«duzelt¦corrected»(«son¦last»));
+}
+:::
+
+«Kendi kartının sayısını nasıl bulacağın derin bölümde.¦How to find the number of your own board is in the in-depth part.»
+
+:::task
+«Bir sulama saati günde en çok 1 saniye şaşsın istiyorsun. En çok kaç ppm'lik bir kaynak gerekir? (86 400 saniyenin milyonda kaçı 1 saniyedir?) Uno'nun kendi saati buna yeter mi, yetmezse ne eklersin?¦You want an irrigation timer to be off by no more than 1 second per day. How many ppm may the source have at most? (How many millionths of 86,400 seconds is 1 second?) Is the clock of the Uno good enough, and if not, what do you add?»
+:::
+
+## «Sık yapılan hatalar¦Common mistakes»
+| «Belirti¦What you see» | «Neden¦Cause» | «Çare¦Cure» |
+|---|
+| «Saat günde birkaç dakika kayıyor¦The clock drifts by minutes per day» | «Uno'nun seramik metronomu¦the ceramic metronome of the Uno» | «kristalli saat çipi ya da ağdan saat¦a clock chip with a crystal, or time from a network» |
+| «Saat her turda biraz geri kalıyor¦The clock falls behind in every round» | «`delay(1000)` ile sayılıyor; `loop`'un öbür satırlarının süresi eklenmiyor¦it counts with `delay(1000)`; the time of the other lines in `loop` is not added» | `«son¦last» += 1000;` «ve¦and» `millis()` |
+| «Seri hatta saçma harfler, süreler 2 kat uzun¦Garbage on the serial line, times twice as long» | «8 MHz'lik kart için 16 MHz seçilmiş; bütün hesaplar yanlış metronoma göre¦16 MHz was selected for an 8 MHz board; all sums use the wrong metronome» | «menüden doğru kartı ve saati seç¦select the right board and clock in the menu» |
+
+:::quiz «millis ile yapılan saat günde 4 dakika ileri gidiyor. En doğru çözüm hangisidir?¦A clock made with millis gains 4 minutes per day. What is the best solution?»
+- [ ] «Aralığı 1000 yerine 1001 yazarım.¦I write 1001 instead of 1000 for the interval.» => «Bugünkü sıcaklıkta kısmen düzelir; hata sıcaklıkla ve parçadan parçaya değişir.¦It helps a little at today's temperature; the error changes with temperature and from part to part.»
+- [x] «Kristalli bir saat çipi ya da ağdan alınan saat kullanırım.¦I use a clock chip with a crystal, or take the time from a network.» => «Doğru. Uzun süreli doğruluk iyi bir kaynaktan gelir. [Ağdan saat almak](lesson:10-05-time)¦Right. Long-term accuracy comes from a good source. [Time from a network](lesson:10-05-time)»
+- [ ] «Programı hızlandırırım.¦I make the program faster.» => «`millis` programın hızına değil saat kaynağına bağlıdır.¦`millis` depends on the clock source, not on the speed of the program.»
+:::
+
+:::quiz «100 ppm hata günde yaklaşık ne kadar eder?¦About how much is an error of 100 ppm per day?»
+- [x] «9 saniye¦9 seconds» => «Evet: 86 400 × 100 ÷ 1 000 000 = 8,6 saniye.¦Yes: 86,400 × 100 ÷ 1,000,000 = 8.6 seconds.»
+- [ ] «100 saniye¦100 seconds» => «ppm saniye değildir; milyonda birdir.¦ppm are not seconds but parts per million.»
+- [ ] «1,5 dakika¦1.5 minutes» => «Bu 1000 ppm olurdu.¦That would be 1000 ppm.»
+:::
+
+:::quiz «Pico'da 12 MHz kristal var ama işlemci 125 MHz'te çalışıyor. Nasıl?¦A Pico has a 12 MHz crystal, yet its processor runs at 125 MHz. How?»
+- [ ] «İşlemci her darbede on iş yapar.¦The processor does ten things per pulse.» => «Gerçekten saniyede 125 milyon darbe üretilir.¦There really are 125 million pulses per second.»
+- [x] «PLL adlı devre yavaş saatten hızlı ama ona kilitli bir saat üretir.¦A circuit called PLL makes a faster clock that stays locked to the slow one.» => «Doğru. Hızı artar, ppm hatası kristalinki kadar kalır.¦Right. The speed goes up, the error in ppm stays that of the crystal.»
+:::
+
+## «Kısaca¦In short»
+- «Çipteki bütün süreler tek bir metronomdan çıkar; o şaşarsa hepsi şaşar.¦All times in a chip come from one metronome; if it is off, everything is off.»
+- «ppm, milyonda birdir: 1 ppm 11,6 günde 1 saniye eder.¦ppm means parts per million: 1 ppm is 1 second in 11.6 days.»
+- «Kristal iyi, seramik orta, çipin içindeki RC kaba bir metronomdur.¦A crystal is a good metronome, a ceramic part a fair one, the RC inside the chip a rough one.»
+- «Sabit bir hata ölçülüp düzeltilebilir; sıcaklıkla değişen hata daha zordur.¦A constant error can be measured and corrected; one that changes with temperature is harder.»
+
+:::deep «Kaynaklar, hata bütçesi ve yük sığası¦Sources, error budget and load capacitance»
+| «Kaynak¦Source» | «Başlangıç¦Initial» | «Sıcaklık¦Temperature» | «Günde, en kötü¦Per day, worst case» |
+|---|
+| «ATmega328P iç RC, fabrika ayarı¦ATmega328P internal RC, factory setting» | «±%10 (kullanıcı ayarıyla ±%1)¦±10 % (±1 % after user calibration)» | «±%10, 25 °C ve 3 V için verilir; gerisi eklenir¦±10 % is given for 25 °C and 3 V; the rest comes on top» | «2,4 saatten çok¦more than 2.4 hours» |
+| «STM32F103 iç RC (HSI)¦STM32F103 internal RC (HSI)» | «−%1,1 … +%1,8¦−1.1 … +1.8 %» | «−%2 … +%2,5¦−2 … +2.5 %» | «36 dakika¦36 minutes» |
+| «seramik, CSTCE16M0V53A¦ceramic, CSTCE16M0V53A» | «±%0,5¦±0.5 %» | «±%0,3; yaşlanma ±%0,3¦±0.3 %; ageing ±0.3 %» | «16 dakika¦16 minutes» |
+| «kristal, ABLS (sıradan)¦crystal, ABLS (standard)» | ±50 ppm | ±50 ppm | «8,6 s¦8.6 s» |
+
+:::math
+«sapma = 86 400 s × ppm / 10⁶        bütçe = |başlangıç| + |sıcaklık| + |yaşlanma| + |yük sığası|¦drift = 86,400 s × ppm / 10⁶        budget = |initial| + |temperature| + |ageing| + |load capacitance|»
+:::
+
+«Uno'nun şemasında ana çipin saat kaynağı bu seramik ailedendir (CSTCE16M0V53-R0); USB çipininki ise iki 22 pF kondansatörlü bir kristaldir (Y1). “Kristalli” sanılan Uno'da saatin dakikalarca şaşmasının nedeni budur.¦In the schematic of the Uno the main chip uses a part of this ceramic family (CSTCE16M0V53-R0), while the USB chip has a crystal with two 22 pF capacitors (Y1). That is why an Uno, believed to be “crystal-controlled”, drifts by minutes.»
+
+«**Yük sığası.** Kristal, veri sayfasındaki C_L ile yüklenince etiketindeki frekansta titreşir:¦**Load capacitance.** A crystal vibrates at the frequency on its label when it sees the C_L from its data sheet:»
+
+:::math
+C_L = C1·C2 / (C1 + C2) + C_S
+«C_L = 18 pF, C_S = 5 pF, C1 = C2:   C1 = 2 × (18 − 5) = 26 pF → 27 pF¦C_L = 18 pF, C_S = 5 pF, C1 = C2:   C1 = 2 × (18 − 5) = 26 pF → 27 pF»
+:::
+
+«Yanlış kondansatör saati öldürmez, kaydırır: çekilebilirliği 45 ppm/pF olan bir kristalde 0,175 pF'lık fark yaklaşık 7,8 ppm, yani günde 0,7 saniyedir (AN2867). Aynı not, osilatörün her koşulda başlaması için kazanç payının en az 5 olmasını ister.¦A wrong capacitor does not kill the clock but shifts it: for a crystal with a pullability of 45 ppm/pF a difference of 0.175 pF means about 7.8 ppm, or 0.7 seconds per day (AN2867). The same note asks for a gain margin of at least 5 so that the oscillator starts under all conditions.»
+
+«**Seri hat payı:** iki tarafın saat farkı toplanır ([seri hattın içi](lesson:05-01-serial-line)). ATmega328P için önerilen en büyük alıcı hatası 8N1'de normal hızda ±%2, `Serial`'in kullandığı çift hızda ±%1,5'tir; ±%10'luk iç RC bunu tutmaz, ±%1'lik ayar tutar.¦**Margin of a serial line:** the errors of both sides add up ([inside the serial line](lesson:05-01-serial-line)). The recommended maximum receiver error of the ATmega328P for 8N1 is ±2 % at normal speed and ±1.5 % at the double speed that `Serial` uses; an internal RC of ±10 % does not meet that, one calibrated to ±1 % does.»
+:::end
+
+:::deep «Baştan sona bir örnek: kendi kartının ppm'ini ölç¦An example from start to end: measure the ppm of your own board»
+«Karta her saniye `millis() / 1000` yazdır, telefonun kronometresini aynı anda başlat ve bir süre sonra ikisini birlikte oku. Kart 3600 s gösterirken telefon 3589 s diyorsa kart hızlıdır:¦Let the board print `millis() / 1000` every second, start the stopwatch of your phone at the same moment, and read both together after a while. If the board shows 3600 s while the phone says 3589 s, the board is fast:»
+
+:::math
+«ppm = (kart − gerçek) / gerçek × 10⁶ = (3600 − 3589) / 3589 × 10⁶ = +3065 ppm¦ppm = (board − true) / true × 10⁶ = (3600 − 3589) / 3589 × 10⁶ = +3065 ppm»
+:::
+
+«Peki bu sayıya ne kadar güvenilir? Düğmeye basışın her iki uçta 0,2 s şaşsın (varsayım). İki bağımsız hata karelerinin toplamıyla birleşir: √(0,2² + 0,2²) = 0,28 s ([belirsizlik](lesson:07-01-uncertainty)). Ölçüm uzadıkça bu aynı 0,28 s daha büyük bir süreye bölünür:¦How far can you trust this number? Let your thumb be off by 0.2 s at each end (assumed). Two independent errors combine by the sum of their squares: √(0.2² + 0.2²) = 0.28 s ([uncertainty](lesson:07-01-uncertainty)). The longer you measure, the larger the time by which the same 0.28 s is divided:»
+
+| «Ölçüm süresi¦Time measured» | «Belirsizlik¦Uncertainty» | «Neye yeter?¦Good enough for» |
+|---|
+| «10 dakika¦10 minutes» | ±471 ppm | «seramik mi, RC mi ayırt etmeye¦telling ceramic from RC» |
+| «1 saat¦1 hour» | ±79 ppm | «Uno'yu düzeltmeye¦correcting an Uno» |
+| «1 gün¦1 day» | «±3,3 ppm¦±3.3 ppm» | «kristali ölçmeye, karşılaştırdığın saat ondan iyiyse¦measuring a crystal, if the clock you compare with is better» |
+
+- «**Neden iki parça?** Yukarıdaki program kısaca `s * PPM / 1000` diye yazılsaydı, 3065 ppm'de çarpım 8 gün sonra `long`'a sığmaz ve saat bir anda 72 dakika atlardı. 5000 ile hata gizli kalır, çünkü derleyici 5000 / 1000'i 5'e kısaltır. Böyle bir hata masada değil, günler sonra görülür; onu ancak büyük sayılarla deneyince bulursun (simülatörde denendi).¦**Why in two parts?** Had the program above been written shortly as `s * PPM / 1000`, the product would no longer fit into a `long` after 8 days at 3065 ppm, and the clock would jump by 72 minutes at once. With 5000 the fault stays hidden, because the compiler shortens 5000 / 1000 to 5. Such a fault shows up not on the desk but days later; you find it only by trying large numbers (tried in the simulator).»
+- «**Düzeltme yaklaşıktır.** 5000 ppm hızlı bir kart için tam çarpan 1 / 1,005 = 0,995025'tir, program 0,995 kullanır. Aradaki 25 ppm günde 2 saniye eder.¦**The correction is an approximation.** For a board that is 5000 ppm fast the exact factor is 1 / 1.005 = 0.995025; the program uses 0.995. The difference of 25 ppm makes 2 seconds per day.»
+- «**Düzeltmenin sınırı sıcaklıktır.** Uno'nun seramik parçası sıcaklıkla ±%0,3, yani ±3000 ppm oynayabilir. Odada 3065 ölçüp düzelttiğin kart, güneşte yine kayar. Kazanç, sabit kısmı atmaktır.¦**The limit of a correction is the temperature.** The ceramic part of the Uno may move by ±0.3 %, or ±3000 ppm, with temperature. A board that you measured at 3065 and corrected in your room drifts again in the sun. What you gain is getting rid of the constant part.»
+- «**Telefon da bir kristalle sayar;** kronometresi kendisi birkaç on ppm şaşabilir. Uno'yu ölçmeye yeter, kristal ölçmeye yetmez: orada iki uçta da ağdan gelen saate bak.¦**The phone counts with a crystal too;** its stopwatch may itself be off by a few tens of ppm. That is good enough for an Uno but not for a crystal: there, look at the time from a network at both ends.»
+- «**Karşılaştırmayı karta yaptırmak** istersen iki `micros()` değerini ağdan gelen saatle eşle; ölçüm kendiliğinden günlerce sürer ([NTP](lesson:10-05-time)).¦**If you would rather let the board do the comparing**, pair two values of `micros()` with the time from a network; the measurement then runs for days by itself ([NTP](lesson:10-05-time)).»
+:::end
+
+:::deep «PLL: kilitli hız artışı ve titreme¦PLL: locked multiplication and jitter»
+«PLL, hızlı bir osilatörü (VCO) frenleyip gazlayan bir döngüdür. VCO'nun çıkışı N'ye bölünür, bölünmüş hâli yavaş ama doğru referansla **karşılaştırılır**; geç kalıyorsa VCO hızlandırılır.¦A PLL is a loop that brakes and accelerates a fast oscillator (VCO). The output of the VCO is divided by N, the result is **compared** with the slow but accurate reference, and if it lags, the VCO is sped up.»
+
+:::svg
+<svg viewBox="0 0 760 250"><rect x="20" y="60" width="120" height="64" rx="8" fill="var(--side)" stroke="var(--live)" stroke-width="2.5"/><text x="80" y="88" text-anchor="middle" fill="var(--ink)" font-size="15" font-weight="600">«kristal¦crystal»</text><text x="80" y="110" text-anchor="middle" fill="var(--dim)" font-size="14">12 MHz</text><rect x="170" y="60" width="120" height="64" rx="8" fill="var(--side)" stroke="var(--accent)" stroke-width="2.5"/><text x="230" y="88" text-anchor="middle" fill="var(--ink)" font-size="15" font-weight="600">«karşılaştır¦compare»</text><text x="230" y="110" text-anchor="middle" fill="var(--dim)" font-size="14">«faz farkı¦phase error»</text><rect x="320" y="60" width="120" height="64" rx="8" fill="var(--side)" stroke="var(--bad)" stroke-width="2.5"/><text x="380" y="88" text-anchor="middle" fill="var(--ink)" font-size="15" font-weight="600">VCO</text><text x="380" y="110" text-anchor="middle" fill="var(--dim)" font-size="14">1500 MHz</text><rect x="480" y="60" width="120" height="64" rx="8" fill="var(--side)" stroke="var(--good)" stroke-width="2.5"/><text x="540" y="88" text-anchor="middle" fill="var(--ink)" font-size="15" font-weight="600">÷ 6 ÷ 2</text><text x="540" y="110" text-anchor="middle" fill="var(--dim)" font-size="14">«son bölücüler¦post dividers»</text><path d="M142 92L166 92" stroke="var(--live)" stroke-width="2.5" fill="none" stroke-linejoin="round" stroke-linecap="round"/><path d="M158.98 95.84L166 92L158.98 88.16" stroke="var(--live)" stroke-width="2.5" fill="none" stroke-linejoin="round" stroke-linecap="round"/><path d="M292 92L316 92" stroke="var(--accent)" stroke-width="2.5" fill="none" stroke-linejoin="round" stroke-linecap="round"/><path d="M308.98 95.84L316 92L308.98 88.16" stroke="var(--accent)" stroke-width="2.5" fill="none" stroke-linejoin="round" stroke-linecap="round"/><path d="M442 92L476 92" stroke="var(--bad)" stroke-width="2.5" fill="none" stroke-linejoin="round" stroke-linecap="round"/><path d="M468.98 95.84L476 92L468.98 88.16" stroke="var(--bad)" stroke-width="2.5" fill="none" stroke-linejoin="round" stroke-linecap="round"/><path d="M602 92L640 92" stroke="var(--good)" stroke-width="2.5" fill="none" stroke-linejoin="round" stroke-linecap="round"/><path d="M632.98 95.84L640 92L632.98 88.16" stroke="var(--good)" stroke-width="2.5" fill="none" stroke-linejoin="round" stroke-linecap="round"/><text x="648" y="88" fill="var(--good)" font-size="17" font-weight="600">125 MHz</text><text x="648" y="110" fill="var(--dim)" font-size="14">«işlemci¦processor»</text><path d="M458 92L458 186L386 186" stroke="var(--bad)" stroke-width="2.5" fill="none" stroke-linejoin="round" stroke-linecap="round"/><rect x="270" y="164" width="116" height="44" rx="8" fill="var(--side)" stroke="var(--bad)" stroke-width="1.5"/><text x="328" y="191" text-anchor="middle" fill="var(--ink)" font-size="15" font-weight="600">÷ 125</text><path d="M270 186L230 186L230 128" stroke="var(--bad)" stroke-width="2.5" fill="none" stroke-linejoin="round" stroke-linecap="round"/><path d="M233.84 135.02L230 128L226.16 135.02" stroke="var(--bad)" stroke-width="2.5" fill="none" stroke-linejoin="round" stroke-linecap="round"/><text x="150" y="180" text-anchor="middle" fill="var(--bad)" font-size="14" font-weight="600">12 MHz</text><text x="150" y="200" text-anchor="middle" fill="var(--dim)" font-size="14">«geri gelen¦fed back»</text><text x="380" y="240" text-anchor="middle" fill="var(--dim)" font-size="14">«iki 12 MHz eşitlenince hız kilitlenir¦when both 12 MHz agree, the speed is locked»</text></svg>
+:::
+
+:::math
+«RP2040:  f = (f_REF / REFDIV) × FBDIV / (PD1 × PD2) = 12 × 125 / (6 × 2) = 125 MHz¦RP2040:  f = (f_REF / REFDIV) × FBDIV / (PD1 × PD2) = 12 × 125 / (6 × 2) = 125 MHz»
+«koşul:  750 MHz ≤ f_VCO ≤ 1600 MHz¦condition:  750 MHz ≤ f_VCO ≤ 1600 MHz»
+:::
+
+- «**Ortalama kristalindir, anlık değildir.** Kilitli PLL'in uzun süreli hatası referansın ppm'idir. Darbeden darbeye ise oynar (titreme). VCO'yu yüksek tutmak titremeyi azaltır, tüketimi artırır; 125 MHz hem 1500/12 hem 750/6 ile elde edilir.¦**The average is that of the crystal, the moment is not.** The long-term error of a locked PLL is the ppm of its reference. From pulse to pulse it varies (jitter). A high VCO lowers the jitter and raises the consumption; 125 MHz can be made as 1500/12 or 750/6.»
+- «**Kesirli bölücü titretir.** RP2040'ta 2,4'e bölmek, üç kez 2'ye iki kez 3'e bölmek demektir; ortalama doğrudur, darbeler eşit değildir. Ses ve ADC saatinde tam sayı oran seç.¦**A fractional divider jitters.** On the RP2040 dividing by 2.4 means dividing by 2 three times and by 3 twice; the average is right, the pulses are not equal. Choose integer ratios for audio and ADC clocks.»
+- «**Saat değişince her şey değişir.** STM32'de 72 MHz'e çıkmadan önce Flash bekleme durumu 2'ye alınır; sıra ters yapılırsa işlemci yanlış komut okur. Uykudan uyanışta PLL yeniden kilitlenene kadar geçen süre [zaman bütçesine](lesson:04-07-time-budget) yazılır.¦**Changing the clock changes everything.** On an STM32 the Flash gets 2 wait states before the clock goes up to 72 MHz; in the wrong order the processor reads wrong instructions. After sleep, the time until the PLL locks again belongs in the [time budget](lesson:04-07-time-budget).»
+- «**Bekçiyi ayrı metronoma bağla:** ATmega328P'nin bekçisi kendi 128 kHz osilatöründen sayar. Ana saat durursa bile çipi yeniden başlatabilir.¦**Give the watchdog its own metronome:** the watchdog of the ATmega328P counts from its own 128 kHz oscillator. It can restart the chip even when the main clock has stopped.»
+:::end
+
+:::deep «Kristal de üşür: saat kristalinin parabolü¦A crystal feels the cold too: the parabola of a watch crystal»
+«Kol saatlerinde ve saat çiplerinde 32 768 Hz'lik, çatal biçimli bir kristal vardır (32 768 = 2¹⁵; on beş kez ikiye bölününce tam 1 Hz olur). Hızı 25 °C dolayında tepe yapar. Daha soğukta da daha sıcakta da **yavaşlar**:¦Watches and clock chips use a crystal of 32,768 Hz in the shape of a tuning fork (32,768 = 2¹⁵; halved fifteen times it gives exactly 1 Hz). Its speed has a peak near 25 °C. In the cold as well as in the heat it goes **slower**:»
+
+:::math
+«Δf/f = −0,034 ppm/°C² × (T − 25 °C)²¦Δf/f = −0.034 ppm/°C² × (T − 25 °C)²»
+«0 °C:   −0,034 × 625 = −21 ppm → günde 1,8 s geri        −10 °C:   −0,034 × 1225 = −42 ppm → günde 3,6 s geri¦0 °C:   −0.034 × 625 = −21 ppm → 1.8 s slow per day        −10 °C:   −0.034 × 1225 = −42 ppm → 3.6 s slow per day»
+:::
+
+:::svg
+<svg viewBox="0 0 760 270">
+<path d="M90 24V226H720M84 32l6-8 6 8" stroke="var(--dim)" stroke-width="2" fill="none"/>
+<path d="M90 50H720M90 130H720M90 210H720" stroke="var(--line)" stroke-width="1.5" stroke-dasharray="4 5"/>
+<path d="M130 222Q400 -122 670 222" stroke="var(--accent)" stroke-width="3.5" fill="none"/>
+<g fill="var(--good)"><circle cx="400" cy="50" r="6"/></g><g fill="var(--bad)"><circle cx="250" cy="103" r="6"/><circle cx="190" cy="154" r="6"/></g>
+<g fill="var(--dim)" font-size="14" text-anchor="end"><text x="80" y="55">0</text><text x="80" y="135">−32</text><text x="80" y="215">−64</text></g><text x="98" y="36" fill="var(--dim)" font-size="14">ppm</text>
+<g fill="var(--dim)" font-size="14" text-anchor="middle"><text x="130" y="246">−20</text><text x="250" y="246">0</text><text x="400" y="246">25</text><text x="550" y="246">50</text><text x="670" y="246">70 °C</text></g>
+<g font-size="14" fill="var(--ink)"><text x="400" y="38" text-anchor="middle">«kolda: en hızlı¦on your wrist: fastest»</text><text x="266" y="118">«kışın balkonda, 0 °C: −21 ppm¦on a winter balcony, 0 °C: −21 ppm»</text><text x="206" y="168">−10 °C: −42 ppm</text></g>
+</svg>
+:::
+
+- «**Oda için ayarlanan saat her mevsim geri kalır.** İki yön birbirini götürmez, çünkü parabolün iki kolu da aşağı bakar. Dışarıda duran bir kayıt cihazı bir kışta dakikalarca geri kalabilir: 90 gün × 1,8 s = 162 s.¦**A clock set for the room loses in every season.** The two directions do not cancel, because both arms of the parabola point down. A logger that stays outdoors may lose minutes in one winter: 90 days × 1.8 s = 162 s.»
+- «**Düzeltmesi hesaplanabilir:** sıcaklığı ölçüp parabolden kaybı bul ve ekle. Sıcaklık düzeltmeli saat çiplerinin (TCXO) içeride yaptığı budur.¦**It can be calculated away:** measure the temperature, find the loss from the parabola, and add it. That is what clock chips with temperature compensation (TCXO) do inside.»
+- «**Katsayı da ölçüm işidir:** örnek veri sayfası −0,034 ± 0,006 ppm/°C², tepe noktası için 25 ± 5 °C verir. Bir kristalde bu, 0 °C'de −11 ile −36 ppm arası demektir.¦**The coefficient is a matter of measurement too:** the example data sheet gives −0.034 ± 0.006 ppm/°C² and 25 ± 5 °C for the peak. For a given crystal that means anything between −11 and −36 ppm at 0 °C.»
+:::end
+
+:::deep «Yavaş metronom daha az yer: hız, akım ve başka kartlar¦A slower metronome eats less: speed, current and other boards»
+«Saat, tüketimi de belirler: her darbede çip içindeki sayısız küçük kondansatör dolup boşalır. ATmega328P'nin veri sayfası 8 MHz ve 5 V için tipik 5,2 mA, 4 MHz ve 3 V için 1,7 mA, 1 MHz ve 2 V için 0,3 mA verir (yalnız çip, kart değil). Uno'da saati program çalışırken bölebilirsin:¦The clock also sets the consumption: at every pulse countless tiny capacitors charge and discharge. The data sheet of the ATmega328P gives typically 5.2 mA at 8 MHz and 5 V, 1.7 mA at 4 MHz and 3 V, and 0.3 mA at 1 MHz and 2 V (the chip alone, not the board). On an Uno you can divide the clock while the program runs:»
+
+```
+#include <avr/power.h>
+clock_prescale_set(clock_div_8);      // 16 MHz -> 2 MHz
+delay(100);                           // really takes 800 ms now
+clock_prescale_set(clock_div_1);
+```
+
+«Bölünce **her şey** yavaşlar: `delay(100)` 800 ms sürer, `millis` sekizde bir hızda sayar, 9600 baud 1200 olur. Programın kendisi bunu fark edemez; 100 ms'yi yine 100 ms sanır. Yavaş saat daha düşük gerilime de izin verir (2,7 V'ta en çok 10 MHz, [neden](lesson:06-04-boot)); pilin gerilimi düştüyse saati geri hızlandırma. Uzun beklemede saati bölmek yerine [uyutmak](lesson:11-06-battery) çoğu zaman daha çok kazandırır.¦After that **everything** is slower: `delay(100)` takes 800 ms, `millis` counts at an eighth of its speed, 9600 baud become 1200. The program itself cannot notice; it still takes 100 ms for 100 ms. A slower clock also allows a lower voltage (10 MHz at most at 2.7 V, [why](lesson:06-04-boot)); do not speed it up again when the battery has run down. For long waits putting the chip to [sleep](lesson:11-06-battery) usually saves more than dividing the clock.»
+
+| | «Açılışta¦At start-up» | «Doğru kaynak¦Accurate source» | «Yavaş ve az tüketen¦Slow and frugal» |
+|---|
+| «Uno¦Uno» | «16 MHz seramik¦16 MHz ceramic» | — | «bekçinin 128 kHz'i¦128 kHz of the watchdog» |
+| RP2040 | «ROSC, 6,5 MHz (1,8 – 12 MHz arası)¦ROSC, 6.5 MHz (between 1.8 and 12 MHz)» | «12 MHz kristal + PLL¦12 MHz crystal + PLL» | «ROSC, bölünmüş¦ROSC, divided» |
+| STM32F103 | «HSI, 8 MHz RC¦HSI, 8 MHz RC» | «HSE kristal + PLL; takvim için 32 768 Hz¦HSE crystal + PLL; 32,768 Hz for the calendar» | «LSI, 40 kHz (30 – 60 kHz arası)¦LSI, 40 kHz (between 30 and 60 kHz)» |
+| ESP32 | «kristal¦crystal» | «40 MHz kristal (WiFi için şart)¦40 MHz crystal (required for WiFi)» | «150 kHz RC ya da 32 768 Hz kristal¦150 kHz RC or a 32,768 Hz crystal» |
+
+«Ortak düzen şudur: kaba bir RC ile hemen uyan, kristal oturunca ona geç, uykuda yine kabasına dön. Bir ESP32 bu yüzden derin uykuda zamanı kaydırabilir: RC'nin hızı sıcaklıkla değişir. Uzun uykuda ya dışarıya 32 768 Hz'lik kristal eklenir ya da uyanınca saat ağdan düzeltilir.¦The common pattern: wake up at once on a rough RC, change to the crystal when it has settled, go back to the rough one for sleep. That is why the time of an ESP32 may drift in deep sleep: the speed of the RC changes with temperature. For long sleep either add a 32,768 Hz crystal or correct the clock from a network after waking up.»
+:::end
+
+:::deep «Alıştırmalar ve yanıtları¦Exercises and answers»
+«**Orta.** Duvar saatin 30 günde 1 dakika geri kaldı. Kaç ppm'dir, işareti nedir? Bu bir seramik parça olabilir mi?¦**Middle.** Your wall clock lost 1 minute in 30 days. How many ppm is that, and with which sign? Could it be a ceramic part?»
+
+:::math
+−60 s / (30 × 86 400 s) × 10⁶ = −23«,¦.»1 ppm
+:::
+
+«**Yanıt.** Kristaldir; seramik parça binlerce ppm şaşar. Parça toleransı (±20 ppm) büyük bölümünü, sıcaklık gerisini açıklayabilir.¦**Answer.** It is a crystal; a ceramic part is off by thousands of ppm. The tolerance of the part (±20 ppm) can explain most of it, the temperature the rest.»
+
+«**Zor.** RP2040'ın USB'si tam 48 MHz ister. 12 MHz'lik kristalden hangi PLL ayarlarıyla elde edilir? Kurallar: FBDIV 16 – 320, VCO 750 – 1600 MHz, iki son bölücü 1 – 7. Elle deneme; aramayı karta yaptır.¦**Hard.** The USB of the RP2040 needs exactly 48 MHz. Which PLL settings make it from a 12 MHz crystal? The rules: FBDIV 16 to 320, VCO 750 to 1600 MHz, both post dividers 1 to 7. Do not try by hand; let the board search.»
+
+:::run
+void setup() {
+  Serial.begin(9600);
+  for (int feedback = 16; feedback <= 320; feedback++) {
+    int vco = 12 * feedback;
+    if (vco < 750 || vco > 1600) continue;            // «VCO'nun çalışma aralığı¦the range of the VCO»
+    for (int a = 7; a >= 1; a--) {
+      for (int b = a; b >= 1; b--) {                   // «büyük olan önce¦the larger one first»
+        if (vco != 48 * a * b) continue;
+        Serial.print("VCO "); Serial.print(vco);
+        Serial.print(" = 12 x "); Serial.print(feedback);
+        Serial.print("   / "); Serial.print(a);
+        Serial.print(" / "); Serial.println(b);
+      }
+    }
+  }
+}
+
+void loop() {
+}
+:::
+
+«**Yanıt.** Sekiz çözüm vardır: 768'den (4 × 4) 1440'a (6 × 5) kadar. Hepsi tam 48 MHz verir. En yüksek VCO en az titremeyi, en düşüğü en az tüketimi getirir; veri sayfasının kendi örnekleri de bu iki uçtur (FBDIV 120 ve 64).¦**Answer.** There are eight solutions, from 768 (4 × 4) to 1440 (6 × 5). All give exactly 48 MHz. The highest VCO brings the least jitter, the lowest the least consumption; the examples in the data sheet are these two ends (FBDIV 120 and 64).»
+:::end
+
+:::sources
+- Microchip, *ATmega48A/PA/88A/PA/168A/PA/328/P Data Sheet*, DS40002061B, «bölüm 9 (saat, CLKPR), 11.8 (bekçi), Tablo 20-2 ve 20-3 (baud hatası), 29.2 (tüketim), 29.3 (gerilim ve hız), Tablo 29-9 (iç RC)¦sections 9 (clocks, CLKPR), 11.8 (watchdog), Tables 20-2 and 20-3 (baud error), 29.2 (consumption), 29.3 (voltage and speed), Table 29-9 (internal RC)» <https://ww1.microchip.com/downloads/en/DeviceDoc/ATmega48A-PA-88A-PA-168A-PA-328-P-DS-DS40002061B.pdf>
+- Murata, *Specification of Piezoelectric Ceramic Resonator CSTCE16M0V53A-R0*, JGC42-4601, «bölüm 4¦section 4» <https://nonprod.docs.rs-online.com/9dbe/0900766b811e07d5.pdf>
+- Abracon, *ABLS, HC/49US SMD Crystal*, «tolerans ve kararlılık¦tolerance and stability» <https://abracon.com/Resonators/ABLS.pdf>
+- STMicroelectronics, *AN2867: Oscillator design guide*, «bölüm 3 (yük sığası, kazanç payı, çekilebilirlik)¦section 3 (load capacitance, gain margin, pullability)» <https://www.st.com/resource/en/application_note/an2867-oscillator-design-guide-for-stm8afals-stm32-mcus-and-mpus-stmicroelectronics.pdf>
+- STMicroelectronics, *STM32F103x8/xB*, DS5319, «Tablo 24 (HSI), 25 (LSI), bölüm 5.3.5¦Tables 24 (HSI), 25 (LSI), section 5.3.5» <https://www.st.com/resource/en/datasheet/stm32f103c8.pdf>
+- Raspberry Pi, *RP2040 Datasheet*, «bölüm 2.15.3.3 (bölücü), 2.17 (ROSC), 2.18 (PLL)¦sections 2.15.3.3 (divider), 2.17 (ROSC), 2.18 (PLL)» <https://datasheets.raspberrypi.com/rp2040/rp2040-datasheet.pdf>
+- Espressif, *ESP32 Series Datasheet*, «bölüm 4.2 (saat kaynakları)¦section 4.2 (clock sources)» <https://www.espressif.com/sites/default/files/documentation/esp32_datasheet_en.pdf>
+- Espressif, *ESP-IDF Programming Guide*, “System Time”, «RC osilatörün kayması¦drift of the RC oscillator» <https://docs.espressif.com/projects/esp-idf/en/stable/esp32/api-reference/system/system_time.html>
+- Abracon, *AB26T, Tuning Fork Crystal*, «sıcaklık katsayısı, tepe noktası¦temperature coefficient, turn-over temperature» <https://abracon.com/Resonators/AB26T.pdf>
+- Arduino, *UNO Rev3 Schematic*, A000066 <https://docs.arduino.cc/resources/schematics/A000066-schematics.pdf>
+:::

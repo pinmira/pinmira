@@ -1,0 +1,356 @@
+track: signals
+title: «Modeli karta sığdırmak¦Fitting a model onto the board»
+goal: «Bir sinir ağını 8 bite indirebilir, kaplayacağı yeri ve süreyi önceden hesaplayabilirsin.¦You can reduce a neural network to 8 bits and work out beforehand how much space and time it needs.»
+minutes: 18
+words: «Niceleme¦Quantization» = «Küsuratlı sayıları az sayıda basamağa yuvarlamak¦Rounding numbers with a fraction to a small set of steps»; «Çıkarım¦Inference» = «Eğitilmiş modelin yeni bir ölçüme cevap vermesi¦A trained model answering for a new measurement»; Flash = «Kartın kalıcı belleği; ağırlıklar burada durur¦The lasting memory of the board, where the weights are kept»; RAM = «Kartın çalışma belleği; ara sonuçlar burada durur¦The working memory, where intermediate results are kept»
+---
+«Tatile küçük bir bavulla gidiyorsun. Kazağın tam ölçüsü değil, bavula **sığması** önemli. Her giysiyi biraz katlarsan hepsi girer. Bir modeli karta sığdırmak da böyledir: ağırlıkları biraz **yuvarlarız**. Doğru yapılırsa kararlar neredeyse hiç değişmez.¦You go on holiday with a small suitcase. What matters is not the exact shape of your jumper but that it **fits**. Fold every piece a little and everything goes in. Fitting a model onto a board is like that: we **round** the weights a little. Done properly, the decisions hardly change at all.»
+
+:::svg
+<svg viewBox="0 0 760 176"><text x="380" y="22" text-anchor="middle" fill="var(--ink)" font-size="14">«cetvelde yalnız 255 çentik var: her ağırlık en yakın çentiğe gider¦the ruler has only 255 notches: every weight moves to the nearest one»</text><path d="M40 112L720 112" fill="none" stroke="var(--ink)" stroke-width="2"/><path d="M47.9 112L47.9 119" fill="none" stroke="var(--dim)" stroke-width="1"/><path d="M50.5 112L50.5 119" fill="none" stroke="var(--dim)" stroke-width="1"/><path d="M53.1 112L53.1 119" fill="none" stroke="var(--dim)" stroke-width="1"/><path d="M55.7 112L55.7 119" fill="none" stroke="var(--dim)" stroke-width="1"/><path d="M58.3 112L58.3 119" fill="none" stroke="var(--dim)" stroke-width="1"/><path d="M60.9 112L60.9 119" fill="none" stroke="var(--dim)" stroke-width="1"/><path d="M63.6 112L63.6 119" fill="none" stroke="var(--dim)" stroke-width="1"/><path d="M66.2 112L66.2 126" fill="none" stroke="var(--dim)" stroke-width="1"/><path d="M68.8 112L68.8 119" fill="none" stroke="var(--dim)" stroke-width="1"/><path d="M71.4 112L71.4 119" fill="none" stroke="var(--dim)" stroke-width="1"/><path d="M74 112L74 119" fill="none" stroke="var(--dim)" stroke-width="1"/><path d="M76.6 112L76.6 119" fill="none" stroke="var(--dim)" stroke-width="1"/><path d="M79.2 112L79.2 119" fill="none" stroke="var(--dim)" stroke-width="1"/><path d="M81.9 112L81.9 119" fill="none" stroke="var(--dim)" stroke-width="1"/><path d="M84.5 112L84.5 119" fill="none" stroke="var(--dim)" stroke-width="1"/><path d="M87.1 112L87.1 119" fill="none" stroke="var(--dim)" stroke-width="1"/><path d="M89.7 112L89.7 119" fill="none" stroke="var(--dim)" stroke-width="1"/><path d="M92.3 112L92.3 126" fill="none" stroke="var(--dim)" stroke-width="1"/><path d="M94.9 112L94.9 119" fill="none" stroke="var(--dim)" stroke-width="1"/><path d="M97.5 112L97.5 119" fill="none" stroke="var(--dim)" stroke-width="1"/><path d="M100.2 112L100.2 119" fill="none" stroke="var(--dim)" stroke-width="1"/><path d="M102.8 112L102.8 119" fill="none" stroke="var(--dim)" stroke-width="1"/><path d="M105.4 112L105.4 119" fill="none" stroke="var(--dim)" stroke-width="1"/><path d="M108 112L108 119" fill="none" stroke="var(--dim)" stroke-width="1"/><path d="M110.6 112L110.6 119" fill="none" stroke="var(--dim)" stroke-width="1"/><path d="M113.2 112L113.2 119" fill="none" stroke="var(--dim)" stroke-width="1"/><path d="M115.9 112L115.9 119" fill="none" stroke="var(--dim)" stroke-width="1"/><path d="M118.5 112L118.5 126" fill="none" stroke="var(--dim)" stroke-width="1"/><path d="M121.1 112L121.1 119" fill="none" stroke="var(--dim)" stroke-width="1"/><path d="M123.7 112L123.7 119" fill="none" stroke="var(--dim)" stroke-width="1"/><path d="M126.3 112L126.3 119" fill="none" stroke="var(--dim)" stroke-width="1"/><path d="M128.9 112L128.9 119" fill="none" stroke="var(--dim)" stroke-width="1"/><path d="M131.5 112L131.5 119" fill="none" stroke="var(--dim)" stroke-width="1"/><path d="M134.2 112L134.2 119" fill="none" stroke="var(--dim)" stroke-width="1"/><path d="M136.8 112L136.8 119" fill="none" stroke="var(--dim)" stroke-width="1"/><path d="M139.4 112L139.4 119" fill="none" stroke="var(--dim)" stroke-width="1"/><path d="M142 112L142 119" fill="none" stroke="var(--dim)" stroke-width="1"/><path d="M144.6 112L144.6 126" fill="none" stroke="var(--dim)" stroke-width="1"/><path d="M147.2 112L147.2 119" fill="none" stroke="var(--dim)" stroke-width="1"/><path d="M149.9 112L149.9 119" fill="none" stroke="var(--dim)" stroke-width="1"/><path d="M152.5 112L152.5 119" fill="none" stroke="var(--dim)" stroke-width="1"/><path d="M155.1 112L155.1 119" fill="none" stroke="var(--dim)" stroke-width="1"/><path d="M157.7 112L157.7 119" fill="none" stroke="var(--dim)" stroke-width="1"/><path d="M160.3 112L160.3 119" fill="none" stroke="var(--dim)" stroke-width="1"/><path d="M162.9 112L162.9 119" fill="none" stroke="var(--dim)" stroke-width="1"/><path d="M165.5 112L165.5 119" fill="none" stroke="var(--dim)" stroke-width="1"/><path d="M168.2 112L168.2 119" fill="none" stroke="var(--dim)" stroke-width="1"/><path d="M170.8 112L170.8 126" fill="none" stroke="var(--dim)" stroke-width="1"/><path d="M173.4 112L173.4 119" fill="none" stroke="var(--dim)" stroke-width="1"/><path d="M176 112L176 119" fill="none" stroke="var(--dim)" stroke-width="1"/><path d="M178.6 112L178.6 119" fill="none" stroke="var(--dim)" stroke-width="1"/><path d="M181.2 112L181.2 119" fill="none" stroke="var(--dim)" stroke-width="1"/><path d="M183.9 112L183.9 119" fill="none" stroke="var(--dim)" stroke-width="1"/><path d="M186.5 112L186.5 119" fill="none" stroke="var(--dim)" stroke-width="1"/><path d="M189.1 112L189.1 119" fill="none" stroke="var(--dim)" stroke-width="1"/><path d="M191.7 112L191.7 119" fill="none" stroke="var(--dim)" stroke-width="1"/><path d="M194.3 112L194.3 119" fill="none" stroke="var(--dim)" stroke-width="1"/><path d="M196.9 112L196.9 126" fill="none" stroke="var(--dim)" stroke-width="1"/><path d="M199.5 112L199.5 119" fill="none" stroke="var(--dim)" stroke-width="1"/><path d="M202.2 112L202.2 119" fill="none" stroke="var(--dim)" stroke-width="1"/><path d="M204.8 112L204.8 119" fill="none" stroke="var(--dim)" stroke-width="1"/><path d="M207.4 112L207.4 119" fill="none" stroke="var(--dim)" stroke-width="1"/><path d="M210 112L210 119" fill="none" stroke="var(--dim)" stroke-width="1"/><path d="M212.6 112L212.6 119" fill="none" stroke="var(--dim)" stroke-width="1"/><path d="M215.2 112L215.2 119" fill="none" stroke="var(--dim)" stroke-width="1"/><path d="M217.9 112L217.9 119" fill="none" stroke="var(--dim)" stroke-width="1"/><path d="M220.5 112L220.5 119" fill="none" stroke="var(--dim)" stroke-width="1"/><path d="M223.1 112L223.1 126" fill="none" stroke="var(--dim)" stroke-width="1"/><path d="M225.7 112L225.7 119" fill="none" stroke="var(--dim)" stroke-width="1"/><path d="M228.3 112L228.3 119" fill="none" stroke="var(--dim)" stroke-width="1"/><path d="M230.9 112L230.9 119" fill="none" stroke="var(--dim)" stroke-width="1"/><path d="M233.5 112L233.5 119" fill="none" stroke="var(--dim)" stroke-width="1"/><path d="M236.2 112L236.2 119" fill="none" stroke="var(--dim)" stroke-width="1"/><path d="M238.8 112L238.8 119" fill="none" stroke="var(--dim)" stroke-width="1"/><path d="M241.4 112L241.4 119" fill="none" stroke="var(--dim)" stroke-width="1"/><path d="M244 112L244 119" fill="none" stroke="var(--dim)" stroke-width="1"/><path d="M246.6 112L246.6 119" fill="none" stroke="var(--dim)" stroke-width="1"/><path d="M249.2 112L249.2 126" fill="none" stroke="var(--dim)" stroke-width="1"/><path d="M251.9 112L251.9 119" fill="none" stroke="var(--dim)" stroke-width="1"/><path d="M254.5 112L254.5 119" fill="none" stroke="var(--dim)" stroke-width="1"/><path d="M257.1 112L257.1 119" fill="none" stroke="var(--dim)" stroke-width="1"/><path d="M259.7 112L259.7 119" fill="none" stroke="var(--dim)" stroke-width="1"/><path d="M262.3 112L262.3 119" fill="none" stroke="var(--dim)" stroke-width="1"/><path d="M264.9 112L264.9 119" fill="none" stroke="var(--dim)" stroke-width="1"/><path d="M267.5 112L267.5 119" fill="none" stroke="var(--dim)" stroke-width="1"/><path d="M270.2 112L270.2 119" fill="none" stroke="var(--dim)" stroke-width="1"/><path d="M272.8 112L272.8 119" fill="none" stroke="var(--dim)" stroke-width="1"/><path d="M275.4 112L275.4 126" fill="none" stroke="var(--dim)" stroke-width="1"/><path d="M278 112L278 119" fill="none" stroke="var(--dim)" stroke-width="1"/><path d="M280.6 112L280.6 119" fill="none" stroke="var(--dim)" stroke-width="1"/><path d="M283.2 112L283.2 119" fill="none" stroke="var(--dim)" stroke-width="1"/><path d="M285.8 112L285.8 119" fill="none" stroke="var(--dim)" stroke-width="1"/><path d="M288.5 112L288.5 119" fill="none" stroke="var(--dim)" stroke-width="1"/><path d="M291.1 112L291.1 119" fill="none" stroke="var(--dim)" stroke-width="1"/><path d="M293.7 112L293.7 119" fill="none" stroke="var(--dim)" stroke-width="1"/><path d="M296.3 112L296.3 119" fill="none" stroke="var(--dim)" stroke-width="1"/><path d="M298.9 112L298.9 119" fill="none" stroke="var(--dim)" stroke-width="1"/><path d="M301.5 112L301.5 126" fill="none" stroke="var(--dim)" stroke-width="1"/><path d="M304.2 112L304.2 119" fill="none" stroke="var(--dim)" stroke-width="1"/><path d="M306.8 112L306.8 119" fill="none" stroke="var(--dim)" stroke-width="1"/><path d="M309.4 112L309.4 119" fill="none" stroke="var(--dim)" stroke-width="1"/><path d="M312 112L312 119" fill="none" stroke="var(--dim)" stroke-width="1"/><path d="M314.6 112L314.6 119" fill="none" stroke="var(--dim)" stroke-width="1"/><path d="M317.2 112L317.2 119" fill="none" stroke="var(--dim)" stroke-width="1"/><path d="M319.8 112L319.8 119" fill="none" stroke="var(--dim)" stroke-width="1"/><path d="M322.5 112L322.5 119" fill="none" stroke="var(--dim)" stroke-width="1"/><path d="M325.1 112L325.1 119" fill="none" stroke="var(--dim)" stroke-width="1"/><path d="M327.7 112L327.7 126" fill="none" stroke="var(--dim)" stroke-width="1"/><path d="M330.3 112L330.3 119" fill="none" stroke="var(--dim)" stroke-width="1"/><path d="M332.9 112L332.9 119" fill="none" stroke="var(--dim)" stroke-width="1"/><path d="M335.5 112L335.5 119" fill="none" stroke="var(--dim)" stroke-width="1"/><path d="M338.2 112L338.2 119" fill="none" stroke="var(--dim)" stroke-width="1"/><path d="M340.8 112L340.8 119" fill="none" stroke="var(--dim)" stroke-width="1"/><path d="M343.4 112L343.4 119" fill="none" stroke="var(--dim)" stroke-width="1"/><path d="M346 112L346 119" fill="none" stroke="var(--dim)" stroke-width="1"/><path d="M348.6 112L348.6 119" fill="none" stroke="var(--dim)" stroke-width="1"/><path d="M351.2 112L351.2 119" fill="none" stroke="var(--dim)" stroke-width="1"/><path d="M353.8 112L353.8 126" fill="none" stroke="var(--dim)" stroke-width="1"/><path d="M356.5 112L356.5 119" fill="none" stroke="var(--dim)" stroke-width="1"/><path d="M359.1 112L359.1 119" fill="none" stroke="var(--dim)" stroke-width="1"/><path d="M361.7 112L361.7 119" fill="none" stroke="var(--dim)" stroke-width="1"/><path d="M364.3 112L364.3 119" fill="none" stroke="var(--dim)" stroke-width="1"/><path d="M366.9 112L366.9 119" fill="none" stroke="var(--dim)" stroke-width="1"/><path d="M369.5 112L369.5 119" fill="none" stroke="var(--dim)" stroke-width="1"/><path d="M372.2 112L372.2 119" fill="none" stroke="var(--dim)" stroke-width="1"/><path d="M374.8 112L374.8 119" fill="none" stroke="var(--dim)" stroke-width="1"/><path d="M377.4 112L377.4 119" fill="none" stroke="var(--dim)" stroke-width="1"/><path d="M380 112L380 126" fill="none" stroke="var(--dim)" stroke-width="1"/><path d="M382.6 112L382.6 119" fill="none" stroke="var(--dim)" stroke-width="1"/><path d="M385.2 112L385.2 119" fill="none" stroke="var(--dim)" stroke-width="1"/><path d="M387.8 112L387.8 119" fill="none" stroke="var(--dim)" stroke-width="1"/><path d="M390.5 112L390.5 119" fill="none" stroke="var(--dim)" stroke-width="1"/><path d="M393.1 112L393.1 119" fill="none" stroke="var(--dim)" stroke-width="1"/><path d="M395.7 112L395.7 119" fill="none" stroke="var(--dim)" stroke-width="1"/><path d="M398.3 112L398.3 119" fill="none" stroke="var(--dim)" stroke-width="1"/><path d="M400.9 112L400.9 119" fill="none" stroke="var(--dim)" stroke-width="1"/><path d="M403.5 112L403.5 119" fill="none" stroke="var(--dim)" stroke-width="1"/><path d="M406.2 112L406.2 126" fill="none" stroke="var(--dim)" stroke-width="1"/><path d="M408.8 112L408.8 119" fill="none" stroke="var(--dim)" stroke-width="1"/><path d="M411.4 112L411.4 119" fill="none" stroke="var(--dim)" stroke-width="1"/><path d="M414 112L414 119" fill="none" stroke="var(--dim)" stroke-width="1"/><path d="M416.6 112L416.6 119" fill="none" stroke="var(--dim)" stroke-width="1"/><path d="M419.2 112L419.2 119" fill="none" stroke="var(--dim)" stroke-width="1"/><path d="M421.8 112L421.8 119" fill="none" stroke="var(--dim)" stroke-width="1"/><path d="M424.5 112L424.5 119" fill="none" stroke="var(--dim)" stroke-width="1"/><path d="M427.1 112L427.1 119" fill="none" stroke="var(--dim)" stroke-width="1"/><path d="M429.7 112L429.7 119" fill="none" stroke="var(--dim)" stroke-width="1"/><path d="M432.3 112L432.3 126" fill="none" stroke="var(--dim)" stroke-width="1"/><path d="M434.9 112L434.9 119" fill="none" stroke="var(--dim)" stroke-width="1"/><path d="M437.5 112L437.5 119" fill="none" stroke="var(--dim)" stroke-width="1"/><path d="M440.2 112L440.2 119" fill="none" stroke="var(--dim)" stroke-width="1"/><path d="M442.8 112L442.8 119" fill="none" stroke="var(--dim)" stroke-width="1"/><path d="M445.4 112L445.4 119" fill="none" stroke="var(--dim)" stroke-width="1"/><path d="M448 112L448 119" fill="none" stroke="var(--dim)" stroke-width="1"/><path d="M450.6 112L450.6 119" fill="none" stroke="var(--dim)" stroke-width="1"/><path d="M453.2 112L453.2 119" fill="none" stroke="var(--dim)" stroke-width="1"/><path d="M455.8 112L455.8 119" fill="none" stroke="var(--dim)" stroke-width="1"/><path d="M458.5 112L458.5 126" fill="none" stroke="var(--dim)" stroke-width="1"/><path d="M461.1 112L461.1 119" fill="none" stroke="var(--dim)" stroke-width="1"/><path d="M463.7 112L463.7 119" fill="none" stroke="var(--dim)" stroke-width="1"/><path d="M466.3 112L466.3 119" fill="none" stroke="var(--dim)" stroke-width="1"/><path d="M468.9 112L468.9 119" fill="none" stroke="var(--dim)" stroke-width="1"/><path d="M471.5 112L471.5 119" fill="none" stroke="var(--dim)" stroke-width="1"/><path d="M474.2 112L474.2 119" fill="none" stroke="var(--dim)" stroke-width="1"/><path d="M476.8 112L476.8 119" fill="none" stroke="var(--dim)" stroke-width="1"/><path d="M479.4 112L479.4 119" fill="none" stroke="var(--dim)" stroke-width="1"/><path d="M482 112L482 119" fill="none" stroke="var(--dim)" stroke-width="1"/><path d="M484.6 112L484.6 126" fill="none" stroke="var(--dim)" stroke-width="1"/><path d="M487.2 112L487.2 119" fill="none" stroke="var(--dim)" stroke-width="1"/><path d="M489.8 112L489.8 119" fill="none" stroke="var(--dim)" stroke-width="1"/><path d="M492.5 112L492.5 119" fill="none" stroke="var(--dim)" stroke-width="1"/><path d="M495.1 112L495.1 119" fill="none" stroke="var(--dim)" stroke-width="1"/><path d="M497.7 112L497.7 119" fill="none" stroke="var(--dim)" stroke-width="1"/><path d="M500.3 112L500.3 119" fill="none" stroke="var(--dim)" stroke-width="1"/><path d="M502.9 112L502.9 119" fill="none" stroke="var(--dim)" stroke-width="1"/><path d="M505.5 112L505.5 119" fill="none" stroke="var(--dim)" stroke-width="1"/><path d="M508.1 112L508.1 119" fill="none" stroke="var(--dim)" stroke-width="1"/><path d="M510.8 112L510.8 126" fill="none" stroke="var(--dim)" stroke-width="1"/><path d="M513.4 112L513.4 119" fill="none" stroke="var(--dim)" stroke-width="1"/><path d="M516 112L516 119" fill="none" stroke="var(--dim)" stroke-width="1"/><path d="M518.6 112L518.6 119" fill="none" stroke="var(--dim)" stroke-width="1"/><path d="M521.2 112L521.2 119" fill="none" stroke="var(--dim)" stroke-width="1"/><path d="M523.8 112L523.8 119" fill="none" stroke="var(--dim)" stroke-width="1"/><path d="M526.5 112L526.5 119" fill="none" stroke="var(--dim)" stroke-width="1"/><path d="M529.1 112L529.1 119" fill="none" stroke="var(--dim)" stroke-width="1"/><path d="M531.7 112L531.7 119" fill="none" stroke="var(--dim)" stroke-width="1"/><path d="M534.3 112L534.3 119" fill="none" stroke="var(--dim)" stroke-width="1"/><path d="M536.9 112L536.9 126" fill="none" stroke="var(--dim)" stroke-width="1"/><path d="M539.5 112L539.5 119" fill="none" stroke="var(--dim)" stroke-width="1"/><path d="M542.1 112L542.1 119" fill="none" stroke="var(--dim)" stroke-width="1"/><path d="M544.8 112L544.8 119" fill="none" stroke="var(--dim)" stroke-width="1"/><path d="M547.4 112L547.4 119" fill="none" stroke="var(--dim)" stroke-width="1"/><path d="M550 112L550 119" fill="none" stroke="var(--dim)" stroke-width="1"/><path d="M552.6 112L552.6 119" fill="none" stroke="var(--dim)" stroke-width="1"/><path d="M555.2 112L555.2 119" fill="none" stroke="var(--dim)" stroke-width="1"/><path d="M557.8 112L557.8 119" fill="none" stroke="var(--dim)" stroke-width="1"/><path d="M560.5 112L560.5 119" fill="none" stroke="var(--dim)" stroke-width="1"/><path d="M563.1 112L563.1 126" fill="none" stroke="var(--dim)" stroke-width="1"/><path d="M565.7 112L565.7 119" fill="none" stroke="var(--dim)" stroke-width="1"/><path d="M568.3 112L568.3 119" fill="none" stroke="var(--dim)" stroke-width="1"/><path d="M570.9 112L570.9 119" fill="none" stroke="var(--dim)" stroke-width="1"/><path d="M573.5 112L573.5 119" fill="none" stroke="var(--dim)" stroke-width="1"/><path d="M576.1 112L576.1 119" fill="none" stroke="var(--dim)" stroke-width="1"/><path d="M578.8 112L578.8 119" fill="none" stroke="var(--dim)" stroke-width="1"/><path d="M581.4 112L581.4 119" fill="none" stroke="var(--dim)" stroke-width="1"/><path d="M584 112L584 119" fill="none" stroke="var(--dim)" stroke-width="1"/><path d="M586.6 112L586.6 119" fill="none" stroke="var(--dim)" stroke-width="1"/><path d="M589.2 112L589.2 126" fill="none" stroke="var(--dim)" stroke-width="1"/><path d="M591.8 112L591.8 119" fill="none" stroke="var(--dim)" stroke-width="1"/><path d="M594.5 112L594.5 119" fill="none" stroke="var(--dim)" stroke-width="1"/><path d="M597.1 112L597.1 119" fill="none" stroke="var(--dim)" stroke-width="1"/><path d="M599.7 112L599.7 119" fill="none" stroke="var(--dim)" stroke-width="1"/><path d="M602.3 112L602.3 119" fill="none" stroke="var(--dim)" stroke-width="1"/><path d="M604.9 112L604.9 119" fill="none" stroke="var(--dim)" stroke-width="1"/><path d="M607.5 112L607.5 119" fill="none" stroke="var(--dim)" stroke-width="1"/><path d="M610.1 112L610.1 119" fill="none" stroke="var(--dim)" stroke-width="1"/><path d="M612.8 112L612.8 119" fill="none" stroke="var(--dim)" stroke-width="1"/><path d="M615.4 112L615.4 126" fill="none" stroke="var(--dim)" stroke-width="1"/><path d="M618 112L618 119" fill="none" stroke="var(--dim)" stroke-width="1"/><path d="M620.6 112L620.6 119" fill="none" stroke="var(--dim)" stroke-width="1"/><path d="M623.2 112L623.2 119" fill="none" stroke="var(--dim)" stroke-width="1"/><path d="M625.8 112L625.8 119" fill="none" stroke="var(--dim)" stroke-width="1"/><path d="M628.5 112L628.5 119" fill="none" stroke="var(--dim)" stroke-width="1"/><path d="M631.1 112L631.1 119" fill="none" stroke="var(--dim)" stroke-width="1"/><path d="M633.7 112L633.7 119" fill="none" stroke="var(--dim)" stroke-width="1"/><path d="M636.3 112L636.3 119" fill="none" stroke="var(--dim)" stroke-width="1"/><path d="M638.9 112L638.9 119" fill="none" stroke="var(--dim)" stroke-width="1"/><path d="M641.5 112L641.5 126" fill="none" stroke="var(--dim)" stroke-width="1"/><path d="M644.1 112L644.1 119" fill="none" stroke="var(--dim)" stroke-width="1"/><path d="M646.8 112L646.8 119" fill="none" stroke="var(--dim)" stroke-width="1"/><path d="M649.4 112L649.4 119" fill="none" stroke="var(--dim)" stroke-width="1"/><path d="M652 112L652 119" fill="none" stroke="var(--dim)" stroke-width="1"/><path d="M654.6 112L654.6 119" fill="none" stroke="var(--dim)" stroke-width="1"/><path d="M657.2 112L657.2 119" fill="none" stroke="var(--dim)" stroke-width="1"/><path d="M659.8 112L659.8 119" fill="none" stroke="var(--dim)" stroke-width="1"/><path d="M662.5 112L662.5 119" fill="none" stroke="var(--dim)" stroke-width="1"/><path d="M665.1 112L665.1 119" fill="none" stroke="var(--dim)" stroke-width="1"/><path d="M667.7 112L667.7 126" fill="none" stroke="var(--dim)" stroke-width="1"/><path d="M670.3 112L670.3 119" fill="none" stroke="var(--dim)" stroke-width="1"/><path d="M672.9 112L672.9 119" fill="none" stroke="var(--dim)" stroke-width="1"/><path d="M675.5 112L675.5 119" fill="none" stroke="var(--dim)" stroke-width="1"/><path d="M678.1 112L678.1 119" fill="none" stroke="var(--dim)" stroke-width="1"/><path d="M680.8 112L680.8 119" fill="none" stroke="var(--dim)" stroke-width="1"/><path d="M683.4 112L683.4 119" fill="none" stroke="var(--dim)" stroke-width="1"/><path d="M686 112L686 119" fill="none" stroke="var(--dim)" stroke-width="1"/><path d="M688.6 112L688.6 119" fill="none" stroke="var(--dim)" stroke-width="1"/><path d="M691.2 112L691.2 119" fill="none" stroke="var(--dim)" stroke-width="1"/><path d="M693.8 112L693.8 126" fill="none" stroke="var(--dim)" stroke-width="1"/><path d="M696.4 112L696.4 119" fill="none" stroke="var(--dim)" stroke-width="1"/><path d="M699.1 112L699.1 119" fill="none" stroke="var(--dim)" stroke-width="1"/><path d="M701.7 112L701.7 119" fill="none" stroke="var(--dim)" stroke-width="1"/><path d="M704.3 112L704.3 119" fill="none" stroke="var(--dim)" stroke-width="1"/><path d="M706.9 112L706.9 119" fill="none" stroke="var(--dim)" stroke-width="1"/><path d="M709.5 112L709.5 119" fill="none" stroke="var(--dim)" stroke-width="1"/><path d="M712.1 112L712.1 119" fill="none" stroke="var(--dim)" stroke-width="1"/><text x="118.5" y="144" text-anchor="middle" fill="var(--accent)" font-size="13">-100</text><text x="249.2" y="144" text-anchor="middle" fill="var(--accent)" font-size="13">-50</text><text x="380" y="144" text-anchor="middle" fill="var(--accent)" font-size="13">0</text><text x="510.8" y="144" text-anchor="middle" fill="var(--accent)" font-size="13">50</text><text x="641.5" y="144" text-anchor="middle" fill="var(--accent)" font-size="13">100</text><path d="M209.2 58L209.2 104" fill="none" stroke="var(--good)" stroke-width="2"/><path d="M212.3 97.7L209.2 104L206.2 97.7" fill="none" stroke="var(--good)" stroke-width="2"/><text x="209.2" y="50" text-anchor="middle" fill="var(--good)" font-size="13">«−0,137¦−0.137»</text><path d="M556.9 58L556.9 104" fill="none" stroke="var(--good)" stroke-width="2"/><path d="M559.9 97.7L556.9 104L553.8 97.7" fill="none" stroke="var(--good)" stroke-width="2"/><text x="556.9" y="50" text-anchor="middle" fill="var(--good)" font-size="13">«0,141¦0.141»</text><path d="M461.8 58L461.8 104" fill="none" stroke="var(--good)" stroke-width="2"/><path d="M464.8 97.7L461.8 104L458.7 97.7" fill="none" stroke="var(--good)" stroke-width="2"/><text x="461.8" y="50" text-anchor="middle" fill="var(--good)" font-size="13">«0,065¦0.065»</text><path d="M126.4 58L126.4 104" fill="none" stroke="var(--good)" stroke-width="2"/><path d="M129.4 97.7L126.4 104L123.3 97.7" fill="none" stroke="var(--good)" stroke-width="2"/><text x="126.4" y="50" text-anchor="middle" fill="var(--good)" font-size="13">«−0,203¦−0.203»</text><path d="M695.7 58L695.7 104" fill="none" stroke="var(--good)" stroke-width="2"/><path d="M698.7 97.7L695.7 104L692.6 97.7" fill="none" stroke="var(--good)" stroke-width="2"/><text x="695.7" y="50" text-anchor="middle" fill="var(--good)" font-size="13">«0,253¦0.253»</text><text x="28" y="50" fill="var(--dim)" font-size="13">float</text><text x="28" y="166" fill="var(--dim)" font-size="13">int8</text></svg>
+:::
+
+«Her ağırlık normalde 4 baytlık küsuratlı bir sayıdır. Onun yerine **en yakın çentiğin numarasını** yazarız: 1 bayt. Çentik aralığını da bir kez not ederiz.¦Every weight is normally a number with a fraction and takes 4 bytes. Instead we write down **the number of the nearest notch**: 1 byte. The distance between notches is noted once.»
+
+:::svg
+<svg viewBox="0 0 740 138"><text x="70" y="44" text-anchor="end" fill="var(--ink)" font-size="15" font-weight="600">float</text><rect x="84" y="20" width="509.2" height="34" rx="4" fill="var(--side)" stroke="var(--bad)" stroke-width="2"/><text x="605.2" y="43" fill="var(--bad)" font-size="15" font-weight="600">«268 bayt¦268 bytes»</text><text x="70" y="90" text-anchor="end" fill="var(--ink)" font-size="15" font-weight="600">int8</text><rect x="84" y="66" width="190" height="34" rx="4" fill="var(--side)" stroke="var(--good)" stroke-width="2"/><text x="286" y="89" fill="var(--good)" font-size="15" font-weight="600">«100 bayt¦100 bytes»</text><text x="84" y="126" fill="var(--dim)" font-size="13">«aynı 67 sayı¦the same 67 numbers»</text></svg>
+:::
+
+«Uno'da küsuratlı sayı hesabı da yavaştır, tam sayı hesabı hızlı. Yani model hem küçülür hem **hızlanır**.¦On the Uno, calculating with fractions is slow and with whole numbers fast. So the model gets smaller and **faster** at the same time.»
+
+## «Yarış: float ile int8¦The race: float against int8»
+«Aşağıda [geçen dersteki](lesson:07-11-train-test) sinir ağı var: 4 girdi, 8 gizli birim, 3 tür. Kart, hiç görmediği 45 çiçeği iki yolla da tanıyor ve süre tutuyor. Ağırlıklar bilgisayarda bir kez eğitildi, buraya kopyalandı.¦Below is the neural network of the [last lesson](lesson:07-11-train-test): 4 inputs, 8 hidden units, 3 species. The board identifies 45 flowers it has never seen in both ways and measures the time. The weights were trained once on a computer and copied here.»
+
+:::run
+const byte TEST[][4] PROGMEM = {              // «çiçek ölçüleri, mm¦sizes of the flowers in mm»
+  {47,32,13,2}, {54,39,17,4}, {44,29,14,2}, {54,37,15,2}, {48,30,14,1}, {43,30,11,1}, {57,38,17,3}, {50,34,16,4},
+  {52,41,15,1}, {49,31,15,2}, {55,35,13,2}, {44,30,13,2}, {45,23,13,3}, {48,30,14,3}, {51,38,16,2}, {55,23,40,13},
+  {49,24,33,10}, {52,27,39,14}, {50,20,35,10}, {60,22,40,10}, {67,31,44,14}, {62,22,45,15}, {61,28,40,13}, {63,25,49,15},
+  {67,30,50,17}, {55,24,37,10}, {60,27,51,16}, {60,34,45,16}, {51,25,30,11}, {57,28,41,13}, {49,25,45,17}, {73,29,63,18},
+  {72,36,61,25}, {65,32,51,20}, {64,27,53,19}, {63,27,49,18}, {62,28,48,18}, {64,28,56,21}, {74,28,61,19}, {63,28,51,15},
+  {61,26,56,14}, {64,31,55,18}, {67,33,57,25}, {65,30,52,20}, {62,34,54,23},
+};
+const char ANSWER[] PROGMEM = "000000000000000111111111111111222222222222222";
+
+const float W1[8][4] = {
+  {-0.01761, 0.14148, -0.01079, -0.13662},
+  {0.06543, 0.01558, 0.00727, 0.08911},
+  {0.01105, -0.12737, 0.05994, 0.17740},
+  {-0.11720, 0.15544, -0.06848, -0.08320},
+  {0.01041, -0.05966, -0.01372, 0.00523},
+  {0.00384, -0.20290, 0.11270, 0.25255},
+  {-0.16067, -0.26571, -0.01078, -0.06727},
+  {0.04517, -0.01163, 0.04793, -0.11995}};
+const float BIAS1[8] = {-0.9834, -6.3125, -2.1564, 5.9763, 1.4954, -2.2923, 19.34, -1.0422};
+const float W2[3][8] = {
+  {0.5232, 0.6487, 0.0902, 1.2857, -0.1354, -1.5765, 0.1120, -0.5626},
+  {-0.9134, -0.5671, -1.2693, -1.1032, 0.0034, -1.3259, 0.5438, 0.9756},
+  {0.0156, 0.7519, 1.5107, -0.5899, 0.1763, 2.1416, -0.2549, -0.9570}};
+const float BIAS2[3] = {-0.6681, 2.4779, -1.8098};
+
+const int8_t Q1[8][4] = {
+  {-8, 68, -5, -65},
+  {31, 7, 3, 43},
+  {5, -61, 29, 85},
+  {-56, 74, -33, -40},
+  {5, -29, -7, 3},
+  {2, -97, 54, 121},
+  {-77, -127, -5, -32},
+  {22, -6, 23, -57}};
+const long C1[8] = {-470, -3017, -1031, 2856, 715, -1096, 9244, -498};
+const int8_t Q2[3][8] = {
+  {31, 38, 5, 76, -8, -93, 7, -33},
+  {-54, -34, -75, -65, 0, -79, 32, 58},
+  {1, 45, 90, -35, 10, 127, -15, -57}};
+const long C2[3] = {-1600, 5935, -4335};
+const long M = 5538;                          // «ölçek: 0,0845 · 65536¦scale: 0.0845 · 65536»
+
+byte slow(const byte *x) {                    // float
+  float h[8], best = -1e9;
+  byte answer = 0;
+  for (int i = 0; i < 8; i++) {
+    float s = BIAS1[i];
+    for (int j = 0; j < 4; j++) s += W1[i][j] * x[j];
+    h[i] = s > 0 ? s : 0;                     // ReLU
+  }
+  for (int k = 0; k < 3; k++) {
+    float s = BIAS2[k];
+    for (int i = 0; i < 8; i++) s += W2[k][i] * h[i];
+    if (s > best) { best = s; answer = k; }
+  }
+  return answer;
+}
+
+byte fast(const byte *x) {                    // int8
+  byte h[8], answer = 0;
+  long best = -2000000000;
+  for (int i = 0; i < 8; i++) {
+    long s = C1[i];
+    for (int j = 0; j < 4; j++) s += Q1[i][j] * x[j];          // int8 × uint8 → 16 bit
+    s = s > 0 ? (s * M + 32768) >> 16 : 0;                     // «ReLU ve ölçek¦ReLU and rescale»
+    h[i] = s > 255 ? 255 : s;
+  }
+  for (int k = 0; k < 3; k++) {
+    long s = C2[k];
+    for (int i = 0; i < 8; i++) s += Q2[k][i] * h[i];
+    if (s > best) { best = s; answer = k; }
+  }
+  return answer;
+}
+
+void setup() {
+  Serial.begin(9600);
+  int right[2] = {0, 0}, same = 0;
+  unsigned long time_[2] = {0, 0};
+  for (int n = 0; n < 45; n++) {
+    byte x[4];
+    memcpy_P(x, TEST[n], 4);
+    byte truth = pgm_read_byte(&ANSWER[n]) - '0';
+    unsigned long t0 = micros();
+    byte a = slow(x);
+    unsigned long t1 = micros();
+    byte b = fast(x);
+    unsigned long t2 = micros();
+    time_[0] += t1 - t0;
+    time_[1] += t2 - t1;
+    right[0] += a == truth;
+    right[1] += b == truth;
+    same += a == b;
+  }
+  const char *names[] = {"float  ", "int8   "};
+  const int bytes[] = {sizeof(W1) + sizeof(BIAS1) + sizeof(W2) + sizeof(BIAS2), sizeof(Q1) + sizeof(C1) + sizeof(Q2) + sizeof(C2)};
+  for (int i = 0; i < 2; i++) {
+    Serial.print(names[i]);
+    Serial.print(right[i]);
+    Serial.print("/45   ");
+    Serial.print(bytes[i]);
+    Serial.print(" «bayt¦bytes»   ");
+    Serial.print(time_[i] / 45);
+    Serial.println(" us");
+  }
+  Serial.print("«ayni karar¦same decision»: ");
+  Serial.print(same);
+  Serial.println("/45");
+}
+
+void loop() {}
+:::
+
+:::task
+«`M` değerini 1000 yap: orta katman yanlış ölçeklenir. Kaç karar bozuluyor? Sonra `C1` listesini `int` yapmayı dene (küçülür mü, sığar mı?).¦Set `M` to 1000: the middle layer is scaled wrongly. How many decisions break? Then try to make the list `C1` an `int` (does it get smaller, does it still fit?).»
+:::
+
+:::note
+«İkisi de 45'te 40 biliyor. Niceleme modeli kötüleştirmedi, ama **iyileştirmez de**: %11 hata eğitimden geliyordu ve duruyor.¦Both get 40 of 45 right. Quantization did not make the model worse, but it does not make it **better** either: the 11% errors came from the training and are still there.»
+:::
+
+## «Sık yapılan hatalar¦Common mistakes»
+| «Belirti¦What you see» | «Neden¦Cause» | «Çare¦Cure» |
+|---|
+| «Bilgisayarda doğru, kartta saçma¦Right on the computer, nonsense on the board» | «Karta santimetre verildi, model milimetreyle öğrenmişti¦The board feeds centimetres, the model learnt with millimetres» | «Aynı örneği iki yerde de çalıştır, sayıları karşılaştır¦Run the same example in both places and compare the numbers» |
+| «Eksi ağırlıklar 255 gibi büyük sayılara dönmüş¦Negative weights have turned into large numbers like 255» | «`pgm_read_byte` işaretsiz okur: −1 yerine 255¦`pgm_read_byte` reads without a sign: 255 instead of −1» | «`(int8_t)pgm_read_byte(…)`¦`(int8_t)pgm_read_byte(…)`» |
+| «Büyük toplamlarda yanlış sınıf¦The wrong class when the sums are large» | «Ara toplam `int`: 127 · 255 = 32 385, ikincisi taşırır¦The running sum is an `int`: 127 · 255 = 32,385, a second one overflows it» | «Ara toplamı `long` yap¦Make the running sum a `long`» |
+| «Kart durmadan yeniden başlıyor¦The board keeps restarting» | «Ağırlıklar RAM'i doldurdu¦The weights filled the RAM» | «`const` ile `PROGMEM` kullan ([bellek haritası](lesson:06-03-memory-map))¦Use `const` with `PROGMEM` ([memory map](lesson:06-03-memory-map))» |
+
+## «Kısaca¦In short»
+- «Niceleme: 4 baytlık küsuratlı sayı yerine 1 baytlık çentik numarası.¦Quantization: a notch number of 1 byte instead of a number with a fraction of 4 bytes.»
+- «Model küçülür ve hızlanır; daha akıllı olmaz.¦The model gets smaller and faster, not cleverer.»
+- «Üç şeyi birden hesapla: Flash, RAM, süre.¦Work out three things together: Flash, RAM and time.»
+- «Karta koyduktan sonra aynı girdiyle aynı cevabı denetle.¦Once it is on the board, check that the same input gives the same answer.»
+
+«Niceleme yetmezse: [modeli küçültmenin dört yolu](lesson:07-17-shrink-model). O da yetmezse sor: hesap [kartta mı, uzakta mı](lesson:07-13-ai-tasks) yapılmalı?¦If quantization is not enough: [four ways to make a model smaller](lesson:07-17-shrink-model). If that is not enough either, ask: should the work be done [on the board or far away](lesson:07-13-ai-tasks)?»
+
+:::quiz «Ağırlıkları 4 bayttan 1 bayta indirdik. En büyük kazanç nedir?¦We went from 4 bytes to 1 byte per weight. What is the biggest gain?»
+- [ ] «Model daha doğru karar verir.¦The model decides better.» => «Yuvarlamak bilgi eklemez.¦Rounding does not add information.»
+- [x] «Daha az bellek ve daha hızlı hesap¦Less memory and faster calculation» => «Evet. Kayan nokta donanımı olmayan kartta hız farkı çok büyüktür.¦Yes. On a board without floating-point hardware the difference in speed is large.»
+- [ ] «Eğitim kısalır.¦Training gets shorter.» => «Eğitim bilgisayarda float ile yapılır; niceleme ondan sonradır.¦Training is done on a computer in float; quantization comes afterwards.»
+:::
+
+:::quiz «Ağırlıklar Flash'ta duruyor. RAM'e ne gerekir?¦The weights are in Flash. What needs RAM?»
+- [ ] «Hiçbir şey¦Nothing» => «Katmanların ara sonuçları bir yerde durmalı.¦The intermediate results of the layers have to be kept somewhere.»
+- [x] «Girdi ve ara sonuçlar¦The input and the intermediate results» => «Doğru. Birçok projede ilk tükenen de budur.¦Right. In many projects this runs out first.»
+- [ ] «Bütün ağırlıklar¦All the weights» => «Doğrudan Flash'tan okunabilir. Uno'da bunun için `PROGMEM` gerekir.¦They can be read straight from Flash. On the Uno that takes `PROGMEM`.»
+:::
+
+:::quiz «Modelin 200 kB, kartında 256 kB Flash ve 32 kB RAM var. Kesin sığar mı?¦Your model has 200 kB, the board 256 kB of Flash and 32 kB of RAM. Does it certainly fit?»
+- [ ] «Evet, 200 < 256.¦Yes, 200 < 256.» => «Programın ve kitaplığın kendisi de Flash ister; RAM'e hiç bakmadın.¦The program and the library need Flash as well, and you have not looked at the RAM.»
+- [x] «Belli değil; en büyük ara sonuca ve programa da bakmalıyım.¦Not clear; I must also look at the largest intermediate result and the program.» => «Evet. Üç sayıyı birden sor: Flash, RAM, süre.¦Yes. Always ask for three numbers: Flash, RAM and time.»
+:::
+
+:::deep «8 bit niceleme nasıl yapılır?¦How is 8-bit quantization done?»
+«Gerçek sayı ile tam sayı arasındaki bağ tek satırdır. S ölçek, Z sıfırın karşılığı olan tam sayıdır. Ağırlıklarda Z = 0 seçilir (simetrik):¦One line connects the real number with the integer. S is the scale, Z the integer that stands for zero. For weights Z = 0 is chosen (symmetric):»
+
+:::math
+r = S · (q − Z)          S = max|w| / 127          q = round(w / S)
+«ilk katman¦first layer»:   S₁ = «0,2657¦0.2657» / 127 = «0,002092¦0.002092»
+w = «0,14148¦0.14148»   →   q = round(«67,6¦67.6») = 68   →   «0,14227¦0.14227»     «hata¦error» ≤ S₁/2 = «0,00105¦0.00105»
+:::
+
+:::svg
+<svg viewBox="0 0 740 126"><rect x="16" y="30" width="112" height="54" rx="7" fill="var(--side)" stroke="var(--line)" stroke-width="2"/><text x="72" y="54" text-anchor="middle" fill="var(--ink)" font-size="15" font-weight="600">uint8</text><text x="72" y="74" text-anchor="middle" fill="var(--dim)" font-size="13">«girdi¦input»</text><text x="144" y="63" text-anchor="middle" fill="var(--ink)" font-size="20" font-weight="600">×</text><rect x="160" y="30" width="112" height="54" rx="7" fill="var(--side)" stroke="var(--accent)" stroke-width="2"/><text x="216" y="54" text-anchor="middle" fill="var(--ink)" font-size="15" font-weight="600">int8</text><text x="216" y="74" text-anchor="middle" fill="var(--dim)" font-size="13">«ağırlık¦weight»</text><path d="M274 57L300 57" fill="none" stroke="var(--dim)" stroke-width="2"/><path d="M293.7 54L300 57L293.7 60" fill="none" stroke="var(--dim)" stroke-width="2"/><rect x="304" y="30" width="112" height="54" rx="7" fill="var(--side)" stroke="var(--live)" stroke-width="2"/><text x="360" y="54" text-anchor="middle" fill="var(--ink)" font-size="15" font-weight="600">int32</text><text x="360" y="74" text-anchor="middle" fill="var(--dim)" font-size="13">«topla¦add up»</text><path d="M418 57L444 57" fill="none" stroke="var(--dim)" stroke-width="2"/><path d="M437.7 54L444 57L437.7 60" fill="none" stroke="var(--dim)" stroke-width="2"/><rect x="448" y="30" width="112" height="54" rx="7" fill="var(--side)" stroke="var(--good)" stroke-width="2"/><text x="504" y="54" text-anchor="middle" fill="var(--ink)" font-size="15" font-weight="600">× M >> 16</text><text x="504" y="74" text-anchor="middle" fill="var(--dim)" font-size="13">«ölçekle¦rescale»</text><path d="M562 57L588 57" fill="none" stroke="var(--dim)" stroke-width="2"/><path d="M581.7 54L588 57L581.7 60" fill="none" stroke="var(--dim)" stroke-width="2"/><rect x="592" y="30" width="112" height="54" rx="7" fill="var(--side)" stroke="var(--line)" stroke-width="2"/><text x="648" y="54" text-anchor="middle" fill="var(--ink)" font-size="15" font-weight="600">uint8</text><text x="648" y="74" text-anchor="middle" fill="var(--dim)" font-size="13">«sonraki katman¦next layer»</text><text x="370" y="112" text-anchor="middle" fill="var(--dim)" font-size="13">«ara toplam 32 bittir: taşmaz; sonuç yeniden 8 bite iner¦the running sum has 32 bits and does not overflow; the result goes back to 8 bits»</text></svg>
+:::
+
+«Çarpım sırasında ölçekler de çarpılır. Girdi milimetredir (S = 1), öyleyse ilk toplamın ölçeği S₁, sapmalar (bias) da **aynı ölçekte** 32 bit yazılır. Orta katmanı 0–255'e indirmek için tek bir çarpan yeter:¦When numbers are multiplied, so are their scales. The input is in millimetres (S = 1), so the first sum has the scale S₁, and the biases are written with 32 bits in the **same scale**. One factor brings the middle layer down to 0–255:»
+
+:::math
+S_h = max(h) / 255 = «0,02476¦0.02476»          M = S₁ / S_h = «0,0845¦0.0845» = 5538 / 65536
+h_q = (s · 5538 + 32768) >> 16          («+32768: yuvarlama¦+32768: rounding»)
+«taşma denetimi (her girdi 255 olsa bile)¦overflow check (even if every input were 255)»:   44 039 · 5538 = «2,4¦2.4» · 10⁸  <  «2,1¦2.1» · 10⁹
+:::
+
+«max(h) öğrenme verisinden ölçülür; sahada daha büyüğü gelirse 255'te **kesilir**. Softmax'a gerek yoktur: en büyük toplam hangi sınıfsa cevap odur. Yalnız “ne kadar eminsin?” diyeceksen gerekir.¦max(h) is measured on the learning data; a larger value in the field is **clipped** at 255. Softmax is not needed: the class with the largest sum is the answer. You only need it to ask “how sure are you?”.»
+
+| «Bit¦Bits» | 8 | 6 | 4 | 3 | 2 |
+|---|
+| «150 çiçekte float ile aynı karar¦Same decision as float on 150 flowers» | 150 | 142 | 143 | 147 | 50 |
+
+«8 bitte fark yoktur; altında kararlar oynamaya başlar ve hangisinin “iyi” çıktığı şansa kalır (3 bit 4 bitten iyi göründü). Daha aza inmek için ağ, yuvarlamayı **eğitim sırasında** görmelidir (quantization-aware training).¦With 8 bits there is no difference; below that decisions start to change, and which one looks “good” is luck (3 bits did better than 4). To go lower the network has to see the rounding **during training** (quantization-aware training).»
+
+- «**Katman başına tek S** yetmezse her çıkış birimine ayrı S ver: bir birimin büyük ağırlığı ötekilerin çözünürlüğünü yemez.¦If **one S per layer** is not enough, give every output unit its own: a large weight in one unit then no longer spoils the resolution of the others.»
+- «**Eğitimdeki ölçekleme karta da taşınmalıdır.** Burada (x − ortalama)/sapma işlemi ilk katmanın ağırlıklarına yedirildi: W₁ ← W₁/σ, b₁ ← b₁ − W₁·μ. Sık yapılan bir hata bunu unutmaktır; model çalışır, cevaplar saçmadır.¦**The scaling used in training has to go onto the board too.** Here (x − mean)/deviation was folded into the first layer: W₁ ← W₁/σ, b₁ ← b₁ − W₁·μ. Forgetting it is a common mistake: the model runs and the answers are nonsense.»
+:::end
+
+:::deep «Bir çiçeği elle geçir: 55, 23, 40, 13¦One flower by hand: 55, 23, 40, 13»
+«Sınama listesindeki ilk versicolor'u 6. gizli birimden iki yolla geçirelim:¦Let us send the first versicolor of the test list through hidden unit 6 in both ways:»
+
+:::math
+float:   −«2,2923¦2.2923» + «0,00384¦0.00384»·55 − «0,20290¦0.20290»·23 + «0,11270¦0.11270»·40 + «0,25255¦0.25255»·13 = «1,04¦1.04»
+int8:    −1096 + 2·55 − 97·23 + 54·40 + 121·13 = 516
+(516 · 5538 + 32 768) >> 16 = 44          44 · S_h = 44 · «0,02476¦0.02476» = «1,09¦1.09»
+:::
+
+:::svg
+<svg viewBox="0 0 740 210"><text x="200" y="20" text-anchor="middle" fill="var(--ink)" font-size="15" font-weight="600">«orta katman: 8 birim¦middle layer: 8 units»</text><text x="550" y="20" text-anchor="middle" fill="var(--ink)" font-size="15" font-weight="600">«çıkış: 3 tür¦output: 3 species»</text><path d="M50 118L350 118" fill="none" stroke="var(--dim)" stroke-width="1.5"/><circle cx="74" cy="118" r="2.5" fill="var(--dim)"/><text x="74" y="136" text-anchor="middle" fill="var(--dim)" font-size="13">1</text><circle cx="110" cy="118" r="2.5" fill="var(--dim)"/><text x="110" y="136" text-anchor="middle" fill="var(--dim)" font-size="13">2</text><rect x="132" y="112.5" width="13" height="5.5" fill="var(--accent)"/><rect x="146" y="112.7" width="13" height="5.3" fill="var(--good)"/><text x="146" y="136" text-anchor="middle" fill="var(--dim)" font-size="13">3</text><circle cx="182" cy="118" r="2.5" fill="var(--dim)"/><text x="182" y="136" text-anchor="middle" fill="var(--dim)" font-size="13">4</text><rect x="204" y="113.0" width="13" height="5.0" fill="var(--accent)"/><rect x="218" y="113.9" width="13" height="4.1" fill="var(--good)"/><text x="218" y="136" text-anchor="middle" fill="var(--dim)" font-size="13">5</text><rect x="240" y="93.0" width="13" height="25.0" fill="var(--accent)"/><rect x="254" y="91.8" width="13" height="26.2" fill="var(--good)"/><text x="254" y="136" text-anchor="middle" fill="var(--dim)" font-size="13">6</text><rect x="276" y="43.8" width="13" height="74.2" fill="var(--accent)"/><rect x="290" y="44.3" width="13" height="73.7" fill="var(--good)"/><text x="290" y="136" text-anchor="middle" fill="var(--dim)" font-size="13">7</text><rect x="312" y="81.3" width="13" height="36.7" fill="var(--accent)"/><rect x="326" y="80.1" width="13" height="37.9" fill="var(--good)"/><text x="326" y="136" text-anchor="middle" fill="var(--dim)" font-size="13">8</text><path d="M430 118L700 118" fill="none" stroke="var(--dim)" stroke-width="1.5"/><rect x="462" y="118.0" width="20" height="56.8" fill="var(--accent)"/><rect x="484" y="118.0" width="20" height="58.0" fill="var(--good)"/><text x="483" y="110" text-anchor="middle" fill="var(--dim)" font-size="13">setosa</text><rect x="550" y="38.4" width="20" height="79.6" fill="var(--accent)"/><rect x="572" y="39.0" width="20" height="79.0" fill="var(--good)"/><text x="571" y="136" text-anchor="middle" fill="var(--ink)" font-size="13" font-weight="600">versicolor</text><rect x="638" y="118.0" width="20" height="29.0" fill="var(--accent)"/><rect x="660" y="118.0" width="20" height="28.2" fill="var(--good)"/><text x="659" y="110" text-anchor="middle" fill="var(--dim)" font-size="13">virginica</text><text x="606" y="46" fill="var(--good)" font-size="13">«en büyük: cevap¦the largest: the answer»</text><rect x="60" y="186" width="14" height="12" fill="var(--accent)"/><text x="80" y="197" fill="var(--ink)" font-size="14">float</text><rect x="150" y="186" width="14" height="12" fill="var(--good)"/><text x="170" y="197" fill="var(--ink)" font-size="14">«int8, gerçek değere çevrilmiş¦int8, turned back into real values»</text></svg>
+:::
+
+| «Çıkış¦Output» | setosa | versicolor | virginica |
+|---|
+| float | −«2,84¦2.84» | «3,98¦3.98» | −«1,45¦1.45» |
+| «int8 toplamı¦int8 sum» | −6947 | 9464 | −3375 |
+| «× S₂·S_h¦× S₂·S_h» | −«2,90¦2.90» | «3,95¦3.95» | −«1,41¦1.41» |
+
+«1,04 yerine 1,09: yuvarlama hataları yol boyunca toplanır, ama birbirini de götürür. Kararı bozabilmeleri için iki en büyük çıkışın arası hata kadar dar olmalıdır. Burada ara 5,4, hata 0,06'dır. Nicelemeden önce sınama verisinde bu **aralığın** en küçüğüne bak: hangi örneklerin tehlikede olduğunu söyler.¦1.09 instead of 1.04: rounding errors add up along the way but also cancel each other. They can only change a decision if the two largest outputs are closer together than the error. Here the gap is 5.4 and the error 0.06. Before you quantize, look for the smallest **gap** in the test data: it tells you which examples are in danger.»
+:::end
+
+:::deep «Sıfır noktası: 0'dan başlamayan aralıklar¦The zero point: ranges that do not start at 0»
+«Ağırlıklar sıfırın iki yanına yayılır; ara sonuçlar ise çoğu zaman tek yandadır, örneğin −1 ile 3 arası. Simetrik ölçek burada 255 basamağın üçte birini boşa harcar. Çare, aralığı kaydırmaktır (asimetrik niceleme):¦Weights spread to both sides of zero; intermediate results often do not, for example −1 to 3. A symmetric scale would waste a third of the 255 steps. The cure is to shift the range (asymmetric quantization):»
+
+:::math
+S = (3 − (−1)) / 255 = «0,01569¦0.01569»          Z = round(1 / S) = 64
+r = «1,5¦1.5»   →   q = round(«1,5¦1.5» / S) + 64 = 160   →   S · (160 − 64) = «1,506¦1.506»
+r = 0   →   q = 64   →   «tam 0¦exactly 0»
+:::
+
+«Z'nin tam sayı seçilmesi bilerek yapılır: **sıfır hatasız** gösterilmelidir. Kenar doldurmada ve ReLU'nun çıkışında o kadar çok sıfır vardır ki, her birinde küçük bir hata büyük bir kaymaya dönüşürdü. Sürgü −1 ile 3 arasında bir sayı seçiyor:¦Z is an integer on purpose: **zero must have no error**. Padding at the edges and the output of ReLU contain so many zeros that a small error in each would grow into a large offset. The slider picks a number between −1 and 3:»
+
+:::run A0
+const float LOW_ = -1, HIGH_ = 3;
+
+void show(float r, int bits) {
+  int steps = (1 << bits) - 1;
+  float s = (HIGH_ - LOW_) / steps;
+  int zero = lround(-LOW_ / s);
+  int q = constrain(lround(r / s) + zero, 0L, (long)steps);
+  Serial.print("   ");
+  Serial.print(bits);
+  Serial.print(" «bit¦bits»: ");
+  Serial.print(q);
+  Serial.print(" -> ");
+  Serial.print(s * (q - zero), 3);
+}
+
+void setup() {
+  Serial.begin(9600);
+}
+
+void loop() {
+  float r = LOW_ + analogRead(A0) * (HIGH_ - LOW_) / 1023;
+  Serial.print(r, 3);
+  show(r, 8);
+  show(r, 4);
+  show(r, 2);
+  Serial.println();
+  delay(500);
+}
+:::
+
+«Aralığı nasıl seçersin? En küçük ve en büyüğü almak kolaydır, ama tek bir çılgın değer bütün basamakları yer. Bu yüzden aralık gerçek örneklerle (**kalibrasyon verisi**) ölçülür ve uçtaki küçük bir bölüm kesilebilir. Bu örnekler sahadakine benzemezse niceleme, modeli sınamada hiç görünmeyen biçimde bozar.¦How do you choose the range? Taking the minimum and maximum is easy, but a single crazy value then eats all the steps. The range is therefore measured with real examples (**calibration data**), and a small part at the ends may be cut off. If those examples do not resemble the field, quantization damages the model in a way no test shows.»
+:::end
+
+:::deep «Bellek ve süreyi önceden hesapla¦Work out memory and time beforehand»
+«Tam bağlı bir katmanın n girdisi ve m çıkışı varsa:¦For a fully connected layer with n inputs and m outputs:»
+
+:::math
+«ağırlık¦weights» = n·m          Flash = n·m + 4·m   (int8 + int32 bias)
+MAC = n·m          RAM ≥ «en büyük¦largest» (n + m)
+«bizim ağ¦our network»:   32 + 24 = 56 MAC,   Flash = 56 + 44 = 100 B,   RAM = 12 B
+:::
+
+«Programın (benzetilen Uno'da) ölçtüğü sürelerden MAC başına bedel çıkar: float 1089 µs / 56 = 19,4 µs, int8 138 µs / 56 = 2,46 µs (16 MHz'te 39 çevrim): sekiz kat fark. Programdaki ağırlıklar yalnız `const` olduğundan Uno'da açılışta RAM'e de kopyalanır; 100 baytta zararı yok. Büyük modelde `PROGMEM` şarttır; Flash'tan okununca aynı ağ 157 µs, yani MAC başına 2,8 µs sürer. Bununla büyüğünü tahmin et:¦The times measured by the program (on the simulated Uno) give the price per MAC: float 1089 µs / 56 = 19.4 µs, int8 138 µs / 56 = 2.46 µs (39 cycles at 16 MHz), a factor of eight. The weights of the program are only `const`, so the Uno also copies them into RAM at the start; with 100 bytes that does no harm. A large model needs `PROGMEM`; read from Flash, the same network takes 157 µs, or 2.8 µs per MAC. Use that to estimate a larger one:»
+
+:::math
+128 – 32 – 4:   MAC = 4096 + 128 = 4224          Flash = 4224 + 4·36 = «4,4¦4.4» kB
+«Uno'da¦on an Uno»:   4224 · «2,8¦2.8» µs = «11,8¦11.8» ms          RAM = 160 B
+:::
+
+| «Örnek (Cortex-M4, 96 MHz)¦Example (Cortex-M4, 96 MHz)» | «Hesap¦Calculation» | RAM |
+|---|
+| «Uyandırma sözcüğü¦Wake word» | «36 bin çevrim = 0,38 ms¦36 thousand cycles = 0.38 ms» | «12,8¦12.8» kB |
+| «“Resimde insan var mı?”¦“Is there a person in the picture?”» | «4,9 milyon çevrim = 51 ms¦4.9 million cycles = 51 ms» | 82 kB |
+
+- «Sayılar TensorFlow Lite Micro makalesindendir (süre: eniyilenmiş çekirdek; RAM: başvuru sürümü). Yorumlayıcı kitaplık küçük ağlarda belleğin çoğunu kendisi yer; Uno boyunda bir model için yukarıdaki gibi **düz döngü** yazmak daha akıllıcadır.¦The numbers come from the TensorFlow Lite Micro paper (time: optimised kernels; RAM: reference version). For small networks the interpreter library itself takes most of the memory; for a model of Uno size plain loops like those above are the wiser choice.»
+- «Çekirdeğin yazılışı da sayılır: aynı makalede “resimde insan var mı?” modeli düz döngülerle 19,0 milyon, işlemciye göre yazılmış döngülerle 4,9 milyon çevrim sürüyor: aynı kart, aynı model, 3,9 kat.¦How the loops are written counts too: in the same paper the person model takes 19.0 million cycles with plain loops and 4.9 million with loops written for that processor: same board, same model, a factor of 3.9.»
+
+- «**Süre yalnız model değildir:** örnek toplama ve [özellik çıkarma](lesson:07-15-features) ([FFT](lesson:07-07-frequency), süzgeç) çoğu zaman ağdan uzun sürer. Toplam süre, iki karar arasındaki süreden kısa olmalı.¦**Time is not only the model:** collecting samples and working out [features](lesson:07-15-features) ([FFT](lesson:07-07-frequency), filters) often takes longer than the network. All together must take less than the time between two decisions.»
+- «**Önce modeli küçült, sonra bitleri:** girdi sayısını yarıya indirmek, 8 bitten 4 bite geçmekle aynı yeri kazandırır ve hiçbir riski yoktur, eğer sınama sonucu aynı kalıyorsa.¦**Shrink the model first, then the bits:** halving the number of inputs saves as much as going from 8 to 4 bits, and it is free of risk if the test result stays the same.»
+:::end
+
+:::deep «Bu ağ nasıl eğitildi? Aynısını kendin yap¦How was this network trained? Do it yourself»
+«Sayıların tekrar üretilebilmesi için her adım sabittir:¦Every step is fixed so that the numbers can be reproduced:»
+
+1. «Veri: UCI Iris, `bezdekIris.data`, 150 satır; uzunluklar 10 ile çarpılıp milimetre tam sayısı yapıldı.¦Data: UCI Iris, `bezdekIris.data`, 150 lines; lengths times 10 as whole millimetres.»
+2. «Bölme: her türden 35 öğrenme, 15 sınama (NumPy `default_rng(1)` ile karıştırılmış).¦Split: 35 of each species for learning, 15 for testing (shuffled with NumPy `default_rng(1)`).»
+3. «Ölçek: ortalama ve sapma yalnız öğrenme verisinden.¦Scaling: mean and deviation from the learning data only.»
+4. «Başlangıç: normal dağılım, sapma √(2/n), tohum 1; sapma terimleri 0.¦Start: normal distribution with deviation √(2/n), seed 1; biases 0.»
+5. «Eğitim: 3001 adım (0'dan 3000'e), her adımda 105 çiçeğin hepsi, η = 0,1, ağırlık cezası 0,001, softmax ve çapraz entropi.¦Training: 3001 steps (0 to 3000), all 105 flowers in each, η = 0.1, weight penalty 0.001, softmax with cross-entropy.»
+6. «Niceleme: yukarıdaki formüller; kart ile bilgisayarın 45 kararı birebir karşılaştırıldı.¦Quantization: the formulas above; the 45 decisions of the board and the computer were compared one by one.»
+
+```
+for step in range(3001):                      # Python with NumPy
+    a = x @ W1.T + b1;  h = np.maximum(a, 0);  z = h @ W2.T + b2
+    p = np.exp(z - z.max(1, keepdims=True));  p /= p.sum(1, keepdims=True)
+    p[np.arange(105), t] -= 1;  p /= 105       # gradient at the output: p - t
+    d = (p @ W2) * (a > 0)                     # carried back through ReLU
+    W2 -= 0.1 * (p.T @ h + 0.001 * W2);  b2 -= 0.1 * p.sum(0)
+    W1 -= 0.1 * (d.T @ x + 0.001 * W1);  b1 -= 0.1 * d.sum(0)
+```
+
+«Son adım atlanmaz: modeli karta koyunca **aynı girdiye aynı cevabı** verdiğini bir avuç örnekle sına. Ölçek, bayt sırası ya da eksen sırası hataları yalnız böyle ortaya çıkar.¦Do not skip the last step: once the model is on the board, check with a handful of examples that it gives **the same answer to the same input**. Errors in scaling, byte order or the order of axes only show up this way.»
+:::end
+
+:::deep «Alıştırmalar ve yanıtları¦Exercises and answers»
+«**Orta.** İlk katmanda S₁ = 0,002092. −0,20290 hangi çentiğe gider, geri çevirince kaç olur, hata yüzde kaçtır? Aynı hesabı 0,00384 için yap.¦**Middle.** In the first layer S₁ = 0.002092. To which notch does −0.20290 go, what do you get back, and how large is the error in percent? Do the same for 0.00384.»
+
+:::math
+−«0,20290¦0.20290» / «0,002092¦0.002092» = −«96,99¦96.99» → −97 → −«0,20292¦0.20292»          «hata¦error» «%0,01¦0.01 %»
+«0,00384¦0.00384» / «0,002092¦0.002092» = «1,84¦1.84» → 2 → «0,00418¦0.00418»          «hata¦error» «%9¦9 %»
+:::
+
+«**Yanıt.** Mutlak hata ikisinde de yarım basamağın altındadır; küçük ağırlıkta oransal hata büyüktür. Bu zararsızdır, çünkü küçük ağırlık toplama da az katar. Ama katmandaki **tek** bir ağırlık 0,27 yerine 2,7 olsaydı S on kat büyür ve küçüklerin hepsi 0'a yuvarlanırdı.¦**Answer.** The absolute error is below half a step in both cases; for the small weight the relative error is large. That does no harm, because a small weight also adds little to the sum. But if a **single** weight of the layer were 2.7 instead of 0.27, S would grow tenfold and all the small ones would be rounded to 0.»
+
+«**Zor.** Ara toplam için kaç bit gerekir? 16 bitlik `int` kaç çarpımdan sonra taşabilir, 32 bitlik `long` kaç? Neden ağırlıkları −128 değil −127 ile sınırlarız?¦**Hard.** How many bits does the running sum need? After how many products can a 16-bit `int` overflow, after how many a 32-bit `long`? Why do we limit weights to −127 and not −128?»
+
+:::math
+int8 · uint8:   127 · 255 = 32 385          32 767 / 32 385 = 1          2 147 483 647 / 32 385 = 66 311
+int8 · int8:   127 · 127 = 16 129   →   2 · 16 129 = 32 258 < 32 767          (−128)·(−128) · 2 = 32 768 > 32 767
+:::
+
+«**Yanıt.** 16 bit yalnız **bir** çarpıma güvenle yeter; 32 bit 66 bin girdilik bir katmana. −128'i yasaklayınca iki int8 çarpımının toplamı 16 bite her zaman sığar; birçok işlemci bu yüzden iki çarpımı tek komutta toplayabilir. Bir çentiğin kaybı, kazanılan hızın yanında önemsizdir.¦**Answer.** 16 bits are safe for only **one** product; 32 bits for a layer with 66 thousand inputs. Without −128 the sum of two int8 products always fits into 16 bits; that lets many processors add two products in one instruction. Losing one notch is nothing compared with the speed gained.»
+:::end
+
+:::sources
+- B. Jacob, S. Kligys, B. Chen, M. Zhu, M. Tang, A. Howard, H. Adam, D. Kalenichenko, *Quantization and Training of Neural Networks for Efficient Integer-Arithmetic-Only Inference*, CVPR 2018, «bölüm 2 (denklem 1, 5–11)¦section 2 (equations 1, 5–11)» <https://arxiv.org/abs/1712.05877>
+- R. David et al., *TensorFlow Lite Micro: Embedded Machine Learning on TinyML Systems*, MLSys 2021, «bölüm 5 (tablo 1–3)¦section 5 (tables 1–3)» <https://arxiv.org/abs/2010.08678>
+- Google, *LiteRT 8-bit quantization specification* <https://ai.google.dev/edge/litert/models/quantization_spec>
+- R. A. Fisher, *Iris*, UCI Machine Learning Repository, CC BY 4.0 <https://archive.ics.uci.edu/dataset/53/iris>
+:::

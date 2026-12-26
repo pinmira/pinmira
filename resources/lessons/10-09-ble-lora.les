@@ -1,0 +1,291 @@
+track: connected
+title: «Bluetooth LE ve LoRa: yakına fısıltı, uzağa ıslık¦Bluetooth LE and LoRa: a whisper nearby, a whistle far away»
+goal: «Bir iş için doğru telsizi seçebilir, BLE'nin nasıl konuştuğunu ve bir bağlantının nereye kadar ulaşacağını hesaplayabilirsin.¦You can choose the right radio for a job, explain how BLE talks and calculate how far a link will reach.»
+minutes: 17
+words: BLE = «Az enerji harcayan Bluetooth¦Bluetooth that uses little energy»; LoRa = «Yavaş ama çok uzağa giden telsiz yöntemi¦A slow way of sending that reaches very far»; «Bağlantı bütçesi¦Link budget» = «Gönderme gücünden en zayıf işitilen sinyale kadar olan pay¦The span from the sending power down to the weakest signal that can still be heard»; «Duyarlılık¦Sensitivity» = «Alıcının çözebildiği en zayıf sinyal¦The weakest signal a receiver can decode»
+---
+«Odadaki arkadaşına **fısıldarsın**: az çaba, yakın mesafe. Vadinin karşısındaki çobana ise **ıslık çalarsın**: uzun, yavaş ve çok uzaktan duyulur; ama ıslıkla kitap okuyamazsın. Bluetooth LE fısıltıdır, LoRa ıslıktır. WiFi ise yüksek sesle, hızlı hızlı konuşmaktır ve çok yorar.¦You **whisper** to a friend in the room: little effort, short distance. To a shepherd across the valley you **whistle**: long, slow and heard from far away, but you cannot read a book by whistling. Bluetooth LE is the whisper, LoRa is the whistle. WiFi is loud, fast talking, and very tiring.»
+
+| | WiFi | BLE | LoRa |
+|---|
+| «Uzaklık¦Distance» | «ev¦a home» | «oda¦a room» | «mahalle, köy¦a village» |
+| «Hız¦Speed» | «video¦video» | «küçük ölçümler, ayar¦small readings, settings» | «birkaç bayt, seyrek¦a few bytes, seldom» |
+| «Enerji¦Energy» | «çok¦much» | «çok az¦very little» | «gönderirken orta, ortalamada az¦medium while sending, little on average» |
+| «Karşı taraf¦Other side» | «modem¦a router» | «telefon¦a phone» | «geçit ya da ikinci kart¦a gateway or a second board» |
+
+«Kilometrelere ulaşan başka yollar da vardır, örneğin cep telefonu ağını kullanan NB-IoT ve LTE-M; bunları [uzun menzilli ağlar](lesson:10-11-lpwan) dersinde karşılaştırıyoruz.¦There are other ways to reach kilometres, for example NB-IoT and LTE-M, which use the mobile phone network; the lesson on [long-range networks](lesson:10-11-lpwan) compares them.»
+
+## «BLE: vitrin ve raflar¦BLE: shop window and shelves»
+:::svg
+<svg viewBox="0 0 760 205"><text x="380" y="24" text-anchor="middle" fill="var(--ink)" font-size="15" font-weight="600">«BLE: önce vitrin, sonra raflar¦BLE: first the shop window, then the shelves»</text><rect x="30" y="60" width="170" height="60" rx="8" fill="var(--on)" stroke="var(--accent)" stroke-width="1.5"/><text x="115" y="87" text-anchor="middle" fill="var(--ink)" font-size="15" font-weight="600">«Kart¦Board»</text><text x="115" y="106" text-anchor="middle" fill="var(--dim)" font-size="13">«“ben buradayım”¦“here I am”»</text><path d="M212 76Q222 90 212 104" fill="none" stroke="var(--accent)" stroke-width="2.5"/><path d="M228 70Q240 90 228 110" fill="none" stroke="var(--accent)" stroke-width="2.5"/><path d="M244 64Q258 90 244 116" fill="none" stroke="var(--accent)" stroke-width="2.5"/><rect x="300" y="60" width="170" height="60" rx="8" fill="var(--side)" stroke="var(--good)" stroke-width="1.5"/><text x="385" y="87" text-anchor="middle" fill="var(--ink)" font-size="15" font-weight="600">«Telefon¦Phone»</text><text x="385" y="106" text-anchor="middle" fill="var(--dim)" font-size="13">«tarar, seçer, bağlanır¦scans, picks, connects»</text><text x="250" y="138" text-anchor="middle" fill="var(--dim)" font-size="13">«ilan (reklam) paketi¦advertising packet»</text><rect x="520" y="44" width="216" height="150" rx="8" fill="var(--side)" stroke="var(--good)" stroke-width="2"/><text x="628" y="66" text-anchor="middle" fill="var(--ink)" font-size="14" font-weight="600">«Hizmet: ortam ölçümü¦Service: environment»</text><rect x="536" y="80" width="184" height="44" rx="5" fill="var(--on)" stroke="var(--accent)" stroke-width="1.5"/><text x="628" y="99" text-anchor="middle" fill="var(--ink)" font-size="14" font-weight="600">«sıcaklık¦temperature»</text><text x="628" y="115" text-anchor="middle" fill="var(--dim)" font-size="13">«oku, haber ver¦read, notify»</text><rect x="536" y="134" width="184" height="44" rx="5" fill="var(--on)" stroke="var(--accent)" stroke-width="1.5"/><text x="628" y="153" text-anchor="middle" fill="var(--ink)" font-size="14" font-weight="600">«ışık¦light»</text><text x="628" y="169" text-anchor="middle" fill="var(--dim)" font-size="13">«oku, yaz¦read, write»</text><path d="M474 90 510 90" stroke="var(--good)" stroke-width="2.5" fill="none" stroke-linejoin="round"/><path d="M516 90L507 94.5L507 85.5Z" fill="var(--good)"/></svg>
+:::
+
+«Kart arada bir, çok kısa bir **ilan** yayınlar: “ben buradayım, adım bu”. Telefon ilanı görünce bağlanabilir. İçeride **raflar** vardır; her rafta tek bir şey durur: sıcaklık, ışık, pil. Bazı raflar yalnız okunur, bazıları yazılır, bazıları da değişince **kendisi haber verir**. Kart geri kalan zamanda uyur ([pilli tasarım](lesson:11-06-battery)).¦Now and then the board sends a very short **advertisement**: “I am here, this is my name”. A phone that sees it can connect. Inside there are **shelves**, and each holds one thing: temperature, light, battery. Some shelves are only for reading, some for writing, and some **tell you by themselves** when they change. The rest of the time the board sleeps ([battery design](lesson:11-06-battery)).»
+
+## «Dene: ne kadar uzağa ulaşır?¦Try it: how far does it reach?»
+«**A0** uzaklıktır: solda 10 metre, sağda 30 kilometre. Program üç telsiz için alınan sinyali hesaplar. `|` alıcının duyabildiği en zayıf sinyaldir; `#` çizgisi onu geçiyorsa bağlantı kurulur.¦**A0** is the distance: 10 metres on the left, 30 kilometres on the right. The program calculates the received signal for three radios. `|` is the weakest signal the receiver can hear; if the line of `#` passes it, there is a link.»
+
+:::run A0
+struct «Telsiz¦Radio» { const char *«ad¦name»; float «guc¦power», «duyar¦weakest», «frekans¦frequency»; };   // dBm, dBm, MHz
+const «Telsiz¦Radio» «telsiz¦radios»[] = {
+  { "BLE      ",  9,  -94, 2440 },
+  { "LoRa SF7 ", 14, -123,  868 },
+  { "LoRa SF12", 14, -136,  868 },
+};
+
+void setup() { Serial.begin(9600); }
+
+void loop() {
+  float «uzaklik¦distance» = pow(10, 1.0 + analogRead(A0) * 3.48 / 1023);   // «10 m ... 30 km, her adım aynı oranda¦10 m ... 30 km, every step the same ratio»
+  Serial.print("«uzaklik¦distance» "); Serial.print(«uzaklik¦distance», 0); Serial.println(" m");
+
+  for (const «Telsiz¦Radio» &t : «telsiz¦radios») {
+    float «kayip1m¦lossAt1m» = 20 * log10(t.«frekans¦frequency») - 27.55;               // «ilk metredeki kayıp, dB¦loss over the first metre, dB»
+    float «alinan¦received» = t.«guc¦power» - «kayip1m¦lossAt1m» - 30 * log10(«uzaklik¦distance»);        // «engelli ortam: 10 kat uzak = 30 dB az¦with obstacles: 10 times as far = 30 dB less»
+    float «pay¦margin» = «alinan¦received» - t.«duyar¦weakest»;
+    Serial.print(t.«ad¦name»); Serial.print(' ');
+    for (int s = -160; s <= -40; s += 3) Serial.print(abs(s - t.«duyar¦weakest») < 1.5 ? '|' : s < «alinan¦received» ? '#' : ' ');
+    Serial.print(«alinan¦received», 0); Serial.print(" dBm  ");
+    Serial.println(«pay¦margin» > 10 ? "«ulasir¦works»" : «pay¦margin» > 0 ? "«sinirda¦on the edge»" : "«ulasmaz¦too far»");
+  }
+  Serial.println();
+  delay(1200);
+}
+:::
+
+:::task
+«Her telsizin “sınırda”dan “ulaşmaz”a geçtiği uzaklığı bul ve yaz. Sonra `30 * log10` yerine `20 * log10` (engelsiz boşluk) yaz ve yeniden bak. Gerçek dünya hangisine benzer?¦Find and write down the distance where each radio changes from “on the edge” to “too far”. Then write `20 * log10` (free space without obstacles) instead of `30 * log10` and look again. Which one is like the real world?»
+:::
+
+## «Sık yapılan hatalar¦Common mistakes»
+| «Belirti¦What you see» | «Neden¦Reason» | «Çare¦Cure» |
+|---|
+| «İki LoRa modülü yan yana, ama biri ötekini duymuyor¦Two LoRa modules side by side do not hear each other» | «Ayarlar aynı değil: frekans, SF, bant genişliği¦The settings differ: frequency, SF, bandwidth» | «İki tarafta aynı sayıları kullan¦Use the same numbers on both sides» |
+| «Verici bir süre sonra güçsüz kaldı¦The transmitter got weak after a while» | «Antensiz çalıştırıldı; gidemeyen güç geri döner¦It ran without an antenna; power that cannot leave comes back» | «Elektriği vermeden önce anteni tak¦Fit the antenna before you switch on» |
+| «Kutuda “15 km” yazıyor, ben 800 m alıyorum¦The box says “15 km”, I get 800 m» | «Yazılan, engelsiz bir düzlükteki en iyi sonuçtur¦The number is the best result over open land» | «Payını hesapla, sonra yerinde ölç; anteni yükselt¦Calculate your margin, then measure on site; raise the antenna» |
+| «Telefon kartı bir kez buldu, sonra bir daha bulmuyor¦The phone found the board once and never again» | «Bağlantı kopunca ilan yeniden başlatılmadı¦The advertising was not started again after the disconnect» | «Kopma olayında ilanı yeniden başlat¦Start advertising again when the connection ends» |
+| «Yurt dışından alınan modül başka frekansta¦A module from abroad uses another frequency» | «Serbest bantlar ülkeye göre değişir¦The free bands differ from country to country» | «Almadan önce ülkenin bandına bak (Avrupa: 868 MHz)¦Check the band of your country before you buy (Europe: 868 MHz)» |
+
+:::quiz «Bir köprüdeki sensör 6 km uzağa saatte bir 10 bayt yollayacak ve pille çalışacak. Hangisi?¦A sensor on a bridge has to send 10 bytes over 6 km once an hour, on batteries. Which one?»
+- [ ] WiFi => «Menzili kısadır ve bağlanması bile saniyeler ve çok enerji ister.¦Its range is short, and only connecting takes seconds and a lot of energy.»
+- [ ] BLE => «Enerjisi az ama birkaç kilometreye ulaşmaz.¦It needs little energy but does not reach kilometres.»
+- [x] LoRa => «Doğru. Yavaşlığı burada sorun değildir, çünkü veri çok azdır.¦Right. Being slow is no problem here, because there is so little data.»
+:::
+
+:::quiz «BLE'de “haber ver” (notify) neden sürekli sormaktan iyidir?¦Why is “notify” in BLE better than asking all the time?»
+- [x] «Değer değişmediğinde kimse telsizi açmaz.¦Nobody has to switch on the radio while nothing changes.» => «Evet. En çok enerjiyi telsiz harcar; susmak pildir.¦Yes. The radio uses most of the energy; silence saves the battery.»
+- [ ] «Daha uzağa ulaşır.¦It reaches further.» => «Menzil aynıdır; yalnız konuşma sayısı azalır.¦The range is the same; only the number of talks goes down.»
+- [ ] «Şifreli gider.¦It is encrypted.» => «Şifreleme ayrı bir ayardır (eşleşme); haber verme kendiliğinden şifreli değildir.¦Encryption is a separate setting (pairing); a notification is not encrypted by itself.»
+:::
+
+## «Kısaca¦In short»
+- «BLE yakın ve tutumlu, WiFi hızlı ve aç, LoRa uzak ve yavaştır.¦BLE is near and thrifty, WiFi is fast and hungry, LoRa is far and slow.»
+- «Yavaş konuşan daha uzaktan duyulur.¦Whoever speaks slowly is heard from further away.»
+- «Alınan sinyal, alıcının duyabildiği sınırın üstünde kalmalıdır; aradaki fark senin payındır.¦The received signal must stay above what the receiver can hear; the difference is your margin.»
+- «Önce anten, sonra güç.¦First the antenna, then the power.»
+
+:::deep «Bağlantı bütçesi: kaç dB payım var?¦Link budget: how many dB do I have to spare?»
+«Bütün kazanç ve kayıplar dB olarak toplanır; sonuç alıcının duyarlılığıyla karşılaştırılır:¦All gains and losses are added in dB; the result is compared with the sensitivity of the receiver:»
+
+:::math
+P_RX = P_TX + G_TX + G_RX − L_«kanal¦channel» − L_«kablo¦cable» − M
+«boşlukta kayıp (Friis, n = 2):   L = 20·log₁₀(d) + 20·log₁₀(f) − 147,55          (d: m, f: Hz)¦loss in free space (Friis, n = 2):   L = 20·log₁₀(d) + 20·log₁₀(f) − 147.55          (d: m, f: Hz)»
+«genel:   L = L(1 m) + 10·n·log₁₀(d)          n: boşlukta 2, engelli ortamda daha büyük¦general:   L = L(1 m) + 10·n·log₁₀(d)          n: 2 in free space, larger with obstacles»
+:::
+
+| | P_TX | «duyarlılık¦sensitivity» | «bütçe¦budget» | «n = 2 (boşluk)¦n = 2 (free space)» | «n = 3 (kabul)¦n = 3 (assumed)» |
+|---|
+| ESP32 BLE, 2440 MHz | +9 dBm | −94 dBm | 103 dB | «1,4 km¦1.4 km» | 120 m |
+| SX1276 LoRa SF7, 125 kHz, 868 MHz | +14 dBm | −123 dBm | 137 dB | 195 km | «3,4 km¦3.4 km» |
+| SX1276 LoRa SF12, 125 kHz, 868 MHz | +14 dBm | −136 dBm | 150 dB | 870 km | «9,1 km¦9.1 km» |
+
+:::svg
+<svg viewBox="0 0 760 205"><text x="24" y="26" text-anchor="start" fill="var(--ink)" font-size="15" font-weight="600">«Hangi telsiz ne kadar uzağa gider? (engelli ortam, hesap)¦How far does each radio reach? (with obstacles, calculated)»</text><text x="138" y="68" text-anchor="end" fill="var(--ink)" font-size="14">BLE</text><rect x="150" y="48" width="185.9" height="28" rx="3" fill="var(--good)"/><text x="345.9" y="68" text-anchor="start" fill="var(--ink)" font-size="15" font-weight="600">«120 m¦120 m»</text><text x="138" y="110" text-anchor="end" fill="var(--ink)" font-size="14">LoRa SF7</text><rect x="150" y="90" width="429.4" height="28" rx="3" fill="var(--live)"/><text x="589.4" y="110" text-anchor="start" fill="var(--ink)" font-size="15" font-weight="600">«3,4 km¦3.4 km»</text><text x="138" y="152" text-anchor="end" fill="var(--ink)" font-size="14">LoRa SF12</text><rect x="150" y="132" width="503.1" height="28" rx="3" fill="var(--accent)"/><text x="663.1" y="152" text-anchor="start" fill="var(--ink)" font-size="15" font-weight="600">«9,1 km¦9.1 km»</text><path d="M150 172 150 179" stroke="var(--dim)" stroke-width="1.5" fill="none" stroke-linejoin="round"/><text x="150" y="196" text-anchor="middle" fill="var(--dim)" font-size="13">10 m</text><path d="M320 172 320 179" stroke="var(--dim)" stroke-width="1.5" fill="none" stroke-linejoin="round"/><text x="320" y="196" text-anchor="middle" fill="var(--dim)" font-size="13">100 m</text><path d="M490 172 490 179" stroke="var(--dim)" stroke-width="1.5" fill="none" stroke-linejoin="round"/><text x="490" y="196" text-anchor="middle" fill="var(--dim)" font-size="13">1 km</text><path d="M660 172 660 179" stroke="var(--dim)" stroke-width="1.5" fill="none" stroke-linejoin="round"/><text x="660" y="196" text-anchor="middle" fill="var(--dim)" font-size="13">10 km</text><path d="M150 172 684.8 172" stroke="var(--dim)" stroke-width="1.5" fill="none" stroke-linejoin="round"/></svg>
+:::
+
+- «Boşluk hesabı yeryüzünde aldatıcıdır: ufuk çizgisi, yerden yansıma ve binalar vardır. TI'nin açık alan ölçümleri, yer etkisi katılınca uzak mesafede sinyalin Friis'ten belirgin biçimde düştüğünü gösterir. Plan için n = 3 ve üstüne 10-20 dB **sönme payı** al, sonra yerinde ölç.¦The free-space figures mislead on Earth: there is the horizon, reflection from the ground, and buildings. The open-field measurements of TI show that with the ground included the signal at long distance is clearly below Friis. For planning take n = 3 plus a **fading margin** of 10-20 dB, then measure on site.»
+- «Her **6 dB** boşlukta menzili ikiye katlar; n = 3 ortamında bunun için 9 dB gerekir. Anteni yükseltmek, gücü artırmaktan çoğu zaman ucuzdur.¦Every **6 dB** doubles the range in free space; with n = 3 it takes 9 dB. Raising the antenna is often cheaper than raising the power.»
+- «Frekans düştükçe ilk metredeki kayıp azalır: 868 MHz, 2440 MHz'e göre 9 dB kazançlıdır.¦At a lower frequency the loss over the first metre is smaller: 868 MHz is 9 dB better than 2440 MHz.»
+
+- «**n nereden bulunur?** Ölçülür. TI'nin derlediği değerler (tek kat, aynı katta): mağaza 2,2, sert bölmeli ofis 3,0, içinde engel olan fabrika 3,3. Ölçümler bu çizginin çevresinde 5-14 dB dağılır; bir kat döşeme ise ortalama 13 dB daha götürür. Pay bu yüzden gerekir.¦**Where does n come from?** From measurements. Values collected by TI (both ends on the same floor): a store 2.2, an office with hard partitions 3.0, a factory with obstacles 3.3. Single readings scatter by 5-14 dB around this line, and one floor in between takes another 13 dB on average. That is why you need a margin.»
+:::end
+
+:::deep «LoRa simgesi: hızı menzile çevirmek¦The LoRa symbol: turning speed into range»
+:::svg
+<svg viewBox="0 0 760 238"><text x="24" y="24" text-anchor="start" fill="var(--ink)" font-size="15" font-weight="600">«Bir LoRa simgesi: bandı baştan sona süpüren ıslık¦One LoRa symbol: a whistle that sweeps the whole band»</text><text x="88" y="70" text-anchor="end" fill="var(--ink)" font-size="15" font-weight="600">SF7</text><rect x="100" y="44" width="620" height="40" rx="3" fill="var(--side)" stroke="var(--line)" stroke-width="1.5"/><path d="M100 82 177.5 46" stroke="var(--live)" stroke-width="2.5" fill="none" stroke-linejoin="round"/><path d="M177.5 82 255 46" stroke="var(--live)" stroke-width="2.5" fill="none" stroke-linejoin="round"/><path d="M255 82 332.5 46" stroke="var(--live)" stroke-width="2.5" fill="none" stroke-linejoin="round"/><path d="M332.5 82 410 46" stroke="var(--live)" stroke-width="2.5" fill="none" stroke-linejoin="round"/><path d="M410 82 487.5 46" stroke="var(--live)" stroke-width="2.5" fill="none" stroke-linejoin="round"/><path d="M487.5 82 565 46" stroke="var(--live)" stroke-width="2.5" fill="none" stroke-linejoin="round"/><path d="M565 82 642.5 46" stroke="var(--live)" stroke-width="2.5" fill="none" stroke-linejoin="round"/><path d="M642.5 82 720 46" stroke="var(--live)" stroke-width="2.5" fill="none" stroke-linejoin="round"/><text x="88" y="122" text-anchor="end" fill="var(--ink)" font-size="15" font-weight="600">SF8</text><rect x="100" y="96" width="620" height="40" rx="3" fill="var(--side)" stroke="var(--line)" stroke-width="1.5"/><path d="M100 134 255 98" stroke="var(--good)" stroke-width="2.5" fill="none" stroke-linejoin="round"/><path d="M255 134 410 98" stroke="var(--good)" stroke-width="2.5" fill="none" stroke-linejoin="round"/><path d="M410 134 565 98" stroke="var(--good)" stroke-width="2.5" fill="none" stroke-linejoin="round"/><path d="M565 134 720 98" stroke="var(--good)" stroke-width="2.5" fill="none" stroke-linejoin="round"/><text x="88" y="174" text-anchor="end" fill="var(--ink)" font-size="15" font-weight="600">SF9</text><rect x="100" y="148" width="620" height="40" rx="3" fill="var(--side)" stroke="var(--line)" stroke-width="1.5"/><path d="M100 186 410 150" stroke="var(--accent)" stroke-width="2.5" fill="none" stroke-linejoin="round"/><path d="M410 186 720 150" stroke="var(--accent)" stroke-width="2.5" fill="none" stroke-linejoin="round"/><path d="M100 212 714 212" stroke="var(--dim)" stroke-width="1.5" fill="none" stroke-linejoin="round"/><path d="M720 212L711 216.5L711 207.5Z" fill="var(--dim)"/><text x="720" y="230" text-anchor="end" fill="var(--dim)" font-size="13">«zaman¦time»</text><text x="100" y="230" text-anchor="start" fill="var(--dim)" font-size="13">«SF bir artınca simge iki kat uzar, sinyal 2,5 dB daha zayıfken de çözülür¦one SF more: the symbol lasts twice as long and can be 2.5 dB weaker»</text></svg>
+:::
+
+«LoRa her simgede bandı baştan sona süpüren bir cıvıltı (*chirp*) yollar; bilgi, cıvıltının hangi frekanstan başladığındadır. Yayılma çarpanı SF, bir simgenin 2^SF parça sürdüğünü ve SF bit taşıdığını söyler:¦For every symbol LoRa sends a chirp that sweeps the whole band; the information is in the frequency at which the chirp begins. The spreading factor SF says that a symbol lasts 2^SF chips and carries SF bits:»
+
+:::math
+T_s = 2^SF / BW          R_b = SF · (BW / 2^SF) · CR
+«SF7, 125 kHz, 4/5:     T_s = 1,02 ms          R_b = 5469 b/s¦SF7, 125 kHz, 4/5:     T_s = 1.02 ms          R_b = 5469 bit/s»
+«SF12, 125 kHz, 4/5:   T_s = 32,8 ms          R_b = 293 b/s¦SF12, 125 kHz, 4/5:   T_s = 32.8 ms          R_b = 293 bit/s»
+:::
+
+| SF | 7 | 8 | 9 | 10 | 11 | 12 |
+|---|
+| «gereken SNR (dB)¦SNR needed (dB)» | «−7,5¦−7.5» | −10 | «−12,5¦−12.5» | −15 | «−17,5¦−17.5» | −20 |
+| «duyarlılık, 125 kHz (dBm)¦sensitivity, 125 kHz (dBm)» | −123 | −126 | −129 | −132 | −133 | −136 |
+
+«SNR'nin eksi olması, sinyalin **gürültünün altındayken** çözüldüğü anlamına gelir. Bunu sağlayan, simge boyunca toplanan enerjidir. Farklı SF'ler birbirine neredeyse gürültü gibi görünür; aynı kanalda birlikte yaşayabilirler. LoRa yalnız **telsiz katmanıdır**: adres, şifre ve ağ kuralı içermez; onu üstteki ağ (LoRaWAN) ekler.¦A negative SNR means that the signal is decoded while it is **below the noise**. What makes this possible is the energy collected over the whole symbol. Different SFs look almost like noise to each other and can share a channel. LoRa is only the **radio layer**: it has no addresses, no encryption and no network rules; the network on top (LoRaWAN) adds them.»
+
+## «Dene: gürültünün altından oku¦Try it: read from below the noise»
+«Bu program bir cıvıltı üretir, üstüne **kendisinden güçlü** gürültü ekler ve hangi simge olduğunu bulmaya çalışır: gelen dizi, olası bütün cıvıltılarla tek tek çarpılıp toplanır; en büyük toplam kazanır. Gürültü rastgele olduğu için toplandıkça birbirini götürür, sinyal ise birikir. Her satırda 20 simge denenir.¦This program makes a chirp, adds noise that is **stronger than the chirp**, and tries to find out which symbol it was: the received sequence is multiplied by every possible chirp and summed up; the largest sum wins. Noise is random, so it cancels out in the sum, while the signal adds up. Each line tries 20 symbols.»
+
+:::run
+int8_t «tablo¦wave»[256];                               // «bir tur kosinüs¦one turn of a cosine»
+int «gelenI¦inI»[128], «gelenQ¦inQ»[128];                    // «alıcının gördüğü (iki bileşen)¦what the receiver sees (two components)»
+uint32_t «tohum¦seed» = 12345;
+
+int «gurultu¦noise»() {                                  // «çan eğrisine yakın rastgele sayı, yayılımı 148¦random number close to a bell curve, spread 148»
+  «tohum¦seed» ^= «tohum¦seed» << 13; «tohum¦seed» ^= «tohum¦seed» >> 17; «tohum¦seed» ^= «tohum¦seed» << 5;
+  return (int)(«tohum¦seed» & 255) + (int)(«tohum¦seed» >> 8 & 255) + (int)(«tohum¦seed» >> 16 & 255) + (int)(«tohum¦seed» >> 24) - 510;
+}
+
+byte «dogru¦correct»(byte sf, int «siddet¦level») {                // «siddet: gürültü, sinyal 32 iken¦level: noise, with a signal of 32»
+  byte N = 1 << sf, «adim¦stride» = 128 / N, sayi = 0;
+  for (byte t = 0; t < 20; t++) {
+    byte «sembol¦symbol» = «gurultu¦noise»() & (N - 1), «faz¦phase» = 0;
+    for (byte k = 0; k < N; k++) {               // «cıvıltı: faz gitgide hızlanır¦chirp: the phase runs faster and faster»
+      «gelenI¦inI»[k] = «tablo¦wave»[«faz¦phase»] / 4 + (long)«gurultu¦noise»() * «siddet¦level» / 148;
+      «gelenQ¦inQ»[k] = «tablo¦wave»[(byte)(«faz¦phase» - 64)] / 4 + (long)«gurultu¦noise»() * «siddet¦level» / 148;
+      «faz¦phase» += (2 * k + 1 + 2 * «sembol¦symbol») * «adim¦stride»;
+    }
+    long «enIyi¦best» = -2000000000L; byte «bulunan¦found» = 0;
+    for (byte m = 0; m < N; m++) {               // «her olası simgeyle karşılaştır¦compare with every possible symbol»
+      long «toplam¦sum» = 0; byte p = 0;
+      for (byte k = 0; k < N; k++) {
+        «toplam¦sum» += (long)«gelenI¦inI»[k] * «tablo¦wave»[p] + (long)«gelenQ¦inQ»[k] * «tablo¦wave»[(byte)(p - 64)];
+        p += (2 * k + 1 + 2 * m) * «adim¦stride»;
+      }
+      if («toplam¦sum» > «enIyi¦best») { «enIyi¦best» = «toplam¦sum»; «bulunan¦found» = m; }
+    }
+    if («bulunan¦found» == «sembol¦symbol») sayi++;
+  }
+  return sayi;
+}
+
+void setup() {
+  Serial.begin(9600);
+  for (int i = 0; i < 256; i++) «tablo¦wave»[i] = 127 * cos(i * TWO_PI / 256);
+  Serial.println("«SNR (dB)  SF5  SF7   (20 simgede dogru)¦SNR (dB)  SF5  SF7   (right out of 20)»");
+  for (int snr = 0; snr >= -20; snr -= 5) {
+    int «siddet¦level» = 32 / sqrt(2 * pow(10, snr / 10.0));
+    Serial.print(snr); Serial.print("\t   "); Serial.print(«dogru¦correct»(5, «siddet¦level»));
+    Serial.print("   "); Serial.println(«dogru¦correct»(7, «siddet¦level»));
+  }
+}
+
+void loop() {}
+:::
+
+«−10 dB'de gürültünün gücü sinyalin 10 katıdır, ama SF7 hâlâ okur. SF5 bir simgede 32, SF7 128 parça toplar; 4 kat parça 6 dB kazandırır ve iki sütun arasındaki kayma da yaklaşık budur. Bedel de açıktır: simge 4 kat uzun sürer. (Program tablodaki −7,5 dB'den iyi görünür, çünkü cıvıltının ne zaman başladığını hazır bilir ve tek simge sayar. Gerçek alıcı başlangıcı ve frekansı kendisi bulmalı, bütün paketi hatasız okumalıdır.)¦At −10 dB the noise has 10 times the power of the signal, and SF7 still reads it. SF5 collects 32 chips per symbol, SF7 128; 4 times as many chips gain 6 dB, and that is roughly the shift between the two columns. The price is clear too: the symbol takes 4 times as long. (The program looks better than the −7.5 dB of the table because it knows when the chirp starts and counts single symbols. A real receiver has to find start and frequency by itself and read a whole packet without error.)»
+:::end
+
+:::deep «BLE'nin içi: ilan, bağlantı, GATT¦Inside BLE: advertising, connection, GATT»
+- «**İlan:** 37, 38 ve 39 numaralı üç kanaldan art arda yollanır; aralık 20 ms ile 10,24 s arasındadır. Kısa aralık çabuk bulunur, uzun aralık pili korur.¦**Advertising:** sent one after the other on the three channels 37, 38 and 39; the interval is between 20 ms and 10.24 s. A short interval is found quickly, a long one saves the battery.»
+- «**Bağlantı aralığı** 7,5 ms - 4 s'dir (1,25 ms'lik adımlarla). İki taraf yalnız bu anlarda uyanır. *Peripheral latency* izin verirse kart, söyleyecek sözü yokken birkaç randevuyu atlar.¦**The connection interval** is 7.5 ms to 4 s (in steps of 1.25 ms). Both sides wake up only at these moments. If *peripheral latency* allows it, the board skips some meetings when it has nothing to say.»
+- «**GATT:** hizmet (service) → özellik (characteristic) → değer. Türler UUID ile adlandırılır: standart olanlar 16 bit, senin uydurdukların 128 bittir.¦**GATT:** service → characteristic → value. Kinds are named by a UUID: 16 bits for the standard ones, 128 bits for your own.»
+
+«Telefonla LED yakmayı, bildirimleri ve eşleşmeyi baştan sona [BLE uygulaması](lesson:10-12-ble-practice) dersinde kurarız.¦The lesson on [BLE in practice](lesson:10-12-ble-practice) builds it from start to end: switching an LED with a phone, notifications and pairing.»
+
+:::math
+«ort. akım ≈ (I_yayın · t_yayın + I_uyku · t_uyku) / T¦mean current ≈ (I_send · t_send + I_sleep · t_sleep) / T»
+«örnek:   (100 mA · 3 ms + 0,01 mA · 997 ms) / 1000 ms ≈ 0,31 mA          aralık 10 s   →   0,04 mA¦example:   (100 mA · 3 ms + 0.01 mA · 997 ms) / 1000 ms ≈ 0.31 mA          interval 10 s   →   0.04 mA»
+:::
+
+«Akımlar ve süreler **varsayımdır**. Derin uykudan kalkan bir ESP32 baştan açılır ([uyku kipleri](lesson:11-09-sleep-modes)); uyanık kaldığı süre 3 ms'den çok uzundur. Aşağıdaki kart hiç uyumaz; kod yalnız derlendi, kartta denenmedi:¦The currents and times are **assumed**. An ESP32 that wakes from deep sleep starts from the beginning ([sleep modes](lesson:11-09-sleep-modes)); it stays awake much longer than 3 ms. The board below never sleeps; the code was only compiled, not tried on a board:»
+
+```
+// ESP32 (Arduino-ESP32 4.0.0)
+#include <BLE.h>
+BLECharacteristic «sicaklik¦temperature»;
+
+void setup() {
+  Serial.begin(115200);
+  if (!BLE.begin("Room-1")) { Serial.println("BLE failed"); return; }
+  BLEServer «sunucu¦server» = BLE.createServer();
+  «sunucu¦server».onDisconnect([](BLEServer, const BLEConnInfo &, uint8_t) { BLE.startAdvertising(); });   // «kopunca yeniden vitrine çık¦back into the shop window after a disconnect»
+  BLEService «hizmet¦service» = «sunucu¦server».createService(BLEUUID((uint16_t)0x181A));                            // Environmental Sensing
+  «sicaklik¦temperature» = «hizmet¦service».createCharacteristic(BLEUUID((uint16_t)0x2A6E), BLEProperty::Read | BLEProperty::Notify, BLEPermission::ReadOpen);   // Temperature, 0.01 °C
+  «sunucu¦server».start();
+  BLEAdvertising «ilan¦advertising» = BLE.getAdvertising();
+  «ilan¦advertising».addServiceUUID(BLEUUID((uint16_t)0x181A));
+  «ilan¦advertising».start();
+}
+
+void loop() {
+  int16_t «deger¦value» = (int16_t)(temperatureRead() * 100);   // «çipin kendi sıcaklığı; oda için algılayıcı tak¦temperature of the chip itself; for the room add a sensor»
+  «sicaklik¦temperature».setValue((uint8_t *)&«deger¦value», sizeof «deger¦value»);
+  if («sicaklik¦temperature».getSubscribedCount() > 0) «sicaklik¦temperature».notify();      // «abone yoksa telsizi açma¦no subscriber: leave the radio alone»
+  delay(2000);
+}
+```
+
+:::warn
+«Yukarıdaki değer **herkese açıktır**: yakındaki her telefon okuyabilir. Yazılabilir bir özellik (kilit, ısıtıcı) için eşleşme ve şifreleme iste. Ekranı ve tuşu olmayan cihazın kullandığı *Just Works* eşleşmesi araya giren birine karşı koruma sağlamaz; parola girişi ya da ayrı kanaldan (OOB) anahtar kullan.¦The value above is **open to everybody**: any phone nearby can read it. For a characteristic that can be written (a lock, a heater), demand pairing and encryption. *Just Works* pairing, used by devices without display and keys, gives no protection against somebody in the middle; use passkey entry or a key over a separate channel (OOB).»
+:::
+:::end
+
+:::deep «Anten, görüş çizgisi ve Fresnel bölgesi¦Antenna, line of sight and the Fresnel zone»
+«Anten, dalgaya uyan bir çubuktur. En yaygın türü dalga boyunun **dörtte biri** kadardır; kartın GND yüzeyi eksik yarıyı tamamlar. Frekans boyu belirler:¦An antenna is a rod that fits the wave. The most common kind is **a quarter** of a wavelength long; the GND area of the board supplies the missing half. The frequency sets the length:»
+
+:::math
+λ = c / f          «868 MHz:  λ = 34,5 cm,  λ/4 = 8,6 cm          2440 MHz:  λ = 12,3 cm,  λ/4 = 3,1 cm¦868 MHz:  λ = 34.5 cm,  λ/4 = 8.6 cm          2440 MHz:  λ = 12.3 cm,  λ/4 = 3.1 cm»
+:::
+
+- «**Yön:** çubuk anten yanlara güçlü, ucunun gösterdiği yöne zayıf yayar. İki antenin ikisi de dik dursun. Metal kutu, insan eli ve pil anteni hem kapatır hem ayarını kaydırır.¦**Direction:** a rod sends strongly to its sides and weakly in the direction of its tip. Let both antennas stand upright. A metal box, a hand or a battery both cover the antenna and shift its tuning.»
+- «**Kazanç güç üretmez,** var olanı bir yöne toplar; geri kalan yönler zayıflar. Yasal sınır, anten dahil yayılan güce konur; bu yüzden kazançlı antenle verici gücünü kısman gerekebilir.¦**Gain does not create power,** it collects it in one direction, and the other directions get weaker. The legal limit is for the radiated power, antenna included; with a high-gain antenna you may have to turn the transmitter down.»
+
+:::svg
+<svg viewBox="0 0 760 236"><path d="M90 90C240 20 520 20 670 90C520 160 240 160 90 90Z" stroke="var(--accent)" stroke-width="2" fill="var(--on)"/><path d="M90 90L670 90" stroke="var(--dim)" stroke-width="2" fill="none" stroke-dasharray="7 6" stroke-linejoin="round" stroke-linecap="round"/><text x="250" y="82" text-anchor="middle" fill="var(--dim)" font-size="13">«görüş çizgisi¦line of sight»</text><path d="M90 90L90 200" stroke="var(--ink)" stroke-width="3" fill="none" stroke-linejoin="round" stroke-linecap="round"/><path d="M670 90L670 200" stroke="var(--ink)" stroke-width="3" fill="none" stroke-linejoin="round" stroke-linecap="round"/><circle cx="90" cy="90" r="5" fill="var(--live)" stroke="none" stroke-width="1.5"/><circle cx="670" cy="90" r="5" fill="var(--live)" stroke="none" stroke-width="1.5"/><path d="M30 200L730 200" stroke="var(--dim)" stroke-width="2.5" fill="none" stroke-linejoin="round" stroke-linecap="round"/><path d="M470 200L470 122L452 122L480 96L508 122L490 122L490 200" stroke="var(--bad)" stroke-width="2.5" fill="var(--side)" stroke-linejoin="round" stroke-linecap="round"/><text x="458" y="186" text-anchor="end" fill="var(--bad)" font-size="13">«ağaç çizgiyi kesmiyor ama bölgeyi kesiyor¦the tree is below the line but inside the zone»</text><path d="M380 92L380 142" stroke="var(--good)" stroke-width="2.5" fill="none" stroke-linejoin="round" stroke-linecap="round"/><path d="M376.16 134.98L380 142L383.84 134.98" stroke="var(--good)" stroke-width="2.5" fill="none" stroke-linejoin="round" stroke-linecap="round"/><path d="M383.84 99.02L380 92L376.16 99.02" stroke="var(--good)" stroke-width="2.5" fill="none" stroke-linejoin="round" stroke-linecap="round"/><text x="368" y="122" text-anchor="end" fill="var(--good)" font-size="15" font-weight="600">h</text><text x="380" y="24" text-anchor="middle" fill="var(--ink)" font-size="15" font-weight="600">«Fresnel bölgesi: dalganın kullandığı alan¦Fresnel zone: the space the wave needs»</text><path d="M96 216L664 216" stroke="var(--dim)" stroke-width="1.5" fill="none" stroke-linejoin="round" stroke-linecap="round"/><path d="M658.73 218.88L664 216L658.73 213.12" stroke="var(--dim)" stroke-width="1.5" fill="none" stroke-linejoin="round" stroke-linecap="round"/><path d="M101.27 213.12L96 216L101.27 218.88" stroke="var(--dim)" stroke-width="1.5" fill="none" stroke-linejoin="round" stroke-linecap="round"/><text x="380" y="232" text-anchor="middle" fill="var(--dim)" font-size="13">d</text></svg>
+:::
+
+«“Birbirini görüyorlar” yetmez. Dalga ip gibi değil, ortası şişkin uzun bir balon gibi yayılır; bu bölgenin %60'ı boşsa kayıp boşluktakine yakın kalır. Ortadaki çapı ve yarıçapı:¦It is not enough that “they can see each other”. The wave does not travel like a string but like a long balloon, thickest in the middle; if 60 % of this zone is free, the loss stays close to that of free space. Its diameter and radius in the middle:»
+
+:::math
+2h = √(d · λ)
+«d = 2,5 km, 868 MHz:   2h = √(2500 · 0,345) = 29 m          h = 14,7 m          %60'ı = 8,8 m¦d = 2.5 km, 868 MHz:   2h = √(2500 · 0.345) = 29 m          h = 14.7 m          60 % of it = 8.8 m»
+«yeryüzünün eğriliği (yolun ortasında):   (d/2)² / (2 · 1,33 · 6371 km) = 0,09 m;  10 km'de 1,5 m¦bulge of the Earth (in the middle):   (d/2)² / (2 · 1.33 · 6371 km) = 0.09 m;  at 10 km it is 1.5 m»
+:::
+
+«Yani düz bir tarlada 2,5 km için iki anten de yerden yaklaşık 9 m yukarıda olmalıdır. Yerdeki bir cihaz bunu yapamaz; o zaman yük, yüksekteki geçide düşer ve hesapta n büyür.¦So over flat land both antennas should be about 9 m above the ground for 2.5 km. A device on the ground cannot do that; then the gateway on high ground has to make up for it, and n in the calculation grows.»
+:::end
+
+:::deep «Baştan sona örnek ve alıştırmalar¦A full example, and exercises»
+«**İş:** 2,5 km uzaktaki bir bahçe, saatte bir 10 bayt, pil, 868 MHz.¦**The job:** a garden 2.5 km away, 10 bytes per hour, a battery, 868 MHz.»
+
+1. «**Ele:** WiFi ve BLE bu uzaklığa ulaşmaz, veri çok azdır; LoRa uygundur.¦**Rule out:** WiFi and BLE do not reach that far, and there is very little data; LoRa fits.»
+2. «**Hesapla:** antenler alçakken n = 3 al: kayıp 31,2 + 30·log₁₀(2500) = 133 dB, alınan 14 − 133 = −119 dBm. SF7'nin sınırı −123: pay yalnız 4 dB. SF12 ile (−136) 17 dB, ama ileti 24 kat uzun sürer.¦**Calculate:** with low antennas take n = 3: loss 31.2 + 30·log₁₀(2500) = 133 dB, received 14 − 133 = −119 dBm. The limit of SF7 is −123: a margin of only 4 dB. With SF12 (−136) it is 17 dB, but the message takes 24 times as long.»
+3. «**Yükselt:** geçidin anteni çatıya çıksın ve n = 2,5'e insin (varsayım): alınan −102 dBm, SF7'de pay 21 dB. Yükseklik, SF12'nin kazandırdığından fazlasını iletiyi uzatmadan verdi.¦**Go up:** let the gateway antenna move to the roof and n drop to 2.5 (assumed): received −102 dBm, a margin of 21 dB with SF7. The height gave more than SF12 would have, and the message did not get longer.»
+4. «**Ölç:** hesap plandır. Yerinde 100 ileti yolla, RSSI, SNR ve kaybolan sayısını yaz; yağmurda ve yapraklar çıkınca yinele.¦**Measure:** the calculation is a plan. On site send 100 messages and write down RSSI, SNR and how many are lost; repeat it in the rain and when the leaves are out.»
+
+«**Orta.** 100 m'de RSSI −71 dBm, 800 m'de −98 dBm ölçtün. Bu yerin n'i kaçtır? SF7 (−123 dBm) 10 dB payla kaç metreye ulaşır?¦**Medium.** You measured −71 dBm at 100 m and −98 dBm at 800 m. What is n at this place? How far does SF7 (−123 dBm) reach with a margin of 10 dB?»
+
+:::math
+«n = (98 − 71) / (10 · log₁₀(800/100)) = 27 / 9,03 = 3,0¦n = (98 − 71) / (10 · log₁₀(800/100)) = 27 / 9.03 = 3.0»
+«−113 dBm'e kadar 15 dB var:   d = 800 · 10^(15 / 30) = 800 · 3,16 ≈ 2500 m¦15 dB are left down to −113 dBm:   d = 800 · 10^(15 / 30) = 800 · 3.16 ≈ 2500 m»
+:::
+
+«**Zor.** Bir arkadaşın menzili iki katına çıkarmak istiyor ve gücü 14'ten 20 dBm'e çıkarmayı öneriyor. n = 3 olan bir yerde bu yeter mi, izinli midir, başka ne önerirsin?¦**Hard.** A friend wants to double the range and suggests raising the power from 14 to 20 dBm. Where n = 3, is that enough, is it allowed, and what else would you suggest?»
+
+«Yanıt: iki kat menzil n = 3'te 30·log₁₀(2) = 9 dB ister; 6 dB yalnız 10^(6/30) = 1,58 kat verir. Avrupa'da 868,0-868,6 MHz bandının sınırı 25 mW'tır (14 dBm), yani yasak da olur (dar 869,4-869,65 MHz bandı ise 500 mW'a izin verir); üstelik güç 4 katına çıktığı için pil de çabuk biter. 9 dB'yi başka yerden bul: SF7'den SF10'a geçmek 9 dB kazandırır (−123 → −132), anteni yükseltip Fresnel bölgesini açmak ise çoğu yerde daha fazlasını. Bant sınırları [LoRaWAN](lesson:10-10-lorawan) dersindedir.¦Answer: twice the range takes 30·log₁₀(2) = 9 dB with n = 3; 6 dB only give a factor of 10^(6/30) = 1.58. In Europe the limit in the band 868.0-868.6 MHz is 25 mW (14 dBm), so it would be illegal too (the narrow band 869.4-869.65 MHz does allow 500 mW), and with 4 times the power the battery runs down sooner. Find the 9 dB elsewhere: going from SF7 to SF10 gains 9 dB (−123 → −132), and raising the antenna to clear the Fresnel zone gains more than that in many places. The limits of the band are in the lesson on [LoRaWAN](lesson:10-10-lorawan).»
+:::end
+
+:::sources
+- Semtech, *AN1200.22 LoRa Modulation Basics*, «Rev. 2, 2015, bölüm 4.1 ve 5.3¦Rev. 2, 2015, sections 4.1 and 5.3» <https://www.stderr.nl/static/files/Hardware/Electronics/LoRa/AN1200.22.pdf>
+- Semtech, *SX1276/77/78/79 Datasheet*, «Rev. 4, 2015, RFS_L125_HF (s. 20) ve tablo 13 (s. 27)¦Rev. 4, 2015, RFS_L125_HF (p. 20) and table 13 (p. 27)» <https://cdn-shop.adafruit.com/product-files/3179/sx1276_77_78_79.pdf>
+- Texas Instruments, *DN018 Range Measurements in an Open Field Environment*, SWRA169B, «bölüm 3.1-3.3¦sections 3.1-3.3» <https://www.ti.com/lit/an/swra169a/swra169a.pdf>
+- Espressif, *ESP32 Series Datasheet*, «sürüm 5.3, bölüm 1 (−94 dBm) ve 5.7 (Bluetooth LE)¦version 5.3, sections 1 (−94 dBm) and 5.7 (Bluetooth LE)» <https://www.espressif.com/sites/default/files/documentation/esp32_datasheet_en.pdf>
+- Espressif, *ESP-IDF Programming Guide*, "Device Discovery" («ilan kanalları ve aralığı¦advertising channels and interval») <https://docs.espressif.com/projects/esp-idf/en/stable/esp32/api-guides/ble/get-started/ble-device-discovery.html>
+- Espressif, *ESP-IDF Programming Guide*, "Connection" («bağlantı aralığı, latency¦connection interval, latency») <https://docs.espressif.com/projects/esp-idf/en/stable/esp32/api-guides/ble/get-started/ble-connection.html>
+- Espressif, *ESP-IDF Programming Guide*, "Data Exchange" (GATT, UUID) <https://docs.espressif.com/projects/esp-idf/en/stable/esp32/api-guides/ble/get-started/ble-data-exchange.html>
+- Espressif, *ESP-IDF Programming Guide*, "Security Manager Protocol (SMP)" («Just Works, OOB¦Just Works, OOB») <https://docs.espressif.com/projects/esp-idf/en/stable/esp32/api-guides/ble/smp.html>
+- Bluetooth SIG, *Assigned Numbers*, uuids («0x181A, 0x2A6E¦0x181A, 0x2A6E») <https://bitbucket.org/bluetooth-SIG/public/src/main/assigned_numbers/uuids/>
+- Texas Instruments, *ISM-Band and Short Range Device Antennas*, SWRA046A, «2005, bölüm 3.1 (Fresnel bölgesi, tablo 3 ve 4: ölçülmüş n)¦2005, section 3.1 (Fresnel zone, tables 3 and 4: measured n)» <https://www.ti.com/lit/an/swra046a/swra046a.pdf>
+- Texas Instruments, *AN058 Antenna Selection Guide*, SWRA161B, «bölüm 3.2 ve 5.1¦sections 3.2 and 5.1» <https://www.ti.com/lit/an/swra161b/swra161b.pdf>
+- Campbell Scientific, *Line of Sight Obstruction*, «teknik yazı 3RF-E, bölüm 4 (yeryüzü eğriliği)¦application note 3RF-E, section 4 (curvature of the Earth)» <https://s.campbellsci.com/documents/us/technical-papers/line-of-sight-obstruction.pdf>
+- Espressif, *ESP Hardware Design Guidelines (ESP32)*, "Schematic Checklist" («antensiz çalıştırma uyarısı¦warning about operation without an antenna») <https://docs.espressif.com/projects/esp-hardware-design-guidelines/en/latest/esp32/schematic-checklist.html>
+- ETSI, *EN 300 220-2 V3.2.1 Short Range Devices*, «2018-06, ek B (868,0-868,6 MHz: 25 mW)¦2018-06, annex B (868.0-868.6 MHz: 25 mW)» <https://www.etsi.org/deliver/etsi_en/300200_300299/30022002/03.02.01_60/en_30022002v030201p.pdf>
+:::

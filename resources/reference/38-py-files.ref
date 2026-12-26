@@ -1,0 +1,260 @@
+group: «MicroPython: dosyalar ve veri¦MicroPython: files and data»
+lang: python
+---
+# open
+«Karttaki bir dosyayı açar.¦Opens a file on the board.»
+use: with open(name, mode) as file:
+param: name = «dosyanın adı ve yolu¦name and path of the file»
+param: mode = «`"r"`: oku (olağan), `"w"`: baştan yaz, `"a"`: sonuna ekle; sonda `b` varsa yazı değil bayt¦`"r"`: read (normal), `"w"`: write from scratch, `"a"`: add to the end; with a `b` at the end bytes instead of text»
+gives: «Dosya nesnesi¦The file object»
+code:
+with open("note.txt", "w") as file:
+    file.write("first line\n")
+with open("note.txt", "a") as file:
+    file.write("second line\n")
+with open("note.txt") as file:
+    for line in file:
+        print(line.strip())
+:end
+trap: «`"w"` var olan dosyayı açar açmaz siler. Korumak istiyorsan `"a"` kullan.¦`"w"` empties an existing file the moment it opens it. Use `"a"` to keep what is there.»
+trap: «Kapanmayan dosyaya yazılanlar kaybolabilir. `with` bloğu dosyayı kendisi kapatır, hata olsa bile.¦What you write to a file that is never closed may be lost. A `with` block closes it by itself, even after an error.»
+trap: «Dosya yoksa OSError (ENOENT) gelir. İlk çalıştırmada olmayabilecek dosyayı `try` içinde aç.¦A missing file raises an OSError (ENOENT). Open files that may not exist yet inside `try`.»
+see: file.read file.write file.readline os.listdir json.load
+lesson: 14-08-files
+# file.read
+«Dosyanın tamamını ya da bir parçasını okur.¦Reads a whole file or a part of it.»
+use: file.read()
+use: file.read(count)
+param: count = «en çok kaç karakter ya da bayt¦how many characters or bytes at most»
+gives: «Yazı, `"rb"` ile açıldıysa `bytes`; dosya bittiyse boş¦Text, or `bytes` when opened with `"rb"`; empty at the end of the file»
+code:
+with open("data.txt", "w") as file:
+    file.write("hello world")
+with open("data.txt") as file:
+    print(file.read(5))  # hello
+    print(repr(file.read()))  # ' world'
+    print(repr(file.read()))  # ''
+:end
+trap: «Büyük dosyada `read()` belleği doldurur (`MemoryError`). Satır satır (`for line in file`) ya da parça parça (`read(256)`) oku.¦`read()` on a big file fills the memory (`MemoryError`). Read line by line (`for line in file`) or in pieces (`read(256)`).»
+see: open file.readline
+lesson: 14-08-files
+# file.readline
+«Dosyadan bir satır okur.¦Reads one line from a file.»
+use: file.readline()
+gives: «Satır sonuyla birlikte satır; dosya bittiyse boş yazı¦The line with its line end; empty text at the end of the file»
+code:
+with open("log.csv", "w") as file:
+    file.write("ms,volt\n0,1.65\n100,1.70\n")
+with open("log.csv") as file:
+    heading = file.readline().strip()
+    print(heading.split(","))  # ['ms', 'volt']
+    for line in file:
+        ms, volt = line.split(",")
+        print(ms, float(volt))
+:end
+trap: «Satırın sonunda `\n` kalır; karşılaştırmadan önce `strip()` ile at.¦The `\n` stays at the end of the line; remove it with `strip()` before you compare.»
+see: file.read str.strip str.split
+# file.write
+«Dosyaya yazar.¦Writes to a file.»
+use: file.write(text)
+param: text = «yazı; `"wb"` ile açıldıysa `bytes`¦text, or `bytes` when opened with `"wb"`»
+gives: «Yazılan bayt sayısı; “ş” gibi bir harf 2 bayttır¦Number of bytes written; a letter such as “é” is 2 bytes»
+code:
+with open("log.txt", "a") as file:
+    for i in range(3):
+        file.write(f"reading {i}\n")
+        file.flush()
+with open("log.txt") as file:
+    print(len(file.read()))  # 30
+:end
+trap: «Yalnız yazı alır: `file.write(25)` TypeError verir. `str(25)` yaz ve satır sonu için `\n` ekle.¦It takes text only: `file.write(25)` is a TypeError. Write `str(25)` and add `\n` for a new line.»
+trap: «Flaş belleğin yazma ömrü sınırlıdır. Saniyede birçok kez yazma; biriktirip arada bir yaz.¦Flash memory wears out from writing. Do not write many times a second; collect and write now and then.»
+see: open file.read os.statvfs
+lesson: 14-08-files
+# os.listdir
+«Klasördeki dosyaların adlarını verir.¦Gives the names of the files in a folder.»
+use: os.listdir()
+use: os.listdir(folder)
+param: folder = «klasör; yazılmazsa bulunulan yer¦folder; the present one when left out»
+gives: «Adların listesi¦A list of names»
+code:
+import os
+open("a.txt", "w").close()
+print("a.txt" in os.listdir())  # True
+for name in os.listdir("/"):
+    print(name, os.stat("/" + name)[6], "bytes")
+:end
+trap: «Klasörler de listede görünür ve boyutları 0 yazar. Klasör mü diye `os.stat(ad)[0] & 0x4000` ile bakılır.¦Folders are in the list too, with size 0. Test for a folder with `os.stat(name)[0] & 0x4000`.»
+see: os.stat os.remove open
+lesson: 14-08-files
+# os.remove
+«Bir dosyayı siler.¦Deletes a file.»
+use: os.remove(name)
+param: name = «dosyanın adı¦name of the file»
+code:
+import os
+open("old.txt", "w").close()
+os.remove("old.txt")
+print("old.txt" in os.listdir())  # False
+try:
+    os.remove("old.txt")
+except OSError:
+    print("no such file")  # no such file
+:end
+trap: «Soru sormadan siler ve geri alınamaz. `main.py` silinirse kart açılışta hiçbir şey çalıştırmaz.¦It deletes without asking and cannot be undone. Without `main.py` the board runs nothing at the start.»
+trap: «Dolu bir klasörü silmez, OSError verir; boş bir klasörü ise siler. Klasör için olan komut `os.rmdir()`'dir.¦It does not delete a folder with files in it but raises an OSError; an empty one is deleted. The command meant for folders is `os.rmdir()`.»
+see: os.listdir os.rename
+# os.rename
+«Dosyanın adını değiştirir ya da onu taşır.¦Renames or moves a file.»
+use: os.rename(old, new)
+param: old = «şimdiki ad¦present name»
+param: new = «yeni ad¦new name»
+code:
+import os
+with open("settings.new", "w") as file:
+    file.write("speed=5")
+os.rename("settings.new", "settings.txt")
+with open("settings.txt") as file:
+    print(file.read())  # speed=5
+print("settings.new" in os.listdir())  # False
+:end
+trap: «Yeni ad varsa üzerine yazılır. Bunu güvenli kayıt için kullan: önce `.new` adıyla yaz, sonra adını değiştir; elektrik kesilse bile eski dosya sağlam kalır.¦An existing file with the new name is replaced. Use this for safe saving: write under a `.new` name first and rename then; even if the power fails, the old file stays intact.»
+see: os.remove open json.dump
+lesson: 14-08-files
+# os.stat
+«Dosyanın boyutunu ve türünü verir.¦Gives size and kind of a file.»
+use: os.stat(name)
+param: name = «dosya ya da klasör¦file or folder»
+gives: «On sayı; `[0]` tür (`0x4000` klasör, `0x8000` dosya), `[6]` bayt olarak boyut¦Ten numbers; `[0]` is the kind (`0x4000` folder, `0x8000` file), `[6]` the size in bytes»
+code:
+import os
+with open("a.txt", "w") as file:
+    file.write("12345")
+print(os.stat("a.txt")[6])  # 5
+def exists(name):
+    try:
+        os.stat(name)
+        return True
+    except OSError:
+        return False
+print(exists("a.txt"), exists("b.txt"))  # True False
+:end
+trap: «Olmayan dosyada OSError gelir; bu, dosya var mı diye bakmanın da yoludur.¦A missing file raises an OSError; that is also the way to test whether a file exists.»
+see: os.listdir os.statvfs
+lesson: 14-08-files
+# os.statvfs
+«Kartın dosya alanında ne kadar yer kaldığını hesaplamaya yarar.¦Helps you find out how much file space is left on the board.»
+use: os.statvfs(path)
+param: path = «`"/"` bütün dosya alanı¦`"/"` for the whole file space»
+gives: «On sayı; `[0]` blok boyutu, `[2]` blok sayısı, `[3]` boş blok¦Ten numbers; `[0]` size of a block, `[2]` number of blocks, `[3]` free blocks»
+code:
+import os
+s = os.statvfs("/")
+print("free:", s[0] * s[3] // 1024, "KB")
+print("all: ", s[0] * s[2] // 1024, "KB")
+:end
+trap: «Yer bloklarla verilir: Pico'da 1 baytlık dosya bile 4096 baytlık bir blok tutabilir.¦Space is given out in blocks: on a Pico even a file of 1 byte can take a block of 4096 bytes.»
+see: os.stat file.write
+# json.dump
+«Bir sözlüğü ya da listeyi JSON olarak dosyaya yazar.¦Writes a dictionary or list to a file as JSON.»
+use: json.dump(value, file)
+param: value = «sözlük, liste, sayı, yazı, `True`, `None`¦dictionary, list, number, text, `True`, `None`»
+param: file = «yazmak için açılmış dosya¦file opened for writing»
+code:
+import json
+settings = {"name": "pico", "limit": 25.5, "pins": [2, 3]}
+with open("settings.json", "w") as file:
+    json.dump(settings, file)
+with open("settings.json") as file:
+    print(json.load(file)["pins"])  # [2, 3]
+:end
+trap: «Kendi sınıflarını, baytları ve kümeleri JSON bilmez. Onları önce listeye, yazıya ya da sözlüğe çevir.¦JSON does not know your own classes, bytes or sets. Turn them into lists, texts or dictionaries first.»
+see: json.load json.dumps os.rename
+lesson: 14-08-files
+# json.load
+«Dosyadaki JSON'u okur ve sözlüğe ya da listeye çevirir.¦Reads JSON from a file and turns it into a dictionary or list.»
+use: json.load(file)
+param: file = «okumak için açılmış dosya¦file opened for reading»
+gives: «Sözlük, liste ya da tek değer¦A dictionary, list or single value»
+code:
+import json
+settings = {"speed": 5}
+try:
+    with open("settings.json") as file:
+        settings.update(json.load(file))
+except OSError:
+    print("no file yet")  # no file yet
+except ValueError:
+    print("file is damaged")
+print(settings)  # {'speed': 5}
+:end
+trap: «Dosya yoksa OSError, içi bozuksa ValueError gelir. İkisini de yakala ve olağan değerlerle sür.¦A missing file raises an OSError, a damaged one a ValueError. Catch both and go on with default values.»
+see: json.dump json.loads dict.update
+lesson: 14-08-files
+# json.dumps
+«Bir değeri JSON yazısına çevirir.¦Turns a value into JSON text.»
+use: json.dumps(value)
+use: json.dumps(value, separators=(",", ":"))
+param: value = «sözlük, liste, sayı, yazı...¦dictionary, list, number, text...»
+param: separators = «boşluksuz, en kısa yazım için¦for the shortest form without spaces»
+gives: «JSON yazısı¦The JSON text»
+code:
+import json
+print(json.dumps({"temp": 21.5}))  # {"temp": 21.5}
+print(json.dumps([1, True, None]))  # [1, true, null]
+print(json.dumps([1, 2], separators=(",", ":")))  # [1,2]
+:end
+trap: «Sayı olan anahtarlar yazı olur: `{1: 2}`, okununca `{"1": 2}` diye geri gelir.¦Keys that are numbers become texts: `{1: 2}` comes back as `{"1": 2}`.»
+trap: «`print(sozluk)` JSON değildir: tek tırnak kullanır ve başka programlar okuyamaz.¦`print(dictionary)` is not JSON: it uses single quotes, and other programs cannot read it.»
+see: json.loads json.dump requests.get
+# json.loads
+«JSON yazısını sözlüğe ya da listeye çevirir.¦Turns JSON text into a dictionary or list.»
+use: json.loads(text)
+param: text = «JSON yazısı ya da baytı¦JSON text or bytes»
+gives: «Sözlük, liste ya da tek değer¦A dictionary, list or single value»
+code:
+import json
+data = json.loads('{"led": true, "level": 40}')
+print(data["level"] + 1)  # 41
+try:
+    json.loads("{led: 1}")
+except ValueError:
+    print("no JSON")  # no JSON
+:end
+trap: «JSON'da yazılar çift tırnak ister; tek tırnaklı ya da tırnaksız anahtar ValueError verir.¦JSON wants double quotes around texts; keys with single or no quotes raise a ValueError.»
+see: json.dumps json.load dict.get
+# struct.pack
+«Sayıları, başka bir cihazın beklediği düzende baytlara çevirir.¦Turns numbers into bytes in the layout another device expects.»
+use: struct.pack(format, value, value)
+param: format = «baştaki `<`: küçük bayt önce, `>`: büyük bayt önce; sonra her değer için bir harf: `B` 1 bayt, `h` 2 bayt eksi olabilir, `H` 2 bayt, `i` 4 bayt eksi olabilir, `I` 4 bayt, `f` 4 bayt ondalıklı¦`<` in front: low byte first, `>`: high byte first; then a letter for each value: `B` 1 byte, `h` 2 bytes may be negative, `H` 2 bytes, `i` 4 bytes may be negative, `I` 4 bytes, `f` 4 bytes with decimals»
+gives: «Baytlar (`bytes`)¦The bytes (`bytes`)»
+code:
+import struct
+packet = struct.pack("<BhH", 7, -200, 1013)
+print(len(packet))  # 5
+print(packet.hex())  # 0738fff503
+print(struct.unpack("<BhH", packet))  # (7, -200, 1013)
+:end
+trap: «Baştaki `<` ya da `>` unutulursa araya doldurma baytları girer: `struct.pack("BH", 1, 2)` 3 değil 4 bayttır.¦Without `<` or `>` in front, filler bytes slip in: `struct.pack("BH", 1, 2)` has 4 bytes, not 3.»
+trap: «Sığmayan sayı hata vermez, sessizce kesilir: `"<B"` ile 300 yazılırsa 44 çıkar.¦A number that does not fit gives no error and is cut off: 300 as `"<B"` becomes 44.»
+see: struct.unpack bytes I2C.writeto
+lesson: 14-04-lists-text
+# struct.unpack
+«Baytları, bilinen bir düzene göre sayılara çevirir.¦Turns bytes into numbers according to a known layout.»
+use: struct.unpack(format, data)
+param: format = «`struct.pack` ile aynı harfler¦the same letters as for `struct.pack`»
+param: data = «çevrilecek baytlar¦bytes to convert»
+gives: «Sayılardan oluşan demet¦A tuple of numbers»
+code:
+import struct
+data = b"\xff\x38\x10"
+value, = struct.unpack(">h", data[0:2])
+print(value)  # -200
+print(struct.calcsize("<BhH"))  # 5
+first, second = struct.unpack("<HB", data)
+print(first, second)  # 14591 16
+:end
+trap: «Sonuç tek değer olsa da demettir. Virgülle al: `deger, = struct.unpack(...)` ya da `[0]` ekle.¦The result is a tuple even for one value. Take it with a comma, `value, = struct.unpack(...)`, or add `[0]`.»
+trap: «Bayt sayısı yetmezse ValueError (“buffer too small”) gelir. Önce uzunluğa bak.¦Too few bytes raise a ValueError (“buffer too small”). Check the length first.»
+see: struct.pack I2C.readfrom_mem
+lesson: 14-04-lists-text

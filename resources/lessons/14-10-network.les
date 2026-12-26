@@ -1,0 +1,452 @@
+track: python
+title: «Ağa çıkmak: WiFi, web, MQTT ve saat¦Going online: WiFi, web, MQTT and the time»
+goal: «Pico W ya da ESP32'yi MicroPython ile ağa bağlayabilir, bir sayfa okuyup sunabilir, ölçüm yollayabilir ve parolanı programının dışında tutabilirsin.¦You can connect a Pico W or an ESP32 to the network with MicroPython, read and serve a page, send readings, and keep your password outside the program.»
+minutes: 17
+words: «WiFi arabirimi¦WiFi interface» = «Programının radyoyla konuştuğu nesne: `network.WLAN`¦The object through which your program talks to the radio: `network.WLAN`»; «İstemci¦Client» = «Soran taraf¦The side that asks»; «Sunucu¦Server» = «Bekleyen ve yanıt veren taraf¦The side that waits and answers»; «Zaman sınırı¦Timeout» = «Yanıt gelmezse vazgeçilen süre¦The time after which you stop waiting for an answer»
+---
+«Yeni bir kafeye girdin. Önce **kapıdan geçersin** (ağın adı ve parolası), sana bir **masa numarası** verilir (adres), sonra garsona bir şey **sorar ya da söylersin**. Kart da ağda aynı üç adımı atar. Bu adımların nasıl çalıştığını [WiFi](lesson:10-01-wifi) ve [HTTP](lesson:10-02-ip-tcp-http) dersleri anlatır; burada onları Python'da söylüyoruz.¦You walk into a new café. First you get **through the door** (name and password of the network), you are given a **table number** (an address), and then you **ask or tell** the waiter something. A board takes the same three steps on a network. The lessons on [WiFi](lesson:10-01-wifi) and [HTTP](lesson:10-02-ip-tcp-http) explain how they work; here we say them in Python.»
+
+:::svg
+<svg viewBox="0 0 760 250">
+<rect x="150" y="20" width="430" height="50" rx="8" fill="var(--side)" stroke="var(--good)" stroke-width="2.5"/>
+<g fill="var(--side)" stroke="var(--accent)" stroke-width="2"><rect x="150" y="82" width="100" height="44" rx="8"/><rect x="260" y="82" width="100" height="44" rx="8"/><rect x="370" y="82" width="100" height="44" rx="8"/><rect x="480" y="82" width="100" height="44" rx="8"/><rect x="150" y="138" width="430" height="40" rx="8"/><rect x="150" y="190" width="430" height="44" rx="8"/></g>
+<g fill="var(--ink)" font-size="15" text-anchor="middle"><text x="365" y="51" font-weight="600">«senin programın: ne sorulacak, ne yanıtlanacak¦your program: what to ask, what to answer»</text><text x="365" y="218">network.WLAN «ve radyo¦and the radio»</text></g>
+<g fill="var(--ink)" font-size="14" text-anchor="middle" font-family="Consolas, monospace"><text x="200" y="109">requests</text><text x="310" y="109">«sunucu¦server»</text><text x="420" y="109">umqtt</text><text x="530" y="109">ntptime</text><text x="365" y="163">socket</text></g>
+<g fill="var(--dim)" font-size="13" text-anchor="end"><text x="140" y="42">«düşünen¦the part»</text><text x="140" y="59">«kısım¦that thinks»</text><text x="140" y="109">«hazır kitaplık¦libraries»</text><text x="140" y="163">«adres ve bayt¦address, bytes»</text><text x="140" y="217">«kapı¦the door»</text></g>
+<path d="M592 24H602V66H592M592 86H602V230H592" stroke="var(--dim)" stroke-width="2" fill="none"/>
+<g font-size="13"><text x="612" y="42" fill="var(--good)">«benzeticide de¦runs in the»</text><text x="612" y="59" fill="var(--good)">«çalışır¦simulator too»</text><text x="612" y="150" fill="var(--bad)">«radyolu kart ister:¦needs a radio:»</text><text x="612" y="167" fill="var(--bad)">Pico W, ESP32</text></g>
+</svg>
+:::
+
+:::note
+«Düz Pico'da radyo yoktur, benzeticimizde de. Bu yüzden iki tür program göreceksin. **Düşünen kısım** (ne yanıt vereyim, ne zaman yeniden deneyeyim?) burada çalışır. **Radyo isteyen kod** ise gösterilir: sözdizimi MicroPython 1.29 ile denetlendi ve radyonun yerine geçen bir taklitle çalıştırıldı, **gerçek kartta denenmedi**.¦A plain Pico has no radio, and neither has our simulator. So you will see two kinds of programs. **The part that thinks** (what do I answer, when do I try again?) runs here. **Code that needs a radio** is shown: its syntax was checked with MicroPython 1.29 and it was run with a stand-in for the radio, but it was **not tried on a real board**.»
+:::
+
+## «1. Parola programa girmez¦1. The password stays out of the program»
+«Programını bir arkadaşına yolladığında parolanı da yollamış olma. Onu ayrı bir dosyaya koy: `wifi.json`. Bu dosyayı kimseyle paylaşma, internetteki bir kod deposuna da koyma.¦When you send your program to a friend, do not send your password along. Put it into a file of its own: `wifi.json`. Share this file with nobody and keep it out of any repository.»
+
+```
+{"ssid": "HomeNet", "key": "your password here"}
+```
+
+## «2. Kapıdan geç, ama sonsuza dek bekleme¦2. Go through the door, but do not wait for ever»
+
+```
+# wifi.py
+import json, time
+
+def connect(wlan, seconds=15):
+    with open('wifi.json') as f:
+        me = json.load(f)
+    wlan.active(True)                          # «radyoyu aç¦switch the radio on»
+    wlan.disconnect()                          # «ESP32 kendi de dener; iki deneme çakışırsa hata çıkar¦an ESP32 also tries by itself; two attempts at once raise an error»
+    wlan.connect(me['ssid'], me['key'])
+    start = time.ticks_ms()
+    while not wlan.isconnected():
+        if time.ticks_diff(time.ticks_ms(), start) > seconds * 1000:
+            wlan.disconnect()                  # «vazgeç¦give up»
+            return False
+        time.sleep_ms(200)
+    return True
+```
+
+```
+# main.py
+import network, wifi
+
+wlan = network.WLAN(network.WLAN.IF_STA)       # «ağa katılan taraf¦the side that joins a network»
+if wifi.connect(wlan):
+    print('my address:', wlan.ipconfig('addr4')[0])
+else:
+    print('no network')
+```
+
+:::warn
+«Birçok örnekte `while not wlan.isconnected(): pass` yazar. Parola yanlışsa bu satır **hiç bitmez**: Pico W de ESP32 de yanlış parolada sessizce yeniden dener. Süreyi sen say.¦Many examples say `while not wlan.isconnected(): pass`. With a wrong password this line **never ends**: a Pico W and an ESP32 keep trying in silence even then. Count the time yourself.»
+:::
+
+## «3. Web sayfasının beyni¦3. The brain of a web page»
+«Web sunucusu iki parçadır: **eller** (ağdan satır okur, satır yollar) ve **beyin** (gelen satıra ne yanıt verilecek?). Beyin sıradan bir işlevdir; ağ olmadan da çalışır ve sınanır. Programda tarayıcının yerine sen varsın: her 2 saniyede bir sayfa istenir, **GP14** sayfadaki “Değiştir” düğmesine basmaktır, **A0** toprağın nemidir.¦A web server has two parts: the **hands** (read a line from the network, send lines back) and the **brain** (what is the answer to this line?). The brain is an ordinary function; it runs and can be tested without a network. In this program you play the browser: the page is requested every 2 seconds, **GP14** presses the button “Switch” on the page, and **A0** is the moisture of the soil.»
+
+:::svg
+<svg viewBox="0 0 760 206">
+<g fill="var(--side)" stroke-width="2.5"><rect x="16" y="26" width="150" height="56" rx="10" stroke="var(--live)"/><rect x="16" y="130" width="150" height="56" rx="10" stroke="var(--good)"/><rect x="250" y="26" width="170" height="56" rx="10" stroke="var(--accent)"/><rect x="560" y="60" width="184" height="86" rx="12" stroke="var(--good)"/></g>
+<g fill="var(--ink)" font-size="15" font-weight="600" text-anchor="middle"><text x="91" y="50">«telefon¦phone»</text><text x="91" y="154">«test¦test»</text><text x="335" y="50">«eller¦hands»</text><text x="652" y="92">«beyin: answer()¦brain: answer()»</text></g>
+<g fill="var(--dim)" font-size="13" text-anchor="middle"><text x="91" y="70">«WiFi üzerinden¦over WiFi»</text><text x="91" y="174">«masada, ağsız¦no network needed»</text><text x="335" y="70">«oku, yolla, kapat¦read, send, close»</text><text x="652" y="114">«satır → yanıt¦line → answer»</text><text x="652" y="132">«ağı bilmez¦knows no network»</text></g>
+<g stroke-width="2.5" fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="M174 54H242M181 48l-7 6 7 6M235 48l7 6-7 6" stroke="var(--ink)"/><path d="M428 56L552 86M437 52l-9 4 6 8M543 89l9-3-6-8" stroke="var(--ink)"/><path d="M174 158H470L552 124M182 152l-8 6 8 6M549 133l3-9-10-1" stroke="var(--good)"/></g>
+<text x="322" y="180" text-anchor="middle" fill="var(--good)" font-size="13">«aynı satır, aynı yanıt¦the same line, the same answer»</text>
+</svg>
+:::
+
+:::py A0 GP14
+import time
+from machine import ADC, Pin
+
+lamp = Pin(15, Pin.OUT, value=0)
+sensor = ADC(26)
+
+PAGE = '''<!DOCTYPE html>
+<html><head><meta charset="utf-8"><title>Pico</title></head><body>
+<h1>«Nem¦Moisture»: {} %</h1><p>«Lamba¦Lamp»: {}</p>
+<form method="post" action="/lamp"><button>«Degistir¦Switch»</button></form>
+</body></html>'''
+
+def reply(status, body='', extra=''):
+    return ('HTTP/1.1 {}\r\nContent-Type: text/html; charset=utf-8\r\n'
+            'Content-Length: {}\r\nConnection: close\r\n{}\r\n{}'
+            ).format(status, len(body.encode()), extra, body)
+
+def answer(line):                           # «beyin: bir satır girer, yanıt çıkar¦the brain: a line goes in, an answer comes out»
+    parts = line.split()
+    if len(parts) < 2:
+        return reply('400 Bad Request')
+    method, path = parts[0], parts[1]
+    if path == '/' and method == 'GET':     # «GET yalnız bakar¦GET only looks»
+        state = '«ACIK¦ON»' if lamp.value() else '«KAPALI¦OFF»'
+        return reply('200 OK', PAGE.format(sensor.read_u16() * 100 // 65535, state))
+    if path == '/lamp' and method == 'POST':   # «POST değiştirir¦POST changes»
+        lamp.toggle()
+        return reply('303 See Other', extra='Location: /\r\n')
+    if path in ('/', '/lamp'):
+        return reply('405 Method Not Allowed')
+    return reply('404 Not Found', '<h1>404</h1>')
+
+button = Pin(14, Pin.IN, Pin.PULL_UP)
+last = time.ticks_add(time.ticks_ms(), -2000)
+while True:
+    request = ''
+    if button.value() == 0:
+        request = 'POST /lamp HTTP/1.1'
+        while button.value() == 0:
+            time.sleep_ms(20)
+    elif time.ticks_diff(time.ticks_ms(), last) >= 2000:
+        last = time.ticks_ms()
+        request = 'GET / HTTP/1.1'
+    if request:
+        print('>', request)
+        print(answer(request).replace('\r', ''))
+    time.sleep_ms(20)
+:::
+
+:::task
+«`answer` içine yeni bir yol ekle: `GET /data` yalnız `{"moisture": 42}` gibi bir JSON döndürsün. Sonra isteği `'GET /data HTTP/1.1'` yapıp dene. İpucu: `Content-Type` da `application/json` olmalı; `reply`'a bir parametre ekle.¦Add a new path to `answer`: `GET /data` returns only JSON such as `{"moisture": 42}`. Then change the request to `'GET /data HTTP/1.1'` and try it. A hint: `Content-Type` has to be `application/json`; give `reply` one more parameter.»
+:::
+
+## «4. Ne için hangisi?¦4. Which one for what?»
+| «İstediğin¦What you want» | «Alet¦Tool» | «En kısa hâli¦Shortest form» |
+|---|
+| «bir siteden bilgi almak¦get something from a site» | `requests` | `requests.get(url, timeout=10)` |
+| «telefondan bakmak¦look at it on a phone» | «küçük sunucu (aşağıda)¦a small server (below)» | `asyncio.start_server(...)` |
+| «ölçümü düzenli yollamak¦send readings regularly» | [MQTT](lesson:10-04-mqtt) | `client.publish('garden/soil', '42')` |
+| «saati öğrenmek¦learn the time» | [NTP](lesson:10-05-time) | `ntptime.settime()` |
+
+«`requests`, `mip` ve `ntptime` Pico W ve ESP32'nin MicroPython'unda hazırdır. `umqtt` ESP32'de hazır gelir; Pico W'ye `mpremote mip install umqtt.simple` ile konur.¦`requests`, `mip` and `ntptime` are part of MicroPython for the Pico W and the ESP32. `umqtt` comes with the ESP32; on a Pico W you install it with `mpremote mip install umqtt.simple`.»
+
+:::quiz «Program `connect` satırından sonra hemen sayfa istiyor ve hata alıyor. Neden?¦The program asks for a page right after the line `connect` and gets an error. Why?»
+- [ ] «Parola yanlış.¦The password is wrong.» => «Olabilir, ama doğru parolayla da aynı olur: `connect` yalnız işi başlatır.¦Possible, but it happens with the right one too: `connect` only starts the job.»
+- [x] «Bağlanma daha bitmedi; adres birkaç saniye sonra gelir.¦Joining is not finished; the address arrives some seconds later.» => «Doğru. `isconnected()` doğru olana kadar bekle, ama bir süre sınırıyla.¦Right. Wait until `isconnected()` is true, but with a time limit.»
+- [ ] «Sayfa istemek için ikinci bir radyo gerekir.¦You need a second radio to ask for a page.» => «Hayır, hepsi aynı radyodan geçer.¦No, everything goes through the same radio.»
+:::
+
+:::quiz «Beyni (`answer`) ellerden (ağ kodu) neden ayırdık?¦Why did we separate the brain (`answer`) from the hands (the network code)?»
+- [ ] «Program daha hızlı olsun diye.¦To make the program faster.» => «Hızı değişmez.¦The speed is the same.»
+- [x] «Ağ ve kart olmadan sınayabilelim diye.¦So that we can test it without a network and without a board.» => «Evet. Bir satır verip yanıta bakmak yeter; kötü istekleri de böyle deneriz.¦Yes. Give it a line and look at the answer; nasty requests can be tried the same way.»
+- [ ] «MicroPython ikisini aynı dosyada kabul etmez.¦MicroPython does not accept both in one file.» => «Eder; ayrım bizim için.¦It does; the separation is for us.»
+:::
+
+:::quiz «Parolan `main.py` içinde yazılı. Projeni bir foruma koydun. Ne yaparsın?¦Your password is in `main.py`, and you posted the project in a forum. What do you do?»
+- [ ] «Yazıyı düzeltip parolayı silerim, sorun kalmaz.¦I edit the post and remove the password, and all is well.» => «Kopyası çoktan alınmış olabilir; silmek onu geri getirmez.¦Copies may have been made long ago; deleting does not bring them back.»
+- [x] «Ağın parolasını değiştiririm, sonra onu ayrı bir dosyaya koyarım.¦I change the password of the network and then keep it in a file of its own.» => «Doğru. Dışarı çıkan bir sır artık sır değildir.¦Right. A secret that has been out is no longer a secret.»
+:::
+
+## «Sık yapılan hatalar¦Common mistakes»
+| «Ne görürsün?¦What you see» | «Neden?¦Why?» | «Çare¦Cure» |
+|---|
+| `ImportError: no module named 'network'` | «Düz Pico'nun MicroPython'u kurulu ya da kartta radyo yok.¦The MicroPython for the plain Pico is installed, or the board has no radio.» | «Kartına uygun olanı kur (Pico W için ayrı dosya vardır).¦Install the one for your board (there is a separate file for the Pico W).» |
+| «Program bağlanma satırında takılı.¦The program hangs while connecting.» | «Parola ya da ad yanlış, veya ağ yalnız 5 GHz.¦Wrong password or name, or a network with 5 GHz only.» | «Zaman sınırı koy; `wlan.scan()` ile kartın ne gördüğüne bak.¦Set a time limit; look at what the board sees with `wlan.scan()`.» |
+| «Birkaç istekten sonra `MemoryError`.¦`MemoryError` after some requests.» | «Yanıtlar `close()` edilmedi ya da sayfa RAM'e sığmıyor.¦Answers were not closed with `close()`, or the page does not fit into RAM.» | «`with requests.get(...) as r:` kullan; büyük sayfayı parça parça oku.¦Use `with requests.get(...) as r:`; read a large page in pieces.» |
+| «Saat 2021'i gösteriyor.¦The clock says 2021.» | «Pico her açılışta 1 Ocak 2021'den başlar; saat sorulmadı.¦A Pico starts at 1 January 2021 every time; nobody asked for the time.» | `ntptime.settime()` |
+| «Saat 3 saat geri.¦The clock is some hours off.» | «NTP dünya saatini (UTC) verir.¦NTP gives the world time (UTC).» | «Yalnız gösterirken 3 × 3600 saniye ekle (Türkiye).¦Add your offset only when you show it (Turkey: 3 × 3600 seconds).» |
+
+## «Uygulamada dene¦Try it in the app»
+«Kartın ağa çıkmadan da işini kolaylaştıran iki düğme var: **Dosyalar → Karttaki dosyalar**.¦Two buttons make the work easier even before the board is online: **Files → Files on the board**.»
+
+- «**Paket ekle:** `umqtt.simple` ya da `aioble` ara, “Projeye ekle”ye bas. Dosya projenin `lib` klasörüne iner ve programla birlikte karta gider; `mip` ile kartın kendisinin indirmesi gerekmez.¦**Add a package:** search for `umqtt.simple` or `aioble` and press “Add to the project”. The file goes into the folder `lib` of the project and to the board with the program; the board does not have to load it itself with `mip`.»
+- «**Saati ayarla:** kartın saatini bilgisayarınkine getirir. Ağ yokken NTP'nin yerini tutar, ama pil yoksa elektrik kesilince saat yine silinir.¦**Set the clock:** sets the clock of the board to that of the computer. It replaces NTP while there is no network, but without a battery the time is lost when the power goes.»
+
+## «Kısaca¦In short»
+- «Üç adım: radyoyu aç, bağlan, adresi bekle; hep bir zaman sınırıyla.¦Three steps: radio on, connect, wait for the address; always with a time limit.»
+- «Parola kendi dosyasında durur ve paylaşılmaz.¦The password lives in its own file and is not shared.»
+- «Beyni ellerden ayır; beyin ağsız da sınanır.¦Separate the brain from the hands; the brain can be tested without a network.»
+- «Sormak: `requests`. Yollamak: MQTT. Saat: `ntptime`.¦Asking: `requests`. Sending: MQTT. Time: `ntptime`.»
+
+:::deep «Bağlantının halleri ve sabırlı yeniden deneme¦States of a connection, and trying again with patience»
+«`isconnected()` yalnız evet ya da hayır der. Nedeni `wlan.status()` söyler, ama ona güvenemezsin. Belgeye göre Pico W de ESP32 de `connect` çağrıldıktan sonra **kendiliğinden sonsuza dek** dener; parola yanlış olsa bile durum bağlanana kadar `STAT_CONNECTING` kalır. ESP32'de deneme sayısını `wlan.config(reconnects=5)` ile sınırlayabilirsin. Taşınabilir kod bu yüzden duruma değil, **zamana** güvenir.¦`isconnected()` only says yes or no. `wlan.status()` is meant to tell the reason, but you cannot rely on it. According to the documentation a Pico W and an ESP32 both keep trying **by themselves for ever** after `connect`; even with a wrong password the status stays `STAT_CONNECTING` until a connection succeeds. On an ESP32 you can limit the attempts with `wlan.config(reconnects=5)`. Portable code therefore trusts **time**, not the status.»
+
+«Ağ gidince her denemenin arası iki katına çıkar. Aşağıdaki `stay_online`, gerçek kartta kullanacağın görevin aynısıdır; yalnız radyo taklittir. **GP14**'ü basılı tut: modemin fişi çekildi. **GP15** bağlıyken yanar.¦When the network is gone, the pause between attempts doubles. The task `stay_online` below is the one you would use on a real board; only the radio is a stand-in. Hold **GP14**: the router is unplugged. **GP15** is on while connected.»
+
+:::py GP14
+import asyncio, time
+from machine import Pin
+
+class FakeWlan:                             # «radyonun taklidi: aynı adlar¦a stand-in for the radio: the same names»
+    router = Pin(14, Pin.IN, Pin.PULL_UP)
+    joined = False
+    def connect(self, ssid, key):
+        self.joined = self.router.value() == 1
+    def disconnect(self):
+        self.joined = False
+    def isconnected(self):
+        self.joined = self.joined and self.router.value() == 1
+        return self.joined
+
+wlan = FakeWlan()                           # «gerçekte: network.WLAN(network.WLAN.IF_STA)¦in reality: network.WLAN(network.WLAN.IF_STA)»
+lamp = Pin(15, Pin.OUT, value=0)
+
+async def stay_online(ssid, key, limit_ms=300, longest=60):   # «gerçekte limit_ms=15000¦in reality limit_ms=15000»
+    pause = 1
+    while True:
+        wlan.disconnect()                   # «ESP32'nin kendi denemesini durdur¦stop the attempt an ESP32 makes by itself»
+        wlan.connect(ssid, key)
+        start = time.ticks_ms()
+        while not wlan.isconnected() and time.ticks_diff(time.ticks_ms(), start) < limit_ms:
+            await asyncio.sleep_ms(50)
+        if wlan.isconnected():
+            print('«bagli¦online»')
+            lamp.on()
+            pause = 1                       # «başarı: sabrı sıfırla¦success: reset the patience»
+            while wlan.isconnected():
+                await asyncio.sleep_ms(100)
+            lamp.off()
+            print('«baglanti koptu¦connection lost»')
+        else:
+            wlan.disconnect()
+            print('«olmadi, bekleme (s):¦failed, pause (s):»', pause)
+            await asyncio.sleep(pause)
+            pause = min(pause * 2, longest)
+
+asyncio.run(stay_online('HomeNet', 'secret'))
+:::
+
+:::svg
+<svg viewBox="0 0 760 126">
+<path d="M40 70H740" stroke="var(--dim)" stroke-width="2"/>
+<g fill="var(--accent)"><circle cx="50" cy="70" r="7"/><circle cx="66" cy="70" r="7"/><circle cx="87" cy="70" r="7"/><circle cx="129" cy="70" r="7"/><circle cx="213" cy="70" r="7"/><circle cx="381" cy="70" r="7"/><circle cx="717" cy="70" r="7"/></g>
+<g fill="var(--ink)" font-size="14" text-anchor="middle"><text x="108" y="48">4</text><text x="171" y="48">8</text><text x="297" y="48">16</text><text x="549" y="48">«32 s bekle¦wait 32 s»</text></g>
+<text x="380" y="24" text-anchor="middle" fill="var(--ink)" font-size="15">«her nokta bir deneme; aralar iki katına çıkar¦every dot is an attempt; the gaps double»</text>
+<text x="380" y="108" text-anchor="middle" fill="var(--dim)" font-size="14">«zaman; en uzun bekleme 60 s'de durur¦time; the longest pause stops at 60 s»</text>
+</svg>
+:::
+
+:::math
+«bir deneme 10 s sürerse, saatte:   beklemeden 3600 / 10 = 360 deneme      katlanan beklemeyle 56 deneme¦if one attempt takes 10 s, per hour:   without pauses 3600 / 10 = 360 attempts      with doubling pauses 56»
+:::
+
+«Radyo açıkken akım en yüksektir; 360 yerine 56 deneme pilin ömrüdür. Aynı elektrik kesintisinden sonra açılan yüz kart da aynı anda denemesin diye beklemeye küçük bir rastgele pay eklenir: `pause + random.random()`. (Süreler ve yeniden deneme: [zaman aşımı](lesson:05-05-timeout-retry).)¦The current is highest while the radio is on; 56 attempts instead of 360 is battery life. So that a hundred boards that start after the same power cut do not all try at the same moment, a small random part is added to the pause: `pause + random.random()`. (Time limits and repeats: [timeouts](lesson:05-05-timeout-retry).)»
+:::end
+
+:::deep «Sunucunun elleri: asyncio ile tam örnek¦The hands of the server: a complete example with asyncio»
+«Beyin hazır. Eller gelen ilk satırı okur, başlıkları boş satıra kadar atlar, yanıtı yollar ve kapatır. Yavaş ya da kötü niyetli biri görevi sonsuza dek tutmasın diye **her** okumanın bir sınırı vardır:¦The brain is ready. The hands read the first line, skip the headers up to the empty line, send the answer and close. So that nobody slow or nasty can hold the task for ever, **every** read has a limit:»
+
+```
+# server.py      «answer, yukarıdaki beyindir¦answer is the brain from above»
+import asyncio
+
+async def serve(reader, writer):
+    try:
+        line = await asyncio.wait_for(reader.readline(), 5)      # «en çok 5 s bekle¦wait 5 s at most»
+        for _ in range(50):                                      # «en çok 50 başlık¦50 headers at most»
+            header = await asyncio.wait_for(reader.readline(), 5)
+            if header in (b'\r\n', b'\n', b''):                  # «boş satır: başlıklar bitti¦empty line: end of the headers»
+                break
+        writer.write(answer(line.decode()).encode())
+        await writer.drain()                                     # «ancak şimdi yola çıkar¦only now it is sent»
+    except (OSError, ValueError, asyncio.TimeoutError) as e:
+        print('request failed:', repr(e))
+    finally:
+        writer.close()
+        await writer.wait_closed()
+
+async def main():
+    await asyncio.start_server(serve, '0.0.0.0', 80)
+    while True:                                                  # «öteki görevlerin yeri burası¦the place for your other tasks»
+        await asyncio.sleep(1)
+```
+
+«**Nasıl denendi?** Aynı dosya masaüstü Python'da bu bilgisayarın kendi içinde çalıştırıldı: tarayıcının yolladığı türden istekler 200, 303, 404 ve 405 aldı, hiç satır yollamayan bir bağlantı 5 saniye sonra kapandı. Benzetilen Pico'da taklit bir bağlantıyla da aynı yanıtı verdi. Radyo üzerinden denenmedi.¦**How was it tested?** The same file was run with desktop Python inside this computer: requests like those of a browser got 200, 303, 404 and 405, and a connection that sent no line at all was closed after 5 seconds. On the simulated Pico it gave the same answers over a stand-in connection. It was not tried over the radio.»
+
+«**Beyni taşla.** Ağdan her şey gelebilir. İyi bir beyin hangi satır gelirse gelsin bir yanıt verir, hiç hata çıkarmaz. 300 rastgele satırla sınamak birkaç satırdır:¦**Throw stones at the brain.** Anything can arrive from the network. A good brain has an answer to any line and never raises an error. Testing it with 300 random lines takes a few lines of code:»
+
+:::py
+import random
+
+def answer(line):                           # «beynin kısası: yalnız durum satırı¦the brain in short: only the status line»
+    parts = line.split()
+    if len(parts) < 2:
+        return '400 Bad Request'
+    method, path = parts[0], parts[1]
+    if path == '/':
+        return '200 OK' if method == 'GET' else '405 Method Not Allowed'
+    if path == '/lamp':
+        return '303 See Other' if method == 'POST' else '405 Method Not Allowed'
+    return '404 Not Found'
+
+WORDS = ['GET', 'POST', '/', '/lamp', '/x' * 40, ' ', '', '\r\n', '\x00', '%', 'HTTP/1.1', '{}']
+seen, broken = {}, 0
+for n in range(300):
+    line = ' '.join(random.choice(WORDS) for _ in range(random.randrange(5)))
+    try:
+        status = answer(line)
+        seen[status] = seen.get(status, 0) + 1
+    except Exception as e:
+        broken += 1
+        print('«BOZDU:¦BROKE IT:»', repr(line), repr(e))
+for status in sorted(seen):
+    print(seen[status], 'x', status)
+print('«hata sayisi:¦errors:»', broken)
+:::
+
+- «**Ölçü.** 203 baytlık sayfa başlıklarıyla 301 bayttır; benzeticide beyin onu yaklaşık 1 ms'de kurdu ve bunun için 960 bayt RAM ayırdı. Bu bellek her istekte yeniden istenir; [çöp toplayıcı](lesson:14-11-memory-speed) ara ara çalışır.¦**Size.** The page of 203 bytes has 301 with its headers; in the simulator the brain built it in about 1 ms and allocated 960 bytes of RAM for it. Every request asks for this memory again, and the [garbage collector](lesson:14-11-memory-speed) runs now and then.»
+- «**Eksiği.** Bu sunucuda parola yoktur; aynı ağdaki herkes lambayı değiştirebilir. Üç klasik açık ve çaresi [web sayfası](lesson:10-03-web-page) dersindedir. Okumanın süresi sınırlı, satırın **boyu** ise sınırsızdır: satır sonu yollamayan biri 5 saniye içinde RAM'i doldurabilir. Bu sunucuyu internete açma.¦**What is missing.** This server has no password; everyone on the same network can switch the lamp. Three classic holes and their cures are in the lesson on the [web page](lesson:10-03-web-page). The time of a read is limited, but the **length** of a line is not: someone who sends no end of line can fill the RAM within the 5 seconds. Do not open this server to the internet.»
+:::end
+
+:::deep «Sormak ve kimlik: https kilidi neyi kilitliyor?¦Asking, and identity: what does the https lock really lock?»
+
+```
+import requests
+
+def get_json(url):
+    with requests.get(url, timeout=10) as r:   # «with: bağlantıyı kapatmayı unutmaz¦with: never forgets to close»
+        if r.status_code != 200:
+            return None
+        return r.json()
+```
+
+«`timeout` verilmezse yanıt vermeyen bir sunucu programı durdurur. Asıl sürpriz `https`'tedir: `requests` kitaplığının kaynağında `verify_mode = tls.CERT_NONE` yazar. Hat şifrelidir, ama **karşıdakinin kim olduğu sorulmaz**; araya giren biri kendini sunucu diye tanıtabilir. Hava durumu için önemsiz, bir kapı kilidi ya da parola için önemlidir. Kimlik sormak için bağlantıyı kendin kurarsın:¦Without `timeout` a server that does not answer stops your program. The real surprise is in `https`: the source of the library `requests` says `verify_mode = tls.CERT_NONE`. The line is encrypted, but **nobody asks who is at the other end**; someone in between can pretend to be the server. That does not matter for the weather, but it does for a door lock or a password. To ask for the identity you build the connection yourself:»
+
+```
+import socket, ssl
+
+def open_checked(host):                        # «önce saat doğru olmalı: ntptime.settime()¦the clock has to be right first: ntptime.settime()»
+    context = ssl.SSLContext(ssl.PROTOCOL_TLS_CLIENT)
+    context.verify_mode = ssl.CERT_REQUIRED
+    context.load_verify_locations(cafile='ca.pem')   # «güvendiğin kök sertifika¦the root certificate you trust»
+    s = socket.socket()
+    s.settimeout(10)
+    s.connect(socket.getaddrinfo(host, 443)[0][-1])
+    return context.wrap_socket(s, server_hostname=host)
+```
+
+- «**Saat neden gerekli?** Sertifikanın başlangıç ve bitiş günü vardır; kendini 2021'de sanan bir kart geçerli sertifikayı reddeder. Belge bunu açıkça söyler. (Ayrıntı: [TLS](lesson:10-06-tls).)¦**Why does the clock matter?** A certificate has a first and a last day; a board that believes it is 2021 rejects a valid one. The documentation says so explicitly. (Details: [TLS](lesson:10-06-tls).)»
+- «**`mip` de aynı kitaplıkla indirir.** Kartın kendisine ağdan kod kurdurma; kitaplığı bilgisayarda indir, bak, projenle yolla.¦**`mip` downloads with the same library.** Do not let the board install code from the network by itself; download the library on the computer, look at it and send it along with your project.»
+
+| «Parola nerede?¦Where is the password?» | «Kim okuyabilir?¦Who can read it?» |
+|---|
+| `main.py` | «projeyi gören herkes¦everyone who sees the project» |
+| `wifi.json` | «kartı eline alan: USB'ye takıp `open('wifi.json').read()` yazar¦whoever holds the board: plug in USB, type `open('wifi.json').read()`» |
+| «silinmiş ya da değiştirilmiş `wifi.json`¦a `wifi.json` that was deleted or changed» | «yine kartı eline alan: benzeticide dosyayı değiştirdik, sonra sildik; eski parola Flash'ta duruyordu, ancak 200 küçük kayıttan sonra üstüne yazıldı¦still whoever holds the board: in the simulator we changed the file and then deleted it; the old password was still in Flash and was written over only after 200 small saves» |
+| «ekrana ya da günlüğe yazılmış parola¦a password printed or logged» | «günlüğü yolladığın herkes; `print(me)` satırını sil¦everyone you send the log to; remove the line `print(me)`» |
+| «şifreli Flash (ESP32'nin bunu yapan bir donanımı var; ayrıca açılır)¦encrypted Flash (the ESP32 has hardware for it; it has to be switched on)» | «çok daha az kişi; anahtar çipin içindedir ([cihaz güvenliği](lesson:10-08-device-security))¦far fewer people; the key is inside the chip ([device security](lesson:10-08-device-security))» |
+
+«Sonuç: karta kendi ana ağının parolasını değil, evdeki **misafir ağının** ya da yalnız o cihaza ait bir hesabın parolasını koy. Kart çalınırsa yalnız onu değiştirirsin. Kartı başkasına verirken dosyayı silmek yetmez: bütün Flash'ı sil, sonra MicroPython'u yeniden kur.¦The conclusion: do not give the board the password of your main network, but that of the **guest network** or of an account made for this device only. If the board is stolen, you change just that one. When you give a board away, deleting the file is not enough: erase the whole Flash, then install MicroPython again.»
+:::end
+
+:::deep «MQTT ve NTP: hatta giden baytlar¦MQTT and NTP: the bytes on the line»
+
+```
+import json
+from umqtt.simple import MQTTClient
+
+with open('mqtt.json') as f:                    # «broker, user, password: yine ayrı dosya¦broker, user, password: again a file of its own»
+    me = json.load(f)
+client = MQTTClient('station-1', me['broker'], user=me['user'], password=me['password'], keepalive=60)
+client.set_last_will('garden/state', 'offline', retain=True)     # «connect'ten önce!¦before connect!»
+client.connect()
+client.publish('garden/state', 'online', retain=True)
+client.publish('garden/soil', '42')
+```
+
+«Kitaplığın gerçek kodu, taklit bir soket üzerinde benzetilen Pico'da çalıştırıldı ve yolladığı baytlar kaydedildi. Son satır 17 bayttır:¦The real code of the library was run on the simulated Pico over a stand-in socket, and the bytes it sent were recorded. The last line is 17 bytes:»
+
+:::math
+«30          0F        00 0B          67 61 72 64 65 6E 2F 73 6F 69 6C       34 32¦30          0F        00 0B          67 61 72 64 65 6E 2F 73 6F 69 6C       34 32»
+«PUBLISH     15 bayt   ad 11 harf     g  a  r  d  e  n  /  s  o  i  l        4  2¦PUBLISH     15 bytes  name: 11       g  a  r  d  e  n  /  s  o  i  l        4  2»
+:::
+
+- «**Bu bağlantı şifresizdir.** `MQTTClient` böyle kurulunca 1883 numaralı kapıyı kullanır; kullanıcı adı ve parola hatta düz yazı olarak gider. Evin dışına çıkıyorsa `ssl=` ile denetleyen bir `SSLContext` ver (bir önceki bölüm); kapı o zaman kendiliğinden 8883 olur.¦**This connection is not encrypted.** Made like this, `MQTTClient` uses port 1883, and user name and password travel as plain text. If it leaves your home, pass a checking `SSLContext` as `ssl=` (see the part before this one); the port then becomes 8883 by itself.»
+- «**Oturum.** `connect()` her seferinde temiz bir oturum açar (`clean_session=True`): aracı aboneliklerini unutur, sen yokken gelen komut kaybolur. Bu yüzden her bağlanıştan sonra yeniden `subscribe` çağır. Komut seni beklesin istiyorsan `connect(clean_session=False)`, hep aynı ad ve QoS 1 gerekir ([oturum](lesson:10-04-mqtt)). Her kartın adı da **ayrı** olmalı: aynı adla ikinci bir kart bağlanınca aracı birincisini atar, ikisi durmadan birbirini düşürür.¦**The session.** `connect()` opens a clean session every time (`clean_session=True`): the broker forgets your subscriptions, and a command sent while you are away is lost. So call `subscribe` again after every connection. If commands are to wait for you, you need `connect(clean_session=False)`, always the same name, and QoS 1 ([sessions](lesson:10-04-mqtt)). And every board needs a name **of its own**: when a second board connects with the same name, the broker throws the first one out, and the two keep pushing each other off.»
+- «**Reddedilme `OSError` değildir.** Parola yanlışsa kitaplık `MQTTException` fırlatır; onu da yakala.¦**A refusal is not an `OSError`.** With a wrong password the library raises `MQTTException`; catch that too.»
+- «**`keepalive` bir sözdür.** 60 yazdıysan en geç 60 saniyede bir şey yollamalısın; standarda göre aracı 90 saniye (bir buçuk katı) sessizlikten sonra seni ölmüş sayar ve vasiyetini yayımlar. Ölçüm seyrekse `client.ping()` çağır.¦**`keepalive` is a promise.** If you wrote 60, you have to send something every 60 seconds at the latest; by the standard the broker takes you for dead after 90 seconds of silence (one and a half times) and publishes your last will. If readings are rare, call `client.ping()`.»
+- «**Gelen mesaj** `client.set_callback(f)` ve `client.subscribe('garden/pump')` ile istenir, `client.check_msg()` ile alınır. `wait_msg()` beklerken herkesi durdurur; asyncio'da onu kullanma.¦**Incoming messages** are requested with `client.set_callback(f)` and `client.subscribe('garden/pump')` and fetched with `client.check_msg()`. `wait_msg()` stops everybody while it waits; do not use it with asyncio.»
+
+«**Saat.** `ntptime.settime()` 48 baytlık tek bir paket yollar, 48 bayt alır ve 41-44. baytlardan saniyeyi okur. Yanıt 1 saniyede gelmezse `OSError` çıkar, yani onu `try` içinde çağır; kartın saati de [kaydığı](lesson:10-05-time) için günde bir yeniden sor. NTP 1900'den sayar, Pico 1970'ten, ESP32 ise MicroPython'da **2000'den**:¦**The time.** `ntptime.settime()` sends a single packet of 48 bytes, gets 48 back and reads the seconds from bytes 41 to 44. If no answer comes within 1 second, it raises an `OSError`, so call it inside a `try`; and because the clock of the board [drifts](lesson:10-05-time), ask again once a day. NTP counts from 1900, a Pico from 1970, but an ESP32 with MicroPython from **2000**:»
+
+:::math
+«aynı an:   time.time() Pico = 1 798 146 000     ESP32 = 1 798 146 000 − 946 684 800 = 851 461 200¦the same moment:   time.time() Pico = 1,798,146,000     ESP32 = 1,798,146,000 − 946,684,800 = 851,461,200»
+«946 684 800 = 10 957 gün × 86 400 s   (1970'ten 2000'e)¦946,684,800 = 10,957 days × 86,400 s   (from 1970 to 2000)»
+:::
+
+«Bu yüzden iki tür kart aynı dosyaya `time.time()` yazarsa kayıtlar otuz yıl ayrılır. Ağa ve dosyaya ya tarih yaz (`2026-12-24T21:00:00Z`) ya da farkı `time.gmtime(0)[0]` ile kendin bul: 1970 ya da 2000 döner. 32 bitlik NTP sayacı 7 Şubat 2036'da başa sarar; kitaplık 2024'ten küçük bir sayıyı “sarmış” sayarak bunu karşılar.¦So if two kinds of boards write `time.time()` into the same file, their records are thirty years apart. Send and store a date (`2026-12-24T21:00:00Z`), or find the difference yourself with `time.gmtime(0)[0]`: it returns 1970 or 2000. The 32-bit counter of NTP starts over on 7 February 2036; the library handles this by treating a number before 2024 as “gone round”.»
+:::end
+
+:::deep «Alıştırmalar ve yanıtları¦Exercises and answers»
+«**Orta: görevin yanıtı.** `GET /data` JSON döndürsün:¦**Medium: the answer to the task.** `GET /data` returns JSON:»
+
+```
+def reply(status, body='', extra='', kind='text/html; charset=utf-8'):
+    return ('HTTP/1.1 {}\r\nContent-Type: {}\r\n'
+            'Content-Length: {}\r\nConnection: close\r\n{}\r\n{}'
+            ).format(status, kind, len(body.encode()), extra, body)
+
+    # «answer içine, 405 satırından önce:¦into answer, before the line with 405:»
+    if path == '/data' and method == 'GET':
+        body = json.dumps({'moisture': sensor.read_u16() * 100 // 65535})
+        return reply('200 OK', body, kind='application/json')
+```
+
+«*Yanıt:* Başa `import json` da gerekir. Denendi: `Content-Length: 16` ve `{"moisture": 50}`. Metni elle kurma (`'{"moisture": ' + ...`): `json.dumps` tırnakları ve özel harfleri doğru yazar.¦*Answer:* You also need `import json` on top. We tried it: `Content-Length: 16` and `{"moisture": 50}`. Do not build the text by hand (`'{"moisture": ' + ...`): `json.dumps` writes quotes and special letters correctly.»
+
+«**Zor.** Ağ saatlerce yoksa ölçümler kaybolmasın: `waiting.txt` dosyasında biriksin, ağ gelince en eskiden başlayarak yollansın. Yollarken ağ yine giderse kalanlar dursun.¦**Hard.** Readings must not be lost when the network is away for hours: collect them in the file `waiting.txt` and send them, oldest first, when it is back. If the network goes again while sending, the rest stays.»
+
+```
+import os
+
+def store(line):
+    with open('waiting.txt', 'a') as f:
+        f.write(line + '\n')
+
+def send_all(client):
+    try:
+        with open('waiting.txt') as f:
+            lines = f.read().split('\n')[:-1]
+    except OSError:                             # «bekleyen yok¦nothing is waiting»
+        return 0
+    sent = 0
+    try:
+        for line in lines:
+            client.sock.settimeout(5)                    # «kitaplık bu sınırı her yanıttan sonra kaldırır¦the library drops this limit after every answer»
+            client.publish('garden/soil', line, qos=1)   # «qos=1: “aldım” yanıtını bekler¦qos=1: waits for “got it”»
+            sent += 1
+    except OSError:
+        pass                                    # «ağ gitti: kalanı sakla¦network gone: keep the rest»
+    with open('waiting.new', 'w') as f:
+        for line in lines[sent:]:
+            f.write(line + '\n')
+    os.rename('waiting.new', 'waiting.txt')
+    return sent
+```
+
+«*Yanıt:* Kitaplığın gerçek koduyla, taklit bir soket üzerinde denendi: 5 kayıt bekliyordu, üçüncüden sonra ağ kesildi; 3 yollandı, 4. ve 5. dosyada kaldı ve ikinci çağrıda gitti. `settimeout` satırı olmasaydı sessizce ölen bir ağda ikinci `publish` hiç dönmezdi. Bir açık kapı kalır: elektrik, son `publish` ile `rename` arasında giderse aynı kayıtlar yeniden yollanır. Buna “en az bir kez” denir; her kayda saatini ya da bir sıra numarası ekle, alan taraf tekrarı atsın.¦*Answer:* We tried it with the real code of the library over a stand-in socket: 5 records were waiting, and the network broke after the third; 3 were sent, the 4th and 5th stayed in the file and went out at the second call. Without the `settimeout` line the second `publish` would never return on a network that dies silently. One door stays open: if the power fails between the last `publish` and the `rename`, the same records are sent again. This is called “at least once”; add the time or a running number to every record, and the receiver can drop repeats.»
+:::end
+
+:::sources
+- MicroPython, *Documentation 1.29*, “class WLAN”, “network”, «connect, status, ipconfig¦connect, status, ipconfig» <https://docs.micropython.org/en/v1.29.0/library/network.WLAN.html>
+- MicroPython, *Documentation 1.29*, “Quick reference for the RP2”, “WLAN”, «sonsuza dek yeniden deneme¦retrying for ever» <https://docs.micropython.org/en/v1.29.0/rp2/quickref.html>
+- MicroPython, *Documentation 1.29*, “Quick reference for the ESP32”, «sonsuza dek yeniden deneme, reconnects¦retrying for ever, reconnects» <https://docs.micropython.org/en/v1.29.0/esp32/quickref.html>
+- MicroPython, *Documentation 1.29*, “ssl”, «CERT_REQUIRED ve saat¦CERT_REQUIRED and the clock» <https://docs.micropython.org/en/v1.29.0/library/ssl.html>
+- MicroPython, *Documentation 1.29*, “time”, «1970 ve 2000¦1970 and 2000» <https://docs.micropython.org/en/v1.29.0/library/time.html>
+- MicroPython, *Source 1.29*, ports/esp32/boards/manifest.py, ports/rp2/boards/RPI_PICO_W/manifest.py, «kartla gelen kitaplıklar¦libraries that come with the board» <https://github.com/micropython/micropython/tree/v1.29.0/ports>
+- MicroPython, *Source 1.29*, extmod/asyncio/stream.py, «boyu sınırsız `readline`¦`readline` without a limit of length» <https://github.com/micropython/micropython/blob/v1.29.0/extmod/asyncio/stream.py>
+- micropython-lib, *requests*, *umqtt.simple*, *ntptime*, *mip*, «kaynak kodu¦source code» <https://github.com/micropython/micropython-lib>
+- OASIS, *MQTT Version 3.1.1*, «bölüm 3.1.2.4 (Clean Session), 3.1.2.10 (Keep Alive), 3.1.4 (aynı ad), 3.3 (PUBLISH)¦sections 3.1.2.4 (Clean Session), 3.1.2.10 (Keep Alive), 3.1.4 (the same name), 3.3 (PUBLISH)» <https://docs.oasis-open.org/mqtt/mqtt/v3.1.1/os/mqtt-v3.1.1-os.html>
+:::

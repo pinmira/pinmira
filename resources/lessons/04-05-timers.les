@@ -1,0 +1,314 @@
+track: time
+title: «Zamanlayıcı ve PWM: kendi sayan donanım¦Timers and PWM: hardware that counts by itself»
+goal: «Bir zamanlayıcıyı istediğin sıklıkta çalışacak biçimde kurabilir ve PWM'in nasıl oluştuğunu açıklayabilirsin.¦You can set up a timer to run at the rate you want and explain how PWM comes about.»
+minutes: 16
+words: «Zamanlayıcı¦Timer» = «Programdan bağımsız, kendi kendine sayan donanım¦Hardware that counts by itself, independent of the program»; «Bölücü (prescaler)¦Prescaler» = «Sayacı yavaşlatan ayar: her 8, 64, 256… darbede bir say¦A setting that slows the counter: count once every 8, 64, 256… cycles»; PWM = «Pini çok hızlı açıp kapatarak ara değer elde etmek¦Switching a pin on and off so fast that it acts like a value in between»; «Doluluk oranı¦Duty cycle» = «Bir turun yüzde kaçında açık olduğu¦The share of each round during which it is on»
+---
+«Mutfakta kurmalı bir **çalar saat** var. Kurarsın, sen başka iş yaparken o kendi kendine sayar, dolunca zili çalar. Çipin içinde böyle üç sayaç vardır. Program ne kadar meşgul olursa olsun sayarlar, hem de hiç şaşmadan.¦In the kitchen there is a wind-up **timer**. You set it, and while you do something else it counts by itself and rings when it is done. The chip has three such counters. They go on counting however busy the program is, and they never lose the beat.»
+
+:::svg
+<svg viewBox="0 0 760 270"><path d="M80 200L80 20" stroke="var(--dim)" stroke-width="1.5" fill="none" stroke-linejoin="round" stroke-linecap="round"/><path d="M82.88 25.27L80 20L77.12 25.27" stroke="var(--dim)" stroke-width="1.5" fill="none" stroke-linejoin="round" stroke-linecap="round"/><path d="M80 200L712 200" stroke="var(--dim)" stroke-width="1.5" fill="none" stroke-linejoin="round" stroke-linecap="round"/><path d="M706.73 202.88L712 200L706.73 197.12" stroke="var(--dim)" stroke-width="1.5" fill="none" stroke-linejoin="round" stroke-linecap="round"/><path d="M80 200L105 200L105 180L130 180L130 160L155 160L155 140L180 140L180 120L205 120L205 100L230 100L230 80L255 80L255 60L280 60L280 200L305 200L305 180L330 180L330 160L355 160L355 140L380 140L380 120L405 120L405 100L430 100L430 80L455 80L455 60L480 60L480 200L505 200L505 180L530 180L530 160L555 160L555 140L580 140L580 120L605 120L605 100L630 100L630 80L655 80L655 60L680 60" stroke="var(--accent)" stroke-width="3" fill="none" stroke-linejoin="round" stroke-linecap="round"/><path d="M80 56L700 56" stroke="var(--good)" stroke-width="2" fill="none" stroke-dasharray="7 5" stroke-linejoin="round" stroke-linecap="round"/><text x="88" y="48" fill="var(--good)" font-size="14" font-weight="600">«hedef (OCR)¦target (OCR)»</text><path d="M280 60L280 200" stroke="var(--dim)" stroke-width="1.2" fill="none" stroke-dasharray="4 5" stroke-linejoin="round" stroke-linecap="round"/><path d="M280 238L280 208" stroke="var(--live)" stroke-width="3" fill="none" stroke-linejoin="round" stroke-linecap="round"/><path d="M283.84 215.02L280 208L276.16 215.02" stroke="var(--live)" stroke-width="3" fill="none" stroke-linejoin="round" stroke-linecap="round"/><path d="M480 60L480 200" stroke="var(--dim)" stroke-width="1.2" fill="none" stroke-dasharray="4 5" stroke-linejoin="round" stroke-linecap="round"/><path d="M480 238L480 208" stroke="var(--live)" stroke-width="3" fill="none" stroke-linejoin="round" stroke-linecap="round"/><path d="M483.84 215.02L480 208L476.16 215.02" stroke="var(--live)" stroke-width="3" fill="none" stroke-linejoin="round" stroke-linecap="round"/><path d="M680 60L680 200" stroke="var(--dim)" stroke-width="1.2" fill="none" stroke-dasharray="4 5" stroke-linejoin="round" stroke-linecap="round"/><path d="M680 238L680 208" stroke="var(--live)" stroke-width="3" fill="none" stroke-linejoin="round" stroke-linecap="round"/><path d="M683.84 215.02L680 208L676.16 215.02" stroke="var(--live)" stroke-width="3" fill="none" stroke-linejoin="round" stroke-linecap="round"/><text x="280" y="258" text-anchor="middle" fill="var(--live)" font-size="14" font-weight="600">«zil¦bell»</text><text x="480" y="258" text-anchor="middle" fill="var(--live)" font-size="14" font-weight="600">«zil¦bell»</text><text x="680" y="258" text-anchor="middle" fill="var(--live)" font-size="14" font-weight="600">«zil¦bell»</text><text x="70" y="205" text-anchor="end" fill="var(--dim)" font-size="14">0</text><text x="56" y="120" text-anchor="middle" fill="var(--accent)" font-size="14" font-weight="600">«sayaç¦count»</text><path d="M282 224L478 224" stroke="var(--dim)" stroke-width="1.5" fill="none" stroke-linejoin="round" stroke-linecap="round"/><path d="M472.73 226.88L478 224L472.73 221.12" stroke="var(--dim)" stroke-width="1.5" fill="none" stroke-linejoin="round" stroke-linecap="round"/><path d="M287.27 221.12L282 224L287.27 226.88" stroke="var(--dim)" stroke-width="1.5" fill="none" stroke-linejoin="round" stroke-linecap="round"/><text x="380" y="244" text-anchor="middle" fill="var(--dim)" font-size="14">«hep aynı süre¦always the same time»</text></svg>
+:::
+
+## «Kurmak için üç soru¦Three questions to set it up»
+1. «Saat ne hızda? Uno'da saniyede **16 000 000** darbe.¦How fast is the clock? On an Uno **16,000,000** cycles per second.»
+2. «Ne kadar yavaşlatayım? 256'ya bölersem saniyede 62 500 sayar.¦How much shall I slow it down? Divided by 256 it counts 62,500 per second.»
+3. «Kaça gelince çalsın? Saniyede 4 kez istiyorsam 62 500 ÷ 4 = **15 625** adım.¦At which number shall it ring? For 4 times per second: 62,500 ÷ 4 = **15,625** steps.»
+
+«Sayaç 0'dan başladığı için hedef bir eksik yazılır: 15 624.¦The counter starts at 0, so the target is one less: 15,624.»
+
+:::run
+volatile unsigned int bells = 0;
+
+ISR(TIMER1_COMPA_vect) {              // «zil: saniyede 4 kez, kendiliğinden¦the bell: 4 times per second, by itself»
+  digitalWrite(13, !digitalRead(13));
+  bells++;
+}
+
+void setup() {
+  Serial.begin(9600);
+  pinMode(13, OUTPUT);
+  TCCR1A = 0;
+  TCCR1B = _BV(WGM12) | _BV(CS12);    // «hedefe gelince sıfırla (CTC), 256'ya böl¦clear at the target (CTC), divide by 256»
+  OCR1A = 15624;                      // 16000000 / 256 / 4 - 1
+  TIMSK1 = _BV(OCIE1A);               // «zili aç¦switch the bell on»
+}
+
+void loop() {
+  noInterrupts();                     // «iki baytı bölünmeden oku¦read both bytes in one piece»
+  unsigned int count = bells;
+  interrupts();
+  Serial.print("seconds ");           // «program başka işle meşgul¦the program is busy with something else»
+  Serial.print(millis() / 1000.0, 1);
+  Serial.print("   bells ");
+  Serial.println(count);
+  delay(1000);
+}
+:::
+
+«`loop` bir saniye boyunca bekliyor, LED ise hiç aksamıyor. Zil sayısı her saniye tam 4 artar.¦`loop` waits for a whole second, yet the LED never misses a beat. The bells grow by exactly 4 per second.»
+
+## «PWM: aynı sayaç, ikinci bir çizgi¦PWM: the same counter, a second line»
+«Sayacın yoluna bir çizgi daha koy. Sayaç çizginin **altındayken** pin açık, üstündeyken kapalı olsun. Çizgiyi yukarı çekersen açık kalma süresi uzar. `analogWrite` yalnız bu çizginin yerini değiştirir.¦Put a second line in the way of the counter. While the counter is **below** the line the pin is on, above it the pin is off. Raise the line and the on-time grows. All `analogWrite` does is move that line.»
+
+:::svg
+<svg viewBox="0 0 760 260"><path d="M40 150L130 50L130 150L220 50L220 150" stroke="var(--accent)" stroke-width="2.5" fill="none" stroke-linejoin="round" stroke-linecap="round"/><path d="M40 125L220 125" stroke="var(--good)" stroke-width="2" fill="none" stroke-dasharray="6 5" stroke-linejoin="round" stroke-linecap="round"/><path d="M40 230L40 195L62.5 195L62.5 230L130 230L130 195L152.5 195L152.5 230L220 230" stroke="var(--live)" stroke-width="3" fill="none" stroke-linejoin="round" stroke-linecap="round"/><text x="130" y="30" text-anchor="middle" fill="var(--ink)" font-size="14" font-weight="600">analogWrite(6, 64)</text><text x="130" y="250" text-anchor="middle" fill="var(--live)" font-size="14">«açık: %25¦on: 25 %»</text><path d="M290 150L380 50L380 150L470 50L470 150" stroke="var(--accent)" stroke-width="2.5" fill="none" stroke-linejoin="round" stroke-linecap="round"/><path d="M290 100L470 100" stroke="var(--good)" stroke-width="2" fill="none" stroke-dasharray="6 5" stroke-linejoin="round" stroke-linecap="round"/><path d="M290 230L290 195L335 195L335 230L380 230L380 195L425 195L425 230L470 230" stroke="var(--live)" stroke-width="3" fill="none" stroke-linejoin="round" stroke-linecap="round"/><text x="380" y="30" text-anchor="middle" fill="var(--ink)" font-size="14" font-weight="600">analogWrite(6, 128)</text><text x="380" y="250" text-anchor="middle" fill="var(--live)" font-size="14">«açık: %50¦on: 50 %»</text><path d="M540 150L630 50L630 150L720 50L720 150" stroke="var(--accent)" stroke-width="2.5" fill="none" stroke-linejoin="round" stroke-linecap="round"/><path d="M540 75L720 75" stroke="var(--good)" stroke-width="2" fill="none" stroke-dasharray="6 5" stroke-linejoin="round" stroke-linecap="round"/><path d="M540 230L540 195L607.5 195L607.5 230L630 230L630 195L697.5 195L697.5 230L720 230" stroke="var(--live)" stroke-width="3" fill="none" stroke-linejoin="round" stroke-linecap="round"/><text x="630" y="30" text-anchor="middle" fill="var(--ink)" font-size="14" font-weight="600">analogWrite(6, 192)</text><text x="630" y="250" text-anchor="middle" fill="var(--live)" font-size="14">«açık: %75¦on: 75 %»</text></svg>
+:::
+
+:::task
+«Saniyede 10 zil istiyorsun, bölücü yine 256. Hedefi hesapla, `OCR1A`'ya yaz ve zil sayısının saniyede 10 arttığını gör. Sonra bölücü 1 ile saniyede 10 zilin neden kurulamadığını bul: sayaç en çok 65 535'e kadar sayabilir.¦You want 10 bells per second, with the prescaler still at 256. Work out the target, write it into `OCR1A` and see the bells grow by 10 per second. Then find out why 10 per second cannot be set up with prescaler 1: the counter only reaches 65,535.»
+:::
+
+## «Sık yapılan hatalar¦Common mistakes»
+| «Ne görürsün?¦What do you see?» | «Neden¦Cause» | «Çare¦Cure» |
+|---|---|---|
+| «Zil bambaşka bir hızda çalıyor ya da hiç çalmıyor¦The bell rings at a quite different rate or not at all» | «`TCCR1A = 0` unutulmuş; kart açılırken Timer1'i PWM için kurmuştu¦`TCCR1A = 0` is missing; at start the board had set Timer1 up for PWM» | «İki ayar yazmacını da baştan yaz¦Write both setting registers anew» |
+| «Timer2 zili istenenden hızlı¦The bell of Timer2 is too fast» | «`OCR2A = 624` sekiz bite sığmaz, 112 olur; derleyici “truncated” diye uyarır¦`OCR2A = 624` does not fit into eight bits and becomes 112; the compiler warns “truncated”» | «Bölücüyü büyüt ya da Timer1 kullan¦Use a larger prescaler or Timer1» |
+| «D9 ve D10'da `analogWrite` artık çalışmıyor¦`analogWrite` on D9 and D10 no longer works» | «O iki bacak Timer1'e bağlıdır, sen onu zil yaptın¦Those two pins belong to Timer1, and you made it a bell» | «PWM için D3, D5, D6, D11¦Use D3, D5, D6, D11 for PWM» |
+
+:::quiz «analogWrite(9, 128) yazdın. Pinde kaç volt vardır?¦You wrote analogWrite(9, 128). How many volts are on the pin?»
+- [ ] «Sürekli 2,5 V.¦A steady 2.5 V.» => «Pin yalnız 0 ya da 5 V verebilir. 2,5 V ancak **ortalamadır**.¦The pin can only give 0 or 5 V. 2.5 V is only the **average**.»
+- [x] «Yarı süre 5 V, yarı süre 0 V.¦5 V half of the time, 0 V the other half.» => «Doğru. Göz de motor da bu kadar hızlı değişime yetişemez; ortalamayı görürsün. LED ise gerçekten yanıp söner.¦Right. Neither your eye nor a motor can follow such a quick change, so you see the average. The LED itself really goes on and off.»
+- [ ] «128 V'un binde biri.¦A thousandth of 128 V.» => «128, 0 ile 255 arasındaki çizginin yeridir; volt değildir.¦128 is the position of the line between 0 and 255, not a voltage.»
+:::
+
+:::quiz «Zamanlayıcının zili millis ile yazılmış bir “şimdi − son” işinden neden daha düzenlidir?¦Why is the bell of a timer more regular than a “now − last” job written with millis?»
+- [x] «Sayaç programın ne yaptığına bakmadan sayar.¦The counter counts regardless of what the program does.» => «Evet. `millis` işinde ise `loop`'un oraya gelmesi beklenir.¦Yes. The `millis` job has to wait until `loop` comes round.»
+- [ ] «Zamanlayıcının daha iyi bir kristali vardır.¦The timer has a better crystal.» => «İkisi de aynı saat darbesini kullanır.¦Both use the same clock.»
+:::
+
+:::quiz «OCR1A yerine 15 625 yazarsan ne olur?¦What happens if you write 15,625 into OCR1A instead?»
+- [ ] «Zil hiç çalmaz.¦The bell never rings.» => «Çalar; yalnız biraz geç.¦It rings, only slightly late.»
+- [x] «Her tur bir adım uzar; saat çok yavaş geri kalır.¦Each round takes one step more; the clock slowly falls behind.» => «Doğru. 0'dan 15 625'e 15 626 adım vardır. Hata milyonda 64'tür: günde 5,5 saniye.¦Right. From 0 to 15,625 there are 15,626 steps. The error is 64 parts in a million: 5.5 seconds per day.»
+:::
+
+## «Kısaca¦In short»
+- «Zamanlayıcı kendi başına sayar; program meşgulken de ritmi bozulmaz.¦A timer counts by itself; its beat holds even while the program is busy.»
+- «Üç ayar: saat ne kadar yavaşlasın, kaça kadar sayılsın, orada ne olsun.¦Three settings: how much to slow the clock, how far to count, what happens there.»
+- «Hedef, adım sayısının bir eksiğidir; çünkü saymaya 0'dan başlanır.¦The target is one less than the number of steps, because counting starts at 0.»
+- «PWM aynı sayaçtır: çizginin altında açık, üstünde kapalı.¦PWM is the same counter: on below the line, off above it.»
+
+:::deep «CTC hesabı: bölücü ve OCR seçmek¦The CTC sum: choosing prescaler and OCR»
+:::math
+«kesme sıklığı:  f = f_clk / (N × (1 + OCR))        pin çevirme (OCnA):  f = f_clk / (2 × N × (1 + OCR))¦interrupt rate:  f = f_clk / (N × (1 + OCR))        toggling a pin (OCnA):  f = f_clk / (2 × N × (1 + OCR))»
+OCR = f_clk / (N × f) − 1
+:::
+
+«Kural: OCR'ı sayaca **sığdıran en küçük** N'yi seç; adım ne kadar küçükse yuvarlama hatası o kadar küçüktür. Timer0 ve 2 en çok 255'e, Timer1 65 535'e sayar.¦The rule: take the **smallest** N that lets OCR fit into the counter; the finer the step, the smaller the rounding error. Timers 0 and 2 count to 255, Timer1 to 65,535.»
+
+| «İstenen (kesme)¦Wanted (interrupt)» | N | OCR | «Elde edilen¦Obtained» | «Hata¦Error» |
+|---|
+| «1 Hz, Timer1¦1 Hz, Timer1» | 256 | 62 499 | «1,000000 Hz¦1.000000 Hz» | 0 |
+| «1 kHz, Timer1¦1 kHz, Timer1» | 1 | 15 999 | «1000,000 Hz¦1000.000 Hz» | 0 |
+| «1 kHz, Timer2¦1 kHz, Timer2» | 64 | 249 | «1000,000 Hz¦1000.000 Hz» | 0 |
+| «44,1 kHz, Timer1¦44.1 kHz, Timer1» | 1 | 362 | «44 077,1 Hz¦44,077.1 Hz» | «−%0,05¦−0.05 %» |
+| «440 Hz nota (pin çevirme), Timer2¦440 Hz note (toggling), Timer2» | 128 | 141 | «440,14 Hz¦440.14 Hz» | «+%0,03¦+0.03 %» |
+
+- «**CTC'nin tuzağı:** CTC'de OCR çift tamponlu değildir. Sayaç 500'deyken OCR'a 300 yazarsan eşleşme kaçar; Timer1 65 535'e kadar gidip döner. Sıklığı çalışırken değiştireceksen ya kesmenin içinde yaz ya da tepe değeri tamponlu olan hızlı PWM kipini (WGM 15) kullan.¦**The trap of CTC:** OCR is not double buffered in CTC mode. If you write 300 while the counter is at 500, the match is missed and Timer1 runs on to 65,535. To change the rate while running, write it inside the interrupt or use fast PWM mode with a buffered top value (WGM 15).»
+- «**Eski zil:** karşılaştırma bayrağı, sen kesmeyi açmadan önce çoktan 1 olmuş olabilir; o zaman ilk zil hemen çalar. İlk aralık da önemliyse `TIMSK1`'den önce `TCNT1 = 0;` ve `TIFR1 = _BV(OCF1A);` yaz: bu bayrak, 1 yazılarak silinir.¦**An old bell:** the match flag may have been set long before you switch the interrupt on; then the first bell rings at once. If the first interval matters too, write `TCNT1 = 0;` and `TIFR1 = _BV(OCF1A);` before `TIMSK1`: this flag is cleared by writing a 1.»
+- «**16 bitlik yazmaç** iki baytta, ortak bir geçici yazmaç üzerinden yazılır. Aynı anda bir kesme de Timer1 yazmaçlarına dokunuyorsa erişimi [korumalı bölgeye](lesson:04-04-interrupts) al.¦**A 16-bit register** is written in two bytes through one shared temporary register. If an interrupt also touches Timer1 registers, put the access into a [critical section](lesson:04-04-interrupts).»
+- «**Sahipli sayaçlar:** Timer0 `millis`'in, Timer2 [`tone`](lesson:05-13-make-sound)'un, Timer1 çoğu Uno servo kütüphanesinindir. D9–D10'da servo ile `analogWrite` bu yüzden bir arada olmaz.¦**Counters with owners:** Timer0 belongs to `millis`, Timer2 to [`tone`](lesson:05-13-make-sound), Timer1 to the usual servo library on the Uno. That is why a servo and `analogWrite` on D9 and D10 do not go together.»
+:::end
+
+:::deep «PWM kipleri: sıklık, çözünürlük, simetri¦PWM modes: frequency, resolution, symmetry»
+:::svg
+<svg viewBox="0 0 760 270"><text x="185" y="24" text-anchor="middle" fill="var(--ink)" font-size="15" font-weight="600">«hızlı PWM: tek yön¦fast PWM: single slope»</text><path d="M30 150L110 50L110 150L190 50L190 150L270 50L270 150L350 50L350 150" stroke="var(--accent)" stroke-width="2.5" fill="none" stroke-linejoin="round" stroke-linecap="round"/><path d="M30 115L350 115" stroke="var(--good)" stroke-width="2" fill="none" stroke-dasharray="6 5" stroke-linejoin="round" stroke-linecap="round"/><path d="M30 189L58 189L58 225L110 225L110 189L138 189L138 225L190 225L190 189L218 189L218 225L270 225L270 189L298 189L298 225L350 225" stroke="var(--live)" stroke-width="3" fill="none" stroke-linejoin="round" stroke-linecap="round"/><text x="190" y="250" text-anchor="middle" fill="var(--dim)" font-size="14">«sol kenar sabit¦left edge fixed»</text><text x="575" y="24" text-anchor="middle" fill="var(--ink)" font-size="15" font-weight="600">«faz doğru PWM: iki yön¦phase-correct PWM: two slopes»</text><path d="M420 150L500 50L580 150L660 50L740 150" stroke="var(--accent)" stroke-width="2.5" fill="none" stroke-linejoin="round" stroke-linecap="round"/><path d="M420 115L740 115" stroke="var(--good)" stroke-width="2" fill="none" stroke-dasharray="6 5" stroke-linejoin="round" stroke-linecap="round"/><path d="M420 189L448 189L448 225L552 225L552 189L608 189L608 225L712 225L712 189L740 189L740 225L740 225" stroke="var(--live)" stroke-width="3" fill="none" stroke-linejoin="round" stroke-linecap="round"/><path d="M580 40L580 232" stroke="var(--dim)" stroke-width="1.2" fill="none" stroke-dasharray="4 5" stroke-linejoin="round" stroke-linecap="round"/><text x="580" y="250" text-anchor="middle" fill="var(--dim)" font-size="14">«darbe hep ortada¦pulse always centred»</text></svg>
+:::
+
+:::math
+«hızlı:  f = f_clk / (N × (1 + TOP))¦fast:  f = f_clk / (N × (1 + TOP))»        «faz doğru:  f = f_clk / (2 × N × TOP)¦phase-correct:  f = f_clk / (2 × N × TOP)»
+«çözünürlük = log₂(TOP + 1) bit¦resolution = log₂(TOP + 1) bits»
+:::
+
+| «Uno pinleri¦Uno pins» | «Kip (çekirdeğin seçimi)¦Mode (chosen by the core)» | «Sıklık¦Frequency» |
+|---|
+| D5, D6 (Timer0) | «hızlı, N = 64, TOP = 255¦fast, N = 64, TOP = 255» | «976,6 Hz¦976.6 Hz» |
+| D9, D10 (Timer1), D3, D11 (Timer2) | «faz doğru, N = 64, TOP = 255¦phase-correct, N = 64, TOP = 255» | «490,2 Hz¦490.2 Hz» |
+
+«Sıklık ile çözünürlük birbirinden çalar, çünkü çarpımları saat hızıyla sınırlıdır. Kulağın duymadığı 20 kHz için TOP en çok 400 olur (faz doğru, N = 1): 8,6 bit. Hızlı kipte 799: 9,6 bit.¦Frequency and resolution compete, because their product is limited by the clock. For an inaudible 20 kHz TOP is at most 400 (phase-correct, N = 1): 8.6 bits. In fast mode it is 799: 9.6 bits.»
+
+«Aşağıdaki program D9'da 20 kHz üretir ve A0 ile doluluğu ayarlar. TOP `ICR1`'dedir, `OCR1A` çift tamponludur; değer turun ortasında değişip bozuk darbe üretmez.¦The program below produces 20 kHz on D9 and sets the duty with A0. TOP is in `ICR1`, and `OCR1A` is double buffered, so a change in mid-round never makes a broken pulse.»
+
+:::run A0
+const unsigned int TOP = 400;                    // 16 MHz / (2 * 1 * 400) = 20 kHz
+
+void setup() {
+  Serial.begin(9600);
+  pinMode(9, OUTPUT);
+  TCCR1A = _BV(COM1A1) | _BV(WGM11);             // «faz doğru, tepe ICR1 (kip 10)¦phase-correct, top in ICR1 (mode 10)»
+  TCCR1B = _BV(WGM13) | _BV(CS10);               // «bölme yok¦no prescaling»
+  ICR1 = TOP;                                    // «ancak kip seçildikten sonra yazılabilir¦can be written only after the mode is set»
+}
+
+void loop() {
+  unsigned int duty = (unsigned long)analogRead(A0) * TOP / 1023;
+  OCR1A = duty;
+  Serial.print("duty ");
+  Serial.print(duty * 100UL / TOP);
+  Serial.println(" %");
+  delay(300);
+}
+:::
+
+- «**Hızlı kipte 0 sorunu:** OCR = 0 iken pin her turda bir darbe boyu açılır. `analogWrite(pin, 0)` bu yüzden PWM'i kapatıp `digitalWrite` kullanır; yazmaçla sürerken bunu sen yapmalısın.¦**The zero of fast PWM:** with OCR = 0 the pin still turns on for one count per round. That is why `analogWrite(pin, 0)` switches PWM off and uses `digitalWrite`; when you drive the registers yourself, you must do the same.»
+- «**Simetri ne işe yarar?** Faz doğru kipte bütün kanalların darbesi aynı noktada ortalanır. Motor akımı bu ortada ölçülürse anahtarlama gürültüsünden en uzak andır.¦**What is symmetry good for?** In phase-correct mode the pulses of all channels are centred at the same point. That centre is the quietest moment to measure a motor current.»
+- «**`analogWrite` neden 490 Hz?** Çekirdek Timer1 ve Timer2'yi 8 bitlik faz doğru kipe alır; kaynak kodundaki notun gerekçesi, dalga biçiminin motor için daha düzgün olmasıdır. Motor bu sıklıkta duyulur bir ses çıkarır; [transistörün](lesson:03-07-transistor-motor) anahtarlama kaybı ise sıklıkla artar.¦**Why 490 Hz for `analogWrite`?** The core puts Timer1 and Timer2 into 8-bit phase-correct mode; the note in its source code says that the even waveform is better for motors. A motor sings audibly at this rate, while the switching loss of the [transistor](lesson:03-07-transistor-motor) grows with frequency.»
+:::end
+
+:::deep «Yazmaçların haritası: hangi bit neyi ayarlar?¦A map of the registers: which bit sets what?»
+«Yukarıdaki dört satırlık ayar, sinyalin yolunu soldan sağa kurar:¦The four lines of settings above build the path of the signal from left to right:»
+
+:::svg
+<svg viewBox="0 0 760 262"><text x="52" y="86" text-anchor="middle" fill="var(--ink)" font-size="14" font-weight="600">16 MHz</text><path d="M88 81L118 81" fill="none" stroke="var(--dim)" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/><path d="M110.8 77.5L118 81L110.8 84.5" fill="none" stroke="var(--dim)" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/><rect x="122" y="54" width="110" height="54" rx="6" fill="var(--side)" stroke="var(--accent)" stroke-width="1.5"/><text x="177" y="86" text-anchor="middle" fill="var(--ink)" font-size="14" font-weight="600">«bölücü¦prescaler»</text><text x="177" y="132" text-anchor="middle" fill="var(--dim)" font-size="13" font-family="monospace">TCCR1B: CS1x</text><path d="M234 81L264 81" fill="none" stroke="var(--dim)" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/><path d="M256.8 77.5L264 81L256.8 84.5" fill="none" stroke="var(--dim)" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/><rect x="268" y="54" width="110" height="54" rx="6" fill="var(--side)" stroke="var(--accent)" stroke-width="1.5"/><text x="323" y="86" text-anchor="middle" fill="var(--ink)" font-size="14" font-weight="600">«sayaç¦counter»</text><text x="323" y="132" text-anchor="middle" fill="var(--dim)" font-size="13" font-family="monospace">TCNT1</text><path d="M380 81L410 81" fill="none" stroke="var(--dim)" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/><path d="M402.8 77.5L410 81L402.8 84.5" fill="none" stroke="var(--dim)" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/><rect x="414" y="54" width="110" height="54" rx="6" fill="var(--side)" stroke="var(--accent)" stroke-width="1.5"/><text x="469" y="86" text-anchor="middle" fill="var(--ink)" font-size="14" font-weight="600">«eşit mi?¦equal?»</text><text x="469" y="132" text-anchor="middle" fill="var(--dim)" font-size="13" font-family="monospace">OCR1A</text><path d="M526 81L560 81L560 40L588 40" fill="none" stroke="var(--live)" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/><path d="M580 40L598 40" fill="none" stroke="var(--live)" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/><path d="M590.8 36.5L598 40L590.8 43.5" fill="none" stroke="var(--live)" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/><path d="M560 81L560 122L588 122" fill="none" stroke="var(--good)" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/><path d="M580 122L598 122" fill="none" stroke="var(--good)" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/><path d="M590.8 118.5L598 122L590.8 125.5" fill="none" stroke="var(--good)" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/><rect x="602" y="18" width="144" height="44" rx="6" fill="var(--side)" stroke="var(--live)" stroke-width="1.5"/><text x="674" y="45" text-anchor="middle" fill="var(--ink)" font-size="14">«kesme (zil)¦interrupt (bell)»</text><text x="674" y="80" text-anchor="middle" fill="var(--dim)" font-size="13" font-family="monospace">TIMSK1: OCIE1A</text><rect x="602" y="100" width="144" height="44" rx="6" fill="var(--side)" stroke="var(--good)" stroke-width="1.5"/><text x="674" y="127" text-anchor="middle" fill="var(--ink)" font-size="14">«bacak D9¦pin D9»</text><text x="674" y="162" text-anchor="middle" fill="var(--dim)" font-size="13" font-family="monospace">TCCR1A: COM1A</text><path d="M469 146L469 196L323 196L323 150" fill="none" stroke="var(--bad)" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/><path d="M323 160L323 142" fill="none" stroke="var(--bad)" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/><path d="M319.5 149.2L323 142L326.5 149.2" fill="none" stroke="var(--bad)" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/><text x="396" y="218" text-anchor="middle" fill="var(--bad)" font-size="13">«eşitse 0’dan başla (CTC)¦if equal, start from 0 (CTC)»</text><text x="396" y="238" text-anchor="middle" fill="var(--dim)" font-size="13" font-family="monospace">TCCR1A + TCCR1B: WGM1x</text></svg>
+:::
+
+| `CS12 CS11 CS10` | «Bölücü¦Prescaler» | «Bir adım¦One step» | «Timer1 bir turu en çok¦Longest turn of Timer1» |
+|---|---|---|---|
+| 0 0 0 | «saat durur¦clock stopped» | – | – |
+| 0 0 1 | 1 | «62,5¦62.5» ns | «4,10¦4.10» ms |
+| 0 1 0 | 8 | «0,5¦0.5» µs | «32,8¦32.8» ms |
+| 0 1 1 | 64 | 4 µs | 262 ms |
+| 1 0 0 | 256 | 16 µs | «1,05¦1.05» s |
+| 1 0 1 | 1024 | 64 µs | «4,19¦4.19» s |
+| 1 1 0 / 1 1 1 | «D5'teki düşüş / yükseliş¦falling / rising edge on D5» | – | – |
+
+- «Son satır sayacı bir **darbe sayıcı** yapar: saat yerine D5'e gelen kenarları sayar.¦The last row turns the timer into a **pulse counter**: instead of the clock it counts edges on D5.»
+- «Bir turdan uzun süreler için kesme içinde ikinci bir sayaç tutulur: 1 saniyelik zil 60 kez çalınca bir dakika olur.¦For times longer than one turn, keep a second counter in the interrupt: a 1-second bell that has rung 60 times makes a minute.»
+- «Timer2'nin bölücü tablosu farklıdır (1, 8, 32, 64, 128, 256, 1024). Timer1'in bitlerini ona kopyalama.¦Timer2 has a different table (1, 8, 32, 64, 128, 256, 1024). Do not copy the bits of Timer1.»
+:::end
+
+:::deep «Baştan sona örnek: kumanda için 38 kHz¦Worked example: 38 kHz for a remote control»
+«Birçok kızılötesi kumanda, LED'i 38 kHz ile yakıp söndürür; alıcı yalnız bu ritme bakar ve güneş ışığını ayırt eder. Bu sinyali D3'te üretelim (Timer2'nin B çıkışı).¦Many infrared remotes switch their LED on and off at 38 kHz; the receiver looks only for this beat and so tells it from sunlight. Let us make this signal on D3 (output B of Timer2).»
+
+1. «**Kaç adım?** 16 000 000 / 38 000 = 421. Timer2 yalnız 256 adım sayabilir.¦**How many steps?** 16,000,000 / 38,000 = 421. Timer2 can count only 256.»
+2. «**Seçenek A:** 8'e böl, tek yönlü say (hızlı PWM). **Seçenek B:** hiç bölme, yukarı ve aşağı say (faz doğru PWM); tur iki kat uzar.¦**Option A:** divide by 8 and count one way (fast PWM). **Option B:** no division, count up and down (phase-correct PWM); the turn is twice as long.»
+
+:::math
+«A:  TOP = 16 MHz / (8 · 38 kHz) − 1 = 51,6 → 52    f = 16 MHz / (8 · 53) = 37,74 kHz   (hata −%0,7)¦A:  TOP = 16 MHz / (8 · 38 kHz) − 1 = 51.6 → 52    f = 16 MHz / (8 · 53) = 37.74 kHz   (error −0.7%)»
+«B:  TOP = 16 MHz / (2 · 38 kHz) = 210,5 → 210       f = 16 MHz / (2 · 210) = 38,10 kHz   (hata +%0,3)¦B:  TOP = 16 MHz / (2 · 38 kHz) = 210.5 → 210       f = 16 MHz / (2 · 210) = 38.10 kHz   (error +0.3%)»
+:::
+
+3. «**Karar:** B, çünkü adımı ince ve hatası küçük. (211 de olurdu; 210'u üçe bölündüğü için seçtik.) TOP `OCR2A`'da durur (kip 5), açık kalma payı `OCR2B` = 210 / 3 = 70 ile üçte birdir: LED daha az akım harcar.¦**Decision:** B, because its step is finer and its error smaller. (211 would do as well; we took 210 because it divides by three.) TOP sits in `OCR2A` (mode 5), and `OCR2B` = 210 / 3 = 70 makes the pin on for one third: the LED uses less current.»
+4. «**Sına.** Program D3'ün yükselişlerini kendi kesmesiyle sayar; çıkış olan bir bacak da kesme üretebilir.¦**Test it.** The program counts the rises of D3 with an interrupt of its own; a pin that is an output can raise interrupts too.»
+
+:::run
+volatile unsigned int edges = 0;
+
+ISR(INT1_vect) { edges++; }                  // «D3'te gerçekten ne oluyor?¦what does D3 really do?»
+
+void setup() {
+  Serial.begin(9600);
+  pinMode(3, OUTPUT);
+  TCCR2A = _BV(COM2B1) | _BV(WGM20);         // «faz doğru PWM, çıkış B¦phase-correct PWM, output B»
+  TCCR2B = _BV(WGM22) | _BV(CS20);           // «tepe OCR2A'da (kip 5), bölücü yok¦top in OCR2A (mode 5), no prescaling»
+  OCR2A = 210;
+  OCR2B = 70;
+  EICRA = _BV(ISC11) | _BV(ISC10);           // «D3'ün yükselişi¦rising edge of D3»
+  EIMSK = _BV(INT1);
+}
+
+void loop() {
+  noInterrupts(); edges = 0; interrupts();
+  delay(1000);
+  noInterrupts(); unsigned int n = edges; interrupts();
+  Serial.print(n);
+  Serial.println(" pulses per second");
+}
+:::
+
+«Hesap 38 095 der; benzetim de en çok bir farkla bunu sayar. Gerçek kartta sonuç kristal kadar kayar. Kumandanın bitleri bu taşıyıcıyı açıp kapatarak gönderilir; yolu [tek telli hatlar](lesson:05-08-one-wire) dersindeki gibi sürelerle anlatmaktır.¦The sum says 38,095, and the simulator counts that, give or take one. On a real board the result is off by as much as the crystal. The bits of the remote are sent by switching this carrier on and off, with lengths of time as in the lesson on [one-wire lines](lesson:05-08-one-wire).»
+:::end
+
+:::deep «Giriş yakalama: bir kenarın anını donanım yazsın¦Input capture: let the hardware write down the moment of an edge»
+«Kesmeyle `micros()` okursan iki hata eklenir: adım 4 µs'dir ve kesme her seferinde başka bir gecikmeyle başlar. Timer1'in **yakalama** birimi bunları ortadan kaldırır: D8'de (ICP1) kenar geldiği anda sayacın değeri `ICR1`'e kopyalanır. Kesme geç de gelse sayı doğrudur.¦Reading `micros()` in an interrupt adds two errors: the step is 4 µs, and the interrupt starts with a different delay each time. The **capture** unit of Timer1 removes both: at the moment of an edge on D8 (ICP1) the value of the counter is copied into `ICR1`. Even if the interrupt comes late, the number is right.»
+
+```
+volatile unsigned int period = 0;          // «16 MHz'in darbeleri¦cycles of 16 MHz»
+
+ISR(TIMER1_CAPT_vect) {
+  static unsigned int before = 0;
+  unsigned int now = ICR1;                 // «kenarın anı¦the moment of the edge»
+  period = now - before;                   // «taşma sorun değil: çıkarma¦overflow does no harm: a subtraction»
+  before = now;
+}
+
+void setup() {
+  Serial.begin(9600);
+  pinMode(8, INPUT_PULLUP);
+  TCCR1A = 0;
+  TCCR1B = _BV(ICNC1) | _BV(ICES1) | _BV(CS10);   // «gürültü süzgeci, yükselen kenar, bölücü 1¦noise filter, rising edge, prescaler 1»
+  TIMSK1 = _BV(ICIE1);
+}
+```
+
+«(Bu program Uno için yalnız **derlendi**; çalışırken denenmedi, çünkü bu derslerin benzeticisi yakalama birimini taklit etmez. `period` iki bayttır: `loop` içinde onu kesmeler kapalıyken oku.)¦(This program was only **compiled** for the Uno. It was not tried running, because the simulator of these lessons does not imitate the capture unit. `period` has two bytes: in `loop`, read it with interrupts off.)»
+
+:::math
+«1 kHz ölçümü, adım 62,5 ns:  1 / 16 000 = %0,006¦measuring 1 kHz, step 62.5 ns:  1 / 16,000 = 0.006%»
+«aynı ölçüm micros() ile, adım 4 µs:  4 / 1000 = %0,4¦the same with micros(), step 4 µs:  4 / 1000 = 0.4%»
+«en uzun periyot: 65 536 / 16 MHz = 4,1 ms  →  en düşük 244 Hz¦longest period: 65,536 / 16 MHz = 4.1 ms  →  lowest 244 Hz»
+:::
+
+- «Daha yavaş sinyal için bölücüyü büyüt ya da taşma kesmesinde turları say.¦For slower signals use a larger prescaler, or count the turns in the overflow interrupt.»
+- «`ICNC1` süzgeci dört eşit örnek ister ve kenarı 4 saat darbesi geç yazar. Gecikme sabit olduğu için periyodu bozmaz.¦The filter `ICNC1` asks for four equal samples and writes the edge 4 clock cycles late. The delay is constant, so it does not spoil the period.»
+- «Yeni kenar, `ICR1` okunmadan gelirse eski değerin üstüne yazılır. İki kenar arası, en uzun kesme gecikmesinden uzun olmalıdır.¦A new edge that comes before `ICR1` has been read overwrites the old value. The gap between two edges must be longer than the longest interrupt latency.»
+:::end
+
+:::deep «Başka kartlarda: aynı fikir, başka sayılar¦On other boards: the same idea, other numbers»
+«Frekans ile incelik arasındaki pazarlık her çipte vardır: bir turdaki adım sayısı = saat / frekans. 20 kHz'te:¦Every chip has the bargain between frequency and fineness: steps per turn = clock / frequency. At 20 kHz:»
+
+| | «Sayaç¦Counter» | «Saat¦Clock» | «20 kHz'te adım¦Steps at 20 kHz» | «Bit¦Bits» |
+|---|---|---|---|---|
+| «Uno, Timer1 (hızlı PWM)¦Uno, Timer1 (fast PWM)» | «16 bit¦16 bits» | 16 MHz | 800 | «9,6¦9.6» |
+| STM32F103 | «16 bit¦16 bits» | 72 MHz | «3 600¦3,600» | «11,8¦11.8» |
+| «ESP32, LED PWM¦ESP32, LED PWM» | «20 bit¦20 bits» | 80 MHz | «4 000¦4,000» | «11 (2'nin kuvveti)¦11 (power of 2)» |
+| RP2040 | «16 bit¦16 bits» | 125 MHz | «6 250¦6,250» | «12,6¦12.6» |
+
+- «**ESP32:** bir tur hep 2'nin kuvveti kadar adımdır; 4000 adıma 2¹¹ = 2048 sığar, kalanı kesirli bölücü halleder.¦**ESP32:** a turn always has a power of 2 steps; 2¹¹ = 2048 fits into 4000, and a fractional divider does the rest.»
+- «**RP2040:** bölücüsü de kesirlidir (8 bit tam, 4 bit küsur). Kesir, ortalamayı tutturur ama tek tek turlar bir saat darbesi oynar.¦**RP2040:** its divider is fractional as well (8 bits whole, 4 bits fraction). The fraction gets the average right, while single turns move by one clock cycle.»
+- «**STM32F103:** gelişmiş zamanlayıcısı (TIM1) motor köprüleri için ters çıkış çiftleri ve aralarına **ölü zaman** koyan donanım taşır; bu, [motor sürücüsünde](lesson:08-06-motors) kısa devreyi önler.¦**STM32F103:** its advanced timer (TIM1) has pairs of opposite outputs for motor bridges and hardware that puts **dead time** between them; in a [motor driver](lesson:08-06-motors) this prevents a short circuit.»
+- «Yazmaç adları çipten çipe değişir. Taşınabilir kod için kartın hazır fonksiyonlarını (`analogWrite`, `tone`) ya da kendi küçük bir ara katmanını kullan.¦The names of the registers differ from chip to chip. For code that moves between boards use the ready functions (`analogWrite`, `tone`) or a thin layer of your own.»
+:::end
+
+:::deep «Alıştırmalar ve yanıtları¦Exercises and answers»
+«**Orta.** Timer2 ile saniyede tam 1000 kesme kur. Bölücü 64 kalsın. Kaç yazarsın ve neden tam çıkar?¦**Middle.** Set up exactly 1000 interrupts per second with Timer2, prescaler 64. What do you write, and why does it come out exactly?»
+
+«*Yanıt.* 16 000 000 / 64 = 250 000 adım/s; 250 000 / 1000 = 250 adım, hedef 249. Bölme kalansızdır, bu yüzden hata sıfırdır.¦*Answer.* 16,000,000 / 64 = 250,000 steps per second; 250,000 / 1000 = 250 steps, target 249. The division leaves no remainder, so the error is zero.»
+
+```
+TCCR2A = _BV(WGM21);          // CTC
+TCCR2B = _BV(CS22);           // «64'e böl (Timer2'nin kendi tablosu)¦divide by 64 (Timer2 has its own table)»
+OCR2A  = 249;
+TIMSK2 = _BV(OCIE2A);
+```
+
+«**Zor.** [Ses örneklemek](lesson:05-14-hear-sound) için saniyede 44 100 kesme gerekiyor. 16 000 000 / 44 100 = 362,81 adım tutmaz: 363 adım 44 077 Hz verir. Ortalaması tam 44 100 olan bir zil kur.¦**Hard.** To [sample sound](lesson:05-14-hear-sound) you need 44,100 interrupts per second. 16,000,000 / 44,100 = 362.81 steps is not a whole number: 363 steps give 44,077 Hz. Build a bell whose average is exactly 44,100.»
+
+«*Yanıt.* Turların %81,1'i 363, kalanı 362 adım olsun. Hangisinin sırası geldiğini bir **hata toplayıcı** söyler:¦*Answer.* Let 81.1% of the turns have 363 steps and the others 362. An **error accumulator** says whose turn it is:»
+
+```
+ISR(TIMER1_COMPA_vect) {                   // «CTC, bölücü 1¦CTC, prescaler 1»
+  static unsigned int part = 0;
+  part += 811;
+  if (part >= 1000) { part -= 1000; OCR1A = 362; }   // «363 adım¦363 steps»
+  else OCR1A = 361;                                   // «362 adım¦362 steps»
+  samples++;
+}
+```
+
+:::math
+«ortalama tur = 0,189 · 362 + 0,811 · 363 = 362,811  →  44 100,1 Hz¦average turn = 0.189 · 362 + 0.811 · 363 = 362.811  →  44,100.1 Hz»
+:::
+
+«Benzetimde bir saniyede 44 100 kesme sayıldı. Bedeli tek bir darbelik titremedir (62,5 ns). `OCR1A` CTC'de hemen geçerli olur; burada sorun çıkmaz, çünkü yazma turun başında yapılır ve sayaç 361'e daha çok uzaktır. Kesmeler uzun süre kapalı kalırsa bu güvence biter.¦The simulator counted 44,100 interrupts in one second. The price is a jitter of one cycle (62.5 ns). In CTC mode `OCR1A` takes effect at once; here that does no harm, because it is written at the start of the turn, when the counter is still far from 361. If interrupts stay off for long, this guarantee ends.»
+:::end
+
+:::sources
+- Microchip, *ATmega48A/PA/88A/PA/168A/PA/328/P Data Sheet*, DS40002061B, «bölüm 15.7 (Timer0 kipleri), 16.3 ve 16.9 (Timer1, CTC, PWM, çift tampon), 18 (Timer2)¦sections 15.7 (Timer0 modes), 16.3 and 16.9 (Timer1, CTC, PWM, double buffering), 18 (Timer2)» <https://ww1.microchip.com/downloads/en/DeviceDoc/ATmega48A-PA-88A-PA-168A-PA-328-P-DS-DS40002061B.pdf>
+- Arduino, *ArduinoCore-avr 1.8.8*, wiring.c (init), wiring_analog.c, Tone.cpp <https://github.com/arduino/ArduinoCore-avr/tree/master/cores/arduino>
+- Arduino, *Servo Library*, src/avr/ServoTimers.h <https://github.com/arduino-libraries/Servo/blob/master/src/avr/ServoTimers.h>
+- Vishay, *Data Formats for IR Remote Control*, 80071, «“The NEC Code” (38 kHz taşıyıcı)¦“The NEC Code” (38 kHz carrier)» <https://www.vishay.com/docs/80071/dataform.pdf>
+- Espressif, *ESP32 Technical Reference Manual*, «sürüm 5.9, bölüm 28.2 (LED PWM)¦version 5.9, section 28.2 (LED PWM)» <https://www.espressif.com/sites/default/files/documentation/esp32_technical_reference_manual_en.pdf>
+- Raspberry Pi, *RP2040 Datasheet*, «bölüm 4.5.1, 4.5.2.4 (PWM, kesirli bölücü)¦sections 4.5.1, 4.5.2.4 (PWM, fractional divider)» <https://datasheets.raspberrypi.com/rp2040/rp2040-datasheet.pdf>
+- STMicroelectronics, *STM32F103x8/xB Data Sheet*, DS5319, «“Timers and watchdogs” (TIM1, ölü zaman)¦“Timers and watchdogs” (TIM1, dead time)» <https://www.st.com/resource/en/datasheet/stm32f103c8.pdf>
+:::

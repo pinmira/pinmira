@@ -1,0 +1,332 @@
+track: python
+title: «Listeler, sözlükler, metin ve baytlar¦Lists, dictionaries, text and bytes»
+goal: «Birçok değeri tek adla saklar, metni parçalar ve biçimler, bir algılayıcının ham baytlarını sayıya çevirirsin.¦You can keep many values under one name, cut and format text, and turn the raw bytes of a sensor into a number.»
+minutes: 17
+words: «Liste¦List» = «Sıralı raf; eklenir, çıkarılır, değişir: [1, 2, 3]¦A shelf in order; you can add, remove and change: [1, 2, 3]»; «Demet¦Tuple» = «Mühürlü paket; içindekiler değişmez: (14, "sag")¦A sealed pack; what is inside does not change: (14, "right")»; «Sözlük¦Dictionary» = «Etiketli çekmeceler; bir anahtarla değeri bulur: {"S": "..."}¦Drawers with labels; a key finds the value: {"S": "..."}»; «Metin¦Text» = «Tırnak içindeki harfler; Python'daki adı str¦Letters inside quotes; Python calls it str»; bytes = «0 ile 255 arasındaki sayıların dizisi; kabloda giden budur¦A row of numbers from 0 to 255; this is what travels on a wire»
+---
+«Odanda eşyaların bir düzeni vardır. Kitaplar rafta **sırayla** durur. Ayakkabı kutusundaki iki ayakkabı hep **birliktedir**. Dolabın çekmecelerinde **etiket** vardır: “çorap” çekmecesini açar, ötekilere bakmazsın. Python'da da değerleri saklamanın bu üç yolu vardır.¦Things in your room have an order. Books stand on the shelf **in a row**. The two shoes in a shoe box always stay **together**. The drawers of a cupboard have **labels**: you open the one marked “socks” and do not look into the others. Python has the same three ways to keep values.»
+
+:::svg
+<svg viewBox="0 0 760 262"><text x="20" y="24" fill="var(--ink)" font-size="15" font-weight="600">«liste: sıralı raf, büyür ve değişir¦list: a shelf in order; it grows and changes»</text><text x="48" y="48" text-anchor="middle" fill="var(--accent)" font-size="13">0</text><rect x="20" y="56" width="56" height="44" rx="4" fill="var(--side)" stroke="var(--accent)" stroke-width="2"/><text x="48" y="84" text-anchor="middle" fill="var(--ink)" font-size="17">21</text><text x="48" y="118" text-anchor="middle" fill="var(--dim)" font-size="13">-5</text><text x="106" y="48" text-anchor="middle" fill="var(--accent)" font-size="13">1</text><rect x="78" y="56" width="56" height="44" rx="4" fill="var(--side)" stroke="var(--accent)" stroke-width="2"/><text x="106" y="84" text-anchor="middle" fill="var(--ink)" font-size="17">22</text><text x="106" y="118" text-anchor="middle" fill="var(--dim)" font-size="13">-4</text><text x="164" y="48" text-anchor="middle" fill="var(--accent)" font-size="13">2</text><rect x="136" y="56" width="56" height="44" rx="4" fill="var(--side)" stroke="var(--accent)" stroke-width="2"/><text x="164" y="84" text-anchor="middle" fill="var(--ink)" font-size="17">35</text><text x="164" y="118" text-anchor="middle" fill="var(--dim)" font-size="13">-3</text><text x="222" y="48" text-anchor="middle" fill="var(--accent)" font-size="13">3</text><rect x="194" y="56" width="56" height="44" rx="4" fill="var(--side)" stroke="var(--accent)" stroke-width="2"/><text x="222" y="84" text-anchor="middle" fill="var(--ink)" font-size="17">22</text><text x="222" y="118" text-anchor="middle" fill="var(--dim)" font-size="13">-2</text><text x="280" y="48" text-anchor="middle" fill="var(--accent)" font-size="13">4</text><rect x="252" y="56" width="56" height="44" rx="4" fill="var(--side)" stroke="var(--accent)" stroke-width="2"/><text x="280" y="84" text-anchor="middle" fill="var(--ink)" font-size="17">21</text><text x="280" y="118" text-anchor="middle" fill="var(--dim)" font-size="13">-1</text><rect x="310" y="56" width="56" height="44" rx="4" fill="none" stroke="var(--line)" stroke-width="2"/><text x="338" y="84" text-anchor="middle" fill="var(--ink)" font-size="17"></text><path d="M400 78L372 78M378.8 82.2L372 78L378.8 73.8" fill="none" stroke="var(--accent)" stroke-width="2.5"/><text x="408" y="83" fill="var(--accent)" font-size="14">append(20)</text><text x="20" y="156" fill="var(--ink)" font-size="15" font-weight="600">«demet: mühürlü paket¦tuple: a sealed pack»</text><rect x="20" y="172" width="190" height="66" rx="12" fill="var(--on)" stroke="var(--good)" stroke-width="2.5"/><rect x="34" y="183" width="76" height="44" rx="4" fill="var(--side)" stroke="var(--good)" stroke-width="2"/><text x="72" y="211" text-anchor="middle" fill="var(--ink)" font-size="15">GP14</text><rect x="120" y="183" width="76" height="44" rx="4" fill="var(--side)" stroke="var(--good)" stroke-width="2"/><text x="158" y="211" text-anchor="middle" fill="var(--ink)" font-size="15">«"sag"¦"right"»</text><text x="300" y="156" fill="var(--ink)" font-size="15" font-weight="600">«sözlük: etiketli çekmeceler¦dictionary: drawers with labels»</text><rect x="300" y="172" width="138" height="66" rx="8" fill="var(--side)" stroke="var(--live)" stroke-width="2"/><rect x="312" y="181" width="114" height="22" rx="4" fill="var(--on)" stroke="var(--live)" stroke-width="1.5"/><text x="369" y="197" text-anchor="middle" fill="var(--ink)" font-size="14">"S"</text><text x="369" y="227" text-anchor="middle" fill="var(--ink)" font-size="16" font-weight="600">". . ."</text><rect x="448" y="172" width="138" height="66" rx="8" fill="var(--side)" stroke="var(--live)" stroke-width="2"/><rect x="460" y="181" width="114" height="22" rx="4" fill="var(--on)" stroke="var(--live)" stroke-width="1.5"/><text x="517" y="197" text-anchor="middle" fill="var(--ink)" font-size="14">"O"</text><text x="517" y="227" text-anchor="middle" fill="var(--ink)" font-size="16" font-weight="600">"– – –"</text><rect x="596" y="172" width="138" height="66" rx="8" fill="var(--side)" stroke="var(--live)" stroke-width="2"/><rect x="608" y="181" width="114" height="22" rx="4" fill="var(--on)" stroke="var(--live)" stroke-width="1.5"/><text x="665" y="197" text-anchor="middle" fill="var(--ink)" font-size="14">"K"</text><text x="665" y="227" text-anchor="middle" fill="var(--ink)" font-size="16" font-weight="600">"– . –"</text></svg>
+:::
+
+- «**Liste** `[ ]`: rafın adı `shelf` olsun. Sıra **0**'dan başlar: `shelf[0]` ilk eleman, `shelf[-1]` son elemandır.¦**List** `[ ]`: let us call the shelf `shelf`. The places start at **0**: `shelf[0]` is the first item, `shelf[-1]` the last one.»
+- «**Demet** `( )`: birlikte duran birkaç değer. Değiştirilemez.¦**Tuple** `( )`: a few values that belong together. It cannot be changed.»
+- «**Sözlük** `{ }`: her değerin bir anahtarı vardır. `morse["S"]` “S çekmecesinde ne var?” diye sorar.¦**Dictionary** `{ }`: every value has a key. `morse["S"]` asks “what is in drawer S?”»
+
+## «Dene: Mors lambası¦Try it: the Morse lamp»
+«Mors alfabesinde her harf kısa ve uzun ışıklardan oluşur. Harflerin işaretleri bir sözlükte durur. Metin de bir sıra gibidir: `for letter in message` harfleri tek tek verir.¦In Morse code every letter is made of short and long flashes. The signs of the letters are in a dictionary. A text is like a row too: `for letter in message` gives you its letters one by one.»
+
+:::py
+from machine import Pin
+import time
+
+led = Pin("LED", Pin.OUT)
+DOT = 120                                   # «kısa ışık, ms¦a short flash, ms»
+morse = {"S": "...", "O": "---", "K": "-.-", "A": ".-", "E": "."}
+message = "SOS"
+
+while True:
+    for letter in message:                  # «harf harf¦letter by letter»
+        print(letter, morse[letter])
+        for sign in morse[letter]:          # «işaret işaret¦sign by sign»
+            led.on()
+            time.sleep_ms(DOT if sign == "." else 3 * DOT)
+            led.off()
+            time.sleep_ms(DOT)
+        time.sleep_ms(2 * DOT)              # «harfler arası, toplam 3 nokta¦between letters, 3 dots in total»
+    time.sleep_ms(4 * DOT)                  # «sözcükler arası, toplam 7 nokta¦between words, 7 dots in total»
+:::
+
+:::task
+«`message` metnini `"OK"` yap. Sonra kendi adının ilk harfini sözlüğe ekle: `"M": "--",` gibi. Sözlükte olmayan bir harf yazarsan ne olur? (`KeyError`: böyle bir çekmece yok.)¦Change `message` to `"OK"`. Then add the first letter of your name to the dictionary, like `"M": "--",`. What happens with a letter that is not in the dictionary? (`KeyError`: there is no such drawer.)»
+:::
+
+## «Son beş ölçüm: liste¦The last five readings: a list»
+«Bir termometre bazen saçma bir değer verir. Son beş ölçümü bir listede tut: yenisi sona eklenir, en eskisi baştan çıkar. Ortalama, tek bir saçma değerden daha az etkilenir.¦A thermometer sometimes gives a silly value. Keep the last five readings in a list: the new one is added at the end, the oldest leaves at the start. The mean suffers less from a single silly value.»
+
+:::py
+import time
+
+last = []                                   # «boş liste¦an empty list»
+for value in (21, 22, 21, 48, 22, 23, 22, 23):
+    last.append(value)                      # «sona ekle¦add at the end»
+    if len(last) > 5:                       # «len: kaç eleman?¦len: how many items?»
+        last.pop(0)                         # «baştakini çıkar¦take out the first»
+    mean = sum(last) / len(last)            # «f"...": { } yerine değer gelir, birazdan anlatacağız¦f"...": the value takes the place of { }, explained soon»
+    print(f"{value} C   «son bes¦last five»: {last}   «ortalama¦mean»: {mean:.1f}")
+    time.sleep(0.3)
+:::
+
+| «Yaz¦Write» | «Ne yapar?¦What it does» |
+|---|
+| `v in last` | «v listede var mı?¦is v in the list?» |
+| `min(last)`, `max(last)`, `sum(last)` | «en küçük, en büyük, toplam¦smallest, largest, total» |
+| `sorted(last)` | «sıralanmış yeni bir liste¦a new list in order» |
+| `for i, v in enumerate(last):` | «hem sırayı hem değeri ver¦give the place and the value» |
+| `[v * 2 for v in last]` | «her değerden yenisini üret: iki katı¦make a new value from each one: twice as much» |
+
+## «Metni kes ve biçimle¦Cut and format text»
+«Harflerin **arasındaki** çizgileri say. `word[1:4]` 1. çizgiden 4. çizgiye kadar keser.¦Count the lines **between** the letters. `word[1:4]` cuts from line 1 to line 4.»
+
+:::svg
+<svg viewBox="0 0 760 226"><rect x="140" y="58" width="80" height="52" rx="4" fill="var(--side)" stroke="var(--line)" stroke-width="2"/><text x="180" y="90" text-anchor="middle" fill="var(--ink)" font-size="22">P</text><rect x="220" y="58" width="80" height="52" rx="4" fill="var(--side)" stroke="var(--line)" stroke-width="2"/><text x="260" y="90" text-anchor="middle" fill="var(--ink)" font-size="22">Y</text><rect x="300" y="58" width="80" height="52" rx="4" fill="var(--side)" stroke="var(--line)" stroke-width="2"/><text x="340" y="90" text-anchor="middle" fill="var(--ink)" font-size="22">T</text><rect x="380" y="58" width="80" height="52" rx="4" fill="var(--side)" stroke="var(--line)" stroke-width="2"/><text x="420" y="90" text-anchor="middle" fill="var(--ink)" font-size="22">H</text><rect x="460" y="58" width="80" height="52" rx="4" fill="var(--side)" stroke="var(--line)" stroke-width="2"/><text x="500" y="90" text-anchor="middle" fill="var(--ink)" font-size="22">O</text><rect x="540" y="58" width="80" height="52" rx="4" fill="var(--side)" stroke="var(--line)" stroke-width="2"/><text x="580" y="90" text-anchor="middle" fill="var(--ink)" font-size="22">N</text><path d="M140 44V58" fill="none" stroke="var(--accent)" stroke-width="2"/><text x="140" y="38" text-anchor="middle" fill="var(--accent)" font-size="15" font-weight="600">0</text><path d="M220 44V58" fill="none" stroke="var(--accent)" stroke-width="2"/><text x="220" y="38" text-anchor="middle" fill="var(--accent)" font-size="15" font-weight="600">1</text><path d="M300 44V58" fill="none" stroke="var(--accent)" stroke-width="2"/><text x="300" y="38" text-anchor="middle" fill="var(--accent)" font-size="15" font-weight="600">2</text><path d="M380 44V58" fill="none" stroke="var(--accent)" stroke-width="2"/><text x="380" y="38" text-anchor="middle" fill="var(--accent)" font-size="15" font-weight="600">3</text><path d="M460 44V58" fill="none" stroke="var(--accent)" stroke-width="2"/><text x="460" y="38" text-anchor="middle" fill="var(--accent)" font-size="15" font-weight="600">4</text><path d="M540 44V58" fill="none" stroke="var(--accent)" stroke-width="2"/><text x="540" y="38" text-anchor="middle" fill="var(--accent)" font-size="15" font-weight="600">5</text><path d="M620 44V58" fill="none" stroke="var(--accent)" stroke-width="2"/><text x="620" y="38" text-anchor="middle" fill="var(--accent)" font-size="15" font-weight="600">6</text><text x="180" y="128" text-anchor="middle" fill="var(--dim)" font-size="13">-6</text><text x="260" y="128" text-anchor="middle" fill="var(--dim)" font-size="13">-5</text><text x="340" y="128" text-anchor="middle" fill="var(--dim)" font-size="13">-4</text><text x="420" y="128" text-anchor="middle" fill="var(--dim)" font-size="13">-3</text><text x="500" y="128" text-anchor="middle" fill="var(--dim)" font-size="13">-2</text><text x="580" y="128" text-anchor="middle" fill="var(--dim)" font-size="13">-1</text><text x="20" y="38" fill="var(--accent)" font-size="14">«kesim yeri¦cut»</text><text x="20" y="128" fill="var(--dim)" font-size="14">«sondan¦from the end»</text><path d="M222 148V156H458V148" fill="none" stroke="var(--good)" stroke-width="2.5"/><text x="340" y="176" text-anchor="middle" fill="var(--good)" font-size="15">word[1:4]  →  "YTH"</text><path d="M464 148V156H618V148" fill="none" stroke="var(--live)" stroke-width="2.5"/><text x="541" y="176" text-anchor="middle" fill="var(--live)" font-size="15">word[-2:]  →  "ON"</text><path d="M142 190V198H298V190" fill="none" stroke="var(--accent)" stroke-width="2.5"/><text x="220" y="218" text-anchor="middle" fill="var(--accent)" font-size="15">word[:2]  →  "PY"</text></svg>
+:::
+
+«Tırnağın önüne `f` koyarsan `{ }` içindeki adların yerine değerleri gelir. `:` işaretinden sonra nasıl yazılacağını söylersin:¦Put an `f` in front of the quote, and the names inside `{ }` are replaced by their values. After a `:` you say how it shall look:»
+
+| «Yaz¦Write» (`t = 21.456`, `n = 42`) | «Çıkan¦Result» | «Anlamı¦Meaning» |
+|---|
+| `f"{t:.1f} C"` | `21.5 C` | «noktadan sonra 1 basamak¦1 place after the point» |
+| `f"{n:5d}"` | `   42` | «5 yer kapla, sağa yasla¦take 5 places, move to the right» |
+| `f"{n:05d}"` | `00042` | «boşluk yerine 0¦zeros instead of spaces» |
+| `f"{n:08b}"` | `00101010` | «ikili sayı, 8 basamak¦binary, 8 digits» |
+| `f"{n:x}"` | `2a` | «on altılık sayı¦hexadecimal» |
+
+- «`"led on".split()` metni boşluklardan böler: `["led", "on"]`. `", ".join(parts)` tersini yapar, `.strip()` uçlardaki boşlukları atar.¦`"led on".split()` cuts a text at the spaces: `["led", "on"]`. `", ".join(parts)` does the opposite, `.strip()` removes spaces at both ends.»
+- «`int("42")` metinden sayı, `str(42)` sayıdan metin yapar. `"5"` ile `5` aynı şey değildir.¦`int("42")` makes a number out of a text, `str(42)` a text out of a number. `"5"` and `5` are not the same.»
+
+:::quiz «shelf = [10, 20, 30]. shelf[3] ne verir?¦shelf = [10, 20, 30]. What does shelf[3] give?»
+- [ ] «30¦30» => «30'un sırası 2'dir; saymaya 0'dan başlarız.¦30 is at place 2; we start counting at 0.»
+- [x] «Hata: IndexError¦An error: IndexError» => «Doğru. Üç elemanın yerleri 0, 1 ve 2'dir. C++'ta program komşu belleği sessizce okuyabilirdi; Python durur ve söyler.¦Right. The places of three items are 0, 1 and 2. A C++ program might silently read the memory next door; Python stops and tells you.»
+- [ ] «0¦0» => «Python olmayan bir elemanı uydurmaz.¦Python does not invent an item that is not there.»
+:::
+
+:::quiz «a = [1, 2], sonra b = a, sonra b.append(3). a nedir?¦a = [1, 2], then b = a, then b.append(3). What is a?»
+- [ ] «[1, 2]; ben b'yi değiştirdim.¦[1, 2]; I changed b.» => «`b = a` kopya yapmaz, aynı listeye ikinci bir etiket bağlar.¦`b = a` makes no copy; it ties a second label to the same list.»
+- [x] «[1, 2, 3]¦[1, 2, 3]» => «Evet. Tek liste, iki ad. Kopya istiyorsan `b = a[:]` ya da `b = list(a)` yaz.¦Yes. One list, two names. If you want a copy, write `b = a[:]` or `b = list(a)`.»
+- [ ] «Hata; a kilitlidir.¦An error; a is locked.» => «Kilitli olan demettir, liste değil.¦The tuple is locked, not the list.»
+:::
+
+:::quiz «Sıcaklığı f"{t:.1f}" ile 21.5 diye yazdırdın. t şimdi kaçtır?¦You printed the temperature as 21.5 with f"{t:.1f}". What is t now?»
+- [ ] «21.5; yuvarladım.¦21.5; I rounded it.» => «Biçim yalnız yazıyı etkiler.¦The format only affects the text.»
+- [x] «Hâlâ 21.456.¦Still 21.456.» => «Doğru. f-string yeni bir metin yapar, değere dokunmaz.¦Right. An f-string makes a new text and does not touch the value.»
+- [ ] «"21.5", artık bir metin.¦"21.5", a text now.» => «Metin olan yazdırılan sonuçtur; t'nin etiketi yerinden oynamadı.¦What was printed is a text; the label t has not moved.»
+:::
+
+## «Sık yapılan hatalar¦Common mistakes»
+| «Ne görüyorsun?¦What do you see?» | «Neden?¦Why?» | «Çare¦Cure» |
+|---|
+| `IndexError: list index out of range` | «Olmayan bir sıra: son elemanın sırası `len(x) - 1`'dir.¦A place that does not exist: the last item is at `len(x) - 1`.» | «`x[-1]`, ya da `for item in x:`¦`x[-1]`, or `for item in x:`» |
+| `KeyError: M` | «Sözlükte o anahtar yok.¦The dictionary has no such key.» | «`morse.get("M", "?")` yoksa `"?"` verir.¦`morse.get("M", "?")` gives `"?"` if it is missing.» |
+| «`x = x.sort()` sonrası x `None`¦after `x = x.sort()` x is `None`» | «`sort` listeyi yerinde sıralar, bir şey geri vermez.¦`sort` sorts the list in place and gives nothing back.» | «`x.sort()` ya da `y = sorted(x)`¦`x.sort()` or `y = sorted(x)`» |
+| `TypeError: 'tuple' object doesn't support item assignment` | «Demetin bir elemanı değiştirilmek istenmiş.¦Somebody tried to change an item of a tuple.» | «Liste kullan ya da yeni demet kur.¦Use a list or build a new tuple.» |
+| «Sözlük başka sırayla yazılıyor¦The dictionary prints in another order» | «MicroPython sözlükte sırayı saklamaz.¦A dictionary in MicroPython does not keep the order.» | «`for k in sorted(d):` ya da `collections.OrderedDict`¦`for k in sorted(d):` or `collections.OrderedDict`» |
+
+## «Kısaca¦In short»
+- «`[ ]` sıralı ve değişir, `( )` mühürlüdür, `{ }` anahtarla bulur.¦`[ ]` is in order and can change, `( )` is sealed, `{ }` finds things by a key.»
+- «Saymaya 0'dan başla; `[-1]` sondakidir.¦Start counting at 0; `[-1]` is the last one.»
+- «`b = a` kopya değildir.¦`b = a` is not a copy.»
+- «`f"{t:.1f}"` sayıyı güzel yazar, `split` metni böler.¦`f"{t:.1f}"` writes a number nicely, `split` cuts a text.»
+
+:::deep «Bellekte ne kadar yer tutarlar? Liste nasıl büyür?¦How much memory do they take? How does a list grow?»
+«Listenin içinde değerler değil, 4 baytlık **etiketler** durur. Yer dolunca iki kat büyüğü istenir ve etiketler oraya taşınır. Simülatörde ölçtük: `append` 5., 9., 17., 33., 65. elemanda yeni bellek aldı.¦A list does not hold the values but **labels** of 4 bytes each. When it is full, room twice as big is requested and the labels move there. We measured in the simulator: `append` took new memory at the 5th, 9th, 17th, 33rd and 65th item.»
+
+:::svg
+<svg viewBox="0 0 760 206"><text x="20" y="22" fill="var(--dim)" font-size="14">«dolu rafa bir eleman daha: iki kat büyük yeni yer, hepsi taşınır¦one more on a full shelf: new room twice as big, and everything moves»</text><text x="150" y="61" text-anchor="end" fill="var(--ink)" font-size="14">«4 eleman¦4 items»</text><rect x="164" y="40" width="24" height="30" rx="3" fill="var(--on)" stroke="var(--accent)" stroke-width="1.5"/><rect x="190" y="40" width="24" height="30" rx="3" fill="var(--on)" stroke="var(--accent)" stroke-width="1.5"/><rect x="216" y="40" width="24" height="30" rx="3" fill="var(--on)" stroke="var(--accent)" stroke-width="1.5"/><rect x="242" y="40" width="24" height="30" rx="3" fill="var(--on)" stroke="var(--accent)" stroke-width="1.5"/><text x="280" y="61" fill="var(--dim)" font-size="14">«4 yer¦room for 4»</text><text x="150" y="115" text-anchor="end" fill="var(--ink)" font-size="14">«5 eleman¦5 items»</text><rect x="164" y="94" width="24" height="30" rx="3" fill="var(--on)" stroke="var(--accent)" stroke-width="1.5"/><rect x="190" y="94" width="24" height="30" rx="3" fill="var(--on)" stroke="var(--accent)" stroke-width="1.5"/><rect x="216" y="94" width="24" height="30" rx="3" fill="var(--on)" stroke="var(--accent)" stroke-width="1.5"/><rect x="242" y="94" width="24" height="30" rx="3" fill="var(--on)" stroke="var(--accent)" stroke-width="1.5"/><rect x="268" y="94" width="24" height="30" rx="3" fill="var(--on)" stroke="var(--accent)" stroke-width="1.5"/><rect x="294" y="94" width="24" height="30" rx="3" fill="none" stroke="var(--line)" stroke-width="1.5"/><rect x="320" y="94" width="24" height="30" rx="3" fill="none" stroke="var(--line)" stroke-width="1.5"/><rect x="346" y="94" width="24" height="30" rx="3" fill="none" stroke="var(--line)" stroke-width="1.5"/><text x="384" y="115" fill="var(--dim)" font-size="14">«8 yer¦room for 8»</text><text x="150" y="169" text-anchor="end" fill="var(--ink)" font-size="14">«9 eleman¦9 items»</text><rect x="164" y="148" width="24" height="30" rx="3" fill="var(--on)" stroke="var(--accent)" stroke-width="1.5"/><rect x="190" y="148" width="24" height="30" rx="3" fill="var(--on)" stroke="var(--accent)" stroke-width="1.5"/><rect x="216" y="148" width="24" height="30" rx="3" fill="var(--on)" stroke="var(--accent)" stroke-width="1.5"/><rect x="242" y="148" width="24" height="30" rx="3" fill="var(--on)" stroke="var(--accent)" stroke-width="1.5"/><rect x="268" y="148" width="24" height="30" rx="3" fill="var(--on)" stroke="var(--accent)" stroke-width="1.5"/><rect x="294" y="148" width="24" height="30" rx="3" fill="var(--on)" stroke="var(--accent)" stroke-width="1.5"/><rect x="320" y="148" width="24" height="30" rx="3" fill="var(--on)" stroke="var(--accent)" stroke-width="1.5"/><rect x="346" y="148" width="24" height="30" rx="3" fill="var(--on)" stroke="var(--accent)" stroke-width="1.5"/><rect x="372" y="148" width="24" height="30" rx="3" fill="var(--on)" stroke="var(--accent)" stroke-width="1.5"/><rect x="398" y="148" width="24" height="30" rx="3" fill="none" stroke="var(--line)" stroke-width="1.5"/><rect x="424" y="148" width="24" height="30" rx="3" fill="none" stroke="var(--line)" stroke-width="1.5"/><rect x="450" y="148" width="24" height="30" rx="3" fill="none" stroke="var(--line)" stroke-width="1.5"/><rect x="476" y="148" width="24" height="30" rx="3" fill="none" stroke="var(--line)" stroke-width="1.5"/><rect x="502" y="148" width="24" height="30" rx="3" fill="none" stroke="var(--line)" stroke-width="1.5"/><rect x="528" y="148" width="24" height="30" rx="3" fill="none" stroke="var(--line)" stroke-width="1.5"/><rect x="554" y="148" width="24" height="30" rx="3" fill="none" stroke="var(--line)" stroke-width="1.5"/><text x="592" y="169" fill="var(--dim)" font-size="14">«16 yer¦room for 16»</text></svg>
+:::
+
+:::py
+import gc
+from array import array
+
+def size(make):                             # «bir şey kurunca öbekte ne kadar kalıyor?¦how much of the heap stays taken?»
+    gc.collect()
+    before = gc.mem_alloc()
+    thing = make()
+    gc.collect()
+    return gc.mem_alloc() - before
+
+N = 1000
+print(N, "«sayi icin bayt¦numbers, bytes:»")
+print("  list [0] * N      ", size(lambda: [0] * N))
+print("  list, «kusurlu¦fractions»    ", size(lambda: [i * 0.5 for i in range(N)]))
+print("  tuple             ", size(lambda: tuple([0] * N)))
+print("  dict              ", size(lambda: {i: 0 for i in range(N)}))
+print("  array 'H' (16 bit)", size(lambda: array("H", bytes(2 * N))))
+print("  array 'f' (float) ", size(lambda: array("f", bytes(4 * N))))
+print("  bytearray (8 bit) ", size(lambda: bytearray(N)))
+:::
+
+:::math
+«liste, tam sayı:   16 + 1000 × 4 = 4016 bayt¦list, whole numbers:   16 + 1000 × 4 = 4016 bytes»
+«liste, küsurlu:    16 + 1024 × 4 (raf) + 1000 × 16 (sayılar) = 20 112 bayt¦list, fractions:   16 + 1024 × 4 (shelf) + 1000 × 16 (numbers) = 20,112 bytes»
+«sözlük:            1223 çekmece × 8 + 24 = 9808 bayt¦dictionary:   1223 drawers × 8 + 24 = 9808 bytes»
+:::
+
+- «**Ölçüm saklayacaksan `array`** kullan: 0 – 65535 arası bir ADC değeri `'H'` ile 2 bayttır. 1000 ölçüm 4 yerine 2 KB tutar, üstelik tek parça hâlinde durur.¦**To store readings use `array`**: an ADC value from 0 to 65535 takes 2 bytes with `'H'`. 1000 readings take 2 KB instead of 4 and lie in one piece.»
+- «**`pop(0)` bütün rafı kaydırır.** 1000 elemanlı listede başa ekleyip baştan çıkarmak 177 µs, sona ekleyip sondan çıkarmak 14 µs sürdü. Son N değer için `collections.deque((), N)` vardır; dolunca en eskisini kendi atar.¦**`pop(0)` moves the whole shelf.** With 1000 items, inserting at the front and taking from the front took 177 µs; adding at the end and taking from the end took 14 µs. For the last N values there is `collections.deque((), N)`; when it is full it drops the oldest by itself.»
+- «**Sessiz tuzak:** `bytearray` ve `array` sınır denetimi yapmaz. `b[0] = 256` hata vermez, 0 saklar; bilgisayardaki Python hata verirdi.¦**A silent trap:** `bytearray` and `array` do not check the limits. `b[0] = 256` gives no error and stores 0; Python on a computer would complain.»
+:::end
+
+:::deep «Sözlük neden hızlı? Aramanın ve sıralamanın süresi¦Why is a dictionary fast? The time to search and to sort»
+«Listede aramak baştan sona bakmaktır. Sözlük ise anahtardan bir sayı hesaplar (**hash**, karma); bu sayı çekmecenin yerini verir. İki anahtar aynı yere düşerse yandaki çekmeceye bakılır. Doluluk arttıkça tablo daha büyük bir boya, büyük tablolarda bir asal sayıya geçer (1000 anahtar için 1223) ve her şey yeniden dağıtılır; sıranın kaybolması bundandır.¦Searching a list means looking from start to end. A dictionary works out a number from the key (**hash**); the number gives the place of the drawer. If two keys fall on the same place, the drawer next to it is tried. When the table fills up, it changes to a larger size, a prime number for big tables (1223 for 1000 keys), and everything is dealt out again; that is why the order gets lost.»
+
+:::svg
+<svg viewBox="0 0 760 196"><text x="20" y="24" fill="var(--ink)" font-size="15" font-weight="600">«listede ara: baştan bak¦search a list: look from the start»</text><rect x="20" y="38" width="32" height="34" rx="4" fill="var(--side)" stroke="var(--line)" stroke-width="2"/><text x="36" y="61" text-anchor="middle" fill="var(--ink)" font-size="14">?</text><rect x="54" y="38" width="32" height="34" rx="4" fill="var(--side)" stroke="var(--line)" stroke-width="2"/><text x="70" y="61" text-anchor="middle" fill="var(--ink)" font-size="14">?</text><rect x="88" y="38" width="32" height="34" rx="4" fill="var(--side)" stroke="var(--line)" stroke-width="2"/><text x="104" y="61" text-anchor="middle" fill="var(--ink)" font-size="14">?</text><rect x="122" y="38" width="32" height="34" rx="4" fill="var(--side)" stroke="var(--line)" stroke-width="2"/><text x="138" y="61" text-anchor="middle" fill="var(--ink)" font-size="14">?</text><rect x="156" y="38" width="32" height="34" rx="4" fill="var(--side)" stroke="var(--line)" stroke-width="2"/><text x="172" y="61" text-anchor="middle" fill="var(--ink)" font-size="14">?</text><rect x="190" y="38" width="32" height="34" rx="4" fill="var(--side)" stroke="var(--line)" stroke-width="2"/><text x="206" y="61" text-anchor="middle" fill="var(--ink)" font-size="14">?</text><rect x="224" y="38" width="32" height="34" rx="4" fill="var(--side)" stroke="var(--line)" stroke-width="2"/><text x="240" y="61" text-anchor="middle" fill="var(--ink)" font-size="14">?</text><rect x="258" y="38" width="32" height="34" rx="4" fill="var(--side)" stroke="var(--line)" stroke-width="2"/><text x="274" y="61" text-anchor="middle" fill="var(--ink)" font-size="14">?</text><rect x="292" y="38" width="32" height="34" rx="4" fill="var(--side)" stroke="var(--line)" stroke-width="2"/><text x="308" y="61" text-anchor="middle" fill="var(--ink)" font-size="14">?</text><rect x="326" y="38" width="32" height="34" rx="4" fill="var(--on)" stroke="var(--good)" stroke-width="2"/><text x="342" y="61" text-anchor="middle" fill="var(--ink)" font-size="14">!</text><path d="M36 84Q53 98 70 84Q87 98 104 84Q121 98 138 84Q155 98 172 84Q189 98 206 84Q223 98 240 84Q257 98 274 84Q291 98 308 84Q325 98 342 84" fill="none" stroke="var(--bad)" stroke-width="2"/><text x="190" y="116" text-anchor="middle" fill="var(--bad)" font-size="14">«n adım¦n steps»</text><text x="410" y="24" fill="var(--ink)" font-size="15" font-weight="600">«sözlükte ara: yerini hesapla¦search a dictionary: work out the place»</text><rect x="410" y="38" width="62" height="34" rx="4" fill="var(--on)" stroke="var(--live)" stroke-width="2"/><text x="441" y="60" text-anchor="middle" fill="var(--ink)" font-size="14">"K"</text><path d="M476 55L512 55M505.2 50.8L512 55L505.2 59.2" fill="none" stroke="var(--live)" stroke-width="2.5"/><rect x="516" y="38" width="90" height="34" rx="4" fill="var(--side)" stroke="var(--live)" stroke-width="2"/><text x="561" y="60" text-anchor="middle" fill="var(--ink)" font-size="14">hash</text><path d="M561 76L561 112M565.2 105.2L561 112L556.8 105.2" fill="none" stroke="var(--live)" stroke-width="2.5"/><rect x="410" y="118" width="32" height="34" rx="4" fill="var(--side)" stroke="var(--line)" stroke-width="2"/><text x="426" y="141" text-anchor="middle" fill="var(--ink)" font-size="14"></text><rect x="444" y="118" width="32" height="34" rx="4" fill="var(--side)" stroke="var(--line)" stroke-width="2"/><text x="460" y="141" text-anchor="middle" fill="var(--ink)" font-size="14"></text><rect x="478" y="118" width="32" height="34" rx="4" fill="var(--side)" stroke="var(--line)" stroke-width="2"/><text x="494" y="141" text-anchor="middle" fill="var(--ink)" font-size="14"></text><rect x="512" y="118" width="32" height="34" rx="4" fill="var(--side)" stroke="var(--line)" stroke-width="2"/><text x="528" y="141" text-anchor="middle" fill="var(--ink)" font-size="14"></text><rect x="546" y="118" width="32" height="34" rx="4" fill="var(--on)" stroke="var(--good)" stroke-width="2"/><text x="562" y="141" text-anchor="middle" fill="var(--ink)" font-size="14">!</text><rect x="580" y="118" width="32" height="34" rx="4" fill="var(--side)" stroke="var(--line)" stroke-width="2"/><text x="596" y="141" text-anchor="middle" fill="var(--ink)" font-size="14"></text><rect x="614" y="118" width="32" height="34" rx="4" fill="var(--side)" stroke="var(--line)" stroke-width="2"/><text x="630" y="141" text-anchor="middle" fill="var(--ink)" font-size="14"></text><rect x="648" y="118" width="32" height="34" rx="4" fill="var(--side)" stroke="var(--line)" stroke-width="2"/><text x="664" y="141" text-anchor="middle" fill="var(--ink)" font-size="14"></text><rect x="682" y="118" width="32" height="34" rx="4" fill="var(--side)" stroke="var(--line)" stroke-width="2"/><text x="698" y="141" text-anchor="middle" fill="var(--ink)" font-size="14"></text><text x="562" y="178" text-anchor="middle" fill="var(--good)" font-size="14">«çoğu zaman birkaç adım, boy ne olursa olsun¦mostly a few steps, whatever the size»</text></svg>
+:::
+
+| «1000 elemanla, simülatörde¦With 1000 items, in the simulator» | «Süre¦Time» |
+|---|
+| `999 in list` («sonda¦at the end») | 2027 µs |
+| `999 in dict` | «4,3 µs¦4.3 µs» |
+| `sum(list)` | 2049 µs |
+| `sorted(list)`, «karışık¦shuffled» | «12,2 ms¦12.2 ms» |
+| `sorted(list)`, «zaten sıralı¦already in order» | «370,8 ms¦370.8 ms» |
+
+«**Son satır yanlış değildir.** MicroPython hızlı sıralama (quicksort) kullanır ve ölçü olarak **son** elemanı seçer. Karışık listede bu eleman onu ortalarda bir yerden böler: yaklaşık n·log₂n karşılaştırma. Zaten sıralı listede ise her adım yalnız tek bir eleman ayırır:¦**The last line is no mistake.** MicroPython uses quicksort and takes the **last** item as its measure. In a shuffled list this item splits it somewhere in the middle: about n·log₂n comparisons. In a list that is already in order, every step splits off a single item:»
+
+:::math
+«n·(n − 1)/2 = 1000 · 999 / 2 = 499 500 karşılaştırma     370,8 ms / 499 500 = 0,74 µs¦n·(n − 1)/2 = 1000 · 999 / 2 = 499,500 comparisons     370.8 ms / 499,500 = 0.74 µs»
+:::
+
+- «Her ölçümden sonra bütün listeyi yeniden sıralama; yeni değeri yerine **sok** ya da az elemanla çalış. 100 elemanda en kötü durum 4 ms'dir.¦Do not sort the whole list again after every reading; **insert** the new value at its place, or work with few items. With 100 items the worst case is 4 ms.»
+- «Sıralama **kararlı değildir**: eşit elemanların kendi aralarındaki sırası değişebilir. Bilgisayardaki Python bunu korur.¦The sort is **not stable**: equal items may change their order. Python on a computer keeps it.»
+- «**Dolu bir sözlük yavaştır.** MicroPython tabloyu ancak tamamen dolunca büyütür. 1223 rastgele anahtarla (tablo tam dolu) bir anahtarı bulmak ortalama 26 µs, **olmayan** bir anahtarı aramak 1,3 ms sürdü. Bir anahtar daha eklenince tablo büyüdü ve süreler 5 ve 10 µs'ye indi.¦**A full dictionary is slow.** MicroPython enlarges the table only when it is completely full. With 1223 random keys (a full table) finding a key took 26 µs on average, and searching for one that is **not** there 1.3 ms. One more key made the table grow, and the times dropped to 5 and 10 µs.»
+- «Anahtar değişmez bir şey olmalıdır: sayı, metin, demet. Liste olmaz (`TypeError`), çünkü içi değişince karması da değişirdi.¦A key must be something that cannot change: a number, a text, a tuple. A list will not do (`TypeError`), because its hash would change with its contents.»
+:::end
+
+:::deep «Metin değişmez: += neden pahalı, harf neden iki bayt?¦Text never changes: why += is expensive, and why a letter can be two bytes»
+«`s += "x"` metnin sonuna harf eklemez; eskisini ve yenisini alıp **baştan yeni bir metin** kurar. n parçada kopyalanan harf sayısı 1 + 2 + … + n'dir. Parçaları bir listeye koyup sonunda bir kez birleştirmek hepsini tek seferde kopyalar:¦`s += "x"` does not add a letter to the end; it takes the old and the new one and builds **a new text from scratch**. With n pieces the number of letters copied is 1 + 2 + … + n. Put the pieces into a list and join them once at the end, and everything is copied a single time:»
+
+:::py
+import gc, time
+
+def plus(n):
+    s = ""
+    for i in range(n): s += "x,"
+    return s
+
+def join(n):
+    parts = []
+    for i in range(n): parts.append("x")
+    return ",".join(parts)
+
+for n in (50, 100, 200, 400):
+    for job in (plus, join):
+        gc.collect()
+        gc.disable()                        # «çöp toplanmasın ki sayalım¦no collecting, so that we can count»
+        before, start = gc.mem_alloc(), time.ticks_us()
+        job(n)
+        took, used = time.ticks_diff(time.ticks_us(), start), gc.mem_alloc() - before
+        gc.enable()
+        print(f"{n:4d}  {'+=  ' if job is plus else 'join'} {took:6d} us {used:7d} B")
+:::
+
+- «Parça sayısı iki katına çıkınca `+=` yaklaşık dört kat, `join` iki kat bellek harcar. 400 parçada kalan 170 000 baytlık çöp, Pico'nun öbeğinin dörtte üçüdür.¦With twice as many pieces `+=` needs about four times the memory, `join` twice. At 400 pieces the 170,000 bytes of garbage are three quarters of the heap of a Pico.»
+- «Yazdıracaksan hiç birleştirme: `print(a, b, c)` parçaları olduğu gibi yollar.¦If you only want to print, do not join at all: `print(a, b, c)` sends the pieces as they are.»
+- «**Harf ile bayt aynı değildir.** Metin bellekte [UTF-8](lesson:02-05-text) olarak durur. `len("\u015f")` 1'dir (ş, tek harf), `len("\u015f".encode())` 2'dir. Kabloya ya da dosyaya giden bayttır; tampon boyunu ona göre seç. Baytlardan metni `decode()` yapar. Kartta yalnız UTF-8 ve ASCII bilir; uymayan baytta `UnicodeError` verir.¦**A letter is not a byte.** Text is kept in memory as [UTF-8](lesson:02-05-text). `len("\u015f")` is 1 (ş, one letter), `len("\u015f".encode())` is 2. Bytes are what goes to a wire or a file; choose the size of a buffer accordingly. `decode()` makes text out of bytes. On the board it knows only UTF-8 and ASCII; a byte that does not fit gives a `UnicodeError`.»
+:::end
+
+:::deep «Baytlar: algılayıcının iki kutusundan sıcaklığa¦Bytes: from the two boxes of a sensor to a temperature»
+«Kablodan harf değil bayt gelir: `b"\x19\x00"` iki bayttır, 25 ve 0. Birçok algılayıcı sıcaklığı 16 bitte, büyük bayt önce ve [eksi sayılarla birlikte](lesson:02-01-types) verir. Baytları sayıya `struct` çevirir. İlk harf sırayı, ikincisi türü söyler: `">h"` “büyük bayt önce, işaretli 16 bit” demektir.¦A wire brings bytes, not letters: `b"\x19\x00"` is two bytes, 25 and 0. Many sensors give the temperature in 16 bits, big byte first and [including negative numbers](lesson:02-01-types). `struct` turns bytes into numbers. The first character tells the order, the second one the type: `">h"` means “big byte first, signed 16 bits”.»
+
+:::py
+import struct
+
+for data in (b"\x19\x00", b"\xe7\x00"):       # «bir algılayıcının iki cevabı¦two answers of a sensor»
+    print(data.hex(),
+          "  «elle¦by hand»:", data[0] << 8 | data[1],
+          "  from_bytes:", int.from_bytes(data, "big"),
+          "  «isaretli¦signed»:", struct.unpack(">h", data)[0],
+          " ->", struct.unpack(">h", data)[0] / 256, "C")
+
+packet = struct.pack("<HhB", 1000, -5, 7)      # «16 bit, işaretli 16 bit, 8 bit; küçük bayt önce¦16 bits, signed 16 bits, 8 bits; small byte first»
+print("«paket¦packet»:", packet.hex(), len(packet), "«bayt¦bytes»")
+print("«geri¦back»:  ", struct.unpack("<HhB", packet))
+
+big = bytearray(range(20))
+view = memoryview(big)[4:8]                    # «kopya değil, pencere¦not a copy but a window»
+view[0] = 99
+print("«pencere¦window»:", list(view), " big[4] =", big[4])
+:::
+
+- «**`from_bytes` eksi sayı bilmez.** Bilgisayardaki `signed=True` burada `TypeError` verir; üçüncü sırada `True` yazarsan sessizce yok sayılır. İşaretli sayı için `struct` kullan.¦**`from_bytes` knows no negative numbers.** The `signed=True` of the computer gives a `TypeError` here; `True` as a third value is silently ignored. Use `struct` for signed numbers.»
+- «Sıra harfini **hep yaz**: `<` küçük bayt önce, `>` büyük bayt önce. Yazmazsan çipin kendi düzeni geçerlidir ve araya boş bayt girebilir ([bayt sırası](lesson:02-13-bit-packing)).¦**Always write** the order: `<` small byte first, `>` big byte first. Without it the chip's own layout is used, and empty bytes may slip in ([byte order](lesson:02-13-bit-packing)).»
+- «`memoryview` büyük bir tamponun parçasını kopyalamadan verir. Ekranlara ve dosyalara dilim dilim yazarken bellek kazandırır.¦A `memoryview` gives you a part of a large buffer without copying it. It saves memory when you write to displays and files in slices.»
+:::end
+
+:::deep «Alıştırmalar ve yanıtları¦Exercises and answers»
+«**Orta.** Klavyeden gelen komutları yürüt: `led on`, `led off`, `blink 3`, `help`. Uzun bir `if` zinciri kurma; işlevleri bir sözlüğe koy. Bilinmeyen komut programı durdurmasın.¦**Middle.** Carry out commands from the keyboard: `led on`, `led off`, `blink 3`, `help`. Do not build a long chain of `if`; put the functions into a dictionary. An unknown command must not stop the program.»
+
+:::py
+from machine import Pin
+import time
+
+led = Pin("LED", Pin.OUT)
+
+def cmd_led(how):
+    led.value(how == "on")
+
+def cmd_blink(times):
+    for i in range(int(times)):
+        led.on(); time.sleep_ms(150); led.off(); time.sleep_ms(150)
+
+def cmd_help():
+    print("led on | led off | blink 3 | help")
+
+commands = {"led": cmd_led, "blink": cmd_blink, "help": cmd_help}   # «ad → işlev¦name → function»
+
+cmd_help()
+while True:
+    words = input("> ").split()
+    if not words:
+        continue                                 # «boş satır¦empty line»
+    job = commands.get(words[0])
+    if job is None:
+        print("«bilinmeyen komut¦unknown command»:", words[0])
+        continue
+    try:
+        job(*words[1:])                          # «kalan sözcükler işleve gider¦the other words go to the function»
+        print("ok")
+    except (TypeError, ValueError) as error:     # «eksik ya da yanlış değer¦a missing or wrong value»
+        print("«olmadi¦no»:", error)
+:::
+
+«*Yanıt.* İşlev de bir değerdir, sözlükte durabilir. Yeni komut eklemek bir işlev ve bir satırdır; döngüye dokunulmaz. `*words[1:]` listeyi açıp tek tek verir, bu yüzden `blink` yalnız başına yazılınca `TypeError` gelir ve yakalanır.¦*Answer.* A function is a value too and can live in a dictionary. A new command is one function and one line; the loop is not touched. `*words[1:]` opens the list and hands over its items one by one; `blink` alone therefore raises a `TypeError`, which is caught.»
+
+«**Zor.** Yukarıdaki ortalama, 48 yüzünden beş ölçüm boyunca yanlıştı. Beş değeri sıralayıp **ortadakini** alan bir süzgeç yaz (ortanca). Listeyi her seferinde baştan kurmadan, yer ayırmadan yap.¦**Hard.** Because of the 48 the mean above was wrong for five readings. Write a filter that sorts the five values and takes the **middle** one (the median). Do it without building a new list every time, without allocating memory.»
+
+:::py
+from array import array
+import gc
+
+N = 5
+ring = array("h", [0] * N)                 # «ölçümler, geliş sırasıyla¦the readings as they came»
+work = array("h", [0] * N)                 # «sıralamak için ikinci sıra¦a second row for sorting»
+count = 0
+
+def median(value):
+    global count
+    ring[count % N] = value                # «en eskinin üstüne yaz¦write over the oldest»
+    count += 1
+    n = count if count < N else N
+    for i in range(n):                     # «araya sokarak sırala¦sort by inserting»
+        v = ring[i]
+        j = i
+        while j > 0 and work[j - 1] > v:
+            work[j] = work[j - 1]
+            j -= 1
+        work[j] = v
+    return work[n // 2]
+
+for value in (21, 22, 21, 48, 22, 23, 22, 23):
+    print(value, "->", median(value))
+gc.collect()
+before = gc.mem_alloc()
+for i in range(100): median(i)
+print("«100 cagrida ayrilan bellek¦memory taken by 100 calls»:", gc.mem_alloc() - before, "B")
+:::
+
+«*Yanıt.* 48 hiç görünmez. `ring` bir halkadır: `count % N` sırayla 0 – 4 arasında döner, `pop(0)` gerekmez. Küçük tam sayılar yer ayırmaz, iki dizi baştan kuruludur; bu yüzden 100 çağrı 0 bayt harcar. Süzgeçlerin karşılaştırması [ortalama ve ortanca](lesson:07-04-average-median) dersindedir.¦*Answer.* The 48 never shows. `ring` goes round: `count % N` runs through 0 to 4, and no `pop(0)` is needed. Small whole numbers take no memory and both arrays exist from the start; so 100 calls take 0 bytes. The filters are compared in the lesson on [mean and median](lesson:07-04-average-median).»
+:::end
+
+:::sources
+- MicroPython, *micropython* v1.29.0, py/objlist.c, «büyüme (iki kat), `mp_quicksort` ve kararlı olmadığı notu¦growth (doubling), `mp_quicksort` and the note that it is not stable» <https://github.com/micropython/micropython/blob/v1.29.0/py/objlist.c>
+- MicroPython, *micropython* v1.29.0, py/map.c, «sözlük tablosunun boyları¦sizes of the dictionary table» <https://github.com/micropython/micropython/blob/v1.29.0/py/map.c>
+- MicroPython, *Documentation* v1.29.0, “Builtin types” («bilgisayardaki Python ile farklar¦differences from Python on a computer») <https://docs.micropython.org/en/v1.29.0/genrst/builtin_types.html>
+- MicroPython, *Documentation* v1.29.0, “struct – pack and unpack primitive data types” <https://docs.micropython.org/en/v1.29.0/library/struct.html>
+- MicroPython, *Documentation* v1.29.0, “collections – collection and container types”, «deque ve OrderedDict¦deque and OrderedDict» <https://docs.micropython.org/en/v1.29.0/library/collections.html>
+- MicroPython, *Documentation* v1.29.0, “Maximising MicroPython speed”, «array, memoryview, tamponlar¦array, memoryview, buffers» <https://docs.micropython.org/en/v1.29.0/reference/speed_python.html>
+- ITU-R, *Recommendation M.1677-1: International Morse code*, 2009, «bölüm 1 ve 2 (işaretler ve süreler)¦parts 1 and 2 (the signs and their lengths)» <https://www.itu.int/dms_pubrec/itu-r/rec/m/R-REC-M.1677-1-200910-I!!PDF-E.pdf>
+:::

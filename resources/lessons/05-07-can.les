@@ -1,0 +1,369 @@
+track: talk
+title: «CAN: önemli olan önce konuşur¦CAN: the important one speaks first»
+goal: «Birçok kartın tek hatta çarpışmadan nasıl konuştuğunu ve en kötü bekleme süresini hesaplayabilirsin.¦You can explain how many boards talk on one line without spoiling each other, and work out the longest wait.»
+minutes: 18
+words: «Kimlik¦Identifier» = «Mesajın adı ve önceliği; küçük olan önce geçer¦The name and priority of a message; the smaller one goes first»; «Hakemlik¦Arbitration» = «Aynı anda başlayanlardan birinin kazanması¦How one of several simultaneous talkers wins»; «Baskın¦Dominant» = «Hatta 0; 1'i ezer¦A 0 on the bus; it overrides a 1»
+---
+«Bir arabada düzinelerce küçük bilgisayar var: fren, motor, gösterge, radyo. [Modbus'ta](lesson:05-06-rs485-modbus) herkes sorulmayı beklerdi. Ama fren bekleyemez! **CAN** hattında herkes istediği an konuşabilir. Aynı anda başlarlarsa **en önemli mesaj hiç bozulmadan geçer**, ötekiler susup sonra yeniden dener.¦A car has dozens of small computers: brakes, engine, dashboard, radio. With [Modbus](lesson:05-06-rs485-modbus) everybody waited to be asked. But brakes cannot wait! On a **CAN** bus everybody may talk at any time. If several start together, **the most important message gets through undamaged**, and the others fall silent and try again.»
+
+:::svg
+<svg viewBox="0 0 740 206"><path d="M40 60L700 60" fill="none" stroke="var(--accent)" stroke-width="3"/><path d="M40 76L700 76" fill="none" stroke="var(--good)" stroke-width="3"/><text x="74" y="50" fill="var(--dim)" font-size="12">CANH</text><text x="56" y="95" fill="var(--dim)" font-size="12">CANL</text><rect x="32" y="50" width="16" height="36" rx="3" fill="var(--on)" stroke="var(--accent)" stroke-width="2"/><text x="40" y="38" text-anchor="middle" fill="var(--dim)" font-size="13">120 Ω</text><rect x="692" y="50" width="16" height="36" rx="3" fill="var(--on)" stroke="var(--accent)" stroke-width="2"/><text x="700" y="38" text-anchor="middle" fill="var(--dim)" font-size="13">120 Ω</text><path d="M154 60L154 122" fill="none" stroke="var(--accent)" stroke-width="2"/><path d="M166 76L166 122" fill="none" stroke="var(--good)" stroke-width="2"/><rect x="108" y="122" width="104" height="44" rx="6" fill="var(--side)" stroke="var(--line)" stroke-width="2"/><text x="160" y="150" text-anchor="middle" fill="var(--ink)" font-size="15">«Fren¦Brakes»</text><path d="M294 60L294 122" fill="none" stroke="var(--accent)" stroke-width="2"/><path d="M306 76L306 122" fill="none" stroke="var(--good)" stroke-width="2"/><rect x="248" y="122" width="104" height="44" rx="6" fill="var(--side)" stroke="var(--accent)" stroke-width="2"/><text x="300" y="150" text-anchor="middle" fill="var(--ink)" font-size="15" font-weight="600">«Motor¦Engine»</text><path d="M434 60L434 122" fill="none" stroke="var(--accent)" stroke-width="2"/><path d="M446 76L446 122" fill="none" stroke="var(--good)" stroke-width="2"/><rect x="388" y="122" width="104" height="44" rx="6" fill="var(--side)" stroke="var(--line)" stroke-width="2"/><text x="440" y="150" text-anchor="middle" fill="var(--ink)" font-size="15">«Gösterge¦Dashboard»</text><path d="M574 60L574 122" fill="none" stroke="var(--accent)" stroke-width="2"/><path d="M586 76L586 122" fill="none" stroke="var(--good)" stroke-width="2"/><rect x="528" y="122" width="104" height="44" rx="6" fill="var(--side)" stroke="var(--line)" stroke-width="2"/><text x="580" y="150" text-anchor="middle" fill="var(--ink)" font-size="15">«Radyo¦Radio»</text><text x="300" y="192" text-anchor="middle" fill="var(--accent)" font-size="14">«“198: hız 48”¦“198: speed 48”»</text><text x="550" y="192" text-anchor="middle" fill="var(--dim)" font-size="14">«hepsi duyar, işine yarayan alır¦all of them hear it, whoever needs it takes it»</text></svg>
+:::
+
+«Bir fark daha: mesajda “kime” yazmaz, “**ne**” yazar. “198” hız demekse, hıza ihtiyacı olan herkes 198'i alır. Hatta yeni bir gösterge takarsan kimsenin programını değiştirmen gerekmez.¦Another difference: a message does not say “to whom” but “**what**”. If “198” means speed, everybody who needs the speed takes 198. When you add another display, nobody else's program has to change.»
+
+## «Kavgasız yarış¦A race without a fight»
+«Şöyle düşün: birkaç çocuk aynı anda numarasını rakam rakam söylüyor. Kural: **0 diyen, 1 diyeni bastırır**. Herkes hem söyler hem dinler. 1 deyip 0 duyan çocuk “benden önemlisi var” der ve susar. Kazanan, yarış olduğunu fark etmez bile.¦Imagine several children saying their numbers digit by digit at the same time. The rule: **a 0 drowns out a 1**. Everybody speaks and listens. A child who says 1 but hears 0 thinks “someone more important is talking” and falls silent. The winner does not even notice that there was a race.»
+
+:::svg
+<svg viewBox="0 0 730 266"><path d="M150 18L150 258" fill="none" stroke="var(--line)" stroke-width="1" stroke-dasharray="3 4"/><path d="M198 18L198 258" fill="none" stroke="var(--line)" stroke-width="1" stroke-dasharray="3 4"/><path d="M246 18L246 258" fill="none" stroke="var(--line)" stroke-width="1" stroke-dasharray="3 4"/><path d="M294 18L294 258" fill="none" stroke="var(--line)" stroke-width="1" stroke-dasharray="3 4"/><path d="M342 18L342 258" fill="none" stroke="var(--line)" stroke-width="1" stroke-dasharray="3 4"/><path d="M390 18L390 258" fill="none" stroke="var(--line)" stroke-width="1" stroke-dasharray="3 4"/><path d="M438 18L438 258" fill="none" stroke="var(--line)" stroke-width="1" stroke-dasharray="3 4"/><path d="M486 18L486 258" fill="none" stroke="var(--line)" stroke-width="1" stroke-dasharray="3 4"/><path d="M534 18L534 258" fill="none" stroke="var(--line)" stroke-width="1" stroke-dasharray="3 4"/><path d="M582 18L582 258" fill="none" stroke="var(--line)" stroke-width="1" stroke-dasharray="3 4"/><path d="M630 18L630 258" fill="none" stroke="var(--line)" stroke-width="1" stroke-dasharray="3 4"/><path d="M678 18L678 258" fill="none" stroke="var(--line)" stroke-width="1" stroke-dasharray="3 4"/><text x="20" y="41" fill="var(--ink)" font-size="15" font-weight="600">«Hız¦Speed»</text><text x="20" y="59" fill="var(--dim)" font-size="13">0x0C6 = 198</text><path d="M150 56H198H246H294V28H342H390V56H438H486H534V28H582H630" fill="none" stroke="var(--accent)" stroke-width="3"/><path d="M630 28L678 28" fill="none" stroke="var(--dim)" stroke-width="2" stroke-dasharray="4 5"/><path d="M600 22l12 12M612 22l-12 12" fill="none" stroke="var(--bad)" stroke-width="3"/><text x="638" y="48" fill="var(--bad)" font-size="13">«susar¦silent»</text><text x="20" y="97" fill="var(--ink)" font-size="15" font-weight="600">«Fren¦Brakes»</text><text x="20" y="115" fill="var(--dim)" font-size="13">0x0C4 = 196</text><path d="M150 112H198H246H294V84H342H390V112H438H486H534V84H582V112H630H678" fill="none" stroke="var(--good)" stroke-width="3"/><text x="20" y="153" fill="var(--ink)" font-size="15" font-weight="600">«Radyo¦Radio»</text><text x="20" y="171" fill="var(--dim)" font-size="13">0x3A0 = 928</text><path d="M150 168H198V140H246" fill="none" stroke="var(--live)" stroke-width="3"/><path d="M246 140L678 140" fill="none" stroke="var(--dim)" stroke-width="2" stroke-dasharray="4 5"/><path d="M216 134l12 12M228 134l-12 12" fill="none" stroke="var(--bad)" stroke-width="3"/><text x="254" y="160" fill="var(--bad)" font-size="13">«susar¦silent»</text><text x="20" y="219" fill="var(--ink)" font-size="15" font-weight="600">«Hat¦Bus»</text><text x="20" y="237" fill="var(--dim)" font-size="13">«biri 0 derse 0¦any 0 makes 0»</text><path d="M150 234H198H246H294V206H342H390V234H438H486H534V206H582V234H630H678" fill="none" stroke="var(--ink)" stroke-width="3"/><text x="174" y="254" text-anchor="middle" fill="var(--dim)" font-size="14">0</text><text x="222" y="254" text-anchor="middle" fill="var(--dim)" font-size="14">0</text><text x="270" y="254" text-anchor="middle" fill="var(--dim)" font-size="14">0</text><text x="318" y="254" text-anchor="middle" fill="var(--dim)" font-size="14">1</text><text x="366" y="254" text-anchor="middle" fill="var(--dim)" font-size="14">1</text><text x="414" y="254" text-anchor="middle" fill="var(--dim)" font-size="14">0</text><text x="462" y="254" text-anchor="middle" fill="var(--dim)" font-size="14">0</text><text x="510" y="254" text-anchor="middle" fill="var(--dim)" font-size="14">0</text><text x="558" y="254" text-anchor="middle" fill="var(--dim)" font-size="14">1</text><text x="606" y="254" text-anchor="middle" fill="var(--dim)" font-size="14">0</text><text x="654" y="254" text-anchor="middle" fill="var(--dim)" font-size="14">0</text></svg>
+:::
+
+:::run
+const int IDS[]  = {0x0C6, 0x0C4, 0x3A0};
+const char *NAMES[] = {"«hiz  ¦speed»", "«fren ¦brake»", "«radyo¦radio»"};
+bool talking[] = {true, true, true};
+
+void setup() {
+  Serial.begin(9600);
+  for (int bit = 10; bit >= 0; bit--) {            // «büyük basamak önce¦highest digit first»
+    int bus = 1;                                   // «kimse çekmezse 1¦1 if nobody pulls»
+    for (int k = 0; k < 3; k++)
+      if (talking[k]) bus &= bitRead(IDS[k], bit); // «bir 0 yeter¦one 0 is enough»
+    Serial.print("bit ");
+    Serial.print(bit);
+    Serial.print("\t«hat¦bus» = ");
+    Serial.print(bus);
+    for (int k = 0; k < 3; k++)
+      if (talking[k] && bitRead(IDS[k], bit) != bus) {
+        talking[k] = false;
+        Serial.print("   ");
+        Serial.print(NAMES[k]);
+        Serial.print(" «susar¦goes silent»");
+      }
+    Serial.println();
+  }
+  for (int k = 0; k < 3; k++)
+    if (talking[k]) { Serial.print("«KAZANAN¦WINNER»: "); Serial.println(NAMES[k]); }
+}
+
+void loop() {}
+:::
+
+:::task
+«Radyonun kimliğini `0x001` yap. Kim kazanıyor? Gerçek bir arabada bu neden kötü bir fikir olur?¦Give the radio the identifier `0x001`. Who wins? Why would that be a bad idea in a real car?»
+:::
+
+## «Herkes onaylar¦Everybody confirms»
+«Mesajın sonunda küçük bir boşluk vardır. Mesajı doğru alan **her** kart oraya 0 yazar. Gönderen 0'ı görürse “en az biri duydu” der. Görmezse mesajı yeniden gönderir. Bu yüzden hatta tek başına kalan bir kart mesajını durmadan tekrarlar; bozuk sanma, dinleyen yoktur.¦There is a small gap near the end of the message. **Every** board that received it correctly writes a 0 there. If the sender sees the 0, it knows “at least one has heard me”. If not, it sends the message again. That is why a board that is alone on the bus repeats its message for ever: it is not broken, nobody is listening.»
+
+## «Sık yapılan hatalar¦Common mistakes»
+| «Ne görürsün?¦What do you see?» | «Neden¦Cause» | «Çare¦Cure» |
+|---|---|---|
+| «Tek kartla deniyorsun, mesaj hiç “gitti” olmuyor¦You try with a single board and the message never counts as sent» | «Onaylayacak kimse yok¦There is nobody to confirm it» | «İkinci bir kart bağla ya da çipin kendini sınama kipini kullan¦Connect a second board or use the self-test mode of the chip» |
+| «İki modül birbirini hiç duymuyor¦Two modules do not hear each other at all» | «Programda 16 MHz yazıyor, modülün kristali 8 MHz: hız yarıya iner¦The program says 16 MHz but the crystal on the module has 8 MHz: half the speed» | «Kristalin üstündeki sayıyı oku¦Read the number on the crystal» |
+| «125 kbit/s çalışıyor, 500 çalışmıyor¦125 kbit/s works, 500 does not» | «Uç direnci eksik ya da yan kol çok uzun¦An end resistor is missing or a branch is too long» | «Besleme kapalıyken CANH–CANL arasını ölç: 60 Ω olmalı¦With the power off measure between CANH and CANL: it should be 60 Ω» |
+| «Kart bir süre sonra susuyor¦The board falls silent after a while» | «Hata sayacı 256'ya ulaştı, kart hattan çekildi¦The error counter reached 256 and the board left the bus» | «Durumu oku, nedeni bul, sonra yeniden başlat¦Read the state, find the reason, then restart it» |
+
+:::quiz «0x100 ve 0x200 aynı anda başladı. Hangisi geçer?¦0x100 and 0x200 start together. Which one gets through?»
+- [x] 0x100 => «Evet. İlk farklı basamakta 0 gönderir ve hattı 0'a çeker; 0x200 susar.¦Yes. At the first differing digit it sends 0 and pulls the bus to 0; 0x200 falls silent.»
+- [ ] 0x200 => «Büyük kimlik düşük önceliktir.¦A larger identifier means lower priority.»
+- [ ] «Çarpışırlar, ikisi de bozulur.¦They collide and both are spoiled.» => «CAN'in güzelliği budur: kaybeden, kazananın tek bitini bile bozmadan çekilir.¦That is the beauty of CAN: the loser steps back without spoiling a single bit of the winner.»
+:::
+
+:::quiz «Neden iki kart aynı kimlikle veri göndermemeli?¦Why must two boards never send data with the same identifier?»
+- [ ] «Alıcı kimin gönderdiğini merak eder.¦The receiver would wonder who sent it.» => «CAN'de gönderen zaten yazmaz; asıl sorun yarıştadır.¦CAN never says who sent it; the real problem is the race.»
+- [x] «İkisi de yarışı kazandığını sanır ve verileri çakışır.¦Both think they have won and their data collide.» => «Evet. Yarış kimlik bölümünde biter; aynı kimlik kazananı belirsiz bırakır ve veri bölümünde hata çıkar.¦Yes. The race ends in the identifier; with equal ones there are two winners, and an error appears in the data.»
+:::
+
+:::quiz «Uno'yu CAN hattına bağlamak istiyorsun. Ne gerekir?¦You want to connect an Uno to a CAN bus. What do you need?»
+- [ ] «İki pini doğrudan CANH ve CANL'ye bağlamak¦Connect two pins directly to CANH and CANL» => «Pinler 0 ve 5 V verir ve hattı iter; CAN'de yalnız 0 sürülür, 1 bırakılır.¦Pins give 0 and 5 V and push the wire; on CAN only the 0 is driven and the 1 is released.»
+- [x] «Bir CAN denetleyicisi ve bir hat sürücüsü¦A CAN controller and a line driver» => «Evet. Uno'nun çipinde CAN birimi yoktur; SPI ile bağlanan bir modül ikisini de taşır. STM32F103 gibi çiplerde denetleyici içeridedir, yalnız hat sürücüsü gerekir.¦Yes. The chip of the Uno has no CAN unit; a module on SPI brings both. Chips such as the STM32F103 have the controller inside and only need the line driver.»
+:::
+
+## «Kısaca¦In short»
+- «CAN'de mesajın adı vardır, alıcının değil. İhtiyacı olan alır.¦In CAN the message has a name, not the receiver. Whoever needs it takes it.»
+- «Hat boşsa herkes konuşabilir; aynı anda başlayanlardan küçük numaralı olan kazanır.¦Anybody may talk when the bus is free; of those who start together the smaller number wins.»
+- «Yarışta kimsenin mesajı bozulmaz; kaybeden susar ve sonra dener.¦The race spoils nobody's message; the loser falls silent and tries later.»
+- «Doğru alan herkes onaylar. Kimse onaylamazsa mesaj yinelenir.¦Everybody who received it correctly confirms. If nobody does, the message is repeated.»
+
+:::deep «Hattın elektriği ve hız–uzunluk sınırı¦The electricity of the bus and the limit of speed and length»
+:::svg
+<svg viewBox="0 0 740 184"><text x="175" y="26" text-anchor="middle" fill="var(--dim)" font-size="13">«çekinik 1¦recessive 1»</text><text x="265" y="26" text-anchor="middle" fill="var(--dim)" font-size="13">«çekinik 1¦recessive 1»</text><text x="355" y="26" text-anchor="middle" fill="var(--accent)" font-size="13">«baskın 0¦dominant 0»</text><text x="445" y="26" text-anchor="middle" fill="var(--accent)" font-size="13">«baskın 0¦dominant 0»</text><text x="535" y="26" text-anchor="middle" fill="var(--dim)" font-size="13">«çekinik 1¦recessive 1»</text><text x="625" y="26" text-anchor="middle" fill="var(--accent)" font-size="13">«baskın 0¦dominant 0»</text><path d="M130 160L670 160" fill="none" stroke="var(--line)" stroke-width="1" stroke-dasharray="4 4"/><text x="118" y="165" text-anchor="end" fill="var(--dim)" font-size="13">«1,5 V¦1.5 V»</text><path d="M130 105L670 105" fill="none" stroke="var(--line)" stroke-width="1" stroke-dasharray="4 4"/><text x="118" y="110" text-anchor="end" fill="var(--dim)" font-size="13">«2,5 V¦2.5 V»</text><path d="M130 50L670 50" fill="none" stroke="var(--line)" stroke-width="1" stroke-dasharray="4 4"/><text x="118" y="55" text-anchor="end" fill="var(--dim)" font-size="13">«3,5 V¦3.5 V»</text><path d="M130 105V105H220V105H310V50H400V50H490V105H580V50H670" fill="none" stroke="var(--accent)" stroke-width="3"/><path d="M130 105V105H220V105H310V160H400V160H490V105H580V160H670" fill="none" stroke="var(--good)" stroke-width="3"/><text x="684" y="55" fill="var(--accent)" font-size="14" font-weight="600">CANH</text><text x="684" y="165" fill="var(--good)" font-size="14" font-weight="600">CANL</text></svg>
+:::
+
+«Dinlenirken iki tel de 2,5 V'tadır (1, çekinik). 0'da sürücü CANH'yi yaklaşık 3,5 V'a, CANL'yi 1,5 V'a çeker: 2 V fark (baskın). 1'i kimse sürmez, uç dirençleri teli geri getirir. [I2C'deki](lesson:05-02-i2c) “çek ya da bırak” fikrinin farksal hâlidir.¦At rest both wires sit at 2.5 V (1, recessive). For a 0 the driver takes CANH to about 3.5 V and CANL to 1.5 V, a difference of 2 V (dominant). Nobody drives the 1; the end resistors bring the wires back. It is the idea of “pull or let go” from [I2C](lesson:05-02-i2c) with a differential pair.»
+
+«Hakemlik hattın boyunu sınırlar. Uzak uçtaki kartın 0'ı, sen **aynı bitin** ortasına bakmadan dönmüş olmalıdır:¦Arbitration limits the length of the bus. The 0 of a board at the far end has to be back before you look at the **same bit**:»
+
+:::math
+«0,75¦0.75» · t_bit ≥ 2 · l / v + 2 · t_transceiver
+1 Mbit/s, 40 m:   2 · 40 / «0,234¦0.234» = 342 ns   →   750 − 342 = 408 ns «sürücü ve alıcıya kalır¦left for drivers and receivers»
+125 kbit/s, 500 m:   2 · 500 / «0,234¦0.234» = «4,3¦4.3» µs  <  6 µs
+:::
+
+«(v = 0,234 m/ns, 120 Ω'luk burgulu kablo; %75 seçilmiş okuma noktasıdır.) Standardın 1 Mbit/s için verdiği sınır 40 m, en çok 30 kart ve 0,3 m daldır. Hız ne kadar artarsa hat o kadar kısalır; [RS-485](lesson:05-06-rs485-modbus) bu sınırı tanımaz, çünkü orada iki kart aynı biti yarışmaz.¦(v = 0.234 m/ns for a twisted pair of 120 Ω; 75% is the chosen sample point.) The standard gives 40 m, at most 30 boards and branches of 0.3 m for 1 Mbit/s. The faster, the shorter; [RS-485](lesson:05-06-rs485-modbus) does not have this limit, because no two boards compete for the same bit there.»
+
+«**GND teli gerekir mi?** Bilgi iki tel arasındaki **farktadır**, ama sürücüler GND'ler arasındaki kaymaya ancak bir yere kadar dayanır: standart, hattın −2 V ile +7 V arasında kalmasını ister. Ayrı beslenen kartlar arasına bu yüzden üçüncü tel olarak GND çekilir. Arabada bu işi gövde görür.¦**Is a GND wire needed?** The information lies in the **difference** between the two wires, but the drivers stand a shift between the grounds only up to a point: the standard asks for the bus to stay between −2 V and +7 V. Between boards with separate supplies GND is therefore laid as a third wire. In a car the body does this job.»
+
+«Okuma noktası bit süresinin parçalarıyla (time quantum) ayarlanır: bir bit 8–25 parçaya bölünür. İki kartın hızı aynı olduğu hâlde haberleşmiyorsa okuma noktaları farklı olabilir.¦The sample point is set in slices of the bit time (time quanta): a bit is divided into 8 to 25 of them. If two boards have the same speed but do not understand each other, their sample points may differ.»
+:::end
+
+:::deep «Çerçeve, bit doldurma ve en kötü bekleme¦Frame, bit stuffing and the longest wait»
+:::svg
+<svg viewBox="0 0 712 132"><rect x="14" y="20" width="40" height="44" rx="5" fill="var(--side)" stroke="var(--accent)" stroke-width="2"/><text x="34" y="48" text-anchor="middle" fill="var(--ink)" font-size="15" font-weight="600">1</text><text x="34" y="84" text-anchor="middle" fill="var(--dim)" font-size="13">«baş¦start»</text><rect x="58" y="20" width="106" height="44" rx="5" fill="var(--side)" stroke="var(--accent)" stroke-width="2"/><text x="111" y="48" text-anchor="middle" fill="var(--ink)" font-size="15" font-weight="600">11</text><text x="111" y="84" text-anchor="middle" fill="var(--dim)" font-size="13">«kimlik¦identifier»</text><rect x="168" y="20" width="40" height="44" rx="5" fill="var(--side)" stroke="var(--line)" stroke-width="2"/><text x="188" y="48" text-anchor="middle" fill="var(--ink)" font-size="15" font-weight="600">1</text><text x="188" y="84" text-anchor="middle" fill="var(--dim)" font-size="13">«tür¦type»</text><rect x="212" y="20" width="60" height="44" rx="5" fill="var(--side)" stroke="var(--line)" stroke-width="2"/><text x="242" y="48" text-anchor="middle" fill="var(--ink)" font-size="15" font-weight="600">6</text><text x="242" y="84" text-anchor="middle" fill="var(--dim)" font-size="13">«boy¦length»</text><rect x="276" y="20" width="164" height="44" rx="5" fill="var(--side)" stroke="var(--live)" stroke-width="2"/><text x="358" y="48" text-anchor="middle" fill="var(--ink)" font-size="15" font-weight="600">0 … 64</text><text x="358" y="84" text-anchor="middle" fill="var(--dim)" font-size="13">«veri¦data»</text><rect x="444" y="20" width="80" height="44" rx="5" fill="var(--side)" stroke="var(--good)" stroke-width="2"/><text x="484" y="48" text-anchor="middle" fill="var(--ink)" font-size="15" font-weight="600">16</text><text x="484" y="84" text-anchor="middle" fill="var(--dim)" font-size="13">CRC</text><rect x="528" y="20" width="48" height="44" rx="5" fill="var(--side)" stroke="var(--good)" stroke-width="2"/><text x="552" y="48" text-anchor="middle" fill="var(--ink)" font-size="15" font-weight="600">2</text><text x="552" y="84" text-anchor="middle" fill="var(--dim)" font-size="13">ACK</text><rect x="580" y="20" width="62" height="44" rx="5" fill="var(--side)" stroke="var(--line)" stroke-width="2"/><text x="611" y="48" text-anchor="middle" fill="var(--ink)" font-size="15" font-weight="600">7</text><text x="611" y="84" text-anchor="middle" fill="var(--dim)" font-size="13">«son¦end»</text><rect x="646" y="20" width="48" height="44" rx="5" fill="var(--side)" stroke="var(--line)" stroke-width="2"/><text x="670" y="48" text-anchor="middle" fill="var(--ink)" font-size="15" font-weight="600">3</text><text x="670" y="84" text-anchor="middle" fill="var(--dim)" font-size="13">«ara¦gap»</text><path d="M14 100L522 100" fill="none" stroke="var(--accent)" stroke-width="2"/><text x="260" y="120" text-anchor="middle" fill="var(--accent)" font-size="14">«burada bit doldurma var¦bit stuffing applies here»</text></svg>
+:::
+
+«Belgelerde bu parçaların adları şöyledir: başlangıç SOF; tür bitlerinden RTR “veri mi, veri isteği mi?”, IDE “ad 11 bit mi, 29 bit mi?” der; boy DLC, son EOF'tur. ACK bölmesini gönderici 1 bırakır, çerçeveyi doğru alan her kart 0'a çeker.¦In the documents these parts have names: the start is SOF; of the type bits, RTR says “data or a request for data?” and IDE “name of 11 or of 29 bits?”; the length is DLC, the end EOF. The sender leaves the ACK slot at 1, and every board that received the frame correctly pulls it to 0.»
+
+«Saat teli yoktur; alıcı saatini **kenarlardan** düzeltir. Uzun bir sıfır dizisinde kenar olmaz. Bu yüzden gönderici, aynı değerden beş bit ardı ardına gelince araya ters bir bit sokar; alıcı onu atar. Buna **bit doldurma** denir. Eklenen bit de sayıma girdiğinden, ilk beşten sonra her dört bitte bir ek bit gerekebilir:¦There is no clock wire; the receiver corrects its clock at the **edges**. A long row of zeros has no edges. So after five equal bits the sender inserts one opposite bit, and the receiver removes it. This is **bit stuffing**. The inserted bit counts too, so after the first five there can be one extra bit for every four:»
+
+:::math
+«doldurulan bölüm¦stuffed part» = 34 + 8n          «en çok ek bit¦extra bits at most» = ⌊(34 + 8n − 1) / 4⌋
+«sabit bölüm¦fixed part» = 13 (CRC «sonu¦end», ACK, «son¦end», «ara¦gap»)
+n = 8:   98 + 24 + 13 = 135 bit   →   500 kbit/s: 270 µs     125 kbit/s: «1,08¦1.08» ms
+:::
+
+«Aşağıdaki program gerçek bir çerçeve kurar, CRC'sini (x¹⁵ + x¹⁴ + x¹⁰ + x⁸ + x⁷ + x⁴ + x³ + 1) hesaplar ve ek bitleri sayar.¦The program below builds a real frame, works out its CRC (x¹⁵ + x¹⁴ + x¹⁰ + x⁸ + x⁷ + x⁴ + x³ + 1) and counts the extra bits.»
+
+:::run
+byte frame[100];                             // «her göz bir bit¦one bit per place»
+int size;
+
+void put(unsigned v, int bits) { while (bits--) frame[size++] = v >> bits & 1; }
+
+int build(int id, const byte *data, int n) {  // «ek bit sayısını verir¦returns the number of extra bits»
+  size = 0;
+  put(0, 1);  put(id, 11);  put(0, 3);  put(n, 4);
+  for (int i = 0; i < n; i++) put(data[i], 8);
+  unsigned crc = 0;
+  for (int i = 0; i < size; i++) {
+    bool top = (crc >> 14 & 1) ^ frame[i];
+    crc = crc << 1 & 0x7FFF;
+    if (top) crc ^= 0x4599;
+  }
+  put(crc, 15);
+  int extra = 0, same = 0, last = 2;
+  for (int i = 0; i < size; i++) {
+    same = frame[i] == last ? same + 1 : 1;
+    last = frame[i];
+    if (same == 5) { extra++; last = 1 - last; same = 1; }   // «ters bit eklendi¦opposite bit inserted»
+  }
+  return extra;
+}
+
+void report(const char *what, const byte *data, int n) {
+  int extra = build(0x0C4, data, n), total = size + extra + 13;
+  Serial.print(what);
+  Serial.print(size);
+  Serial.print(" + ");
+  Serial.print(extra);
+  Serial.print(" + 13 = ");
+  Serial.print(total);
+  Serial.print(" bit, 500 kbit/s: ");
+  Serial.print(total * 2);
+  Serial.println(" us");
+}
+
+void setup() {
+  Serial.begin(9600);
+  const byte zeros[8] = {0}, wave[8] = {0x55, 0x55, 0x55, 0x55, 0x55, 0x55, 0x55, 0x55}, heat[2] = {0x00, 0xEB};
+  report("«sifirlar¦zeros   »  ", zeros, 8);
+  report("01010101  ", wave, 8);
+  report("«2 bayt  ¦2 bytes »  ", heat, 2);
+}
+
+void loop() {}
+:::
+
+«**Acil mesaj ne kadar bekler?** Başlamış bir mesaj kesilmez. En yüksek öncelikli mesaj en kötü durumda bir tam çerçeve bekler, sonra kendisi geçer:¦**How long does an urgent message wait?** A message that has started is not interrupted. In the worst case the most important message waits for one full frame and then passes:»
+
+:::math
+R = 270 µs + 270 µs = «0,54¦0.54» ms     (500 kbit/s)
+«yük¦load» U = Σ C_i / T_i:   «10 ms'de bir gönderilen 20 mesaj¦20 messages every 10 ms» = 20 · «0,27¦0.27» / 10 = «0,54¦0.54»
+:::
+
+«Düşük öncelikli mesajlar bütün üsttekileri bekler; yük %100'e yaklaştıkça bekleme sınırsız büyür. [Öncelik dağıtma](lesson:09-03-priority) burada da aynı kurala uyar: kimlikler yalnız önem sırasına göre değil, **süresi en kısa olana en küçük numara** verecek biçimde dağıtılır.¦Messages with low priority wait for all the others, and the wait grows without limit as the load approaches 100%. The rule for [priorities](lesson:09-03-priority) is the same here: identifiers are not given out by importance alone: **the message with the shortest deadline gets the smallest number**.»
+:::end
+
+:::deep «Hata yakalama, susturulma ve CRC'nin gerçek gücü¦Error detection, being switched off, and the real strength of the CRC»
+- «Bir kart hata görürse ardı ardına altı 0 gönderir. Bu, bit doldurma kuralını bilerek çiğner; herkes mesajı atar, gönderen baştan dener.¦A board that sees an error sends six zeros in a row. This breaks the stuffing rule on purpose; everybody drops the message and the sender starts again.»
+- «Bozuk bir kart bütün hattı kilitlemesin diye her kart hatalarını sayar: gönderme hatası +8, başarılı gönderme −1. 128'de “edilgen” olur, 256'da hattan **tamamen çekilir** (bus off).¦So that one faulty board cannot block the whole bus, every board counts its errors: +8 for a failed transmission, −1 for a good one. At 128 it becomes “passive”, at 256 it **leaves the bus** (bus off).»
+- «Yani art arda 32 başarısız gönderme (32 · 8 = 256) kartı susturur. Programın bu durumu fark edip kontrollü biçimde yeniden başlatması gerekir. Eksik onay ayrı tutulur: 128'den sonra sayacı artırmaz. Hatta tek başına kalan kart bu yüzden susmaz, yinelemeyi sürdürür.¦So 32 failed transmissions in a row (32 · 8 = 256) silence a board. Your program has to notice this and restart it in a controlled way. A missing confirmation is treated differently: beyond 128 it no longer raises the counter. That is why a board alone on the bus does not fall silent but goes on repeating.»
+
+«CAN 2.0 belgesi, rastgele dağılmış 5 bit hataya kadar hepsinin yakalandığını söyler. Bu, CRC'nin **ek bitler olmadan** gücüdür. Hatta iki bit bozulur ve biri ek biti veri, öteki veriyi ek bit gibi gösterirse aradaki bütün bitler kayar; iki bitlik hata CRC'den geçebilir. Güvenlik incelemeleri bu yüzden CAN'in gerçek Hamming uzaklığını 2 sayar. Olasılığı küçüktür ama sıfır değildir: 8 baytlık rastgele çerçevelerde (bilgisayarda) denediğimiz 1,34 milyar iki bitlik hatanın 399'u kaçtı, yani yaklaşık üç milyonda biri. Güvenlikle ilgili veride ikinci bir CRC ve sıra sayacı **veri baytlarının içine** konur.¦The CAN 2.0 document says that all errors of up to 5 randomly spread bits are detected. That is the strength of the CRC **without the extra bits**. If two bits on the wire are hit so that one makes a stuffed bit look like data and the other makes data look like a stuffed bit, everything between them shifts, and an error of two bits can pass the CRC. Safety studies therefore count the real Hamming distance of CAN as 2. It is unlikely but not impossible: of 1.34 billion two-bit errors that we tried in random frames of 8 bytes (on a computer), 399 slipped through, about one in three million. Safety-related data carries a second CRC and a counter **inside the data bytes**.»
+:::end
+
+:::deep «Bir bitin içi: hızı kurmak¦Inside one bit: setting the speed»
+«Bir CAN çipine “500 kbit/s” demek yetmez; bitin **kaç dilimden** oluştuğunu ve hangi dilimin sonunda bakılacağını da söylersin. Dilim (time quantum), kristalden bölücüyle elde edilir. MCP2515'te:¦Telling a CAN chip “500 kbit/s” is not enough; you also say **how many slices** a bit has and after which slice to look. A slice (time quantum) is made from the crystal with a prescaler. For the MCP2515:»
+
+:::math
+«dilim = 2 · bölücü / f_kristal        16 MHz, bölücü 1:  125 ns   →   2 µs'lik bit = 16 dilim¦quantum = 2 · prescaler / f_crystal        16 MHz, prescaler 1:  125 ns   →   a bit of 2 µs = 16 quanta»
+:::
+
+:::svg
+<svg viewBox="0 0 760 196"><rect x="44" y="50" width="38" height="40" rx="3" fill="var(--side)" stroke="var(--line)" stroke-width="1.5"/><text x="63" y="75" text-anchor="middle" fill="var(--dim)" font-size="13">1</text><rect x="86" y="50" width="38" height="40" rx="3" fill="var(--side)" stroke="var(--accent)" stroke-width="1.5"/><text x="105" y="75" text-anchor="middle" fill="var(--dim)" font-size="13">2</text><rect x="128" y="50" width="38" height="40" rx="3" fill="var(--side)" stroke="var(--accent)" stroke-width="1.5"/><text x="147" y="75" text-anchor="middle" fill="var(--dim)" font-size="13">3</text><rect x="170" y="50" width="38" height="40" rx="3" fill="var(--side)" stroke="var(--accent)" stroke-width="1.5"/><text x="189" y="75" text-anchor="middle" fill="var(--dim)" font-size="13">4</text><rect x="212" y="50" width="38" height="40" rx="3" fill="var(--side)" stroke="var(--good)" stroke-width="1.5"/><text x="231" y="75" text-anchor="middle" fill="var(--dim)" font-size="13">5</text><rect x="254" y="50" width="38" height="40" rx="3" fill="var(--side)" stroke="var(--good)" stroke-width="1.5"/><text x="273" y="75" text-anchor="middle" fill="var(--dim)" font-size="13">6</text><rect x="296" y="50" width="38" height="40" rx="3" fill="var(--side)" stroke="var(--good)" stroke-width="1.5"/><text x="315" y="75" text-anchor="middle" fill="var(--dim)" font-size="13">7</text><rect x="338" y="50" width="38" height="40" rx="3" fill="var(--side)" stroke="var(--good)" stroke-width="1.5"/><text x="357" y="75" text-anchor="middle" fill="var(--dim)" font-size="13">8</text><rect x="380" y="50" width="38" height="40" rx="3" fill="var(--side)" stroke="var(--good)" stroke-width="1.5"/><text x="399" y="75" text-anchor="middle" fill="var(--dim)" font-size="13">9</text><rect x="422" y="50" width="38" height="40" rx="3" fill="var(--side)" stroke="var(--good)" stroke-width="1.5"/><text x="441" y="75" text-anchor="middle" fill="var(--dim)" font-size="13">10</text><rect x="464" y="50" width="38" height="40" rx="3" fill="var(--side)" stroke="var(--good)" stroke-width="1.5"/><text x="483" y="75" text-anchor="middle" fill="var(--dim)" font-size="13">11</text><rect x="506" y="50" width="38" height="40" rx="3" fill="var(--side)" stroke="var(--good)" stroke-width="1.5"/><text x="525" y="75" text-anchor="middle" fill="var(--dim)" font-size="13">12</text><rect x="548" y="50" width="38" height="40" rx="3" fill="var(--side)" stroke="var(--dim)" stroke-width="1.5"/><text x="567" y="75" text-anchor="middle" fill="var(--dim)" font-size="13">13</text><rect x="590" y="50" width="38" height="40" rx="3" fill="var(--side)" stroke="var(--dim)" stroke-width="1.5"/><text x="609" y="75" text-anchor="middle" fill="var(--dim)" font-size="13">14</text><rect x="632" y="50" width="38" height="40" rx="3" fill="var(--side)" stroke="var(--dim)" stroke-width="1.5"/><text x="651" y="75" text-anchor="middle" fill="var(--dim)" font-size="13">15</text><rect x="674" y="50" width="38" height="40" rx="3" fill="var(--side)" stroke="var(--dim)" stroke-width="1.5"/><text x="693" y="75" text-anchor="middle" fill="var(--dim)" font-size="13">16</text><text x="63" y="116" text-anchor="middle" fill="var(--ink)" font-size="13">SYNC</text><text x="147" y="116" text-anchor="middle" fill="var(--accent)" font-size="13">PROP: 3</text><text x="378" y="116" text-anchor="middle" fill="var(--good)" font-size="13">PS1: 8</text><text x="630" y="116" text-anchor="middle" fill="var(--dim)" font-size="13">PS2: 4</text><path d="M546 20L546 46" fill="none" stroke="var(--live)" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/><path d="M549.5 38.8L546 46L542.5 38.8" fill="none" stroke="var(--live)" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/><text x="536" y="30" text-anchor="end" fill="var(--live)" font-size="14" font-weight="600">«bakış: %75¦the look: 75%»</text><text x="380" y="150" text-anchor="middle" fill="var(--dim)" font-size="13">«PROP, sinyalin en uzak karta gidip dönmesi içindir¦PROP is for the signal to reach the farthest board and come back»</text><text x="380" y="172" text-anchor="middle" fill="var(--dim)" font-size="13">«PS1 uzar ya da PS2 kısalır: küçük saat farkları her kenarda böyle düzelir¦PS1 grows or PS2 shrinks: this corrects small clock differences at every edge»</text></svg>
+:::
+
+:::run
+void list(long crystal, long rate) {
+  Serial.print(crystal / 1000000);
+  Serial.print(" MHz, ");
+  Serial.print(rate / 1000);
+  Serial.println(" kbit/s");
+  bool any = false;
+  for (int brp = 1; brp <= 64; brp++) {
+    long perSecond = crystal / (2 * brp);              // «saniyedeki dilim¦quanta per second»
+    if (crystal % (2 * brp) != 0 || perSecond % rate != 0) continue;   // «tam çıkmalı¦must come out even»
+    int quanta = perSecond / rate;
+    if (quanta < 8 || quanta > 25) continue;
+    int after = lround(quanta * 0.25);                 // «yaklaşık %75'te bak¦look at about 75 %»
+    if (quanta - 1 - after > 16) after = quanta - 17;  // «çipte PROP ve PS1 en çok 8 + 8¦the chip allows 8 + 8 for PROP and PS1»
+    any = true;
+    Serial.print("  prescaler ");
+    Serial.print(brp);
+    Serial.print(": ");
+    Serial.print(quanta);
+    Serial.print(" quanta, 1 + ");
+    Serial.print(quanta - 1 - after);
+    Serial.print(" + ");
+    Serial.print(after);
+    Serial.print(", look at ");
+    Serial.print(100.0 * (quanta - after) / quanta, 1);
+    Serial.println(" %");
+  }
+  if (!any) Serial.println("  impossible");
+}
+
+void setup() {
+  Serial.begin(9600);
+  list(16000000, 500000);
+  list(8000000, 500000);
+  list(8000000, 1000000);
+  list(8000000, 125000);
+}
+
+void loop() {}
+:::
+
+- «**8 MHz'lik modül 1 Mbit/s yapamaz:** bit yalnız 4 dilim olur, en az 8 gerekir. Program bunu “impossible” diye yazar.¦**A module with 8 MHz cannot do 1 Mbit/s:** a bit would have only 4 quanta, and 8 are needed. The program prints “impossible”.»
+- «MCP2515'in belgesi bakış anı için %60–70'i olağan sayar; biz yukarıda %75 seçtik. Doğru değer, **ağdaki öbür cihazlarınkidir**.¦The data sheet of the MCP2515 calls 60–70% typical; we chose 75% above. The right value is the one **the other devices on the network use**.»
+- «İki kartın hızı aynı, bakış anı farklıysa kısa kabloda her şey çalışır, kablo uzayınca hatalar başlar. Bulması zor bir arızadır; ayarı belgeye yaz.¦If two boards have the same speed but look at different moments, all is well on a short cable and errors begin on a longer one. This is a hard fault to find; write the setting into the document.»
+:::end
+
+:::deep «Sekiz baytın içinde ne var? Sinyaller ve süzgeç¦What is inside the eight bytes? Signals and filters»
+«Mesaj yalnız bayt taşır. Hangi bitin ne anlama geldiğini bir **liste** söyler: başladığı bit, boyu, çarpanı, kayması. Araçlarda bu listeye çoğunlukla “DBC dosyası” denir. (Birkaç sayıyı aynı bayta sığdırmak: [bit paketleme](lesson:02-13-bit-packing).) Uydurma bir örnek, 0x0C6 mesajı:¦A message carries only bytes. A **list** says which bits mean what: first bit, length, factor, offset. Tools usually call this list a “DBC file”. (Fitting several numbers into one byte: [bit packing](lesson:02-13-bit-packing).) A made-up example, message 0x0C6:»
+
+| «Sinyal¦Signal» | «İlk bit¦First bit» | «Boy¦Length» | «İşaretli¦Signed» | «Değer¦Value» |
+|---|---|---|---|---|
+| «hız¦speed» | 0 | 16 | «hayır¦no» | «ham × 0,01 km/h¦raw × 0.01 km/h» |
+| «yağ sıcaklığı¦oil temperature» | 16 | 8 | «hayır¦no» | «ham − 40 °C¦raw − 40 °C» |
+| «kol konumu¦lever position» | 24 | 4 | «evet¦yes» | «ham¦raw» |
+
+:::run
+const word MASK = 0x7F0, FILTER = 0x0C0;      // «istenen: 0x0C0 ile 0x0CF arası¦wanted: 0x0C0 to 0x0CF»
+const word SEEN[] = {0x0C0, 0x0C6, 0x0CF, 0x0D0, 0x3A0};
+
+bool wanted(word id) { return (id & MASK) == (FILTER & MASK); }
+
+long takeBits(const byte *d, byte start, byte length, bool isSigned) {   // «alçak bayt önce¦low byte first»
+  uint32_t all = 0;
+  for (byte i = 0; i < 4; i++) all |= (uint32_t)d[i] << (8 * i);
+  uint32_t v = all >> start & ((1UL << length) - 1);
+  if (isSigned && (v >> (length - 1) & 1)) v |= ~0UL << length;          // «işareti yukarı yay¦copy the sign upwards»
+  return (int32_t)v;
+}
+
+void setup() {
+  Serial.begin(9600);
+  for (word id : SEEN) {
+    Serial.print("0x");
+    Serial.print(id, HEX);
+    Serial.println(wanted(id) ? "  taken" : "  ignored");
+  }
+  const byte data[4] = {0xC0, 0x12, 0x82, 0x0D};
+  Serial.print("speed ");
+  Serial.print(takeBits(data, 0, 16, false) * 0.01);
+  Serial.print(" km/h   oil ");
+  Serial.print(takeBits(data, 16, 8, false) - 40);
+  Serial.print(" C   lever ");
+  Serial.println(takeBits(data, 24, 4, true));
+}
+
+void loop() {}
+:::
+
+- «**Süzgeç donanımdadır.** Maskede 1 olan bitler karşılaştırılır, 0 olanlar umursanmaz. 0x7F0 maskesi son basamağı serbest bırakır, yani 16 ad birden alınır. İşlemci, ilgilenmediği yüzlerce mesaj için hiç uyanmaz.¦**The filter is in hardware.** Bits that are 1 in the mask are compared, the others are ignored. The mask 0x7F0 leaves the last digit free, so 16 names are taken at once. The processor is never disturbed by the hundreds of messages it does not need.»
+- «**Kayma (−40)** işaretli sayıya gerek bırakmaz: 0–255 ham değer −40…215 °C'yi anlatır.¦**The offset (−40)** makes a signed number unnecessary: raw values 0–255 describe −40…215 °C.»
+- «Bazı listeler yüksek baytı önce yazar (Motorola düzeni). Aynı ilk bit ve boy, orada başka bitleri gösterir; bilinen bir değerle dene.¦Some lists write the high byte first (Motorola order). There the same first bit and length mean other bits; try it with a value you know.»
+:::end
+
+:::deep «Gerçek kod, uzun adlar ve CAN FD¦Real code, long names and CAN FD»
+«ESP32'nin içinde bir CAN denetleyicisi vardır (belgesinde adı TWAI). Dışarıya yalnız bir hat sürücüsü gerekir; 3,3 V ile çalışanını seç. Aşağıdaki parça hızı yollar ve hattan çekildiyse geri döner:¦The ESP32 has a CAN controller inside (called TWAI in its documents). Outside you need only a line driver; choose one that runs on 3.3 V. The fragment sends the speed and comes back if the board has left the bus:»
+
+```
+twai_onchip_node_config_t c = {};
+c.io_cfg.tx = GPIO_NUM_5;                 // «hat sürücüsüne, doğrudan hatta değil¦to the line driver, not to the bus»
+c.io_cfg.rx = GPIO_NUM_4;
+c.io_cfg.quanta_clk_out = GPIO_NUM_NC;
+c.io_cfg.bus_off_indicator = GPIO_NUM_NC;
+c.bit_timing.bitrate = 500000;
+c.bit_timing.sp_permill = 750;            // «bakış anı %75¦look at 75 %»
+c.fail_retry_cnt = -1;                    // «onay gelene kadar yinele¦repeat until confirmed»
+c.tx_queue_depth = 5;
+twai_new_node_onchip(&c, &node);
+twai_node_enable(node);
+
+frame.header.id = 0x0C6;
+frame.buffer = speed;                     // «2 bayt; gönderim bitene kadar yaşamalı¦2 bytes; must live until sent»
+frame.buffer_len = 2;
+twai_node_transmit(node, &frame, 10);
+
+twai_node_get_info(node, &s, nullptr);
+if (s.state == TWAI_ERROR_BUS_OFF) twai_node_recover(node);
+```
+
+«(ESP32 çekirdeği 4.0 için bir programın içinde derlendi; daha eski sürümlerde fonksiyon adları başkadır. Bir araca bağlanarak denenmedi.)¦(Compiled inside a program for version 4.0 of the ESP32 core; older versions use other function names. It was not tried on a vehicle.)»
+
+- «**Uzun ad.** 11 bit 2048 ad demektir. Genişletilmiş çerçeve 29 bit kullanır: 536 870 912 ad. İkisi aynı hatta yaşayabilir. Bedeli çerçeve başına 20 bit daha fazlasıdır.¦**Long names.** 11 bits make 2048 names. The extended frame uses 29 bits: 536,870,912 names. Both can live on the same bus. The price is 20 more bits per frame.»
+- «**CAN FD.** 2012'de tanıtıldı. Bir çerçeve 8 yerine 64 bayta kadar taşır ve yarış bittikten sonra veri daha **hızlı** gidebilir; yarış yavaş kalır, çünkü yukarıdaki kablo sınırı yalnız orada geçerlidir. Sonraki basamak CAN XL'dir (ISO 11898-1:2024): çerçevede 2048 bayta kadar.¦**CAN FD.** Introduced in 2012. One frame carries up to 64 bytes instead of 8, and once the race is over the data may go **faster**; the race stays slow, because the cable limit above applies only there. The next step is CAN XL (ISO 11898-1:2024) with up to 2048 bytes per frame.»
+- «**Kısa geçmiş.** 1986'da Bosch tanıttı; 1993'te ISO 11898 standardı oldu; 1995'teki ek 29 bitlik adı getirdi.¦**A short history.** Presented by Bosch in 1986; the standard ISO 11898 since 1993; an addendum of 1995 brought the 29-bit name.»
+
+:::warn
+«Bir aracın CAN hattına yalnız dinleyen (listen only) kipte bağlan ve araç dururken. Yanlış bir mesaj ya da yanlış hız, frenin ve motorun konuştuğu hattı bozabilir.¦Connect to the CAN bus of a vehicle only in listen-only mode and with the vehicle standing still. A wrong message or a wrong speed can disturb the bus on which brakes and engine talk.»
+:::
+:::end
+
+:::deep «Alıştırmalar ve yanıtları¦Exercises and answers»
+«**Orta.** 250 kbit/s'lik hatta 10 ms'de bir giden 10 mesaj ve 100 ms'de bir giden 20 mesaj var; hepsi 8 bayt. Hattın yükü nedir? 500 kbit/s'te ne olur?¦**Middle.** On a bus with 250 kbit/s, 10 messages go every 10 ms and 20 messages every 100 ms, all with 8 bytes. What is the load? And at 500 kbit/s?»
+
+:::math
+«C = 135 / 250 000 = 0,54 ms (en kötü bit doldurmayla)¦C = 135 / 250,000 = 0.54 ms (with the worst bit stuffing)»
+«U = 10 · 0,54 / 10 + 20 · 0,54 / 100 = 0,54 + 0,11 = %65        500 kbit/s:  %32¦U = 10 · 0.54 / 10 + 20 · 0.54 / 100 = 0.54 + 0.11 = 65%        500 kbit/s:  32%»
+:::
+
+«**Zor.** 125 kbit/s'te (C = 1,08 ms) en yüksek öncelikli üç mesaj 5 ms'de bir gidiyor. Altlarında 50 ms'lik D ve ondan sonra 50 ms'lik E var. D ve E en geç ne zaman tamamlanır?¦**Hard.** At 125 kbit/s (C = 1.08 ms) the three messages of highest priority go every 5 ms. Below them comes D and then E, both every 50 ms. When are D and E complete at the latest?»
+
+«*Yanıt.* Bekleme w şudur: başlamış **bir** düşük öncelikli mesajın bitmesi (D için E; E için yok) + w içinde gelen bütün yüksek öncelikliler. w iki yanda olduğu için değişmeyene kadar yinele:¦*Answer.* The waiting time w is: the end of **one** lower message that has already started (E for D; none for E) + all higher ones that arrive within w. As w stands on both sides, repeat until it no longer changes:»
+
+:::math
+«D:  w = 1,08 + 3 · 1,08 · ⌈w / 5⌉         4,32 → 4,32          bitiş = 4,32 + 1,08 = 5,4 ms¦D:  w = 1.08 + 3 · 1.08 · ⌈w / 5⌉         4.32 → 4.32          done = 4.32 + 1.08 = 5.4 ms»
+«E:  w = 1,08 (D) + 3 · 1,08 · ⌈w / 5⌉     4,32 → 4,32          bitiş = 5,4 ms¦E:  w = 1.08 (D) + 3 · 1.08 · ⌈w / 5⌉     4.32 → 4.32          done = 5.4 ms»
+«altına bir F eklenirse:  w = 2,16 + 3,24 · ⌈w / 5⌉   5,4 → 8,64 → 8,64     bitiş = 9,7 ms¦with F added below:  w = 2.16 + 3.24 · ⌈w / 5⌉   5.4 → 8.64 → 8.64     done = 9.7 ms»
+:::
+
+«Tek bir mesaj eklemek, en alttakinin süresini 5,4'ten 9,7 ms'ye çıkardı; çünkü bekleme 5 ms'yi geçince üç hızlı mesaj **ikinci kez** araya girdi. Buradaki yük %71'dir; böyle dolu bir hatta her yeni mesajdan önce bu hesap yapılır.¦Adding a single message raised the time of the lowest one from 5.4 to 9.7 ms: once the wait passes 5 ms, the three fast messages come in between **a second time**. The load here is 71%; on a bus as full as this do the sum before every new message.»
+:::end
+
+:::sources
+- Robert Bosch GmbH, *CAN Specification 2.0*, 1991, «bölüm A: 2, 3.1, 5, 6, 8 ve 9¦part A: chapters 2, 3.1, 5, 6, 8 and 9» <https://customdesignspros.github.io/wp-content/uploads/CAN-specification.pdf>
+- Texas Instruments, *Introduction to the Controller Area Network (CAN)*, SLOA101B, «hakemlik, 11898 seviyeleri, uzunluk ve dal sınırları¦arbitration, 11898 levels, limits for length and branches» <https://www.ti.com/lit/an/sloa101b/sloa101b.pdf>
+- P. Koopman, K. Driscoll, B. Hall, *Selection of Cyclic Redundancy Code and Checksum Algorithms to Ensure Critical Data Integrity*, DOT/FAA/TC-14/49, 2015, «bölüm 4 ve 5.2¦sections 4 and 5.2» <https://www.faa.gov/sites/faa.gov/files/aircraft/air_cert/design_approvals/air_software/TC-14-49.pdf>
+- Texas Instruments, *The RS-485 Design Guide*, SLLA272D, «tablo 6-1 (kablo hızı)¦table 6-1 (cable velocity)» <https://www.ti.com/lit/an/slla272d/slla272d.pdf>
+- STMicroelectronics, *STM32F103x8/xB Data Sheet*, «bölüm 2.3.19¦section 2.3.19» <https://www.st.com/resource/en/datasheet/stm32f103c8.pdf>
+- Microchip, *MCP2515 Stand-Alone CAN Controller with SPI Interface*, DS20001801J, «bölüm 4.5 (süzgeç ve maske), 5.1–5.5 (bit süresi)¦sections 4.5 (filters and masks), 5.1–5.5 (bit timing)» <https://ww1.microchip.com/downloads/en/DeviceDoc/MCP2515-Stand-Alone-CAN-Controller-with-SPI-20001801J.pdf>
+- CAN in Automation, *History of CAN technology* <https://www.can-cia.org/can-knowledge/history-of-can-technology>
+- Espressif, *ESP32 Series Datasheet*, «bölüm 4.8.12 (TWAI denetleyicisi)¦section 4.8.12 (TWAI controller)» <https://www.espressif.com/sites/default/files/documentation/esp32_datasheet_en.pdf>
+- Texas Instruments, *Controller Area Network Physical Layer Requirements*, SLLA270, «“Grounding”: −2 V ile +7 V¦“Grounding”: −2 V to +7 V» <https://www.ti.com/lit/an/slla270/slla270.pdf>
+- CAN in Automation, *CAN XL*, «2048 bayt, ISO 11898-1:2024¦2048 bytes, ISO 11898-1:2024» <https://www.can-cia.org/can-knowledge/can-xl>
+:::

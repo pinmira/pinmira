@@ -1,0 +1,174 @@
+group: «Karakter dizileri ve bellek kopyalama¦Character arrays and copying memory»
+---
+# strlen
+«Bir karakter dizisindeki yazının uzunluğunu verir.¦Gives the length of the text in an array of characters.»
+use: strlen(text)
+param: text = «sonunda 0 olan yazı¦text that ends with a 0»
+gives: «Karakter sayısı, sondaki 0 hariç (`size_t`)¦The number of characters without the final 0 (`size_t`)»
+code:
+void setup() {
+  Serial.begin(9600);
+  char text[20] = "Hello";
+  Serial.println(strlen(text));  // 5
+  Serial.println(sizeof(text));  // 20
+}
+
+void loop() {
+}
+:end
+trap: «Sonda 0 yoksa belleğin içinde aramaya devam eder ve anlamsız bir sayı verir. `readBytes` ile dolan diziye 0'ı kendin koy.¦Without a 0 at the end it goes on searching through memory and gives nonsense. Add the 0 yourself after `readBytes`.»
+see: sizeof char[] String.length
+lesson: 02-05-text
+# strcmp
+«İki karakter dizisindeki yazıyı karşılaştırır.¦Compares the texts in two arrays of characters.»
+use: strcmp(a, b)
+use: strncmp(a, b, n)
+param: a = «birinci yazı¦first text»
+param: b = «ikinci yazı¦second text»
+param: n = «yalnız ilk `n` karaktere bak¦look only at the first `n` characters»
+gives: «Aynıysa **0**; değilse alfabe sırasına göre eksi ya da artı¦**0** when they are the same; otherwise negative or positive by alphabetical order»
+code:
+void setup() {
+  Serial.begin(9600);
+  char command[] = "stop now";
+  Serial.println(strcmp(command, "stop") == 0);  // 0
+  Serial.println(strncmp(command, "stop", 4) == 0);  // 1
+}
+
+void loop() {
+}
+:end
+trap: «Eşitlikte 0 verir: `if (strcmp(a, b))` yazılar **farklıysa** çalışır. `== 0` yaz.¦It gives 0 for equal texts: `if (strcmp(a, b))` runs when they are **different**. Write `== 0`.»
+see: == String== strstr
+# strlcpy
+«Yazıyı bir diziye, dizinin boyunu aşmadan kopyalar.¦Copies a text into an array without running over its end.»
+use: strlcpy(target, source, size)
+param: target = «hedef dizi¦target array»
+param: source = «kopyalanacak yazı¦text to copy»
+param: size = «hedefin boyu: `sizeof(target)`¦size of the target: `sizeof(target)`»
+gives: «Kaynağın uzunluğu; `size` ya da fazlaysa yazı kesilmiştir¦The length of the source; when it is `size` or more, the text was cut»
+code:
+void setup() {
+  Serial.begin(9600);
+  char name[6];
+  strlcpy(name, "Alexander", sizeof(name));
+  Serial.println(name);  // Alexa
+}
+
+void loop() {
+}
+:end
+trap: «`strcpy` boyu denetlemez ve komşu değişkenleri bozabilir. `strncpy` ise yazı sığmazsa sona 0 **koymaz**.¦`strcpy` does not check the size and can damage other variables. `strncpy` does **not** add the final 0 when the text does not fit.»
+see: strlcat char[] memcpy
+# strlcat
+«Bir dizideki yazının sonuna başka bir yazı ekler, dizinin boyunu aşmaz.¦Adds a text to the end of the one in an array without running over the end of the array.»
+use: strlcat(target, more, size)
+param: target = «içinde yazı olan dizi¦array that holds a text»
+param: more = «eklenecek yazı¦text to add»
+param: size = «dizinin **tüm** boyu: `sizeof(target)`¦the **whole** size of the array: `sizeof(target)`»
+gives: «Sığsaydı olacak uzunluk¦The length it would have needed»
+code:
+void setup() {
+  Serial.begin(9600);
+  char path[16] = "/data/";
+  strlcat(path, "log.txt", sizeof(path));
+  Serial.println(path);  // /data/log.txt
+}
+
+void loop() {
+}
+:end
+trap: «Hedefte önceden geçerli bir yazı olmalıdır. Boş başlatmak için `char path[16] = "";` yaz.¦The target must already hold a valid text. Start empty with `char path[16] = "";`.»
+see: strlcpy snprintf
+# strstr
+«Bir yazının içinde başka bir yazıyı arar.¦Looks for a text inside another text.»
+use: strstr(text, what)
+use: strchr(text, c)
+param: text = «içinde aranan yazı¦text to search in»
+param: what = «aranan yazı¦text to look for»
+param: c = «`strchr` için aranan karakter¦character to look for with `strchr`»
+gives: «Bulunan yerin adresi; bulunamazsa `nullptr`¦The address of the place; `nullptr` when not found»
+code:
+void setup() {
+  Serial.begin(9600);
+  const char *line = "id=7;speed=120";
+  const char *p = strstr(line, "speed=");
+  if (p != nullptr) Serial.println(atoi(p + 6));  // 120
+}
+
+void loop() {
+}
+:end
+trap: «Sonucu sınamadan kullanma: bulunamayınca `nullptr` gelir ve `p + 6` anlamsız bir yeri gösterir.¦Do not use the result without a check: when nothing is found it is `nullptr`, and `p + 6` points to nonsense.»
+see: strcmp String.indexOf nullptr
+# strtok
+«Bir yazıyı ayraçlardan bölüp parçaları sırayla verir.¦Splits a text at separators and gives the parts one after the other.»
+use: strtok(text, separators)
+use: strtok(nullptr, separators)
+param: text = «ilk çağrıda bölünecek yazı; sonrakilerde `nullptr`¦text to split in the first call; `nullptr` in the next ones»
+param: separators = «ayraç karakterleri, `",;"` gibi¦separator characters such as `",;"`»
+gives: «Parçanın adresi; parça kalmadıysa `nullptr`¦The address of the part; `nullptr` when none is left»
+code:
+void setup() {
+  Serial.begin(9600);
+  char line[] = "12,7,30";
+  int sum = 0;
+  for (char *p = strtok(line, ","); p; p = strtok(nullptr, ",")) {
+    sum += atoi(p);
+  }
+  Serial.println(sum);  // 49
+}
+
+void loop() {
+}
+:end
+trap: «Yazıyı **bozar**: ayraçların yerine 0 koyar. Sabit bir yazıda (`"12,7"`) değil, kendi dizinde kullan.¦It **damages** the text by writing 0 over the separators. Use it on your own array, not on a fixed text (`"12,7"`).»
+trap: «Boş alanları atlar: `"1,,3"` iki parça verir.¦It skips empty fields: `"1,,3"` gives two parts.»
+see: atoi strstr
+# memcpy
+«Verilen sayıda baytı bir yerden başka yere kopyalar.¦Copies a number of bytes from one place to another.»
+use: memcpy(target, source, size)
+param: target = «hedefin adresi¦address of the target»
+param: source = «kaynağın adresi¦address of the source»
+param: size = «**bayt** sayısı¦number of **bytes**»
+gives: «`target`¦`target`»
+code:
+int a[] = {1, 2, 3};
+int b[3];
+
+void setup() {
+  Serial.begin(9600);
+  memcpy(b, a, sizeof(b));
+  Serial.println(b[2]);  // 3
+  Serial.println(memcmp(a, b, sizeof(a)) == 0);  // 1
+}
+
+void loop() {
+}
+:end
+trap: «Üçüncü değer eleman değil bayt sayısıdır: 3 `int` için 3 değil `3 * sizeof(int)` yaz.¦The third value counts bytes, not elements: for 3 `int` write `3 * sizeof(int)`, not 3.»
+trap: «İki bölge üst üste geliyorsa (diziyi kaydırırken) `memmove` kullan.¦When the two areas overlap (moving an array by one place), use `memmove`.»
+see: memset [] sizeof
+# memset
+«Bir bölgenin bütün baytlarını aynı değere getirir; çoğunlukla sıfırlamak için.¦Sets all bytes of an area to one value, mostly to clear it.»
+use: memset(target, value, size)
+param: target = «bölgenin adresi¦address of the area»
+param: value = «her bayta yazılacak değer, 0-255¦value for every byte, 0-255»
+param: size = «bayt sayısı¦number of bytes»
+gives: «`target`¦`target`»
+code:
+int values[4] = {5, 6, 7, 8};
+
+void setup() {
+  Serial.begin(9600);
+  memset(values, 0, sizeof(values));
+  Serial.println(values[2]);  // 0
+  memset(values, 1, sizeof(values));
+  Serial.println(values[2]);  // 257
+}
+
+void loop() {
+}
+:end
+trap: «`int` dizisini 1'lerle doldurmaz: her **bayta** 1 yazar ve sayı 257 olur. 0 ve -1 dışındaki değerler için döngü kullan.¦It does not fill an array of `int` with ones: it writes 1 into every **byte**, and the number becomes 257. Use a loop for values other than 0 and -1.»
+see: memcpy sizeof

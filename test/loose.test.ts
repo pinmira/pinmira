@@ -1,0 +1,65 @@
+import crypto from 'node:crypto';
+import { execFileSync } from 'node:child_process';
+import fs from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
+import { afterAll, describe, expect, it } from 'vitest';
+import { BROKEN, fromMirrors, GONE } from '../src/main/mirror';
+import { borrowed, installLoose, installLooseTool, LOOSE, looseTool, mendFiles, repairOf, strangers, toolless, upToDate } from '../src/main/loose';
+
+const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'loose-')); afterAll(() => fs.rmSync(tmp, { recursive: true, force: true }));
+const tar = process.platform === 'win32' ? path.join(process.env.SystemRoot!, 'System32', 'tar.exe') : 'tar';
+const pack = (name: string, files: Record<string, string>) => { const d = path.join(tmp, name); for (const [f, t] of Object.entries(files)) { fs.mkdirSync(path.dirname(path.join(d, f)), { recursive: true }); fs.writeFileSync(path.join(d, f), t); } execFileSync(tar, ['-cjf', d + '.tar.bz2', '-C', d, '.']); return fs.readFileSync(d + '.tar.bz2'); };
+const list = (dir: string, versions: [string, Buffer, string?][]) => { fs.mkdirSync(dir, { recursive: true }); fs.writeFileSync(path.join(dir, 'package_x_index.json'), JSON.stringify({ packages: [{ name: 'maker', platforms: versions.map(([version, d, sum]) => ({ architecture: 'stm8', version, url: `https://x/${version}`, archiveFileName: `${version}.tar.bz2`, size: String(d.length), checksum: 'SHA-256:' + (sum ?? crypto.createHash('sha256').update(d).digest('hex')) })) }] })); };
+const good = { 'boards.txt': 'a.name=A', 'platform.txt': 'name=x', 'cores/x/Arduino.h': '' };
+
+describe('packages without a folder of their own in the archive', () => {
+  const a = pack('a', good), b = pack('b', { ...good, 'boards.txt': 'a.name=New' }), bad = pack('bad', { 'readme.txt': 'x' }), serve = (m: Record<string, Buffer>) => async (u: string) => { const d = m[u.split('/').pop()!]; return new Response(d ? new Uint8Array(d) : null, { status: d ? 200 : 404 }); };
+  it('puts the newest version in place and replaces the old one', async () => {
+    const d = path.join(tmp, 'd1'), home = path.join(d, 'packages/maker/hardware/stm8'); list(d, [['0.9', a], ['0.10', b]]);
+    expect(await installLoose(d, 'maker', 'stm8', '0.9', serve({ '0.9': a }))).toBe('0.9'); expect(await installLoose(d, 'maker', 'stm8', '', serve({ '0.10': b }))).toBe('0.10'); expect(fs.readdirSync(home)).toEqual(['0.10']); expect(fs.readFileSync(path.join(home, '0.10/boards.txt'), 'utf8')).toBe('a.name=New'); expect(fs.existsSync(path.join(home, '0.10/cores/x/Arduino.h'))).toBe(true);
+  });
+  it('takes the archive the engine has loaded already', async () => { const d = path.join(tmp, 'd2'); list(d, [['1.0', a]]); fs.mkdirSync(path.join(d, 'staging/packages'), { recursive: true }); fs.writeFileSync(path.join(d, 'staging/packages/1.0.tar.bz2'), a); expect(await installLoose(d, 'maker', 'stm8', '1.0', serve({}))).toBe('1.0'); });
+  it('changes nothing when the archive is not the right one', async () => {
+    const d = path.join(tmp, 'd3'), home = path.join(d, 'packages/maker/hardware/stm8'); list(d, [['1.0', a], ['2.0', b, '0'.repeat(64)], ['3.0', bad]]); await installLoose(d, 'maker', 'stm8', '1.0', serve({ '1.0': a }));
+    await expect(installLoose(d, 'maker', 'stm8', '2.0', serve({ '2.0': b }))).rejects.toThrow('PACKAGE_LOOSE'); await expect(installLoose(d, 'maker', 'stm8', '3.0', serve({ '3.0': bad }))).rejects.toThrow('PACKAGE_LOOSE'); await expect(installLoose(d, 'maker', 'stm8', '4.0', serve({}))).rejects.toThrow('PACKAGE_LOOSE'); await expect(installLoose(d, '..', 'stm8', '1.0', serve({}))).rejects.toThrow('PACKAGE_LOOSE'); expect(fs.readdirSync(home)).toEqual(['1.0']);
+  });
+  it('sees what a package takes from others', () => {
+    expect(borrowed('a.build.core=arduino:arduino\r\na.build.variant=arduino:standard\n#b.build.core=x:y\nc.build.core=own\nd.upload.tool.serial=teensy:t\ne.build.core=maker:x\n', 'maker:avr')).toEqual(['arduino:avr', 'teensy:avr']);
+    const d = path.join(tmp, 'd5'); fs.mkdirSync(d); fs.writeFileSync(path.join(d, 'package_y_index.json'), '\ufeff' + JSON.stringify({ packages: [{ name: 'maker', platforms: [{ architecture: 'avr', version: '1.0', toolsDependencies: [{ packager: 'DxCore' }, { packager: 'arduino' }, { packager: 'maker' }, { packager: 'DxCore' }] }] }] })); expect(strangers(d, 'maker:avr')).toEqual(['DxCore']); expect(strangers(d, 'other:avr')).toEqual([]);
+  });
+  it('takes an archive with a folder and leaves the files of a Mac out', async () => { const m = pack('mac', Object.fromEntries(Object.entries({ ...good, 'lib/._x': 'junk' }).map(([k, v]) => ['pkg-1.0/' + k, v]))), d = path.join(tmp, 'd6'), at = path.join(d, 'packages/maker/hardware/stm8/1.0'); list(d, [['1.0', m]]); await installLoose(d, 'maker', 'stm8', '1.0', serve({ '1.0': m })); expect(fs.existsSync(path.join(at, 'boards.txt'))).toBe(true); expect(fs.existsSync(path.join(at, 'lib/._x'))).toBe(false); });
+  it('fetches a deleted file from another address, and only the same one', async () => {
+    const d = path.join(tmp, 'd7'), sum = (b: Buffer) => crypto.createHash('sha256').update(b).digest('hex'), tool = Buffer.from('tool'), other = Buffer.from('other'); fs.mkdirSync(d);
+    fs.writeFileSync(path.join(d, 'package_z_index.json'), JSON.stringify({ packages: [{ name: 'maker', platforms: [{ architecture: 'avr', version: '1', url: 'https://gone/p', archiveFileName: 'p.zip', checksum: 'SHA-256:' + sum(a), toolsDependencies: [{ packager: 'maker', name: 'gcc', version: '1' }] }], tools: [{ name: 'gcc', version: '1', systems: [{ url: 'https://gone/gcc', archiveFileName: '../gcc.zip', checksum: 'SHA-256:' + sum(tool) }] }, { name: 'unused', version: '1', systems: [{ archiveFileName: 'u.zip', checksum: 'SHA-256:' + sum(other) }] }] }] }));
+    const m = { [sum(tool)]: 'https://x/gcc', [sum(a)]: 'https://x/wrong', [sum(other)]: 'https://x/other' }; expect(await fromMirrors(d, 'maker:avr', m, serve({ gcc: tool, wrong: other, other }))).toBe(1); expect(fs.readdirSync(path.join(d, 'staging/packages'))).toEqual(['gcc.zip']); expect(await fromMirrors(d, 'maker:avr', {}, serve({}))).toBe(0); expect(GONE.test('x@1 Download failed: server returned 404 Not Found')).toBe(true);
+  });
+  it('tells a download that broke off from a file that is gone', () => { expect(BROKEN.test('Download failed: unexpected EOF')).toBe(true); expect(BROKEN.test('x@1 Download failed: server returned 404 Not Found')).toBe(false); expect(BROKEN.test('tls: failed to verify certificate')).toBe(false); });
+  it('unpacks a compiler with a loose archive', async () => {
+    const said = "Cannot install tool maker:gcc@1.43-x: searching package root dir: no unique root dir in archive, found 'a' and 'b'", d = path.join(tmp, 'd8'), t = pack('tool', { 'bin/gcc.exe': 'x', 'lib/a': 'y' }), sum = crypto.createHash('sha256').update(t).digest('hex'); fs.mkdirSync(d); expect(looseTool(said)).toEqual(['maker', 'gcc', '1.43-x']); expect(looseTool('Cannot install platform: no unique root dir')).toBeUndefined();
+    const host = { win32: 'i686-mingw32', darwin: 'x86_64-apple-darwin', linux: 'x86_64-linux-gnu' }[process.platform as 'win32']; fs.writeFileSync(path.join(d, 'package_t_index.json'), JSON.stringify({ packages: [{ name: 'maker', platforms: [], tools: [{ name: 'gcc', version: '1.43-x', systems: [{ host: 'other', url: 'https://x/no' }, { host, url: 'https://x/t', archiveFileName: 't.tar.bz2', size: String(t.length), checksum: 'SHA-256:' + sum }] }] }] }));
+    await installLooseTool(d, ['maker', 'gcc', '1.43-x'], serve({ t })); expect(fs.readdirSync(path.join(d, 'packages/maker/tools/gcc/1.43-x')).sort()).toEqual(['bin', 'lib']); await expect(installLooseTool(d, ['maker', 'gcc', '9'], serve({ t }))).rejects.toThrow('PACKAGE_LOOSE'); await expect(installLooseTool(d, ['..', 'gcc', '1.43-x'], serve({ t }))).rejects.toThrow('PACKAGE_LOOSE');
+  });
+  it('gives old packages with a borrowed core a language version', () => {
+    const d = path.join(tmp, 'd9'), h = path.join(d, 'packages/maker/hardware/avr/1.0'); fs.mkdirSync(h, { recursive: true }); fs.writeFileSync(path.join(h, 'boards.txt'), 'a.build.core=arduino:arduino\r\nb.build.core=own\n');
+    expect(upToDate(d, 'maker:avr:a')).toEqual([]); fs.writeFileSync(path.join(h, 'platform.txt'), 'compiler.cpp.flags=-c -g -Os\r\ncompiler.x=1\n'); expect(upToDate(d, 'maker:avr:a:cpu=x')).toEqual(['compiler.cpp.flags=-c -g -Os -std=gnu++11']); expect(upToDate(d, 'maker:avr:b')).toEqual([]); expect(upToDate(d, '..:avr:a')).toEqual([]);
+    fs.writeFileSync(path.join(h, 'platform.txt'), 'compiler.cpp.flags=-c -std=gnu++17\nrecipe.ar.pattern="ar" rcs "{build.path}/{archive_file}" "{object_file}"\r\n'); expect(upToDate(d, 'maker:avr:a')).toEqual(['recipe.ar.pattern="ar" rcs "{archive_file_path}" "{object_file}"']);
+  });
+  it('builds a borrowed core with its own compiler and says where the preprocessed file goes', () => {
+    const d = path.join(tmp, 'd10'), h = path.join(d, 'packages/maker/hardware/avr/1.0'); for (const x of [h, path.join(d, 'packages/arduino/hardware/avr/1.8.6'), path.join(d, 'packages/arduino/tools/avr-gcc/7.3.0-a7')]) fs.mkdirSync(x, { recursive: true });
+    fs.writeFileSync(path.join(d, 'package_index.json'), JSON.stringify({ packages: [{ name: 'arduino', platforms: [{ architecture: 'avr', version: '1.8.6', toolsDependencies: [{ packager: 'arduino', name: 'avr-gcc', version: '7.3.0-a7' }] }, { architecture: 'avr', version: '9.0', toolsDependencies: [{ packager: 'arduino', name: 'avr-gcc', version: '99' }] }] }, { name: 'maker', platforms: [{ architecture: 'avr', version: '1.0', toolsDependencies: [{ packager: 'arduino', name: 'avr-gcc', version: '4.8.1' }] }] }, { name: 'bare', platforms: [{ architecture: 'avr', version: '1' }, { architecture: 'sam', version: '1' }] }] }));
+    fs.writeFileSync(path.join(h, 'boards.txt'), 'a.build.core=arduino:arduino\nb.build.core=own\n'); expect(upToDate(d, 'maker:avr:a')).toEqual(['compiler.path={runtime.tools.avr-gcc-7.3.0-a7.path}/bin/']); expect(upToDate(d, 'maker:avr:b')).toEqual([]);
+    fs.writeFileSync(path.join(h, 'platform.txt'), 'compiler.path=C:/own/\nrecipe.preproc.macros=gcc -E "{source_file}"\r\n'); expect(upToDate(d, 'maker:avr:a')).toEqual(['recipe.preproc.macros=gcc -E "{source_file}" -o "{preprocessed_file_path}"']);
+    expect(toolless(d, 'bare:avr')).toBe(true); expect(toolless(d, 'bare:sam')).toBe(false); expect(toolless(d, 'maker:avr')).toBe(false); expect(toolless(d, 'none:avr')).toBe(false);
+  });
+  it('mends files once and gives menus a title', () => {
+    const h = path.join(tmp, 'd11'); fs.mkdirSync(h); fs.writeFileSync(path.join(h, 'x.h'), ' Ring a; Ring b;'); fs.writeFileSync(path.join(h, 'boards.txt'), 'menu.cpu=Processor\na.menu.cpu.x=X\na.menu.clock.y=8 MHz\n');
+    for (let i = 0; i < 2; i++) mendFiles(h, [['x.h', ' Ring ', ' ns::Ring '], ['none.h', 'a', 'b']]); expect(fs.readFileSync(path.join(h, 'x.h'), 'utf8')).toBe(' ns::Ring a; ns::Ring b;'); expect(fs.readFileSync(path.join(h, 'boards.local.txt'), 'utf8')).toBe('menu.clock=Clock\n');
+    const o = path.join(tmp, 'd12'); fs.mkdirSync(o); fs.writeFileSync(path.join(o, 'boards.txt'), '# a/b.name=no\nxM1/C1.name=M1/C1\r\nxM1/C1.build.mcu=a/b\nok.name=x/y\n'); mendFiles(o); expect(fs.readFileSync(path.join(o, 'boards.txt'), 'utf8')).toBe('# a/b.name=no\nxM1_C1.name=M1/C1\r\nxM1_C1.build.mcu=a/b\nok.name=x/y\n');
+  });
+  it('knows the message of the engine and the repair table', () => {
+    expect(LOOSE.test("searching package root dir: no unique root dir in archive, found 'a' and 'b'")).toBe(true); expect(LOOSE.test('searching package root dir: reading package root dir: open D:\\a\\tmp\\package-1: The system cannot find the path specified.')).toBe(true); expect(LOOSE.test('extracting archive: Create file D:\\a\\._Icon\r: open D:\\a\\._Icon\r: The filename, directory name, or volume label syntax is incorrect.')).toBe(true); const f = path.resolve(import.meta.dirname, '../resources/repairs.json'), all = JSON.parse(fs.readFileSync(f, 'utf8'));
+    expect(repairOf(f, 'sduino:stm8')).toMatchObject({ needs: ['arduino:avr'], c: true }); expect(repairOf(f, 'arduino:avr')).toEqual({}); expect(repairOf(f, '_')).toEqual({}); expect(repairOf(f, 'constructor')).toEqual({});
+    const community = (JSON.parse(fs.readFileSync(path.resolve(import.meta.dirname, '../resources/community.json'), 'utf8')) as { packs: { id: string }[] }[]).flatMap((x) => x.packs.map((p) => p.id)); for (const k of Object.keys(all)) if (!['_', 'mirrors', 'sums'].includes(k) && !all[k].gone) expect(community).toContain(k.split(':').slice(0, 2).join(':')); for (const [k, u] of Object.entries((all.mirrors ?? {}) as Record<string, string>)) { expect(k).toMatch(/^[0-9a-f]{64}$/); expect(u).toMatch(/^https?:/); } for (const r of Object.values(all) as { lists?: string[]; properties?: string[] }[]) { for (const u of r.lists ?? []) expect(u).toMatch(/^https:/); for (const p of r.properties ?? []) expect(p).toMatch(/^[\w.]+=/); }
+  });
+});

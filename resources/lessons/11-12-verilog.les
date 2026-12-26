@@ -1,0 +1,440 @@
+track: families
+title: «Verilog: aynı anda çalışan bölümler yazmak¦Verilog: writing parts that all work at once»
+goal: «Küçük bir Verilog modülünü satır satır okur, bir sayaç ve bir durum makinesi yazar, sonucu benzetimle denetlersin.¦You can read a small Verilog module line by line, write a counter and a state machine, and check the result in a simulation.»
+minutes: 25
+words: Verilog = «Bir devreyi yazıyla anlatmaya yarayan dil¦A language that describes a circuit in text»; «Modül¦Module» = «Bacakları ve içi olan, kendi başına bir iş yapan devre kutusu¦A box with contacts and an inside that does one job»; «Tel (wire)¦Wire» = «Öbür ucundaki değeri hemen gösteren bağlantı¦A connection that shows at once what is at its other end»; «Yazmaç (reg)¦Register» = «Bir sayıyı saklayan ve yalnız saat vuruşunda yenisini alan kutu¦A box that keeps a number and takes a new one only at the beat of the clock»; «Benzetim¦Simulation» = «Devreyi kurmadan, bilgisayarda çalıştırıp bakmak¦Running the circuit on a computer before it is built»
+---
+«Orkestrada her müzisyenin önünde kendi notası durur. Kemancı, davulcunun bitirmesini beklemez; hepsi **aynı anda** çalar ve şefin vuruşunu izler. **Verilog** böyle yazılır: her bölüm tek bir işin nota sayfasıdır ve bütün sayfalar birlikte çalınır. Yazdığın metin sırayla yapılacak komutlar değildir; [FPGA](lesson:11-08-fpga)'nın içine kurulacak **devrenin tarifidir**.¦In an orchestra every player has a sheet of music of their own. The violin does not wait until the drum has finished; all of them play **at the same time** and follow the beat of the conductor. **Verilog** is written like that: every part is the sheet for one job, and all sheets are played together. The text is not a list of commands to be done in order; it **describes a circuit** that will be built inside an [FPGA](lesson:11-08-fpga).»
+
+## «Modül: bacakları olan bir kutu¦A module is a box with contacts»
+«En küçük örnekle başlayalım: hava karanlıksa **ve** biri geçiyorsa yanan bir lamba.¦Let us start with the smallest example: a lamp that is on when it is dark **and** somebody walks by.»
+
+```
+module lamp (
+  input  wire dark,
+  input  wire motion,
+  output wire light
+);
+  assign light = dark & motion;
+endmodule
+```
+
+- «`module lamp ( … );` kutunun adını ve bacaklarını söyler. `input` içeri giren, `output` dışarı çıkan bacaktır.¦`module lamp ( … );` gives the box a name and its contacts. `input` goes in, `output` comes out.»
+- «`wire` bir **teldir**: hiçbir şey saklamaz, öbür ucunda ne varsa onu gösterir.¦`wire` is a **wire**: it keeps nothing and shows whatever is at its other end.»
+- «`assign` teli bir hesabın çıkışına bağlar. `&` işareti “ve” demektir. Bu satır bir kez yapılmaz; bağlantı **hep** oradadır. `motion` değişince `light` da hemen değişir.¦`assign` connects the wire to the result of a calculation. `&` means “and”. This line is not done once; the connection is **always** there. When `motion` changes, `light` changes right away.»
+- «`endmodule` kutunun kapağıdır.¦`endmodule` closes the box.»
+
+## «Yazmaç: vuruşu bekleyen kutu¦A register waits for the beat»
+«Lambanın hafızası yoktu. Yanıp sönmek içinse kaçıncı vuruşta olduğumuzu bilmek gerekir. Bir sayıyı **yazmaç** saklar. Yazmacın kapısı yalnız **saat** vurduğunda, yani şefin her vuruşunda açılır; o an önünde bekleyen yeni sayıyı içeri alır, sonra kapı kapanır.¦The lamp had no memory. To blink we have to know which beat we are at. A **register** keeps a number. Its door opens only when the **clock** beats, like the conductor's baton; at that moment it lets in the new number waiting in front of it, and the door closes again.»
+
+```
+module blink (
+  input  wire clk,
+  output wire led
+);
+  reg [23:0] count = 0;
+
+  always @(posedge clk)
+    count <= count + 1;
+
+  assign led = count[23];
+endmodule
+```
+
+:::svg
+<svg viewBox="0 0 760 256"><rect x="130" y="24" width="500" height="196" rx="12" fill="var(--side)" stroke="var(--line)" stroke-width="2"/><text x="146" y="48" font-size="15" font-weight="600" fill="var(--ink)">module blink</text><rect x="190" y="96" width="90" height="60" rx="30" fill="var(--on)" stroke="var(--accent)" stroke-width="2"/><rect x="380" y="86" width="130" height="80" rx="6" fill="var(--on)" stroke="var(--good)" stroke-width="3"/><g font-size="16" font-weight="600" fill="var(--ink)" text-anchor="middle"><text x="235" y="132">+ 1</text><text x="445" y="118">count</text></g><text x="445" y="140" font-size="13" fill="var(--dim)" text-anchor="middle">«24 bit saklar¦keeps 24 bits»</text><g stroke="var(--accent)" stroke-width="2.5" fill="none"><path d="M282 126H376M369 120l7 6-7 6"/><path d="M512 108H560V68H160V126H186M179 120l7 6-7 6"/></g><g stroke="var(--good)" stroke-width="2.5" fill="none"><path d="M512 146H690M683 140l7 6-7 6"/></g><path d="M70 196H445V170M439 177l6-7 6 7" stroke="var(--live)" stroke-width="2.5" fill="none"/><g font-size="13" fill="var(--dim)" text-anchor="middle"><text x="329" y="114">«bekleyen sayı¦next number»</text><text x="360" y="60">«şimdiki sayı geri döner¦the present number goes back»</text><text x="586" y="138">«bit 23¦bit 23»</text></g><g font-size="15" fill="var(--ink)"><text x="60" y="201" text-anchor="end">clk</text><text x="700" y="151">led</text></g><text x="256" y="244" font-size="13" fill="var(--dim)" text-anchor="middle">«saat vuruşu: yazmacın kapısını açar¦beat of the clock: opens the door of the register»</text></svg>
+:::
+
+| «Satır¦Line» | «Ne kurar?¦What does it build?» |
+|---|
+| `reg [23:0] count = 0;` | «24 bitlik bir yazmaç. Bitler 23'ten 0'a numaralıdır; başta hepsi 0.¦A register of 24 bits, numbered from 23 down to 0. All are 0 at the start.» |
+| `always @(posedge clk)` | «“`clk` her yükseldiğinde.” Altındaki yazmaçların kapısını bu saat açar.¦“Whenever `clk` rises.” This clock opens the doors of the registers below.» |
+| `count <= count + 1;` | «Bir toplayıcı. Sonucu yazmacın önünde bekler ve bir sonraki vuruşta içeri girer.¦An adder. Its result waits in front of the register and goes in at the next beat.» |
+| `assign led = count[23];` | «En üstteki bitten `led` bacağına bir tel.¦A wire from the highest bit to the contact `led`.» |
+
+«Sayarken en sağdaki bit her vuruşta, bir soldaki iki vuruşta bir değişir; sola gittikçe hep yarı yarıya yavaşlar. 24. bit gözün görebileceği kadar yavaştır: saniyede 12 milyon vuran bir saatte yaklaşık 0,7 saniyede bir değişir.¦When you count, the right-most bit changes at every beat, the next one at every second beat; each step to the left is half as fast. The 24th bit is slow enough for the eye: with a clock of 12 million beats a second it changes about every 0.7 seconds.»
+
+:::svg
+<svg viewBox="0 0 760 214"><g font-size="15" fill="var(--ink)" text-anchor="end"><text x="136" y="44">clk</text><text x="136" y="104">count + 1</text><text x="136" y="168">count</text></g><path d="M150 54H190V28H235V54H290V28H335V54H390V28H435V54H490V28H535V54H590V28H635V54H730" stroke="var(--live)" stroke-width="2.5" fill="none"/><g stroke="var(--line)" stroke-width="1.5" stroke-dasharray="4 4"><path d="M190 60V186"/><path d="M290 60V186"/><path d="M390 60V186"/><path d="M490 60V186"/><path d="M590 60V186"/></g><g fill="var(--side)" stroke="var(--accent)" stroke-width="2"><rect x="150" y="84" width="46" height="30" rx="5"/><rect x="204" y="84" width="92" height="30" rx="5"/><rect x="304" y="84" width="92" height="30" rx="5"/><rect x="404" y="84" width="92" height="30" rx="5"/><rect x="504" y="84" width="92" height="30" rx="5"/><rect x="604" y="84" width="126" height="30" rx="5"/></g><g fill="var(--on)" stroke="var(--good)" stroke-width="2"><rect x="150" y="148" width="40" height="30" rx="5"/><rect x="194" y="148" width="96" height="30" rx="5"/><rect x="294" y="148" width="96" height="30" rx="5"/><rect x="394" y="148" width="96" height="30" rx="5"/><rect x="494" y="148" width="96" height="30" rx="5"/><rect x="594" y="148" width="136" height="30" rx="5"/></g><g font-size="15" fill="var(--ink)" text-anchor="middle"><text x="173" y="104">6</text><text x="250" y="104">7</text><text x="350" y="104">8</text><text x="450" y="104">9</text><text x="550" y="104">10</text><text x="667" y="104">11</text><text x="170" y="168">5</text><text x="242" y="168">6</text><text x="342" y="168">7</text><text x="442" y="168">8</text><text x="542" y="168">9</text><text x="662" y="168">10</text></g><g stroke="var(--good)" stroke-width="2.5" fill="none"><path d="M178 116L214 144M205 143l9 1-2-9"/><path d="M278 116L314 144M305 143l9 1-2-9"/><path d="M378 116L414 144M405 143l9 1-2-9"/><path d="M478 116L514 144M505 143l9 1-2-9"/><path d="M578 116L614 144M605 143l9 1-2-9"/></g><text x="400" y="206" font-size="13" fill="var(--dim)" text-anchor="middle">«Bekleyen sayı, saat yükselince yazmaca girer; toplayıcı hemen bir sonrakini hazırlar.¦The waiting number goes in when the clock rises; the adder prepares the next one at once.»</text></svg>
+:::
+
+## «Üç nota sayfası, tek vuruş¦Three sheets, one beat»
+«Bir modülde birçok `always` bölümü olabilir; hepsi aynı vuruşta çalışır. Aşağıdaki Uno programı bunun **modelidir**. Üç bölüm vardır: biri sayar, biri sayıdan yanıp sönen bir ışık yapar, biri ışığı D10, D11, D12 lambalarında gezdirir. İşlemci bölümleri ancak sırayla işleyebilir; bu yüzden aynı devreyi iki kez kurduk ve bölümleri bir kez baştan sona, bir kez **tersten** işliyoruz. Yeni değerler `later` içinde bekledikçe sonuç hep aynıdır. **D2**'yi basılı tut: bölümler artık beklemeden, hemen yazar ve iki devre birbirinden ayrılır.¦A module may have many `always` blocks, and all of them work at the same beat. The Uno program below is a **model** of this. It has three blocks: one counts, one makes a blinking light out of the number, one moves the light along the lamps D10, D11 and D12. A processor can only work through the blocks one by one, so we built the same circuit twice and go through the blocks once from the top and once **backwards**. As long as the new values wait in `later`, the result is always the same. Hold **D2**: now the blocks write at once without waiting, and the two circuits drift apart.»
+
+:::run D2
+struct Regs { byte count, blink, chain; };       // «devrenin yazmaçları¦the registers of the circuit»
+
+// «Üç bölüm. Her biri şimdiki değerleri okur, yenisini hazırlar.¦Three blocks. Each reads the present values and prepares new ones.»
+void block1(const Regs &now, Regs &next) { next.count = (now.count + 1) & 7; }
+void block2(const Regs &now, Regs &next) { next.blink = now.count >> 1 & 1; }
+void block3(const Regs &now, Regs &next) { next.chain = (now.chain << 1 | now.blink) & 7; }
+
+void beat(Regs &r, bool backwards, bool atOnce) {
+  Regs later = r;                                // «yeni değerler burada bekler¦new values wait here»
+  Regs &target = atOnce ? r : later;
+  if (backwards) { block3(r, target); block2(r, target); block1(r, target); }
+  else           { block1(r, target); block2(r, target); block3(r, target); }
+  if (!atOnce) r = later;                        // «vuruş: hepsi birlikte girer¦the beat: all go in together»
+}
+
+Regs a = {0, 0, 0}, b = {0, 0, 0};               // «aynı devre iki kez¦the same circuit twice»
+
+void show(const Regs &r) {
+  Serial.print(r.count);
+  Serial.print(' ');
+  Serial.print(r.blink);
+  Serial.print(' ');
+  for (int i = 2; i >= 0; i--) Serial.print(r.chain >> i & 1);
+}
+
+void setup() {
+  Serial.begin(9600);
+  pinMode(2, INPUT_PULLUP);
+  for (byte p = 10; p <= 12; p++) pinMode(p, OUTPUT);
+}
+
+void loop() {
+  bool atOnce = digitalRead(2) == LOW;
+  beat(a, false, atOnce);                        // «bölüm 1, 2, 3¦blocks 1, 2, 3»
+  beat(b, true, atOnce);                         // «bölüm 3, 2, 1¦blocks 3, 2, 1»
+  for (byte i = 0; i < 3; i++) digitalWrite(10 + i, a.chain >> i & 1);
+
+  Serial.print(atOnce ? F("=   ") : F("<=  "));
+  show(a);
+  Serial.print(F("  |  "));
+  show(b);
+  bool same = a.count == b.count && a.blink == b.blink && a.chain == b.chain;
+  Serial.println(same ? F("  «ayni¦same»") : F("  «FARKLI¦DIFFERENT»"));
+  delay(400);
+}
+:::
+
+:::task
+«D2'yi basılı tut, iki devre farklı olunca bırak ve satırları say: kaç vuruş sonra yeniden aynı oluyorlar? Önce kâğıtta düşün. (Yanıt: en geç dördüncü vuruşta. İki sayı hep eşittir; `blink` bir vuruşta düzelir, doğru değerin üç lambayı da geçmesi üç vuruş daha sürer.)¦Hold D2 until the two circuits differ, let go and count the lines: after how many beats are they the same again? Think on paper first. (Answer: at the fourth beat at the latest. The two numbers are always equal; `blink` is right after one beat, and the right value needs three more beats to pass all three lamps.)»
+:::
+
+:::quiz «Dosyada iki `always @(posedge clk)` bölümü alt alta duruyor. Hangisi önce çalışır?¦A file has two `always @(posedge clk)` blocks, one below the other. Which one runs first?»
+- [ ] «Üstteki; sonra alttaki.¦The upper one, then the lower one.» => «Programda böyle olurdu. Burada iki ayrı devre vardır; dosyadaki yerleri önemsizdir.¦That would be a program. Here they are two separate circuits; their place in the file does not matter.»
+- [x] «İkisi de aynı vuruşta.¦Both at the same beat.» => «Evet. İki müzisyen de şefin aynı vuruşunu izler.¦Yes. Both players follow the same beat of the conductor.»
+- [ ] «Kısa olan önce biter.¦The shorter one finishes first.» => «Satır sayısı zaman değildir. İki devrenin de sonucu yazmaca vuruşta girer.¦The number of lines is not time. The results of both circuits enter their registers at the beat.»
+:::
+
+:::quiz «Bir vuruşta `a <= b; b <= a;` ne yapar?¦What do `a <= b; b <= a;` do at one beat?»
+- [ ] «İkisi de b'nin eski değeri olur.¦Both become the old value of b.» => «Bir programdaki `a = b; b = a;` böyle yapardı. `<=` ise vuruştan önceki değerleri okur.¦That is what `a = b; b = a;` does in a program. `<=` reads the values from before the beat.»
+- [x] «a ile b yer değiştirir.¦a and b change places.» => «Doğru. İkisi de eski değerleri okur, sonra birlikte değişir. Ek bir değişken gerekmez.¦Right. Both read the old values, then both change together. No extra variable is needed.»
+- [ ] «Hata verir; bir sayı iki yerden değişemez.¦An error: a number cannot be changed from two places.» => «Her yazmaç tek yerden değişiyor: a birinci satırdan, b ikinciden.¦Each register is changed from one place only: a by the first line, b by the second.»
+:::
+
+:::quiz «`assign light = dark & motion;` satırında `light` ne zaman değişir?¦When does `light` change in `assign light = dark & motion;`?»
+- [ ] «Bir sonraki saat vuruşunda.¦At the next beat of the clock.» => «Bu satırda saat yoktur. Vuruşu yalnız yazmaçlar bekler.¦There is no clock in this line. Only registers wait for the beat.»
+- [ ] «Yalnız açılışta bir kez hesaplanır.¦It is computed once at the start.» => «`assign` bir komut değil, sürekli duran bir bağlantıdır.¦`assign` is not a command but a connection that stays.»
+- [x] «Girişlerden biri değişir değişmez.¦As soon as one of the inputs changes.» => «Evet. Gerçek çipte küçücük bir gecikme vardır, ama beklenen bir vuruş yoktur.¦Yes. A real chip adds a tiny delay, but no beat is waited for.»
+:::
+
+:::deep «İki atama: `=` ve `<=`¦Two assignments: `=` and `<=`»
+«Benzetici, aynı ana düşen olayları tek tek işler ve standart hangi `always` bölümünün önce ele alınacağını **belirlemez**. İki atama bu yüzden vardır:¦A simulator works through the events of one moment one by one, and the standard does **not** say which `always` block comes first. That is why there are two assignments:»
+
+- «**`=` (engellemeli, blocking):** sağ taraf hesaplanır ve sol taraf hemen değişir. Sonraki satır yeni değeri görür.¦**`=` (blocking):** the right side is computed and the left side changes at once. The next line sees the new value.»
+- «**`<=` (engellemesiz, nonblocking):** iki adımdır. Önce o ana ait bütün sağ taraflar hesaplanır, sol taraflar o anın **sonunda** birlikte değişir.¦**`<=` (nonblocking):** two steps. First all right sides of this moment are computed; the left sides change together at its **end**.»
+
+```
+module chain (
+  input  wire clk,
+  input  wire d,
+  output reg  a,
+  output reg  b
+);
+  always @(posedge clk) a <= d;
+  always @(posedge clk) b <= a;
+endmodule
+```
+
+«Girişi 0'dan 1'e çıkarıp ardından gelen vuruşlarda a ile b'yi yazalım. Aynı modülü bir kez `=` ile, bir kez `<=` ile ve her birini iki işleme sırasıyla çalıştırdık:¦Let the input go from 0 to 1 and write down a and b at the beats that follow. We ran the same module once with `=` and once with `<=`, each with both orders of processing:»
+
+| «Atama¦Assignment» | «Önce işlenen¦Handled first» | «1. vuruş: a b¦Beat 1: a b» | «2. vuruş: a b¦Beat 2: a b» |
+|---|
+| `=` | a | **1 1** | 1 1 |
+| `=` | b | 1 0 | 1 1 |
+| `<=` | a | 1 0 | 1 1 |
+| `<=` | b | 1 0 | 1 1 |
+
+«`=` ile sonuç sıraya bağlıdır: bir **yarış**. Üstelik iki atama tek bölümde `a = d; b = a;` diye yazılırsa sonuç kesindir ama istenen devre değildir: a ile b hep eşit olduğundan, metni devreye çeviren araç (sentezleyici) tek yazmaç kurar.¦With `=` the result depends on the order: a **race**. And if both are written in one block as `a = d; b = a;`, the result is certain but the circuit is not the one you wanted: a and b are always equal, so the tool that turns the text into a circuit (synthesis) builds a single register.»
+
+:::svg
+<svg viewBox="0 0 760 196"><g font-size="15" font-weight="600" fill="var(--ink)" text-anchor="middle"><text x="190" y="26">a &lt;= d;   b &lt;= a;</text><text x="570" y="26">a = d;   b = a;</text></g><path d="M385 14V182" stroke="var(--line)" stroke-width="2"/><g fill="var(--on)" stroke="var(--good)" stroke-width="2.5"><rect x="90" y="62" width="70" height="66" rx="6"/><rect x="230" y="62" width="70" height="66" rx="6"/></g><rect x="500" y="62" width="70" height="66" rx="6" fill="var(--on)" stroke="var(--bad)" stroke-width="2.5"/><g font-size="15" font-weight="600" fill="var(--ink)" text-anchor="middle"><text x="125" y="100">a</text><text x="265" y="100">b</text><text x="535" y="100">a = b</text></g><g stroke="var(--accent)" stroke-width="2.5" fill="none"><path d="M44 95H86M79 89l7 6-7 6"/><path d="M162 95H226M219 89l7 6-7 6"/><path d="M302 95H350M343 89l7 6-7 6"/><path d="M454 95H496M489 89l7 6-7 6"/><path d="M572 95H620V72H664M657 66l7 6-7 6"/><path d="M620 95V120H664M657 114l7 6-7 6"/></g><g font-size="15" fill="var(--ink)"><text x="26" y="100">d</text><text x="436" y="100">d</text><text x="674" y="77">a</text><text x="674" y="125">b</text></g><g font-size="13" fill="var(--dim)" text-anchor="middle"><text x="190" y="164">«iki yazmaç: b bir vuruş geriden gelir¦two registers: b is one beat behind»</text><text x="570" y="164">«tek yazmaç: gecikme kayboldu¦one register: the delay is lost»</text></g></svg>
+:::
+
+«Clifford Cummings'in çok alıntılanan bildirisi kuralları şöyle toplar:¦A widely cited paper by Clifford Cummings sums up the rules:»
+
+- «Saatli bölümde `<=`, saatsiz (birleşimsel) `always @*` bölümünde `=` kullan; ikisini aynı bölümde karıştırma.¦Use `<=` in clocked blocks and `=` in combinational `always @*` blocks; do not mix them in one block.»
+- «Bir yazmaca yalnız **bir** `always` bölümünden yaz. İki bölümden yazmak yarıştır.¦Write a register from only **one** `always` block. Writing it from two is a race.»
+
+«Aynı bölüm içinde ise bir yazmaca iki kez `<=` yazmak serbesttir ve anlamı bellidir: **son yazılan kazanır**. “Önce olağan durum, sonra istisna” diye okunan kodlar buna dayanır.¦Within one block, however, a register may be written twice with `<=`, and the meaning is defined: **the last one wins**. Code that reads “first the usual case, then the exception” relies on this.»
+
+```
+always @* begin
+  light = 1'b0;                         // «olağan durum¦the usual case»
+  if (dark && motion) light = 1'b1;     // «istisna¦the exception»
+end
+```
+
+:::warn
+«Yukarıdaki `light = 1'b0;` satırını silersen “karanlık değilse ne olacak?” sorusu yanıtsız kalır. Dil bunu “eski değerini korusun” diye anlar ve devreye istemediğin bir hafıza, bir **mandal (latch)** girer. Saatsiz bir bölümde her çıkışa her yolda bir değer ver.¦If you delete the line `light = 1'b0;` above, the question “and if it is not dark?” has no answer. The language takes this as “keep the old value”, and a memory you did not want, a **latch**, gets into the circuit. In a block without a clock give every output a value on every path.»
+:::
+:::end
+
+:::deep «Düzgün bir sayaç: genişlik, sınır, sıfırlama¦A proper counter: width, limit, reset»
+«`blink` yalnız ikinin kuvvetlerine bölebilir. Tam bir saniye için sayaç bir sınırda başa dönmelidir:¦`blink` can only divide by powers of two. For exactly one second the counter has to start again at a limit:»
+
+```
+module tick #(
+  parameter integer PERIOD = 12_000_000
+) (
+  input  wire clk,
+  input  wire rst,
+  output reg  tick
+);
+  localparam WIDTH = $clog2(PERIOD);
+  reg [WIDTH-1:0] count;
+
+  always @(posedge clk) begin
+    count <= count + 1'b1;
+    tick  <= 1'b0;
+    if (count == PERIOD - 1) begin
+      count <= 0;
+      tick  <= 1'b1;
+    end
+    if (rst) begin
+      count <= 0;
+      tick  <= 1'b0;
+    end
+  end
+endmodule
+```
+
+:::math
+«genişlik¦width» = ⌈log₂ 12 000 000⌉ = ⌈«23,52¦23.52»⌉ = 24 bit
+«count[23] ile yanıp sönme¦blinking with count[23]»:  2²⁴ / 12 MHz = «1,398¦1.398» s  («yarısı¦half»: «0,699¦0.699» s)
+«tick ile¦with tick»:  12 000 000 / 12 MHz = 1 s
+:::
+
+- «**`parameter`** kutunun ayar düğmesidir; her kopyada başka verilebilir. **`localparam`** ondan hesaplanan, dışarıdan değiştirilemeyen sabittir. `$clog2`, gereken bit sayısını derleme sırasında bulur.¦**`parameter`** is the setting of the box and may differ in every copy. **`localparam`** is a constant computed from it that cannot be changed from outside. `$clog2` finds the number of bits while the text is being translated.»
+- «**Sayılar genişlik taşır:** `1'b1` bir bit, `8'hFF` sekiz bit (onaltılık), `6'd59` altı bittir. Alt çizgi yalnız okumayı kolaylaştırır.¦**Numbers have a width:** `1'b1` is one bit, `8'hFF` eight bits (hexadecimal), `6'd59` six bits. The underscore only makes reading easier.»
+- «**Son yazılan kazanır:** olağan durum (say, `tick` sönük) önce, sınır sonra, sıfırlama en sonda. En alttaki en güçlüdür.¦**The last one wins:** first the usual case (count, no `tick`), then the limit, the reset at the end. The lowest is the strongest.»
+- «**`rst` neden var?** Benzetimde yazmaç `x` (bilinmiyor) ile başlar; `x + 1` yine `x`tir ve sayaç hiç uyanmaz. iCE40'ta flip-flop'lar yapılandırma biter bitmez silinir, ama başka çiplerde böyle bir söz olmayabilir. Durumları ve “geçerli” işaretlerini sıfırla, düz veriyi sıfırlamak gerekmez. iCE40'ta sıfırlama hattını sekiz hücre paylaşır; her sıfırlama yer ve yol harcar. Buradaki sıfırlama vuruşu bekler (eşzamanlı). Vuruşu beklemeden etki eden biçimi `always @(posedge clk or negedge rst_n)` diye yazılır; onun **bırakılması** yine saatle eşzamanlı olmalıdır, yoksa yazmaçlar farklı vuruşlarda uyanabilir. Ekiplerin kuralı farklıdır, biri seçilir ve her yerde aynısı kullanılır.¦**Why `rst`?** In a simulation a register starts as `x` (unknown); `x + 1` is `x` again, and the counter never wakes up. The flip-flops of an iCE40 are cleared right after configuration, but other chips may not promise this. Reset states and “valid” flags; plain data does not need it. In an iCE40 eight cells share one reset line, so every reset costs room and wiring. The reset shown here waits for the beat (synchronous). The kind that acts at once is written `always @(posedge clk or negedge rst_n)`; its **release** must still be synchronous to the clock, or registers may wake up at different beats. Teams differ, so choose one and use it everywhere.»
+- «**`tick` bir saat değildir.** Onu `always @(posedge tick)` diye kullanma; ikinci bir [saat alanı](lesson:11-08-fpga) açarsın. Tek saat kalsın, `tick` yalnız izin versin:¦**`tick` is not a clock.** Do not write `always @(posedge tick)`; that opens a second [clock domain](lesson:11-08-fpga). Keep one clock and let `tick` only give permission:»
+
+```
+module seconds #(
+  parameter integer PERIOD = 12_000_000
+) (
+  input  wire       clk,
+  input  wire       rst,
+  output reg  [5:0] sec
+);
+  wire second;
+  tick #(.PERIOD(PERIOD)) divider (.clk(clk), .rst(rst), .tick(second));
+
+  always @(posedge clk)
+    if (rst)         sec <= 6'd0;
+    else if (second) sec <= (sec == 6'd59) ? 6'd0 : sec + 6'd1;
+endmodule
+```
+
+«`tick #( … ) divider ( … );` satırı bir işlev çağrısı değildir: `tick` kutusundan bir **kopya** kurar, adını `divider` koyar. `.rst(rst)`, “kutunun `rst` bacağını benim `rst` telime bağla” demektir. On kopya yazarsan on ayrı sayaç olur ve onu birden çalışır.¦The line `tick #( … ) divider ( … );` is not a function call: it builds a **copy** of the box `tick` and names it `divider`. `.rst(rst)` means “connect the contact `rst` of the box to my wire `rst`”. Write ten copies and you get ten counters, all working at once.»
+:::end
+
+:::deep «Durum makinesi ve sınama düzeneği¦A state machine and its test bench»
+«Her şey aynı anda oluyorsa “önce şunu, sonra bunu” nasıl yazılır? Kaçıncı adımda olduğunu bir yazmaca yazarak: bu bir [durum makinesidir](lesson:04-03-state-machine). Aşağıdaki modül bir kapı ışığıdır: `go` gelince ON vuruş yanar, sonra OFF vuruş dinlenir; bu sırada yeni isteği duymaz.¦If everything happens at once, how do you write “first this, then that”? By keeping the number of the step in a register: a [state machine](lesson:04-03-state-machine). The module below is a door light: on `go` it shines for ON beats, then rests for OFF beats; during this time it does not hear a new request.»
+
+:::svg
+<svg viewBox="0 0 760 200"><g fill="var(--on)" stroke-width="2.5"><rect x="60" y="66" width="150" height="66" rx="33" stroke="var(--accent)"/><rect x="310" y="66" width="150" height="66" rx="33" stroke="var(--live)"/><rect x="560" y="66" width="150" height="66" rx="33" stroke="var(--accent)"/></g><g font-size="16" font-weight="600" fill="var(--ink)" text-anchor="middle"><text x="135" y="96">WAIT</text><text x="385" y="96">SHINE</text><text x="635" y="96">REST</text></g><g font-size="13" fill="var(--dim)" text-anchor="middle"><text x="135" y="116">light = 0</text><text x="385" y="116">light = 1</text><text x="635" y="116">light = 0</text></g><g stroke="var(--accent)" stroke-width="2.5" fill="none"><path d="M212 99H306M299 93l7 6-7 6"/><path d="M462 99H556M549 93l7 6-7 6"/><path d="M635 134V176H135V136M129 143l6-7 6 7"/></g><g font-size="13" fill="var(--ink)" text-anchor="middle"><text x="259" y="88">go</text><text x="509" y="88">left == 0</text><text x="385" y="168">left == 0</text></g><g font-size="13" fill="var(--dim)" text-anchor="middle"><text x="259" y="50">left ← ON−1</text><text x="509" y="50">left ← OFF−1</text></g></svg>
+:::
+
+```
+module flash #(
+  parameter integer ON  = 3,
+  parameter integer OFF = 2
+) (
+  input  wire clk,
+  input  wire rst,
+  input  wire go,
+  output reg  light
+);
+  localparam [1:0] WAIT = 2'd0, SHINE = 2'd1, REST = 2'd2;
+  reg [1:0] state;
+  reg [7:0] left;
+
+  always @(posedge clk) begin
+    left <= left - 8'd1;
+    case (state)
+      WAIT: if (go) begin
+        state <= SHINE;
+        light <= 1'b1;
+        left  <= ON - 1;
+      end
+      SHINE: if (left == 0) begin
+        state <= REST;
+        light <= 1'b0;
+        left  <= OFF - 1;
+      end
+      REST: if (left == 0) begin
+        state <= WAIT;
+      end
+      default: state <= WAIT;
+    endcase
+    if (rst) begin
+      state <= WAIT;
+      light <= 1'b0;
+    end
+  end
+endmodule
+```
+
+- «`localparam` durum numaralarına ad verir; araya yeni durum eklemek kolaylaşır. `case` C'deki `switch` gibidir, ama `break` yoktur: tek bir satır seçilir.¦`localparam` gives names to the state numbers, so a new state is easy to add. `case` is like `switch` in C, but there is no `break`: one line is chosen.»
+- «`left` her vuruşta azalır; durum değişirken yazılan yeni değer onu ezer. WAIT içinde de boşuna azalır, zararı yoktur: başlarken yeniden yüklenir.¦`left` goes down at every beat; the new value written on a change of state overrides this. It also runs down for nothing in WAIT, which does no harm: it is loaded again at the start.»
+- «ON vuruş için ON − 1 yüklenir, çünkü 0 da bir vuruş sürer. `left` 8 bit olduğundan ON ve OFF 1 ile 256 arasında olmalıdır.¦For ON beats we load ON − 1, because 0 also lasts one beat. `left` has 8 bits, so ON and OFF must lie between 1 and 256.»
+- «`default` satırı, kullanılmayan dördüncü durumdan (3) çıkış yoludur.¦The line `default` is the way out of the unused fourth state (3).»
+
+«**Sınama düzeneği (testbench)**, bacağı olmayan bir modüldür: saati üretir, girişleri oynatır, çıkışı denetler. FPGA'ya yüklenmez, yalnız benzeticide çalışır:¦A **test bench** is a module without contacts: it makes the clock, moves the inputs and checks the output. It is never loaded into the FPGA and runs only in a simulator:»
+
+```
+`timescale 1ns/1ps
+module flash_test;
+  reg clk = 0, rst = 1, go = 0;
+  wire light;
+  integer lit = 0;
+
+  flash #(.ON(3), .OFF(2)) dut (.clk(clk), .rst(rst), .go(go), .light(light));
+
+  always #5 clk = ~clk;
+
+  initial begin
+    $display("%0d ns  light %b", $time, light);
+    repeat (2) @(posedge clk);
+    @(negedge clk);
+    rst = 0;
+    go  = 1;
+    repeat (7) begin
+      @(negedge clk);
+      go = 0;
+      if (light) lit = lit + 1;
+      $display("%0d ns  light %b", $time, light);
+    end
+    if (lit == 3) $display("OK");
+    else          $display("ERROR: %0d beats", lit);
+    $finish;
+  end
+endmodule
+```
+
+```
+0 ns  light x
+30 ns  light 1
+40 ns  light 1
+50 ns  light 1
+60 ns  light 0
+70 ns  light 0
+80 ns  light 0
+90 ns  light 0
+OK
+```
+
+- «`#5` “5 zaman birimi bekle” demektir; birimi ilk satır söyler (1 ns). Vuruş 10 ns sürer. `initial` bir kez çalışır.¦`#5` means “wait 5 units of time”; the first line gives the unit (1 ns). One beat lasts 10 ns. `initial` runs once.»
+- «İlk satırdaki `x`, sıfırlamadan önce çıkışın gerçekten bilinmediğini gösterir. Bu bir hata değil, dürüst bir yanıttır.¦The `x` in the first line shows that the output is really unknown before the reset. It is not a fault but an honest answer.»
+- «Girişler **düşen** kenarda değişir ki yükselen kenarda durulmuş olsunlar; yoksa düzenekle modül arasında yarış başlar.¦The inputs change at the **falling** edge, so that they are settled at the rising one; otherwise the bench and the module would race.»
+- «Düzenek sonucu kendisi yargılar (`OK`). Dalga çizgilerine gözle bakmak iyidir, ama yüzüncü denemede kimse dikkatli bakmaz.¦The bench judges the result itself (`OK`). Looking at waveforms is good, but nobody looks carefully the hundredth time.»
+
+«Aynı makineyi Uno'da vuruş vuruş yürütelim. **D2** `go` girişidir, ışık D13'tedir; her vuruş 200 ms sürer.¦Let us run the same machine beat by beat on the Uno. **D2** is the input `go`, the light is on D13; every beat lasts 200 ms.»
+
+:::run D2
+enum State : byte { WAIT, SHINE, REST };
+const char *const NAMES[] = {"WAIT ", "SHINE", "REST "};
+const byte ON = 3, OFF = 2;
+
+State state = WAIT;
+byte left = 0;
+bool light = false;
+
+void beat(bool go) {
+  State nextState = state;                 // «sağ taraflar eski değerlerle¦right sides use the old values»
+  byte nextLeft = left - 1;
+  bool nextLight = light;
+  switch (state) {
+    case WAIT:  if (go)        { nextState = SHINE; nextLight = true;  nextLeft = ON - 1; }  break;
+    case SHINE: if (left == 0) { nextState = REST;  nextLight = false; nextLeft = OFF - 1; } break;
+    case REST:  if (left == 0) { nextState = WAIT; } break;
+  }
+  state = nextState;                       // «saat vuruşu¦the beat of the clock»
+  left = nextLeft;
+  light = nextLight;
+}
+
+void setup() {
+  Serial.begin(9600);
+  pinMode(2, INPUT_PULLUP);
+  pinMode(13, OUTPUT);
+}
+
+void loop() {
+  static unsigned int n = 0;
+  bool go = digitalRead(2) == LOW || n == 2;   // «üçüncü vuruşta kendisi de ister¦the third beat asks by itself»
+  beat(go);
+  digitalWrite(13, light);
+  Serial.print(n++);
+  Serial.print(F("  go "));
+  Serial.print(go);
+  Serial.print(F("  "));
+  Serial.print(NAMES[state]);
+  Serial.println(light ? F("  ###") : F("  ."));
+  delay(200);
+}
+:::
+:::end
+
+:::deep «Metinden çipe; ve öteki lehçeler¦From text to chip, and the other dialects»
+1. «**Benzetim:** düzenek geçene kadar çip bekler. Açık kaynaklı Icarus Verilog'da iki komuttur: `iverilog -o t flash.v flash_test.v`, sonra `vvp t`.¦**Simulation:** the chip waits until the bench passes. With the open-source Icarus Verilog this takes two commands: `iverilog -o t flash.v flash_test.v`, then `vvp t`.»
+2. «**Sentez:** metin tablo (LUT) ve flip-flop'lara çevrilir (örnek araç: Yosys). `#5`, `$display` gibi satırların donanımda karşılığı yoktur.¦**Synthesis:** the text becomes tables (LUTs) and flip-flops (example tool: Yosys). Lines such as `#5` and `$display` have no counterpart in hardware.»
+3. «**Yerleştirme ve yol çizme:** her parçaya çipte bir yer, her tele bir yol bulunur (nextpnr). Araç, devrenin en yüksek saatini de bildirir.¦**Place and route:** every part gets a place on the chip and every wire a path (nextpnr). The tool also reports the highest clock of the circuit.»
+4. «**Yükleme:** sonuç bir bit dosyasıdır (icepack) ve karta yazılır (iceprog).¦**Loading:** the result is a file of bits (icepack) that is written to the board (iceprog).»
+
+«Modülün bacağını çipin hangi ucuna bağlayacağını ayrı bir dosya söyler. 12 MHz osilatörlü iCEstick kartında saat 21, D1 LED'i 99 numaralı uçtadır:¦A separate file says which pin of the chip a contact of the module gets. On the iCEstick board with its 12 MHz oscillator the clock is on pin 21 and the LED D1 on pin 99:»
+
+```
+set_io clk 21
+set_io led 99
+```
+
+«Verilog'un son ayrı standardı IEEE 1364-2005'tir; 2009'dan beri **SystemVerilog** (IEEE 1800) içindedir. **VHDL** aynı işi başka bir yazımla yapar. SystemVerilog'da sık göreceğin farklar:¦The last separate Verilog standard is IEEE 1364-2005; since 2009 it is part of **SystemVerilog** (IEEE 1800). **VHDL** does the same job with another way of writing. Differences you will often see in SystemVerilog:»
+
+| Verilog | SystemVerilog | «Yararı¦What for» |
+|---|
+| `reg`, `wire` | `logic` | «`reg` adı yanıltır: saatsiz bir `always @*` içinde yazmaç kurmaz.¦The name `reg` misleads: inside an `always @*` without a clock it builds no register.» |
+| `always @(posedge clk)` | `always_ff @(posedge clk)` | «Niyeti yazar; araç da uymayanı bildirebilir.¦States the intention, so that a tool can report what does not fit.» |
+| `always @*` | `always_comb` | «Araya mandal girince araç uyarabilir.¦A tool can warn when a latch creeps in.» |
+| `localparam` | `enum` | «Durum adları bir tür olur; benzetici numara yerine ad gösterir.¦State names become a type; the simulator shows names instead of numbers.» |
+
+- «**Adlar:** kısa bir ek, sinyalin ne olduğunu söyler. Örneğin giriş için `_i`, çıkış için `_o`, sıfırda etkin olan için `_n`. Hangi kuralı seçtiğin değil, her yerde aynı olması önemlidir.¦**Names:** a short ending tells what a signal is, for example `_i` for an input, `_o` for an output, `_n` for one that is active at zero. It matters less which rule you choose than that it is the same everywhere.»
+- «**`inout`**, `input` ve `output`un yanındaki üçüncü yöndür: aynı bacak bazen verir, bazen dinler ([I2C'nin](lesson:05-02-i2c) SDA teli gibi). Yalnız çipin dış bacaklarında kullan; içeride iki ayrı tel daha güvenlidir.¦**`inout`** is the third direction besides `input` and `output`: the same contact sometimes drives and sometimes listens (like the SDA wire of [I2C](lesson:05-02-i2c)). Use it only for the outer pins of the chip; inside, two separate wires are safer.»
+- «**`begin … end`:** tek satırlık `if` için bile yazmak, sonradan eklenen ikinci satırın dışarıda kalmasını önler.¦**`begin … end`:** writing it even for an `if` with one line keeps a second line, added later, from falling outside.»
+
+:::note
+«Bu derste ne denetlendi? Modülleri ve sınama düzeneğini, bu ders için yazılan küçük bir benzetici dersin metninden okuyup çalıştırdı; sonuçlar ayrıca yazılmış vuruş vuruş modellerle karşılaştırıldı. Yukarıdaki tablo ve çıktı oradan gelir. Icarus Verilog 13 modülleri uyarısız derledi ve düzenekten aynı satırları aldı (sonuna bir `$finish` bildirimi ekler). Yosys 0.72 modülleri iCE40 için sentezledi, istenmeyen mandal çıkmadı. FPGA'ya yüklenmedi.¦What was checked in this lesson? A small simulator written for it read the modules and the test bench from the text of the lesson and ran them; the results were compared with separately written beat-by-beat models. The table and the output above come from there. Icarus Verilog 13 built the modules without a warning and got the same lines from the test bench (it adds a message about `$finish` at the end). Yosys 0.72 synthesised the modules for the iCE40, and no unwanted latch appeared. They were not loaded into an FPGA.»
+:::
+
+«Modüllerin birbiriyle nasıl konuştuğu, bir sonraki derstedir: [Verilog modülleri birbirine bağlamak](lesson:11-13-verilog-interfaces).¦How modules talk to each other is the next lesson: [connecting Verilog modules](lesson:11-13-verilog-interfaces).»
+:::end
+
+:::sources
+- C. E. Cummings, *Nonblocking Assignments in Verilog Synthesis, Coding Styles That Kill!*, SNUG San Jose 2000, Rev 1.4, «bölüm 2–5, 8, 11 ve 14¦sections 2–5, 8, 11 and 14» <https://web.archive.org/web/20201211152526/http://www.sunburst-design.com/papers/CummingsSNUG2000SJ_NBA.pdf>
+- MIT OpenCourseWare, *6.111 Introductory Digital Systems Laboratory*, 2006, «ders 5: Simple Sequential Circuits and Verilog¦lecture 5: Simple Sequential Circuits and Verilog» <https://ocw.mit.edu/courses/6-111-introductory-digital-systems-laboratory-spring-2006/pages/lecture-notes/>
+- IEEE, *IEEE 1364-2005, Verilog Hardware Description Language*, «özet ve durum sayfası¦page with abstract and status» <https://standards.ieee.org/ieee/1364/3641/>
+- IEEE, *IEEE 1800, SystemVerilog*, «özet ve durum sayfası¦page with abstract and status» <https://standards.ieee.org/ieee/1800/7743/>
+- Icarus Verilog, *Getting Started With Icarus Verilog* <https://steveicarus.github.io/iverilog/usage/getting_started.html>
+- lowRISC, *Verilog Coding Style Guide*, «adlar, sıfırlama, birleşimsel bölümler¦naming, resets, combinational logic» <https://github.com/lowRISC/style-guides/blob/master/VerilogCodingStyle.md>
+- Arm, *AMBA AXI-Stream Protocol Specification*, IHI 0051B, 2021, «bölüm 2.8.2 (sıfırlamanın eşzamanlı bırakılması)¦section 2.8.2 (synchronous release of the reset)» <https://documentation-service.arm.com/static/64819f1516f0f201aa6b963c>
+- YosysHQ, *nextpnr README* («iCEstick için komutlar¦commands for the iCEstick») <https://github.com/YosysHQ/nextpnr/blob/master/README.md>
+- YosysHQ, *nextpnr iCE40 Architecture Documentation*, «PCF biçimi¦PCF format» <https://github.com/YosysHQ/nextpnr/blob/master/docs/ice40.md>
+- Lattice Semiconductor, *iCE40 LP/HX Family Data Sheet*, FPGA-DS-02029-4.3, «bölüm 3.1.1, Tablo 3.1¦section 3.1.1, table 3.1» <https://www.latticesemi.com/view_document?document_id=49312>
+- Lattice Semiconductor, *iCEstick Evaluation Kit User's Guide*, EB82, «Tablo 1 ve 12 MHz osilatör notu¦table 1 and the note on the 12 MHz oscillator» <https://www.latticesemi.com/view_document?document_id=50701>
+:::

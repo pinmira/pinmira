@@ -1,0 +1,317 @@
+track: connected
+title: «MQTT: ilan tahtası gibi haberleşmek¦MQTT: talking through a notice board»
+goal: «Yayın, abonelik ve konu fikrini anlatabilir, ölçüm ile komut için doğru güvence düzeyini (QoS) seçebilirsin.¦You can explain publishing, subscribing and topics, and choose the right quality of service (QoS) for readings and commands.»
+minutes: 16
+words: «Aracı (broker)¦Broker» = «İletileri alıp isteyenlere dağıtan sunucu¦The server that takes messages and hands them to whoever wants them»; «Konu (topic)¦Topic» = «İletinin rafı, örneğin ev/salon/sicaklik¦The shelf for a message, for example home/living/temp»; «Yayınlamak¦Publish» = «Bir konuya ileti bırakmak¦To leave a message on a topic»; «Abone olmak¦Subscribe» = «Bir konunun iletilerini istemek¦To ask for the messages of a topic»
+---
+«Okulda bir ilan tahtası var. Biri “sınav cuma günü” yazıp asar ve gider. Kimin okuyacağını bilmez, beklemez de. İlgilenen herkes gelip okur. MQTT böyle çalışır: ölçen kart yazıp gider, isteyen herkes okur. Tahtanın adı **aracıdır** (*broker*).¦There is a notice board at school. Somebody pins up “exam on Friday” and leaves. They do not know who will read it, and they do not wait. Everybody who cares comes and reads. MQTT works like that: the board that measures writes and leaves, and whoever wants to can read. The notice board is called the **broker**.»
+
+:::svg
+<svg viewBox="0 0 760 250"><rect x="300" y="80" width="160" height="90" rx="8" fill="var(--on)" stroke="var(--live)" stroke-width="1.5"/><text x="380" y="122" text-anchor="middle" fill="var(--ink)" font-size="17" font-weight="600">«Aracı¦Broker»</text><text x="380" y="141" text-anchor="middle" fill="var(--dim)" font-size="13">«konuya göre dağıtır¦sorts by topic»</text><rect x="20" y="30" width="140" height="56" rx="8" fill="var(--side)" stroke="var(--accent)" stroke-width="1.5"/><text x="90" y="55" text-anchor="middle" fill="var(--ink)" font-size="15" font-weight="600">«Termometre¦Thermometer»</text><text x="90" y="74" text-anchor="middle" fill="var(--dim)" font-size="13">«yayınlar¦publishes»</text><rect x="20" y="160" width="140" height="56" rx="8" fill="var(--side)" stroke="var(--accent)" stroke-width="1.5"/><text x="90" y="185" text-anchor="middle" fill="var(--ink)" font-size="15" font-weight="600">«Kapı¦Door»</text><text x="90" y="204" text-anchor="middle" fill="var(--dim)" font-size="13">«yayınlar¦publishes»</text><rect x="580" y="10" width="160" height="56" rx="8" fill="var(--side)" stroke="var(--good)" stroke-width="1.5"/><text x="660" y="35" text-anchor="middle" fill="var(--ink)" font-size="15" font-weight="600">«Telefon¦Phone»</text><text x="660" y="54" text-anchor="middle" fill="var(--dim)" font-size="13">«ev/# abonesi¦subscribes home/#»</text><rect x="580" y="95" width="160" height="56" rx="8" fill="var(--side)" stroke="var(--good)" stroke-width="1.5"/><text x="660" y="120" text-anchor="middle" fill="var(--ink)" font-size="15" font-weight="600">«Isıtıcı¦Heater»</text><text x="660" y="139" text-anchor="middle" fill="var(--dim)" font-size="13">«sıcaklık abonesi¦subscribes temp»</text><rect x="580" y="180" width="160" height="56" rx="8" fill="var(--side)" stroke="var(--good)" stroke-width="1.5"/><text x="660" y="205" text-anchor="middle" fill="var(--ink)" font-size="15" font-weight="600">«Alarm¦Alarm»</text><text x="660" y="224" text-anchor="middle" fill="var(--dim)" font-size="13">«kapı abonesi¦subscribes door»</text><path d="M164 58 290.3 102" stroke="var(--accent)" stroke-width="3" fill="none" stroke-linejoin="round"/><path d="M296 104L286 105.3L289 96.8Z" fill="var(--accent)"/><path d="M164 188 290.3 147.8" stroke="var(--bad)" stroke-width="3" fill="none" stroke-linejoin="round"/><path d="M296 146L288.8 153L286.1 144.4Z" fill="var(--bad)"/><text x="236" y="62" text-anchor="middle" fill="var(--ink)" font-size="13">«ev/salon/sicaklik¦home/living/temp»</text><text x="236" y="200" text-anchor="middle" fill="var(--ink)" font-size="13">«ev/kapi¦home/door»</text><path d="M464 104 570.7 46.8" stroke="var(--accent)" stroke-width="2.5" fill="none" stroke-linejoin="round"/><path d="M576 44L570.2 52.2L565.9 44.3Z" fill="var(--accent)"/><path d="M464 116 570 117.9" stroke="var(--accent)" stroke-width="2.5" fill="none" stroke-linejoin="round"/><path d="M576 118L566.9 122.3L567.1 113.3Z" fill="var(--accent)"/><path d="M464 146 570.7 201.2" stroke="var(--bad)" stroke-width="2.5" fill="none" stroke-linejoin="round"/><path d="M576 204L565.9 203.9L570.1 195.9Z" fill="var(--bad)"/><path d="M452 78 570.4 30.2" stroke="var(--bad)" stroke-width="2.5" fill="none" stroke-linejoin="round"/><path d="M576 28L569.3 35.5L566 27.2Z" fill="var(--bad)"/></svg>
+:::
+
+- «Termometre, telefonun var olduğunu bile bilmez. Yarın ikinci bir telefon eklersen termometrede hiçbir şey değişmez.¦The thermometer does not even know that the phone exists. If you add a second phone tomorrow, nothing changes in the thermometer.»
+- «Konular klasör gibi yazılır: `ev/salon/sicaklik`. `ev/#` aboneliği “ev'in altındaki her şey” demektir; `ev/+/sicaklik` ise “her odanın sıcaklığı”.¦Topics are written like folders: `home/living/temp`. Subscribing to `home/#` means “everything under home”; `home/+/temp` means “the temperature of every room”.»
+- «Bütün cihazlar aracıya **dışarı doğru** bağlanır. Bu yüzden modemde kapı açmak gerekmez.¦All devices connect **outward** to the broker. So you do not have to open a port in your router.»
+
+## «Ulaştığından emin olmak ister misin?¦Do you want to be sure it arrives?»
+«MQTT üç güvence düzeyi (QoS) sunar. **0:** at ve unut. **1:** “aldım” gelene kadar yinele; ama yinelenen ileti iki kez ulaşabilir. **2:** tam bir kez; bedeli dört pakettir.¦MQTT offers three levels of quality of service (QoS). **0:** throw and forget. **1:** repeat until “got it” comes back; but a repeated message can arrive twice. **2:** exactly once; the price is four packets.»
+
+:::svg
+<svg viewBox="0 0 760 248"><text x="130" y="24" text-anchor="middle" fill="var(--ink)" font-size="16" font-weight="600">QoS 0</text><text x="130" y="44" text-anchor="middle" fill="var(--dim)" font-size="13">«en çok bir kez¦at most once»</text><path d="M40 56 40 215" stroke="var(--dim)" stroke-width="2" fill="none" stroke-linejoin="round"/><path d="M220 56 220 215" stroke="var(--dim)" stroke-width="2" fill="none" stroke-linejoin="round"/><path d="M44 82 210 82" stroke="var(--accent)" stroke-width="2.5" fill="none" stroke-linejoin="round"/><path d="M216 82L207 86.5L207 77.5Z" fill="var(--accent)"/><text x="130" y="75" text-anchor="middle" fill="var(--ink)" font-size="13">PUBLISH</text><text x="130" y="236" text-anchor="middle" fill="var(--ink)" font-size="14">«kaybolabilir¦may get lost»</text><text x="380" y="24" text-anchor="middle" fill="var(--ink)" font-size="16" font-weight="600">QoS 1</text><text x="380" y="44" text-anchor="middle" fill="var(--dim)" font-size="13">«en az bir kez¦at least once»</text><path d="M290 56 290 215" stroke="var(--dim)" stroke-width="2" fill="none" stroke-linejoin="round"/><path d="M470 56 470 215" stroke="var(--dim)" stroke-width="2" fill="none" stroke-linejoin="round"/><path d="M294 82 460 82" stroke="var(--accent)" stroke-width="2.5" fill="none" stroke-linejoin="round"/><path d="M466 82L457 86.5L457 77.5Z" fill="var(--accent)"/><text x="380" y="75" text-anchor="middle" fill="var(--ink)" font-size="13">PUBLISH</text><path d="M466 120 300 120" stroke="var(--good)" stroke-width="2.5" fill="none" stroke-linejoin="round"/><path d="M294 120L303 115.5L303 124.5Z" fill="var(--good)"/><text x="380" y="113" text-anchor="middle" fill="var(--ink)" font-size="13">PUBACK</text><text x="380" y="236" text-anchor="middle" fill="var(--ink)" font-size="14">«iki kez gelebilir¦may come twice»</text><text x="630" y="24" text-anchor="middle" fill="var(--ink)" font-size="16" font-weight="600">QoS 2</text><text x="630" y="44" text-anchor="middle" fill="var(--dim)" font-size="13">«tam bir kez¦exactly once»</text><path d="M540 56 540 215" stroke="var(--dim)" stroke-width="2" fill="none" stroke-linejoin="round"/><path d="M720 56 720 215" stroke="var(--dim)" stroke-width="2" fill="none" stroke-linejoin="round"/><path d="M544 82 710 82" stroke="var(--accent)" stroke-width="2.5" fill="none" stroke-linejoin="round"/><path d="M716 82L707 86.5L707 77.5Z" fill="var(--accent)"/><text x="630" y="75" text-anchor="middle" fill="var(--ink)" font-size="13">PUBLISH</text><path d="M716 120 550 120" stroke="var(--good)" stroke-width="2.5" fill="none" stroke-linejoin="round"/><path d="M544 120L553 115.5L553 124.5Z" fill="var(--good)"/><text x="630" y="113" text-anchor="middle" fill="var(--ink)" font-size="13">PUBREC</text><path d="M544 158 710 158" stroke="var(--accent)" stroke-width="2.5" fill="none" stroke-linejoin="round"/><path d="M716 158L707 162.5L707 153.5Z" fill="var(--accent)"/><text x="630" y="151" text-anchor="middle" fill="var(--ink)" font-size="13">PUBREL</text><path d="M716 196 550 196" stroke="var(--good)" stroke-width="2.5" fill="none" stroke-linejoin="round"/><path d="M544 196L553 191.5L553 200.5Z" fill="var(--good)"/><text x="630" y="189" text-anchor="middle" fill="var(--ink)" font-size="13">PUBCOMP</text><text x="630" y="236" text-anchor="middle" fill="var(--ink)" font-size="14">«4 paket sürer¦takes 4 packets»</text></svg>
+:::
+
+## «Dene: üç düzeyi yarıştır¦Try it: race the three levels»
+«Program her düzeyle 20 ileti yollar. **A0** paketlerin kaybolma olasılığıdır. Kaçı ulaştı, kaçı iki kez geldi, kaç paket harcandı?¦The program sends 20 messages with each level. **A0** is the chance that a packet is lost. How many arrive, how many come twice, how many packets are used?»
+
+:::run A0
+int «paket¦packets», «varan¦arrived», «kopya¦duplicates»;
+
+bool «gecti¦passes»() {                          // «paket hattan geçti mi?¦did the packet get through?»
+  «paket¦packets»++;
+  return random(100) >= map(analogRead(A0), 0, 1023, 0, 60);
+}
+
+void «yolla0¦sendQos0»() { if («gecti¦passes»()) «varan¦arrived»++; }  // PUBLISH
+
+void «yolla1¦sendQos1»() {                         // «PUBACK gelene kadar yinele¦repeat until PUBACK arrives»
+  bool «aldi¦received» = false;
+  for (;;) {
+    if (!«gecti¦passes»()) continue;             // «PUBLISH kayboldu, süre dolar, yeniden¦PUBLISH lost, time runs out, again»
+    if («aldi¦received») «kopya¦duplicates»++; else «varan¦arrived»++;    // «alıcı yineleneni ayıramaz¦the receiver cannot tell a repeat»
+    «aldi¦received» = true;
+    if («gecti¦passes»()) return;                // PUBACK
+  }
+}
+
+void «yolla2¦sendQos2»() {
+  bool «kayitli¦known» = false;                 // «alıcı, ileti numarasını saklar¦the receiver remembers the number of the message»
+  for (;;) {
+    if (!«gecti¦passes»()) continue;             // PUBLISH
+    if (!«kayitli¦known») { «varan¦arrived»++; «kayitli¦known» = true; }   // «aynı numara yine gelirse sayılmaz¦the same number again does not count»
+    if («gecti¦passes»()) break;                 // PUBREC
+  }
+  while (!(«gecti¦passes»() && «gecti¦passes»())) {}      // PUBREL, PUBCOMP: «numarayı artık unutabilirsin¦now you may forget the number»
+}
+
+void «yarisma¦race»(const char *«ad¦name», void (*«yolla¦sendOne»)()) {
+  «paket¦packets» = «varan¦arrived» = «kopya¦duplicates» = 0;
+  for (int i = 0; i < 20; i++) «yolla¦sendOne»();
+  Serial.print(«ad¦name»);
+  Serial.print("  «varan¦arrived» ");   Serial.print(«varan¦arrived»);
+  Serial.print("/20   «kopya¦twice» "); Serial.print(«kopya¦duplicates»);
+  Serial.print("   «paket¦packets» ");  Serial.println(«paket¦packets»);
+}
+
+void setup() { Serial.begin(9600); }
+
+void loop() {
+  Serial.print("«kayip % ¦loss % »"); Serial.println(map(analogRead(A0), 0, 1023, 0, 60));
+  «yarisma¦race»("QoS 0", «yolla0¦sendQos0»);
+  «yarisma¦race»("QoS 1", «yolla1¦sendQos1»);
+  «yarisma¦race»("QoS 2", «yolla2¦sendQos2»);
+  Serial.println();
+  delay(1500);
+}
+:::
+
+:::task
+«Şu üç ileti için bir düzey seç ve nedenini yaz: her saniye gelen sıcaklık, “kapıyı kilitle” komutu, “sayacı bir artır” komutu.¦Choose a level for these three messages and write down why: a temperature every second, the command “lock the door”, the command “add one to the counter”.»
+:::
+
+## «Sık yapılan hatalar¦Common mistakes»
+| «Belirti¦What you see» | «Neden¦Reason» | «Çare¦Cure» |
+|---|
+| «İki kart sırayla bağlanıp kopuyor¦Two boards connect and drop in turn» | «İkisi de aynı istemci adını kullanıyor; aracı yenisi gelince eskisini atar¦Both use the same client name; the broker throws out the old one when the new one comes» | «Her karta kendi adını ver¦Give every board a name of its own» |
+| «Yayınlıyorum, abone hiçbir şey almıyor¦I publish, the subscriber gets nothing» | «Konular aynı değil: `Ev/` ile `ev/` ayrıdır, baştaki `/` da ayrı bir düzeydir¦The topics differ: `Home/` is not `home/`, and a leading `/` is a level of its own» | «Denerken `#` konusuna abone ol ve gelenlere bak¦While testing, subscribe to `#` and look at what arrives» |
+| «Kapı her yeniden bağlanışta açılıyor¦The door opens at every reconnect» | «Komut kalıcı ileti olarak yayınlanmış¦The command was published as a retained message» | «Komutu kalıcı yapma; eskisini aynı konuya boş kalıcı ileti yollayarak sil¦Never retain commands; delete the old one by sending an empty retained message to the topic» |
+| «Yeni açılan pano dakikalarca boş¦A new display stays empty for minutes» | «Durum iletisi kalıcı değil, sıradakini bekliyor¦The state is not retained, so it waits for the next one» | «Durum bilgisini kalıcı yayınla¦Publish states as retained» |
+| «Uzun iletinin yalnız başı işleniyor¦Only the start of a long message is handled» | «İstemci onu parça parça veriyor¦The client hands it over in pieces» | «Bütün uzunluk gelene kadar biriktir¦Collect until the full length is there» |
+
+:::quiz «Sıcaklık her saniye yayınlanıyor. Bir ileti kaybolsa ne yaparsın?¦The temperature is published every second. What do you do if one message is lost?»
+- [x] «Hiçbir şey; bir saniye sonra yenisi gelir, QoS 0 yeter.¦Nothing; a new one comes after a second, QoS 0 is enough.» => «Doğru. Yenisi gelince eskisinin değeri kalmaz.¦Right. When the new one arrives, the old one is worthless.»
+- [ ] «QoS 2 seçerim, veri değerlidir.¦Choose QoS 2, data is valuable.» => «Dört katı paket, daha geç ulaşan eski bir ölçüm için harcanır.¦Four times the packets for an old reading that arrives later.»
+- [ ] «Her iletiyi üç kez yollarım.¦Send every message three times.» => «Bu hattı doldurur ve alıcıda üç kopya üretir.¦That fills the line and makes three copies at the receiver.»
+:::
+
+:::quiz «“Işığı değiştir” komutu QoS 1 ile yollanıyor ve ışık bazen yanıp hemen sönüyor. Neden?¦The command “toggle the light” is sent with QoS 1, and sometimes the light goes on and off again at once. Why?»
+- [ ] «Aracı bozuktur.¦The broker is broken.» => «Aracı kurala uyuyor: QoS 1 “en az bir kez” demektir.¦The broker follows the rule: QoS 1 means “at least once”.»
+- [x] «Komut iki kez ulaşıyor.¦The command arrives twice.» => «Evet. Çözüm düzeyi yükseltmek değil, komutu “yak” ya da “söndür” diye yazmaktır; o zaman ikinci kopya zararsızdır.¦Yes. The cure is not a higher level, but to write the command as “on” or “off”; then a second copy does no harm.»
+- [ ] «Işık çok hızlıdır.¦The light is too fast.» => «Hız değil, aynı komutun iki kez işlenmesi sorundur.¦Not the speed is the problem, but that the same command is carried out twice.»
+:::
+
+## «Panoyu kim gösterir?¦Who shows the dashboard?»
+«İletiyi görmek için uygulama yazman gerekmez. **Gösterge panosu** programları (Node-RED Dashboard, Home Assistant gibi) aracıya abone olur; konuyu seçersin, karşına gösterge, düğme ve çizelge gelir. Aracıyı kendin kurmazsan bir bulut hizmeti kiralarsın: orada kartın bir kimliği ve anahtarı olur, veriler başkasının bilgisayarında durur.¦You need not write an app to see your messages. **Dashboard** programs (such as Node-RED Dashboard or Home Assistant) subscribe to the broker; you pick a topic and get a gauge, a button or a chart. If you do not run the broker yourself, you rent a cloud service: there your board has an identity and a key, and the data lie on somebody else's computer.»
+
+:::note
+«**Okulda ya da işyerinde bağlanmıyorsa** ağa da bak: güvenlik duvarı yalnız web kapılarını açık bırakmış olabilir. Ağ sorumlusundan şu kapıları iste: MQTT için TCP 1883, şifreli MQTT için TCP 8883, saat için UDP 123. Açılamıyorsa MQTT'yi WebSocket üzerinden 443 numaralı kapıdan geçiren bir aracı kullanılabilir.¦**If it does not connect at school or at work,** look at the network too: the firewall may leave only the web ports open. Ask the person in charge for these: TCP 1883 for MQTT, TCP 8883 for encrypted MQTT, UDP 123 for the time. If that is impossible, a broker that carries MQTT over WebSocket on port 443 can help.»
+:::
+
+## «Kısaca¦In short»
+- «Yayınlayan ve okuyan birbirini tanımaz; ikisi de yalnız aracıyı tanır.¦Publisher and reader do not know each other; both know only the broker.»
+- «Konu, iletinin rafıdır. `+` tek düzeyin, `#` geri kalan her şeyin yerine geçer.¦The topic is the shelf of a message. `+` stands for one level, `#` for everything that follows.»
+- «QoS 0 kaybolabilir, QoS 1 yinelenebilir, QoS 2 pahalıdır.¦QoS 0 may be lost, QoS 1 may come twice, QoS 2 is expensive.»
+- «Komutu “değiştir” diye değil, “aç” ya da “kapat” diye yaz.¦Write commands as “on” or “off”, not as “toggle”.»
+- «Durum kalıcı olabilir, komut asla.¦States may be retained, commands never.»
+
+«Python mu yazıyorsun? Aynı konu MicroPython ile: [Ağa çıkmak: WiFi, web, MQTT ve saat](lesson:14-10-network).¦Do you write Python? The same subject in MicroPython: [Going online: WiFi, web, MQTT and the time](lesson:14-10-network).»
+
+:::deep «QoS neyi güvence altına alır, neyi almaz?¦What QoS guarantees, and what it does not»
+«**Güvence bacak bacaktır.** QoS yalnız iki uç arasında geçerlidir: yayınlayan → aracı ve aracı → abone. İkinci bacakta düzey, yayının ve aboneliğin düzeylerinden **küçük olanıdır**. PUBACK “abone aldı” demez, “aracı devraldı” der.¦**The guarantee holds per leg.** QoS applies between two ends only: publisher → broker, and broker → subscriber. On the second leg the level is the **smaller** of the published and the subscribed one. PUBACK does not say “the subscriber has it”, it says “the broker has taken over”.»
+
+:::math
+«p: bir paketin kaybolma olasılığı¦p: chance that one packet is lost»
+«QoS 0:   varma olasılığı = 1 − p¦QoS 0:   chance of arrival = 1 − p»
+«QoS 1:   ortalama PUBLISH sayısı = 1 / (1 − p)²          ort. kopya = p / (1 − p)¦QoS 1:   mean number of PUBLISH = 1 / (1 − p)²          mean duplicates = p / (1 − p)»
+«p = 0,3:   varan 14/20          PUBLISH 2,04 / ileti          kopya 0,43 / ileti ≈ 8,6 / 20¦p = 0.3:   arrived 14/20          PUBLISH 2.04 / message          duplicates 0.43 / message ≈ 8.6 / 20»
+:::
+
+- «Modeldeki yüksek kayıp yalnız fikir verir: gerçekte altta TCP vardır ve tek tek paketleri zaten yineler. QoS, **bağlantı koptuğunda** yarım kalan iletiler için gerekir.¦The high loss in the model only shows the idea: in reality TCP lies below and already repeats single packets. QoS is needed for messages that were under way **when the connection broke**.»
+- «MQTT 5'te istemci, onaylanmamış iletileri yalnız **yeniden bağlanınca** ve oturumu sürüyorsa yollar; bağlantı sürerken yinelemek yasaktır. ESP-MQTT ise 3.1.1 kullanırken onaysız iletiyi bağlantı sürerken de yineler; yani alıcın kopyaya her zaman hazır olmalıdır.¦In MQTT 5 a client resends unacknowledged messages only **after reconnecting** to a session that still exists; repeating them while the connection lasts is not allowed. ESP-MQTT with 3.1.1, however, does repeat them during the connection; so your receiver must always be ready for duplicates.»
+- «Uygulamada en sağlam yol: QoS 1 + yinelenince zararı olmayan (idempotent) ileti. Mutlak değer yolla (“21,5”, “aç”), fark yollama (“+1”, “değiştir”).¦The most robust way in practice: QoS 1 plus messages that do no harm when repeated (idempotent). Send absolute values (“21.5”, “on”), not differences (“+1”, “toggle”).»
+
+:::math
+«PUBLISH (3.1.1, QoS 0):   2 + 2 + konu + veri¦PUBLISH (3.1.1, QoS 0):   2 + 2 + topic + data»
+«“ev/salon/sicaklik” (17) + “21.5” (4)   →   25 bayt¦“home/living/temp” (16) + “21.5” (4)   →   24 bytes»
+:::
+:::end
+
+:::deep «Vasiyet, kalıcı ileti, canlılık ve gerçek kod¦Last will, retained messages, keep alive and real code»
+- «**Vasiyet (Last Will):** kart bağlanırken aracıya “ben kaybolursam şunu yayınla” der. Kart sessizce ölürse aracı `cevrimdisi` iletisini onun yerine yayınlar.¦**Last Will:** when connecting, the board tells the broker “if I vanish, publish this”. If the board dies silently, the broker publishes `offline` in its place.»
+- «**Kalıcı ileti (retained):** aracı konunun son iletisini saklar, yeni abone onu hemen alır. Durum bilgisi için doğru, komut için **tehlikelidir**: “kapıyı aç” saklanırsa her yeniden bağlanan kapı açılır.¦**Retained message:** the broker keeps the last message of the topic and gives it to every new subscriber at once. Right for states, **dangerous** for commands: if “open the door” is retained, every door that reconnects opens.»
+- «**Keep Alive:** kart bu süre boyunca susarsa PINGREQ yollar. Aracı, sürenin **1,5 katı** boyunca hiçbir şey duymazsa bağlantıyı kapatır ve vasiyeti yayınlar. 60 s seçersen ölen bir kart en geç 90 s sonra fark edilir.¦**Keep Alive:** if the board has nothing to say for this time, it sends PINGREQ. If the broker hears nothing for **1.5 times** as long, it closes the connection and publishes the will. With 60 s, a dead board is noticed after 90 s at the latest.»
+
+```
+// ESP32 (Arduino-ESP32 4.0.0)
+#include <WiFi.h>
+#include <mqtt_client.h>                                 // «ESP-IDF'in kendi istemcisi: QoS 0, 1, 2¦the client of ESP-IDF itself: QoS 0, 1, 2»
+esp_mqtt_client_handle_t «istemci¦client»;
+volatile bool «hazir¦ready» = false;
+
+void «olay¦onEvent»(void *, esp_event_base_t, int32_t id, void *«veri¦data») {
+  auto e = (esp_mqtt_event_handle_t)«veri¦data»;
+  if (id == MQTT_EVENT_CONNECTED) {
+    «hazir¦ready» = true;
+    esp_mqtt_client_publish(«istemci¦client», "home/board1/state", "online", 0, 1, 1);   // QoS 1, retained
+    esp_mqtt_client_subscribe(«istemci¦client», "home/board1/led/set", 1);
+  } else if (id == MQTT_EVENT_DISCONNECTED) «hazir¦ready» = false;
+  else if (id == MQTT_EVENT_DATA) {                      // «veri sonunda 0 yoktur: uzunluğa bak¦no 0 at the end of the data: use the length»
+    digitalWrite(2, e->data_len == 2 && !memcmp(e->data, "on", 2));
+  }
+}
+
+void setup() {
+  Serial.begin(115200);
+  pinMode(2, OUTPUT);
+  WiFi.begin("network-name", "password");
+  while (WiFi.status() != WL_CONNECTED) delay(200);
+
+  esp_mqtt_client_config_t «ayar¦config» = {};
+  «ayar¦config».broker.address.uri = "mqtt://192.168.1.10:1883";  // «evde deneme; dışarıya: mqtts:// ve 8883¦test at home; outside: mqtts:// and 8883»
+  «ayar¦config».session.keepalive = 60;
+  «ayar¦config».session.last_will.topic = "home/board1/state";
+  «ayar¦config».session.last_will.msg = "offline";
+  «ayar¦config».session.last_will.qos = 1;
+  «ayar¦config».session.last_will.retain = 1;
+  «istemci¦client» = esp_mqtt_client_init(&«ayar¦config»);
+  esp_mqtt_client_register_event(«istemci¦client», MQTT_EVENT_ANY, «olay¦onEvent», nullptr);
+  esp_mqtt_client_start(«istemci¦client»);                        // «kendi görevinde çalışır, kopunca kendisi bağlanır¦runs in its own task and reconnects by itself»
+}
+
+void loop() {
+  if («hazir¦ready») {
+    char s[12];
+    snprintf(s, sizeof s, "%.1f", temperatureRead());
+    esp_mqtt_client_publish(«istemci¦client», "home/board1/temp", s, 0, 0, 0);
+  }
+  delay(5000);
+}
+```
+
+«Bu dersteki ESP32 programları Arduino-ESP32 4.0.0 için derlendi, ama gerçek kartta denenmedi.¦The ESP32 programs in this lesson were compiled for Arduino-ESP32 4.0.0, but not tried on a real board.»
+
+- «**Konu düzeni:** `yer/cihaz/ne` ve komutlar için ayrı `/set` dalı. Cihaz yalnız kendi `/set` konusuna abone olur; durumunu ayrı konudan bildirir. Böylece “istenen” ile “gerçekleşen” karışmaz.¦**Order of topics:** `place/device/what`, and a separate `/set` branch for commands. A device subscribes only to its own `/set` and reports its state on another topic. So “wanted” and “actual” do not get mixed up.»
+- «**Güvenlik:** 1883 numaralı kapı şifresizdir: ağı dinleyen, iletileri de parolayı da okur. Aracı parola da istemiyorsa ona ulaşan herkes her konuyu okuyup yazabilir. Her cihaza ayrı kullanıcı, konu bazında yetki (ACL) ve [TLS](lesson:10-06-tls) kullan.¦**Security:** port 1883 is not encrypted: whoever listens on the network reads the messages and the password. If the broker does not even ask for a password, anyone who can reach it can read and write every topic. Give every device its own user, permissions per topic (ACL) and [TLS](lesson:10-06-tls).»
+:::end
+
+:::deep «Uyuyan karta komut: oturum¦A command for a sleeping board: the session»
+«Pilli bir kart 15 dakikada bir uyanıyor. Sen ona 10.05'te `led/set` = `on` yolluyorsun, kart ise 10.15'te bağlanacak. Komut nerede bekler? Yanıt, kartın bağlanırken verdiği tek bir bite bağlıdır: **temiz oturum** (*clean session*).¦A battery board wakes up every 15 minutes. You send `led/set` = `on` at 10:05, but the board will connect at 10:15. Where does the command wait? That depends on one single bit which the board sends when connecting: **clean session**.»
+
+:::svg
+<svg viewBox="0 0 760 300"><text x="20" y="24" fill="var(--ink)" font-size="15" font-weight="600">«Temiz oturum = 1¦Clean session = 1»</text><text x="20" y="164" fill="var(--ink)" font-size="15" font-weight="600">«Temiz oturum = 0¦Clean session = 0»</text><text x="90" y="66" text-anchor="end" fill="var(--dim)" font-size="13">«aracı¦broker»</text><text x="90" y="116" text-anchor="end" fill="var(--dim)" font-size="13">«kart¦board»</text><path d="M100 62L740 62" stroke="var(--dim)" stroke-width="2" fill="none" stroke-linejoin="round" stroke-linecap="round"/><path d="M100 112L130 112" stroke="var(--line)" stroke-width="2" fill="none" stroke-linejoin="round" stroke-linecap="round"/><path d="M190 112L340 112" stroke="var(--line)" stroke-width="2" fill="none" stroke-linejoin="round" stroke-linecap="round"/><path d="M450 112L600 112" stroke="var(--line)" stroke-width="2" fill="none" stroke-linejoin="round" stroke-linecap="round"/><path d="M660 112L740 112" stroke="var(--line)" stroke-width="2" fill="none" stroke-linejoin="round" stroke-linecap="round"/><rect x="130" y="100" width="60" height="24" rx="4" fill="var(--accent)" stroke="var(--accent)" stroke-width="1.5"/><rect x="600" y="100" width="60" height="24" rx="4" fill="var(--accent)" stroke="var(--accent)" stroke-width="1.5"/><text x="160" y="117" text-anchor="middle" fill="var(--accent-ink)" font-size="13" font-weight="600">«10.00¦10:00»</text><text x="630" y="117" text-anchor="middle" fill="var(--accent-ink)" font-size="13" font-weight="600">«10.15¦10:15»</text><text x="395" y="117" text-anchor="middle" fill="var(--dim)" font-size="13">«uyuyor¦asleep»</text><path d="M310 32L310 56" stroke="var(--live)" stroke-width="2.5" fill="none" stroke-linejoin="round" stroke-linecap="round"/><path d="M306.16 48.98L310 56L313.84 48.98" stroke="var(--live)" stroke-width="2.5" fill="none" stroke-linejoin="round" stroke-linecap="round"/><text x="322" y="46" fill="var(--ink)" font-size="13">«10.05 komut: “on”¦10:05 command: “on”»</text><path d="M336 56L348 68" stroke="var(--bad)" stroke-width="3" fill="none" stroke-linejoin="round" stroke-linecap="round"/><path d="M348 56L336 68" stroke="var(--bad)" stroke-width="3" fill="none" stroke-linejoin="round" stroke-linecap="round"/><text x="360" y="84" fill="var(--bad)" font-size="13">«abone yok: komut kaybolur¦no subscriber: the command is lost»</text><text x="90" y="206" text-anchor="end" fill="var(--dim)" font-size="13">«aracı¦broker»</text><text x="90" y="256" text-anchor="end" fill="var(--dim)" font-size="13">«kart¦board»</text><path d="M100 202L740 202" stroke="var(--dim)" stroke-width="2" fill="none" stroke-linejoin="round" stroke-linecap="round"/><path d="M100 252L130 252" stroke="var(--line)" stroke-width="2" fill="none" stroke-linejoin="round" stroke-linecap="round"/><path d="M190 252L340 252" stroke="var(--line)" stroke-width="2" fill="none" stroke-linejoin="round" stroke-linecap="round"/><path d="M450 252L600 252" stroke="var(--line)" stroke-width="2" fill="none" stroke-linejoin="round" stroke-linecap="round"/><path d="M660 252L740 252" stroke="var(--line)" stroke-width="2" fill="none" stroke-linejoin="round" stroke-linecap="round"/><rect x="130" y="240" width="60" height="24" rx="4" fill="var(--accent)" stroke="var(--accent)" stroke-width="1.5"/><rect x="600" y="240" width="60" height="24" rx="4" fill="var(--accent)" stroke="var(--accent)" stroke-width="1.5"/><text x="160" y="257" text-anchor="middle" fill="var(--accent-ink)" font-size="13" font-weight="600">«10.00¦10:00»</text><text x="630" y="257" text-anchor="middle" fill="var(--accent-ink)" font-size="13" font-weight="600">«10.15¦10:15»</text><text x="395" y="257" text-anchor="middle" fill="var(--dim)" font-size="13">«uyuyor¦asleep»</text><path d="M310 172L310 196" stroke="var(--live)" stroke-width="2.5" fill="none" stroke-linejoin="round" stroke-linecap="round"/><path d="M306.16 188.98L310 196L313.84 188.98" stroke="var(--live)" stroke-width="2.5" fill="none" stroke-linejoin="round" stroke-linecap="round"/><text x="322" y="186" fill="var(--ink)" font-size="13">«10.05 komut: “on”¦10:05 command: “on”»</text><rect x="340" y="194" width="260" height="16" rx="4" fill="var(--live)" stroke="var(--live)" stroke-width="1.5" fill-opacity="0.35"/><text x="470" y="228" text-anchor="middle" fill="var(--dim)" font-size="13">«kuyrukta bekler¦waits in the queue»</text><path d="M630 206L630 236" stroke="var(--good)" stroke-width="2.5" fill="none" stroke-linejoin="round" stroke-linecap="round"/><path d="M626.16 228.98L630 236L633.84 228.98" stroke="var(--good)" stroke-width="2.5" fill="none" stroke-linejoin="round" stroke-linecap="round"/><text x="646" y="228" fill="var(--good)" font-size="13">«“on” geldi¦“on” arrives»</text></svg>
+:::
+
+- «**Temiz oturum = 1** (ESP-MQTT'de varsayılan): kopunca aracı aboneliklerini de unutur. Arada gelen komut kaybolur; kart her bağlanışta yeniden abone olur.¦**Clean session = 1** (the default in ESP-MQTT): after the disconnect the broker forgets even the subscriptions. A command that comes in between is lost, and the board subscribes again at every connection.»
+- «**Temiz oturum = 0:** aracı aboneliği saklar ve QoS 1 ile 2 iletilerini kuyruğa koyar. Üç koşulu vardır: kart **hep aynı adla** bağlanmalı, abonelik ve yayın en az QoS 1 olmalı, aracı bu arada kapanmamalı (ya da kuyruğu diske yazmalı).¦**Clean session = 0:** the broker keeps the subscription and queues messages with QoS 1 and 2. There are three conditions: the board must connect with **the same name every time**, subscription and publication need at least QoS 1, and the broker must not go down meanwhile (or must write its queue to disk).»
+- «**MQTT 5'te bu bit ikiye bölündü.** *Clean Start* yalnız eski oturumun atılıp atılmayacağını söyler; oturumun bağlantı koptuktan sonra kaç saniye yaşayacağını *Session Expiry Interval* belirler. Onu yazmazsan 0 sayılır ve oturum bağlantıyla birlikte biter: Clean Start = 0 tek başına komutu bekletmez.¦**MQTT 5 splits this bit in two.** *Clean Start* only says whether an old session is thrown away; *Session Expiry Interval* says how many seconds the session lives on after the connection ends. If you leave it out it counts as 0, and the session ends with the connection: Clean Start = 0 alone does not keep the command waiting.»
+- «**Bayat komut tehlikesi.** Kart üç gün kapalı kalırsa kuyruktaki eski “aç” komutunu da alır. MQTT 5'te iletiye son kullanma süresi verilir (*Message Expiry Interval*). 3.1.1'de iletinin içine zaman koyarsın, kart eskisini atar ([kartın saati](lesson:10-05-time)).¦**The danger of stale commands.** If the board is off for three days, it still gets the old “on” from the queue. MQTT 5 can give a message an expiry time (*Message Expiry Interval*). With 3.1.1 you put the time into the message and the board drops old ones ([the clock of a board](lesson:10-05-time)).»
+
+```
+// ESP32 (Arduino-ESP32 4.0.0)
+#include <mqtt_client.h>
+esp_mqtt_client_handle_t «baglan¦makeClient»(const char *«ad¦name», const char *«parola¦password») {
+  esp_mqtt_client_config_t «ayar¦config» = {};
+  «ayar¦config».broker.address.uri = "mqtt://192.168.1.10:1883";
+  «ayar¦config».credentials.username = «ad¦name»;
+  «ayar¦config».credentials.client_id = «ad¦name»;                       // «her cihazda başka, ama hep aynı¦different on every device, but always the same»
+  «ayar¦config».credentials.authentication.password = «parola¦password»;
+  «ayar¦config».session.disable_clean_session = true;             // «temiz oturum = 0: ben yokken gelenleri sakla¦clean session = 0: keep what comes while I am away»
+  return esp_mqtt_client_init(&«ayar¦config»);
+}
+```
+
+«Arduino-ESP32 4.0.0'ın hazır paketi MQTT 3.1.1 ile derlenmiştir; MQTT 5 için çekirdeği bu seçenekle yeniden derlemek gerekir. **Sözün özü:** seyrek uyanan kartta komutu kuyruğa güvenerek değil, *istenen durum* konusuna kalıcı yazarak vermek çoğu zaman daha sağlamdır: `istenen = 21 °C` iki kez okunsa da zararsızdır.¦The ready-made package of Arduino-ESP32 4.0.0 is compiled with MQTT 3.1.1; for MQTT 5 the core has to be rebuilt with that option. **In practice:** for a board that seldom wakes up it is often more robust to write the *wanted state* as a retained message than to rely on the queue: `wanted = 21 °C` does no harm if it is read twice.»
+:::end
+
+:::deep «Baştan sona örnek: kendi aracın ve hattaki baytlar¦A full example: your own broker, and the bytes on the line»
+«Denemek için herkese açık bir aracı gerekmez; oraya yazdığını herkes okur. Bilgisayarına Eclipse Mosquitto gibi açık kaynaklı bir aracı kur. Sürüm 2.0'dan beri, ayar dosyası yoksa yalnız **aynı bilgisayardan** gelen bağlantıyı kabul eder; kartın ulaşması için kapıyı sen, parolayla açarsın:¦You do not need a public broker for trying things out; everybody can read what you write there. Install an open source broker such as Eclipse Mosquitto on your computer. Since version 2.0 it accepts only connections **from the same computer** if there is no settings file; for the board you open the door yourself, with a password:»
+
+```
+# mosquitto.conf
+listener 1883
+password_file /etc/mosquitto/passwd
+acl_file /etc/mosquitto/acl
+
+# acl: «her cihaz yalnız kendi dalında¦every device only in its own branch»
+pattern readwrite home/%u/#
+
+# «komut satırı¦command line»
+mosquitto_passwd -c /etc/mosquitto/passwd board1
+mosquitto_sub -h 192.168.1.10 -u board1 -P secret -t "home/board1/#" -v
+mosquitto_pub -h 192.168.1.10 -u board1 -P secret -t home/board1/led/set -m on -q 1
+```
+
+«`%u` kullanıcı adının yerine geçer: `board1` parolası çalınsa bile başka cihazın konusuna yazamaz. (Bu komutlar belgeden alındı; bu ders için çalıştırılmadı.) Şimdi hatta ne gittiğine bakalım. Konu `home/living/temp`, veri `21.5`, QoS 0:¦`%u` stands for the user name: even if the password of `board1` is stolen, it cannot write to topics of another device. (These commands come from the documentation; they were not run for this lesson.) Now look at what goes over the line. Topic `home/living/temp`, data `21.5`, QoS 0:»
+
+:::svg
+<svg viewBox="0 0 760 128"><rect x="32" y="40" width="60" height="40" rx="4" fill="var(--accent)" stroke="var(--accent)" stroke-width="1.5"/><text x="62" y="66" text-anchor="middle" fill="var(--accent-ink)" font-size="15" font-weight="600" font-family="Consolas, monospace">30</text><text x="62" y="102" text-anchor="middle" fill="var(--dim)" font-size="13">«tür¦kind»</text><rect x="116" y="40" width="60" height="40" rx="4" fill="var(--accent)" stroke="var(--accent)" stroke-width="1.5"/><text x="146" y="66" text-anchor="middle" fill="var(--accent-ink)" font-size="15" font-weight="600" font-family="Consolas, monospace">16</text><text x="146" y="102" text-anchor="middle" fill="var(--dim)" font-size="13">«uzunluk¦length»</text><rect x="200" y="40" width="100" height="40" rx="4" fill="var(--live)" stroke="var(--live)" stroke-width="1.5"/><text x="250" y="66" text-anchor="middle" fill="var(--accent-ink)" font-size="15" font-weight="600" font-family="Consolas, monospace">00 10</text><text x="250" y="102" text-anchor="middle" fill="var(--dim)" font-size="13">«konu boyu 16¦topic length 16»</text><rect x="324" y="40" width="270" height="40" rx="4" fill="var(--live)" stroke="var(--live)" stroke-width="1.5"/><text x="459" y="66" text-anchor="middle" fill="var(--accent-ink)" font-size="15" font-weight="600" font-family="Consolas, monospace">home/living/temp</text><text x="459" y="102" text-anchor="middle" fill="var(--dim)" font-size="13">«konu, 16 bayt¦topic, 16 bytes»</text><rect x="618" y="40" width="110" height="40" rx="4" fill="var(--good)" stroke="var(--good)" stroke-width="1.5"/><text x="673" y="66" text-anchor="middle" fill="var(--accent-ink)" font-size="15" font-weight="600" font-family="Consolas, monospace">21.5</text><text x="673" y="102" text-anchor="middle" fill="var(--dim)" font-size="13">«veri, 4 bayt¦data, 4 bytes»</text><text x="32" y="24" fill="var(--ink)" font-size="15" font-weight="600">«PUBLISH, 24 bayt¦PUBLISH, 24 bytes»</text></svg>
+:::
+
+«İlk bayt türü (3 = PUBLISH), QoS'u ve kalıcılığı taşır; ikinci bayt geri kalan uzunluktur: 2 + 16 + 4 = 22 = 0x16. 127'den uzun iletide uzunluk alanı bayt bayt büyür (en çok 4 bayt). Öteki paketler daha da küçüktür: PINGREQ ve PINGRESP 2, PUBACK 4 bayt.¦The first byte holds the kind (3 = PUBLISH), the QoS and the retain flag; the second is the length of the rest: 2 + 16 + 4 = 22 = 0x16. For messages longer than 127 the length field grows byte by byte (4 bytes at most). Other packets are even smaller: PINGREQ and PINGRESP 2 bytes, PUBACK 4.»
+
+| «Dakikada bir ölçüm, bir günde¦One reading per minute, in one day» | «ölçüm başına (IP baytı)¦per reading (IP bytes)» | «günde¦per day» |
+|---|
+| «HTTP, her seferinde yeni bağlantı¦HTTP, a new connection every time» | 796 | «1,15 MB¦1.15 MB» |
+| «HTTP, açık bağlantı¦HTTP, open connection» | 322 | 464 KB |
+| «MQTT QoS 1¦MQTT QoS 1» | (26 + 40) + (4 + 40) + 40 = 150 | 216 KB |
+| «MQTT QoS 0¦MQTT QoS 0» | (24 + 40) + 40 = 104 | 150 KB |
+
+«HTTP sayıları [IP, TCP ve HTTP](lesson:10-02-ip-tcp-http) dersindeki hesaptır. Şifreleme (TLS) her satıra ek bayt getirir. Görüldüğü gibi MQTT'de yükün çoğu artık iletinin kendisi değil, TCP/IP başlığıdır; daha da azaltmak için birkaç ölçümü tek iletide toplarsın.¦The HTTP numbers are the ones calculated in [IP, TCP and HTTP](lesson:10-02-ip-tcp-http). Encryption (TLS) adds bytes to every line. As you see, with MQTT most of the load is no longer the message but the TCP/IP headers; to save more, collect several readings in one message.»
+:::end
+
+:::deep «Alıştırmalar ve yanıtları¦Exercises and answers»
+«**Orta.** Bir kart sessizce ölürse bunu en geç 30 saniyede bilmek istiyorsun. Keep Alive kaç saniye olmalı? Kartın yollayacak başka sözü yoksa bu günde kaç bayt eder? (PINGREQ ve PINGRESP: 2'şer bayt + 40 başlık, bir TCP onayı daha 40.)¦**Medium.** If a board dies silently, you want to know within 30 seconds. How many seconds of Keep Alive do you need? If the board has nothing else to send, how many bytes is that per day? (PINGREQ and PINGRESP: 2 bytes each + 40 of headers, one more TCP acknowledgement 40.)»
+
+:::math
+«30 / 1,5 = 20 s          86 400 / 20 = 4320 kez/gün          4320 · (42 + 42 + 40) B ≈ 536 KB/gün¦30 / 1.5 = 20 s          86,400 / 20 = 4320 times/day          4320 · (42 + 42 + 40) B ≈ 536 KB/day»
+:::
+
+«Yanıt: çabuk haber almanın bedeli, tablodaki MQTT ölçümlerinin kendisinden büyüktür (QoS 1 satırının yaklaşık 2,5 katı). Üstelik telsiz her 20 saniyede bir uyanır. Gerçekten gereken süreyi seç; çoğu evde birkaç dakika yeter.¦Answer: quick news costs more than the MQTT readings in the table themselves (about 2.5 times the QoS 1 line). And the radio wakes up every 20 seconds. Choose the time you really need; in most homes a few minutes will do.»
+
+«**Zor.** Aracının kalbini yaz: bir abonelik süzgeci (`+` ve `#` içerebilir) bir konuya uyuyor mu? Kurallar: `+` tam bir düzeydir, `#` yalnız sonda olur ve üst düzeyi de kapsar (`home/#`, `home`'a da uyar), `$` ile başlayan konular baştaki jokerle eşleşmez.¦**Hard.** Write the heart of a broker: does a subscription filter (which may contain `+` and `#`) match a topic? The rules: `+` is exactly one level, `#` stands only at the end and includes the level above (`home/#` matches `home` too), and topics that begin with `$` do not match a wildcard at the start.»
+
+:::run
+bool «uyar¦matches»(const char *«suzgec¦filter», const char *«konu¦topic») {
+  if (*«konu¦topic» == '$' && (*«suzgec¦filter» == '+' || *«suzgec¦filter» == '#')) return false;
+  for (;;) {
+    if (*«suzgec¦filter» == '#') return true;                      // «geri kalan her şey¦everything that follows»
+    if (*«suzgec¦filter» == '+') {
+      «suzgec¦filter»++;
+      while (*«konu¦topic» && *«konu¦topic» != '/') «konu¦topic»++;               // «bir düzeyi atla¦skip one level»
+    } else {
+      while (*«suzgec¦filter» && *«suzgec¦filter» != '/' && *«suzgec¦filter» == *«konu¦topic») { «suzgec¦filter»++; «konu¦topic»++; }
+    }
+    if (!*«konu¦topic») return !*«suzgec¦filter» || !strcmp(«suzgec¦filter», "/#"); // «konu bitti: süzgeç de bitmiş olmalı¦end of the topic: the filter must end too»
+    if (*«suzgec¦filter» != '/' || *«konu¦topic» != '/') return false;     // «düzeyler farklı¦the levels differ»
+    «suzgec¦filter»++; «konu¦topic»++;
+  }
+}
+
+const char *const «suzgecler¦filters»[] = { "home/#", "home/+/temp", "+/temp", "#", "home/living" };
+const char *const «konular¦topics»[]   = { "home", "home/living/temp", "home/living/led/set", "garden/temp", "$SYS/uptime" };
+
+void setup() {
+  Serial.begin(9600);
+  for (const char *k : «konular¦topics») {
+    Serial.print(k); Serial.print("  <- ");
+    for (const char *s : «suzgecler¦filters») if («uyar¦matches»(s, k)) { Serial.print(s); Serial.print("  "); }
+    Serial.println();
+  }
+}
+
+void loop() {}
+:::
+
+«Yanıt: `home/living` süzgeci hiçbir satırda çıkmaz, çünkü jokersiz süzgeç yalnız birebir aynı konuya uyar. `$SYS` satırı boş kalır: aracının kendi istatistikleri `#` abonesine yağmasın diye kural böyledir. Bu işlevi birkaç satırlık bir abone listesiyle birleştirirsen elinde küçük bir aracının çekirdeği olur.¦Answer: the filter `home/living` appears in no line, because a filter without wildcards matches only the very same topic. The line `$SYS` stays empty: the rule keeps the broker's own statistics from raining on every subscriber of `#`. Combine this function with a short list of subscribers and you have the core of a small broker.»
+:::end
+
+:::sources
+- OASIS, *MQTT Version 5.0*, «bölüm 3.1.2.4 ve 3.1.2.11.2 (Clean Start, Session Expiry), 3.1.2.5 (Will), 3.1.2.10 (Keep Alive), 3.3.1.3 (RETAIN), 4.3 (QoS), 4.4 (yeniden gönderme), 4.7 (konular)¦sections 3.1.2.4 and 3.1.2.11.2 (Clean Start, Session Expiry), 3.1.2.5 (Will), 3.1.2.10 (Keep Alive), 3.3.1.3 (RETAIN), 4.3 (QoS), 4.4 (redelivery), 4.7 (topics)» <https://docs.oasis-open.org/mqtt/mqtt/v5.0/os/mqtt-v5.0-os.html>
+- OASIS, *MQTT Version 3.1.1*, «bölüm 2.2 ve 3.3 (PUBLISH biçimi), 3.1.2.4 (Clean Session), 3.1.4 (aynı istemci adı), 4.7 (jokerler)¦sections 2.2 and 3.3 (format of PUBLISH), 3.1.2.4 (Clean Session), 3.1.4 (same client name), 4.7 (wildcards)» <https://docs.oasis-open.org/mqtt/mqtt/v3.1.1/os/mqtt-v3.1.1-os.html>
+- Espressif, *esp-mqtt*, "ESP-MQTT" <https://docs.espressif.com/projects/esp-mqtt/en/latest/esp32/index.html>
+- Eclipse Mosquitto, *Migrating from 1.x to 2.0*, "Listener behaviour changes" <https://mosquitto.org/documentation/migrating-to-2-0/>
+- Eclipse Mosquitto, *mosquitto.conf man page*, "acl_file", "password_file" <https://mosquitto.org/man/mosquitto-conf-5.html>
+- IANA, *Service Name and Transport Protocol Port Number Registry*, «1883, 8883, 443, 123¦1883, 8883, 443, 123» <https://www.iana.org/assignments/service-names-port-numbers/service-names-port-numbers.xhtml>
+- FlowFuse, *Node-RED Dashboard 2.0* <https://dashboard.flowfuse.com/>
+- Home Assistant, *MQTT* <https://www.home-assistant.io/integrations/mqtt/>
+:::

@@ -1,0 +1,323 @@
+track: talk
+title: «RS-485 ve Modbus: uzun kablo, gürültülü yer¦RS-485 and Modbus: long cables in noisy places»
+goal: «İki telli farksal hattın gürültüyü nasıl sildiğini ve bir Modbus sorusunun nasıl kurulduğunu anlatabilirsin.¦You can explain how a differential pair removes noise and how a Modbus question is built.»
+minutes: 18
+words: «Farksal¦Differential» = «Bilgiyi iki telin farkıyla taşıyan¦Carrying information as the difference of two wires»; «Sonlandırma¦Termination» = «Hattın iki ucuna konan direnç¦The resistor at each end of the line»; Modbus = «Bir soranın, numaralı cihazlara sırayla sorduğu dil¦A language in which one device asks numbered devices in turn»; «Yazmaç¦Register» = «Cihazın içindeki numaralı sayı kutusu¦A numbered box for one number inside a device»
+---
+«Fabrikada bir motorun yanından 200 metre kablo geçiyor. Motor her çalıştığında kabloya gerilim sıçratıyor. [Seri hattın](lesson:05-01-serial-line) tek teli burada şaşırır. **RS-485** aynı bitleri **iki tel** ile gönderir: biri yükselirken öteki alçalır.¦In a factory 200 metres of cable run past a motor. Every time the motor starts, it throws a voltage onto the cable. The single wire of a [serial line](lesson:05-01-serial-line) gets confused here. **RS-485** sends the same bits on **two wires**: when one goes up, the other goes down.»
+
+«Tahterevallideki iki çocuğu düşün. Altlarındaki gemi dalgada ikisini birden kaldırsa bile hangisinin yukarıda olduğunu görürsün. Alıcı da tellerin yüksekliğine değil, yalnız **farkına** bakar.¦Think of two children on a seesaw on a ship. Even when a wave lifts both of them, you still see who is higher. The receiver does the same: it does not look at the height of the wires, only at their **difference**.»
+
+:::svg
+<svg viewBox="0 0 720 364"><text x="181" y="24" text-anchor="middle" fill="var(--ink)" font-size="16" font-weight="600">1</text><path d="M150 34L150 352" fill="none" stroke="var(--line)" stroke-width="1" stroke-dasharray="3 4"/><text x="243" y="24" text-anchor="middle" fill="var(--ink)" font-size="16" font-weight="600">0</text><path d="M212 34L212 352" fill="none" stroke="var(--line)" stroke-width="1" stroke-dasharray="3 4"/><text x="305" y="24" text-anchor="middle" fill="var(--ink)" font-size="16" font-weight="600">1</text><path d="M274 34L274 352" fill="none" stroke="var(--line)" stroke-width="1" stroke-dasharray="3 4"/><text x="367" y="24" text-anchor="middle" fill="var(--ink)" font-size="16" font-weight="600">1</text><path d="M336 34L336 352" fill="none" stroke="var(--line)" stroke-width="1" stroke-dasharray="3 4"/><text x="429" y="24" text-anchor="middle" fill="var(--ink)" font-size="16" font-weight="600">0</text><path d="M398 34L398 352" fill="none" stroke="var(--line)" stroke-width="1" stroke-dasharray="3 4"/><text x="491" y="24" text-anchor="middle" fill="var(--ink)" font-size="16" font-weight="600">1</text><path d="M460 34L460 352" fill="none" stroke="var(--line)" stroke-width="1" stroke-dasharray="3 4"/><text x="553" y="24" text-anchor="middle" fill="var(--ink)" font-size="16" font-weight="600">0</text><path d="M522 34L522 352" fill="none" stroke="var(--line)" stroke-width="1" stroke-dasharray="3 4"/><text x="615" y="24" text-anchor="middle" fill="var(--ink)" font-size="16" font-weight="600">0</text><path d="M584 34L584 352" fill="none" stroke="var(--line)" stroke-width="1" stroke-dasharray="3 4"/><path d="M646 34L646 352" fill="none" stroke="var(--line)" stroke-width="1" stroke-dasharray="3 4"/><text x="20" y="24" fill="var(--dim)" font-size="14">«gönderilen¦sent»</text><text x="20" y="78" fill="var(--ink)" font-size="15" font-weight="600">«tek tel¦one wire»</text><path d="M150 80L646 80" fill="none" stroke="var(--bad)" stroke-width="1.2" stroke-dasharray="6 4"/><path d="M150 54.6L152 53.9L154 53.3L156 52.7L158 52.2L160 51.8L162 51.4L164 51.1L166 50.9L168 50.7L170 50.6L172 50.6L174 50.6L176 50.7L178 50.8L180 51L182 51.2L184 51.5L186 51.8L188 52.2L190 52.6L192 52.9L194 53.4L196 53.8L198 54.2L200 54.6L202 55L204 55.4L206 55.8L208 56.1L210 56.5L212 96.8L214 97L216 97.2L218 97.4L220 97.5L222 97.6L224 97.6L226 97.6L228 97.5L230 97.4L232 97.2L234 97L236 96.8L238 96.5L240 96.2L242 95.8L244 95.4L246 95L248 94.6L250 94.2L252 93.7L254 93.3L256 92.9L258 92.5L260 92.1L262 91.7L264 91.4L266 91.1L268 90.9L270 90.6L272 90.5L274 50.4L276 50.3L278 50.4L280 50.4L282 50.6L284 50.8L286 51.1L288 51.4L290 51.9L292 52.4L294 52.9L296 53.5L298 54.2L300 54.9L302 55.7L304 56.5L306 57.4L308 58.3L310 59.2L312 60.2L314 61.1L316 62.1L318 63.1L320 64.1L322 65.1L324 66L326 66.9L328 67.8L330 68.7L332 69.5L334 70.3L336 71L338 71.6L340 72.2L342 72.7L344 73.2L346 73.6L348 74L350 74.6L352 75.6L354 77.7L356 81.4L358 87.5L360 95.8L362 105.3L364 113.9L366 118.8L368 118.4L370 112.6L372 103.2L374 92.9L376 83.8L378 77L380 72.6L382 69.9L384 68.3L386 67.3L388 66.4L390 65.7L392 65L394 64.3L396 63.7L398 103L400 102.5L402 101.9L404 101.4L406 100.9L408 100.5L410 100.2L412 99.9L414 99.6L416 99.4L418 99.2L420 99.1L422 99.1L424 99.1L426 99.1L428 99.2L430 99.4L432 99.5L434 99.7L436 99.9L438 100.2L440 100.4L442 100.7L444 101L446 101.3L448 101.5L450 101.8L452 102L454 102.2L456 102.4L458 102.6L460 62.7L462 62.7L464 62.8L466 62.7L468 62.6L470 62.5L472 62.3L474 62.1L476 61.8L478 61.4L480 61L482 60.6L484 60L486 59.5L488 58.9L490 58.2L492 57.5L494 56.8L496 56.1L498 55.3L500 54.5L502 53.7L504 53L506 52.2L508 51.4L510 50.6L512 49.9L514 49.2L516 48.6L518 47.9L520 47.4L522 86.8L524 86.4L526 86L528 85.7L530 85.4L532 85.2L534 84.9L536 84.5L538 83.6L540 81.6L542 77.8L544 71.5L546 62.8L548 52.8L550 43.9L552 38.8L554 39.4L556 45.8L558 56L560 67.2L562 77.1L564 84.5L566 89.4L568 92.5L570 94.4L572 95.7L574 96.8L576 97.8L578 98.7L580 99.6L582 100.5L584 101.4L586 102.2L588 102.9L590 103.7L592 104.4L594 105L596 105.5L598 106L600 106.5L602 106.9L604 107.2L606 107.4L608 107.6L610 107.7L612 107.8L614 107.8L616 107.7L618 107.6L620 107.5L622 107.3L624 107L626 106.7L628 106.4L630 106.1L632 105.8L634 105.4L636 105L638 104.7L640 104.3L642 104L644 103.6" fill="none" stroke="var(--live)" stroke-width="2.5"/><text x="660" y="84" fill="var(--bad)" font-size="13">«sınır¦limit»</text><text x="20" y="196" fill="var(--ink)" font-size="15" font-weight="600">«iki tel¦two wires»</text><text x="20" y="216" fill="var(--dim)" font-size="13">«A ve B¦A and B»</text><path d="M150 174.6L152 173.9L154 173.3L156 172.7L158 172.2L160 171.8L162 171.4L164 171.1L166 170.9L168 170.7L170 170.6L172 170.6L174 170.6L176 170.7L178 170.8L180 171L182 171.2L184 171.5L186 171.8L188 172.2L190 172.6L192 172.9L194 173.4L196 173.8L198 174.2L200 174.6L202 175L204 175.4L206 175.8L208 176.1L210 176.5L212 216.8L214 217L216 217.2L218 217.4L220 217.5L222 217.6L224 217.6L226 217.6L228 217.5L230 217.4L232 217.2L234 217L236 216.8L238 216.5L240 216.2L242 215.8L244 215.4L246 215L248 214.6L250 214.2L252 213.7L254 213.3L256 212.9L258 212.5L260 212.1L262 211.7L264 211.4L266 211.1L268 210.9L270 210.6L272 210.5L274 170.4L276 170.3L278 170.4L280 170.4L282 170.6L284 170.8L286 171.1L288 171.4L290 171.9L292 172.4L294 172.9L296 173.5L298 174.2L300 174.9L302 175.7L304 176.5L306 177.4L308 178.3L310 179.2L312 180.2L314 181.1L316 182.1L318 183.1L320 184.1L322 185.1L324 186L326 186.9L328 187.8L330 188.7L332 189.5L334 190.3L336 191L338 191.6L340 192.2L342 192.7L344 193.2L346 193.6L348 194L350 194.6L352 195.6L354 197.7L356 201.4L358 207.5L360 215.8L362 225.3L364 233.9L366 238.8L368 238.4L370 232.6L372 223.2L374 212.9L376 203.8L378 197L380 192.6L382 189.9L384 188.3L386 187.3L388 186.4L390 185.7L392 185L394 184.3L396 183.7L398 223L400 222.5L402 221.9L404 221.4L406 220.9L408 220.5L410 220.2L412 219.9L414 219.6L416 219.4L418 219.2L420 219.1L422 219.1L424 219.1L426 219.1L428 219.2L430 219.4L432 219.5L434 219.7L436 219.9L438 220.2L440 220.4L442 220.7L444 221L446 221.3L448 221.5L450 221.8L452 222L454 222.2L456 222.4L458 222.6L460 182.7L462 182.7L464 182.8L466 182.7L468 182.6L470 182.5L472 182.3L474 182.1L476 181.8L478 181.4L480 181L482 180.6L484 180L486 179.5L488 178.9L490 178.2L492 177.5L494 176.8L496 176.1L498 175.3L500 174.5L502 173.7L504 173L506 172.2L508 171.4L510 170.6L512 169.9L514 169.2L516 168.6L518 167.9L520 167.4L522 206.8L524 206.4L526 206L528 205.7L530 205.4L532 205.2L534 204.9L536 204.5L538 203.6L540 201.6L542 197.8L544 191.5L546 182.8L548 172.8L550 163.9L552 158.8L554 159.4L556 165.8L558 176L560 187.2L562 197.1L564 204.5L566 209.4L568 212.5L570 214.4L572 215.7L574 216.8L576 217.8L578 218.7L580 219.6L582 220.5L584 221.4L586 222.2L588 222.9L590 223.7L592 224.4L594 225L596 225.5L598 226L600 226.5L602 226.9L604 227.2L606 227.4L608 227.6L610 227.7L612 227.8L614 227.8L616 227.7L618 227.6L620 227.5L622 227.3L624 227L626 226.7L628 226.4L630 226.1L632 225.8L634 225.4L636 225L638 224.7L640 224.3L642 224L644 223.6" fill="none" stroke="var(--accent)" stroke-width="2.5"/><path d="M150 214.6L152 213.9L154 213.3L156 212.7L158 212.2L160 211.8L162 211.4L164 211.1L166 210.9L168 210.7L170 210.6L172 210.6L174 210.6L176 210.7L178 210.8L180 211L182 211.2L184 211.5L186 211.8L188 212.2L190 212.6L192 212.9L194 213.4L196 213.8L198 214.2L200 214.6L202 215L204 215.4L206 215.8L208 216.1L210 216.5L212 176.8L214 177L216 177.2L218 177.4L220 177.5L222 177.6L224 177.6L226 177.6L228 177.5L230 177.4L232 177.2L234 177L236 176.8L238 176.5L240 176.2L242 175.8L244 175.4L246 175L248 174.6L250 174.2L252 173.7L254 173.3L256 172.9L258 172.5L260 172.1L262 171.7L264 171.4L266 171.1L268 170.9L270 170.6L272 170.5L274 210.4L276 210.3L278 210.4L280 210.4L282 210.6L284 210.8L286 211.1L288 211.4L290 211.9L292 212.4L294 212.9L296 213.5L298 214.2L300 214.9L302 215.7L304 216.5L306 217.4L308 218.3L310 219.2L312 220.2L314 221.1L316 222.1L318 223.1L320 224.1L322 225.1L324 226L326 226.9L328 227.8L330 228.7L332 229.5L334 230.3L336 231L338 231.6L340 232.2L342 232.7L344 233.2L346 233.6L348 234L350 234.6L352 235.6L354 237.7L356 241.4L358 247.5L360 255.8L362 265.3L364 273.9L366 278.8L368 278.4L370 272.6L372 263.2L374 252.9L376 243.8L378 237L380 232.6L382 229.9L384 228.3L386 227.3L388 226.4L390 225.7L392 225L394 224.3L396 223.7L398 183L400 182.5L402 181.9L404 181.4L406 180.9L408 180.5L410 180.2L412 179.9L414 179.6L416 179.4L418 179.2L420 179.1L422 179.1L424 179.1L426 179.1L428 179.2L430 179.4L432 179.5L434 179.7L436 179.9L438 180.2L440 180.4L442 180.7L444 181L446 181.3L448 181.5L450 181.8L452 182L454 182.2L456 182.4L458 182.6L460 222.7L462 222.7L464 222.8L466 222.7L468 222.6L470 222.5L472 222.3L474 222.1L476 221.8L478 221.4L480 221L482 220.6L484 220L486 219.5L488 218.9L490 218.2L492 217.5L494 216.8L496 216.1L498 215.3L500 214.5L502 213.7L504 213L506 212.2L508 211.4L510 210.6L512 209.9L514 209.2L516 208.6L518 207.9L520 207.4L522 166.8L524 166.4L526 166L528 165.7L530 165.4L532 165.2L534 164.9L536 164.5L538 163.6L540 161.6L542 157.8L544 151.5L546 142.8L548 132.8L550 123.9L552 118.8L554 119.4L556 125.8L558 136L560 147.2L562 157.1L564 164.5L566 169.4L568 172.5L570 174.4L572 175.7L574 176.8L576 177.8L578 178.7L580 179.6L582 180.5L584 181.4L586 182.2L588 182.9L590 183.7L592 184.4L594 185L596 185.5L598 186L600 186.5L602 186.9L604 187.2L606 187.4L608 187.6L610 187.7L612 187.8L614 187.8L616 187.7L618 187.6L620 187.5L622 187.3L624 187L626 186.7L628 186.4L630 186.1L632 185.8L634 185.4L636 185L638 184.7L640 184.3L642 184L644 183.6" fill="none" stroke="var(--good)" stroke-width="2.5"/><text x="660" y="196" fill="var(--accent)" font-size="14" font-weight="600">A</text><text x="676" y="196" fill="var(--good)" font-size="14" font-weight="600">B</text><text x="20" y="316" fill="var(--ink)" font-size="15" font-weight="600">«fark A − B¦difference A − B»</text><path d="M150 320L646 320" fill="none" stroke="var(--bad)" stroke-width="1.2" stroke-dasharray="6 4"/><path d="M150 296L152 296L154 296L156 296L158 296L160 296L162 296L164 296L166 296L168 296L170 296L172 296L174 296L176 296L178 296L180 296L182 296L184 296L186 296L188 296L190 296L192 296L194 296L196 296L198 296L200 296L202 296L204 296L206 296L208 296L210 296L212 344L214 344L216 344L218 344L220 344L222 344L224 344L226 344L228 344L230 344L232 344L234 344L236 344L238 344L240 344L242 344L244 344L246 344L248 344L250 344L252 344L254 344L256 344L258 344L260 344L262 344L264 344L266 344L268 344L270 344L272 344L274 296L276 296L278 296L280 296L282 296L284 296L286 296L288 296L290 296L292 296L294 296L296 296L298 296L300 296L302 296L304 296L306 296L308 296L310 296L312 296L314 296L316 296L318 296L320 296L322 296L324 296L326 296L328 296L330 296L332 296L334 296L336 296L338 296L340 296L342 296L344 296L346 296L348 296L350 296L352 296L354 296L356 296L358 296L360 296L362 296L364 296L366 296L368 296L370 296L372 296L374 296L376 296L378 296L380 296L382 296L384 296L386 296L388 296L390 296L392 296L394 296L396 296L398 344L400 344L402 344L404 344L406 344L408 344L410 344L412 344L414 344L416 344L418 344L420 344L422 344L424 344L426 344L428 344L430 344L432 344L434 344L436 344L438 344L440 344L442 344L444 344L446 344L448 344L450 344L452 344L454 344L456 344L458 344L460 296L462 296L464 296L466 296L468 296L470 296L472 296L474 296L476 296L478 296L480 296L482 296L484 296L486 296L488 296L490 296L492 296L494 296L496 296L498 296L500 296L502 296L504 296L506 296L508 296L510 296L512 296L514 296L516 296L518 296L520 296L522 344L524 344L526 344L528 344L530 344L532 344L534 344L536 344L538 344L540 344L542 344L544 344L546 344L548 344L550 344L552 344L554 344L556 344L558 344L560 344L562 344L564 344L566 344L568 344L570 344L572 344L574 344L576 344L578 344L580 344L582 344L584 344L586 344L588 344L590 344L592 344L594 344L596 344L598 344L600 344L602 344L604 344L606 344L608 344L610 344L612 344L614 344L616 344L618 344L620 344L622 344L624 344L626 344L628 344L630 344L632 344L634 344L636 344L638 344L640 344L642 344L644 344" fill="none" stroke="var(--live)" stroke-width="3"/></svg>
+:::
+
+«Aynı parazit iki tele birden binmiştir. Üstte tek tel sınırı iki kez yanlış geçer. Altta fark alınınca parazit yok olur.¦The same noise sits on both wires. At the top the single wire crosses the limit at the wrong moment twice. At the bottom the difference is taken and the noise is gone.»
+
+## «Paraziti sen ayarla¦You control the noise»
+«`A0` sürgüsü parazitin gücüdür. 100 bitten kaçı yanlış okunuyor?¦The `A0` slider is the strength of the noise. How many of 100 bits are read wrong?»
+
+:::run A0
+void setup() {
+  Serial.begin(9600);
+}
+
+void loop() {
+  float strength = analogRead(A0) * 5.0 / 1023;         // 0 … 5 V
+  int wrongOne = 0, wrongPair = 0;
+  for (int i = 0; i < 100; i++) {
+    bool bit = random(2);
+    float noise = strength * random(-100, 101) / 100;
+    float one = (bit ? 5.0 : 0.0) + noise;              // «tek tel¦one wire»
+    float a = (bit ? 3.5 : 1.5) + noise;                // «iki tel, aynı parazit¦two wires, same noise»
+    float b = (bit ? 1.5 : 3.5) + noise;
+    if ((one > 2.5) != bit) wrongOne++;
+    if ((a > b) != bit) wrongPair++;
+  }
+  Serial.print("«parazit¦noise» ");
+  Serial.print(strength, 1);
+  Serial.print(" V   «tek tel¦one wire»: ");
+  Serial.print(wrongOne);
+  Serial.print("   «iki tel¦two wires»: ");
+  Serial.println(wrongPair);
+  delay(500);
+}
+:::
+
+:::task
+«Sürgüyü yavaşça büyüt. Tek tel kaç volttan sonra yanılmaya başlıyor? Neden tam o değer? (İpucu: 5 V ile sınır arasındaki uzaklık.)¦Move the slider up slowly. From how many volts on does the single wire make mistakes? Why exactly there? (Hint: the distance between 5 V and the limit.)»
+:::
+
+## «Kablo nasıl döşenir?¦How is the cable laid?»
+:::svg
+<svg viewBox="0 0 740 186"><text x="210" y="24" text-anchor="middle" fill="var(--good)" font-size="15" font-weight="600">«doğru: tek çizgi¦right: one line»</text><text x="590" y="24" text-anchor="middle" fill="var(--bad)" font-size="15" font-weight="600">«yanlış: yıldız¦wrong: a star»</text><path d="M40 80L390 80" fill="none" stroke="var(--accent)" stroke-width="3"/><path d="M40 96L390 96" fill="none" stroke="var(--good)" stroke-width="3"/><rect x="32" y="70" width="16" height="36" rx="3" fill="var(--on)" stroke="var(--accent)" stroke-width="2"/><rect x="382" y="70" width="16" height="36" rx="3" fill="var(--on)" stroke="var(--accent)" stroke-width="2"/><path d="M84 80L84 134" fill="none" stroke="var(--accent)" stroke-width="2"/><path d="M96 96L96 134" fill="none" stroke="var(--good)" stroke-width="2"/><rect x="58" y="134" width="64" height="34" rx="6" fill="var(--side)" stroke="var(--accent)" stroke-width="1.5"/><text x="90" y="156" text-anchor="middle" fill="var(--ink)" font-size="14">«soran¦asks»</text><path d="M174 80L174 134" fill="none" stroke="var(--accent)" stroke-width="2"/><path d="M186 96L186 134" fill="none" stroke="var(--good)" stroke-width="2"/><rect x="156" y="134" width="48" height="34" rx="6" fill="var(--side)" stroke="var(--line)" stroke-width="1.5"/><text x="180" y="156" text-anchor="middle" fill="var(--ink)" font-size="14">1</text><path d="M264 80L264 134" fill="none" stroke="var(--accent)" stroke-width="2"/><path d="M276 96L276 134" fill="none" stroke="var(--good)" stroke-width="2"/><rect x="246" y="134" width="48" height="34" rx="6" fill="var(--side)" stroke="var(--line)" stroke-width="1.5"/><text x="270" y="156" text-anchor="middle" fill="var(--ink)" font-size="14">2</text><path d="M339 80L339 134" fill="none" stroke="var(--accent)" stroke-width="2"/><path d="M351 96L351 134" fill="none" stroke="var(--good)" stroke-width="2"/><rect x="321" y="134" width="48" height="34" rx="6" fill="var(--side)" stroke="var(--line)" stroke-width="1.5"/><text x="345" y="156" text-anchor="middle" fill="var(--ink)" font-size="14">3</text><text x="40" y="58" text-anchor="middle" fill="var(--dim)" font-size="13">120 Ω</text><text x="390" y="58" text-anchor="middle" fill="var(--dim)" font-size="13">120 Ω</text><path d="M590 112L507.7 84.5" fill="none" stroke="var(--bad)" stroke-width="2.5"/><rect x="492.7" y="71.5" width="30" height="26" rx="5" fill="var(--side)" stroke="var(--line)" stroke-width="1.5"/><text x="507.7" y="89.5" text-anchor="middle" fill="var(--ink)" font-size="14">1</text><path d="M590 112L581.7 57.2" fill="none" stroke="var(--bad)" stroke-width="2.5"/><rect x="566.7" y="44.2" width="30" height="26" rx="5" fill="var(--side)" stroke="var(--line)" stroke-width="1.5"/><text x="581.7" y="62.2" text-anchor="middle" fill="var(--ink)" font-size="14">2</text><path d="M590 112L672.3 84.5" fill="none" stroke="var(--bad)" stroke-width="2.5"/><rect x="657.3" y="71.5" width="30" height="26" rx="5" fill="var(--side)" stroke="var(--line)" stroke-width="1.5"/><text x="672.3" y="89.5" text-anchor="middle" fill="var(--ink)" font-size="14">3</text><path d="M590 112L672.3 139.5" fill="none" stroke="var(--bad)" stroke-width="2.5"/><rect x="657.3" y="126.5" width="30" height="26" rx="5" fill="var(--side)" stroke="var(--line)" stroke-width="1.5"/><text x="672.3" y="144.5" text-anchor="middle" fill="var(--ink)" font-size="14">4</text><path d="M590 112L507.7 139.5" fill="none" stroke="var(--bad)" stroke-width="2.5"/><rect x="492.7" y="126.5" width="30" height="26" rx="5" fill="var(--side)" stroke="var(--line)" stroke-width="1.5"/><text x="507.7" y="144.5" text-anchor="middle" fill="var(--ink)" font-size="14">5</text><circle cx="590" cy="112" r="5" fill="var(--bad)"/></svg>
+:::
+
+- «Cihazlar **tek çizgi** hâlinde bağlanır, yıldız gibi değil.¦The devices sit on **one line**, not in a star.»
+- «Çizginin **iki ucuna** birer 120 Ω direnç konur; ortadakilere konmaz. Direnç, uca varan dalgayı yutar.¦A 120 Ω resistor goes to **each of the two ends**, none in the middle. It swallows the wave that arrives at the end.»
+- «İki sinyal telinin yanında bir **ortak** (GND) teli de gider.¦A **common** (GND) wire runs along with the two signal wires.»
+
+## «Modbus: kim konuşacak?¦Modbus: who may talk?»
+«RS-485 yalnız teldir; ne söyleneceğini **Modbus** belirler. Kural sınıftaki gibidir: tek bir öğretmen sorar, yalnız adı söylenen öğrenci cevap verir. Her cihazın içinde numaralı **çekmeceler** (yazmaçlar) vardır. Soru şudur: “17 numara, 0. çekmeceden başlayarak 3 çekmecedeki sayıyı oku.”¦RS-485 is only the wire; **Modbus** decides what is said. The rule is that of a classroom: one teacher asks, and only the pupil who is named answers. Inside each device there are numbered **drawers** (registers). The question is: “Number 17, read 3 drawers, starting with drawer 0.”»
+
+:::svg
+<svg viewBox="0 0 714 100"><rect x="20" y="16" width="100" height="48" rx="6" fill="var(--side)" stroke="var(--accent)" stroke-width="2"/><text x="70" y="47" text-anchor="middle" fill="var(--ink)" font-size="18" font-weight="600">17</text><text x="70" y="86" text-anchor="middle" fill="var(--dim)" font-size="14">«kime¦to whom»</text><rect x="126" y="16" width="100" height="48" rx="6" fill="var(--side)" stroke="var(--live)" stroke-width="2"/><text x="176" y="47" text-anchor="middle" fill="var(--ink)" font-size="18" font-weight="600">3</text><text x="176" y="86" text-anchor="middle" fill="var(--dim)" font-size="14">«ne: oku¦what: read»</text><rect x="232" y="16" width="150" height="48" rx="6" fill="var(--side)" stroke="var(--line)" stroke-width="2"/><text x="307" y="47" text-anchor="middle" fill="var(--ink)" font-size="18" font-weight="600">0</text><text x="307" y="86" text-anchor="middle" fill="var(--dim)" font-size="14">«ilk çekmece¦first drawer»</text><rect x="388" y="16" width="150" height="48" rx="6" fill="var(--side)" stroke="var(--line)" stroke-width="2"/><text x="463" y="47" text-anchor="middle" fill="var(--ink)" font-size="18" font-weight="600">3</text><text x="463" y="86" text-anchor="middle" fill="var(--dim)" font-size="14">«kaç tane¦how many»</text><rect x="544" y="16" width="150" height="48" rx="6" fill="var(--side)" stroke="var(--good)" stroke-width="2"/><text x="619" y="47" text-anchor="middle" fill="var(--ink)" font-size="18" font-weight="600">CRC</text><text x="619" y="86" text-anchor="middle" fill="var(--dim)" font-size="14">«denetim¦check»</text></svg>
+:::
+
+## «Sık yapılan hatalar¦Common mistakes»
+| «Ne görürsün?¦What do you see?» | «Neden¦Cause» | «Çare¦Cure» |
+|---|---|---|
+| «Hiçbir cihaz cevap vermiyor¦No device answers at all» | «A ile B ters; üreticiler bu iki harfi aynı biçimde kullanmaz¦A and B are swapped; makers do not use these two letters in the same way» | «İki teli değiştir ve yeniden dene; zarar vermez¦Swap the two wires and try again; it does no harm» |
+| «Bir cihaz cevap verir, öbürleri susar¦One device answers, the others are silent» | «Öbürlerinin adresi sandığın numara değil ya da hız ve eşlik ayarları farklı¦The others have an address you do not expect, or their speed or parity differs» | «Cihazları tek tek bağlayıp ayarla¦Connect and set them one by one» |
+| «Yolladığın sorunun sonu kesik, kimse cevap vermiyor¦The end of your question is cut and nobody answers» | «Kart, son bayt telden çıkmadan gönderme kipini (DE) kapatıyor¦The board switches its sending mode (DE) off before the last byte has left the wire» | «`Serial.flush()`, sonra DE = `LOW`¦`Serial.flush()`, then DE = `LOW`» |
+| «Bütün değerler bir satır kaymış¦All values are shifted by one row» | «Belge 1'den, hat 0'dan sayar¦The manual counts from 1, the line from 0» | «Belgedeki numaradan 1 çıkar¦Subtract 1 from the number in the manual» |
+
+:::quiz «Parazit neden farkta yok oluyor?¦Why does the noise vanish in the difference?»
+- [x] «İki tele de aynı miktar binmiştir; çıkarınca götürür.¦Both wires got the same amount; the subtraction removes it.» => «Evet: (A + p) − (B + p) = A − B. Tellerin birbirine sarılması bu eşitliği sağlar.¦Yes: (A + n) − (B + n) = A − B. Twisting the wires around each other makes the amounts equal.»
+- [ ] «İki tel parazite daha dayanıklı metalden yapılmıştır.¦The two wires are made of a stronger metal.» => «Metal aynıdır; kazanç yalnız çıkarmadan gelir.¦The metal is the same; the gain comes only from the subtraction.»
+- [ ] «RS-485 daha yüksek gerilim kullanır.¦RS-485 uses a higher voltage.» => «Hayır, 5 V ile çalışır. Alıcı 0,2 V'luk farkı bile okur.¦No, it runs on 5 V. The receiver even reads a difference of 0.2 V.»
+:::
+
+:::quiz «Modbus'ta iki cihaz aynı anda konuşursa ne olur?¦What happens if two devices talk at the same time on Modbus?»
+- [ ] «Olabilir, sırayla dinlenir.¦That is fine, they are heard in turn.» => «İkisi de aynı çifti sürer, bitler birbirine karışır.¦Both drive the same pair and the bits get mixed.»
+- [x] «Mesajlar bozulur; bu yüzden cihaz sorulmadan konuşmaz.¦The messages are spoiled; that is why a device never talks unasked.» => «Evet. Bedeli de vardır: acil bir haberi olan cihaz bile sırasını bekler.¦Yes. It has a price: even a device with urgent news has to wait for its turn.»
+:::
+
+:::quiz «Hatta 10 cihaz var. 120 Ω'dan kaç tane gerekir?¦There are 10 devices on the line. How many 120 Ω resistors do you need?»
+- [ ] «10, her cihaza bir tane¦10, one per device» => «Hepsi paralel olur, 12 Ω eder; hiçbir sürücü bunu besleyemez.¦In parallel they make 12 Ω, which no driver can feed.»
+- [x] «2, yalnız iki uca¦2, only at both ends» => «Doğru. Dalga yalnız uçlarda geri döner.¦Right. The wave only comes back at the ends.»
+- [ ] «1, soran cihaza¦1, at the asking device» => «Dalga iki yöne de gider; öteki uç açık kalır.¦The wave travels both ways; the other end would stay open.»
+:::
+
+## «Kısaca¦In short»
+- «RS-485 aynı biti iki telde ters yollar; alıcı yalnız farka bakar.¦RS-485 sends the same bit inverted on two wires; the receiver looks only at the difference.»
+- «Gürültü iki tele de aynı girer ve çıkarmada yok olur.¦Noise enters both wires alike and vanishes in the subtraction.»
+- «Kablo tek bir hattır; iki ucunda birer 120 Ω durur.¦The cable is one single line with 120 Ω at each of its two ends.»
+- «Modbus'ta yalnız sorulan konuşur. Cihazların içi numaralı çekmecelerdir.¦In Modbus only the one that was asked talks. Inside, devices are numbered drawers.»
+
+:::deep «Farksal hattın hesabı: sınırlar, uç direnci, boştaki hat¦The numbers of a differential line: limits, termination, idle line»
+| «Özellik¦Property» | «Değer¦Value» |
+|---|
+| «Sürücü farkı, 54 Ω yükte¦Difference of a driver into 54 Ω» | «en az 1,5 V¦at least 1.5 V» |
+| «Alıcı eşiği¦Threshold of a receiver» | ±200 mV |
+| «İki telin birlikte kayabileceği aralık¦Range in which both wires may shift together» | −7 V … +12 V |
+| «Yük¦Load» | «32 birim yük, biri yaklaşık 12 kΩ¦32 unit loads, one is about 12 kΩ» |
+| «Uzunluk¦Length» | «100 kbit/s'de 1200 m dolayı¦about 1200 m at 100 kbit/s» |
+
+«Parazit payı 1,5 V'tan 0,2 V'a kadar olan yoldur. Ama silinen yalnız **ortak** parazittir ve onun da sınırı vardır: teller, alıcının toprağına göre −7 V ile +12 V arasında kalmalıdır. Sürücü onları kendi toprağının 0–5 V üstünde tutar; öyleyse iki toprak arasındaki fark 7 V'u aşarsa alıcı kör olabilir ya da bozulabilir. Ortak tel bu yüzden gerekir; binalar arasında yalıtımlı alıcı-verici kullanılır. Ayrıntısı [gürültü ve toprak](lesson:03-09-noise-ground) dersindedir.¦The noise margin is the distance from 1.5 V down to 0.2 V. But only the **common** noise is removed, and even that has a limit: seen from the ground of the receiver the wires must stay between −7 V and +12 V. The driver holds them 0 to 5 V above its own ground; so if the two grounds differ by more than 7 V, the receiver may go blind or be damaged. That is why the common wire is needed; between buildings isolated transceivers are used. More in the lesson about [noise and ground](lesson:03-09-noise-ground).»
+
+«**Uç direnci ne zaman şart?** Dalga kabloda ışığın 0,78 katı hızla gider (v = 0,234 m/ns). 100 metrelik hatta gidiş geliş:¦**When is the termination essential?** The wave travels at 0.78 of the speed of light (v = 0.234 m/ns). On a line of 100 metres, there and back:»
+
+:::math
+t = 2 · 100 m / «0,234¦0.234» m/ns = 855 ns
+9600 bit/s:  855 ns / 104 µs = «bitin %0,8'i¦0.8 % of a bit»          1 Mbit/s:  855 / 1000 = «bitin %85'i¦85 % of a bit»
+:::
+
+«9600'de yansıma, bitin ortasına bakılmadan çoktan söner; “dirençsiz de çalıştı” bu yüzdendir. Hız arttıkça şans biter. Hattan ayrılan dallar da kısa kalmalıdır: dalın gecikmesi, sürücünün yükselme süresinin onda birini geçmemelidir.¦At 9600 the reflection has died out long before the middle of the bit is read; that is why “it worked without resistors”. With higher speed the luck ends. Branches off the line must be short too: their delay should stay below one tenth of the rise time of the driver.»
+
+:::math
+l_stub ≤ t_r · v / 10:     100 ns → «2,3¦2.3» m          500 ns → «11,7¦11.7» m
+«uzunluk¦length» · «hız¦rate» < 10⁷ m·bit/s:     115 200 → 87 m          9600 → 1000 m
+:::
+
+«İkinci kural eski ve temkinlidir; bugünkü kablolar daha iyisini yapar.¦The second rule is old and cautious; today's cables do better.»
+
+«**Boştaki hat.** Kimse sürmezken uç dirençleri iki teli birbirine çeker, fark 0 V olur. Bu, alıcının ±200 mV'luk **belirsiz** aralığıdır; parazit başlangıç biti sanılır ve ortaya hayalet karakterler çıkar. Çare, hattın bir yerinde A'yı 5 V'a, B'yi toprağa çeken iki dirençtir:¦**The idle line.** When nobody drives it, the terminators pull the wires together and the difference is 0 V. That is inside the **undefined** range of ±200 mV; noise is taken for a start bit and ghost characters appear. The cure is a pair of resistors at one place of the line that pull A to 5 V and B to ground:»
+
+:::math
+V_AB = V · R / (2·R_B + R),   R = 120 ∥ 120 = 60 Ω
+«4,75¦4.75» V · 60 / (2 · 523 + 60) = «0,26¦0.26» V  > «0,2¦0.2» V
+:::
+
+«Bu iki direnç bütçenin 20 birim yükünü yer; geriye 12 birim yük (1/8'lik alıcılarla 96 cihaz) kalır. Yeni alıcıların çoğunda bu iş içeridedir ama pay yalnız 10 mV'dir.¦These two resistors use up 20 unit loads of the budget; 12 are left (96 devices with 1/8-load receivers). Many modern receivers do this inside, but with a margin of only 10 mV.»
+:::end
+
+:::deep «Modbus RTU: çerçeve, sessizlik, süre¦Modbus RTU: frame, silence, timing»
+«Aşağıdaki program soruyu kurar, içindeki sanal cihaz (17 numara) cevap verir. Baytlar on altılıktır. `ASK` satırını değiştir: başka adres (sessizlik), 9 çekmece (hata 2), başka iş (hata 1).¦The program below builds the question, and a make-believe device (number 17) inside it answers. The bytes are hexadecimal. Change the `ASK` line: another address (silence), 9 drawers (error 2), another function (error 1).»
+
+:::run
+const byte ASK[] = {17, 3, 0, 0, 0, 3};          // «kime, oku, ilk = 0, adet = 3¦whom, read, first = 0, count = 3»
+const word DRAWERS[] = {235, 48, 1013};          // «23,5 C, %48, 1013 hPa¦23.5 C, 48 %, 1013 hPa»
+
+word crc16(const byte *p, int n) {
+  word c = 0xFFFF;
+  while (n--) {
+    c ^= *p++;
+    for (int i = 0; i < 8; i++) c = (c & 1) ? (c >> 1) ^ 0xA001 : c >> 1;
+  }
+  return c;
+}
+
+int seal(byte *p, int n) {                       // «CRC'yi ekle, küçük bayt önce¦add the CRC, low byte first»
+  word c = crc16(p, n);
+  p[n] = lowByte(c);
+  p[n + 1] = highByte(c);
+  return n + 2;
+}
+
+void show(const char *who, const byte *p, int n) {
+  Serial.print(who);
+  for (int i = 0; i < n; i++) { Serial.print(p[i] < 16 ? " 0" : " "); Serial.print(p[i], HEX); }
+  Serial.println();
+}
+
+int device(const byte *q, int n, byte *r) {      // «cihaz; 0 = sessiz¦the device; 0 = silent»
+  if (crc16(q, n) != 0 || q[0] != 17) return 0;  // «CRC dâhil kalan 0 olmalı¦with the CRC the remainder must be 0»
+  word first = word(q[2], q[3]), count = word(q[4], q[5]);
+  r[0] = q[0];
+  r[1] = q[1] | 0x80;                            // «önce hata varsay¦assume an error first»
+  if (q[1] != 3) { r[2] = 1; return seal(r, 3); }
+  if (count > 3 || first > 3 - count) { r[2] = 2; return seal(r, 3); }
+  r[1] = q[1];
+  r[2] = count * 2;
+  for (word i = 0; i < count; i++) { r[3 + 2 * i] = highByte(DRAWERS[first + i]); r[4 + 2 * i] = lowByte(DRAWERS[first + i]); }
+  return seal(r, 3 + 2 * count);
+}
+
+void setup() {
+  Serial.begin(9600);
+  byte question[8], answer[16];
+  memcpy(question, ASK, 6);
+  int n = seal(question, 6);
+  show("«soru ¦question»:", question, n);
+  int m = device(question, n, answer);
+  if (m) show("«cevap¦answer  »:", answer, m);
+  else Serial.println("«sessizlik: zaman asimi¦silence: timeout»");
+}
+
+void loop() {}
+:::
+
+- «**Baş ve son sessizlikle belirlenir:** çerçeveler arasında en az 3,5 karakter boşluk olur; çerçevenin içinde 1,5 karakterden uzun boşluk çerçeveyi geçersiz kılar. Bir karakter her zaman 11 bittir (eşlik yoksa 2 bitiş biti konur).¦**Silence marks start and end:** at least 3.5 characters of silence lie between frames, and a gap of more than 1.5 characters inside a frame makes it invalid. A character always has 11 bits (2 stop bits if there is no parity).»
+- «19200'den hızlı hatlarda bu süreler sabittir: 1,75 ms ve 0,75 ms.¦Above 19200 these times are fixed: 1.75 ms and 0.75 ms.»
+- «**Bayt sırası karışıktır:** sayılar büyük bayt önce, CRC küçük bayt önce gider.¦**The byte order is mixed:** numbers go high byte first, the CRC goes low byte first.»
+- «**Bir kayma tuzağı:** belgedeki 1. yazmaç, hatta 0 numarayla istenir. Değerler bir satır kaymış görünüyorsa nedeni budur.¦**The off-by-one trap:** register 1 in the manual is requested as number 0 on the line. If all values seem shifted by one row, this is why.»
+- «Adresler 1–247'dir, 0 herkese seslenir ve cevap verilmez. Çerçeve en çok 256 bayttır, bir istekte en çok 125 yazmaç okunur.¦Addresses run from 1 to 247; 0 calls everybody and gets no answer. A frame has at most 256 bytes, and one request reads at most 125 registers.»
+
+:::math
+t₃.₅ = «3,5¦3.5» · 11 / 9600 = «4,0¦4.0» ms
+«10 yazmaç okumak¦reading 10 registers»: (8 + 25) · 11 / 9600 + 2 · «4,0¦4.0» = «37,8¦37.8» + «8,0¦8.0» = «45,8¦45.8» ms
+«30 cihaz¦30 devices»: 30 · «45,8¦45.8» = «1,4¦1.4» s   («cihazların düşünme süresi hariç¦without the thinking time of the devices»)
+:::
+
+«**Yön çevirme.** İki telde bir anda yalnız bir sürücü konuşur; alıcı-vericinin DE ucu gönderirken 1 olur. Sık yapılan bir hata, son bayt telden çıkmadan DE'yi bırakmaktır; çerçevenin sonu kesilir ve CRC tutmaz. `Serial.flush()` son bitiş bitine kadar bekler:¦**Changing direction.** On two wires only one driver may talk; the DE pin of the transceiver is 1 while sending. A common mistake is to release DE before the last byte has left; the end of the frame is cut and the CRC fails. `Serial.flush()` waits until the last stop bit is out:»
+
+```
+void sendFrame(const byte *p, int n) {
+  digitalWrite(DE_PIN, HIGH);
+  Serial.write(p, n);
+  Serial.flush();                  // wait until the last bit has left
+  digitalWrite(DE_PIN, LOW);       // listen again
+}
+```
+
+«(Uno için derlendi.) Modbus RTU'da şifre ya da imza yoktur: tele ulaşan herkes yazabilir. Bir vanayı ya da motoru açan yazmaçlar için cihazın kendi sınırları olmalıdır.¦(Compiled for the Uno.) Modbus RTU has no password and no signature: whoever reaches the wire can write. For registers that open a valve or start a motor, the device needs limits of its own.»
+:::end
+
+:::deep «Uno'yu RS-485'e bağlamak¦Connecting an Uno to RS-485»
+«Uno'nun bacağı tek telliktir; aradaki işi bir **alıcı-verici** (transceiver) çipi yapar. Sekiz bacağının dördü karta bakar: `DI` gönderilecek bit, `RO` gelen bit, `DE` “konuş”, `RE` “dinle” (ters çalışır: 0 iken dinler). DE ile RE'yi birbirine bağlarsan tek bacak yönü belirler.¦A pin of the Uno is a single wire; a **transceiver** chip does the work in between. Four of its eight pins face the board: `DI` the bit to send, `RO` the bit received, `DE` “talk”, `RE` “listen” (inverted: it listens at 0). Tie DE and RE together and one pin decides the direction.»
+
+:::svg
+<svg viewBox="0 0 760 262"><rect x="20" y="24" width="140" height="206" rx="6" fill="var(--side)" stroke="var(--line)" stroke-width="1.5"/><text x="90" y="48" text-anchor="middle" fill="var(--ink)" font-size="14" font-weight="600">Uno</text><rect x="330" y="24" width="150" height="206" rx="6" fill="var(--side)" stroke="var(--accent)" stroke-width="1.5"/><text x="405" y="48" text-anchor="middle" fill="var(--ink)" font-size="14" font-weight="600">«alıcı-verici¦transceiver»</text><text x="150" y="85" text-anchor="end" fill="var(--ink)" font-size="13" font-family="monospace">RX</text><text x="340" y="85" fill="var(--ink)" font-size="13" font-family="monospace">RO</text><path d="M328 80L164 80" fill="none" stroke="var(--good)" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/><path d="M171.2 83.5L164 80L171.2 76.5" fill="none" stroke="var(--good)" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/><text x="150" y="121" text-anchor="end" fill="var(--ink)" font-size="13" font-family="monospace">TX</text><text x="340" y="121" fill="var(--ink)" font-size="13" font-family="monospace">DI</text><path d="M162 116L326 116" fill="none" stroke="var(--accent)" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/><path d="M318.8 112.5L326 116L318.8 119.5" fill="none" stroke="var(--accent)" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/><text x="150" y="157" text-anchor="end" fill="var(--ink)" font-size="13" font-family="monospace">D4</text><path d="M162 152H280V140H326M280 152V166H326" fill="none" stroke="var(--live)" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/><text x="340" y="145" fill="var(--ink)" font-size="13" font-family="monospace">RE</text><text x="340" y="171" fill="var(--ink)" font-size="13" font-family="monospace">DE</text><text x="222" y="144" text-anchor="middle" fill="var(--live)" font-size="13">«yön¦direction»</text><text x="150" y="215" text-anchor="end" fill="var(--ink)" font-size="13" font-family="monospace">GND</text><path d="M162 210L328 210" fill="none" stroke="var(--dim)" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/><text x="340" y="215" fill="var(--ink)" font-size="13" font-family="monospace">GND</text><text x="470" y="95" text-anchor="end" fill="var(--ink)" font-size="14" font-family="monospace">A</text><text x="470" y="135" text-anchor="end" fill="var(--ink)" font-size="14" font-family="monospace">B</text><text x="470" y="215" text-anchor="end" fill="var(--ink)" font-size="13">«ortak¦common»</text><path d="M482 90C530 90 540 130 580 130S630 90 690 90H736" fill="none" stroke="var(--accent)" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/><path d="M482 130C530 130 540 90 580 90S630 130 690 130H736" fill="none" stroke="var(--good)" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/><path d="M482 210L736 210" fill="none" stroke="var(--dim)" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/><rect x="706" y="96" width="16" height="28" rx="3" fill="var(--side)" stroke="var(--live)" stroke-width="1.5"/><path d="M714 90L714 96" fill="none" stroke="var(--live)" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/><path d="M714 124L714 130" fill="none" stroke="var(--live)" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/><text x="714" y="76" text-anchor="middle" fill="var(--ink)" font-size="13">120 Ω</text><text x="590" y="164" text-anchor="middle" fill="var(--dim)" font-size="13">«burulmuş çift¦twisted pair»</text></svg>
+:::
+
+- «**Tek seri hat sorunu.** Uno'nun donanım hattı USB ile ortaktır; hem Modbus konuşup hem seri ekrana yazamazsın. Ya yazılımsal hat (9600'e kadar) ya da birden çok hatlı bir kart kullan ([kaç hattın var?](lesson:05-01-serial-line)). Yazılımsal hat eşlik biti bilmez, Modbus'un olağan ayarı ise çift eşliktir: cihazı “eşlik yok”a ayarla.¦**Only one serial line.** The hardware line of the Uno is shared with USB; you cannot talk Modbus and print to the monitor on it. Use a software line (up to 9600) or a board with several ([how many do you have?](lesson:05-01-serial-line)). A software line knows no parity bit, but the default of Modbus is even parity: set the device to “no parity”.»
+- «**A mı, B mi?** Modbus belgesi 1 bitinde yüksek olan tele B der (D1); birçok çip üreticisi aynı tele A der. Harfe değil ölçüme güven: hat boştayken hangisi daha yüksekse o, D1'dir.¦**A or B?** The Modbus document calls the wire that is higher for a 1 “B” (D1); many chip makers call the same wire “A”. Trust the meter, not the letter: on the idle line the higher one is D1.»
+- «**Gerilim.** Alıcı-vericinin beslemesi karta uymalı: 5 V'luk modülün `RO` ucu 3,3 V'luk karta doğrudan bağlanmaz.¦**Voltage.** The supply of the transceiver has to fit the board: the `RO` pin of a 5 V module must not go straight to a 3.3 V board.»
+
+:::warn
+«Fabrikadaki RS-485 hattının öbür ucunda ne olduğunu bilmeden bağlanma. İki yerin toprağı arasında tehlikeli bir gerilim olabilir; kart ve bilgisayar zarar görür, sana da çarpabilir. Orada yalıtılmış (izole) bir çevirici ve yetkili biri gerekir. Pano içinde şebeke gerilimi bulunur.¦Do not connect to an RS-485 line in a factory without knowing what is at the other end. There may be a dangerous voltage between the grounds of two places; board and computer are damaged, and you may get a shock. An isolated converter and an authorised person are needed there. Control cabinets contain mains voltage.»
+:::
+:::end
+
+:::deep «Dört çeşit çekmece ve fonksiyon numaraları¦Four kinds of drawers and the function numbers»
+| «Tür¦Kind» | «Boy¦Size» | «Kim yazar?¦Who writes?» | «Oku¦Read» | «Tek yaz¦Write one» | «Çok yaz¦Write many» |
+|---|---|---|---|---|---|
+| «Ayrık giriş (discrete input)¦Discrete input» | 1 bit | «yalnız cihaz¦the device only» | 2 | – | – |
+| «Bobin (coil)¦Coil» | 1 bit | «ikisi de¦both» | 1 | 5 | 15 |
+| «Giriş yazmacı (input register)¦Input register» | 16 bit | «yalnız cihaz¦the device only» | 4 | – | – |
+| «Tutma yazmacı (holding register)¦Holding register» | 16 bit | «ikisi de¦both» | 3 | 6 | 16 |
+
+- «**Hata cevabı:** cihaz, fonksiyon numarasına 128 ekler ve nedenini yazar. 1 bilinmeyen fonksiyon, 2 olmayan adres, 3 uygunsuz değer, 4 cihaz arızası, 6 meşgul. Hata cevabı da bir cevaptır; yeniden sormadan önce koda bak: 1, 2 ve 3 kendiliğinden düzelmez.¦**The error answer:** the device adds 128 to the function number and says why. 1 unknown function, 2 no such address, 3 unsuitable value, 4 device failure, 6 busy. An error is an answer too; look at the code before you ask again: 1, 2 and 3 do not go away by themselves.»
+- «**Aynı dilin üç taşıyıcısı.** Modbus 1979'dan beri kullanılır ve herkese açıktır. RTU: buradaki ikili çerçeve. ASCII: her bayt iki harfle yazılır, yavaş ama gözle okunur. TCP: ağ üzerinden, 502 numaralı kapıda; CRC yerine 7 baytlık bir başlık gelir, çünkü denetimi ağ zaten yapar.¦**Three carriers for one language.** Modbus has been in use since 1979 and is open to everybody. RTU: the binary frame shown here. ASCII: every byte is written as two letters, slow but readable. TCP: over the network, on port 502; a header of 7 bytes takes the place of the CRC, because the network does its own checking.»
+:::end
+
+:::deep «Baştan sona örnek: sayaçtan 231,5 volt okumak¦Worked example: reading 231.5 volts from a meter»
+«5 numaralı enerji sayacının belgesinde şöyle yazar: “Gerilim, tutma yazmacı 10–11, 32 bit kayan noktalı sayı.” (Örnek bizim; gerçek cihazın belgesine bak.) Belge 1'den saydığı için hatta 9 numara istenir:¦The manual of energy meter number 5 says: “Voltage, holding registers 10–11, 32-bit floating point.” (The example is ours; look into the manual of your device.) The manual counts from 1, so number 9 is asked for on the line:»
+
+```
+«SORU¦QUESTION»
+05  03  00 09  00 02  15 8D
+|   |   |      |      «CRC, önce alçak bayt¦CRC, low byte first»
+|   |   |      «2 yazmaç¦2 registers»
+|   |   «başlangıç 9¦start 9»
+|   «tutma yazmacı oku¦read holding registers»
+«cihaz 5¦device 5»
+
+«CEVAP¦ANSWER»
+05  03  04  43 67  80 00  7A 68
+|   |   |   |      |      CRC
+|   |   |   |      «yazmaç 11¦register 11»
+|   |   |   «yazmaç 10¦register 10»
+|   |   «4 bayt veri¦4 bytes of data»
+|   «aynı fonksiyon: hata yok¦the same function: no error»
+«cihaz 5¦device 5»
+```
+
+«16 bitlik iki çekmece bir 32 bitlik sayı eder. Ama **hangi yarının önce geldiğini** Modbus söylemez; üreticiler farklı yapar. Bilinen bir değerle (şebeke yaklaşık 230 V) dört sırayı da dene:¦Two drawers of 16 bits make one number of 32 bits. But Modbus does not say **which half comes first**, and makers differ. Try all four orders with a value you know (the mains is about 230 V):»
+
+:::run
+const byte ANSWER[] = {5, 3, 4, 0x43, 0x67, 0x80, 0x00, 0x7A, 0x68};
+const byte ORDER[4][4] = {{0, 1, 2, 3}, {2, 3, 0, 1}, {1, 0, 3, 2}, {3, 2, 1, 0}};
+const char *const NAME[4] = {"AB CD", "CD AB", "BA DC", "DC BA"};
+
+float asFloat(const byte *p, const byte *order) {
+  uint32_t bits = 0;
+  for (byte i = 0; i < 4; i++) bits = bits << 8 | p[order[i]];
+  float value;
+  memcpy(&value, &bits, 4);                 // «aynı 32 bit, float olarak¦the same 32 bits, read as a float»
+  return value;
+}
+
+void setup() {
+  Serial.begin(9600);
+  for (byte k = 0; k < 4; k++) {
+    float v = asFloat(ANSWER + 3, ORDER[k]);
+    Serial.print(NAME[k]);
+    Serial.print("   ");
+    if (fabs(v) >= 0.001 && fabs(v) < 100000) Serial.print(v, 2);
+    else Serial.print("nonsense");
+    Serial.println(v > 180 && v < 260 ? "   <- a mains voltage" : "");
+  }
+}
+
+void loop() {}
+:::
+
+- «Yanlış sıralar 10⁻⁴¹ ya da 10²³ gibi sayılar verir; doğrusu hemen belli olur. Tam sayılarda bu kadar kolay değildir: 0 olmayan küçük bir değerle dene.¦The wrong orders give numbers such as 10⁻⁴¹ or 10²³; the right one is obvious. With whole numbers it is not so easy: try it with a small value that is not 0.»
+- «İki yazmacı **tek istekte** oku. Ayrı ayrı okursan arada değer değişir ve yarısı eski, yarısı yeni bir sayı çıkar; [kesmedeki yırtık okumanın](lesson:04-04-interrupts) hattaki hâli.¦Read both registers **in one request**. Read separately, the value may change in between and you get half old, half new; the [torn read](lesson:04-04-interrupts) of interrupts, now on a cable.»
+- «Birçok cihaz `float` yerine çarpanlı tam sayı kullanır: 2315 ve “× 0,1 V”.¦Many devices use a whole number with a factor instead of a `float`: 2315 and “× 0.1 V”.»
+:::end
+
+:::deep «Alıştırmalar ve yanıtları¦Exercises and answers»
+«**Orta.** 5 numaralı cihaz `05 83 02 81 30` cevabını yolluyor. Ne diyor, ne yaparsın?¦**Middle.** Device number 5 sends the answer `05 83 02 81 30`. What does it say, and what do you do?»
+
+«*Yanıt.* 0x83 = 0x80 + 3: “3 numaralı fonksiyonu yapamadım.” 02: istenen adres yok. `81 30` CRC'dir ve tutar, yani hat sağlamdır. Yeniden sormak işe yaramaz; başlangıç numarasını (1 kaydırma) ve kaç yazmaç istediğini denetle.¦*Answer.* 0x83 = 0x80 + 3: “I could not do function 3.” 02: there is no such address. `81 30` is the CRC and it matches, so the line is fine. Asking again does not help; check the starting number (off by one) and how many registers you ask for.»
+
+«**Zor.** 19 200 baudda 12 sayaçtan 20'şer yazmaç okuyacaksın; her sayaç cevaptan önce 10 ms düşünüyor. Tur 1 saniyeye sığar mı? Bir sayaç bozulur ve sen ona 300 ms sınırla üç kez sorarsan ne olur?¦**Hard.** At 19,200 baud you want to read 20 registers from each of 12 meters; each meter thinks for 10 ms before it answers. Does a round fit into 1 second? What happens if one meter fails and you ask it three times with a limit of 300 ms?»
+
+:::math
+«bir sayaç: (8 + 45) · 11 / 19 200 + 2 · 2,0 + 10 = 30,4 + 4,0 + 10 = 44,4 ms¦one meter: (8 + 45) · 11 / 19,200 + 2 · 2.0 + 10 = 30.4 + 4.0 + 10 = 44.4 ms»
+«12 sayaç: 533 ms   →   sığar¦12 meters: 533 ms   →   it fits»
+«bir bozuk sayaçla: 11 · 44,4 + 3 · 300 = 1,39 s   →   sığmaz¦with one failed meter: 11 · 44.4 + 3 · 300 = 1.39 s   →   it does not»
+:::
+
+«*Yanıt.* Tek bir bozuk cihaz bütün turu geciktirir. İki çare birlikte kullanılır: sınırı ölçüme göre küçült (cevap en geç yaklaşık 45 ms'de biter, 100 ms bol bol yeter) ve cevap vermeyen cihazı **seyrek** sor, örneğin 30 turda bir. O zaman bozuk sayaç bir tura en çok 100 ms ekler.¦*Answer.* A single failed device delays the whole round. Two cures go together: shorten the limit by measurement (the answer is complete after about 45 ms, so 100 ms are plenty), and ask a silent device **seldom**, say in one round out of 30. Then the failed meter adds at most 100 ms to a round.»
+:::end
+
+:::sources
+- Texas Instruments, *The RS-485 Design Guide*, SLLA272D, «bölüm 2, 4, 6–9 (tablo 6-1) ve 11¦sections 2, 4, 6–9 (table 6-1) and 11» <https://www.ti.com/lit/an/slla272d/slla272d.pdf>
+- Modbus Organization, *MODBUS over Serial Line Specification and Implementation Guide*, V1.02, 2006, «bölüm 2.2, 2.5.1, 3.4¦sections 2.2, 2.5.1, 3.4» <https://www.modbus.org/modbus-specifications>
+- Modbus Organization, *MODBUS Application Protocol Specification*, V1.1b3, 2012, «bölüm 4.2–4.4, 6.3 ve 7¦sections 4.2–4.4, 6.3 and 7» <https://www.modbus.org/file/secure/modbusprotocolspecification.pdf>
+- Arduino, *ArduinoCore-avr* 1.8.8, HardwareSerial.cpp, `flush` <https://github.com/arduino/ArduinoCore-avr/blob/master/cores/arduino/HardwareSerial.cpp>
+:::

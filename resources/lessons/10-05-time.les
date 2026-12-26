@@ -1,0 +1,288 @@
+track: connected
+title: «Saat ve NTP: kart saatin kaç olduğunu nereden bilir?¦Time and NTP: how does a board know what time it is?»
+goal: «Kartın saatini internetten kurabilir, yol gecikmesinin nasıl çıkarıldığını ve saatin neden kaydığını anlatabilirsin.¦You can set the clock of a board from the Internet and explain how the travel time is removed and why clocks drift.»
+minutes: 15
+words: NTP = «Saat sorma kuralı¦The rules for asking the time»; UTC = «Bütün dünyanın ortak saati; yerel saat ondan hesaplanır¦The common time of the whole world, from which local time is calculated»; «Kayma¦Drift» = «Bir saatin zamanla şaşması¦A clock slowly going wrong»; ppm = «Milyonda bir¦One part in a million»
+---
+«`millis()` yalnız “kart açılalı ne kadar oldu?” sorusunu yanıtlar. Elektrik gidince her şeyi unutur. “Bugün günlerden ne, saat kaç?” diye sorarsan kart bilemez; **birine sorması** gerekir.¦`millis()` only answers “how long has the board been on?” When the power goes, it forgets everything. If you ask “what day is it, what time is it?”, the board cannot know; it has **to ask somebody**.»
+
+«Uzaktaki arkadaşına mektupla saati soruyorsun. Yanıt geldiğinde “saat 5” yazıyor. Ama mektup yolda iki saat geçirdi! Doğru saati bulmak için **yolda geçen süreyi** de hesaba katman gerekir. NTP'nin zekâsı buradadır.¦You ask a friend far away for the time by letter. When the answer comes, it says “5 o'clock”. But the letter was on its way for two hours! To find the right time you have to include **the time it travelled**. That is the clever part of NTP.»
+
+:::svg
+<svg viewBox="0 0 760 240"><text x="160" y="26" text-anchor="middle" fill="var(--ink)" font-size="15" font-weight="600">«Kart (saati geri)¦Board (clock is slow)»</text><text x="600" y="26" text-anchor="middle" fill="var(--ink)" font-size="15" font-weight="600">«Saat sunucusu¦Time server»</text><path d="M160 40 160 230" stroke="var(--dim)" stroke-width="2" fill="none" stroke-linejoin="round"/><path d="M600 40 600 230" stroke="var(--dim)" stroke-width="2" fill="none" stroke-linejoin="round"/><path d="M166 70 588 104.5" stroke="var(--accent)" stroke-width="3" fill="none" stroke-linejoin="round"/><path d="M594 105L584.7 108.8L585.4 99.8Z" fill="var(--accent)"/><path d="M594 135 172 179.4" stroke="var(--good)" stroke-width="3" fill="none" stroke-linejoin="round"/><path d="M166 180L174.5 174.6L175.4 183.5Z" fill="var(--good)"/><text x="380" y="74" text-anchor="middle" fill="var(--ink)" font-size="14">«“Saat kaç?” yol: 200 ms¦“What time is it?” travel: 200 ms»</text><text x="380" y="206" text-anchor="middle" fill="var(--ink)" font-size="14">«“Aldım 05.200, yolladım 05.210” yol: 200 ms¦“Got it 05.200, sent it 05.210” travel: 200 ms»</text><text x="150" y="75" text-anchor="end" fill="var(--ink)" font-size="14" font-weight="600">T1 = 02.000</text><text x="610" y="110" text-anchor="start" fill="var(--ink)" font-size="14" font-weight="600">T2 = 05.200</text><text x="610" y="140" text-anchor="start" fill="var(--ink)" font-size="14" font-weight="600">T3 = 05.210</text><text x="150" y="185" text-anchor="end" fill="var(--ink)" font-size="14" font-weight="600">T4 = 02.410</text></svg>
+:::
+
+«Kart iki kendi saatini, sunucu iki kendi saatini not eder. Dört sayı, hem saat farkını hem yol süresini verir. Yukarıda kartın saati tam **3 saniye** geridir; yolda geçen süre bunu bozmaz.¦The board notes its own clock twice, the server notes its own clock twice. Four numbers give both the clock error and the travel time. Above, the clock of the board is exactly **3 seconds** slow, and the travel time does not spoil that.»
+
+## «Dene: bozuk bir saati düzelt¦Try it: repair a bad clock»
+«Uno'da ağ olmadığı için sunucu da yol da taklittir. Kartın saati bilerek yanlış başlar ve hızlı kayar. Her 3 saniyede bir sunucuya sorar. **A0** ortadayken gidiş ve dönüş yolu eşittir; kenara çekince biri uzar.¦The Uno has no network, so server and journey are imitated. The clock of the board starts wrong on purpose and drifts fast. Every 3 seconds it asks the server. With **A0** in the middle both ways take the same time; at the sides one of them gets longer.»
+
+:::run A0
+long «duzeltme¦correction» = 0;
+
+unsigned long «gercek¦trueTime»()    { return 43200000UL + millis(); }               // «gerçek saat: 12.00'de başladı¦the true time: started at 12:00»
+unsigned long «kartSaati¦boardClock»() { return 43200000UL - 7300 + millis() + millis() / 50 + «duzeltme¦correction»; }   // «7,3 s geri ve %2 hızlı¦7.3 s slow, and 2 % too fast»
+
+void «saatYaz¦printTime»(unsigned long ms) {
+  char s[16];
+  snprintf(s, sizeof s, "%02u:%02u:%02u.%03u", (unsigned)(ms / 3600000), (unsigned)(ms / 60000 % 60), (unsigned)(ms / 1000 % 60), (unsigned)(ms % 1000));
+  Serial.print(s);
+}
+
+void setup() { Serial.begin(9600); pinMode(13, OUTPUT); }
+
+void loop() {
+  static unsigned long «sonraki¦nextAsk» = 1500, «sonSaniye¦lastSecond» = 0;
+
+  if (millis() >= «sonraki¦nextAsk») {
+    «sonraki¦nextAsk» += 3000;
+    int «gidis¦wayOut» = map(analogRead(A0), 0, 1023, 20, 380), «donus¦wayBack» = 400 - «gidis¦wayOut»;   // «yol süreleri, kart bunları bilmez¦travel times, unknown to the board»
+    unsigned long T1 = «kartSaati¦boardClock»();
+    unsigned long T2 = «gercek¦trueTime»() + «gidis¦wayOut»;
+    unsigned long T3 = T2 + 10;                           // «sunucu 10 ms düşündü¦the server needed 10 ms»
+    unsigned long T4 = «kartSaati¦boardClock»() + «gidis¦wayOut» + 10 + «donus¦wayBack»;
+    long «fark¦offset» = ((long)(T2 - T1) + (long)(T3 - T4)) / 2;  // «kartın saati ne kadar yanlış?¦how wrong is the clock of the board?»
+    long «yol¦travel»  = (long)(T4 - T1) - (long)(T3 - T2);
+    «duzeltme¦correction» += «fark¦offset»;
+    Serial.print("NTP: «fark¦offset» "); Serial.print(«fark¦offset»);
+    Serial.print(" ms, «yol¦travel» ");  Serial.print(«yol¦travel»);
+    Serial.print(" ms, «kalan hata¦error left» "); Serial.print((long)(«kartSaati¦boardClock»() - «gercek¦trueTime»())); Serial.println(" ms");
+  }
+
+  unsigned long «sn¦sec» = «kartSaati¦boardClock»() / 1000;
+  if («sn¦sec» != «sonSaniye¦lastSecond») {
+    «sonSaniye¦lastSecond» = «sn¦sec»;
+    digitalWrite(13, «sn¦sec» % 2);
+    Serial.print("«kart¦board» "); «saatYaz¦printTime»(«kartSaati¦boardClock»());
+    Serial.print("   «gercek¦true» "); «saatYaz¦printTime»(«gercek¦trueTime»()); Serial.println();
+  }
+}
+:::
+
+:::task
+«A0'ı en sağa çek. “Kalan hata” ne oldu? Kart bu hatayı fark edebilir mi? (İpucu: kart yalnız toplam yolu ölçer, iki yönü ayrı ayrı bilemez.)¦Move A0 all the way to the right. What happens to the “error left”? Can the board notice this error? (Hint: the board only measures the whole journey, not each direction.)»
+:::
+
+## «Sık yapılan hatalar¦Common mistakes»
+| «Belirti¦What you see» | «Neden¦Reason» | «Çare¦Cure» |
+|---|
+| «Yıl 1970 görünüyor¦The year is 1970» | «Saat daha kurulmadı; kart 1 Ocak 1970'ten saymaya başlar¦The clock is not set yet; the board starts counting at 1 January 1970» | «“Saat kuruldu” haberini bekle, o zamana kadar tarih yazma¦Wait for the news “time is set”, and write no dates before it» |
+| «Saat hep aynı miktarda yanlış (Türkiye'de 3 saat geri)¦The time is always wrong by the same amount (in Germany 1 or 2 hours slow)» | «Gösterilen UTC'dir¦What you see is UTC» | «Yalnız gösterirken saat dilimini ekle¦Add the time zone, but only for display» |
+| «Dilimi `UTC+3` yazdım, saat 6 saat şaştı¦I wrote `UTC+1`, and the time is 2 hours off» | «Bu yazımda işaret terstir: `+`, Greenwich'in batısı demektir¦In this notation the sign is reversed: `+` means west of Greenwich» | «`<+03>-3` yaz¦Write `CET-1`» |
+| «İki olay arasındaki süre eksi çıkıyor¦The time between two events is negative» | «Arada saat düzeltildi ve geri atladı¦The clock was corrected in between and jumped back» | «Süreyi `millis()` ile ölç, tarihi yalnız etiket olarak yaz¦Measure durations with `millis()`, use the date only as a label» |
+| «Saat hiç gelmiyor¦The time never arrives» | «Ağ, NTP'nin kapısını (UDP 123) kapatmış¦The network blocks the door of NTP (UDP 123)» | «Ağın kendi saat sunucusunu ya da modemi dene¦Try the time server of the network itself, or the router» |
+
+:::quiz «Kart saati bir kez internetten kurdu. Bir ay sonra hâlâ doğru mudur?¦The board has set its clock from the Internet once. Is it still right after a month?»
+- [ ] «Evet, saat bir kez doğru kurulunca yeter.¦Yes, setting it once is enough.» => «Her kuvars saat biraz hızlı ya da yavaştır; hata her gün birikir.¦Every quartz clock is a little fast or slow, and the error adds up day by day.»
+- [x] «Hayır, birkaç saniye ile bir dakika arasında şaşabilir.¦No, it may be off by some seconds up to a minute.» => «Doğru. 20 ppm kayma ayda 52 saniyedir. Bu yüzden saat düzenli olarak yeniden sorulur.¦Right. A drift of 20 ppm is 52 seconds a month. That is why the time is asked again regularly.»
+- [ ] «Hayır, NTP saati bir gün sonra silinir.¦No, the NTP time is deleted after a day.» => «Saat silinmez, yalnız yavaşça şaşar.¦It is not deleted, it only slowly goes wrong.»
+:::
+
+:::quiz «İki ölçüm arasında ne kadar süre geçtiğini bulmak için hangisi doğrudur?¦What should you use to find how much time passed between two measurements?»
+- [x] millis() => «Evet. Yalnız ileri gider. Duvar saati NTP düzeltmesiyle geri bile atlayabilir.¦Yes. It only moves forward. The wall clock may even jump back when NTP corrects it.»
+- [ ] «Günün saati¦The time of day» => «Arada bir NTP düzeltmesi gelirse süre eksi bile çıkabilir.¦If an NTP correction comes in between, the result may even be negative.»
+- [ ] «İkisi de aynı sonucu verir.¦Both give the same result.» => «Saat düzeltilmediği sürece yakındır; düzeltme anında ayrılır.¦Close as long as the clock is not corrected; at a correction they part.»
+:::
+
+## «Kısaca¦In short»
+- «`millis()` kaç zaman geçtiğini, NTP saatin kaç olduğunu söyler.¦`millis()` tells how much time has passed, NTP tells what time it is.»
+- «Dört zaman damgası, yolda geçen süreyi hesaptan çıkarır.¦Four timestamps take the travel time out of the calculation.»
+- «Her saat kayar; bu yüzden arada bir yeniden sorulur.¦Every clock drifts, so the board asks again from time to time.»
+- «Kayda UTC yaz, ekrana yerel saat.¦Write UTC into the log and local time on the display.»
+
+:::deep «Dört zaman damgası: formül ve göremediği hata¦Four timestamps: the formula and the error it cannot see»
+:::math
+«saat farkı   θ = ½ · [ (T2 − T1) + (T3 − T4) ]¦clock offset   θ = ½ · [ (T2 − T1) + (T3 − T4) ]»
+«yol süresi   δ = (T4 − T1) − (T3 − T2)¦travel time    δ = (T4 − T1) − (T3 − T2)»
+
+«çizimde:   θ = ½ · [ 3,200 + 2,800 ] = 3,000 s          δ = 0,410 − 0,010 = 0,400 s¦in the drawing:   θ = ½ · [ 3.200 + 2.800 ] = 3.000 s          δ = 0.410 − 0.010 = 0.400 s»
+«gidiş d₁, dönüş d₂ ise:   ölçülen θ = gerçek θ + (d₁ − d₂)/2          |hata| ≤ δ/2¦if out d₁, back d₂:   measured θ = true θ + (d₁ − d₂)/2          |error| ≤ δ/2»
+:::
+
+«Formül iki yolun eşit sürdüğünü **varsayar**. Eşit değilse hata farkın yarısıdır ve içeriden görülemez; yalnız δ/2'den büyük olamayacağı bilinir. Bu yüzden NTP istemcisi birkaç sunucuya birçok kez sorar ve **yolu en kısa** olan yanıtlara güvenir. Tek soru soran basit istemciye SNTP denir. ESP32'deki (lwIP) daha da basittir: yol süresini hesaba hiç katmaz, sunucunun T3 damgasını olduğu gibi alır. Saat bu yüzden dönüş yolu kadar geri kalır; gidiş dönüş 40 ms ise en çok 40 ms. Kayıt ve sertifika için bu yeter; milisaniye gerekiyorsa formülü kendin uygula.¦The formula **assumes** that both ways take equally long. If not, the error is half of the difference and invisible from the inside; all you know is that it cannot exceed δ/2. That is why an NTP client asks several servers many times and trusts the answers with the **shortest journey**. A simple client that asks once is called SNTP. The one in the ESP32 (lwIP) is simpler still: it leaves the travel time out and takes the stamp T3 of the server as it is. So the clock is slow by the time of the way back; with a round trip of 40 ms, by 40 ms at most. That is enough for logs and certificates; if you need milliseconds, apply the formula yourself.»
+
+- «**Katman (stratum):** atom saatine bağlı sunucu 1, ona soran 2'dir... 16 “eşzamanlı değil” demektir.¦**Stratum:** a server tied to a reference clock is 1, one that asks it is 2, and so on; 16 means “not synchronized”.»
+- «**Pakette ne var?** 48 bayt. Zaman damgası 64 bittir: 32 bit saniye (1900'den beri) ve 32 bit kesir; en küçük adım 2⁻³² s ≈ 0,23 ns. Bilgisayarların saydığı zamana (1970'ten beri) geçmek için aradaki 70 yıl çıkarılır; içinde 17 artık gün vardır:¦**What is in the packet?** 48 bytes. A timestamp has 64 bits: 32 bits of seconds (since 1900) and 32 bits of fraction; the smallest step is 2⁻³² s ≈ 0.23 ns. To get the time computers count (since 1970), subtract the 70 years in between; they contain 17 leap days:»
+
+:::math
+«(70 · 365 + 17) · 86 400 = 25 567 · 86 400 = 2 208 988 800 s¦(70 · 365 + 17) · 86,400 = 25,567 · 86,400 = 2,208,988,800 s»
+:::
+
+- «**Görgü kuralı:** 15 saniyeden sık sorma, yanıt gelmezse aralığı katla, sunucu adını kullanıcı değiştirebilsin. Milyonlarca aynı cihaz sabit bir adrese yüklenirse o sunucuyu çökertir. `pool.ntp.org` gönüllülerin sunucularıdır: satılan bir ürün genel adları değil, havuzdan isteyeceği kendi adını kullanmalıdır.¦**Good manners:** never ask more often than every 15 seconds, double the interval if there is no answer, let the user change the server name. Millions of identical devices that hit one fixed address bring that server down. `pool.ntp.org` is run by volunteers: a product you sell must not use the general names but one of its own, which you request from the pool.»
+:::end
+
+:::deep «Kayma, zaman türleri ve ESP32'de uygulama¦Drift, kinds of time, and use on the ESP32»
+:::svg
+<svg viewBox="0 0 760 220"><path d="M80 176 580 176" stroke="var(--line)" stroke-width="1" fill="none" stroke-linejoin="round"/><text x="72" y="181" text-anchor="end" fill="var(--dim)" font-size="13">0</text><path d="M80 106 580 106" stroke="var(--line)" stroke-width="1" fill="none" stroke-linejoin="round"/><text x="72" y="111" text-anchor="end" fill="var(--dim)" font-size="13">30 s</text><path d="M80 54.7 580 54.7" stroke="var(--line)" stroke-width="1" fill="none" stroke-linejoin="round"/><text x="72" y="59.7" text-anchor="end" fill="var(--dim)" font-size="13">52 s</text><path d="M80 176 80 181" stroke="var(--dim)" stroke-width="1.5" fill="none" stroke-linejoin="round"/><text x="80" y="196" text-anchor="middle" fill="var(--dim)" font-size="13">0</text><path d="M246.7 176 246.7 181" stroke="var(--dim)" stroke-width="1.5" fill="none" stroke-linejoin="round"/><text x="246.7" y="196" text-anchor="middle" fill="var(--dim)" font-size="13">10</text><path d="M413.3 176 413.3 181" stroke="var(--dim)" stroke-width="1.5" fill="none" stroke-linejoin="round"/><text x="413.3" y="196" text-anchor="middle" fill="var(--dim)" font-size="13">20</text><path d="M580 176 580 181" stroke="var(--dim)" stroke-width="1.5" fill="none" stroke-linejoin="round"/><text x="580" y="196" text-anchor="middle" fill="var(--dim)" font-size="13">«30 gün¦30 days»</text><path d="M80 36 80 176 580 176" stroke="var(--dim)" stroke-width="1.5" fill="none" stroke-linejoin="round"/><text x="80" y="27" text-anchor="start" fill="var(--dim)" font-size="13">«saatin hatası¦error of the clock»</text><path d="M80 176 580 55" stroke="var(--bad)" stroke-width="3" fill="none" stroke-linejoin="round"/><path d="M80 176 580 115.5" stroke="var(--live)" stroke-width="3" fill="none" stroke-linejoin="round"/><path d="M80 176 163.3 155.8 163.3 176 246.7 155.8 246.7 176 330 155.8 330 176 413.3 155.8 413.3 176 496.7 155.8 496.7 176 580 155.8 580 176" stroke="var(--good)" stroke-width="2.5" fill="none" stroke-linejoin="round"/><text x="592" y="60.1" text-anchor="start" fill="var(--bad)" font-size="14">«20 ppm: 52 s¦20 ppm: 52 s»</text><text x="592" y="120.3" text-anchor="start" fill="var(--ink)" font-size="14">«10 ppm: 26 s¦10 ppm: 26 s»</text><text x="592" y="145.7" text-anchor="start" fill="var(--good)" font-size="14">«20 ppm, 5 günde¦20 ppm, set every»</text><text x="592" y="163.7" text-anchor="start" fill="var(--good)" font-size="14">«bir ayarlı¦5 days»</text></svg>
+:::
+
+«Kuvarsın neden kaydığı [saat kaynağı](lesson:06-05-clock) dersindedir.¦Why quartz drifts is explained in the lesson on the [clock source](lesson:06-05-clock).»
+
+:::math
+«1 ppm = 86 400 s × 10⁻⁶ = 0,0864 s/gün          20 ppm = 1,73 s/gün ≈ 52 s/ay¦1 ppm = 86,400 s × 10⁻⁶ = 0.0864 s/day          20 ppm = 1.73 s/day ≈ 52 s/month»
+«en büyük hata E için sorma aralığı:   E / ppm          0,1 s / 20·10⁻⁶ = 5000 s ≈ 83 dk¦interval for an error of at most E:   E / ppm          0.1 s / 20·10⁻⁶ = 5000 s ≈ 83 min»
+:::
+
+«ESP32'nin 80 MHz'lik saati ±10 ppm'den iyidir. Derin uykuda ise zamanı içerideki RC osilatör tutar; belge günde **birkaç saniyelik** kaymayı olağan sayar. Uyuyup uyanan cihazda ya 32 kHz kristal takılır ya da her bağlantıda saat yeniden sorulur.¦The 80 MHz clock of the ESP32 is better than ±10 ppm. In deep sleep, however, an internal RC oscillator keeps the time; the documentation considers a drift of **several seconds** a day normal. A device that sleeps a lot needs a 32 kHz crystal, or it asks for the time at every connection.»
+
+```
+// ESP32 (Arduino-ESP32 4.0.0)
+#include <WiFi.h>
+#include <esp_sntp.h>
+volatile bool «hazir¦timeSet» = false;
+void «kuruldu¦onSynced»(struct timeval *) { «hazir¦timeSet» = true; }
+
+void setup() {
+  Serial.begin(115200);
+  WiFi.begin("network-name", "password");
+  sntp_set_time_sync_notification_cb(«kuruldu¦onSynced»);
+  // «POSIX saat dilimi: işaret terstir, UTC+3 = "-3". Türkiye: "<+03>-3"¦POSIX time zone: the sign is reversed, UTC+1 = "-1". Below: Central Europe with summer time»
+  configTzTime("«<+03>-3¦CET-1CEST,M3.5.0,M10.5.0/3»", "0.pool.ntp.org", "1.pool.ntp.org");
+}
+
+void loop() {
+  if («hazir¦timeSet») {                                  // «kurulmadan önce yıl 1970 görünür; o saati kullanma¦before that the year is 1970; do not use it»
+    time_t «simdi¦now» = time(nullptr);               // «1 Ocak 1970'ten beri saniye, her zaman UTC¦seconds since 1 January 1970, always UTC»
+    struct tm «yerel¦local»;
+    localtime_r(&«simdi¦now», &«yerel¦local»);
+    char s[32];
+    strftime(s, sizeof s, "%Y-%m-%d %H:%M:%S %z", &«yerel¦local»);
+    Serial.printf("%lld  %s\n", (long long)«simdi¦now», s);
+  }
+  delay(1000);
+}
+```
+
+«Bu ESP32 programı Arduino-ESP32 4.0.0 için derlendi, ama gerçek kartta denenmedi.¦This ESP32 program was compiled for Arduino-ESP32 4.0.0, but not tried on a real board.»
+
+- «Arduino-ESP32 4.0.0'da saat varsayılan olarak **3 saatte bir** yeniden sorulur ve bir anda atlar. Yumuşak geçiş için `sntp_set_sync_mode(SNTP_SYNC_MODE_SMOOTH)` vardır; fark 35 dakikadan büyükse o da atlar.¦In Arduino-ESP32 4.0.0 the time is asked again **every 3 hours** by default and set at once. For a smooth change there is `sntp_set_sync_mode(SNTP_SYNC_MODE_SMOOTH)`; if the difference is more than 35 minutes, it jumps as well.»
+- «**Kayıtta UTC sakla**, yerel saati yalnız gösterirken hesapla. Yaz saati değişiminde yerel saat bir kez yinelenir, bir kez atlanır.¦**Store UTC in logs** and calculate local time only for display. When summer time ends, one local hour occurs twice; when it begins, one is missing.»
+- «**Sayaç sınırları:** NTP'nin 32 bitlik saniyesi 1900'den başlar ve 2036'da başa döner; 32 bitlik işaretli `time_t` 19 Ocak 2038'de taşar. ESP-IDF'te `time_t` 64 bittir; kendi veri biçiminde de 64 bit kullan.¦**Limits:** the 32-bit seconds of NTP start in 1900 and wrap in 2036; a signed 32-bit `time_t` overflows on 19 January 2038. `time_t` in ESP-IDF has 64 bits; use 64 bits in your own data format too.»
+- «Doğru saat yalnız gösterge değildir: [TLS](lesson:10-06-tls) sertifikaların süresini saate bakarak denetler. Klasik NTP ise yanıtın gerçekten sunucudan geldiğini kanıtlamaz; saatin değiştirilmesi bir saldırı yoludur.¦The right time is not only for display: [TLS](lesson:10-06-tls) uses it to check whether certificates have expired. Classic NTP does not prove that the answer really came from the server, so shifting the clock is a way to attack.»
+:::end
+
+:::deep «Düzeltirken atlamak mı, yumuşatmak mı? Kayıtta zaman¦Correcting: jump or glide? Time in a log»
+:::svg
+<svg viewBox="0 0 760 290"><text x="20" y="24" fill="var(--ink)" font-size="15" font-weight="600">«Saat 2 s ileri: iki düzeltme yolu¦Clock 2 s fast: two ways to correct it»</text><path d="M70 250L70 44" stroke="var(--dim)" stroke-width="1.5" fill="none" stroke-linejoin="round" stroke-linecap="round"/><path d="M72.88 49.27L70 44L67.12 49.27" stroke="var(--dim)" stroke-width="1.5" fill="none" stroke-linejoin="round" stroke-linecap="round"/><path d="M70 250L740 250" stroke="var(--dim)" stroke-width="1.5" fill="none" stroke-linejoin="round" stroke-linecap="round"/><path d="M734.73 252.88L740 250L734.73 247.12" stroke="var(--dim)" stroke-width="1.5" fill="none" stroke-linejoin="round" stroke-linecap="round"/><text x="62" y="58" text-anchor="end" fill="var(--dim)" font-size="13">«kartın¦board»</text><text x="62" y="75" text-anchor="end" fill="var(--dim)" font-size="13">«saati¦clock»</text><text x="736" y="272" text-anchor="end" fill="var(--dim)" font-size="13">«gerçek zaman¦true time»</text><path d="M70 250L700 66" stroke="var(--dim)" stroke-width="2" fill="none" stroke-dasharray="7 6" stroke-linejoin="round" stroke-linecap="round"/><text x="200" y="236" fill="var(--dim)" font-size="14">«doğru¦true»</text><path d="M70 200L300 133L300 183L700 66" stroke="var(--bad)" stroke-width="3" fill="none" stroke-linejoin="round" stroke-linecap="round"/><text x="312" y="206" fill="var(--bad)" font-size="14">«atlar: aynı saat iki kez¦jumps: the same time twice»</text><path d="M300 133L620 89" stroke="var(--good)" stroke-width="3" fill="none" stroke-linejoin="round" stroke-linecap="round"/><text x="330" y="104" text-anchor="middle" fill="var(--good)" font-size="14">«yumuşak: biraz yavaş, hiç geri değil¦smooth: a little slow, never back»</text><circle cx="300" cy="133" r="5" fill="var(--live)" stroke="none" stroke-width="1.5"/></svg>
+:::
+
+«Saat 2 saniye ileriyse ve bir anda düzeltilirse 12.00.05 iki kez yaşanır: 12.00.05'te iki kayıt oluşur, sıraları karışır, “her saat başı” işi iki kez çalışabilir. Yumuşak düzeltmede saat bir süre biraz **yavaş** yürür ve hiç geri gitmez. Bedeli zamandır:¦If the clock is 2 seconds fast and is corrected at once, 12:00:05 happens twice: there are two entries for 12:00:05, their order gets mixed up, and a job for “every full hour” may run twice. With a smooth correction the clock runs a little **slow** for a while and never goes back. The price is time:»
+
+:::math
+«düzeltme hızı 500 ppm olsun (varsayım):   2 s / 500 · 10⁻⁶ = 4000 s ≈ 67 dakika¦with a correction rate of 500 ppm (assumed):   2 s / 500 · 10⁻⁶ = 4000 s ≈ 67 minutes»
+:::
+
+«Bu yüzden tam bir NTP programı iki yolu da kullanır: fark küçükse (RFC 5905'te sınır yaklaşık 1/8 saniye) yumuşatır, büyükse atlar. Kartında kural basittir: **açılışta atla, sonra yumuşat, süreleri hiçbir zaman duvar saatinden hesaplama.**¦That is why a full NTP program uses both ways: a small difference (the limit in RFC 5905 is about 1/8 second) is smoothed, a larger one jumps. The rule for your board is simple: **jump at the start, glide afterwards, and never calculate durations from the wall clock.**»
+
+«**Saat gelmeden önceki ölçümler.** Kart açılınca hemen ölçer, saat ise birkaç saniye sonra gelir. İlk ölçümleri atman gerekmez: her birinin yanına `millis()` değerini yaz ve saat gelince geriye doğru hesapla.¦**Readings from before the time arrived.** The board measures as soon as it starts, but the time comes some seconds later. You need not throw the first readings away: store the value of `millis()` with each one and work backwards when the time arrives.»
+
+:::math
+«t_olay = T_şimdi − (millis_şimdi − millis_olay) / 1000¦t_event = T_now − (millis_now − millis_event) / 1000»
+:::
+:::end
+
+:::deep «Ağ yoksa: pilli saat çipi (RTC)¦Without a network: a clock chip with a battery (RTC)»
+«Tarladaki bir kayıt cihazının internete ulaşması gerekmez. Küçük bir **gerçek zaman saati** (RTC) çipi, düğme pille yıllarca saymayı sürdürür; ana kart uyusa da fişi çekilse de. Çiplerin arasındaki asıl fark, içlerindeki kristalin ne kadar kaydığıdır:¦A logger in a field does not need to reach the Internet. A small **real-time clock** (RTC) chip goes on counting for years on a coin cell, even if the board sleeps or is unplugged. What really differs between the chips is how much their crystal drifts:»
+
+| «Kaynak¦Source» | «Kayma¦Drift» | «günde¦per day» | «30 günde¦in 30 days» |
+|---|
+| «ESP32, uyanık (kristal)¦ESP32, awake (crystal)» | «< ±10 ppm¦< ±10 ppm» | «0,86 s¦0.86 s» | 26 s |
+| «ESP32, derin uyku (iç RC)¦ESP32, deep sleep (internal RC)» | «sıcaklığa bağlı¦depends on temperature» | «birkaç s¦several s» | «birkaç dakika¦several minutes» |
+| «Sıradan 32,768 kHz kristal¦Plain 32.768 kHz crystal» | «20 ppm (örnek)¦20 ppm (example)» | «1,7 s¦1.7 s» | 52 s |
+| «DS3231 (sıcaklığını ölçüp düzelten kristal)¦DS3231 (crystal corrected by its temperature)» | «±2 ppm (0-40 °C)¦±2 ppm (0-40 °C)» | «0,17 s¦0.17 s» | «5,2 s¦5.2 s» |
+| «ESP32 + NTP, 3 saatte bir¦ESP32 + NTP, every 3 hours» | «birikmez¦does not add up» | | «en çok 0,11 s + bir gidiş dönüş¦at most 0.11 s + one round trip» |
+
+«DS3231, kristalin sıcaklığını 64 saniyede bir ölçüp frekansı küçük kondansatörlerle düzeltir. Pilden tipik 0,84 µA çeker; 225 mAh'lik bir düğme pil hesapta 30 yıl yeter, gerçekte önce pilin kendisi yaşlanır. Uno ile okumak (I2C, adres 0x68; [I2C](lesson:05-02-i2c)):¦Every 64 seconds the DS3231 measures the temperature of its crystal and corrects the frequency with small capacitors. It draws typically 0.84 µA from the cell; by calculation a coin cell of 225 mAh lasts 30 years, in reality the cell gets old first. Reading it with an Uno (I2C, address 0x68; [I2C](lesson:05-02-i2c)):»
+
+```
+// Arduino Uno
+#include <Wire.h>
+byte «onlu¦fromBcd»(byte b) { return (b >> 4) * 10 + (b & 0x0F); }   // «0x59 → 59: her yarım bayt bir rakam (BCD)¦0x59 → 59: every half byte is one digit (BCD)»
+
+void setup() { Serial.begin(9600); Wire.begin(); }
+
+void loop() {
+  byte r[16];
+  Wire.beginTransmission(0x68);
+  Wire.write((uint8_t)0);                        // «0. yazmaçtan başla¦start at register 0»
+  if (Wire.endTransmission() || Wire.requestFrom(0x68, 16) != 16) { Serial.println("no RTC"); delay(1000); return; }
+  for (byte &b : r) b = Wire.read();
+
+  bool «durdu¦stopped» = r[15] & 0x80;                     // «OSF: saat bir ara durmuş; tarih güvenilmez¦OSF: the clock has stopped at some time; do not trust the date»
+  char s[40];
+  snprintf(s, sizeof s, "20%02u-%02u-%02u %02u:%02u:%02u UTC%s", «onlu¦fromBcd»(r[6]), «onlu¦fromBcd»(r[5] & 0x1F), «onlu¦fromBcd»(r[4]),
+           «onlu¦fromBcd»(r[2] & 0x3F), «onlu¦fromBcd»(r[1]), «onlu¦fromBcd»(r[0] & 0x7F), «durdu¦stopped» ? " (?)" : "");
+  Serial.println(s);
+  delay(1000);
+}
+```
+
+- «**Yarım değişim yok:** çip, 0. adresten başlayan okumada saati ayrı yazmaçlara kopyalar; 12.59.59'dan 13.00.00'a geçerken yarısı eski, yarısı yeni bir saat okumazsın. Bu yüzden hepsini **tek seferde** oku.¦**No half changes:** when a read starts at address 0, the chip copies the time into separate registers; you never read a time that is half old and half new while 12:59:59 turns into 13:00:00. So read everything **in one go**.»
+- «**RTC'yi de UTC'ye kur.** Yaz saatini bilmez; yerel saate kurarsan yılda iki kez yanlış olur.¦**Set the RTC to UTC as well.** It knows nothing about summer time; set to local time it would be wrong twice a year.»
+- «**İkisi birlikte en iyisidir:** açılışta RTC'den oku, ağ varsa NTP ile düzelt ve düzeltilmiş saati RTC'ye geri yaz. [GPS](lesson:05-11-gps) alıcısı da çok iyi bir saat kaynağıdır.¦**Both together are best:** read the RTC at the start, correct it by NTP if there is a network, and write the corrected time back. A [GPS](lesson:05-11-gps) receiver is a very good source of time too.»
+
+«Program Uno için derlendi, ama gerçek bir DS3231 ile denenmedi.¦The program was compiled for the Uno, but not tried with a real DS3231.»
+
+:::warn
+«Bazı DS3231 modüllerinde pil yuvasına giden bir direnç ve diyot vardır; bunlar **şarj edilebilen** LIR2032 içindir. CR2032 şarj edilmez: öyle bir modüle takma ya da önce o direnci sök. Modül 5 V alırken yuvadaki pilde 3,3 V'tan fazlasını ölçüyorsan pil şarj ediliyordur.¦Some DS3231 modules have a resistor and a diode leading to the battery holder; they are meant for the **rechargeable** LIR2032. A CR2032 must not be charged: do not put one into such a module, or remove that resistor first. If you measure more than 3.3 V at the cell while the module gets 5 V, it is being charged.»
+:::
+:::end
+
+:::deep «Alıştırmalar ve yanıtları¦Exercises and answers»
+«**Orta.** Kart `millis()` = 5000, 65 000 ve 125 000 iken üç ölçüm yaptı. `millis()` = 130 000 iken NTP'den saatin 12.00.10 olduğunu öğrendi. Ölçümlerin saatleri nedir?¦**Medium.** The board took three readings at `millis()` = 5000, 65,000 and 125,000. At `millis()` = 130,000 it learned from NTP that the time was 12:00:10. When were the readings taken?»
+
+:::math
+«12.00.10 − 125 s = 11.58.05          12.00.10 − 65 s = 11.59.05          12.00.10 − 5 s = 12.00.05¦12:00:10 − 125 s = 11:58:05          12:00:10 − 65 s = 11:59:05          12:00:10 − 5 s = 12:00:05»
+:::
+
+«**Zor.** 1970'ten beri geçen saniyeyi tarihe, saate ve haftanın gününe çeviren bir programı, hazır takvim işlevi kullanmadan yaz. Artık yılı unutma: 4'e bölünen yıl artıktır; 100'e bölünen değildir; 400'e bölünen yine artıktır.¦**Hard.** Write a program that turns the seconds since 1970 into date, time and day of the week, without using a ready-made calendar function. Do not forget leap years: a year divisible by 4 is one; if divisible by 100 it is not; if divisible by 400 it is one after all.»
+
+:::run
+bool «artik¦leap»(int «yil¦year») { return («yil¦year» % 4 == 0 && «yil¦year» % 100 != 0) || «yil¦year» % 400 == 0; }
+
+void «yaz¦show»(uint32_t t, int «dilim¦zone») {                // «dilim: UTC'den kaç saat ileri¦zone: hours ahead of UTC»
+  static const char «gunler¦names»[] = "«PazPztSalCarPerCumCmt¦SunMonTueWedThuFriSat»";
+  static const byte «uzunluk¦length»[] = { 31, 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31 };
+  Serial.print(t); Serial.print("  ->  ");
+  t += «dilim¦zone» * 3600L;
+  uint32_t «gun¦days» = t / 86400, s = t % 86400;
+  const char *ad = «gunler¦names» + («gun¦days» + 4) % 7 * 3;   // «1 Ocak 1970 perşembeydi¦1 January 1970 was a Thursday»
+
+  int «yil¦year» = 1970;
+  while («gun¦days» >= («artik¦leap»(«yil¦year») ? 366UL : 365UL)) { «gun¦days» -= «artik¦leap»(«yil¦year») ? 366 : 365; «yil¦year»++; }
+  byte «ay¦month» = 0;
+  for (;; «ay¦month»++) {
+    byte boy = «uzunluk¦length»[«ay¦month»] + («ay¦month» == 1 && «artik¦leap»(«yil¦year»));
+    if («gun¦days» < boy) break;
+    «gun¦days» -= boy;
+  }
+  char m[32];
+  snprintf(m, sizeof m, "%d-%02d-%02d %02d:%02d:%02d ", «yil¦year», «ay¦month» + 1, (int)«gun¦days» + 1, (int)(s / 3600), (int)(s / 60 % 60), (int)(s % 60));
+  Serial.print(m);
+  Serial.write(ad, 3);
+  Serial.println();
+}
+
+void setup() {
+  Serial.begin(9600);
+  const uint32_t «ornek¦samples»[] = { 0, 951782400UL, 1766592000UL, 2147483647UL, 4294967295UL };
+  for (uint32_t t : «ornek¦samples») «yaz¦show»(t, 0);
+  Serial.print("«Turkiye (UTC+3): ¦Berlin, winter (UTC+1): »");
+  «yaz¦show»(1766592000UL, «3¦1»);
+}
+
+void loop() {}
+:::
+
+«Yanıt: satırlar 1 Ocak 1970, 29 Şubat 2000 (400 kuralı!), 24 Aralık 2025, 19 Ocak 2038 ve 7 Şubat 2106'dır. Son ikisi, işaretli ve işaretsiz 32 bitlik sayaçların taştığı anlardır. Haftanın günü için takvime bakmaya gerek yoktur; gün sayısının 7'ye bölümünden kalan yeter.¦Answer: the lines are 1 January 1970, 29 February 2000 (the rule of 400!), 24 December 2025, 19 January 2038 and 7 February 2106. The last two are the moments when signed and unsigned 32-bit counters overflow. No calendar is needed for the day of the week; the remainder of the number of days divided by 7 is enough.»
+:::end
+
+:::sources
+- IETF, *RFC 5905 Network Time Protocol Version 4*, «bölüm 6 (damga biçimi, şekil 4: dönemler), 7.3 (stratum), 8 (θ, δ) ve 11.3 (atlama sınırı)¦sections 6 (timestamp format, figure 4: eras), 7.3 (stratum), 8 (θ, δ) and 11.3 (step threshold)» <https://www.rfc-editor.org/rfc/rfc5905>
+- IETF, *RFC 4330 Simple Network Time Protocol (SNTP) Version 4*, «bölüm 10 "Best Practices" (belgenin yerini RFC 5905 aldı)¦section 10 "Best Practices" (the document was replaced by RFC 5905)» <https://www.rfc-editor.org/rfc/rfc4330>
+- Espressif, *ESP-IDF Programming Guide*, "System Time" («RTC saat kaynakları, SNTP kipleri¦RTC clock sources, SNTP modes») <https://docs.espressif.com/projects/esp-idf/en/stable/esp32/api-reference/system/system_time.html>
+- Espressif, *esp-lwip*, src/include/lwip/apps/sntp_opts.h («`SNTP_COMP_ROUNDTRIP` = 0: yol süresi hesaba katılmaz¦`SNTP_COMP_ROUNDTRIP` = 0: the travel time is not compensated») <https://github.com/espressif/esp-lwip/blob/2.2.0-esp/src/include/lwip/apps/sntp_opts.h>
+- NTP Pool Project, *The NTP Pool for vendors* <https://www.ntppool.org/en/vendors.html>
+- Arduino Forum, *DS3231: CR2032 vs LIR2032*, 2018 («kullanıcı bildirimi¦report of a user») <https://forum.arduino.cc/t/ds3231-cr2032-vs-lir2032-warning-is-your-module-killing-the-battery/557346>
+- Maxim Integrated, *DS3231 Extremely Accurate I²C-Integrated RTC/TCXO/Crystal*, 19-5170 Rev 10, «2015, “Electrical Characteristics”, şekil 1 (yazmaçlar), “Status Register”¦2015, “Electrical Characteristics”, figure 1 (registers), “Status Register”» <https://courses.physics.illinois.edu/PHYS371/sp2023/code/DS3231.pdf>
+:::

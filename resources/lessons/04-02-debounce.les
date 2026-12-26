@@ -1,0 +1,332 @@
+track: time
+title: «Düğme sıçraması¦Button bounce»
+goal: «Bir düğmenin tek basışta neden birkaç kez sayıldığını açıklayabilir ve bunu programla düzeltebilirsin.¦You can explain why one press of a button counts several times, and correct it in the program.»
+minutes: 13
+words: «Sıçrama¦Bounce» = «Kontağın oturana kadar birkaç kez açılıp kapanması¦The contact opening and closing a few times before it settles»; «Süzmek (debounce)¦Debouncing» = «Sıçramaları tek basış saymak¦Counting all those bounces as one press»; «Kararlı¦Stable» = «Bir süredir değişmeyen¦Unchanged for a while»
+---
+«Bir topu yere bırak. Tek seferde durmaz; birkaç kez küçük küçük **sıçrar**, sonra yatar. Düğmenin içindeki metal de böyledir. Sen bir kez basarsın, metal saniyenin binde birkaçı boyunca açılıp kapanır. Senin gözün görmez ama kart çok hızlıdır: her birini ayrı bir basış sanır.¦Drop a ball. It does not stop at once; it **bounces** a few times, smaller and smaller, and then lies still. The metal inside a button does the same. You press once, and for some thousandths of a second the metal opens and closes. Your eye does not see it, but the board is very fast: it takes each one for a separate press.»
+
+:::svg
+<svg viewBox="0 0 760 290"><text x="20" y="60" fill="var(--ink)" font-size="15" font-weight="600">«parmağın¦your finger»</text><text x="20" y="135" fill="var(--bad)" font-size="15" font-weight="600">«kontak¦contact»</text><text x="20" y="235" fill="var(--good)" font-size="15" font-weight="600">«istediğin¦what you want»</text><path d="M150 70L225 70L225 36L660 36L660 70L750 70" stroke="var(--ink)" stroke-width="3" fill="none" stroke-linejoin="round" stroke-linecap="round"/><path d="M150 145L225 145L225 111L232.5 111L232.5 145L241.5 145L241.5 111L246 111L246 145L258 145L258 111L262.5 111L262.5 145L270 145L270 111L660 111L660 145L664.5 145L664.5 111L673.5 111L673.5 145L681 145L681 111L685.5 111L685.5 145L750 145" stroke="var(--bad)" stroke-width="2.5" fill="none" stroke-linejoin="round" stroke-linecap="round"/><rect x="222" y="102" width="55" height="52" rx="4" fill="var(--bad)" stroke="none" stroke-width="1.5" fill-opacity="0.14"/><rect x="657" y="102" width="32" height="52" rx="4" fill="var(--bad)" stroke="none" stroke-width="1.5" fill-opacity="0.14"/><path d="M222 166L277 166" stroke="var(--dim)" stroke-width="1.5" fill="none" stroke-linejoin="round" stroke-linecap="round"/><path d="M271.73 168.88L277 166L271.73 163.12" stroke="var(--dim)" stroke-width="1.5" fill="none" stroke-linejoin="round" stroke-linecap="round"/><path d="M227.27 163.12L222 166L227.27 168.88" stroke="var(--dim)" stroke-width="1.5" fill="none" stroke-linejoin="round" stroke-linecap="round"/><text x="286" y="171" fill="var(--dim)" font-size="14">«birkaç ms¦a few ms»</text><text x="440" y="171" fill="var(--bad)" font-size="14">«kart 6 basış sayar¦the board counts 6 presses»</text><path d="M150 245L294 245L294 211L708 211L708 245L750 245" stroke="var(--good)" stroke-width="3" fill="none" stroke-linejoin="round" stroke-linecap="round"/><path d="M277 200L293 200" stroke="var(--good)" stroke-width="2" fill="none" stroke-linejoin="round" stroke-linecap="round"/><path d="M287.73 202.88L293 200L287.73 197.12" stroke="var(--good)" stroke-width="2" fill="none" stroke-linejoin="round" stroke-linecap="round"/><text x="300" y="205" fill="var(--good)" font-size="14">«kararlı mı diye biraz bekle, sonra inan¦wait to see if it is stable, then believe it»</text><text x="380" y="280" text-anchor="middle" fill="var(--dim)" font-size="14">«yükseklik: basılı mı?¦height: pressed or not»</text></svg>
+:::
+
+## «Çare: hemen inanma¦The cure: do not believe it at once»
+«Yeni bir değer görünce saati başlat. Değer **20 milisaniye** boyunca hiç değişmezse gerçek kabul et. Arada yine değişirse saati baştan başlat. Top sıçradıkça beklersin, durunca inanırsın.¦When you see a new value, start the clock. If the value does not change for **20 milliseconds**, accept it. If it changes again, start the clock anew. While the ball bounces you wait; once it lies still you believe.»
+
+«Simülatörün düğmesi sıçramaz. Bu yüzden program sıçramayı kendisi üretir: basınca ve bırakınca 12 ms boyunca, 3 ms'de bir rastgele yeni bir değer verir. **Bas: D2** ile dene ve iki sayacı karşılaştır.¦The button of the simulator does not bounce, so the program makes the bounce itself: for 12 ms after each press and release it gives a new random value every 3 ms. Try **Press D2** and compare the two counters.»
+
+:::run D2
+int realLevel = HIGH;
+unsigned long realChange = 0;
+
+int bouncyRead() {                      // «sıçrayan düğme modeli¦model of a bouncing button»
+  static unsigned long step = 0;
+  static int value = HIGH;
+  int now = digitalRead(2);
+  if (now != realLevel) { realLevel = now; realChange = millis(); }
+  if (realChange == 0 || millis() - realChange >= 12) return now;    // «oturdu¦settled»
+  if (millis() - step >= 3) { step = millis(); value = random(2); }  // «sıçrıyor¦bouncing»
+  return value;
+}
+
+int lastRaw = HIGH, stable = HIGH;      // «son görülen ve inanılan değer¦last seen and believed value»
+unsigned long since = 0;                // «ne zamandan beri aynı¦unchanged since»
+int rawCount = 0, cleanCount = 0;
+
+void setup() {
+  Serial.begin(9600);
+  pinMode(2, INPUT_PULLUP);
+}
+
+void loop() {
+  int raw = bouncyRead();
+
+  if (raw != lastRaw) {                 // «değişti: saati baştan başlat¦changed: restart the clock»
+    if (raw == LOW) rawCount++;         // «süzmeden saymak¦counting without a filter»
+    lastRaw = raw;
+    since = millis();
+  }
+  if (raw != stable && millis() - since >= 20) {  // «20 ms aynı kaldı: inan¦same for 20 ms: believe»
+    stable = raw;
+    if (stable == LOW) {
+      cleanCount++;
+      Serial.print("without filter: ");
+      Serial.print(rawCount);
+      Serial.print("   with filter: ");
+      Serial.println(cleanCount);
+    }
+  }
+}
+:::
+
+:::note
+«Süzgeç `delay` kullanmaz; [önceki dersteki](lesson:04-01-millis) “şimdi − son” kuralını kullanır. Program beklerken başka işler sürer.¦The filter uses no `delay` but the “now − last” rule of the [last lesson](lesson:04-01-millis). While it waits, other work goes on.»
+:::
+
+:::task
+«Programdaki `20` sayısını sırayla `2`, `6` ve `300` yap. Hangisinde süzgeç yetmiyor, hangisinde düğme “ağır” geliyor? İyi bir değerin iki sınırı olduğunu kendi cümlenle yaz.¦Change the `20` in the program to `2`, `6` and `300` in turn. With which one is the filter too weak, with which does the button feel sluggish? Write in your own words why a good value has two limits.»
+:::
+
+## «Sık yapılan hatalar¦Common mistakes»
+| «Ne görürsün?¦What do you see?» | «Neden¦Cause» | «Çare¦Cure» |
+|---|---|---|
+| «Düğmeyi tutunca sayı durmadan artar¦The count keeps rising while you hold the button» | «Program “basılı mı?” diye soruyor; sorması gereken “**şimdi mi** basıldı?”¦The program asks “is it down?”; it should ask “did it go down **just now**?”» | «Önceki değerle karşılaştır¦Compare with the previous value» |
+| «Düğmeye dokunmadan sayı artar¦The count rises though nobody touches the button» | «Bacak boşta: `INPUT` yazılmış, direnç yok¦The pin floats: `INPUT` was written and there is no resistor» | [`INPUT_PULLUP`](lesson:03-04-pull-resistors) |
+| «Düğme düzgün ama öbür işler takılıyor¦The button is fine but other jobs stutter» | «Süzgeç `delay(50)` ile yapılmış¦The filter was made with `delay(50)`» | «Yukarıdaki gibi saate bak¦Look at the clock as above» |
+| «Süzgeç hiçbir basışı kabul etmiyor¦The filter accepts no press at all» | «`since`, değer değişmese de her turda yenileniyor¦`since` is renewed in every round although nothing changed» | «Saati yalnız **değişince** kur¦Set the clock only **on a change**» |
+
+:::quiz «Düğme bir basışta iki kez sayıyor. Hangi açıklama doğrudur?¦A button counts twice for one press. Which explanation is right?»
+- [ ] «Program satırı iki kez yazılmış.¦A line of the program is there twice.» => «O zaman hep tam iki sayardı. Sıçramada sayı her basışta değişir.¦Then it would always count exactly two. With bounce the number changes from press to press.»
+- [x] «Metal kontak oturana kadar birkaç kez açılıp kapanıyor.¦The metal contact opens and closes a few times before it settles.» => «Doğru. Yeni ve sağlam düğmeler de sıçrar.¦Right. New and healthy buttons bounce too.»
+- [ ] «Düğme bozuk, değiştirmek gerekir.¦The button is broken and must be replaced.» => «Sıçrama arıza değildir; bütün mekanik kontaklarda vardır.¦Bounce is not a fault; every mechanical contact has it.»
+:::
+
+:::quiz «Süzgeç neden her değişmede saati baştan başlatıyor?¦Why does the filter restart its clock at every change?»
+- [x] «Yalnız uzun süre aynı kalan değere inanmak için.¦To believe only a value that stays the same for a while.» => «Evet. Sıçrama sürdükçe süre dolmaz.¦Yes. While it bounces the time never runs out.»
+- [ ] «millis taşmasın diye.¦So that millis does not overflow.» => «`millis` buna aldırmadan sayar.¦`millis` counts on regardless.»
+- [ ] «İki basış arasını ölçmek için.¦To measure the time between two presses.» => «Burada ölçülen, değerin ne zamandır değişmediğidir.¦What is measured here is how long the value has not changed.»
+:::
+
+:::quiz «20 ms beklemek kullanıcıya gecikme olarak görünür mü?¦Does the user notice the 20 ms of waiting?»
+- [ ] «Evet, düğme yavaşlar.¦Yes, the button becomes slow.» => «20 ms saniyenin ellide biridir. 300 ms yapınca gerçekten hissedilir; görevde denedin.¦20 ms are a fiftieth of a second. 300 ms are really noticeable; you tried it in the task.»
+- [x] «Hayır, çok kısadır.¦No, it is very short.» => «Doğru. Yine de gereğinden uzun yapma.¦Right. Still, do not make it longer than needed.»
+:::
+
+## «Kısaca¦In short»
+- «Her mekanik düğme basınca ve bırakınca birkaç kez açılıp kapanır.¦Every mechanical button opens and closes a few times when pressed and when released.»
+- «Değer 20 ms boyunca aynı kalırsa inan.¦Believe a value once it has stayed the same for 20 ms.»
+- «Süre çok kısaysa sıçrama geçer, çok uzunsa düğme ağırlaşır.¦Too short and the bounce gets through, too long and the button feels heavy.»
+- «Beklerken `delay` kullanma; öbür işler sürsün.¦Do not use `delay` for the waiting; let the other jobs go on.»
+
+«Python mu yazıyorsun? Aynı konu MicroPython ile: [Pinler: ışık yak, düğme oku](lesson:14-02-pins).¦Do you write Python? The same subject in MicroPython: [Pins: light a lamp, read a button](lesson:14-02-pins).»
+
+:::deep «Ölçülmüş sıçrama ve süzgeç seçimi¦Measured bounce and choosing a filter»
+«J. Ganssle 18 farklı anahtara 300'er kez basıp sıçramayı osiloskopla ölçtü. 16 tanesinin ortalaması **1,6 ms**, en büyüğü **6,2 ms** çıktı. Biri bir kez 11,3 ms sürdü. Bir kırmızı düğme ise açılırken **157 ms**'ye kadar sıçradı, oysa kapanırken 20 µs'yi hiç geçmedi. Aynı modelden iki düğme birbirinden iki kat farklıydı. Üreticinin verdiği sınır da işe yarar: Omron B3F için en çok 5 ms.¦J. Ganssle pressed 18 different switches 300 times each and measured the bounce with an oscilloscope. For 16 of them the average was **1.6 ms** and the maximum **6.2 ms**. One took 11.3 ms once. One red push button bounced for up to **157 ms** when it opened, yet never more than 20 µs when it closed. Two switches of the same model differed by a factor of two. The limit in the data sheet helps as well: at most 5 ms for the Omron B3F.»
+
+«Sonuç: 10–25 ms çoğu düğmede güvenlidir, ama “sıçrama 5 ms'dir” bir doğa yasası değildir. Kendi düğmeni ölç.¦So 10 to 25 ms are safe for most buttons, but “bounce lasts 5 ms” is no law of nature. Measure your own button.»
+
+:::svg
+<svg viewBox="0 0 760 320"><text x="20" y="50" fill="var(--bad)" font-size="15" font-weight="600">«ham işaret¦raw signal»</text><path d="M170 60L226 60L226 30L234.4 30L234.4 60L245.6 60L245.6 30L252.6 30L252.6 60L265.2 60L265.2 30L506 30L506 60L511.6 60L511.6 30L520 30L520 60L674 60L674 30L681 30L681 60L730 60" stroke="var(--bad)" stroke-width="2.5" fill="none" stroke-linejoin="round" stroke-linecap="round"/><text x="686" y="21" text-anchor="middle" fill="var(--bad)" font-size="14">«parazit¦glitch»</text><text x="20" y="125" fill="var(--ink)" font-size="14" font-weight="600">«ilk kenarda kabul¦accept first edge»</text><path d="M170 135L226 135L226 105L506 105L506 135L674 135L674 105L716 105L716 135L730 135" stroke="var(--accent)" stroke-width="2.5" fill="none" stroke-linejoin="round" stroke-linecap="round"/><text x="590" y="150" text-anchor="middle" fill="var(--bad)" font-size="14">«parazite kanar¦fooled by the glitch»</text><text x="20" y="200" fill="var(--ink)" font-size="14" font-weight="600">«kararlı kalınca¦after it is stable»</text><path d="M170 210L307.2 210L307.2 180L562 180L562 210L730 210" stroke="var(--good)" stroke-width="2.5" fill="none" stroke-linejoin="round" stroke-linecap="round"/><text x="240" y="200" text-anchor="middle" fill="var(--dim)" font-size="14">«gecikir¦delayed»</text><text x="20" y="275" fill="var(--ink)" font-size="14" font-weight="600">«sayaçla (integral)¦counter (integral)»</text><path d="M170 285L226 285L234.4 279L245.6 285L252.6 281L265.2 284L324 255L506 255L511.6 259L520 256L576 285L674 285L681 281L688 285L730 285" stroke="var(--live)" stroke-width="2.5" fill="none" stroke-linejoin="round" stroke-linecap="round"/><path d="M170 255L730 255" stroke="var(--dim)" stroke-width="1" fill="none" stroke-dasharray="4 5" stroke-linejoin="round" stroke-linecap="round"/><text x="380" y="312" text-anchor="middle" fill="var(--dim)" font-size="14">«aynı işaret, üç süzgeç¦one signal, three filters»</text></svg>
+:::
+
+| «Yöntem¦Method» | «Tepki¦Response» | «Parazite karşı¦Against glitches» | «Ne zaman¦When» |
+|---|
+| «İlk kenarda kabul, sonra T süre kör¦Accept the first edge, then blind for T» | «hemen¦at once» | «zayıf: tek darbeyi basış sayar¦weak: one pulse counts as a press» | «kısa kablo, oyun, ritim¦short wires, games, rhythm» |
+| «T süre kararlı kalınca kabul¦Accept after T of stability» | «T kadar geç¦later by T» | «iyi¦good» | «genel kullanım¦general use» |
+| «Örnek say: basılıysa +1, değilse −1, uçta karar¦Count samples: +1 if pressed, −1 if not, decide at the ends» | «ortalama T¦about T» | «çok iyi¦very good» | «uzun kablo, sanayi¦long cables, industry» |
+| «Son 8 örnek kaydırmalı baytta, `0x00` ya da `0xFF`¦Last 8 samples in a shifted byte, `0x00` or `0xFF`» | «8 × örnek aralığı¦8 × sample interval» | «iyi¦good» | «çok düğme, az RAM¦many buttons, little RAM» |
+
+«**Örnekleme hesabı.** T_s aralıkla bakıp art arda N eşit örnek istersen kabul gecikmesi (N − 1)·T_s ile N·T_s arasındadır. T_s = 5 ms, N = 4 → 15–20 ms. (N − 1)·T_s, en uzun sıçramadan büyük olmalıdır.¦**The sampling sum.** If you look every T_s and ask for N equal samples in a row, the delay lies between (N − 1)·T_s and N·T_s. T_s = 5 ms, N = 4 → 15 to 20 ms. (N − 1)·T_s must exceed the longest bounce.»
+
+«**Kesmeye bağlama.** Ganssle 100 ns'den kısa darbeler gördü; bunlar kesmeyi tetikler ama program baktığında düzey çoktan eski hâline dönmüştür. Düğmeyi zamanlayıcıyla 5–10 ms'de bir örneklemek hem daha basit hem daha sağlamdır. Kesme yalnız uykudan uyandırmak için gerekir.¦**Do not tie it to an interrupt.** Ganssle saw pulses shorter than 100 ns; they trigger an interrupt, but when the program looks, the level is already back. Sampling the button every 5 to 10 ms is simpler and more robust. An interrupt is needed only to wake up from sleep.»
+:::end
+
+:::deep «Kendi düğmeni ölç; RC süzgeçle donanımda çöz¦Measure your own button; solve it in hardware with RC»
+«Bu program D2'deki kenarları sayar ve ilk ile son kenar arasını mikrosaniye olarak yazar. Simülatörde hep 1 kenar görürsün; gerçek düğmeyle çalıştır ve 50 basışın **en büyüğünü** not et.¦This program counts the edges on D2 and prints the time from the first to the last edge in microseconds. In the simulator you always see 1 edge; run it with a real button and write down the **largest** of 50 presses.»
+
+:::run D2
+void setup() {
+  Serial.begin(9600);
+  pinMode(2, INPUT_PULLUP);
+  Serial.println("press and release");
+}
+
+void loop() {
+  bool level = PIND & _BV(2);           // «D2'yi hızlı oku¦read D2 quickly»
+  static bool before = true;
+  if (level == before) return;
+
+  unsigned long first = micros(), last = first;
+  int edges = 1;
+  before = level;
+  while (micros() - last < 50000UL) {   // «50 ms sessizlik olana kadar¦until 50 ms of silence»
+    level = PIND & _BV(2);
+    if (level != before) { before = level; last = micros(); edges++; }
+  }
+  Serial.print(before ? "released: " : "pressed:  ");
+  Serial.print(edges);
+  Serial.print(" edges, ");
+  Serial.print(last - first);
+  Serial.println(" us");
+}
+:::
+
+«**Donanım çözümü.** İç pull-up kapalıyken (`INPUT`) dışarıdaki pull-up R ve düğmeye paralel C, düğme bırakılınca gerilimi yavaş yükseltir. ATmega328P'nin tipik geçiş noktaları 5 V'ta 2,6 V (yükselen) ve 2,1 V (düşen) olduğundan, bırakmada t süresi istemek için:¦**The hardware way.** With the internal pull-up switched off (`INPUT`), an external pull-up R and a capacitor C across the button make the voltage rise slowly after release. The typical switching points of the ATmega328P at 5 V are 2.6 V (rising) and 2.1 V (falling), so for a time t on release:»
+
+:::math
+«t = R·C·ln(5 / (5 − 2,6)) = 0,73·R·C¦t = R·C·ln(5 / (5 − 2.6)) = 0.73·R·C»
+«t = 20 ms, R = 82 kΩ   →   C = 20 ms / (0,73 × 82 kΩ) ≈ 330 nF¦t = 20 ms, R = 82 kΩ   →   C = 20 ms / (0.73 × 82 kΩ) ≈ 330 nF»
+:::
+
+- «Basınca C düğmeden boşalır. Akımı sınırlamak için düğmeye 100 Ω – 1 kΩ seri direnç konur; B3F gibi küçük düğmeler en çok 50 mA içindir (5 V / 100 Ω = 50 mA).¦When pressed, C discharges through the button. Put 100 Ω to 1 kΩ in series with it; small buttons such as the B3F are made for at most 50 mA (5 V / 100 Ω = 50 mA).»
+- «Giriş mutlaka **Schmitt tetikleyicili** olmalı; yavaş yükselen gerilim eşikte sıradan bir kapıyı titretir.¦The input must have a **Schmitt trigger**; a slowly rising voltage makes an ordinary gate chatter at its threshold.»
+- «Yazılım süzgeci bedavadır ve sonradan değiştirilebilir. RC, uykudan uyandırma ucunda ve elektrostatik boşalmaya açık panellerde yine de değerlidir.¦The software filter is free and can be changed later. RC is still worth having on a wake-up pin and on panels exposed to electrostatic discharge.»
+:::end
+
+:::deep «Kısa, çift ve uzun basış: tek düğmeden üç komut¦Short, double and long press: three commands from one button»
+«Süzgeçten temiz bir “basılı / değil” çıkınca sıra **anlamına** gelir. Üç kural yeter:¦Once a clean “pressed / not pressed” leaves the filter, its **meaning** comes next. Three rules are enough:»
+
+1. «800 ms dolduğunda hâlâ basılıysa: **uzun**. Haber bırakılınca değil, süre dolunca verilir; kullanıcı yeterince tuttuğunu görür.¦Still down when 800 ms are over: **long**. The news is given when the time is up, not at release; the user sees that it was long enough.»
+2. «Kısa bırakıldıysa 300 ms bekle. Bu sırada ikincisi gelirse: **çift**.¦Released early: wait 300 ms. If a second one comes in that time: **double**.»
+3. «Gelmezse: **kısa**.¦If none comes: **short**.»
+
+:::svg
+<svg viewBox="0 0 760 270"><text x="20" y="52" fill="var(--ink)" font-size="14" font-weight="600">«kısa¦short»</text><text x="20" y="132" fill="var(--ink)" font-size="14" font-weight="600">«çift¦double»</text><text x="20" y="212" fill="var(--ink)" font-size="14" font-weight="600">«uzun¦long»</text><rect x="242.4" y="24" width="126" height="34" rx="2" fill="var(--live)" fill-opacity="0.18"/><rect x="234" y="104" width="54.6" height="34" rx="2" fill="var(--live)" fill-opacity="0.18"/><path d="M130 56H150V28H242.4V56H721.2" fill="none" stroke="var(--accent)" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/><path d="M130 136H150V108H234V136H288.6V108H368.4V136H721.2" fill="none" stroke="var(--accent)" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/><path d="M130 216H150V188H612V216H721.2" fill="none" stroke="var(--accent)" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/><circle cx="368.4" cy="42" r="7" fill="var(--good)"/><text x="382.4" y="40" fill="var(--good)" font-size="14">«300 ms sessizlik: “kısa”¦300 ms of silence: “short”»</text><circle cx="368.4" cy="122" r="7" fill="var(--good)"/><text x="382.4" y="122" fill="var(--good)" font-size="14">«ikinci bırakış: “çift”¦second release: “double”»</text><circle cx="486" cy="188" r="7" fill="var(--good)"/><text x="486" y="174" text-anchor="middle" fill="var(--good)" font-size="14">«800 ms doldu: “uzun”¦800 ms are over: “long”»</text><path d="M130 240L740 240" fill="none" stroke="var(--dim)" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round"/><path d="M732.8 236.5L740 240L732.8 243.5" fill="none" stroke="var(--dim)" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round"/><path d="M150 235L150 245" fill="none" stroke="var(--dim)" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round"/><text x="150" y="262" text-anchor="middle" fill="var(--dim)" font-size="14">0 ms</text><path d="M276 235L276 245" fill="none" stroke="var(--dim)" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round"/><text x="276" y="262" text-anchor="middle" fill="var(--dim)" font-size="14">300 ms</text><path d="M486 235L486 245" fill="none" stroke="var(--dim)" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round"/><text x="486" y="262" text-anchor="middle" fill="var(--dim)" font-size="14">800 ms</text><path d="M654 235L654 245" fill="none" stroke="var(--dim)" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round"/><text x="654" y="262" text-anchor="middle" fill="var(--dim)" font-size="14">1200 ms</text></svg>
+:::
+
+:::run D2
+const byte PIN = 2;
+const unsigned long STABLE = 20, DOUBLE = 300, LONG = 800;   // ms
+
+bool raw = false, pressed = false;       // «son bakılan, inanılan¦last look, believed state»
+unsigned long since = 0, pressedAt = 0, releasedAt = 0;
+byte clicks = 0;
+bool longDone = false;
+
+const char *poll(unsigned long now) {    // «olayın adı ya da nullptr¦name of the event or nullptr»
+  bool look = digitalRead(PIN) == LOW;
+  if (look != raw) { raw = look; since = now; }
+
+  if (raw != pressed && now - since >= STABLE) {      // «süzgeç¦the filter»
+    pressed = raw;
+    if (pressed) { pressedAt = now; longDone = false; }
+    else if (!longDone) { clicks++; releasedAt = now; }
+  }
+  if (pressed && !longDone && now - pressedAt >= LONG) {
+    longDone = true;
+    clicks = 0;
+    return "long";
+  }
+  if (clicks == 2) { clicks = 0; return "double"; }
+  if (clicks == 1 && !pressed && now - releasedAt >= DOUBLE) { clicks = 0; return "short"; }
+  return nullptr;
+}
+
+void setup() {
+  Serial.begin(9600);
+  pinMode(PIN, INPUT_PULLUP);
+  pinMode(13, OUTPUT);
+  Serial.println("tap, double tap or hold D2");
+}
+
+void loop() {
+  unsigned long now = millis();
+  digitalWrite(13, pressed);
+  if (const char *event = poll(now)) {
+    Serial.print(event);
+    Serial.print(" at ");
+    Serial.println(now);
+  }
+}
+:::
+
+- «**Bedeli:** çift basışı tanımak istediğin an, kısa basış da 300 ms geç haber verir; çünkü ikincisinin gelmeyeceği ancak o zaman bellidir. Acil iş (durdurma) çift basışlı bir düğmeye bağlanmaz.¦**The price:** as soon as you want to recognise a double press, the short one is reported 300 ms late too, because only then is it certain that no second one comes. Do not put an urgent job (stop) on a button with double press.»
+- «300 ve 800 ms bizim seçtiğimiz değerlerdir, standart değildir. Kullanacak kişilere dene; yaşlı ya da eldivenli eller daha uzun süre ister.¦300 and 800 ms are our choice, not a standard. Try them with the people who will use it; old or gloved hands need more time.»
+- «Aslında bu bir [durum makinesidir](lesson:04-03-state-machine): boşta, basılı, ikinciyi bekliyor, uzun bildirildi.¦This is really a [state machine](lesson:04-03-state-machine): idle, pressed, waiting for the second, long reported.»
+:::end
+
+:::deep «Sekiz düğme tek adımda: dikey sayaçlar¦Eight buttons in one step: vertical counters»
+«Bir panelde sekiz düğme var ve hepsi aynı kapıdan tek okumayla geliyor (`PIND`). Her düğme için ayrı sayaç tutmak bir `for` döngüsü ister. Bunun yerine sayaçları **dikey** koyabilirsin: her düğmenin sayacı iki bittir; bütün alt bitler `low` baytında, bütün üst bitler `high` baytında durur. Bir bayt işlemi sekiz sayacı birden ilerletir.¦A panel has eight buttons and one read of a port (`PIND`) brings them all. A counter for each button would need a `for` loop. Instead you can lay the counters **vertically**: the counter of each button has two bits; all lower bits sit in the byte `low`, all upper bits in the byte `high`. One byte operation moves all eight counters at once.»
+
+:::svg
+<svg viewBox="0 0 760 208"><text x="20" y="40" fill="var(--good)" font-size="14" font-family="monospace">high</text><text x="20" y="84" fill="var(--accent)" font-size="14" font-family="monospace">low</text><text x="20" y="132" fill="var(--dim)" font-size="14">«sayaç¦counter»</text><text x="20" y="182" fill="var(--dim)" font-size="14">«düğme¦button»</text><rect x="120" y="18" width="44" height="32" rx="6" fill="var(--side)" stroke="var(--line)" stroke-width="1.5"/><text x="142" y="40" text-anchor="middle" fill="var(--dim)" font-size="14">0</text><rect x="120" y="62" width="44" height="32" rx="6" fill="var(--side)" stroke="var(--line)" stroke-width="1.5"/><text x="142" y="84" text-anchor="middle" fill="var(--dim)" font-size="14">0</text><text x="142" y="132" text-anchor="middle" fill="var(--dim)" font-size="17" font-weight="600">0</text><text x="142" y="182" text-anchor="middle" fill="var(--dim)" font-size="14">7</text><rect x="176" y="18" width="44" height="32" rx="6" fill="var(--side)" stroke="var(--line)" stroke-width="1.5"/><text x="198" y="40" text-anchor="middle" fill="var(--dim)" font-size="14">0</text><rect x="176" y="62" width="44" height="32" rx="6" fill="var(--side)" stroke="var(--line)" stroke-width="1.5"/><text x="198" y="84" text-anchor="middle" fill="var(--dim)" font-size="14">0</text><text x="198" y="132" text-anchor="middle" fill="var(--dim)" font-size="17" font-weight="600">0</text><text x="198" y="182" text-anchor="middle" fill="var(--dim)" font-size="14">6</text><rect x="232" y="18" width="44" height="32" rx="6" fill="var(--side)" stroke="var(--good)" stroke-width="1.5"/><text x="254" y="40" text-anchor="middle" fill="var(--good)" font-size="14">1</text><rect x="232" y="62" width="44" height="32" rx="6" fill="var(--side)" stroke="var(--line)" stroke-width="1.5"/><text x="254" y="84" text-anchor="middle" fill="var(--dim)" font-size="14">0</text><text x="254" y="132" text-anchor="middle" fill="var(--ink)" font-size="17" font-weight="600">2</text><text x="254" y="182" text-anchor="middle" fill="var(--dim)" font-size="14">5</text><rect x="288" y="18" width="44" height="32" rx="6" fill="var(--side)" stroke="var(--line)" stroke-width="1.5"/><text x="310" y="40" text-anchor="middle" fill="var(--dim)" font-size="14">0</text><rect x="288" y="62" width="44" height="32" rx="6" fill="var(--side)" stroke="var(--accent)" stroke-width="1.5"/><text x="310" y="84" text-anchor="middle" fill="var(--accent)" font-size="14">1</text><text x="310" y="132" text-anchor="middle" fill="var(--ink)" font-size="17" font-weight="600">1</text><text x="310" y="182" text-anchor="middle" fill="var(--dim)" font-size="14">4</text><rect x="344" y="18" width="44" height="32" rx="6" fill="var(--side)" stroke="var(--line)" stroke-width="1.5"/><text x="366" y="40" text-anchor="middle" fill="var(--dim)" font-size="14">0</text><rect x="344" y="62" width="44" height="32" rx="6" fill="var(--side)" stroke="var(--line)" stroke-width="1.5"/><text x="366" y="84" text-anchor="middle" fill="var(--dim)" font-size="14">0</text><text x="366" y="132" text-anchor="middle" fill="var(--dim)" font-size="17" font-weight="600">0</text><text x="366" y="182" text-anchor="middle" fill="var(--dim)" font-size="14">3</text><rect x="400" y="18" width="44" height="32" rx="6" fill="var(--side)" stroke="var(--good)" stroke-width="1.5"/><text x="422" y="40" text-anchor="middle" fill="var(--good)" font-size="14">1</text><rect x="400" y="62" width="44" height="32" rx="6" fill="var(--side)" stroke="var(--accent)" stroke-width="1.5"/><text x="422" y="84" text-anchor="middle" fill="var(--accent)" font-size="14">1</text><text x="422" y="132" text-anchor="middle" fill="var(--live)" font-size="17" font-weight="600">3</text><text x="422" y="182" text-anchor="middle" fill="var(--dim)" font-size="14">2</text><rect x="456" y="18" width="44" height="32" rx="6" fill="var(--side)" stroke="var(--line)" stroke-width="1.5"/><text x="478" y="40" text-anchor="middle" fill="var(--dim)" font-size="14">0</text><rect x="456" y="62" width="44" height="32" rx="6" fill="var(--side)" stroke="var(--line)" stroke-width="1.5"/><text x="478" y="84" text-anchor="middle" fill="var(--dim)" font-size="14">0</text><text x="478" y="132" text-anchor="middle" fill="var(--dim)" font-size="17" font-weight="600">0</text><text x="478" y="182" text-anchor="middle" fill="var(--dim)" font-size="14">1</text><rect x="512" y="18" width="44" height="32" rx="6" fill="var(--side)" stroke="var(--line)" stroke-width="1.5"/><text x="534" y="40" text-anchor="middle" fill="var(--dim)" font-size="14">0</text><rect x="512" y="62" width="44" height="32" rx="6" fill="var(--side)" stroke="var(--line)" stroke-width="1.5"/><text x="534" y="84" text-anchor="middle" fill="var(--dim)" font-size="14">0</text><text x="534" y="132" text-anchor="middle" fill="var(--dim)" font-size="17" font-weight="600">0</text><text x="534" y="182" text-anchor="middle" fill="var(--dim)" font-size="14">0</text><path d="M400 142L400 152L596 152" fill="none" stroke="var(--live)" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round"/><text x="604" y="144" fill="var(--live)" font-size="13">«3 oldu: inan¦reached 3: believe»</text><text x="604" y="162" fill="var(--live)" font-size="13">«ve baştan say¦and start again»</text></svg>
+:::
+
+«([Bit işlemleri](lesson:02-12-bit-operations) dersi bu işaretleri anlatır.) Bir bitlik toplama zaten iki işlemdir: alt bit ters döner, üst bit alt bit 1 iken ters döner. `& differ` ise inanılan değerle aynı fikirde olanların sayacını sıfırlar.¦(The lesson on [bit operations](lesson:02-12-bit-operations) explains these signs.) Adding one is just two operations: the lower bit flips, the upper bit flips when the lower one is 1. `& differ` puts the counters of those that agree with the belief back to zero.»
+
+:::run
+byte stable = 0, low = 0, high = 0;      // «inanılan değer ve sekiz küçük sayaç¦the belief and eight small counters»
+
+byte update(byte raw) {                  // «şimdi değişen düğmeler¦the buttons that changed now»
+  byte differ = raw ^ stable;            // «kim aynı fikirde değil?¦who disagrees?»
+  high = (high ^ low) & differ;          // «onlara +1, ötekilere 0¦+1 for them, 0 for the others»
+  low = ~low & differ;
+  byte full = high & low;                // «3'e varanlar: inan¦reached 3: believe»
+  stable ^= full;
+  high &= ~full;                         // «onların sayacı baştan¦their counters start again»
+  low &= ~full;
+  return full;
+}
+
+byte count[8], old = 0;                  // «aynı iş, sekiz ayrı sayaçla¦the same with eight separate counters»
+
+byte oneByOne(byte raw) {
+  byte changed = 0;
+  for (byte i = 0; i < 8; i++) {
+    if (bitRead(raw, i) == bitRead(old, i)) { count[i] = 0; continue; }
+    if (++count[i] == 3) { count[i] = 0; bitSet(changed, i); }
+  }
+  old ^= changed;
+  return changed;
+}
+
+void setup() {
+  Serial.begin(9600);
+  int same = 0, changes = 0;
+  byte fingers = 0;
+  for (int look = 0; look < 2000; look++) {
+    if (random(20) == 0) fingers ^= 1 << random(8);       // «bir düğme değişti¦a button changed»
+    byte raw = fingers;
+    if (random(4) == 0) raw ^= 1 << random(8);            // «sıçrama¦bounce»
+    byte a = update(raw), b = oneByOne(raw);
+    if (a == b) same++;
+    if (a) changes++;
+  }
+  Serial.print("same answer: ");
+  Serial.print(same);
+  Serial.print(" of 2000   changes seen: ");
+  Serial.println(changes);
+}
+
+void loop() {}
+:::
+
+| «Sekiz düğme, bir bakış¦Eight buttons, one look» | «Darbe (benzetimde sayıldı)¦Cycles (counted in the simulator)» | RAM |
+|---|---|---|
+| «sekiz ayrı sayaç¦eight separate counters» | «402 = 25 µs¦402 = 25 µs» | «9 bayt¦9 bytes» |
+| «dikey sayaç¦vertical counters» | «36 = 2,3 µs¦36 = 2.3 µs» | «3 bayt¦3 bytes» |
+
+«5 ms'de bir çağırırsan aynı değerin 3 kez görülmesi (3 − 1) · 5 = 10 ms'lik kesintisiz kararlılık demektir; en uzun sıçrama bundan kısa olmalıdır.¦Called every 5 ms, seeing the same value 3 times means (3 − 1) · 5 = 10 ms of unbroken stability; the longest bounce must be shorter than that.»
+:::end
+
+:::deep «Başka kartlarda: direnç, eşik, yerleşik süzgeç¦On other boards: resistor, threshold, built-in filter»
+| | Uno (ATmega328P) | RP2040 | STM32F103 | ESP32 |
+|---|---|---|---|---|
+| «İç yukarı çekme direnci¦Internal pull-up» | 20–50 kΩ | 50–80 kΩ | 30–50 kΩ | «45 kΩ (tipik)¦45 kΩ (typical)» |
+| «Besleme¦Supply» | 5 V | «3,3¦3.3» V | «3,3¦3.3» V | «3,3¦3.3» V |
+| «Schmitt girişi (açılma ile kapanma eşiği arası)¦Schmitt input (gap between the two thresholds)» | «var; yaklaşık 0,5 V (tipik eğriden)¦yes; about 0.5 V (from the typical curve)» | «açılıp kapanabilir; en az 0,2 V¦can be switched; at least 0.2 V» | «var; en az 0,2 V (5 V'a dayanıklı bacakta 0,17 V)¦yes; at least 0.2 V (0.17 V on pins that tolerate 5 V)» | «veri sayfasında yazmıyor¦not given in the data sheet» |
+
+- «Üçüncü satır neden önemli? Dirençle kondansatörden gelen gerilim **yavaş** yükselir. İki eşik arasındaki boşluk ne kadar darsa, üstündeki gürültü o kadar kolay ek bir geçiş üretir. 3,3 V'luk kartta aynı RC, Uno'dakinden daha titizdir.¦Why does the third row matter? The voltage from resistor and capacitor rises **slowly**. The narrower the gap between the thresholds, the more easily noise on top of it makes an extra change. On a 3.3 V board the same RC is touchier than on the Uno.»
+- «Süreyi de yeniden hesapla. RP2040'ın 3,3 V'ta kesin 1 saydığı en düşük gerilim 2,0 V'tur:¦Work out the time again too. The lowest voltage the RP2040 is sure to read as 1 at 3.3 V is 2.0 V:»
+
+:::math
+«t = R·C·ln(3,3 / (3,3 − 2,0)) = 0,93·R·C   (en geç bu anda 1 okunur)¦t = R·C·ln(3.3 / (3.3 − 2.0)) = 0.93·R·C   (1 is read at this moment at the latest)»
+82 kΩ · 330 nF · «0,93¦0.93» = 25 ms
+:::
+
+- «ESP32'nin darbe sayacı biriminde, sayaç girişindeki kısa darbeleri atan ayarlı bir süzgeç vardır. Ölçüsü saat darbesidir; gürültü iğnesi için uygundur, milisaniyelik sıçrama için değil.¦The pulse counter unit of the ESP32 has an adjustable filter that drops short pulses at its inputs. It is measured in clock cycles; good for noise spikes, not for milliseconds of bounce.»
+:::end
+
+:::deep «Alıştırmalar ve yanıtları¦Exercises and answers»
+«**Orta.** 50 basışı ölçtün; en uzunu 7,4 ms çıktı (varsayılan sayı). Düğmeye 4 ms'de bir bakacaksın. Kaç aynı değer istemelisin ve basış en geç ne zaman kabul edilir?¦**Middle.** You measured 50 presses; the longest bounce was 7.4 ms (an assumed number). You will look at the button every 4 ms. How many equal values must you ask for, and when is a press accepted at the latest?»
+
+«*Yanıt.* Önce pay bırak: 50 basış en kötüsünü göstermez, iki katını al (bu pay bir karardır, kural değil).¦*Answer.* First leave a margin: 50 presses do not show the worst one, take twice as much (this margin is a decision, not a rule).»
+
+:::math
+«(N − 1) · 4 ms > 2 · 7,4 = 14,8 ms   →   N = 5   ((5 − 1) · 4 = 16 ms)¦(N − 1) · 4 ms > 2 · 7.4 = 14.8 ms   →   N = 5   ((5 − 1) · 4 = 16 ms)»
+«en geç kabul: N · 4 = 20 ms¦accepted at the latest after N · 4 = 20 ms»
+:::
+
+«**Zor.** Uzun bir kabloda bakışların %20'si yanlış çıkıyor (birbirinden bağımsız). “Beş kez üst üste aynı” kuralı neden yetmez? Sayaçlı süzgeç (basılıysa +1, değilse −1; 0 ile 10 arası; 10'da “basılı”) ne yapar?¦**Hard.** On a long cable 20% of the looks are wrong (independent of each other). Why is the rule “five equal in a row” not enough? What does the counting filter do (+1 if pressed, −1 if not, between 0 and 10; “pressed” at 10)?»
+
+«*Yanıt.* Beş doğru bakışın üst üste gelme olasılığı 0,8⁵ = %33'tür; basış ortalama 10 bakışta bulunur, yani bu süzgeç hızlıdır. Ama yanlışa da çabuk inanır: beş yanlış bakış üst üste 0,2⁵ = 1/3125 olasılıkla gelir, bu da ortalama 3905 bakışta bir olur. 1 ms'de bir bakarsan, kimse dokunmadan yaklaşık 4 saniyede bir basış sayılır. Sayaçta ise tek bir yanlış bakış yalnız bir adıma mal olur. Bir adımın ortalama kazancı 0,8 − 0,2 = 0,6'dır, demek ki 10 adım kabaca 10 / 0,6 ≈ 17 bakış sürer. 0'da durma kuralıyla kesin hesap ortalama 16,1 bakış verir. Düğmeye basılmamışken yanlışların sayacı 10'a çıkarması ise ortalama 2,3 milyon bakış ister: 1 ms'de bir bakarsan yaklaşık 39 dakikada bir yanlış basış. %10 yanlışta bu süre 57 güne çıkar. Demek ki önce kabloyu düzeltmek, sonra süzmek gerekir.¦*Answer.* The chance of five right looks in a row is 0.8⁵ = 33%; a press is found after 10 looks on average, so this filter is quick. But it believes an error quickly too: five wrong looks in a row have a chance of 0.2⁵ = 1/3125, which happens once in 3905 looks on average. With one look per millisecond a press is counted about every 4 seconds though nobody touches the button. In the counter a wrong look costs only one step. The average gain per look is 0.8 − 0.2 = 0.6, so 10 steps take roughly 10 / 0.6 ≈ 17 looks. The exact sum, with the stop at 0, gives 16.1 looks on average. For wrong looks to push the counter up to 10 while nobody presses takes 2.3 million looks on average: with one look per millisecond, one false press in about 39 minutes. With 10% wrong looks it is 57 days. So repair the cable first, then filter.»
+:::end
+
+:::sources
+- J. G. Ganssle, *A Guide to Debouncing*, Rev. 3, 2008, «ölçümler, s. 1–8¦measurements, pp. 1–8» <https://my.eng.utah.edu/~cs5780/debouncing.pdf>
+- Omron, *B3F Tactile Switch*, «Bounce time, Rating¦Bounce time, Rating» <https://omronfs.omron.com/en_US/ecb/products/pdf/en-b3f.pdf>
+- Microchip, *ATmega48A/PA/88A/PA/168A/PA/328/P Data Sheet*, DS40002061B, «Şekil 31-356 ve 31-357 (giriş eşikleri)¦Figures 31-356 and 31-357 (input thresholds)» <https://ww1.microchip.com/downloads/en/DeviceDoc/ATmega48A-PA-88A-PA-168A-PA-328-P-DS-DS40002061B.pdf>
+- Raspberry Pi, *RP2040 Datasheet*, «bölüm 5.5.3 (giriş eşiği, histerezis, iç direnç)¦section 5.5.3 (input thresholds, hysteresis, internal resistors)» <https://datasheets.raspberrypi.com/rp2040/rp2040-datasheet.pdf>
+- STMicroelectronics, *STM32F103x8/xB Data Sheet*, DS5319, «bölüm 5.3.13 (giriş/çıkış elektriksel değerleri)¦section 5.3.13 (I/O port characteristics)» <https://www.st.com/resource/en/datasheet/stm32f103c8.pdf>
+- Espressif, *ESP32 Series Datasheet*, «iç yukarı çekme direnci¦internal pull-up resistor»; *ESP32 Technical Reference Manual*, «darbe sayacı (PCNT)¦pulse counter (PCNT)» <https://www.espressif.com/sites/default/files/documentation/esp32_technical_reference_manual_en.pdf>
+:::

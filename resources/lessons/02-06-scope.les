@@ -1,0 +1,267 @@
+track: language
+title: «Kapsam, static ve const: kutuyu kim görür, kim değiştirir?¦Scope, static and const: who sees the box, who may change it?»
+goal: «Bir değişkeni nereye yazacağını, ne zaman static ya da const yapacağını seçebilirsin.¦You can choose where to put a variable and when to make it static or const.»
+minutes: 14
+words: «Kapsam¦Scope» = «Bir adın görüldüğü yer: en yakın { } arası¦The place where a name can be seen: between the nearest { }»; «Genel¦Global» = «Bütün fonksiyonların dışında yazılmış: her yerden görülür¦Written outside all functions: seen from everywhere»; static = «Fonksiyonun içinde ama silinmeyen kutu¦A box inside a function that is not thrown away»; const = «Mühürlü kutu: değeri değiştirilemez¦A sealed box: its value cannot be changed»
+---
+«Evdeki salona konan saati herkes görür. Odandaki çekmeceyi ise yalnız odadakiler görür. Programda **oda**, süslü parantezin içidir: `{` kapı, `}` çıkış. Bir kutuyu hangi odada yaparsan onu yalnız o oda ve içindeki odalar görür.¦Everybody sees the clock in the living room. The drawer in your room is seen only by those in the room. In a program a **room** is the space between braces: `{` is the door in, `}` the way out. A box is seen only in the room where it was made, and in the rooms inside it.»
+
+:::svg
+<svg viewBox="0 0 760 266">
+<rect x="15" y="15" width="730" height="238" rx="14" fill="none" stroke="var(--accent)" stroke-width="2.5"/><rect x="250" y="40" width="475" height="196" rx="12" fill="var(--side)" stroke="var(--good)" stroke-width="2.5"/><rect x="480" y="72" width="225" height="146" rx="10" fill="var(--on)" stroke="var(--live)" stroke-width="2.5"/>
+<g font-size="15" font-weight="600"><text x="32" y="44" fill="var(--accent)">«salon: her şeyin dışı¦living room: outside of all»</text><text x="268" y="68" fill="var(--good)">loop() { … }</text><text x="498" y="100" fill="var(--ink)">if (…) { … }</text></g>
+<g font-family="Consolas, monospace" font-size="16" fill="var(--ink)"><text x="32" y="86">int «toplam¦total»;</text><text x="268" y="110">int x;</text><text x="498" y="140">int y;</text></g>
+<g font-size="14" fill="var(--dim)"><text x="32" y="170">«toplam'ı herkes¦everybody can use»</text><text x="32" y="190">«kullanabilir¦total»</text><text x="268" y="170">«x ve toplam¦x and total can»</text><text x="268" y="190">«burada görülür¦be seen here»</text><text x="498" y="180">«y, x ve toplam¦y, x and total can»</text><text x="498" y="200">«burada görülür¦be seen here»</text></g>
+</svg>
+:::
+
+«Odadan çıkınca odadaki kutular **atılır**. Bir dahaki girişte yenileri yapılır. Bu yüzden `loop` içinde yapılan bir sayaç hep baştan başlar.¦When you leave a room, its boxes are **thrown away**. The next time you enter, new ones are made. That is why a counter made inside `loop` always starts again.»
+
+## «static: odada kalan kutu¦static: the box that stays in the room»
+«Bazen kutunun **yalnız bir fonksiyona** ait olmasını, ama değerini de **unutmamasını** istersin. O zaman başına `static` yazılır. Kutu bir kez yapılır, atılmaz.¦Sometimes a box should belong to **one function only** and still **not forget** its value. Then write `static` in front. The box is made once and never thrown away.»
+
+:::run
+const int LED = 13;             // «mühürlü: değişmez¦sealed: does not change»
+
+int «say¦counter»() {
+  static int n = 0;             // «bir kez yapılır, hatırlar¦made once, remembers»
+  int x = 0;                    // «her girişte yeni¦new every time»
+  n++;
+  x++;
+  Serial.print("x = ");
+  Serial.print(x);
+  Serial.print("   n = ");
+  Serial.println(n);
+  return n;
+}
+
+void setup() {
+  pinMode(LED, OUTPUT);
+  Serial.begin(9600);
+}
+
+void loop() {
+  digitalWrite(LED, «say¦counter»() % 2);   // «tek turlarda yanar¦on in odd rounds»
+  delay(500);
+}
+:::
+
+| | «Kim görür?¦Who sees it?» | «Ne zaman atılır?¦When is it thrown away?» |
+|---|
+| «Fonksiyonun içinde¦Inside a function» | «yalnız o oda¦only that room» | «odadan çıkınca¦on leaving the room» |
+| «Fonksiyonun içinde, `static`¦Inside a function, `static`» | «yalnız o oda¦only that room» | «hiçbir zaman¦never» |
+| «Dışarıda (genel)¦Outside (global)» | «herkes¦everybody» | «hiçbir zaman¦never» |
+
+## «const: mühürlü kutu¦const: the sealed box»
+«`const int LED = 13;` dersen bu kutuya bir daha dokunulamaz; dokunan satırı derleyici reddeder. İki yararı vardır: 13'ün **ne olduğunu** ad söyler ve sayı değişirse **tek yerde** değiştirirsin.¦With `const int LED = 13;` nobody may touch this box again; the compiler rejects any line that tries. This helps twice: the name says **what** 13 is, and if the number changes, you change it in **one place**.»
+
+## «Aynı ad, iki kutu: gölge¦The same name, two boxes: a shadow»
+«En sinsi oda hatası şudur: `setup` içinde türü **yeniden** yazarsın. O satır dışarıdaki kutuyu doldurmaz, içeride aynı adla yeni bir kutu yapar. Oda kapanınca yeni kutu atılır, dışarıdaki boş kalır.¦The slyest mistake with rooms is this: inside `setup` you write the type **again**. That line does not fill the box outside; it makes a new box with the same name inside. When the room closes, the new box is thrown away, and the one outside stays empty.»
+
+:::svg
+<svg viewBox="0 0 760 212">
+<rect x="20" y="20" width="720" height="172" rx="14" fill="none" stroke="var(--accent)" stroke-width="2.5"/><rect x="300" y="44" width="416" height="124" rx="12" fill="var(--side)" stroke="var(--good)" stroke-width="2.5"/>
+<g font-size="15" font-weight="600"><text x="40" y="50" fill="var(--accent)">«salon¦living room»</text><text x="320" y="72" fill="var(--good)">setup()</text></g>
+<rect x="70" y="92" width="96" height="56" rx="8" fill="var(--on)" stroke="var(--accent)" stroke-width="2.5"/><rect x="568" y="92" width="96" height="56" rx="8" fill="var(--on)" stroke="var(--good)" stroke-width="2.5"/>
+<g fill="var(--ink)" font-size="22" font-weight="600" text-anchor="middle"><text x="118" y="128" fill="var(--bad)">0</text><text x="616" y="128">500</text></g>
+<g font-family="Consolas, monospace" font-size="16" fill="var(--ink)" text-anchor="middle"><text x="118" y="82">«sinir¦limit»</text><text x="616" y="82">«sinir¦limit»</text></g>
+<text x="320" y="126" fill="var(--ink)" font-size="17" font-family="Consolas, monospace"><tspan fill="var(--bad)">int</tspan> «sinir¦limit» = 500;</text>
+<path d="M508 120H558M550 113l8 7-8 7" stroke="var(--good)" stroke-width="3" fill="none"/>
+<text x="180" y="116" fill="var(--bad)" font-size="14">«dolmadı¦never»</text><text x="180" y="134" fill="var(--bad)" font-size="14">«kaldı¦filled»</text>
+</svg>
+:::
+
+:::run
+int «sinir¦limit»;                      // «dışarıdaki kutu: 0¦the box outside: 0»
+
+void setup() {
+  Serial.begin(9600);
+  int «sinir¦limit» = 500;              // «HATA: “int” yeni bir kutu yapar¦MISTAKE: “int” makes a new box»
+  Serial.print("setup: ");
+  Serial.println(«sinir¦limit»);
+}
+
+void loop() {
+  Serial.print("loop:  ");
+  Serial.println(«sinir¦limit»);
+  delay(800);
+}
+:::
+
+«`setup` 500, `loop` hep 0 yazar. `setup`'taki `int` sözcüğünü sil: artık tek kutu vardır ve ikisi de 500 görür.¦`setup` writes 500, `loop` always 0. Delete the word `int` in `setup`: now there is only one box, and both see 500.»
+
+:::note
+«Kural: kutuyu **en küçük odada** yap. Herkesin görebildiği kutuyu herkes bozabilir; hata ararken bütün programa bakman gerekir.¦The rule: make a box in the **smallest room** possible. A box that everybody can see, everybody can spoil, and when you search for a fault you must look through the whole program.»
+:::
+
+:::task
+«`bool degisti(int yeni)` fonksiyonunu yaz: verilen sayı bir öncekinden farklıysa `true` dönsün. Öncekini `static` bir kutuda sakla. Bunu düğmenin değeriyle dene: yalnız değişince yazdır.¦Write the function `bool changed(int now)`: it returns `true` when the number differs from the one before. Keep the previous one in a `static` box. Try it with the value of a button: print only when it changes.»
+:::
+
+## «Sık yapılan hatalar¦Common mistakes»
+| «Belirti¦What you see» | «Neden¦Cause» | «Çare¦Cure» |
+|---|
+| 'led' was not declared in this scope | «kutu `setup`'ın içinde yapılmış, `loop`'ta kullanılıyor¦the box was made inside `setup` and is used in `loop`» | «bütün fonksiyonların dışında yap¦make it outside all functions» |
+| «Değer `loop`'ta hep 0¦In `loop` the value is always 0» | «`setup`'ta tür yeniden yazılmış: gölge¦the type was written again in `setup`: a shadow» | «ikinci `int`'i sil¦delete the second `int`» |
+| «Sayaç hep 1¦The counter always shows 1» | «kutu her turda yeniden yapılıyor¦the box is made anew in every round» | «`static` yaz ya da dışarı taşı¦write `static` or move it outside» |
+| assignment of read-only variable 'LED' | «mühürlü kutuya değer konmuş¦a value was put into a sealed box» | «değişecekse `const` yazma¦if it has to change, do not write `const`» |
+
+:::quiz «loop içinde { int a = 5; } yazdın, kapanan parantezden sonra Serial.println(a); Ne olur?¦Inside loop you write { int a = 5; } and after the closing brace Serial.println(a); What happens?»
+- [ ] «5 yazar.¦It writes 5.» => «Kutu o odanındı; oda kapanınca atıldı.¦The box belonged to that room and was thrown away when it closed.»
+- [ ] «0 yazar.¦It writes 0.» => «Program çalışmaya kadar gelemez; derleyici durdurur.¦It does not get as far as running; the compiler stops it.»
+- [x] «Derleyici “a bu kapsamda tanımlı değil” der.¦The compiler says “a was not declared in this scope”.» => «Evet. Ad, kapanan parantezle birlikte bitti.¦Yes. The name ended with the closing brace.»
+:::
+
+:::quiz «Dışarıda int n = 1; var. loop'un içine int n = 5; yazıp n'yi yazdırdın. Ne görürsün?¦Outside there is int n = 1; Inside loop you write int n = 5; and print n. What do you see?»
+- [ ] «Hata; aynı ad iki kez kullanılamaz.¦An error; a name cannot be used twice.» => «Farklı odalarda aynı ad olabilir. Aynı odada olsaydı hata verirdi.¦Different rooms may use the same name. In the same room it would be an error.»
+- [x] «5; içerideki kutu dışarıdakini gizler.¦5; the inner box hides the outer one.» => «Doğru. İki ayrı kutudur, dışarıdaki 1 olarak kalır. Bu yüzden aynı adı iki kez kullanmaktan kaçın.¦Right. They are two boxes, and the outer one stays 1. So avoid using the same name twice.»
+- [ ] «1; genel değişken her zaman üstündür.¦1; the global variable always wins.» => «Tam tersi: ad en yakın odadan başlanarak aranır.¦The opposite: the search for a name starts in the nearest room.»
+:::
+
+## «Kısaca¦In short»
+- «Kutuyu yalnız yapıldığı oda ve içindeki odalar görür.¦A box is seen only by its own room and the rooms inside it.»
+- «Oda kapanınca kutu atılır; `static` olan kalır ve hatırlar.¦When the room closes, the box is thrown away; a `static` one stays and remembers.»
+- «Türü ikinci kez yazarsan ikinci bir kutu yaparsın.¦Write the type a second time and you make a second box.»
+- «Değişmeyecek sayıyı `const` ile mühürle ve adını ver.¦Seal a number that will not change with `const` and give it a name.»
+
+:::deep «Ömür ve bağlama: static'in üç anlamı¦Lifetime and linkage: the three meanings of static»
+«İki soru birbirinden ayrıdır. **Ömür** (storage duration): kutu ne zaman var? **Bağlama** (linkage): aynı ad başka bir dosyadan aynı kutuyu gösterir mi?¦Two questions must be kept apart. **Storage duration**: when does the box exist? **Linkage**: does the same name in another file mean the same box?»
+
+| «Yazılış¦Written» | «Ömür¦Lifetime» | «Bağlama¦Linkage» |
+|---|
+| «`int a;` (dışarıda)¦`int a;` (outside)» | «program boyunca¦whole program» | «dış: `extern int a;` ile her dosyadan¦external: from every file with `extern int a;`» |
+| «`static int b;` (dışarıda)¦`static int b;` (outside)» | «program boyunca¦whole program» | «iç: yalnız bu dosya¦internal: this file only» |
+| «`const int c = 1;` (dışarıda)¦`const int c = 1;` (outside)» | «program boyunca¦whole program» | «iç, `extern` yazılmadıkça¦internal, unless `extern` is written» |
+| «`static int d;` (fonksiyonda)¦`static int d;` (in a function)» | «program boyunca¦whole program» | «yok¦none» |
+| «`int e;` (fonksiyonda)¦`int e;` (in a function)» | «bloğun sonuna kadar¦to the end of the block» | «yok¦none» |
+
+«`static`'in üçüncü anlamı sınıf içindedir: bütün nesnelerin paylaştığı tek üye.¦The third meaning of `static` is inside a class: one member shared by all objects.»
+
+- «**İlk değer ne zaman verilir?** Sabitse derleme sırasında. Çalışırken hesaplanıyorsa akış o satırdan **ilk geçtiğinde** ([stmt.dcl]). Derleyici bunun için bir bayrak ekler: `static int n = seed();` 2 bayt yerine 10 bayt RAM tuttu (2 değişken, 8 bayrak).¦**When does it get its first value?** During the build if it is constant. If it is computed at run time, when control passes that line **for the first time** ([stmt.dcl]). The compiler adds a flag for this: `static int n = seed();` took 10 bytes of RAM instead of 2 (2 for the variable, 8 for the flag).»
+- «**Aynı anda iki kez girilirse?** Standart ikinci girenin beklemesini ister. AVR paketi bunu `-fno-threadsafe-statics` ile kapatır; işlev 50 yerine 36 bayt oldu. Karşılığı: çalışırken ilk değer alan bir `static`'e kesmeden dokunma.¦**What if it is entered twice at once?** The standard makes the second one wait. The AVR package switches this off with `-fno-threadsafe-statics`; the function shrank from 50 to 36 bytes. The price: do not touch such a run-time initialised `static` from an interrupt.»
+- «**Başlatma sırası:** farklı dosyalardaki genel nesnelerin çalışırken hangi sırayla başlatılacağı belirlenmemiştir ([basic.start.dynamic]). Biri öbürünü kullanıyorsa sonuç bağlayıcıya kalır. Çözüm: nesneyi fonksiyon içinde `static` yapmak ya da donanım işini `begin()`'e taşımak. Kitaplıkların `begin()` alışkanlığı buradan gelir.¦**Order of start:** the order in which global objects of different files are initialised at run time is not specified ([basic.start.dynamic]). If one uses the other, the result depends on the linker. The cure: make the object a `static` inside a function, or move the hardware work into `begin()`. That is where the `begin()` habit of libraries comes from.»
+:::end
+
+:::deep «const, constexpr, #define: hangisi ne kadar yer tutar?¦const, constexpr, #define: how much room does each take?»
+«Aynı işlev, `t > 30`, üç ayrı yazılışla; bir tablodan okuyan işlev de iki yazılışla ATmega328P için derlendi (avr-gcc 7.3, `-Os`):¦The same function, `t > 30`, was built in three ways, and a function that reads from a table in two, for the ATmega328P (avr-gcc 7.3, `-Os`):»
+
+| «Yazılış¦Written» | .text | «RAM (.data ya da .rodata)¦RAM (.data or .rodata)» |
+|---|
+| `#define LIMIT 30` | 12 | 0 |
+| `const int limit = 30;` | 12 | 0 |
+| `int limit = 30;` | 22 | 2 |
+| `const uint16_t table[100]` | 18 | «200 (evet, RAM'de!)¦200 (yes, in RAM!)» |
+| `const uint16_t table[100] PROGMEM` | 18 | «0, Flash'ta 200¦0, but 200 in Flash» |
+
+- «**`const` sayının bedeli yoktur**, `#define` kadar küçüktür; üstelik türü ve kapsamı vardır, hata iletisinde adı görünür. `#define` ise bütün dosyada, odalara bakmadan metin değiştirir.¦**A `const` number costs nothing**; it is as small as `#define`, and it has a type and a scope, and its name appears in error messages. `#define` replaces text in the whole file and knows no rooms.»
+- «**`const` dizi AVR'de RAM'e gider**, çünkü ayrı adres uzayındaki Flash sıradan bir okuma ile okunamaz. Tablolar için `PROGMEM` ve `pgm_read_word` gerekir. ESP32, RP2040 ve STM32'de Flash adres uzayındadır; `const` yeter.¦**A `const` array goes to RAM on the AVR**, because Flash lies in a separate address space and cannot be read by an ordinary load. Tables need `PROGMEM` and `pgm_read_word`. On ESP32, RP2040 and STM32 the Flash is in the address space, and `const` is enough.»
+
+«`const` “değiştirmeyeceğim” der; `constexpr` ise “değeri **derleme sırasında** belli”. Bir hesabı karta bırakmadan yaptırır ve sınanabilir kılar:¦`const` says “I will not change it”; `constexpr` says “its value is known **during the build**”. It lets the compiler do the sum instead of the board, and makes it testable:»
+
+```
+constexpr uint16_t ubrr(uint32_t f, uint32_t baud) {
+  return f / (8 * baud) - 1;
+}
+static_assert(ubrr(16000000, 9600) == 207, "wrong divider");   // checked while building
+```
+
+«Bu işlevin çağrısı makine kodunda yalnız `ldi r24, 0xCF; ldi r25, 0x00` oldu: 207 sayısı. 32 bitlik bölmenin [600 darbeyi aşan bedeli](lesson:02-02-arithmetic) hiç ödenmedi.¦In the machine code a call of this function became just `ldi r24, 0xCF; ldi r25, 0x00`: the number 207. The [more than 600 cycles](lesson:02-02-arithmetic) of a 32-bit division were never spent.»
+:::end
+
+:::deep «Aynı yer, sırayla: odaların RAM'e kazandırdığı¦The same place, one after the other: what rooms save in RAM»
+«“Her odadan çıkışta kutu yapıp atmak israf değil mi?” Tam tersi. Yerel kutular yığındadır ve art arda çalışan fonksiyonlar **aynı yeri** kullanır. Genel ya da `static` kutu ise program boyunca yer tutar, kullanılmasa da. 200 baytlık birer tampon kullanan iki fonksiyonla ölçtük:¦“Is it not a waste to make and throw away boxes at every visit?” Quite the opposite. Local boxes are on the stack, and functions that run one after the other use **the same place**. A global or `static` box takes its room for the whole program, used or not. We measured it with two functions, each with a buffer of 200 bytes:»
+
+:::svg
+<svg viewBox="0 0 760 236">
+<g fill="var(--ink)" font-size="15" font-weight="600" text-anchor="middle"><text x="200" y="26">«yerel tamponlar¦local buffers»</text><text x="570" y="26">«static tamponlar¦static buffers»</text></g>
+<g stroke-width="2"><rect x="60" y="106" width="130" height="50" fill="var(--good)" fill-opacity="0.35" stroke="var(--good)"/><rect x="210" y="106" width="130" height="50" fill="var(--accent)" fill-opacity="0.35" stroke="var(--accent)"/><rect x="430" y="50" width="280" height="50" fill="var(--good)" fill-opacity="0.35" stroke="var(--good)"/><rect x="430" y="106" width="280" height="50" fill="var(--accent)" fill-opacity="0.35" stroke="var(--accent)"/></g>
+<g fill="var(--ink)" font-size="15" text-anchor="middle"><text x="125" y="136">read: 200</text><text x="275" y="136">show: 200</text><text x="570" y="80">read: 200</text><text x="570" y="136">show: 200</text></g>
+<g stroke="var(--dim)" stroke-width="2" fill="none"><path d="M52 40V164H352M344 157l8 7-8 7"/><path d="M422 40V164H722M714 157l8 7-8 7"/></g>
+<g fill="var(--dim)" font-size="14"><text x="60" y="54">RAM</text><text x="352" y="184" text-anchor="end">«zaman¦time»</text><text x="722" y="184" text-anchor="end">«zaman¦time»</text></g>
+<g font-size="15" text-anchor="middle"><text x="200" y="220" fill="var(--good)">«en çok 210 bayt yığın¦210 bytes of stack at most»</text><text x="570" y="220" fill="var(--bad)">«her an 400 bayt .bss¦400 bytes of .bss all the time»</text></g>
+</svg>
+:::
+
+| | .bss | «yığın, en derin¦stack, deepest» | «toplam¦total» |
+|---|
+| «yerel¦local» | 167 | 210 | 377 |
+| `static` | 567 | 6 | 573 |
+
+- «**Karşılığı görünürlüktür.** Derlemenin sonundaki RAM sayısı yalnız .data ve .bss'i sayar. Yerel tamponlar orada **görünmez**; 377 bayt kullanan program 167 görünür. En derin anı kendin ölç: [yığın ve öbek](lesson:06-09-stack-heap).¦**The price is visibility.** The RAM figure at the end of a build counts only .data and .bss. Local buffers do **not show up** there; the program that uses 377 bytes looks like 167. Measure the deepest moment yourself: [stack and heap](lesson:06-09-stack-heap).»
+- «**Karar:** tek bir işin geçici tamponu yerel olsun. Birden çok turda yaşayan ya da kesmeyle paylaşılan veri genel ya da `static` olmak zorundadır. Çok büyük tampon için (yarım RAM gibi) genel yer yeğlenir; sığmadığını derleme anında öğrenirsin.¦**The decision:** let the short-lived buffer of one job be local. Data that lives across rounds or is shared with an interrupt has to be global or `static`. For a very large buffer (such as half the RAM) prefer a global one; you learn at build time that it does not fit.»
+- «**Gölgeyi derleyiciye buldur.** `-Wall -Wextra` gölge için susar; `-Wshadow` ise “declaration of 'limit' shadows a global declaration” der. İlk ikisinin içinde değildir, ayrıca istenir.¦**Let the compiler find the shadow.** `-Wall -Wextra` says nothing about it, but `-Wshadow` reports “declaration of 'limit' shadows a global declaration”. It is not part of the first two; you ask for it separately.»
+:::end
+
+:::deep «Adlara soyadı vermek: namespace¦Giving names a surname: namespace»
+«Program büyüyünce her modülün bir `set`'i, bir `PIN`'i olur. `motorSet`, `lampSet` yazmak yerine adları bir **ad alanına** koyabilirsin. Dışarıdan soyadıyla çağrılır: `motor::set`. Bellekte hiçbir bedeli yoktur; yalnız makine kodundaki ad uzar.¦In a large program every module has a `set` and a `PIN`. Instead of writing `motorSet` and `lampSet` you can put the names into a **namespace**. From outside you call them with their surname: `motor::set`. It costs nothing in memory; only the name in the machine code gets longer.»
+
+:::run
+namespace motor {
+  const int PIN = 9;
+  int speed = 0;
+  void set(int v) { speed = constrain(v, 0, 255); }
+}
+
+namespace lamp {
+  const int PIN = 13;                 // «aynı ad, başka soyadı¦same name, other surname»
+  void set(bool v) { digitalWrite(PIN, v); }
+}
+
+void setup() {
+  Serial.begin(9600);
+  pinMode(lamp::PIN, OUTPUT);
+  motor::set(300);
+  lamp::set(true);
+  Serial.print("motor speed ");
+  Serial.println(motor::speed);       // «255: sınırlandı¦255: limited»
+}
+
+void loop() {
+}
+:::
+
+- «**Ad nasıl aranır?** En içteki odadan dışarı doğru; ilk bulunan alınır, tür uymasa bile ([basic.lookup.unqual]). Genel olanı istersen başına `::` koy: `::limit`.¦**How is a name looked up?** From the innermost room outwards; the first one found is taken, even if its type does not fit ([basic.lookup.unqual]). To get the global one, put `::` in front: `::limit`.»
+- «**Adsız ad alanı** (`namespace { … }`) içindekileri yalnız o dosyaya özel yapar; dosya düzeyindeki `static`'in C++ karşılığıdır ve türler için de çalışır.¦**A namespace without a name** (`namespace { … }`) keeps its contents private to the file; it is the C++ counterpart of a file-level `static`, and it works for types too.»
+- «**Başlık dosyasına `using namespace` yazma** (SF.7): o başlığı içeren herkesin ad aramasını değiştirir.¦**Never write `using namespace` in a header** (SF.7): it changes the name lookup of everybody who includes it.»
+- «**`#define` oda da soyadı da tanımaz.** `#define PIN 9` yukarıdaki iki `PIN`'i de bozar.¦**`#define` knows neither rooms nor surnames.** `#define PIN 9` would break both `PIN`s above.»
+:::end
+
+:::deep «Alıştırmalar ve yanıtları¦Exercises and answers»
+«**Orta.** Hiç genel değişken kullanmadan, her çağrıda o ana kadarki ortalamayı veren `float averageSoFar(int x)` fonksiyonunu yaz. 10, 20, 60 için 10, 15, 30 vermeli. Hangi kutunun hangi türü olmalı?¦**Middle.** Without any global variable write `float averageSoFar(int x)`, which returns the average up to now at every call. For 10, 20, 60 it should give 10, 15, 30. Which type does each box need?»
+
+```
+float averageSoFar(int x) {
+  static long sum = 0;           // an int would overflow quickly
+  static unsigned int n = 0;
+  sum += x;
+  n++;
+  return (float)sum / n;
+}
+```
+
+«n 65 535'i geçince 0'a döner ve bölme bozulur; uzun süre çalışacaksa üstel ortalama daha doğrudur ([üstel süzgeç](lesson:07-05-exponential)).¦After 65,535 n goes back to 0 and the division breaks; for a long run the exponential average is the better choice ([exponential filter](lesson:07-05-exponential)).»
+
+«**Zor.** `everySecondTime()` her ikinci çağrıda `true` versin. Sonra onu `loop`'ta **iki ayrı yerden** çağır. Ne görürsün, neden?¦**Hard.** Let `everySecondTime()` return `true` at every second call. Then call it from **two different places** in `loop`. What do you see, and why?»
+
+```
+bool everySecondTime() {
+  static byte n = 0;
+  n++;
+  return n % 2 == 0;
+}
+```
+
+«**Yanıt.** Her turda iki yerden çağırınca çıktı 01 01 01 01 oldu: birinci yer hiç, ikinci yer her seferinde `true` alıyor. `static` kutu fonksiyon başına **tektir**; iki kullanıcı aynı sayacı paylaşır. Her kullanıcının kendi durumu olsun istiyorsan durum fonksiyonda değil, kullanıcının elinde olmalıdır: onu parametreyle ver ya da [sınıf](lesson:02-09-class) yaz. Tek bir düğme için yazılmış `changed(x)` örneği ikinci düğmede bu yüzden bozulur.¦**Answer.** Called from two places in every round it printed 01 01 01 01: the first place never gets `true`, the second one always. There is **one** `static` box per function; two users share the same counter. If every user needs a state of its own, the state belongs not into the function but into the hands of the user: hand it over as a parameter or write a [class](lesson:02-09-class). That is why `changed(x)` from the task, written for one button, fails with a second one.»
+:::end
+
+:::sources
+- ISO C++, *Working Draft*, [basic.link], «iç ve dış bağlama¦internal and external linkage» <https://eel.is/c++draft/basic.link>
+- ISO C++, *Working Draft*, [stmt.dcl], «blok içindeki static'in ilk değeri¦initialisation of a static in a block» <https://eel.is/c++draft/stmt.dcl>
+- ISO C++, *Working Draft*, [basic.start], «başlatma sırası¦order of initialisation» <https://eel.is/c++draft/basic.start>
+- ISO C++, *Working Draft*, [dcl.constexpr] <https://eel.is/c++draft/dcl.constexpr>
+- ISO C++, *Working Draft*, [basic.lookup.unqual], [namespace.unnamed], «ad arama, adsız ad alanı¦name lookup, unnamed namespaces» <https://eel.is/c++draft/basic.lookup.unqual>
+- B. Stroustrup, H. Sutter (ed.), *C++ Core Guidelines*, SF.7 <https://isocpp.github.io/CppCoreGuidelines/CppCoreGuidelines>
+- GCC, *Using the GNU Compiler Collection 7.3*, “Warning Options”, -Wshadow <https://gcc.gnu.org/onlinedocs/gcc-7.3.0/gcc/Warning-Options.html>
+- GCC, *Using the GNU Compiler Collection*, “AVR Options”, «.rodata'nın yeri¦place of .rodata» <https://gcc.gnu.org/onlinedocs/gcc/AVR-Options.html>
+- Arduino, *ArduinoCore-avr*, platform.txt, -fno-threadsafe-statics <https://github.com/arduino/ArduinoCore-avr/blob/master/platform.txt>
+:::

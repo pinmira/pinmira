@@ -1,0 +1,275 @@
+track: families
+title: «Akımı ölçmek: kart gerçekten ne çekiyor?¦Measuring current: what does the board really draw?»
+goal: «Kartının akımını güvenle ölçer, ortalamasını bulur ve ölçü aletinin seni ne zaman yanılttığını anlarsın.¦You can measure the current of your board safely, find its average, and tell when the meter is misleading you.»
+minutes: 18
+words: «Seri bağlamak¦In series» = «Akımın geçtiği yolun içine koymak¦Putting something into the path of the current»; «Şönt¦Shunt» = «Küçük, değeri bilinen direnç; üstündeki gerilim akımı ele verir¦A small resistor of known value; the voltage across it gives the current away»; «Ortalama akım¦Average current» = «Pilin gerçekten hissettiği akım: uyanık ve uykudaki anların hepsi birlikte¦The current the battery really feels: all moments, awake and asleep, together»; «Yük gerilimi¦Burden voltage» = «Ölçü aletinin yolda çaldığı gerilim¦The voltage a meter takes away on the path»
+---
+«Bir hortumdan ne kadar su geçtiğini merak ediyorsun. Yandan bakmak yetmez: hortumu **kesip** araya bir sayaç koyarsın, su onun içinden geçer. Akım da böyle ölçülür. Alet yolun yanına değil, **içine** girer.¦You wonder how much water runs through a hose. Looking from the side is not enough: you **cut** the hose and put a meter in between, so that the water passes through it. Current is measured the same way. The meter goes **into** the path, not beside it.»
+
+:::svg
+<svg viewBox="0 0 760 256">
+<g font-size="16" font-weight="600" text-anchor="middle"><text x="185" y="22" fill="var(--good)">«Doğru: yolun içinde¦Right: in the path»</text><text x="575" y="22" fill="var(--bad)">«Yanlış: pilin iki ucunda¦Wrong: across the battery»</text></g>
+<g fill="var(--side)" stroke="var(--line)" stroke-width="2"><rect x="24" y="106" width="86" height="64" rx="8"/><rect x="260" y="106" width="96" height="64" rx="8"/><rect x="414" y="106" width="86" height="64" rx="8"/><rect x="650" y="106" width="96" height="64" rx="8"/></g>
+<circle cx="185" cy="62" r="26" fill="var(--on)" stroke="var(--good)" stroke-width="2.5"/><circle cx="575" cy="138" r="26" fill="var(--on)" stroke="var(--bad)" stroke-width="2.5"/>
+<g fill="var(--ink)" font-size="15" text-anchor="middle"><text x="67" y="143">«pil¦battery»</text><text x="308" y="143">«kart¦board»</text><text x="457" y="143">«pil¦battery»</text><text x="698" y="143">«kart¦board»</text><text x="185" y="68" font-weight="600">mA</text><text x="575" y="144" font-weight="600">mA</text></g>
+<g stroke="var(--good)" stroke-width="3" fill="none"><path d="M67 102V62H155"/><path d="M215 62H308V98M302 91l6 7 6-7"/><path d="M308 174V214H67V178M61 185l6-7 6 7"/></g>
+<g stroke="var(--dim)" stroke-width="2" fill="none"><path d="M457 102V62H698V102"/><path d="M698 174V214H457V174"/></g>
+<g stroke="var(--bad)" stroke-width="5" fill="none"><path d="M575 64V108"/><path d="M575 168V212"/></g>
+<text x="590" y="90" fill="var(--bad)" font-size="15" font-weight="600">«kısa devre!¦short circuit!»</text>
+<text x="185" y="246" text-anchor="middle" fill="var(--dim)" font-size="14">«Bütün akım aletin içinden geçer.¦All of the current passes through the meter.»</text>
+<text x="575" y="246" text-anchor="middle" fill="var(--dim)" font-size="14">«Alet neredeyse düz bir tel gibidir.¦The meter is almost like a plain wire.»</text>
+</svg>
+:::
+
+## «Beş adım¦Five steps»
+1. «Beslemeyi **kes**. Akım ölçerken devre ancak kapalıyken değiştirilir.¦Switch the supply **off**. The path is changed only while there is no power.»
+2. «Kırmızı ucu akım yuvasına tak, ortadaki düğmeyi doğru akıma (DC A) çevir. Önce **en büyük** kademe (10 A); akım küçük çıkarsa beslemeyi kesip mA yuvasına geç.¦Put the red lead into the current socket and turn the knob to direct current (DC A). The **largest** range first (10 A); if the current is small, switch off and move to the mA socket.»
+3. «Artı teli aç, aleti araya koy. Kartı USB'den **çıkar**; yoksa akım oradan gelir, alet sıfır gösterir.¦Open the plus wire and put the meter in between. **Unplug** USB; otherwise the current comes in there and the meter shows zero.»
+4. «Beslemeyi ver, oku.¦Switch on and read.»
+5. «Beslemeyi kes, kırmızı ucu gerilim yuvasına **geri** tak. Bir sonraki ölçüm için en önemli adım budur.¦Switch off and move the red lead **back** to the voltage socket. This is the most important step for your next measurement.»
+
+:::warn
+«Akım yuvasındaki uçlarla asla bir pilin artı ve eksisine birlikte dokunma. Bu bir [kısa devredir](lesson:03-03-breadboard-meter): lityum pilde kablolar kızarır, pil yanabilir. Ölçü aletinin akım yuvası sigortalı olsun; pil devresine kendi sigortanı da koy.¦Never touch plus and minus of a battery with the leads in the current socket. That is a [short circuit](lesson:03-03-breadboard-meter): with a lithium cell the wires glow and the cell may catch fire. Use a meter with a fused current socket, and put a fuse of your own into the battery circuit too.»
+:::
+
+## «Asıl tuzak: kart hep aynı akımı çekmez¦The real trap: the current keeps changing»
+«Pilli bir kart çoğu zaman uyur, arada kısacık uyanır. Alete baktığında uyku akımını görürsün; uyanma, gözünün önünden geçip gider. Pil ise **hepsini** öder.¦A board on a battery sleeps most of the time and wakes for a blink. When you look at the meter you see the sleep current; the waking slips past your eyes. But the battery pays for **all** of it.»
+
+:::svg
+<svg viewBox="0 0 760 214">
+<path d="M70 16V170H744" stroke="var(--dim)" stroke-width="1.5" fill="none"/>
+<path d="M70 165H150V40H164V165H330V40H344V165H510V40H524V165H690V40H704V165H740" stroke="var(--live)" stroke-width="3" fill="none"/>
+<path d="M70 155H740" stroke="var(--accent)" stroke-width="2.5" stroke-dasharray="8 5"/>
+<g fill="var(--bad)"><circle cx="110" cy="165" r="6"/><circle cx="222" cy="165" r="6"/><circle cx="334" cy="40" r="6"/><circle cx="446" cy="165" r="6"/><circle cx="558" cy="165" r="6"/><circle cx="670" cy="165" r="6"/></g>
+<g font-size="14"><text x="174" y="54" fill="var(--ink)">60 mA</text><text x="432" y="145" text-anchor="middle" fill="var(--accent)">«gerçek ortalama¦true average»</text><text x="60" y="48" text-anchor="end" fill="var(--dim)">«akım¦current»</text><text x="742" y="190" text-anchor="end" fill="var(--dim)">«zaman¦time»</text></g>
+<text x="70" y="206" fill="var(--bad)" font-size="14">«Kırmızı noktalar: alete baktığın anlar. Çoğu uykuya denk gelir.¦Red dots: the moments you look. Most of them hit the sleep.»</text>
+</svg>
+:::
+
+«Program böyle bir kartı taklit eder: saniyede bir uyanır, 60 mA çeker; kalan sürede 0,02 mA. Aynı akıma iki göz bakar: saniyede **3 kez** bakan sen ve saniyede **1000 kez** bakan bir kaydedici. **A0** uyanık kalma süresidir (5 – 107 ms).¦The program imitates such a board: it wakes once a second and draws 60 mA; the rest of the time 0.02 mA. Two eyes watch the same current: you, looking **3 times** a second, and a recorder that looks **1000 times** a second. **A0** is the time awake (5 to 107 ms).»
+
+:::run A0
+const float SLEEP_MA = 0.02, AWAKE_MA = 60;
+const unsigned int LOOK_EVERY = 330;             // «ms: senin gözün¦ms: your eye»
+
+float current(unsigned long ms, unsigned int awake) {
+  return ms % 1000 < awake ? AWAKE_MA : SLEEP_MA;
+}
+
+void setup() {
+  Serial.begin(9600);
+  pinMode(13, OUTPUT);
+}
+
+void loop() {
+  unsigned int awake = 5 + analogRead(A0) / 10;  // «uyanık kalma, ms¦time awake, ms»
+  unsigned int next = random(LOOK_EVERY);        // «ilk bakışın anı¦the moment of your first look»
+  float seen = 0, all = 0;
+  int looks = 0;
+  unsigned long start = millis();
+
+  for (unsigned int t = 0; t < 2000; t++) {      // «iki saniye, her ms¦two seconds, every ms»
+    while (millis() - start < t) {}
+    float now = current(start + t, awake);
+    digitalWrite(13, now > 1);                   // «uyanıkken yanar¦on while awake»
+    all += now;
+    if (t == next) {                             // «alete bakış¦a look at the meter»
+      seen += now;
+      looks++;
+      next += LOOK_EVERY;
+    }
+  }
+  Serial.print(F("«sen¦you» ("));
+  Serial.print(looks);
+  Serial.print(F(" «bakis¦looks») "));
+  Serial.print(seen / looks, 2);
+  Serial.print(F(" mA | «kaydedici¦recorder» "));
+  Serial.print(all / 2000, 2);
+  Serial.print(F(" mA | 2000 mAh: "));
+  Serial.print(2000 / (all / 2000) / 24, 0);
+  Serial.println(F(" «gun¦days»"));
+}
+:::
+
+:::note
+«Senin sayın her satırda zıplar: ya hiç uyanma görmezsin ya da birini görüp ortalamayı kat kat şişirirsin. Kaydedici hep aynı şeyi söyler. Doğru sorunun yanıtı ondadır: **ortalama kaç mA?**¦Your number jumps from line to line: either you see no waking at all, or you see one and make the average many times too large. The recorder always says the same. It has the answer to the right question: **how many mA on average?**»
+:::
+
+:::task
+«Sürgüyü önce ortada, sonra en solda tut ve onar satır oku: “sen” sayısı kaç kez doğruya yakındı? Sonra `LOOK_EVERY` değerini 330'dan 7'ye indir. Şimdi neden iki sayı birbirine yaklaştı?¦Keep the slider first in the middle, then all the way to the left, and read ten lines each time: how often was the number of “you” close to the truth? Then lower `LOOK_EVERY` from 330 to 7. Why do the two numbers now come close to each other?»
+:::
+
+:::quiz «Alet, uyuyan kartta 0,02 mA gösterdi. 2000 mAh'lik pil bir ayda (720 saat) bitti. Ne olmuş?¦The meter showed 0.02 mA on the sleeping board. The battery of 2000 mAh was empty after a month (720 hours). What happened?»
+- [ ] «Pil bozuktu; 0,02 mA ile yıllar sürerdi.¦The battery was bad; at 0.02 mA it would last for years.» => «0,02 mA yalnız uykunun akımıdır. Uyanmaları hiç hesaba katmadın.¦0.02 mA is the current asleep only. The waking is not in your sum.»
+- [x] «Ortalama akım 2000 / 720 ≈ 2,8 mA idi; onu uyanmalar yaptı.¦The average current was 2000 / 720 ≈ 2.8 mA, made by the times awake.» => «Doğru. Pilin ömrü ortalamayı söyler; alete bir an bakmak söylemez.¦Right. The life of the battery tells the average; one glance at the meter does not.»
+- [ ] «Alet yanlış ölçtü.¦The meter was wrong.» => «Alet o an doğruyu gösterdi. Yanlış olan, bir ana bakıp bütün ayı tahmin etmektir.¦At that moment the meter was right. The mistake is to guess a whole month from one moment.»
+:::
+
+:::quiz «Aleti pilin artı teline koydun ama 0,00 mA gösteriyor; kart ise çalışıyor. İlk neye bakarsın?¦You put the meter into the plus wire of the battery. It shows 0.00 mA, yet the board is running. What do you check first?»
+- [x] «Kart USB kablosuyla da mı besleniyor?¦Is the board also fed through a USB cable?» => «Evet. Akım en kolay yoldan gelir. Ölçümde yalnız bir besleme yolu kalmalı.¦Yes. The current takes whatever path there is. During the measurement only one supply path may remain.»
+- [ ] «Kart akım çekmiyor olabilir mi?¦Could the board draw no current at all?» => «Çalışan her kart akım çeker. Sıfır, akımın başka yoldan geçtiğini söyler. (Kart çalışmasaydı aletin atmış sigortasına bakardın.)¦Every running board draws current. Zero means that it takes another way. (If the board were dead, you would check the fuse of the meter.)»
+- [ ] «Aleti daha büyük kademeye almalıyım.¦I should choose a larger range.» => «Büyük kademe küçük akımı daha da kötü gösterir.¦A larger range shows small currents even worse.»
+:::
+
+:::quiz «Alet µA kademesindeyken kart durmadan yeniden başlıyor; mA kademesinde sorun yok. Neden?¦In the µA range the board restarts again and again; in the mA range all is well. Why?»
+- [ ] «µA kademesi karta fazla akım verir.¦The µA range gives the board too much current.» => «Alet akım vermez; yalnız yolun içinde durur.¦A meter does not give current; it only sits in the path.»
+- [x] «µA kademesinin direnci büyüktür; kart uyanınca gerilimin bir bölümü alette kalır.¦The µA range has a larger resistance; when the board wakes, part of the voltage is lost in the meter.» => «Doğru. Derin bölümde sayılarıyla var.¦Right. The numbers are in the in-depth part.»
+:::
+
+:::deep «Şönt seçmek: yük gerilimi ile çözünürlük arasında¦Choosing a shunt: between burden voltage and resolution»
+«Akım ölçerlerin çoğunun içinde bir **şönt** vardır: küçük bir direnç. Alet, üstündeki gerilimi ölçer. Direnç büyürse küçük akım daha iyi görünür, ama karta kalan gerilim azalır.¦Most current meters have a **shunt** inside: a small resistor. The meter measures the voltage across it. With a larger resistor small currents show up better, but less voltage is left for the board.»
+
+:::math
+V_«şönt¦shunt» = I × R        V_«kart¦board» = V_«besleme¦supply» − I × R
+:::
+
+| «Şönt¦Shunt» | «10 µA'de¦at 10 µA» | «240 mA'de¦at 240 mA» | «3,3 V'tan karta kalan¦left of 3.3 V for the board» |
+|---|
+| «0,1 Ω¦0.1 Ω» | 1 µV | 24 mV | «3,28 V¦3.28 V» |
+| 1 Ω | 10 µV | «0,24 V¦0.24 V» | «3,06 V¦3.06 V» |
+| 10 Ω | 100 µV | «2,4 V¦2.4 V» | «0,9 V: çalışmaz¦0.9 V: does not run» |
+| 100 Ω | 1 mV | «24 V: olanaksız¦24 V: impossible» | «0: açılamaz¦0: cannot start» |
+
+«240 mA, ESP32'nin 802.11b ile gönderirken çektiği tipik akımdır (Tablo 5-4). Bir el aletinin mA kademesi 1,8 Ω, µA kademesi 100 Ω gibi davranır: mA kademesinde bile kalan gerilim 3,3 − 0,43 = 2,87 V olur. İçinde 3,3 V'luk bellek taşıyan ESP32 türleri en az 3,0 V ister.¦240 mA is the typical current of an ESP32 while it sends with 802.11b (Table 5-4). The mA range of one hand-held meter behaves like 1.8 Ω and its µA range like 100 Ω: even in the mA range only 3.3 − 0.43 = 2.87 V are left. ESP32 versions with 3.3 V memory in the package need at least 3.0 V.»
+
+:::svg
+<svg viewBox="0 0 760 296">
+<g stroke="var(--line)" stroke-width="1.5"><path d="M190 34V262"/><path d="M280 34V262"/><path d="M370 34V262"/><path d="M460 34V262"/><path d="M550 34V262"/><path d="M640 34V262"/><path d="M730 34V262"/></g>
+<g fill="var(--dim)" font-size="14" text-anchor="middle"><text x="190" y="24">1 µA</text><text x="280" y="24">10 µA</text><text x="370" y="24">100 µA</text><text x="460" y="24">1 mA</text><text x="550" y="24">10 mA</text><text x="640" y="24">100 mA</text><text x="726" y="24">1 A</text></g>
+<g fill="var(--live)"><circle cx="280" cy="56" r="7"/><circle cx="613" cy="56" r="7"/><circle cx="674" cy="56" r="7"/></g>
+<g stroke-width="12" stroke-linecap="round"><path d="M250 102H524" stroke="var(--accent)"/><path d="M430 138H688" stroke="var(--accent)"/><path d="M286 174H536" stroke="var(--good)"/><path d="M466 210H716" stroke="var(--good)"/><path d="M584 246H730" stroke="var(--dim)"/></g>
+<g fill="var(--ink)" font-size="14" text-anchor="end"><text x="176" y="61">«kartın akımları¦currents of a board»</text><text x="176" y="107">«el aleti, µA¦hand meter, µA»</text><text x="176" y="143">«el aleti, mA¦hand meter, mA»</text><text x="176" y="179">«ölçüm çipi, 10 Ω¦sense chip, 10 Ω»</text><text x="176" y="215">«ölçüm çipi, 0,1 Ω¦sense chip, 0.1 Ω»</text><text x="176" y="251">«Uno A0, 1 Ω¦Uno A0, 1 Ω»</text></g>
+<g fill="var(--ink)" font-size="13" text-anchor="middle"><text x="272" y="80" text-anchor="end">«uyku¦asleep»</text><text x="598" y="80">«uyanık¦awake»</text><text x="682" y="80">«telsiz¦radio»</text></g>
+<text x="460" y="286" text-anchor="middle" fill="var(--dim)" font-size="14">«Çubuk: hatanın %10'un altında kaldığı aralık. Hiçbiri hepsini görmez.¦Bar: the range where the error stays below 10%. None of them sees everything.»</text>
+</svg>
+:::
+
+«Çubukların hesabı: el aletinin hatası küçük akımda 4 basamaktır (µA'de 0,4 µA, mA'de 0,04 mA); INA226 türü bir ölçüm çipinin kayması en çok 10 µV, sınırı 81,92 mV'tur; Uno'nun ADC'si 1,1 V referansta 1,07 mV'luk basamaklarla ±2 basamak yanılır. Alt uç, bu hatanın 10 katıdır.¦How the bars were calculated: at small currents the error of the hand meter is 4 digits (0.4 µA in the µA range, 0.04 mA in the mA range); a sense chip such as the INA226 has an offset of at most 10 µV and ends at 81.92 mV; the ADC of the Uno, with 1.1 V as reference, has steps of 1.07 mV and an error of ±2 steps. The lower end is ten times this error.»
+
+«**Dinamik aralık.** 10 µA ile 240 mA'i tek kademede ve küçük ucu %1 doğrulukla görmek için:¦**Dynamic range.** To see 10 µA and 240 mA in a single range, with 1% at the small end, you need:»
+
+:::math
+«240 mA / (10 µA × 0,01) = 2 400 000 basamak        log₂(2 400 000) = 21,2  →  22 bit¦240 mA / (10 µA × 0.01) = 2,400,000 steps        log₂(2,400,000) = 21.2  →  22 bits»
+:::
+
+- «Bunun için ya **kademe değiştiren** bir alet (güç profilleyici) kullanılır ya da ölçüm **ikiye bölünür**: uyku akımı ayrı, uyanık bölüm ayrı.¦For this you use either an instrument that **switches ranges** (a power profiler), or you **split the job**: the sleep current in one measurement, the time awake in another.»
+- «**Atlatma teli:** µA kademesinin iki ucuna bir atlama teli koy. Kart açılıp uykuya dalınca teli çıkar, sonra oku. Uyanmadan önce geri tak.¦**The bypass wire:** put a jumper across the µA range. When the board has started and gone to sleep, pull the jumper and read. Put it back before the board wakes up.»
+- «Pil başında ölçülen tepe, çipin çektiği tepe değildir: karttaki kondansatörler darbeyi yayar. Ortalama ise değişmez; yük kaybolmaz.¦The peak at the battery is not the peak of the chip: the capacitors on the board spread the pulse. The average stays the same; no charge gets lost.»
+:::end
+
+:::deep «Uno'yu akım kaydedicisi yap¦Turn an Uno into a current recorder»
+«Ölçülecek kartın **GND** yoluna 1 Ω'luk bir direnç koy. Üstünde her mA için 1 mV oluşur ve Uno bunu A0'dan okur. 1 kΩ, hatalı bağlantıda pini korur. 1 Ω ısınır (P = I² × R): ¼ W'lık olanı en çok 0,5 A taşır; 1 A için 2 W'lık seç.¦Put a resistor of 1 Ω into the **GND** path of the board under test. Every mA makes 1 mV across it, and the Uno reads that at A0. The 1 kΩ protects the pin if something is wired wrongly. The 1 Ω gets warm (P = I² × R): one of ¼ W carries 0.5 A at most; for 1 A choose one of 2 W.»
+
+:::svg
+<svg viewBox="0 0 760 260">
+<g fill="var(--side)" stroke="var(--line)" stroke-width="2"><rect x="20" y="76" width="120" height="84" rx="8"/><rect x="238" y="28" width="170" height="62" rx="8"/></g><rect x="620" y="100" width="126" height="128" rx="8" fill="var(--side)" stroke="var(--accent)" stroke-width="2"/>
+<g fill="var(--ink)" font-size="15" text-anchor="middle"><text x="80" y="112">«pil¦battery»</text><text x="323" y="64">«ölçülen kart¦board under test»</text><text x="702" y="128" font-weight="600">Uno</text></g><text x="80" y="134" text-anchor="middle" fill="var(--dim)" font-size="14">«en çok 5 V¦5 V at most»</text>
+<g fill="var(--ink)" font-size="15" font-weight="600"><text x="630" y="157">A0</text><text x="630" y="213">GND</text></g>
+<g stroke="var(--live)" stroke-width="3" fill="none"><path d="M80 72V44H230M222 38l8 6-8 6"/><path d="M412 60H470V132"/><path d="M470 188V208H80V168M74 175l6-7 6 7"/></g>
+<rect x="461" y="132" width="18" height="56" rx="3" fill="var(--bg)" stroke="var(--good)" stroke-width="2.5"/><text x="450" y="165" text-anchor="end" fill="var(--good)" font-size="15" font-weight="600">1 Ω</text>
+<g stroke="var(--ink)" stroke-width="2" fill="none"><path d="M470 112H510V152H532"/><path d="M584 152H616"/><path d="M470 208H616"/></g><rect x="532" y="144" width="52" height="16" rx="3" fill="var(--bg)" stroke="var(--good)" stroke-width="2"/><text x="558" y="136" text-anchor="middle" fill="var(--good)" font-size="14">1 kΩ</text>
+<circle cx="470" cy="112" r="5" fill="var(--ink)"/><circle cx="470" cy="208" r="5" fill="var(--ink)"/>
+<text x="380" y="250" text-anchor="middle" fill="var(--dim)" font-size="14">«Sarı: ölçülen akımın yolu. Ölçülen kartın GND'si yalnız direnç üzerinden döner.¦Yellow: the path of the measured current. The GND of the tested board returns only through the resistor.»</text>
+</svg>
+:::
+
+:::run A0
+const float SHUNT_OHM = 1.0;
+const float REF_V     = 1.1;          // «AREF bacağında ölç, düzelt: 1,0 - 1,2 V olabilir¦measure at AREF and correct: may be 1.0 to 1.2 V»
+float used = 0;                       // «harcanan mAh¦mAh used»
+
+void setup() {
+  Serial.begin(9600);
+  analogReference(INTERNAL);          // «tam ölçek 1,1 V¦full scale 1.1 V»
+  analogRead(A0);                     // «referans değişince ilk okuma atılır¦drop the first reading after the change»
+  delay(20);
+}
+
+void loop() {
+  unsigned long from = millis(), sum = 0, n = 0;
+  int top = 0;
+  while (millis() - from < 1000) {    // «bir saniye boyunca durmadan oku¦read without a break for one second»
+    int raw = analogRead(A0);
+    sum += raw;
+    n++;
+    top = max(top, raw);
+  }
+  const float MA_PER_STEP = REF_V * 1000 / 1024 / SHUNT_OHM;
+  float average = (float)sum / n * MA_PER_STEP;
+  used += average * 1000 / 3600000.0;
+
+  Serial.print(F("«ort.¦avg» "));
+  Serial.print(average, 1);
+  Serial.print(F(" mA | max "));
+  Serial.print(top * MA_PER_STEP, 0);
+  Serial.print(F(" mA | "));
+  Serial.print(used, 3);
+  Serial.println(top == 1023 ? F(" mAh  «ARALIK DISI¦OUT OF RANGE»") : F(" mAh"));
+}
+:::
+
+«Burada sürgünün yalnız ilk beşte biri anlamlıdır (0 – 1,1 V); üstünde program “aralık dışı” der. mA × saat = mAh: program her saniyenin payını 3600'e bölerek toplar.¦Here only the first fifth of the slider makes sense (0 to 1.1 V); above that the program says “out of range”. mA × hours = mAh: the program divides the share of every second by 3600 and adds it up.»
+
+:::warn
+«Ölçülen kartla Uno'yu **aynı bilgisayarın USB'sine birlikte takma**. İki kartın GND'si USB kabloları üzerinden birleşir, akım direncin yanından geçer ve sayı küçülür. Aynı şeyi ölçülen karta bağlı her ortak GND'li alet de yapar.¦Do **not plug the tested board and the Uno into the same computer**. Their GNDs meet through the USB cables, the current goes around the resistor, and the number comes out too small. Any other device that shares its GND with the tested board does the same.»
+:::
+
+- «**Ortak GND'yi bozmak istemiyorsan** direnci artı hatta koy. O zaman iki ucu da yüksek gerilimdedir ve farkı alan bir çip gerekir: INA226 artı hatta 36 V'a kadar ölçer, bir ölçümü 140 µs – 8,2 ms sürer. INA228 türü çipler yükü ve enerjiyi kendileri toplar.¦**If you must not break the GND**, put the resistor into the plus line. Both of its ends are then at a high voltage, and you need a chip that takes the difference: an INA226 works in lines of up to 36 V, and one conversion takes 140 µs to 8.2 ms. Chips such as the INA228 add up charge and energy by themselves.»
+- «**Kaç örnek?** Uyanma w sürüyor, örnekler arası dt ise tek bir darbedeki yük hatası dt / w'ye kadar çıkar: 3 ms'lik darbeyi 1 ms arayla okursan %33. Darbeler rastgele zamanlara düşerse yüzlercesinin ortalamasında bu hata erir; [aynı ritme](lesson:07-03-sampling) kilitlenirse erimez.¦**How many samples?** If the board is awake for w and you sample every dt, the charge of a single pulse may be wrong by up to dt / w: 33% for a pulse of 3 ms read every 1 ms. Over hundreds of pulses at random moments this error melts away; if you are locked to [the same rhythm](lesson:07-03-sampling), it does not.»
+:::end
+
+:::deep «Mikroampersiz mikroamper: kondansatörle ölçüm¦Microamperes without a microammeter: the capacitor method»
+«Kartını dolu bir kondansatörden besle ve gerilimin ne hızla düştüğüne bak. Yük korunur:¦Feed the sleeping board from a charged capacitor and watch how fast the voltage falls. Charge is conserved:»
+
+:::math
+I = C × ΔV / Δt
+«1000 µF, 5,0 V → 4,5 V, 60 saniyede:  I = 0,001 × 0,5 / 60 = 8,3 µA¦1000 µF, 5.0 V → 4.5 V in 60 seconds:  I = 0.001 × 0.5 / 60 = 8.3 µA»
+:::
+
+1. «Kondansatörü beslemeye paralel bağla ([artısı artıya](lesson:03-06-capacitor-supply)), kartı pilden besle ve uyumasını bekle.¦Connect the capacitor across the supply ([plus to plus](lesson:03-06-capacitor-supply)), run the board from the battery and wait until it sleeps.»
+2. «Pili ayır, saati başlat. Gerilimi yalnız başta ve sonda ölç.¦Disconnect the battery and start a stopwatch. Measure the voltage only at the beginning and at the end.»
+3. «Kartı çıkar, aynı ölçümü **kondansatörle tek başına** yap ve çıkan akımı düş.¦Take the board away, repeat with **the capacitor alone**, and subtract that current.»
+
+| «Hata¦Error» | «Büyüklüğü¦Size» |
+|---|
+| «Kondansatörün değeri¦Value of the capacitor» | «±%20 (sıradan alüminyum elektrolitik)¦±20% (ordinary aluminium electrolytic)» |
+| «Kendi sızıntısı¦Its own leakage» | «şartname: 2 dakika sonra en çok 0,01 × C × V µA → 1000 µF, 16 V: 160 µA!¦specification: at most 0.01 × C × V µA after 2 minutes → 1000 µF, 16 V: 160 µA!» |
+| «Gerilimi ölçen alet (10 MΩ)¦The voltmeter (10 MΩ)» | «5 V / 10 MΩ = 0,5 µA¦5 V / 10 MΩ = 0.5 µA» |
+
+«Üçüncü adım bu yüzden şarttır: şartnamedeki sızıntı sınırı, ölçmek istediğin akımın 20 katıdır; gerçek değer çok daha küçük olabilir ama **bilmeden** çıkaramazsın. Kondansatör gerilim altında bekledikçe sızıntısı azalır (aynı şartname 1 dakika sonra üç kat fazlasına izin verir); önce birkaç dakika dolu beklet.¦That is why step three is a must: the leakage limit of the specification is 20 times the current you want to measure. The real value may be much smaller, but you cannot subtract what you do **not know**. The leakage falls while the capacitor is kept under voltage (the same specification allows three times as much after 1 minute); leave it charged for some minutes first.»
+:::end
+
+:::deep «Bir ölçüm planı: önce beklentini yaz¦A measurement plan: write down first what you expect»
+«Profesyonel ölçüm aletle değil, bir tabloyla başlar. Beklentiyi önce yazmazsan her sayı sana doğru görünür. Örnek: 15 dakikada bir ölçüp WiFi ile gönderen kart, 3,3 V. Beklenen sayılar bu örnek için **varsayılmıştır**.¦A professional measurement does not start with an instrument but with a table. Unless you write your expectation down first, every number looks right. Example: a board at 3.3 V that measures every 15 minutes and sends by WiFi. The expected numbers are **assumed** for this example.»
+
+| «Durum¦State» | «Süre¦Time» | «Beklenen¦Expected» | «Yük, mA·s¦Charge, mA·s» | «Neyle ölçülür¦How to measure» |
+|---|
+| «uyku¦asleep» | 895 s | «0,020 mA¦0.020 mA» | «17,9¦17.9» | «µA kademesi, atlama teliyle; 5 dakika sonra oku¦µA range with bypass wire; read after 5 minutes» |
+| «algılayıcı ısınır¦sensor warms up» | 1 s | 8 mA | 8 | «şönt + kaydedici¦shunt + recorder» |
+| «WiFi: bağlan ve gönder¦WiFi: connect and send» | 4 s | 110 mA | 440 | «şönt + kaydedici, en az 1000 örnek/s¦shunt + recorder, at least 1000 samples/s» |
+| «**toplam**¦**total**» | 900 s | «ort. 0,52 mA¦avg 0.52 mA» | 466 | «bir saat boyunca tek ölçüm¦one single measurement for an hour» |
+
+- «**Bütçeyi kapat:** parçaların toplamı ile bir saatlik tek ölçüm %10'dan fazla ayrılıyorsa bilmediğin bir durum vardır. Aranacak şey budur: yeniden denenen bağlantı, açık kalan bir birim.¦**Close the budget:** if the sum of the parts and the one-hour measurement differ by more than 10%, there is a state you do not know. That is what to look for: a connection that is tried again, a unit that stays on.»
+- «**En büyük satırdan başla.** Burada WiFi yükün %94'üdür. Uykuyu 20 µA'den 10'a indirmek ömre %2 katar; bağlantıyı 4 saniyeden 2'ye indirmek ortalamayı neredeyse yarılar.¦**Start with the largest line.** Here WiFi is 94% of the charge. Bringing the sleep from 20 µA to 10 µA adds 2% to the life; cutting the connection from 4 seconds to 2 nearly halves the average.»
+- «**Koşulları yaz:** besleme gerilimi, sıcaklık, program sürümü, bağlı parçalar, aletin kademesi. Bunlar yoksa üç ay sonra ölçümünü kendin bile tekrarlayamazsın. Sonucu [belirsizliğiyle](lesson:07-01-uncertainty) ver.¦**Record the conditions:** supply voltage, temperature, version of the program, parts connected, range of the meter. Without them not even you can repeat the measurement in three months. Give the result with its [uncertainty](lesson:07-01-uncertainty).»
+- «**Akım mı, enerji mi?** Doğrusal düzenleyicide giren akım çıkan akıma eşittir; yükü (mAh) toplamak yeter. Anahtarlamalı düzenleyicide pil gerilimi düştükçe giren akım artar; orada gerilimi de kaydedip enerjiyi topla: E = Σ V × I × Δt.¦**Current or energy?** With a linear regulator the current in equals the current out, and adding up the charge (mAh) is enough. With a switching regulator the input current rises as the battery voltage falls; there you record the voltage too and add up the energy: E = Σ V × I × Δt.»
+
+| «Alet¦Instrument» | «Gördüğü¦What it sees» | «Görmediği¦What it misses» |
+|---|
+| «El aleti¦Hand meter» | «sabit akım; tepki süresi yaklaşık 0,1 s¦steady current; response time about 0.1 s» | «kısa darbe; µA kademesinde yüksek yük gerilimi¦short pulses; high burden voltage in the µA range» |
+| «Ölçüm çipi + kart¦Sense chip + board» | «günlerce kayıt, ortalama¦records for days, average» | «tek şöntle uyku ve telsiz birlikte¦sleep and radio with one shunt» |
+| «[Osiloskop](lesson:12-13-instruments) + şönt¦[Oscilloscope](lesson:12-13-instruments) + shunt» | «darbenin biçimi ve tepesi¦shape and peak of the pulse» | «µA'ler; uzun ortalama¦microamperes; long averages» |
+| «Güç profilleyici¦Power profiler» | «bir örneği 500 nA – 1 A, saniyede 100 000 örnek, kendi kademe değiştirir¦one example: 500 nA to 1 A, 100,000 samples a second, switches ranges by itself» | «doğruluk o örnekte ±%20; duyarlı ölçüm için başka aletle karşılaştır¦accuracy of that example ±20%; compare with another instrument when it matters» |
+:::end
+
+:::sources
+- Fluke, *80 Series V Multimeters Users Manual*, 2004, «“Measuring AC and DC Current”, Tablo 14 ve 19¦“Measuring AC and DC Current”, Tables 14 and 19» <https://imperial.ac.uk/media/imperial-college/research-centres-and-groups/centre-for-bio-inspired-technology/7293203.PDF>
+- Texas Instruments, *INA226 36-V, 16-Bit, Ultra-Precise I²C Output Current, Voltage, and Power Monitor*, SBOS547C, «bölüm 5.5¦section 5.5» <https://www.ti.com/lit/ds/symlink/ina226.pdf>
+- Texas Instruments, *INA228 85-V, 20-Bit, Ultra-Precise Power/Energy/Charge Monitor*, «bölüm 7.3¦section 7.3» <https://www.ti.com/lit/ds/symlink/ina228.pdf>
+- Texas Instruments, *10 µA–10 mA, Single-Supply, Low-Side, Current Sensing Solution*, SLAU504, «şönt seçimi, kademe değiştirme¦choice of the shunt, switching ranges» <https://www.ti.com/lit/pdf/slau504>
+- Texas Instruments, *Low (Microamp), High-Side, Current-Sensing Circuit*, SBOA336A, «küçük akımda hatayı kayma gerilimi belirler¦at small currents the offset sets the error» <https://www.ti.com/lit/pdf/sboa336>
+- Espressif, *ESP32 Series Datasheet*, v5.3, «Tablo 5-2 ve 5-4¦Tables 5-2 and 5-4» <https://www.espressif.com/sites/default/files/documentation/esp32_datasheet_en.pdf>
+- Microchip, *ATmega48A/PA/88A/PA/168A/PA/328/P Data Sheet*, DS40002061B, «bölüm 24.5.2, Tablo 29-15¦section 24.5.2, Table 29-15» <https://ww1.microchip.com/downloads/en/DeviceDoc/ATmega48A-PA-88A-PA-168A-PA-328-P-DS-DS40002061B.pdf>
+- Nichicon, *UVR Aluminum Electrolytic Capacitors*, «sığa toleransı, sızıntı akımı¦capacitance tolerance, leakage current» <https://www.nichicon.co.jp/english/series_items/catalog_pdf/e-uvr.pdf>
+- Nordic Semiconductor, *Power Profiler Kit II User Guide*, «giriş sayfası¦introduction page» <https://docs.nordicsemi.com/r/bundle/ug_ppk2/page/ug/ppk/ppk_user_guide_intro.html>
+:::

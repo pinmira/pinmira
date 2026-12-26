@@ -1,0 +1,172 @@
+group: «Bitler ve baytlar¦Bits and bytes»
+---
+# bit
+«Yalnız verilen biti 1 olan sayıyı verir: `bit(3)` 8'dir.¦Gives the number that has only this bit set: `bit(3)` is 8.»
+use: bit(n)
+param: n = «bitin sırası; sağdaki bit 0'dır, en çok 31¦place of the bit; the rightmost bit is 0, 31 at most»
+gives: «2 üzeri `n` (`unsigned long`)¦2 to the power of `n` (`unsigned long`)»
+code:
+void setup() {
+  Serial.begin(9600);
+  Serial.println(bit(0));  // 1
+  Serial.println(bit(3));  // 8
+  Serial.println(bit(16));  // 65536
+}
+
+void loop() {
+}
+:end
+trap: «Bitler 1'den değil 0'dan sayılır. Bir baytın son biti 8 değil 7 numaradır.¦Bits are counted from 0, not from 1. The last bit of a byte is number 7, not 8.»
+see: _BV bitSet <<
+# bitRead
+«Bir sayının tek bir bitini okur.¦Reads one bit of a number.»
+use: bitRead(x, n)
+param: x = «sayı¦number»
+param: n = «bitin sırası; sağdaki 0¦place of the bit; the rightmost is 0»
+gives: «0 ya da 1¦0 or 1»
+code:
+void setup() {
+  Serial.begin(9600);
+  byte x = 0b00000101;
+  for (int n = 7; n >= 0; n--) Serial.print(bitRead(x, n));
+  Serial.println();
+}
+
+void loop() {
+}
+:end
+trap: «Kesirli bir sayıda kullanılmaz; `float` bitleri tam sayı gibi dizilmez.¦It does not work on numbers with fractions; the bits of a `float` have another meaning.»
+see: bitWrite & >>
+# bitWrite
+«Bir değişkenin tek bir bitini 0 ya da 1 yapar.¦Makes one bit of a variable 0 or 1.»
+use: bitWrite(x, n, value)
+param: x = «değişken; değeri değişir¦variable; its value changes»
+param: n = «bitin sırası; sağdaki 0¦place of the bit; the rightmost is 0»
+param: value = «0 ya da 1¦0 or 1»
+code:
+void setup() {
+  Serial.begin(9600);
+  byte leds = 0;
+  bitWrite(leds, 2, 1);
+  bitWrite(leds, 7, 1);
+  Serial.println(leds, BIN);  // 10000100
+  bitWrite(leds, 7, 0);
+  Serial.println(leds);  // 4
+}
+
+void loop() {
+}
+:end
+trap: «Birinci değer bir değişken olmalıdır; `bitWrite(5, 0, 1)` derlenmez.¦The first value must be a variable; `bitWrite(5, 0, 1)` does not compile.»
+trap: «Kesmenin de değiştirdiği bir değişkende kullanırken araya kesme girebilir: komut okur, değiştirir, yazar. Çevresini `noInterrupts()` ile koru.¦When an interrupt changes the same variable, it can come in between: the command reads, changes and writes. Protect it with `noInterrupts()`.»
+see: bitRead bitSet bitClear
+# bitSet
+«Bir değişkenin tek bir bitini 1 yapar, öbürlerine dokunmaz.¦Makes one bit of a variable 1 and leaves the others alone.»
+use: bitSet(x, n)
+param: x = «değişken; değeri değişir¦variable; its value changes»
+param: n = «bitin sırası; sağdaki 0¦place of the bit; the rightmost is 0»
+code:
+void setup() {
+  Serial.begin(9600);
+  byte x = 0b0001;
+  bitSet(x, 3);
+  Serial.println(x, BIN);  // 1001
+}
+
+void loop() {
+}
+:end
+trap: «Sonuç kendi değişkenine yazılır. `byte` içinde 8 ve üstü bit yoktur; `bitSet(b, 8)` uyarı vermeden hiçbir şey yapmaz.¦The result goes into the variable itself. A `byte` has no bit 8 or above; `bitSet(b, 8)` does nothing, without a warning.»
+see: bitClear bitWrite bitToggle |=
+# bitClear
+«Bir değişkenin tek bir bitini 0 yapar, öbürlerine dokunmaz.¦Makes one bit of a variable 0 and leaves the others alone.»
+use: bitClear(x, n)
+param: x = «değişken; değeri değişir¦variable; its value changes»
+param: n = «bitin sırası; sağdaki 0¦place of the bit; the rightmost is 0»
+code:
+void setup() {
+  Serial.begin(9600);
+  byte x = 0b1111;
+  bitClear(x, 1);
+  Serial.println(x, BIN);  // 1101
+}
+
+void loop() {
+}
+:end
+trap: «64 bitlik (`uint64_t`) bir değişkende üst 32 bitin tamamını da siler, çünkü maske 32 bittir. Orada `x &= ~(1ULL << n)` yaz.¦On a 64-bit variable (`uint64_t`) it also clears all of the upper 32 bits, because the mask has 32 bits. Write `x &= ~(1ULL << n)` there.»
+see: bitSet bitWrite &=
+# bitToggle
+«Bir değişkenin tek bir bitini ters çevirir.¦Flips one bit of a variable.»
+use: bitToggle(x, n)
+param: x = «değişken; değeri değişir¦variable; its value changes»
+param: n = «bitin sırası; sağdaki 0¦place of the bit; the rightmost is 0»
+code:
+void setup() {
+  Serial.begin(9600);
+  byte x = 0b0101;
+  bitToggle(x, 0);
+  bitToggle(x, 1);
+  Serial.println(x, BIN);  // 110
+}
+
+void loop() {
+}
+:end
+trap: «ESP8266'da yoktur; `x ^= bit(n)` her kartta çalışır.¦ESP8266 does not have it; `x ^= bit(n)` works on every board.»
+see: bitWrite ^=
+# highByte
+«İki baytlık bir sayının soldaki (büyük) baytını verir.¦Gives the left (upper) byte of a two-byte number.»
+use: highByte(x)
+param: x = «sayı¦number»
+gives: «8-15. bitler, 0-255¦Bits 8-15, a value of 0-255»
+code:
+void setup() {
+  Serial.begin(9600);
+  unsigned int x = 0x12AB;
+  Serial.println(highByte(x), HEX);  // 12
+  Serial.println(lowByte(x), HEX);  // AB
+}
+
+void loop() {
+}
+:end
+trap: «`long` bir sayının en üst baytını değil, alttan ikinci baytını verir. Öbürleri için `x >> 16` ve `x >> 24` kullan.¦For a `long` it gives the second byte from the right, not the top one. Use `x >> 16` and `x >> 24` for the others.»
+see: lowByte word()
+# lowByte
+«Bir sayının en sağdaki (küçük) baytını verir.¦Gives the rightmost (lowest) byte of a number.»
+use: lowByte(x)
+param: x = «sayı¦number»
+gives: «0-7. bitler, 0-255¦Bits 0-7, a value of 0-255»
+code:
+void setup() {
+  Serial.begin(9600);
+  int x = 1000;
+  Serial.println(lowByte(x));  // 232
+  Serial.println(highByte(x) * 256 + lowByte(x));  // 1000
+}
+
+void loop() {
+}
+:end
+trap: «Sayıyı iki bayt hâlinde gönderirken iki taraf aynı sırayı kullanmalıdır. Önce hangisinin gittiğini belgene yaz.¦When you send a number as two bytes, both sides must use the same order. Write down which one goes first.»
+see: highByte word() Serial.write
+# _BV
+«Yalnız verilen biti 1 olan sayıyı verir; AVR yazmaçlarında kullanılır.¦Gives the number that has only this bit set; used with the registers of the AVR.»
+use: _BV(n)
+param: n = «bitin sırası ya da adı, `PORTB5` gibi¦place or name of the bit, such as `PORTB5`»
+gives: «`1 << n`¦`1 << n`»
+code:
+void setup() {
+  Serial.begin(9600);
+  Serial.println(_BV(5));  // 32
+  Serial.println(PORTB5);  // 5
+}
+
+void loop() {
+}
+:end
+trap: «Yazmaç bitlerinin adları maske değil **sıra** numarasıdır. `DDRB |= DDB5` 5. biti değil, 0 ve 2. bitleri (5 = 101) değiştirir. `_BV(DDB5)` yaz.¦The names of register bits are **positions**, not masks. `DDRB |= DDB5` changes bits 0 and 2 (5 = 101), not bit 5. Write `_BV(DDB5)`.»
+trap: «AVR'de sonuç 16 bitlik `int`'tir; 15'ten büyük sıra için `bit(n)` kullan.¦On AVR the result is a 16-bit `int`; use `bit(n)` for places above 15.»
+see: bit PORTB <<
+lesson: 06-02-registers-bits

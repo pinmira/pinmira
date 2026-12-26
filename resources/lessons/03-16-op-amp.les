@@ -1,0 +1,424 @@
+track: electronics
+title: «İşlemsel yükselteç: fısıltıyı duyulur yapmak¦The operational amplifier: making a whisper audible»
+goal: «Zayıf bir algılayıcı sinyalini iki dirençle büyütebilir, çıkışın nerede kesileceğini önceden hesaplayabilir ve iki gerilimi titremeden karşılaştırabilirsin.¦You can enlarge a weak sensor signal with two resistors, work out beforehand where the output will be cut off, and compare two voltages without chatter.»
+minutes: 18
+words: «İşlemsel yükselteç (op-amp)¦Operational amplifier (op-amp)» = «İki girişindeki gerilimi karşılaştırıp çıkışını ona göre süren çip¦A chip that compares the voltages at its two inputs and drives its output accordingly»; «Kazanç¦Gain» = «Çıkış, girişin kaç katı?¦How many times larger the output is than the input»; «Geri besleme¦Feedback» = «Çıkışın bir payını girişe geri götürmek¦Leading a share of the output back to the input»; «Kırpılma¦Clipping» = «Çıkışın tavana ya da tabana çarpıp düz kalması¦The output hitting its ceiling or floor and staying flat»
+---
+«Sınıfın arkasından biri fısıldıyor. Yanındaki arkadaşın elinde bir megafon var: duyduğunu olduğu gibi, ama yüksek sesle söylüyor. Kendi lafını katmıyor. Gücü fısıldayandan değil, megafonun **pilinden** geliyor. **İşlemsel yükselteç** (kısaca op-amp) gerilimler için böyle bir megafondur.¦Somebody whispers at the back of the classroom. The friend next to them has a megaphone and says the same thing, only louder. He adds nothing of his own. The power does not come from the whisperer but from the **battery** of the megaphone. An **operational amplifier** (op-amp for short) is such a megaphone for voltages.»
+
+:::svg
+<svg viewBox="0 0 760 252">
+<path d="M300 42V172L452 107Z" fill="var(--on)" stroke="var(--accent)" stroke-width="2.5"/>
+<text x="322" y="82" text-anchor="middle" fill="var(--good)" font-size="22" font-weight="600">+</text>
+<text x="322" y="147" text-anchor="middle" fill="var(--bad)" font-size="22" font-weight="600">−</text>
+<text x="372" y="112" text-anchor="middle" fill="var(--ink)" font-size="15" font-weight="600">op-amp</text>
+<path d="M176 75H292M285 68l7 7-7 7" stroke="var(--good)" stroke-width="3" fill="none"/>
+<path d="M456 107H620M613 100l7 7-7 7" stroke="var(--live)" stroke-width="3" fill="none"/>
+<path d="M540 107V214H240V140H292M285 133l7 7-7 7" stroke="var(--bad)" stroke-width="2.5" fill="none" stroke-dasharray="7 5"/>
+<circle cx="540" cy="107" r="4" fill="var(--live)"/>
+<path d="M376 74V30" stroke="var(--dim)" stroke-width="2" fill="none"/>
+<path d="M376 140V178" stroke="var(--dim)" stroke-width="2" fill="none"/>
+<path d="M364 178H388M369 183H383M373 188H379" stroke="var(--dim)" stroke-width="2" fill="none"/>
+<text x="376" y="22" text-anchor="middle" fill="var(--dim)" font-size="14">«besleme: 5 V¦supply: 5 V»</text>
+<text x="168" y="70" text-anchor="end" fill="var(--good)" font-size="15" font-weight="600">«artı kulak:¦plus ear:»</text>
+<text x="168" y="90" text-anchor="end" fill="var(--ink)" font-size="14">«duyduğu fısıltı¦the whisper»</text>
+<text x="168" y="134" text-anchor="end" fill="var(--bad)" font-size="15" font-weight="600">«eksi kulak:¦minus ear:»</text>
+<text x="168" y="154" text-anchor="end" fill="var(--ink)" font-size="14">«kendi sesi¦its own voice»</text>
+<text x="630" y="102" text-anchor="start" fill="var(--ink)" font-size="15" font-weight="600">«çıkış¦output»</text>
+<text x="630" y="122" text-anchor="start" fill="var(--ink)" font-size="14">«güçlü ses¦a strong voice»</text>
+<text x="390" y="238" text-anchor="middle" fill="var(--dim)" font-size="14">«Çıkışını, iki kulak aynı şeyi duyana kadar değiştirir.¦It changes its output until both ears hear the same.»</text>
+</svg>
+:::
+
+## «İki kulak, bir ağız¦Two ears, one mouth»
+«Op-amp'ın iki girişi vardır: artı ve eksi. Artı kulak daha yüksek bir gerilim duyarsa çıkış **yükselir**, eksi kulak daha yüksek duyarsa **alçalır**. Çıkışı eksi kulağa bağlarsan çip kendini dinler: iki kulak eşitlenene kadar çıkışını düzeltir. Buna geri besleme denir. Bütün hüner buradadır; eksi kulağa **neyi** götürdüğün, op-amp'ın hangi işi yapacağını belirler.¦An op-amp has two inputs, plus and minus. If the plus ear hears the higher voltage, the output **rises**; if the minus ear does, it **falls**. Connect the output to the minus ear and the chip listens to itself: it corrects its output until both ears hear the same. This is called feedback, and it is the whole trick; **what** you lead back to the minus ear decides which job the op-amp does.»
+
+| «Eksi kulağa ne gider?¦What goes to the minus ear?» | «İş¦Job» | «Ne işe yarar?¦What is it good for?» |
+|---|
+| «çıkışın tamamı¦the whole output» | «**izleyici**: aynısını söyler¦**follower**: says the same» | «zayıf kaynağı yormadan dinler¦listens to a weak source without tiring it» |
+| «çıkışın küçük bir payı¦a small share of the output» | «**yükselteç**: büyütür¦**amplifier**: enlarges» | «küçük algılayıcı sinyali¦a small sensor signal» |
+| «çıkış değil, sabit bir gerilim¦not the output but a fixed voltage» | «**karşılaştırıcı**: evet ya da hayır der¦**comparator**: says yes or no» | «sınır aşıldı mı?¦has a limit been crossed?» |
+
+«İzleyici sana gereksiz mi geldi? Uno R3'ün üstünde bir tane var: 13 numaralı pin “L” lambasını doğrudan değil, bir op-amp üzerinden yakar. Pin lambayı taşımaz, yalnız ne yapılacağını söyler. Aynı çipin ikinci yarısı da karşılaştırıcıdır: adaptör takılı mı diye bakar.¦Does the follower seem pointless? There is one on the Uno R3: pin 13 does not light the “L” lamp directly but through an op-amp. The pin does not carry the lamp, it only says what to do. The second half of the same chip is a comparator: it checks whether an adapter is plugged in.»
+
+## «Küçük sinyali büyütmek¦Enlarging a small signal»
+«Sıcaklık algılayıcısı LM35, her derece için 10 milivolt verir; 25 °C'de 0,25 volt. Uno'nun bir basamağı yaklaşık 5 milivolttur. Demek ki her derece yalnız **iki** basamak eder. Sinyali 5,7 kat büyütürsek her derece on bir on iki basamak olur.¦The temperature sensor LM35 gives 10 millivolts per degree, so 0.25 volts at 25 °C. One step of the Uno is about 5 millivolts. So one degree is only **two** steps. Enlarge the signal 5.7 times and every degree becomes eleven or twelve steps.»
+
+:::svg
+<svg viewBox="0 0 760 322">
+<g fill="var(--side)" stroke="var(--line)" stroke-width="2"><rect x="16" y="58" width="132" height="64" rx="8"/><rect x="616" y="86" width="128" height="64" rx="8"/></g>
+<text x="82" y="84" text-anchor="middle" fill="var(--ink)" font-size="15" font-weight="600">LM35</text>
+<text x="82" y="106" text-anchor="middle" fill="var(--good)" font-size="13.5">«25 °C → 0,25 V¦25 °C → 0.25 V»</text>
+<text x="680" y="112" text-anchor="middle" fill="var(--ink)" font-size="15" font-weight="600">A0</text>
+<text x="680" y="134" text-anchor="middle" fill="var(--live)" font-size="14">«1,43 V¦1.43 V»</text>
+<path d="M300 50V186L456 118Z" fill="var(--on)" stroke="var(--accent)" stroke-width="2.5"/>
+<text x="320" y="97" text-anchor="middle" fill="var(--good)" font-size="22" font-weight="600">+</text>
+<text x="320" y="156" text-anchor="middle" fill="var(--bad)" font-size="22" font-weight="600">−</text>
+<path d="M148 90H300" stroke="var(--good)" stroke-width="3" fill="none"/>
+<path d="M456 118H608M601 111l7 7-7 7" stroke="var(--live)" stroke-width="3" fill="none"/>
+<circle cx="540" cy="118" r="4" fill="var(--live)"/>
+<path d="M540 118V222H452M360 222H240" stroke="var(--ink)" stroke-width="2" fill="none"/>
+<path d="M240 222V150H300" stroke="var(--bad)" stroke-width="2.5" fill="none"/>
+<path d="M240 222V240" stroke="var(--ink)" stroke-width="2" fill="none"/>
+<path d="M240 290V300" stroke="var(--ink)" stroke-width="2" fill="none"/>
+<path d="M228 300H252M233 305H247M237 310H243" stroke="var(--ink)" stroke-width="2" fill="none"/>
+<circle cx="240" cy="222" r="4" fill="var(--ink)"/>
+<g fill="var(--bg)" stroke="var(--ink)" stroke-width="2"><rect x="360" y="211" width="92" height="22" rx="4"/><rect x="229" y="240" width="22" height="50" rx="4"/></g>
+<text x="406" y="254" text-anchor="middle" fill="var(--ink)" font-size="14">«R_f = 47 kΩ¦R_f = 47 kΩ»</text>
+<text x="262" y="270" text-anchor="start" fill="var(--ink)" font-size="14">«R_g = 10 kΩ¦R_g = 10 kΩ»</text>
+<text x="214" y="180" text-anchor="end" fill="var(--bad)" font-size="14">«0,25 V¦0.25 V»</text>
+<text x="530" y="40" text-anchor="middle" fill="var(--accent)" font-size="15" font-weight="600">«kazanç: 1 + 47 / 10 = 5,7 kat¦gain: 1 + 47 / 10 = 5.7 times»</text>
+<text x="560" y="292" text-anchor="middle" fill="var(--dim)" font-size="14">«İki direnç çıkışın küçük bir payını¦The two resistors send a small share»</text>
+<text x="560" y="311" text-anchor="middle" fill="var(--dim)" font-size="14">«eksi kulağa götürür.¦of the output to the minus ear.»</text>
+</svg>
+:::
+
+«Eksi kulak, çıkışın yalnız beşte birinden azını duyar. Artı kulakla eşitlenmesi için çıkışın 5,7 kat büyümesi gerekir. Kazancı çip değil, **iki direncin oranı** belirler.¦The minus ear hears less than a fifth of the output. To make it equal to the plus ear, the output has to grow 5.7 times. The gain is set not by the chip but by the **ratio of two resistors**.»
+
+«Kurarken bacakları [çentikten başlayarak](lesson:03-08-schematic) say. LM358'in içinde iki op-amp vardır; birincisinin çıkışı 1, eksi kulağı 2, artı kulağı 3 numaralı bacaktır; GND 4, besleme 8 numaradadır. MCP6002'nin sırası aynıdır.¦When you build it, count the legs [starting at the notch](lesson:03-08-schematic). An LM358 holds two op-amps; the first has its output on leg 1, its minus ear on 2 and its plus ear on 3; GND is leg 4 and the supply leg 8. The MCP6002 has the same order.»
+
+## «Tavan¦The ceiling»
+«Megafon pilinden daha güçlü bağıramaz. Op-amp'ın çıkışı da beslemesini aşamaz; çoğu tür ona yaklaşamaz bile. Çok kullanılan LM358, 5 voltla beslenince en az 3,5 volta çıkmayı garanti eder. Daha fazlasını istersen tepeler kesilir: çıkış düz bir çizgi olur ve **yanlış ama inandırıcı** bir sayı okursun.¦A megaphone cannot shout louder than its battery allows. The output of an op-amp cannot go beyond its supply either, and many types do not even come near it. The common LM358, fed with 5 volts, is guaranteed to reach only 3.5 volts. If you ask for more, the tops are cut off: the output becomes a flat line and you read a number that is **wrong but believable**.»
+
+:::svg
+<svg viewBox="0 0 760 246">
+<path d="M80 16V196H672" stroke="var(--dim)" stroke-width="1.5" fill="none"/>
+<path d="M80 36H672" stroke="var(--dim)" stroke-width="1.5" fill="none" stroke-dasharray="3 5"/>
+<path d="M80 84.0H672" stroke="var(--bad)" stroke-width="1.5" fill="none" stroke-dasharray="7 5"/>
+<path d="M80 104.8L84 99.3L88 93.8L92 88.4L96 83.1L100 78.0L104 73.1L108 68.4L112 64.0L116 59.9L120 56.1L124 52.7L128 49.7L132 47.2L136 45.0L140 43.3L144 42.0L148 41.3L152 41.0L156 41.1L160 41.8L164 42.9L168 44.5L172 46.6L176 49.1L180 52.0L184 55.3L188 58.9L192 62.9L196 67.3L200 71.9L204 76.7L208 81.8L212 87.1L216 92.4L220 97.9L224 103.4L228 108.9L232 114.4L236 119.9L240 125.2L244 130.3L248 135.3L252 140.1L256 144.5L260 148.7L264 152.5L268 156.0L272 159.1L276 161.8L280 164.1L284 165.9L288 167.3L292 168.2L296 168.6L300 168.5L304 168.0L308 167.0L312 165.5L316 163.6L320 161.2L324 158.4L328 155.2L332 151.6L336 147.7L340 143.4L344 138.9L348 134.1L352 129.1L356 123.9L360 118.5L364 113.1L368 107.6L372 102.0L376 96.5L380 91.1L384 85.7L388 80.5L392 75.5L396 70.7L400 66.2L404 61.9L408 58.0L412 54.4L416 51.2L420 48.4L424 46.0L428 44.1L432 42.6L436 41.6L440 41.1L444 41.0L448 41.4L452 42.3L456 43.7L460 45.5L464 47.8L468 50.5L472 53.6L476 57.1L480 60.9L484 65.1L488 69.5L492 74.3L496 79.3L500 84.4L504 89.7L508 95.2L512 100.7L516 106.2L520 111.7L524 117.2L528 122.5L532 127.8L536 132.9L540 137.7L544 142.3L548 146.7L552 150.7L556 154.3L560 157.6L564 160.5L568 163.0L572 165.1L576 166.7L580 167.8L584 168.5L588 168.6L592 168.3L596 167.6L600 166.3L604 164.6L608 162.4L612 159.9L616 156.9L620 153.5L624 149.7L628 145.6L632 141.2L636 136.5L640 131.6L644 126.5L648 121.2L652 115.8L656 110.3L660 104.8" stroke="var(--dim)" stroke-width="2.5" fill="none" stroke-dasharray="2 5"/>
+<path d="M80 104.8L84 99.3L88 93.8L92 88.4L96 84.0L100 84.0L104 84.0L108 84.0L112 84.0L116 84.0L120 84.0L124 84.0L128 84.0L132 84.0L136 84.0L140 84.0L144 84.0L148 84.0L152 84.0L156 84.0L160 84.0L164 84.0L168 84.0L172 84.0L176 84.0L180 84.0L184 84.0L188 84.0L192 84.0L196 84.0L200 84.0L204 84.0L208 84.0L212 87.1L216 92.4L220 97.9L224 103.4L228 108.9L232 114.4L236 119.9L240 125.2L244 130.3L248 135.3L252 140.1L256 144.5L260 148.7L264 152.5L268 156.0L272 159.1L276 161.8L280 164.1L284 165.9L288 167.3L292 168.2L296 168.6L300 168.5L304 168.0L308 167.0L312 165.5L316 163.6L320 161.2L324 158.4L328 155.2L332 151.6L336 147.7L340 143.4L344 138.9L348 134.1L352 129.1L356 123.9L360 118.5L364 113.1L368 107.6L372 102.0L376 96.5L380 91.1L384 85.7L388 84.0L392 84.0L396 84.0L400 84.0L404 84.0L408 84.0L412 84.0L416 84.0L420 84.0L424 84.0L428 84.0L432 84.0L436 84.0L440 84.0L444 84.0L448 84.0L452 84.0L456 84.0L460 84.0L464 84.0L468 84.0L472 84.0L476 84.0L480 84.0L484 84.0L488 84.0L492 84.0L496 84.0L500 84.4L504 89.7L508 95.2L512 100.7L516 106.2L520 111.7L524 117.2L528 122.5L532 127.8L536 132.9L540 137.7L544 142.3L548 146.7L552 150.7L556 154.3L560 157.6L564 160.5L568 163.0L572 165.1L576 166.7L580 167.8L584 168.5L588 168.6L592 168.3L596 167.6L600 166.3L604 164.6L608 162.4L612 159.9L616 156.9L620 153.5L624 149.7L628 145.6L632 141.2L636 136.5L640 131.6L644 126.5L648 121.2L652 115.8L656 110.3L660 104.8" stroke="var(--live)" stroke-width="4" fill="none"/>
+<path d="M80 180.0L84 179.0L88 178.1L92 177.1L96 176.2L100 175.3L104 174.4L108 173.6L112 172.8L116 172.1L120 171.5L124 170.9L128 170.3L132 169.9L136 169.5L140 169.2L144 169.0L148 168.9L152 168.8L156 168.8L160 168.9L164 169.1L168 169.4L172 169.8L176 170.2L180 170.7L184 171.3L188 172.0L192 172.7L196 173.4L200 174.2L204 175.1L208 176.0L212 176.9L216 177.8L220 178.8L224 179.8L228 180.7L232 181.7L236 182.6L240 183.6L244 184.5L248 185.4L252 186.2L256 187.0L260 187.7L264 188.4L268 189.0L272 189.5L276 190.0L280 190.4L284 190.7L288 191.0L292 191.1L296 191.2L300 191.2L304 191.1L308 190.9L312 190.7L316 190.3L320 189.9L324 189.4L328 188.8L332 188.2L336 187.5L340 186.8L344 186.0L348 185.1L352 184.3L356 183.3L360 182.4L364 181.5L368 180.5L372 179.5L376 178.5L380 177.6L384 176.7L388 175.7L392 174.9L396 174.0L400 173.2L404 172.5L408 171.8L412 171.2L416 170.6L420 170.1L424 169.7L428 169.3L432 169.1L436 168.9L440 168.8L444 168.8L448 168.9L452 169.0L456 169.3L460 169.6L464 170.0L468 170.5L472 171.0L476 171.6L480 172.3L484 173.0L488 173.8L492 174.6L496 175.5L500 176.4L504 177.4L508 178.3L512 179.3L516 180.2L520 181.2L524 182.2L528 183.1L532 184.0L536 184.9L540 185.8L544 186.6L548 187.3L552 188.0L556 188.7L560 189.3L564 189.8L568 190.2L572 190.6L576 190.9L580 191.1L584 191.2L588 191.2L592 191.1L596 191.0L600 190.8L604 190.5L608 190.1L612 189.7L616 189.1L620 188.5L624 187.9L628 187.2L632 186.4L636 185.6L640 184.7L644 183.8L648 182.9L652 181.9L656 181.0L660 180.0" stroke="var(--good)" stroke-width="3" fill="none"/>
+<text x="72" y="41" text-anchor="end" fill="var(--dim)" font-size="14">5 V</text>
+<text x="72" y="89.0" text-anchor="end" fill="var(--bad)" font-size="14">«3,5 V¦3.5 V»</text>
+<text x="72" y="201" text-anchor="end" fill="var(--dim)" font-size="14">0 V</text>
+<text x="680" y="41" text-anchor="start" fill="var(--dim)" font-size="13.5">«besleme¦supply»</text>
+<text x="680" y="89.0" text-anchor="start" fill="var(--bad)" font-size="14" font-weight="600">«tavan¦ceiling»</text>
+<text x="680" y="185.0" text-anchor="start" fill="var(--good)" font-size="14" font-weight="600">«giriş¦input»</text>
+<text x="376" y="222" text-anchor="middle" fill="var(--dim)" font-size="14">«noktalı: olması gereken · kalın: çıkan · tepeler kesik¦dotted: what it should be · thick: what comes out · the tops are cut off»</text>
+</svg>
+:::
+
+## «Dene: kaç derecede kırpılır?¦Try it: at how many degrees does it clip?»
+«**A0** sıcaklık (2 – 100 °C), **A1** kazançtır (1 – 20). Op-amp'ı program taklit eder. Çıkış tavana çarpınca D13 yanar. Son sayı, kartın ne sandığıdır.¦**A0** is the temperature (2 to 100 °C), **A1** the gain (1 to 20). The program imitates the op-amp. D13 lights when the output hits the ceiling. The last number is what the board believes.»
+
+:::run A0 A1
+const float VCC = 5.0;
+const float CEILING = VCC - 1.5;         // LM358; «raydan raya bir türde VCC - 0.025¦a rail-to-rail type: VCC - 0.025»
+
+void setup() {
+  Serial.begin(9600);
+  pinMode(13, OUTPUT);
+}
+
+void loop() {
+  float celsius = 2 + analogRead(A0) * 98.0 / 1023;
+  float gain = 1 + analogRead(A1) * 19.0 / 1023;
+  float in = celsius * 0.010;            // «LM35: derece başına 10 mV¦LM35: 10 mV per degree»
+  float wanted = in * gain;
+  float out = min(wanted, CEILING);
+  bool clipped = wanted > CEILING;
+  digitalWrite(13, clipped);
+
+  Serial.print(celsius, 1);
+  Serial.print(F(" C   x"));
+  Serial.print(gain, 1);
+  Serial.print(F("   «istenen¦wanted» "));
+  Serial.print(wanted, 2);
+  Serial.print(F(" V   «cikan¦output» "));
+  Serial.print(out, 2);
+  Serial.print(F(" V   «kart der ki¦the board says» "));
+  Serial.print(out / gain * 100, 1);
+  Serial.println(clipped ? F(" C  «KIRPILDI¦CLIPPED»") : F(" C"));
+  delay(400);
+}
+:::
+
+:::task
+«1) A1'i kazanç 5,7 olana kadar kaydır. Sıcaklığı yavaşça yükselt: lamba kaç derecede yanıyor? 2) 100 °C'ye kadar ölçmek istersen kazanç en çok kaç olabilir? 3) `CEILING` satırını `VCC - 0.025` yap ve birinci soruyu yeniden yanıtla.¦1) Move A1 until the gain is 5.7. Raise the temperature slowly: at how many degrees does the lamp come on? 2) How large may the gain be if you want to measure up to 100 °C? 3) Change the `CEILING` line to `VCC - 0.025` and answer the first question again.»
+:::
+
+## «Op-amp yük taşımaz¦An op-amp carries no loads»
+:::warn
+«“Yükselteç” adı kandırmasın: op-amp **gerilimi** büyütür, bir motoru döndürecek akımı vermez. Çıkışı birkaç miliamperliktir; bazı çiplerde bunun onda biri bile değildir. Motor, röle ya da hoparlör için arkasına bir [transistör](lesson:03-07-transistor-motor) koy. Girişlere de besleme geriliminden fazlasını ya da eksi gerilim verme. Op-amp'ı kartın kendi geriliminden besle: Uno'da 5 V, ESP32 ve Pico'da 3,3 V. Op-amp 9 ya da 12 volttan beslenirse çıkışı kartın pinini bozabilir.¦Do not be misled by the name: an op-amp enlarges a **voltage**; it does not supply the current that turns a motor. Its output is good for a few milliamperes, in some chips for less than a tenth of that. For a motor, a relay or a loudspeaker put a [transistor](lesson:03-07-transistor-motor) behind it. And never give its inputs more than the supply voltage, or a negative one. Feed the op-amp from the voltage of the board itself: 5 V on the Uno, 3.3 V on an ESP32 or Pico. If it is fed with 9 or 12 volts, its output can damage a pin of the board.»
+:::
+
+## «Sık yapılan hatalar¦Common mistakes»
+| «Ne görürsün?¦What do you see?» | «Neden?¦Why?» | «Çaresi¦Cure» |
+|---|
+| «Çıkış hep tavanda ya da hep 0'da¦The output always sits at the ceiling or at 0» | «Kulaklar ters: geri besleme artı girişe gidiyor.¦The ears are swapped: the feedback goes to the plus input.» | «Geri beslemeyi eksi girişe al.¦Lead the feedback to the minus input.» |
+| «Bir yerden sonra sayı artmıyor¦Beyond some point the number stops rising» | «Kırpılma¦Clipping» | «Kazancı küçült ya da çıkışı neredeyse beslemeye kadar uzanan (raydan raya, rail-to-rail) bir tür kullan.¦Lower the gain or use a type whose output reaches almost up to the supply (rail-to-rail).» |
+| «Çıkış ıslık çalıyor, titriyor¦The output whistles or trembles» | «Çıkışta uzun kablo ya da kondansatör var; beslemede 100 nF yok.¦A long cable or a capacitor hangs on the output, or the 100 nF at the supply is missing.» | «Çıkışa birkaç yüz ohm seri direnç, besleme bacağının dibine 100 nF koy.¦Put a few hundred ohms in series with the output and 100 nF right at the supply pin.» |
+| «Hiçbir şey takılı değilken çıkış geziniyor¦With nothing connected the output wanders» | «Giriş havada¦An input is left open» | «Girişi 100 kΩ ile GND'ye bağla.¦Tie the input to GND with 100 kΩ.» |
+
+:::quiz «LM358 5 V ile besleniyor. Hesaba göre çıkış 4,4 V olmalı. Ne beklersin?¦An LM358 runs from 5 V. According to the calculation the output should be 4.4 V. What do you expect?»
+- [ ] «4,4 V; beslemenin altında.¦4.4 V; it is below the supply.» => «Beslemenin altında olması yetmez; her türün kendi tavanı vardır.¦Being below the supply is not enough; every type has its own ceiling.»
+- [x] «3,5 V dolayında düz bir çizgi¦A flat line around 3.5 V» => «Doğru. Garanti 3,5 V'tur; senin parçan biraz daha yükseğe çıkabilir ama buna güvenilmez.¦Right. 3.5 V is guaranteed; your own part may go a little higher, but you cannot count on it.»
+- [ ] «Çip yanar.¦The chip burns.» => «Kırpılma çipe zarar vermez; zarar gören ölçümdür.¦Clipping does not harm the chip; what suffers is the measurement.»
+:::
+
+:::quiz «Çok zayıf bir kaynakla kart arasına neden bir izleyici koyarsın? Gerilimi değiştirmiyor ki.¦Why put a follower between a very weak source and the board? It does not change the voltage.»
+- [ ] «Gerilimi büyüttüğü için¦Because it enlarges the voltage» => «İzleyicinin kazancı 1'dir.¦The gain of a follower is 1.»
+- [x] «Kaynaktan neredeyse hiç akım çekmediği için¦Because it draws almost no current from the source» => «Evet. Zayıf kaynak, akım çekilince gerilimini kaybeder. İzleyici onu yormaz, karta güçlü bir kopya verir.¦Yes. A weak source loses its voltage when current is drawn. The follower does not tire it and gives the board a strong copy.»
+- [ ] «Gürültüyü sildiği için¦Because it removes the noise» => «Gürültüyü de olduğu gibi kopyalar; onu [süzgeç](lesson:07-03-sampling) azaltır.¦It copies the noise as well; that is the job of a [filter](lesson:07-03-sampling).»
+:::
+
+:::quiz «Yükselteci kurdun, her sıcaklıkta sonuç 0,6 °C fazla çıkıyor. İlk neden hangisi olabilir?¦You built the amplifier, and the result is 0.6 °C too high at every temperature. What is the likely cause?»
+- [ ] «Kazanç yanlış.¦The gain is wrong.» => «Yanlış kazanç, sıcaklık arttıkça **büyüyen** bir hata yapar.¦A wrong gain gives an error that **grows** with the temperature.»
+- [ ] «Çıkış kırpılıyor.¦The output clips.» => «Kırpılan çıkış az gösterir, üstelik yalnız sıcakta.¦A clipped output reads low, and only when it is hot.»
+- [x] «Op-amp'ın iki kulağı biraz farklı duyuyor (sıfır kayması).¦The two ears of the op-amp hear slightly differently (offset).» => «Doğru. Her yerde aynı olan hata bir kez ölçülüp programda [çıkarılır](lesson:07-02-calibration).¦Right. An error that is the same everywhere is measured once and [subtracted](lesson:07-02-calibration) in the program.»
+:::
+
+## «Kısaca¦In short»
+- «Op-amp, iki girişi eşitlenene kadar çıkışını düzeltir.¦An op-amp corrects its output until its two inputs are equal.»
+- «Kazancı iki direncin oranı belirler.¦The gain is set by the ratio of two resistors.»
+- «Çıkış beslemeyi aşamaz; tavana çarpınca kırpılır.¦The output cannot go beyond the supply; at the ceiling it clips.»
+- «Gerilimi büyütür, yük taşımaz.¦It enlarges a voltage and carries no load.»
+
+:::deep «Kazanç nereden gelir: 1 + R_f / R_g¦Where the gain comes from: 1 + R_f / R_g»
+«İdeal op-amp için iki varsayım yeter: girişlere akım girmez ve geri besleme çalışırken iki giriş aynı gerilimdedir. Eksi giriş, R_f ile R_g'nin oluşturduğu [bölücünün](lesson:03-05-voltage-divider) ortasıdır:¦For an ideal op-amp two assumptions are enough: no current flows into the inputs, and while the feedback works both inputs are at the same voltage. The minus input is the middle of the [divider](lesson:03-05-voltage-divider) made of R_f and R_g:»
+
+:::math
+«V_eksi = V_çıkış · R_g / (R_f + R_g) = V_giriş¦V_minus = V_out · R_g / (R_f + R_g) = V_in»
+«G = V_çıkış / V_giriş = 1 + R_f / R_g = 1 + 47 / 10 = 5,7¦G = V_out / V_in = 1 + R_f / R_g = 1 + 47 / 10 = 5.7»
+«R_f = 0 (düz tel), R_g yok  →  G = 1 (izleyici)¦R_f = 0 (a wire), no R_g  →  G = 1 (follower)»
+:::
+
+- «**Bu iki varsayım nerede biter?** Çıkış tavana ya da tabana dayanınca geri besleme onu daha fazla oynatamaz ve iki giriş birbirinden ayrılır. Arızayı da böyle bulursun: iki giriş arasında 10 mV'tan çok fark ölçüyorsan op-amp kırpılıyordur ya da bağlantı yanlıştır.¦**Where do these two assumptions end?** When the output hits the ceiling or the floor, the feedback can move it no further, and the two inputs drift apart. That is also how you find a fault: if you measure more than 10 mV between the two inputs, the op-amp is clipping or wired wrongly.»
+- «**Çip mükemmel değilse?** LM358'in kendi kazancı en az 25 000'dir. Hata yaklaşık G / A = 5,7 / 25 000 = %0,02'dir. Çok büyük bir kazancın çoğunu [geri beslemeye harcamak](lesson:08-02-feedback) işte bunu satın alır.¦**What if the chip is not perfect?** The LM358 has a gain of its own of at least 25,000. The error is about G / A = 5.7 / 25,000 = 0.02 %. This is what you buy by [spending most of a huge gain on feedback](lesson:08-02-feedback).»
+- «**Asıl hata dirençlerdedir.** %1'lik dirençlerle en kötü durum 1 + 47,47 / 9,9 = 5,79 (+%1,7); %5'liklerle 1 + 49,35 / 9,5 = 6,19 (+%8,7).¦**The real error is in the resistors.** With 1 % resistors the worst case is 1 + 47.47 / 9.9 = 5.79 (+1.7 %); with 5 % ones 1 + 49.35 / 9.5 = 6.19 (+8.7 %).»
+- «**Zayıf kaynak, gerçek sayılarla.** 1 MΩ + 1 MΩ'luk bir pil bölücüsünün iç direnci 500 kΩ'dur; [ADC'nin istediği](lesson:06-06-adc) 10 kΩ'un elli katı. Araya izleyici koyarsın, ama op-amp'ın girişinden de küçük bir akım geçer (LM358'de dışarı doğru akar; veri sayfasındaki eksi işareti budur):¦**A weak source in real numbers.** A battery divider of 1 MΩ + 1 MΩ has an inner resistance of 500 kΩ, fifty times the 10 kΩ [the ADC asks for](lesson:06-06-adc). You put a follower in between, but a small current flows through the input of the op-amp too (out of it in the LM358; that is the minus sign in its data sheet):»
+
+:::math
+«LM358:    20 nA (tipik) · 500 kΩ = 10 mV        250 nA (en çok) · 500 kΩ = 125 mV¦LM358:    20 nA (typical) · 500 kΩ = 10 mV        250 nA (at most) · 500 kΩ = 125 mV»
+«MCP6002:   1 pA (tipik) · 500 kΩ = 0,5 µV¦MCP6002:   1 pA (typical) · 500 kΩ = 0.5 µV»
+:::
+
+«Yüksek dirençli kaynağa CMOS girişli bir tür gerekir. 9 V'luk pili ikiye bölersen orta nokta 4,5 V olur; 5 V'la beslenen LM358 bunu **duyamaz**, sınırı 3,5 V'tur.¦A high-resistance source needs a type with CMOS inputs. And if you halve a 9 V battery, the middle is at 4.5 V; an LM358 fed with 5 V **cannot hear** that, its limit is 3.5 V.»
+:::end
+
+:::deep «Tek besleme ve raydan raya: kim hangi duvara ulaşır?¦Single supply and rail-to-rail: who reaches which wall?»
+«Eski devrelerde op-amp +15 V ve −15 V ile beslenirdi; 0 V tam ortadaydı. Kart yanında ise tek besleme vardır ve 0 V **tabandır**. Beslemenin iki ucuna “ray” denir. Raya ne kadar yaklaşılabildiği türden türe değişir (5 V besleme):¦In older circuits an op-amp was fed with +15 V and −15 V, and 0 V lay in the middle. Next to a board there is a single supply, and 0 V is the **floor**. The two ends of the supply are called rails. How close a type gets to them differs (5 V supply):»
+
+:::svg
+<svg viewBox="0 0 760 262">
+<path d="M196 34V226" stroke="var(--line)" stroke-width="1.5" fill="none"/>
+<text x="196" y="246" text-anchor="middle" fill="var(--dim)" font-size="14">0 V</text>
+<path d="M284 34V226" stroke="var(--line)" stroke-width="1.5" fill="none"/>
+<text x="284" y="246" text-anchor="middle" fill="var(--dim)" font-size="14">1 V</text>
+<path d="M372 34V226" stroke="var(--line)" stroke-width="1.5" fill="none"/>
+<text x="372" y="246" text-anchor="middle" fill="var(--dim)" font-size="14">2 V</text>
+<path d="M460 34V226" stroke="var(--line)" stroke-width="1.5" fill="none"/>
+<text x="460" y="246" text-anchor="middle" fill="var(--dim)" font-size="14">3 V</text>
+<path d="M548 34V226" stroke="var(--line)" stroke-width="1.5" fill="none"/>
+<text x="548" y="246" text-anchor="middle" fill="var(--dim)" font-size="14">4 V</text>
+<path d="M636 34V226" stroke="var(--line)" stroke-width="1.5" fill="none"/>
+<text x="636" y="246" text-anchor="middle" fill="var(--dim)" font-size="14">5 V</text>
+<text x="164" y="72" text-anchor="end" fill="var(--ink)" font-size="15" font-weight="600">LM358</text>
+<rect x="196" y="46" width="308.0" height="18" rx="4" fill="var(--good)"/>
+<rect x="197.8" y="68" width="306.2" height="18" rx="4" fill="var(--live)"/>
+<text x="164" y="134" text-anchor="end" fill="var(--ink)" font-size="15" font-weight="600">MCP6002</text>
+<rect x="169.6" y="108" width="492.8" height="18" rx="4" fill="var(--good)"/>
+<rect x="198.2" y="130" width="435.6" height="18" rx="4" fill="var(--live)"/>
+<text x="164" y="196" text-anchor="end" fill="var(--ink)" font-size="15" font-weight="600">«Uno R4 içindeki¦inside the Uno R4»</text>
+<rect x="222.4" y="170" width="360.8" height="18" rx="4" fill="var(--good)"/>
+<rect x="204.8" y="192" width="422.4" height="18" rx="4" fill="var(--live)"/>
+<rect x="250" y="8" width="16" height="14" rx="3" fill="var(--good)"/>
+<text x="272" y="20" text-anchor="start" fill="var(--ink)" font-size="14">«duyabildiği (giriş)¦what it can hear (input)»</text>
+<rect x="480" y="8" width="16" height="14" rx="3" fill="var(--live)"/>
+<text x="502" y="20" text-anchor="start" fill="var(--ink)" font-size="14">«söyleyebildiği (çıkış)¦what it can say (output)»</text>
+</svg>
+:::
+
+| | LM358 | MCP6002 | «Uno R4 içindeki (hızlı kip)¦inside the Uno R4 (high-speed mode)» |
+|---|
+| «Besleme¦Supply» | «3 – 30 V¦3 to 30 V» | «1,8 – 6 V¦1.8 to 6 V» | «kartın 5 V'u¦the 5 V of the board» |
+| «Sıfır kayması, en çok¦Offset, at most» | 7 mV | «4,5 mV¦4.5 mV» | «10 mV (3σ)¦10 mV (3σ)» |
+| «Kazanç × bant genişliği¦Gain × bandwidth» | «0,7 MHz¦0.7 MHz» | 1 MHz | «1,7 MHz¦1.7 MHz» |
+| «Çıkışın hızı (slew rate)¦Speed of the output (slew rate)» | «0,3 V/µs¦0.3 V/µs» | «0,6 V/µs¦0.6 V/µs» | «1,1 V/µs¦1.1 V/µs» |
+| «Çıkış akımı¦Output current» | «20 mA verir (15 V'ta); 0,2 V'un altında yalnız 12 µA çeker¦sources 20 mA (at 15 V); below 0.2 V it sinks only 12 µA» | «kısa devrede 23 mA (tipik, 5,5 V)¦23 mA into a short (typical, 5.5 V)» | «**0,1 mA**¦**0.1 mA**» |
+
+- «**“Raydan raya” bir ölçüdür, söz değil.** MCP6002 raya 25 mV kala durur; 0 V'u tam veremez. Sinyalin 0'a iniyorsa programda en alttaki 25 mV'a güvenme.¦**“Rail-to-rail” is a figure, not a promise.** The MCP6002 stops 25 mV before the rail; it cannot give a true 0 V. If your signal goes down to 0, do not trust the lowest 25 mV.»
+- «**Ortası sıfır olan sinyal** (mikrofon, akım trafosu) tek beslemede ancak kaldırılarak ölçülür: iki eşit dirençle 2,5 V yap, sinyali kondansatörle onun üstüne bindir. R_g'yi de GND'ye bir kondansatör üzerinden bağla; yoksa 2,5 V da büyür (2,5 · 5,7 = 14 V) ve çıkış tavana yapışır.¦**A signal around zero** (microphone, current transformer) can be measured with a single supply only if you lift it: make 2.5 V with two equal resistors and let a capacitor put the signal on top. Connect R_g to GND through a capacitor as well; otherwise the 2.5 V is enlarged too (2.5 · 5.7 = 14 V) and the output sticks to the ceiling.»
+- «**3,3 V'luk kartta** LM358'in tavanı yaklaşık 3,3 − 1,5 = 1,8 V'a iner; orada MCP6002 gibi bir tür seç.¦**Next to a 3.3 V board** the ceiling of the LM358 drops to about 3.3 − 1.5 = 1.8 V; choose a type like the MCP6002 there.»
+- «**Kutuda iki op-amp var, biri boşta mı?** Girişlerini açık bırakma: artı girişi beslemenin ortasına, çıkışı eksi girişe bağla.¦**Two op-amps in the package and one unused?** Do not leave its inputs open: tie the plus input to the middle of the supply and the output to the minus input.»
+:::end
+
+:::deep «Kusurlar sayılarla: kayma, hız, gürültü¦The flaws in numbers: offset, speed, noise»
+«**Sıfır kayması** girişe eklenmiş küçük bir pil gibidir; kazançla birlikte o da büyür:¦**Offset** acts like a tiny battery added to the input; the gain enlarges it as well:»
+
+:::math
+«LM358, en kötü: 7 mV girişte  =  LM35 için 0,7 °C        çıkışta 7 · 5,7 = 40 mV (8 basamak)¦LM358, worst case: 7 mV at the input  =  0.7 °C for an LM35        at the output 7 · 5.7 = 40 mV (8 steps)»
+:::
+
+«Kazancı artırmak bu hatayı derece olarak küçültmez. Bir kez ölçüp çıkarmak küçültür; geriye sıcaklıkla kayma kalır (LM358'de tipik 7 µV/°C, yani 40 derecede 0,28 mV).¦A higher gain does not shrink this error in degrees. Measuring it once and subtracting it does; what is left is the drift with temperature (typically 7 µV/°C for the LM358, that is 0.28 mV over 40 degrees).»
+
+«**Bant genişliği.** Kazanç ile bant genişliğinin çarpımı sabittir; çok büyüten yavaş olur:¦**Bandwidth.** Gain times bandwidth is constant; the more you enlarge, the slower it gets:»
+
+:::math
+«f = GBW / G        LM358, G = 5,7: 123 kHz        G = 100: 7 kHz¦f = GBW / G        LM358, G = 5.7: 123 kHz        G = 100: 7 kHz»
+:::
+
+«Sıcaklık için bu fazlasıyla yeter. 100 kat büyütülen bir mikrofonda ise 7 kHz'in üstü giderek zayıflar.¦For a temperature that is far more than enough. With a microphone enlarged 100 times, everything above 7 kHz gets weaker and weaker.»
+
+«**Çıkışın hızı** ayrı bir sınırdır: çıkış saniyede en çok SR kadar volt yol alabilir. Bir sinüsün en dik yeri 2π·f·V_tepe'dir; bunu aşan sinüs üçgene döner:¦**The speed of the output** is a limit of its own: the output can move by at most SR volts per second. The steepest point of a sine is 2π·f·V_peak; a sine beyond that turns into a triangle:»
+
+:::math
+«f_max = SR / (2π · V_tepe)        LM358, 1,5 V tepe: 0,3·10⁶ / (2π · 1,5) = 32 kHz¦f_max = SR / (2π · V_peak)        LM358, 1.5 V peak: 0.3·10⁶ / (2π · 1.5) = 32 kHz»
+:::
+
+«**Gürültü** veri sayfasında nV/√Hz ile yazılır. Tek kutuplu bir sınırda bant 1,57 kat sayılır. MCP6002, G = 100, 10 kHz:¦**Noise** is given in nV/√Hz. With a one-pole limit the bandwidth counts 1.57 times. MCP6002, G = 100, 10 kHz:»
+
+:::math
+«girişte  28 nV · √(1,57 · 10 000) = 3,5 µV        çıkışta  · 100 = 0,35 mV        tepeden tepeye ≈ 6 kat: 2,1 mV¦at the input  28 nV · √(1.57 · 10,000) = 3.5 µV        at the output  · 100 = 0.35 mV        peak to peak ≈ 6 times: 2.1 mV»
+:::
+
+«Uno'nun 4,9 mV'luk basamağının altında kalır. Demek ki sorun çoğu zaman çipin gürültüsü değil, [kablodan giren parazittir](lesson:03-09-noise-ground). Onu da op-amp büyütür: yükselteci algılayıcının **yanına** koy, kartın yanına değil.¦That is below the 4.9 mV step of the Uno. So the trouble is usually not the noise of the chip but the [interference picked up by the cable](lesson:03-09-noise-ground). The op-amp enlarges that too: place the amplifier next to the **sensor**, not next to the board.»
+:::end
+
+:::deep «Karşılaştırıcı ve aralık: titremeyen karar¦Comparator and gap: a decision that does not chatter»
+«Geri besleme eksi girişe gitmezse çıkış yalnız iki değer alır: taban ya da tavan. Giriş sınırın çevresinde titrerse çıkış da titrer. Çaresi, çıkışın küçük bir payını **artı** girişe götürmektir: karar verildiği anda sınır öteki yana kayar. Bu, [buzdolabındaki aralığın](lesson:08-01-onoff) telle yapılmış hâlidir.¦If the feedback does not go to the minus input, the output knows only two values: floor or ceiling. When the input trembles around the limit, the output trembles too. The cure is to lead a small share of the output to the **plus** input: at the moment of the decision the limit moves to the other side. It is the [gap of the fridge](lesson:08-01-onoff) made of wire.»
+
+:::svg
+<svg viewBox="0 0 760 286">
+<path d="M100 69.0H676" stroke="var(--good)" stroke-width="2" fill="none" stroke-dasharray="7 5"/>
+<path d="M100 84.0H676" stroke="var(--bad)" stroke-width="1.5" fill="none" stroke-dasharray="7 5"/>
+<path d="M100 99.0H676" stroke="var(--good)" stroke-width="2" fill="none" stroke-dasharray="7 5"/>
+<path d="M100 126.1L103 122.3L106 120.0L109 115.6L112 119.5L115 114.2L118 134.7L121 123.3L124 110.9L127 117.0L130 110.0L133 128.0L136 118.5L139 122.9L142 114.8L145 113.2L148 125.7L151 119.9L154 117.4L157 101.2L160 103.9L163 117.5L166 101.2L169 116.1L172 103.7L175 114.5L178 116.6L181 94.8L184 109.7L187 108.6L190 89.3L193 91.0L196 104.1L199 87.0L202 96.2L205 91.9L208 102.3L211 83.7L214 88.8L217 81.2L220 82.1L223 95.4L226 93.0L229 96.7L232 96.3L235 97.2L238 90.6L241 82.5L244 95.9L247 78.8L250 86.0L253 85.7L256 72.6L259 79.8L262 82.8L265 77.9L268 71.6L271 86.2L274 63.2L277 85.1L280 66.8L283 63.5L286 82.4L289 63.0L292 72.2L295 66.2L298 78.9L301 77.1L304 72.9L307 53.4L310 70.7L313 56.3L316 51.2L319 50.0L322 63.4L325 62.2L328 57.2L331 50.2L334 65.3L337 49.0L340 46.9L343 44.4L346 63.2L349 40.5L352 60.1L355 53.1L358 45.7L361 37.4L364 50.3L367 35.4L370 43.5L373 48.2L376 47.1L379 49.6L382 51.0L385 48.4L388 34.5L391 28.0L394 49.0L397 52.6L400 31.1L403 42.9L406 46.9L409 51.9L412 44.2L415 39.6L418 49.4L421 51.2L424 60.9L427 41.2L430 63.3L433 53.2L436 45.9L439 63.8L442 50.3L445 46.0L448 54.6L451 51.8L454 69.1L457 62.1L460 69.9L463 54.2L466 68.3L469 65.4L472 53.3L475 57.7L478 55.7L481 69.2L484 69.3L487 64.4L490 71.4L493 76.8L496 75.1L499 82.2L502 77.6L505 63.8L508 65.5L511 74.4L514 78.4L517 83.2L520 90.1L523 86.7L526 75.4L529 74.2L532 87.3L535 78.1L538 79.3L541 82.1L544 83.8L547 82.5L550 92.9L553 85.7L556 96.8L559 92.8L562 86.9L565 89.7L568 100.2L571 85.5L574 93.5L577 96.1L580 110.7L583 98.8L586 106.9L589 97.7L592 103.6L595 96.1L598 101.1L601 98.4L604 110.2L607 104.0L610 102.7L613 101.4L616 113.8L619 103.0L622 103.2L625 108.5L628 102.6L631 104.0L634 115.4L637 116.1L640 125.8L643 110.6L646 109.1L649 121.1L652 116.9L655 117.2L658 117.8L661 132.2L664 118.5L667 124.2L670 123.2L673 130.0L676 126.0" stroke="var(--ink)" stroke-width="1.8" fill="none"/>
+<path d="M100 190H211V158H214V190H217V158H223V190H241V158H244V190H247V158H250V190H256V158H271V190H274V158H277V190H280V158H520V190H526V158H532V190H535V158H550V190H676" stroke="var(--bad)" stroke-width="2.5" fill="none"/>
+<path d="M100 252H274V220H568V252H676" stroke="var(--good)" stroke-width="3" fill="none"/>
+<text x="684" y="71.0" text-anchor="start" fill="var(--good)" font-size="13.5">«2,75 V¦2.75 V»</text>
+<text x="684" y="89.0" text-anchor="start" fill="var(--bad)" font-size="13.5">«2,5 V¦2.5 V»</text>
+<text x="684" y="107.0" text-anchor="start" fill="var(--good)" font-size="13.5">«2,25 V¦2.25 V»</text>
+<text x="90" y="88" text-anchor="end" fill="var(--ink)" font-size="14" font-weight="600">«giriş¦input»</text>
+<text x="90" y="180" text-anchor="end" fill="var(--bad)" font-size="14" font-weight="600">«tek sınır¦one limit»</text>
+<text x="90" y="242" text-anchor="end" fill="var(--good)" font-size="14" font-weight="600">«aralıklı¦with a gap»</text>
+<text x="388" y="278" text-anchor="middle" fill="var(--dim)" font-size="14">«Aynı gürültülü giriş: tek sınırla 18, aralıkla 2 geçiş.¦The same noisy input: 18 changes with one limit, 2 with a gap.»</text>
+</svg>
+:::
+
+«Sinyal R1 üzerinden, çıkış R2 üzerinden artı girişe gelir; eksi girişte V_ref vardır. Çıkış, artı giriş V_ref'i geçerken döner:¦The signal reaches the plus input through R1, the output through R2; the minus input sits at V_ref. The output flips when the plus input passes V_ref:»
+
+:::math
+«(V_giriş · R2 + V_çıkış · R1) / (R1 + R2) = V_ref¦(V_in · R2 + V_out · R1) / (R1 + R2) = V_ref»
+«V_yukarı = V_ref · (1 + R1/R2)          (çıkış 0 V iken)¦V_up = V_ref · (1 + R1/R2)          (while the output is 0 V)»
+«V_aşağı = V_yukarı − V_CC · R1/R2          (çıkış V_CC iken)¦V_down = V_up − V_CC · R1/R2          (while the output is V_CC)»
+«V_ref = 2,5 V, R1 = 10 kΩ, R2 = 100 kΩ, V_CC = 5 V:   2,75 V ve 2,25 V, aralık 0,5 V¦V_ref = 2.5 V, R1 = 10 kΩ, R2 = 100 kΩ, V_CC = 5 V:   2.75 V and 2.25 V, a gap of 0.5 V»
+:::
+
+«Aşağıda giriş kendiliğinden yavaşça inip çıkar, **A0** gürültünün boyudur. D9 tek sınırı, D10 aralıklı olanı gösterir. Program her geçişten sonra kaç kez döndüklerini yazar.¦Below the input rises and falls slowly by itself, and **A0** is the size of the noise. D9 shows the single limit, D10 the one with a gap. After every crossing the program prints how often each of them flipped.»
+
+:::run A0
+const float REF = 2.5, VCC = 5.0, R1 = 10, R2 = 100;     // kohm
+const unsigned long HALF_MS = 2000;                      // «bir çıkış ya da iniş¦one way up or down»
+bool one = false, gap = false;
+unsigned int oneFlips = 0, gapFlips = 0;
+bool wasUp = true;
+
+void setup() {
+  Serial.begin(9600);
+  pinMode(9, OUTPUT);
+  pinMode(10, OUTPUT);
+}
+
+void loop() {
+  unsigned long t = millis() % (2 * HALF_MS);
+  bool up = t < HALF_MS;
+  float way = (up ? t : 2 * HALF_MS - t) / (float)HALF_MS;       // 0 ... 1 ... 0
+  float noise = analogRead(A0) * 0.6 / 1023;                     // «tepe, volt¦peak, volts»
+  float in = 1.8 + 1.4 * way + noise * random(-1000, 1001) / 1000;
+
+  bool newOne = in > REF;
+  float plus = (in * R2 + (gap ? VCC : 0) * R1) / (R1 + R2);     // «çıkış da söz hakkı alır¦the output has a say too»
+  bool newGap = plus > REF;
+  oneFlips += newOne != one;
+  gapFlips += newGap != gap;
+  one = newOne;
+  gap = newGap;
+  digitalWrite(9, one);
+  digitalWrite(10, gap);
+
+  if (up != wasUp) {
+    wasUp = up;
+    Serial.print(F("«gurultu +-¦noise +-»"));
+    Serial.print(noise, 2);
+    Serial.print(F(" V   «tek sinir¦one limit» "));
+    Serial.print(oneFlips);
+    Serial.print(F("   «aralikli¦with a gap» "));
+    Serial.println(gapFlips);
+    oneFlips = gapFlips = 0;
+  }
+  delay(2);
+}
+:::
+
+- «Gürültü ±0,25 V'u aşınca aralık da yetmez: tepeden tepeye gürültü 0,5 V'u, yani aralığı geçmiştir. Kural: aralık, tepeden tepeye gürültüden büyük olsun.¦When the noise exceeds ±0.25 V, even the gap is not enough: peak to peak it is then more than 0.5 V, the size of the gap. The rule: make the gap larger than the peak-to-peak noise.»
+- «**Op-amp gerçek bir karşılaştırıcı değildir.** LM358'in çıkışı 0'dan 3,5 V'a 3,5 / 0,3 ≈ 12 µs'de çıkar; karşılaştırıcı olarak yapılmış LM393'ün tepki süresi tipik 1,3 µs'dir. LM393'ün çıkışı yalnız aşağı çeker; bir [pull-up](lesson:03-04-pull-resistors) ister. Bu direnci 3,3 V'a bağlarsan 5 V'luk çip 3,3 V'luk karta bağlanabilir.¦**An op-amp is not a real comparator.** The output of an LM358 needs 3.5 / 0.3 ≈ 12 µs from 0 to 3.5 V; the LM393, made as a comparator, typically responds in 1.3 µs. The output of the LM393 only pulls down; it needs a [pull-up](lesson:03-04-pull-resistors). Tie that resistor to 3.3 V, and a 5 V chip can be connected to a 3.3 V board.»
+:::end
+
+:::deep «Süzgeç, kablo ve yük¦Filter, cable and load»
+- «**Süzgeç.** Artı girişin önüne 10 kΩ ve GND'ye 100 nF koy: 1 / (2π·R·C) = 159 Hz'in üstü azalır. Op-amp akım çekmediği için süzgeç hesaplandığı gibi çalışır; ADC de karşısında güçlü bir çıkış bulur. [Örnekleme hızının yarısının](lesson:07-03-sampling) altında kalacak değeri seç.¦**Filter.** Put 10 kΩ in front of the plus input and 100 nF to GND: everything above 1 / (2π·R·C) = 159 Hz gets smaller. Since the op-amp draws no current, the filter works as calculated, and the ADC meets a strong output. Choose a value below [half the sampling rate](lesson:07-03-sampling).»
+- «**R_f'ye paralel kondansatör** de süzer: 47 kΩ ve 100 nF ile 34 Hz'ten sonra kazanç düşer. Ama sıfıra değil, **1'e** iner; hızlı parazit büyütülmeden geçer.¦**A capacitor across R_f** filters too: with 47 kΩ and 100 nF the gain falls beyond 34 Hz. But it falls to **1**, not to zero; fast interference passes without being enlarged.»
+- «**Kablo bir kondansatördür.** MCP6002'nin veri sayfası, izleyicide 100 pF'tan fazla yük varsa çıkışa küçük bir seri direnç ister; yoksa geri besleme gecikir ve devre salınır. Çıkışa doğrudan 100 nF bağlamak bu yüzden yanlıştır.¦**A cable is a capacitor.** The data sheet of the MCP6002 asks for a small series resistor when a follower drives more than 100 pF; otherwise the feedback comes late and the circuit oscillates. That is why 100 nF directly at the output is wrong.»
+- «**Yük.** LM358 çıkışı tabana yakınken yalnız 12 µA çekmeyi garanti eder; bir LED'i ya da röleyi 0 V'ta tutamaz. Uno R4'ün içindeki op-amp en çok 0,1 mA verir: geri besleme dirençleri bile bu hesaba girer. 4,7 kΩ + 1 kΩ, 1,43 V'ta 0,25 mA ister ve fazladır; 47 kΩ + 10 kΩ ise 0,025 mA. Çıkışına en çok 20 pF bağlanabilir, yani A3'e uzun kablo takılmaz.¦**Load.** Close to the floor the output of an LM358 is guaranteed to sink only 12 µA; it cannot hold an LED or a relay at 0 V. The op-amp inside the Uno R4 gives at most 0.1 mA, and even the feedback resistors count: 4.7 kΩ + 1 kΩ at 1.43 V ask for 0.25 mA, which is too much; 47 kΩ + 10 kΩ take 0.025 mA. Its output stands at most 20 pF, so no long cable on A3.»
+- «**Op-amp'ın beslemesi kartınkinden yüksekse** çıkışı da pinin sınırını aşar: 12 V'tan beslenen LM358 yaklaşık 12 − 1,5 = 10,5 V verebilir. Çıkış ile A0 arasına [seri direnç](lesson:03-13-protection) koy: en az (10,5 − 5,5) / 1 mA = 5 kΩ. 10 kΩ ile akım 0,5 mA'de kalır; kart kapalı, op-amp açıkken (10,5 − 0,5) / 10 kΩ = 1 mA olur, yani tam sınırda. Bu 1 mA yalnız AVR içindir; 3,3 V'luk çiplerde çıkışı [bölücüyle](lesson:03-05-voltage-divider) indir.¦**If the supply of the op-amp is higher than that of the board,** its output goes beyond the limit of the pin: an LM358 fed with 12 V can give about 12 − 1.5 = 10.5 V. Put a [series resistor](lesson:03-13-protection) between the output and A0: at least (10.5 − 5.5) / 1 mA = 5 kΩ. With 10 kΩ the current stays at 0.5 mA; with the board off and the op-amp on it is (10.5 − 0.5) / 10 kΩ = 1 mA, exactly the limit. This 1 mA holds for the AVR only; with 3.3 V chips bring the output down with a [divider](lesson:03-05-voltage-divider).»
+:::end
+
+:::deep «Çipin içindeki op-amp: Uno R4 ve bazı STM32'ler¦An op-amp inside the chip: Uno R4 and some STM32»
+«Uno R4'ün çipinde (RA4M1) dört op-amp vardır; pinlere çıkan biridir: **A1** artı, **A2** eksi, **A3** çıkış. R_f A3 ile A2, R_g A2 ile GND arasına takılır. Program onu açar ve sonucu okur (Uno R4 Minima için derlendi, kartta denenmedi):¦The chip of the Uno R4 (RA4M1) has four op-amps, and one of them reaches the pins: **A1** is plus, **A2** minus, **A3** the output. R_f goes between A3 and A2, R_g between A2 and GND. The program switches it on and reads the result (compiled for the Uno R4 Minima, not tried on the board):»
+
+```
+#include <OPAMP.h>
+
+void setup() {
+  Serial.begin(115200);
+  analogReadResolution(14);
+  if (!OPAMP.begin(OPAMP_SPEED_HIGHSPEED)) Serial.println("no op-amp");
+}
+
+void loop() {
+  float out = analogRead(A3) * 5.0 / 16383;
+  Serial.println(out / 5.7, 4);              // «A1'deki gerilim¦the voltage at A1»
+  delay(200);
+}
+```
+
+- «**Duyma sınırına dikkat.** Hızlı kipte girişler 0,3 V ile 4,4 V arasını duyar. LM35 ise 25 °C'de 0,25 V verir: bu op-amp onu 30 °C'nin altında **ölçemez**. Yavaş kipte sınır 0,2 V'tur, ama kazanç × bant genişliği 0,04 MHz'e düşer.¦**Mind what it can hear.** In high-speed mode the inputs hear 0.3 V to 4.4 V. An LM35 gives 0.25 V at 25 °C, so this op-amp **cannot measure** it below 30 °C. In low-power mode the limit is 0.2 V, but gain × bandwidth drops to 0.04 MHz.»
+- «**STM32G4 ve G5** gibi bazı STM32'lerde dirençler de içeridedir: +2'den +64'e kadar kazançlar programla seçilir, çipin kendi ayarı kaymayı ±3 mV'un altına indirir, bant genişliği 13 MHz'e kadar çıkar (G5'te en çok +16 ve 15 MHz). Blue Pill'deki STM32F103'te op-amp yoktur.¦**In some STM32, such as the G4 and G5,** the resistors are inside as well: gains from +2 to +64 are chosen by the program, a built-in calibration brings the offset below ±3 mV, and the bandwidth reaches 13 MHz (on the G5 at most +16 and 15 MHz). The STM32F103 of the Blue Pill has no op-amp.»
+:::end
+
+:::deep «Alıştırmalar ve yanıtları¦Exercises and answers»
+«**Kolay (derste sorulan).** 1) 3,5 V / 5,7 = 0,614 V, yani 61 °C'nin üstünde yanar. 2) 100 °C'de giriş 1,0 V'tur; LM358 ile kazanç en çok 3,5 olur. Örneğin 22 kΩ ve 10 kΩ: 3,2 kat. 3) 4,975 / 5,7 = 0,873 V, yani 87 °C.¦**Easy (from the lesson).** 1) 3.5 V / 5.7 = 0.614 V, so it lights above 61 °C. 2) At 100 °C the input is 1.0 V; with an LM358 the gain can be at most 3.5. For example 22 kΩ and 10 kΩ: 3.2 times. 3) 4.975 / 5.7 = 0.873 V, that is 87 °C.»
+
+«**Orta.** Bir ışık algılayıcısı 0 – 0,2 V veriyor. Elinde LM358 (5 V) ve 10 kΩ'luk R_g var. R_f kaç olsun? Uno'da kaç basamak kazanırsın?¦**Middle.** A light sensor gives 0 to 0.2 V. You have an LM358 (5 V) and an R_g of 10 kΩ. Which R_f do you take, and how many steps do you gain on an Uno?»
+
+:::math
+«G en çok 3,5 / 0,2 = 17,5   →   R_f en çok 165 kΩ   →   150 kΩ seç:  G = 16,  çıkış 3,2 V¦G at most 3.5 / 0.2 = 17.5   →   R_f at most 165 kΩ   →   take 150 kΩ:  G = 16,  output 3.2 V»
+«önce 0,2 / 0,00488 = 41 basamak        sonra 3,2 / 0,00488 = 655 basamak¦before 0.2 / 0.00488 = 41 steps        after 3.2 / 0.00488 = 655 steps»
+:::
+
+«**Zor.** Karşılaştırıcı devresini (V_ref = 2,5 V, R1 = 10 kΩ, R2 = 100 kΩ) LM358 ile kuruyorsun; çıkışı 0 ile 3,5 V arasında gidiyor. Sınırlar nerede? 0,5 V'luk aralık için R1 kaç olmalı?¦**Hard.** You build the comparator (V_ref = 2.5 V, R1 = 10 kΩ, R2 = 100 kΩ) with an LM358, whose output swings between 0 and 3.5 V. Where are the limits? Which R1 gives a gap of 0.5 V?»
+
+:::math
+«yukarı: 2,5 · 1,1 = 2,75 V        aşağı: 2,75 − 3,5 · 0,1 = 2,40 V        aralık 0,35 V¦up: 2.5 · 1.1 = 2.75 V        down: 2.75 − 3.5 · 0.1 = 2.40 V        gap 0.35 V»
+«aralık = 3,5 · R1/R2 = 0,5   →   R1 = 14,3 kΩ, standart 15 kΩ:  yukarı 2,875 V, aşağı 2,35 V, aralık 0,525 V¦gap = 3.5 · R1/R2 = 0.5   →   R1 = 14.3 kΩ, standard 15 kΩ:  up 2.875 V, down 2.35 V, gap 0.525 V»
+:::
+
+«Aralığın ortası artık V_ref değildir: (2,875 + 2,35) / 2 = 2,61 V. Ortası 2,5 V olsun istersen V_ref'i geriye doğru hesapla: V_ref · 1,15 − 0,2625 = 2,5, yani V_ref = 2,40 V. Gerçek devrede yukarı sınır biraz daha aşağıdadır: çıkış alçakken R2'den op-amp'a 2,5 V / 100 kΩ = 25 µA akar, LM358 ise 0,2 V'un altında yalnız 12 µA'i garanti eder. Çıkış 0,2 V'ta kalırsa 15 kΩ ile sınır 0,2 · 0,15 = 0,03 V iner.¦The middle of the gap is no longer V_ref: (2.875 + 2.35) / 2 = 2.61 V. If it should be 2.5 V, work V_ref out backwards: V_ref · 1.15 − 0.2625 = 2.5, so V_ref = 2.40 V. In the real circuit the upper limit lies a little lower: while the output is low, 2.5 V / 100 kΩ = 25 µA flow through R2 into the op-amp, but below 0.2 V the LM358 guarantees only 12 µA. If the output stays at 0.2 V, the limit drops by 0.2 · 0.15 = 0.03 V with 15 kΩ.»
+:::end
+
+:::sources
+- Texas Instruments, *LM358, LM2904*, SLOS068AB, «bölüm 4 (bacaklar), 5.7 (5 V'ta kayma, giriş ve çıkış sınırı, akım, 0,7 MHz, 0,3 V/µs)¦sections 4 (pins), 5.7 (offset, input and output limits at 5 V, current, 0.7 MHz, 0.3 V/µs)» <https://www.ti.com/lit/ds/symlink/lm358.pdf>
+- Microchip, *AVR182: Zero Cross Detector*, Atmel-2508, «bölüm 1.1 (pinin koruma diyotları, en çok 1 mA)¦section 1.1 (clamping diodes of a pin, at most 1 mA)» <https://ww1.microchip.com/downloads/en/AppNotes/Atmel-2508-Zero-Cross-Detector_ApplicationNote_AVR182.pdf>
+- Microchip, *MCP6001/1R/1U/2/4*, DS20001733L, «bölüm 1 (tablolar), 4.3 (sığal yük), 4.4 (besleme kondansatörü), 4.5 (boş op-amp)¦sections 1 (tables), 4.3 (capacitive loads), 4.4 (supply bypass), 4.5 (unused op-amps)» <https://ww1.microchip.com/downloads/en/DeviceDoc/MCP6001-1R-1U-2-4-1-MHz-Low-Power-Op-Amp-DS20001733L.pdf>
+- Texas Instruments, *Understanding Basic Analog – Ideal Op Amps*, SLAA068B, «varsayımlar ve evirmeyen yükselteç¦assumptions and the noninverting op amp» <https://www.ti.com/lit/an/slaa068b/slaa068b.pdf>
+- Texas Instruments, *Understanding Operational Amplifier Specifications*, SLOA011B, «bölüm 5.13 (çıkışın hızı), 5.14 (gürültü, 6 kat), 5.16 (bant genişliği)¦sections 5.13 (slew rate), 5.14 (noise, factor 6), 5.16 (bandwidth)» <https://www.ti.com/lit/an/sloa011b/sloa011b.pdf>
+- Texas Instruments, *Noise Analysis in Operational Amplifier Circuits*, SLVA043B, «eşdeğer gürültü bandı 1,57·f¦equivalent noise bandwidth 1.57·f» <https://www.ti.com/lit/an/slva043b/slva043b.pdf>
+- Texas Instruments, *Non-Inverting Comparator with Hysteresis Circuit*, SBOA313A <https://www.ti.com/lit/an/sboa313a/sboa313a.pdf>
+- Texas Instruments, *LM393*, «tepki süresi, açık kolektörlü çıkış¦response time, open-collector output» <https://www.ti.com/lit/ds/symlink/lm393.pdf>
+- Texas Instruments, *LM35 Precision Centigrade Temperature Sensors*, SNIS159H, «10 mV/°C, tek beslemede 2 °C'den başlar¦10 mV/°C, from 2 °C with a single supply» <https://www.ti.com/lit/ds/symlink/lm35.pdf>
+- Renesas, *RA4M1 Group Datasheet*, R01DS0355EJ0110, «Tablo 2.68 (op-amp)¦Table 2.68 (OPAMP)» <https://www.renesas.com/en/document/dst/ra4m1-group-datasheet>
+- Arduino, *ArduinoCore-renesas*, libraries/OPAMP/src/OPAMP.h, «pinler A1, A2, A3¦pins A1, A2, A3» <https://github.com/arduino/ArduinoCore-renesas/blob/main/libraries/OPAMP/src/OPAMP.h>
+- STMicroelectronics, *AN5306: How to use Operational Amplifier (OPAMP) on STM32G4 and STM32G5 MCUs*, «Tablo 1¦Table 1» <https://www.st.com/resource/en/application_note/an5306-operational-amplifier-opamp-usage-in-stm32g4-series-stmicroelectronics.pdf>
+- STMicroelectronics, *STM32F103x8, STM32F103xB*, DS5319, «çevre birimleri listesinde op-amp yok¦no op-amp in the list of peripherals» <https://www.st.com/resource/en/datasheet/stm32f103c8.pdf>
+- Arduino, *UNO-TH Rev3e Schematic*, «U5A (karşılaştırıcı), U5B (L lambasının izleyicisi)¦U5A (comparator), U5B (follower for the L lamp)» <https://docs.arduino.cc/resources/schematics/A000066-schematics.pdf>
+:::

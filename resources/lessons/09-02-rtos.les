@@ -1,0 +1,297 @@
+track: rtos
+title: «RTOS nedir? Her göreve kendi döngüsü¦What is an RTOS? A loop of its own for every task»
+goal: «Bir çekirdeğin görevler arasında nasıl geçtiğini anlatabilir, ESP32'de iki görev başlatabilirsin.¦You can explain how a kernel switches between tasks and start two tasks on an ESP32.»
+minutes: 15
+words: «RTOS¦RTOS» = «Gerçek zamanlı işletim sistemi: işlemciyi görevler arasında paylaştıran küçük program¦Real-time operating system: a small program that shares the processor between tasks»; «Çekirdek¦Kernel» = «RTOS'un sırayı dağıtan bölümü¦The part of an RTOS that hands out the turns»; «Yığın¦Stack» = «Bir görevin yarım kalan hesaplarını tuttuğu bellek parçası¦The piece of memory where a task keeps its unfinished work»; «Bağlam değişimi¦Context switch» = «Bir görevi dondurup ötekini kaldığı yerden sürdürmek¦Freezing one task and continuing another where it stopped»
+---
+«Tek öğretmen, üç öğrenciye satranç oynuyor. Birinci tahtada hamlesini yapar, ikincisine geçer, sonra üçüncüsüne. Her tahta **olduğu gibi durur**; öğretmen geri geldiğinde oyun kaldığı yerden sürer. Her öğrenci, öğretmenin yalnız kendisiyle oynadığını sanabilir.¦One teacher plays chess against three pupils. She makes a move at the first board, goes to the second, then to the third. Every board **stays as it is**; when the teacher comes back, the game goes on where it stopped. Each pupil could think that the teacher plays only with them.»
+
+«[Geçen derste](lesson:09-01-cooperative) her iş sırayı kendi isteğiyle veriyordu. **RTOS** ise sırayı kendisi alır: saatli bir kesme görevi hamlesinin ortasında durdurur, tahtayı saklar ve öteki tahtaya geçer. Bu yüzden her görev kendi sonsuz döngüsünü, kendi beklemesini yazabilir.¦In [the last lesson](lesson:09-01-cooperative) every job handed over the turn by itself. An **RTOS** takes the turn: a clock interrupt stops the task in the middle of its move, stores the board and goes to the next one. So every task can have its own endless loop and its own waiting.»
+
+:::svg
+<svg viewBox="0 0 760 218"><text x="24" y="26" text-anchor="start" fill="var(--ink)" font-size="15" font-weight="600">«Çekirdek işlemciyi küçük dilimlere böler¦The kernel cuts the processor time into small slices»</text><path d="M150 82 720 82" stroke="var(--line)" stroke-width="1.5" fill="none" stroke-linejoin="round"/><text x="136" y="75" text-anchor="end" fill="var(--ink)" font-size="14">«görev A¦task A»</text><path d="M150 124 720 124" stroke="var(--line)" stroke-width="1.5" fill="none" stroke-linejoin="round"/><text x="136" y="117" text-anchor="end" fill="var(--ink)" font-size="14">«görev B¦task B»</text><path d="M150 166 720 166" stroke="var(--line)" stroke-width="1.5" fill="none" stroke-linejoin="round"/><text x="136" y="159" text-anchor="end" fill="var(--ink)" font-size="14">loop</text><rect x="151" y="54" width="36" height="28" rx="3" fill="var(--accent)"/><rect x="189" y="96" width="36" height="28" rx="3" fill="var(--good)"/><rect x="227" y="138" width="36" height="28" rx="3" fill="var(--live)"/><rect x="265" y="54" width="36" height="28" rx="3" fill="var(--accent)"/><rect x="303" y="96" width="36" height="28" rx="3" fill="var(--good)"/><rect x="341" y="138" width="36" height="28" rx="3" fill="var(--live)"/><rect x="379" y="54" width="36" height="28" rx="3" fill="var(--accent)"/><rect x="417" y="96" width="36" height="28" rx="3" fill="var(--good)"/><rect x="455" y="138" width="36" height="28" rx="3" fill="var(--live)"/><rect x="493" y="54" width="36" height="28" rx="3" fill="var(--accent)"/><rect x="531" y="96" width="36" height="28" rx="3" fill="var(--good)"/><rect x="569" y="138" width="36" height="28" rx="3" fill="var(--live)"/><rect x="607" y="54" width="36" height="28" rx="3" fill="var(--accent)"/><rect x="645" y="96" width="36" height="28" rx="3" fill="var(--good)"/><rect x="683" y="138" width="36" height="28" rx="3" fill="var(--live)"/><path d="M150 176 150 186" stroke="var(--dim)" stroke-width="1.5" fill="none" stroke-linejoin="round"/><path d="M188 176 188 186" stroke="var(--dim)" stroke-width="1.5" fill="none" stroke-linejoin="round"/><path d="M226 176 226 186" stroke="var(--dim)" stroke-width="1.5" fill="none" stroke-linejoin="round"/><path d="M264 176 264 186" stroke="var(--dim)" stroke-width="1.5" fill="none" stroke-linejoin="round"/><path d="M302 176 302 186" stroke="var(--dim)" stroke-width="1.5" fill="none" stroke-linejoin="round"/><path d="M340 176 340 186" stroke="var(--dim)" stroke-width="1.5" fill="none" stroke-linejoin="round"/><path d="M378 176 378 186" stroke="var(--dim)" stroke-width="1.5" fill="none" stroke-linejoin="round"/><path d="M416 176 416 186" stroke="var(--dim)" stroke-width="1.5" fill="none" stroke-linejoin="round"/><path d="M454 176 454 186" stroke="var(--dim)" stroke-width="1.5" fill="none" stroke-linejoin="round"/><path d="M492 176 492 186" stroke="var(--dim)" stroke-width="1.5" fill="none" stroke-linejoin="round"/><path d="M530 176 530 186" stroke="var(--dim)" stroke-width="1.5" fill="none" stroke-linejoin="round"/><path d="M568 176 568 186" stroke="var(--dim)" stroke-width="1.5" fill="none" stroke-linejoin="round"/><path d="M606 176 606 186" stroke="var(--dim)" stroke-width="1.5" fill="none" stroke-linejoin="round"/><path d="M644 176 644 186" stroke="var(--dim)" stroke-width="1.5" fill="none" stroke-linejoin="round"/><path d="M682 176 682 186" stroke="var(--dim)" stroke-width="1.5" fill="none" stroke-linejoin="round"/><path d="M720 176 720 186" stroke="var(--dim)" stroke-width="1.5" fill="none" stroke-linejoin="round"/><path d="M150 181 720 181" stroke="var(--dim)" stroke-width="1.5" fill="none" stroke-linejoin="round"/><text x="150" y="208" text-anchor="start" fill="var(--dim)" font-size="13">«her çizgide saat kesmesi: dondur, sakla, ötekini sürdür (1 ms)¦at every mark a clock interrupt: freeze, store, continue the next (1 ms)»</text></svg>
+:::
+
+## «Dene: üç döngü, hepsi kendi delay'iyle¦Try it: three loops, each with its own delay»
+«Bu program Uno'da çalışan minicik bir çekirdektir. Şimdilik yalnız ilk bölüme bak: `gorevA`, `gorevB` ve `loop` birbirinden habersiz üç sonsuz döngüdür ve hepsi `delay` kullanır. Yine de kimse kimseyi bekletmez.¦This program is a tiny kernel running on the Uno. For now look only at the first part: `taskA`, `taskB` and `loop` are three endless loops that know nothing of each other, and all of them use `delay`. Still nobody makes the others wait.»
+
+:::run
+volatile unsigned int «sayA¦countA» = 0, «sayB¦countB» = 0;
+
+void «gorevA¦taskA»() { for (;;) { digitalWrite(12, !digitalRead(12)); «sayA¦countA»++; delay(150); } }
+void «gorevB¦taskB»() { for (;;) { digitalWrite(11, !digitalRead(11)); «sayB¦countB»++; delay(400); } }
+
+// «---- Çekirdek: buraya derinine bölümünde bakacağız ----¦---- The kernel: explained in the in-depth part ----»
+uint8_t «yigin¦stacks»[2][140];                 // «iki görevin kendi yığını¦the two tasks have stacks of their own»
+volatile uint16_t «kayitliSP¦savedSP»[3];        // 0: loop, 1: A, 2: B
+volatile uint8_t «calisan¦running» = 0;
+
+ISR(TIMER2_COMPA_vect, ISR_NAKED) {    // «saniyede 1000 kez¦1000 times a second»
+  asm volatile(                        // «1. yazmaçları görevin yığınına sakla¦1. save the registers on the stack of the task»
+    "push r0  \n in r0, __SREG__ \n push r0 \n push r1 \n clr r1 \n"
+    "push r2  \n push r3  \n push r4  \n push r5  \n push r6  \n push r7  \n push r8  \n push r9  \n"
+    "push r10 \n push r11 \n push r12 \n push r13 \n push r14 \n push r15 \n push r16 \n push r17 \n"
+    "push r18 \n push r19 \n push r20 \n push r21 \n push r22 \n push r23 \n push r24 \n push r25 \n"
+    "push r26 \n push r27 \n push r28 \n push r29 \n push r30 \n push r31 \n");
+  «kayitliSP¦savedSP»[«calisan¦running»] = SP;             // «2. yığının ucunu not et¦2. remember the end of the stack»
+  «calisan¦running» = «calisan¦running» == 2 ? 0 : «calisan¦running» + 1;
+  SP = «kayitliSP¦savedSP»[«calisan¦running»];             // «3. öteki yığına geç¦3. move to the other stack»
+  asm volatile(                        // «4. onun yazmaçlarını geri yükle, kaldığı yere dön¦4. load its registers and go back to where it was»
+    "pop r31 \n pop r30 \n pop r29 \n pop r28 \n pop r27 \n pop r26 \n pop r25 \n pop r24 \n"
+    "pop r23 \n pop r22 \n pop r21 \n pop r20 \n pop r19 \n pop r18 \n pop r17 \n pop r16 \n"
+    "pop r15 \n pop r14 \n pop r13 \n pop r12 \n pop r11 \n pop r10 \n pop r9  \n pop r8  \n"
+    "pop r7  \n pop r6  \n pop r5  \n pop r4  \n pop r3  \n pop r2  \n pop r1  \n"
+    "pop r0  \n out __SREG__, r0 \n pop r0 \n reti \n");
+}
+
+void «gorevBaslat¦startTask»(uint8_t «no¦number», void (*«islev¦body»)()) {   // «sanki kesilmiş gibi bir yığın hazırla¦prepare a stack as if it had been interrupted»
+  uint8_t *«tepe¦top» = &«yigin¦stacks»[«no¦number» - 1][sizeof «yigin¦stacks»[0] - 1];
+  *«tepe¦top»-- = (uint16_t)«islev¦body» & 0xFF;               // «dönülecek adres¦the address to return to»
+  *«tepe¦top»-- = (uint16_t)«islev¦body» >> 8;
+  *«tepe¦top»-- = 0;                                    // r0
+  *«tepe¦top»-- = 0x80;                                 // «SREG: kesmeler açık¦SREG: interrupts on»
+  for (uint8_t i = 1; i < 32; i++) *«tepe¦top»-- = 0;   // r1 ... r31
+  «kayitliSP¦savedSP»[«no¦number»] = (uint16_t)«tepe¦top»;
+}
+
+void setup() {
+  Serial.begin(9600);
+  pinMode(11, OUTPUT);
+  pinMode(12, OUTPUT);
+  «gorevBaslat¦startTask»(1, «gorevA¦taskA»);
+  «gorevBaslat¦startTask»(2, «gorevB¦taskB»);
+  noInterrupts();
+  TCCR2A = _BV(WGM21);  TCCR2B = _BV(CS22);       // 16 MHz / 64 = 250 kHz
+  OCR2A = 249;          TIMSK2 = _BV(OCIE2A);     // 250 kHz / 250 = 1 kHz
+  interrupts();
+}
+
+void loop() {                                     // «loop da üçüncü görevdir¦loop is the third task»
+  noInterrupts();                                 // «2 baytlık sayılar yarım okunmasın¦do not read half of a 2-byte number»
+  unsigned int a = «sayA¦countA», b = «sayB¦countB»;
+  interrupts();
+  Serial.print("A ");    Serial.print(a);
+  Serial.print("   B "); Serial.println(b);
+  delay(700);
+}
+:::
+
+:::note
+«Bu çekirdek öğrenmek içindir. Gerçek işte sınanmış bir RTOS kullanılır; en yaygınlarından biri FreeRTOS'tur ve ESP32'nin Arduino paketinde zaten çalışır durumdadır.¦This kernel is for learning. In real work a tested RTOS is used; one of the most common is FreeRTOS, and it is already running in the Arduino package for the ESP32.»
+:::
+
+:::task
+«`gorevA` içindeki `delay(150)` yerine `for (volatile long i = 0; i < 100000; i++);` yaz: hiç beklemeyen, sürekli hesap yapan bir görev. B ve `loop` yine çalışıyor mu? İşbirlikli düzende ne olurdu?¦Replace `delay(150)` in `taskA` by `for (volatile long i = 0; i < 100000; i++);`: a task that never waits and always calculates. Do B and `loop` still run? What would happen in a cooperative system?»
+:::
+
+## «Ne zaman RTOS, ne zaman değil?¦When an RTOS, and when not?»
+
+| «Durum¦Situation» | «Uygun olan¦What fits» |
+|---|
+| «birkaç kısa iş, hiçbiri acil değil¦a few short jobs, none of them urgent» | «[işbirlikli liste](lesson:09-01-cooperative)¦the [cooperative list](lesson:09-01-cooperative)» |
+| «uzun hesap yaparken 1 ms içinde tepki gerekiyor¦a response within 1 ms is needed during a long calculation» | «RTOS ya da tek bir kesme¦an RTOS or a single interrupt» |
+| «ağ, ekran ve ölçüm hazır kütüphanelerle birlikte¦network, display and measurement, all with ready-made libraries» | «RTOS: her kütüphane kendi görevinde bekler¦an RTOS: each library waits in its own task» |
+| «2 KB RAM¦2 KB of RAM» | «çoğu zaman işbirlikli liste; yığınlar yer bırakmaz¦mostly the cooperative list; the stacks leave no room» |
+
+## «Sık yapılan hatalar¦Common mistakes»
+
+| «Ne görürsün?¦What you see» | «Neden?¦Why?» | «Çare¦Cure» |
+|---|
+| «görev işini bitirince kart yeniden başlıyor¦the board restarts when a task has finished» | «görev fonksiyonu sona erdi; bir RTOS görevi asla geri dönmemelidir¦the task function ended; an RTOS task must never return» | «sonsuz döngü ya da sonunda `vTaskDelete(NULL)`¦an endless loop, or `vTaskDelete(NULL)` at the end» |
+| «başka kartta her şey 10 kat yavaş¦on another board everything is 10 times slower» | «`vTaskDelay(300)` milisaniye değil **tık** sayar; o kartta tık 10 ms¦`vTaskDelay(300)` counts **ticks**, not milliseconds; there a tick is 10 ms» | `vTaskDelay(pdMS_TO_TICKS(300))` |
+| «bir görev çalışırken ötekiler hiç çalışmıyor¦the others never run while one task does» | «önceliği yüksek görev hiç beklemiyor¦the task with the high priority never waits» | «her döngüde bir bekleme olsun¦put a wait into every loop» |
+
+:::quiz «Çekirdek bir görevi yarıda kesince görevin hesapladığı ara sonuçlar nereye gider?¦When the kernel interrupts a task, where do its half-finished results go?»
+- [ ] «Silinir, görev baştan başlar.¦They are lost and the task starts again.» => «Görev kaldığı satırdan sürer; hiçbir şey kaybolmaz.¦The task goes on at the line where it stopped; nothing is lost.»
+- [x] «Görevin kendi yığınına saklanır.¦They are stored on the stack of the task.» => «Evet. İşlemcinin bütün yazmaçları oraya yazılır, sıra gelince geri yüklenir.¦Yes. All registers of the processor are written there and loaded again when its turn comes.»
+- [ ] «Flash'a yazılır.¦They are written to Flash.» => «Flash yavaştır ve sınırlı sayıda yazılabilir. Saniyede 1000 kez yapılan bir iş RAM'de olur.¦Flash is slow and wears out. Something done 1000 times a second happens in RAM.»
+:::
+
+:::quiz «Uno'da RTOS kullanınca program daha hızlı hesap yapar mı?¦Does a program on the Uno calculate faster with an RTOS?»
+- [ ] «Evet, üç görev üç kat iş yapar.¦Yes, three tasks do three times the work.» => «Uno'nun işlemcisi her an tek görev çalıştırır; süre paylaşılır, çoğalmaz.¦The processor of the Uno runs one task at a time; the time is shared, not multiplied.»
+- [x] «Hayır; hatta geçişler biraz zaman yer. Kazanç, acil işin beklememesidir.¦No; the switches even cost a little time. The gain is that urgent work does not wait.» => «Doğru. RTOS hız için değil, zamanında tepki ve düzenli kod için kullanılır.¦Right. An RTOS is used for response in time and for tidy code, not for speed.»
+- [ ] «Yalnız kısa programlarda.¦Only in short programs.» => «Program boyu sonucu değiştirmez: toplam işlem gücü aynıdır.¦The length of the program does not matter: the total computing power stays the same.»
+:::
+
+## «Kısaca¦In short»
+- «RTOS, işlemciyi görevler arasında bölüştüren küçük bir programdır.¦An RTOS is a small program that shares the processor between tasks.»
+- «Görevi istediği anda dondurur, sonra kaldığı yerden sürdürür.¦It freezes a task whenever it likes and later continues it where it stopped.»
+- «Her görevin kendi döngüsü ve kendi yığını vardır.¦Every task has its own loop and its own stack.»
+- «İşlemciyi hızlandırmaz; acil işi bekletmez.¦It does not make the processor faster; it keeps urgent work from waiting.»
+
+«Python mu yazıyorsun? Aynı konu MicroPython ile: [Aynı anda çok iş: asyncio](lesson:14-09-asyncio).¦Do you write Python? The same subject in MicroPython: [Many jobs at once: asyncio](lesson:14-09-asyncio).»
+
+:::deep «Bağlam değişimi adım adım ve bedeli¦The context switch step by step, and its price»
+:::svg
+<svg viewBox="0 0 760 268"><text x="95" y="26" text-anchor="middle" fill="var(--ink)" font-size="15" font-weight="600">«A’nın yığını¦stack of A»</text><rect x="30" y="40" width="130" height="34" rx="0" fill="var(--side)" stroke="var(--accent)" stroke-width="1.5"/><text x="95" y="62" text-anchor="middle" fill="var(--ink)" font-size="13">«eski çağrılar¦earlier calls»</text><rect x="30" y="74" width="130" height="34" rx="0" fill="var(--on)" stroke="var(--accent)" stroke-width="1.5"/><text x="95" y="96" text-anchor="middle" fill="var(--ink)" font-size="13">PC (2)</text><rect x="30" y="108" width="130" height="34" rx="0" fill="var(--on)" stroke="var(--accent)" stroke-width="1.5"/><text x="95" y="130" text-anchor="middle" fill="var(--ink)" font-size="13">r0, SREG</text><rect x="30" y="142" width="130" height="34" rx="0" fill="var(--on)" stroke="var(--accent)" stroke-width="1.5"/><text x="95" y="164" text-anchor="middle" fill="var(--ink)" font-size="13">r1 … r31</text><rect x="30" y="176" width="130" height="34" rx="0" fill="none" stroke="var(--accent)" stroke-width="1.5"/><text x="95" y="198" text-anchor="middle" fill="var(--dim)" font-size="13">«boş¦free»</text><text x="665" y="26" text-anchor="middle" fill="var(--ink)" font-size="15" font-weight="600">«B’nin yığını¦stack of B»</text><rect x="600" y="40" width="130" height="34" rx="0" fill="var(--side)" stroke="var(--good)" stroke-width="1.5"/><text x="665" y="62" text-anchor="middle" fill="var(--ink)" font-size="13">«eski çağrılar¦earlier calls»</text><rect x="600" y="74" width="130" height="34" rx="0" fill="var(--on)" stroke="var(--good)" stroke-width="1.5"/><text x="665" y="96" text-anchor="middle" fill="var(--ink)" font-size="13">PC (2)</text><rect x="600" y="108" width="130" height="34" rx="0" fill="var(--on)" stroke="var(--good)" stroke-width="1.5"/><text x="665" y="130" text-anchor="middle" fill="var(--ink)" font-size="13">r0, SREG</text><rect x="600" y="142" width="130" height="34" rx="0" fill="var(--on)" stroke="var(--good)" stroke-width="1.5"/><text x="665" y="164" text-anchor="middle" fill="var(--ink)" font-size="13">r1 … r31</text><rect x="600" y="176" width="130" height="34" rx="0" fill="none" stroke="var(--good)" stroke-width="1.5"/><text x="665" y="198" text-anchor="middle" fill="var(--dim)" font-size="13">«boş¦free»</text><rect x="305" y="62" width="150" height="84" rx="8" fill="var(--on)" stroke="var(--ink)" stroke-width="1.5"/><text x="380" y="101" text-anchor="middle" fill="var(--ink)" font-size="15" font-weight="600">«İşlemci¦Processor»</text><text x="380" y="120" text-anchor="middle" fill="var(--dim)" font-size="13">r0…r31, SREG, PC</text><path d="M303 92 172 92" stroke="var(--accent)" stroke-width="3" fill="none" stroke-linejoin="round"/><path d="M166 92L175 87.5L175 96.5Z" fill="var(--accent)"/><text x="234" y="82" text-anchor="middle" fill="var(--accent)" font-size="14">«1. sakla¦1. save»</text><path d="M596 122 465 122" stroke="var(--good)" stroke-width="3" fill="none" stroke-linejoin="round"/><path d="M459 122L468 117.5L468 126.5Z" fill="var(--good)"/><text x="528" y="112" text-anchor="middle" fill="var(--good)" font-size="14">«4. yükle¦4. load»</text><rect x="305" y="190" width="150" height="46" rx="8" fill="var(--side)" stroke="var(--live)" stroke-width="1.5"/><text x="380" y="218" text-anchor="middle" fill="var(--ink)" font-size="15" font-weight="600">SP</text><path d="M303 213 240 213 240 178" stroke="var(--accent)" stroke-width="2" fill="none" stroke-linejoin="round" stroke-dasharray="5 5"/><path d="M240 184 240 176 172 176" stroke="var(--accent)" stroke-width="2" fill="none" stroke-linejoin="round"/><path d="M166 176L175 171.5L175 180.5Z" fill="var(--accent)"/><path d="M457 213 528 213 528 176 590 176" stroke="var(--good)" stroke-width="2.5" fill="none" stroke-linejoin="round"/><path d="M596 176L587 180.5L587 171.5Z" fill="var(--good)"/><text x="380" y="256" text-anchor="middle" fill="var(--dim)" font-size="14">«2. SP’yi not et · 3. SP’yi B’nin yığınına çevir¦2. note SP · 3. turn SP to the stack of B»</text></svg>
+:::
+
+«Görevin **bağlamı**, işlemcinin o andaki bütün durumudur: 32 yazmaç, durum yazmacı SREG ve program sayacı. Kesme gelince donanım program sayacını yığına kendisi iter; kalan 33 baytı çekirdek saklar. Sonra yalnız **yığın işaretçisi** değişir. Öteki yığında aynı sırayla 35 bayt beklemektedir; onlar geri yüklenince `reti` artık öteki görevin adresine döner.¦The **context** of a task is the complete state of the processor at that moment: 32 registers, the status register SREG and the program counter. On an interrupt the hardware pushes the program counter by itself; the kernel saves the other 33 bytes. Then only the **stack pointer** changes. On the other stack 35 bytes are waiting in the same order; when they are loaded, `reti` returns to the address of the other task.»
+
+:::math
+«saklama:     33 × PUSH (2) + IN + CLR = 68 saat¦saving:      33 × PUSH (2) + IN + CLR = 68 clocks»
+«yükleme:     33 × POP (2) + OUT + RETI (4) = 71 saat¦loading:     33 × POP (2) + OUT + RETI (4) = 71 clocks»
+«giriş:         4 + 3 saat,   seçim: 37 saat (derlenmiş koddan sayıldı)¦entry:         4 + 3 clocks,   choice: 37 clocks (counted in the compiled code)»
+«toplam:      183 saat ≈ 11,4 µs   (16 MHz)¦total:          183 clocks ≈ 11.4 µs   (16 MHz)»
+«1 kHz'te:   1000 × 11,4 µs = 11,4 ms/s ≈ %1,1¦at 1 kHz:   1000 × 11.4 µs = 11.4 ms/s ≈ 1.1 %»
+:::
+
+- «**Yığın her göreve ayrıdır.** 140 baytın 35'i dondurulmuş bağlama, kalanı fonksiyon çağrılarına ve o sırada gelen öteki kesmelere (`millis`, seri port) gider. 2 KB RAM'li bir çipte görev sayısını belirleyen budur.¦**Every task needs a stack.** Of the 140 bytes, 35 go to the frozen context, the rest to function calls and to other interrupts that arrive meanwhile (`millis`, serial port). On a chip with 2 KB of RAM this decides how many tasks fit.»
+- «**Cortex-M3'te** (STM32F103) donanım, kesmeye girerken 8 yazmacı kendisi yığına koyar (R0-R3, R12, LR, PC, xPSR); FreeRTOS yalnız R4-R11'i ekler. Toplam 16 sözcük, 64 bayt.¦**On the Cortex-M3** (STM32F103) the hardware stacks 8 registers by itself when an interrupt starts (R0-R3, R12, LR, PC, xPSR); FreeRTOS only adds R4-R11. That makes 16 words, 64 bytes.»
+- «**Bu örnekte eksik olan:** `delay` boşa döndürerek bekler ve işlemciyi harcar. Gerçek çekirdekte bekleyen görev *Blocked* durumuna geçer ve sıra hiç ona gelmez.¦**What this example lacks:** `delay` waits by spinning and wastes the processor. In a real kernel a waiting task goes into the *Blocked* state and does not get a turn at all.»
+:::end
+
+:::deep «Görev durumları ve ESP32'de FreeRTOS¦Task states, and FreeRTOS on the ESP32»
+:::svg
+<svg viewBox="0 0 760 250"><rect x="300" y="20" width="160" height="56" rx="8" fill="var(--on)" stroke="var(--good)" stroke-width="1.5"/><text x="380" y="45" text-anchor="middle" fill="var(--ink)" font-size="15" font-weight="600">Running</text><text x="380" y="64" text-anchor="middle" fill="var(--dim)" font-size="13">«işlemcide¦on the processor»</text><rect x="60" y="160" width="160" height="56" rx="8" fill="var(--side)" stroke="var(--live)" stroke-width="1.5"/><text x="140" y="185" text-anchor="middle" fill="var(--ink)" font-size="15" font-weight="600">Ready</text><text x="140" y="204" text-anchor="middle" fill="var(--dim)" font-size="13">«sırasını bekler¦waits for its turn»</text><rect x="540" y="160" width="160" height="56" rx="8" fill="var(--side)" stroke="var(--dim)" stroke-width="1.5"/><text x="620" y="185" text-anchor="middle" fill="var(--ink)" font-size="15" font-weight="600">Blocked</text><text x="620" y="204" text-anchor="middle" fill="var(--dim)" font-size="13">«olay ya da süre bekler¦waits for event or time»</text><path d="M150 156 291 61.3" stroke="var(--good)" stroke-width="2.5" fill="none" stroke-linejoin="round"/><path d="M296 58L291 66.8L286 59.3Z" fill="var(--good)"/><text x="204" y="92" text-anchor="end" fill="var(--good)" font-size="14">«sıra geldi¦its turn»</text><path d="M318 80 195 160.7" stroke="var(--accent)" stroke-width="2.5" fill="none" stroke-linejoin="round"/><path d="M190 164L195.1 155.3L200 162.8Z" fill="var(--accent)"/><text x="268" y="142" text-anchor="start" fill="var(--accent)" font-size="14">«kesildi¦interrupted»</text><path d="M464 58 605 152.7" stroke="var(--dim)" stroke-width="2.5" fill="none" stroke-linejoin="round"/><path d="M610 156L600 154.7L605 147.2Z" fill="var(--dim)"/><text x="556" y="92" text-anchor="start" fill="var(--ink)" font-size="14">«beklemeye geçti¦starts to wait»</text><path d="M536 190 230 190" stroke="var(--live)" stroke-width="2.5" fill="none" stroke-linejoin="round"/><path d="M224 190L233 185.5L233 194.5Z" fill="var(--live)"/><text x="380" y="212" text-anchor="middle" fill="var(--ink)" font-size="14">«olay oldu ya da süre doldu¦event came or time is up»</text></svg>
+:::
+
+- «**Running:** işlemcide. Her işlemci çekirdeği (*core*) için en çok bir görev.¦**Running:** on the processor. One task per core at most.»
+- «**Ready:** çalışmaya hazır ama sıra başkasında.¦**Ready:** could run, but somebody else has the turn.»
+- «**Blocked:** bir süreyi ya da bir olayı bekliyor; işlemci harcamaz.¦**Blocked:** waiting for a time or an event; uses no processor time.»
+- «**Suspended** (çizimde yok): `vTaskSuspend` ile kenara alındı; `vTaskResume` çağrılana kadar sıra gelmez.¦**Suspended** (not in the drawing): put aside by `vTaskSuspend`; gets no turn until `vTaskResume` is called.»
+
+«Hazır görevlerden **önceliği en yüksek olan** çalışır; eşit önceliktekiler her tıkta (*tick*) sıra değiştirir. Hiç kimse hazır değilse çekirdeğin kendi *Idle* görevi çalışır. ESP32'nin Arduino paketi (4.0.0) tıkı 1000 Hz'e ayarlar; `setup` ile `loop` da 8192 bayt yığınlı bir görevin içindedir.¦Of the ready tasks the one with the **highest priority** runs; tasks of equal priority change places at every *tick*. If nobody is ready, the *Idle* task of the kernel runs. The Arduino package for the ESP32 (4.0.0) sets the tick to 1000 Hz; `setup` and `loop` also live inside a task, with a stack of 8192 bytes.»
+
+«Bu dersteki ESP32 programlarını yalnız derleyici sınadı (Arduino-ESP32 4.0.0); gerçek kartta denenmediler.¦The ESP32 programs in this lesson were checked by the compiler only (Arduino-ESP32 4.0.0); they were not tried on a real board.»
+
+```
+// ESP32 (Arduino-ESP32 4.0.0)
+const int LED = 2;                            // «kartında LED başka pindeyse değiştir¦change this if the LED of your board is on another pin»
+
+void «isikGorevi¦blinkTask»(void *) {
+  pinMode(LED, OUTPUT);
+  for (;;) {                                  // «görev asla geri dönmez¦a task never returns»
+    digitalWrite(LED, !digitalRead(LED));
+    vTaskDelay(pdMS_TO_TICKS(300));           // «Blocked: işlemci başkasının¦Blocked: the processor is free for others»
+  }
+}
+
+void «sayGorevi¦countTask»(void *) {
+  TickType_t «son¦last» = xTaskGetTickCount();
+  for (int i = 0;; i++) {
+    Serial.printf("%d  core %d\n", i, xPortGetCoreID());
+    vTaskDelayUntil(&«son¦last», pdMS_TO_TICKS(1000));   // «sabit aralık, kayma yok¦fixed interval, no drift»
+  }
+}
+
+void setup() {
+  Serial.begin(115200);
+  // «işlev, ad, yığın (bayt), parametre, öncelik, tutamaç¦function, name, stack (bytes), parameter, priority, handle»
+  xTaskCreate(«isikGorevi¦blinkTask», "blink", 2048, nullptr, 1, nullptr);
+  xTaskCreate(«sayGorevi¦countTask», "count", 4096, nullptr, 2, nullptr);
+}
+
+void loop() { vTaskDelay(portMAX_DELAY); }        // «loop'a iş kalmadı¦nothing left for loop»
+```
+
+:::warn
+«Yığın boyu FreeRTOS'un kendisinde **sözcük**, ESP-IDF'te (ESP32) **bayt** olarak verilir. Başka karttan kod taşırken bu fark dört kat küçük bir yığın demektir.¦The stack size is given in **words** in plain FreeRTOS, but in **bytes** in ESP-IDF (ESP32). When you bring code from another board, this difference means a stack four times too small.»
+:::
+
+«ESP32'de iki işlemci çekirdeği (*core*; RTOS'un çekirdeği değil) vardır (S3'te de iki, C3'te bir); iki görev **gerçekten** aynı anda çalışabilir. Bu yüzden kesmeleri kapatmak ortak veriyi korumaya yetmez; ESP-IDF'in kritik bölgesi ayrıca öteki çekirdeği bekleten bir kilit (*spinlock*) alır.¦The ESP32 has two cores (the S3 too, the C3 only one), so two tasks can **really** run at the same time. Switching interrupts off is therefore not enough to protect shared data; the critical section of ESP-IDF also takes a lock (*spinlock*) that makes the other core wait.»
+:::end
+
+:::deep «Tık: beklemenin ince ayarı¦The tick: the fine print of waiting»
+«Çekirdeğin saati tık tık ilerler. Görevler yalnız tık anlarında uyanır; bu yüzden bütün süreler tıka yuvarlanır.¦The clock of the kernel moves in ticks. Tasks wake up only at a tick, so all times are rounded to ticks.»
+
+:::svg
+<svg viewBox="0 0 760 212"><path d="M170 30 170 42" stroke="var(--dim)" stroke-width="1.5" fill="none" stroke-linejoin="round"/><path d="M181.4 30 181.4 36" stroke="var(--line)" stroke-width="1.5" fill="none" stroke-linejoin="round"/><path d="M192.8 30 192.8 36" stroke="var(--line)" stroke-width="1.5" fill="none" stroke-linejoin="round"/><path d="M204.2 30 204.2 36" stroke="var(--line)" stroke-width="1.5" fill="none" stroke-linejoin="round"/><path d="M215.6 30 215.6 36" stroke="var(--line)" stroke-width="1.5" fill="none" stroke-linejoin="round"/><path d="M227 30 227 36" stroke="var(--line)" stroke-width="1.5" fill="none" stroke-linejoin="round"/><path d="M238.4 30 238.4 36" stroke="var(--line)" stroke-width="1.5" fill="none" stroke-linejoin="round"/><path d="M249.8 30 249.8 36" stroke="var(--line)" stroke-width="1.5" fill="none" stroke-linejoin="round"/><path d="M261.2 30 261.2 36" stroke="var(--line)" stroke-width="1.5" fill="none" stroke-linejoin="round"/><path d="M272.6 30 272.6 36" stroke="var(--line)" stroke-width="1.5" fill="none" stroke-linejoin="round"/><path d="M284 30 284 42" stroke="var(--dim)" stroke-width="1.5" fill="none" stroke-linejoin="round"/><path d="M295.4 30 295.4 36" stroke="var(--line)" stroke-width="1.5" fill="none" stroke-linejoin="round"/><path d="M306.8 30 306.8 36" stroke="var(--line)" stroke-width="1.5" fill="none" stroke-linejoin="round"/><path d="M318.2 30 318.2 36" stroke="var(--line)" stroke-width="1.5" fill="none" stroke-linejoin="round"/><path d="M329.6 30 329.6 36" stroke="var(--line)" stroke-width="1.5" fill="none" stroke-linejoin="round"/><path d="M341 30 341 36" stroke="var(--line)" stroke-width="1.5" fill="none" stroke-linejoin="round"/><path d="M352.4 30 352.4 36" stroke="var(--line)" stroke-width="1.5" fill="none" stroke-linejoin="round"/><path d="M363.8 30 363.8 36" stroke="var(--line)" stroke-width="1.5" fill="none" stroke-linejoin="round"/><path d="M375.2 30 375.2 36" stroke="var(--line)" stroke-width="1.5" fill="none" stroke-linejoin="round"/><path d="M386.6 30 386.6 36" stroke="var(--line)" stroke-width="1.5" fill="none" stroke-linejoin="round"/><path d="M398 30 398 42" stroke="var(--dim)" stroke-width="1.5" fill="none" stroke-linejoin="round"/><path d="M409.4 30 409.4 36" stroke="var(--line)" stroke-width="1.5" fill="none" stroke-linejoin="round"/><path d="M420.8 30 420.8 36" stroke="var(--line)" stroke-width="1.5" fill="none" stroke-linejoin="round"/><path d="M432.2 30 432.2 36" stroke="var(--line)" stroke-width="1.5" fill="none" stroke-linejoin="round"/><path d="M443.6 30 443.6 36" stroke="var(--line)" stroke-width="1.5" fill="none" stroke-linejoin="round"/><path d="M455 30 455 36" stroke="var(--line)" stroke-width="1.5" fill="none" stroke-linejoin="round"/><path d="M466.4 30 466.4 36" stroke="var(--line)" stroke-width="1.5" fill="none" stroke-linejoin="round"/><path d="M477.8 30 477.8 36" stroke="var(--line)" stroke-width="1.5" fill="none" stroke-linejoin="round"/><path d="M489.2 30 489.2 36" stroke="var(--line)" stroke-width="1.5" fill="none" stroke-linejoin="round"/><path d="M500.6 30 500.6 36" stroke="var(--line)" stroke-width="1.5" fill="none" stroke-linejoin="round"/><path d="M512 30 512 42" stroke="var(--dim)" stroke-width="1.5" fill="none" stroke-linejoin="round"/><path d="M523.4 30 523.4 36" stroke="var(--line)" stroke-width="1.5" fill="none" stroke-linejoin="round"/><path d="M534.8 30 534.8 36" stroke="var(--line)" stroke-width="1.5" fill="none" stroke-linejoin="round"/><path d="M546.2 30 546.2 36" stroke="var(--line)" stroke-width="1.5" fill="none" stroke-linejoin="round"/><path d="M557.6 30 557.6 36" stroke="var(--line)" stroke-width="1.5" fill="none" stroke-linejoin="round"/><path d="M569 30 569 36" stroke="var(--line)" stroke-width="1.5" fill="none" stroke-linejoin="round"/><path d="M580.4 30 580.4 36" stroke="var(--line)" stroke-width="1.5" fill="none" stroke-linejoin="round"/><path d="M591.8 30 591.8 36" stroke="var(--line)" stroke-width="1.5" fill="none" stroke-linejoin="round"/><path d="M603.2 30 603.2 36" stroke="var(--line)" stroke-width="1.5" fill="none" stroke-linejoin="round"/><path d="M614.6 30 614.6 36" stroke="var(--line)" stroke-width="1.5" fill="none" stroke-linejoin="round"/><path d="M626 30 626 42" stroke="var(--dim)" stroke-width="1.5" fill="none" stroke-linejoin="round"/><path d="M637.4 30 637.4 36" stroke="var(--line)" stroke-width="1.5" fill="none" stroke-linejoin="round"/><path d="M648.8 30 648.8 36" stroke="var(--line)" stroke-width="1.5" fill="none" stroke-linejoin="round"/><path d="M660.2 30 660.2 36" stroke="var(--line)" stroke-width="1.5" fill="none" stroke-linejoin="round"/><path d="M671.6 30 671.6 36" stroke="var(--line)" stroke-width="1.5" fill="none" stroke-linejoin="round"/><text x="170" y="22" text-anchor="middle" fill="var(--dim)" font-size="13">0</text><text x="284" y="22" text-anchor="middle" fill="var(--dim)" font-size="13">10</text><text x="398" y="22" text-anchor="middle" fill="var(--dim)" font-size="13">20</text><text x="512" y="22" text-anchor="middle" fill="var(--dim)" font-size="13">30</text><text x="626" y="22" text-anchor="middle" fill="var(--dim)" font-size="13">40</text><text x="156" y="40" text-anchor="end" fill="var(--dim)" font-size="13">«tık¦tick»</text><text x="156" y="83" text-anchor="end" fill="var(--ink)" font-size="14">vTaskDelay(10)</text><path d="M170 94 671.6 94" stroke="var(--line)" stroke-width="1.5" fill="none" stroke-linejoin="round"/><rect x="170" y="66" width="34.2" height="28" rx="3" fill="var(--bad)"/><rect x="318.2" y="66" width="34.2" height="28" rx="3" fill="var(--bad)"/><rect x="466.4" y="66" width="34.2" height="28" rx="3" fill="var(--bad)"/><rect x="614.6" y="66" width="34.2" height="28" rx="3" fill="var(--bad)"/><text x="170" y="114" text-anchor="start" fill="var(--bad)" font-size="14">«işten sonra 10 tık bekler¦waits 10 ticks after the work»</text><path d="M318.2 58 318.2 66" stroke="var(--dim)" stroke-width="1.5" fill="none" stroke-linejoin="round"/><path d="M466.4 58 466.4 66" stroke="var(--dim)" stroke-width="1.5" fill="none" stroke-linejoin="round"/><text x="671.6" y="114" text-anchor="end" fill="var(--bad)" font-size="14">«13 tıkta bir¦every 13 ticks»</text><text x="156" y="163" text-anchor="end" fill="var(--ink)" font-size="14">vTaskDelayUntil</text><path d="M170 174 671.6 174" stroke="var(--line)" stroke-width="1.5" fill="none" stroke-linejoin="round"/><rect x="170" y="146" width="34.2" height="28" rx="3" fill="var(--good)"/><rect x="284" y="146" width="34.2" height="28" rx="3" fill="var(--good)"/><rect x="398" y="146" width="34.2" height="28" rx="3" fill="var(--good)"/><rect x="512" y="146" width="34.2" height="28" rx="3" fill="var(--good)"/><rect x="626" y="146" width="34.2" height="28" rx="3" fill="var(--good)"/><text x="170" y="194" text-anchor="start" fill="var(--good)" font-size="14">«10. tıkta kalkar¦wakes at the 10th tick»</text><path d="M284 138 284 146" stroke="var(--dim)" stroke-width="1.5" fill="none" stroke-linejoin="round"/><path d="M398 138 398 146" stroke="var(--dim)" stroke-width="1.5" fill="none" stroke-linejoin="round"/><text x="671.6" y="194" text-anchor="end" fill="var(--good)" font-size="14">«10 tıkta bir¦every 10 ticks»</text></svg>
+:::
+
+- «**`vTaskDelay(n)`**, çağrıldığı andan sayar: işin süresi döneme **eklenir**. 7,4 ms çalışıp `vTaskDelay(100)` diyen görev 1 ms'lik tıkla 107 ms'de bir başlar; bir saatte 2355 tur geri kalır.¦**`vTaskDelay(n)`** counts from the moment of the call: the time of the work is **added** to the period. With a 1 ms tick, a task that works for 7.4 ms and calls `vTaskDelay(100)` starts every 107 ms; in an hour it falls 2355 rounds behind.»
+- «**`vTaskDelayUntil`**, bir önceki uyanma anından sayar: iş ister 2 ms ister 7 ms sürsün, dönem 100 ms kalır. Ölçüm ve denetim görevleri bunu kullanmalıdır.¦**`vTaskDelayUntil`** counts from the previous wake-up: whether the work takes 2 or 7 ms, the period stays 100 ms. Measuring and control tasks should use this one.»
+- «**`vTaskDelay(1)`** 1 ms değil, **en çok** 1 ms bekler: tıkın ortasında çağırırsan yarım milisaniye. En az 1 ms gerekiyorsa 2 yaz.¦**`vTaskDelay(1)`** does not wait 1 ms but **at most** 1 ms: called in the middle of a tick, it waits half a millisecond. If you need 1 ms at least, write 2.»
+
+:::math
+«tur kaybı:   3 600 000/100 − 3 600 000/107 = 36 000 − 33 645 = 2355 tur/saat¦lost rounds:   3,600,000/100 − 3,600,000/107 = 36,000 − 33,645 = 2355 rounds per hour»
+«geçiş bedeli (Uno, 183 saat):    100 Hz: %0,11      1 kHz: %1,1      10 kHz: %11¦cost of switching (Uno, 183 clocks):    100 Hz: 0.11 %      1 kHz: 1.1 %      10 kHz: 11 %»
+:::
+
+«Tık hızı bir seçimdir. FreeRTOS kitabı 100 Hz'i olağan değer sayar, ESP-IDF'in varsayılanı da 100 Hz'tir; ESP32'nin Arduino paketi 1000 Hz kullanır. 100 Hz'te `pdMS_TO_TICKS(5)` **0** verir ve görev hiç beklemez. Tıktan ince zaman gerekiyorsa donanım zamanlayıcısı ve ondan gelen bir haber kullanılır ([kuyruk ve semafor](lesson:09-04-queue)).¦The tick rate is a choice. The FreeRTOS book calls 100 Hz typical, and the default of ESP-IDF is 100 Hz as well; the Arduino package for the ESP32 uses 1000 Hz. At 100 Hz, `pdMS_TO_TICKS(5)` gives **0**, and the task does not wait at all. For times finer than a tick, use a hardware timer and a message from it ([queue and semaphore](lesson:09-04-queue)).»
+:::end
+
+:::deep «Baştan sona örnek: görevlerin RAM bütçesi¦A worked example: the RAM budget of the tasks»
+«Her görev iki parça bellek ister: **yığını** ve çekirdeğin onun için tuttuğu kimlik kartı (TCB: ad, öncelik, durum, yığının ucu). ESP32'de derleyiciye sorduk: kimlik kartı 352 bayt, bir mutex 92 bayt, bir kuyruk 92 bayt ve ayrıca kutuları.¦Every task needs two pieces of memory: its **stack** and the identity card the kernel keeps for it (TCB: name, priority, state, end of the stack). On the ESP32 we asked the compiler: the card has 352 bytes, a mutex 92 bytes, a queue 92 bytes plus its slots.»
+
+| «Görev¦Task» | «Yığın¦Stack» | «Neden bu kadar?¦Why this much?» |
+|---|
+| «LED¦LED» | 2048 | «birkaç çağrı¦a few calls» |
+| «ölçüm¦measuring» | 3072 | «algılayıcı kütüphanesi¦a sensor library» |
+| «yazı (`printf`)¦printing (`printf`)» | 4096 | «biçimli yazı çok yığın ister¦formatted printing needs a lot of stack» |
+| «ağ¦network» | 8192 | «şifreleme derin çağrılar yapar¦encryption makes deep calls» |
+| «**toplam**¦**sum**» | «**17 408**¦**17,408**» | «+ 4 kimlik kartı = 18 816 bayt¦+ 4 cards = 18,816 bytes» |
+
+«Bu sayılar **başlangıç tahminidir**; doğrusunu ölçerek bulursun ([görev yığını](lesson:09-07-stack-watch)). Aynı dört görev, 20 KB RAM'li bir STM32F103'ün belleğini neredeyse tek başına doldurur; çekirdeğin kendi görevlerine ve değişkenlerine yer kalmaz. Orada yığınlar yüzlerce bayta indirilir ya da işler birleştirilir.¦These numbers are **first guesses**; you find the right ones by measuring ([task stacks](lesson:09-07-stack-watch)). The same four tasks would fill the memory of an STM32F103 with 20 KB of RAM almost by themselves; no room is left for the kernel's own tasks and your variables. There the stacks are cut to hundreds of bytes, or jobs are merged.»
+
+| «Bellek nereden gelsin?¦Where does the memory come from?» | «Özelliği¦Property» |
+|---|
+| `heap_1` | «yalnız ayırır, hiç geri vermez; süresi bellidir, parçalanmaz¦only allocates, never frees; predictable, cannot fragment» |
+| `heap_3` | «C'nin `malloc` ve `free` işlevlerini korumalı kullanır¦uses `malloc` and `free` of C, with protection» |
+| `heap_4` | «geri verir ve yan yana boşlukları birleştirir¦frees, and joins neighbouring gaps» |
+| `heap_5` | «`heap_4` gibi, birden çok bellek bölgesiyle¦like `heap_4`, with several regions of memory» |
+| `xTaskCreateStatic` | «hiç yığın belleği (*heap*) kullanmaz; her şey derlerken bellidir¦uses no heap at all; everything is known when compiling» |
+
+«ESP-IDF bu `heap_…` dosyalarının hiçbirini kullanmaz; ESP32'de *heap*'i kendi ayırıcısı dağıtır, `xTaskCreate` de oradan alır.¦ESP-IDF uses none of these `heap_…` files; on the ESP32 its own allocator hands out the heap, and `xTaskCreate` takes from there.»
+
+```
+// ESP32 (Arduino-ESP32 4.0.0)
+StackType_t «yigin¦stackMemory»[2048];                       // «yer derlerken ayrılır: sığmazsa derleyici söyler¦reserved when compiling: if it does not fit, the compiler tells you»
+StaticTask_t «kimlik¦card»;
+
+void «isik¦blinkTask»(void *) {
+  pinMode(2, OUTPUT);
+  for (;;) { digitalWrite(2, !digitalRead(2)); vTaskDelay(pdMS_TO_TICKS(300)); }
+}
+
+void setup() {
+  xTaskCreateStatic(«isik¦blinkTask», "blink", sizeof(«yigin¦stackMemory»), nullptr, 1, «yigin¦stackMemory», &«kimlik¦card»);
+}
+
+void loop() { vTaskDelay(portMAX_DELAY); }
+```
+
+«`sizeof` burada doğrudur, çünkü ESP32 yığını bayt sayar. Sözcük sayan bir kartta eleman sayısını ver: `sizeof(yigin) / sizeof(yigin[0])`; yoksa çekirdek yığının dört katını kullanabileceğini sanır.¦`sizeof` is right here because the ESP32 counts the stack in bytes. On a board that counts words, give the number of elements: `sizeof(stackMemory) / sizeof(stackMemory[0])`; otherwise the kernel believes the stack is four times as large as it is.»
+
+«Uzun yıllar kapanmadan çalışacak cihazda bütün görevleri, kuyrukları ve kilitleri açılışta kur ve bir daha silme. O zaman “bir gün bellek yetmedi” hatası ancak ilk saniyede çıkabilir.¦In a device that must run for years, create all tasks, queues and locks at the start and never delete them. Then the fault “one day there was not enough memory” can only show up in the first second.»
+
+- «**Başka kartlar:** RP2040'ın yaygın Arduino paketinde menüden *FreeRTOS SMP* seçilir ve `#include <FreeRTOS.h>` yazılır; `loop` 0., `loop1` 1. çekirdekte kalır. Aynı kütüphaneyi hep tek görevden çağır; çoğu, kesintili çalışma için yazılmamıştır.¦**Other boards:** in the common Arduino package for the RP2040 you choose *FreeRTOS SMP* in the menu and write `#include <FreeRTOS.h>`; `loop` stays on core 0, `loop1` on core 1. Call a library from one task only; most were not written for preemption.»
+:::end
+
+:::deep «Alıştırmalar ve yanıtları¦Exercises and answers»
+«**Orta.** Bir görev 12 ms çalışıp `vTaskDelay(pdMS_TO_TICKS(50))` diyor (tık 1 ms). Saniyede kaç kez çalışır? Tam 20 kez çalışması için ne yazmalısın?¦**Medium.** A task works for 12 ms and then calls `vTaskDelay(pdMS_TO_TICKS(50))` (tick 1 ms). How often does it run per second? What do you write to make it run exactly 20 times?»
+
+«*Yanıt:* Dönem 12 + 50 = 62 ms, yani saniyede yaklaşık 16 kez. `50 − 12 = 38` yazmak ilk bakışta düzeltir ama işin süresi değişince yine kayar. Doğrusu `vTaskDelayUntil(&son, pdMS_TO_TICKS(50))`'dir.¦*Answer:* The period is 12 + 50 = 62 ms, so about 16 times per second. Writing `50 − 12 = 38` seems to fix it, but it drifts again as soon as the work takes longer or shorter. The right line is `vTaskDelayUntil(&last, pdMS_TO_TICKS(50))`.»
+
+«**Zor.** Bu dersteki küçük çekirdekte bekleyen görev, sırası geldikçe boşuna döner. Ona *Blocked* durumu ekle: `uyu(ms)` diyen göreve süresi dolana kadar sıra gelmesin.¦**Hard.** In the tiny kernel of this lesson, a waiting task spins uselessly whenever its turn comes. Give it a *Blocked* state: a task that calls `sleepMs(ms)` gets no turn until its time is over.»
+
+```
+volatile unsigned int «bekle¦waiting»[3];                   // «kalan uyku, ms; 0: hazır¦sleep left, in ms; 0: ready»
+
+void «uyu¦sleepMs»(unsigned int ms) {                       // «gorevA ve gorevB içinde delay yerine¦instead of delay in taskA and taskB»
+  noInterrupts(); «bekle¦waiting»[«calisan¦running»] = ms; interrupts();
+  while («bekle¦waiting»[«calisan¦running»]) {}                        // «sıradaki tıkta işlemci zaten alınır¦the processor is taken away at the next tick»
+}
+
+// «ISR içinde, sırayı seçen tek satırın yerine¦in the ISR, in place of the one line that chooses»
+for (uint8_t i = 1; i < 3; i++) if («bekle¦waiting»[i]) «bekle¦waiting»[i]--;
+do «calisan¦running» = «calisan¦running» == 2 ? 0 : «calisan¦running» + 1;
+while («bekle¦waiting»[«calisan¦running»]);                            // «loop (0) hiç uyumaz: boşta kalan sıra onundur¦loop (0) never sleeps: it gets every free turn»
+```
+
+«*Yanıt:* Benzeticide denedik ve `loop` içinde boş dönen turları saydık: `delay` ile saniyede 95 000, `uyu` ile 281 500. İşlemcinin üçte ikisi bekleyen iki göreve gidiyormuş. A ve B yine aynı sayıda çalıştı. Gerçek çekirdeklerde de böyle bir “hep hazır” görev vardır: adı *Idle*.¦*Answer:* We tried it in the simulator and counted the empty rounds of `loop`: 95,000 per second with `delay`, 281,500 with `sleepMs`. Two thirds of the processor had gone to the two waiting tasks. A and B ran just as often as before. Real kernels have such an “always ready” task too: its name is *Idle*.»
+:::end
+
+:::sources
+- FreeRTOS, *Mastering the FreeRTOS Real Time Kernel*, «bölüm 4.3, 4.6, 4.7, 4.12¦sections 4.3, 4.6, 4.7, 4.12» <https://github.com/FreeRTOS/FreeRTOS-Kernel-Book/blob/main/ch04.md>
+- FreeRTOS, *FreeRTOS-Kernel*, portable/GCC/ATMega323/port.c («portSAVE_CONTEXT¦portSAVE_CONTEXT») <https://github.com/FreeRTOS/FreeRTOS-Kernel/blob/main/portable/GCC/ATMega323/port.c>
+- FreeRTOS, *FreeRTOS-Kernel*, portable/GCC/ARM_CM3/port.c («pxPortInitialiseStack, xPortPendSVHandler¦pxPortInitialiseStack, xPortPendSVHandler») <https://github.com/FreeRTOS/FreeRTOS-Kernel/blob/main/portable/GCC/ARM_CM3/port.c>
+- Espressif, *ESP-IDF Programming Guide*, "FreeRTOS (IDF)" («SMP, görev oluşturma, kritik bölge¦SMP, creating tasks, critical sections») <https://docs.espressif.com/projects/esp-idf/en/stable/esp32/api-reference/system/freertos_idf.html>
+- Espressif, *arduino-esp32 4.0.0*, cores/esp32/main.cpp («loop görevinin yığını¦stack of the loop task») <https://github.com/espressif/arduino-esp32/blob/master/cores/esp32/main.cpp>
+- Microchip, *ATmega48A/PA/88A/PA/168A/PA/328/P Data Sheet*, DS40002061B, «bölüm 7.7.1 "Interrupt Response Time" ve "Instruction Set Summary"¦section 7.7.1 "Interrupt Response Time" and "Instruction Set Summary"» <https://ww1.microchip.com/downloads/en/DeviceDoc/ATmega48A-PA-88A-PA-168A-PA-328-P-DS-DS40002061B.pdf>
+- FreeRTOS, *Mastering the FreeRTOS Real Time Kernel*, «bölüm 3.2 "Example Memory Allocation Schemes" ve 3.4 "Using Static Memory Allocation"¦sections 3.2 "Example Memory Allocation Schemes" and 3.4 "Using Static Memory Allocation"» <https://github.com/FreeRTOS/FreeRTOS-Kernel-Book/blob/main/ch03.md>
+- Espressif, *ESP-IDF Programming Guide*, "FreeRTOS Overview" ("FreeRTOS Heap") <https://docs.espressif.com/projects/esp-idf/en/stable/esp32/api-reference/system/freertos.html>
+- Espressif, *ESP-IDF Programming Guide*, "Project Configuration" (CONFIG_FREERTOS_HZ) <https://docs.espressif.com/projects/esp-idf/en/stable/esp32/api-reference/kconfig-reference.html>
+- Earle F. Philhower, *Arduino-Pico documentation*, "FreeRTOS SMP" <https://arduino-pico.readthedocs.io/en/latest/freertos.html>
+- STMicroelectronics, *STM32F103x8/xB Datasheet*, DS5319, «"Embedded SRAM"¦"Embedded SRAM"» <https://www.st.com/resource/en/datasheet/stm32f103c8.pdf>
+:::

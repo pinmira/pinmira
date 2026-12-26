@@ -1,0 +1,247 @@
+track: projects
+title: «Sera 2: devre ve pin planı¦Greenhouse 2: circuit and pin plan»
+goal: «Hangi parçanın hangi pine neden gittiğini yazar ve kart açılırken bile pompanın kapalı kalmasını sağlarsın.¦You write down which part goes to which pin and why, and keep the pump off even while the board starts.»
+minutes: 17
+words: «Pin planı¦Pin plan» = «Her pinin işi ve gerekçesi; koddan önce yapılan liste¦The job of every pin with a reason; a list made before the code»; MOSFET = «Küçük bir pin akımıyla büyük akımı açıp kapatan elektronik anahtar¦An electronic switch: a tiny pin current turns a big one on and off»; «Pull-down¦Pull-down» = «Boştaki hattı GND'ye çeken direnç; böylece “kapalı” kalır¦A resistor that pulls an open line to GND, so that it stays “off”»
+---
+«Taşınırken önce evin planını çizer, sonra eşyaları yerleştirirsin. Pinler de öyle: önce **plan**, sonra tel. Dört pin yetiyor; ama her birinin nedeni yazılı olmalı ki altı ay sonra kimse “bunu neden buraya koymuşlar?” demesin.¦When you move house you first draw a plan and then place the furniture. Pins are the same: first the **plan**, then the wires. Four pins are enough, but each needs a written reason, so that in six months nobody asks “why is this here?”.»
+
+:::svg
+<svg viewBox="0 0 760 300"><rect x="300" y="24" width="160" height="236" rx="12" fill="var(--on)" stroke="var(--accent)" stroke-width="2"/><text x="380" y="148" text-anchor="middle" font-size="16" font-weight="600" fill="var(--ink)">Uno</text><g fill="var(--side)" stroke="var(--line)"><rect x="16" y="36" width="170" height="72" rx="9"/><rect x="16" y="170" width="170" height="72" rx="9"/><rect x="560" y="36" width="184" height="72" rx="9"/><rect x="560" y="140" width="184" height="104" rx="9"/></g><g font-size="15" fill="var(--ink)" text-anchor="middle"><text x="101" y="68">«Nem algılayıcısı¦Moisture sensor»</text><text x="101" y="202">«Düğme¦Button»</text><text x="652" y="68">«Durum ışığı¦Status lamp»</text><text x="652" y="172">MOSFET</text><text x="652" y="196">«Pompa¦Pump»</text></g><g font-size="13" fill="var(--dim)" text-anchor="middle"><text x="101" y="90">0–3 V</text><text x="101" y="224">«basılınca GND¦GND when pressed»</text><text x="652" y="90">«kartın üstünde¦on the board»</text><text x="652" y="224">«kendi 5 V'u ile¦with its own 5 V»</text></g><g stroke-width="3" fill="none"><path d="M188 72H298" stroke="var(--live)"/><path d="M188 206H298" stroke="var(--good)"/><path d="M462 72H558" stroke="var(--dim)"/><path d="M462 192H558" stroke="var(--bad)"/></g><g font-size="15" fill="var(--ink)" font-weight="600"><text x="312" y="77">A0</text><text x="312" y="211">D2</text><text x="448" y="77" text-anchor="end">D13</text><text x="448" y="197" text-anchor="end">D8</text></g><path d="M380 262V280H652V246M101 244V280H380" stroke="var(--dim)" stroke-width="2" stroke-dasharray="6 4" fill="none"/><text x="516" y="295" text-anchor="middle" font-size="13" fill="var(--dim)">«ortak GND¦common GND»</text></svg>
+:::
+
+| Pin | «İş¦Job» | «Neden bu pin?¦Why this pin?» |
+|---|
+| A0 | «nem algılayıcısı¦moisture sensor» | «analog okur; I2C pinleri (A4, A5) ekran için boş kalır¦reads analog; the I2C pins (A4, A5) stay free for a display» |
+| D2 | «düğme¦button» | «dış kesme pinidir; uykudan da uyandırabilir¦external interrupt pin; can also wake from sleep» |
+| D8 | «pompa¦pump» | «açılışta bir şey yapmaz; seri port (0, 1) ve kart LED'i (13) değildir¦does nothing at the start; not the serial port (0, 1), not the board LED (13)» |
+| D13 | «durum ışığı¦status lamp» | «LED zaten kartta; reset sırasında yanıp sönmesi zararsızdır¦the LED is on the board already; its flicker at a reset is harmless» |
+
+:::warn
+«Pompayı D13'e bağlama! RESET düğmesine her basışta, çoğu zaman bilgisayar seri portu açınca da önyükleyici D13'teki LED'i yakıp söndürür; pompa da kendi kendine çalışırdı. Bir pini seçerken “açılırken ne yapıyor?” diye sor.¦Do not put the pump on D13! At every press of RESET, and usually also when the computer opens the serial port, the bootloader blinks the LED on D13, and the pump would run by itself. When you choose a pin, ask “what does it do while the board starts?”.»
+:::
+
+«Pompayı neden bir anahtar sürer? Yanıtı [transistörle motor sürme](lesson:03-07-transistor-motor) dersinde. Boştaki pin neden dirence ihtiyaç duyar? O da [pull-up ve pull-down](lesson:03-04-pull-resistors) dersinde.¦Why a switch drives the pump is in [driving a motor with a transistor](lesson:03-07-transistor-motor), why an open pin needs a resistor in [pull-up and pull-down](lesson:03-04-pull-resistors).»
+
+## «Sürüm 0.2: önce devreyi dene¦Version 0.2: try the circuit first»
+«Karar vermeyi henüz eklemiyoruz. Program yalnız kablolamayı sınar: algılayıcı değişiyor mu, düğme görülüyor mu, pompa dönüyor mu? Pompa ancak **D2** basılıyken ve en çok 3 saniye çalışır (istek G3).¦No decisions yet. The program only tests the wiring: does the sensor change, is the button seen, does the pump turn? The pump runs only while **D2** is held, and never longer than 3 seconds (requirement G3).»
+
+:::run A0 D2
+// «Sera 0.2: pin planı, güvenli açılış, devre denemesi¦Greenhouse 0.2: pin plan, safe start, wiring test»
+// «---- 1. PIN PLANI ----¦---- 1. PIN PLAN ----»
+const byte SENSOR = A0, BUTTON = 2, PUMP = 8, LAMP = 13;
+
+// «---- 2. AYARLAR ----¦---- 2. SETTINGS ----»
+const int LOWEST_RAW = 100, HIGHEST_RAW = 700;
+const unsigned long SHOT_MS = 3000;               // G3
+
+void setup() {
+  digitalWrite(PUMP, LOW);                        // «güvenli durum her şeyden önce¦safe state before anything else»
+  pinMode(PUMP, OUTPUT);
+  pinMode(LAMP, OUTPUT);
+  pinMode(BUTTON, INPUT_PULLUP);
+  Serial.begin(115200);
+  Serial.println(F("«Sera 0.2 - devre denemesi. D2 = pompa¦Greenhouse 0.2 - wiring test. D2 = pump»"));
+}
+
+void loop() {
+  static unsigned long pressedAt = 0, lastReport = 0;
+  static bool buttonBefore = false, tooLong = false;
+  unsigned long now = millis();
+
+  bool button = digitalRead(BUTTON) == LOW;       // «pull-up: basılı = LOW¦pull-up: pressed = LOW»
+  if (button && !buttonBefore) { pressedAt = now; tooLong = false; }
+  if (button && now - pressedAt >= SHOT_MS) tooLong = true;
+  buttonBefore = button;
+
+  bool pump = button && !tooLong;
+  digitalWrite(PUMP, pump);
+  digitalWrite(LAMP, pump);
+
+  if (now - lastReport >= 1000) {
+    lastReport = now;
+    int raw = analogRead(SENSOR);
+    Serial.print(F("A0 = "));
+    Serial.print(raw);
+    Serial.print(raw < LOWEST_RAW || raw > HIGHEST_RAW ? F(" «(tel?)¦(wire?)»") : F(" «(olur)¦(fine)»"));
+    Serial.print(button ? F(" | D2 «basili¦pressed»") : F(" | D2 «serbest¦open»"));
+    Serial.println(pump ? F(" | D8 «ACIK¦ON»") : F(" | D8 «kapali¦off»"));
+  }
+}
+:::
+
+«Gerçek devrede sıra şöyledir: önce yalnız algılayıcı, sonra düğme, sonra **pompasız** MOSFET (yerine bir LED ve direnç), en son su ile pompa. Her adımda tek yeni parça.¦With a real circuit the order is: first the sensor alone, then the button, then the MOSFET **without** the pump (an LED and a resistor instead), and last the pump with water. One new part in each step.»
+
+:::task
+«Pin planına beşinci bir satır ekle: su bidonundaki şamandıra anahtarı (su bitince açılır). Hangi pin, hangi yön, iç direnç gerekir mi? Tel koparsa program “su var” mı der, “su yok” mu? Hangisi güvenli?¦Add a fifth line to the plan: a float switch in the water can that opens when the water is gone. Which pin, which direction, does it need the pull-up? If its wire breaks, does the program believe “water” or “no water”? Which one is safe?»
+:::
+
+:::quiz «`digitalWrite(PUMP, LOW)` neden `pinMode(PUMP, OUTPUT)` satırından önce?¦Why does `digitalWrite(PUMP, LOW)` come before `pinMode(PUMP, OUTPUT)`?»
+- [x] «Pin çıkış olduğu anda düzeyi zaten LOW olsun diye¦So that the level is already LOW at the moment the pin becomes an output» => «Evet. Uno'da reset sonrası düzey zaten LOW'dur; ama LOW ile çeken bir röleye önce HIGH yazmazsan röle bir an çeker. Önce düzey, sonra yön: alışkanlık her devrede korur.¦Yes. On the Uno the level is LOW after a reset anyway; but a relay that pulls in on LOW clicks for a moment unless you write HIGH first. Level first, direction second: the habit protects you in every circuit.»
+- [ ] «Alfabetik sıra¦Alphabetical order» => «Sıra davranışı değiştirir; süs değildir.¦The order changes what happens; it is not decoration.»
+- [ ] «`pinMode` pini her zaman LOW yapar, sıra önemsizdir.¦`pinMode` always makes the pin LOW, the order does not matter.» => «`pinMode` yalnız yönü değiştirir; düzeyi daha önce yazılan değer belirler.¦`pinMode` changes only the direction; the level comes from what was written before.»
+:::
+
+:::quiz «Pompayı neden doğrudan D8'e bağlamıyoruz?¦Why do we not connect the pump straight to D8?»
+- [ ] «D8 yalnız giriş olabilir.¦D8 can only be an input.» => «D8 çıkış olabilir; sorun akımdır.¦D8 can be an output; the problem is the current.»
+- [x] «Pompa bir pinin verebileceğinden çok daha fazla akım çeker.¦The pump draws far more current than a pin can give.» => «Doğru. Pin yalnız MOSFET'e “aç” der; akım ayrı kaynaktan gelir.¦Right. The pin only tells the MOSFET “on”; the current comes from another supply.»
+- [ ] «Pompa çok yavaştır.¦The pump is too slow.» => «Hızın bununla ilgisi yok.¦Speed has nothing to do with it.»
+:::
+
+:::quiz «RESET'e bastın. Önyükleyici bir iki saniye yeni bir program bekliyor, seninki daha başlamadı. Bu sürede pompaya “kapalı” diyen nedir?¦You have just pressed RESET. For a second or two the bootloader waits for a new program, and yours has not started yet. What tells the pump “off” during that time?»
+- [ ] «setup içindeki digitalWrite(PUMP, LOW)¦The digitalWrite(PUMP, LOW) in setup» => «O satır henüz çalışmadı; program başlamadan yazılım hiçbir şey koruyamaz.¦That line has not run yet; software protects nothing before it starts.»
+- [x] «MOSFET'in kapısını GND'ye çeken 10 kΩ direnç¦The 10 kΩ resistor that pulls the gate of the MOSFET to GND» => «Doğru. D8 o sırada giriştir, yani boştadır. Hattı yalnız direnç tutar.¦Right. D8 is an input then, that is, open. Only the resistor holds the line.»
+- [ ] «Hiçbir şey; pinler açılışta zaten LOW verir.¦Nothing; pins give LOW at the start anyway.» => «Pinler açılışta bir şey vermez, yalnız dinler. Boştaki kapı her değeri alabilir.¦At the start pins give nothing; they only listen. An open gate can take any value.»
+:::
+
+## «Sık yapılan hatalar¦Common mistakes»
+| «Ne görüyorsun?¦What do you see?» | «Neden?¦Why?» | «Çare¦Cure» |
+|---|
+| «Işık yanıyor ama pompa dönmüyor.¦The lamp is on, but the pump does not turn.» | «Pompa kaynağının GND'si Uno'nun GND'sine bağlı değil.¦The GND of the pump supply is not joined to the GND of the Uno.» | «İki GND'yi birleştir.¦Join the two GNDs.» |
+| «Pompa kalkınca kart yeniden başlıyor.¦The board restarts when the pump starts.» | «Pompa kartın 5V pininden besleniyor; kalkış akımı gerilimi çökertiyor.¦The pump is fed from the 5V pin; its starting current pulls the voltage down.» | «Pompaya ayrı kaynak ver.¦Give the pump a supply of its own.» |
+| «Pompa, sen RESET'e basınca bir an dönüyor.¦The pump turns for a moment when you press RESET.» | «Kapıdaki 10 kΩ yok ya da pompa D13'te.¦The 10 kΩ at the gate is missing, or the pump is on D13.» | «Direnci koy, pin planına uy.¦Add the resistor and keep to the pin plan.» |
+| «Tel çekilince sayı rastgele oynuyor.¦With the wire pulled, the number jumps at random.» | «A0 havada kalıyor.¦A0 is floating.» | «A0 ile GND arasına 1 MΩ.¦1 MΩ between A0 and GND.» |
+
+## «Kısaca¦In short»
+- «Önce pin planı: hangi parça, hangi pin, **neden**.¦The pin plan comes first: which part, which pin, and **why**.»
+- «Pin emir verir, MOSFET akımı taşır, pompanın kaynağı ayrıdır, GND ortaktır.¦The pin gives the order, the MOSFET carries the current, the pump has its own supply, the GND is common.»
+- «Kart açılırken pompayı kapalı tutan şey bir dirençtir.¦What keeps the pump off during the start is a resistor.»
+- «Devreyi adım adım kur: her adımda tek yeni parça.¦Build the circuit step by step, one new part at a time.»
+
+:::deep «Pompa katı: dört parçanın hesabı¦The pump stage: four parts calculated»
+:::svg
+<svg viewBox="0 0 760 330"><g stroke="var(--ink)" stroke-width="2.5" fill="none"><path d="M90 196H170"/><path d="M250 196H380"/><path d="M300 196V222"/><path d="M300 272V300"/><path d="M400 170V222"/><path d="M400 180H440V60"/><path d="M400 212H440V300"/><path d="M440 60V34H560"/><path d="M440 150H560V126"/><path d="M560 74V34"/><path d="M380 172V220" stroke="var(--accent)" stroke-width="4"/></g><g fill="var(--on)" stroke="var(--accent)" stroke-width="2"><rect x="170" y="182" width="80" height="28" rx="4"/><rect x="286" y="222" width="28" height="50" rx="4"/></g><circle cx="440" cy="92" r="26" fill="var(--on)" stroke="var(--ink)" stroke-width="2.5"/><text x="440" y="98" text-anchor="middle" font-size="16" font-weight="600" fill="var(--ink)">M</text><path d="M544 126L560 98L576 126Z" fill="none" stroke="var(--bad)" stroke-width="2.5"/><path d="M544 98H576" stroke="var(--bad)" stroke-width="3"/><path d="M560 98V74" stroke="var(--ink)" stroke-width="2.5"/><g stroke="var(--dim)" stroke-width="2.5" fill="none"><path d="M284 300H316M290 307H310M296 314H304"/><path d="M424 300H456M430 307H450M436 314H444"/></g><g font-size="15" fill="var(--ink)"><text x="84" y="201" text-anchor="end">D8</text><text x="210" y="172" text-anchor="middle">R1 330 Ω</text><text x="326" y="252">R2 10 kΩ</text><text x="460" y="214">MOSFET</text><text x="590" y="116">«D: serbest geçiş diyodu¦D: flyback diode»</text><text x="576" y="39">«5 V, ayrı kaynak¦5 V, separate supply»</text><text x="398" y="96" text-anchor="end">«pompa¦pump»</text></g></svg>
+:::
+
+- «**R1, kapıya akan akımı sınırlar.** MOSFET'in kapısı küçük bir kondansatördür; ilk anda kısa devre gibidir. Pin 40 mA'i hiçbir zaman, 20 mA'i sürekli geçmemeli:¦**R1 limits the current into the gate.** The gate of a MOSFET is a small capacitor and looks like a short at first. A pin must never pass 40 mA, nor 20 mA for long:»
+
+:::math
+I = 5 V / 330 Ω = 15 mA        t_«aç¦on» ≈ Q_g / I = 20 nC / 15 mA ≈ «1,3¦1.3» µs   (Q_g «örnek¦example»)
+:::
+
+- «**R2, kart açılırken pompayı kapalı tutar.** Reset ve önyükleyici sırasında D8 giriştir, yani boştadır. Yazılım henüz çalışmıyor; “kapalı” diyen tek şey bu dirençtir. Pinin kaçağı en çok 1 µA'dir: 10 kΩ üstünde 10 mV, kapıyı açmaz.¦**R2 keeps the pump off while the board starts.** During reset and in the bootloader D8 is an input, that is, open. No software runs yet; this resistor is the only thing that says “off”. The leakage of the pin is at most 1 µA: 10 mV across 10 kΩ, too little to open the gate.»
+- «**MOSFET “mantık düzeyi” olmalı.** Eşik gerilimine (V_GS(th)) değil, R_DS(on)'un **4,5 V** kapı gerilimiyle verildiği satıra bak. 0,3 A'lik pompada 50 mΩ ile ısı: 0,3² × 0,05 = 4,5 mW; soğutucu gerekmez. Bacakların (G, D, S) sırası türden türe değişir: veri sayfasındaki çizime bak.¦**The MOSFET must be a “logic level” type.** Do not look at the threshold V_GS(th) but at the line that gives R_DS(on) for a gate voltage of **4.5 V**. For a pump of 0.3 A and 50 mΩ the heat is 0.3² × 0.05 = 4.5 mW; no heat sink needed. The order of the legs (G, D, S) differs from type to type: look at the drawing in the data sheet.»
+- «**Diyot şarttır.** Motor bir bobindir; akım bir anda kesilemez. Yol bulamazsa gerilimi yükseltir:¦**The diode is a must.** A motor is a coil, and its current cannot stop at once. Without a path it raises the voltage:»
+
+:::math
+V = L × ΔI / Δt = 1 mH × «0,3¦0.3» A / 1 µs = 300 V   («L ve Δt örnektir¦L and Δt are examples»)
+:::
+
+«Diyotla bu gerilim beslemenin yaklaşık 0,7 V üstünde kalır; enerji (½LI² = 45 µJ) motorun kendi direncinde ısıya döner.¦With the diode the voltage stays about 0.7 V above the supply, and the energy (½LI² = 45 µJ) turns into heat in the resistance of the motor.»
+:::end
+
+:::deep «Algılayıcı hattı ve suyun yanında elektrik¦The sensor line, and electricity next to water»
+«Ucuz sığasal algılayıcının içinde 3,3 V'luk bir düzenleyici, yaklaşık 1,5 MHz'lik bir osilatör ve bir tepe dedektörü vardır; çıkış 0–3 V arasındadır. Ölçtüğü şey toprağın elektriksel geçirgenliğidir; su bunu artırır. Ama sıkışma, tuz ve gözeneklilik de değiştirir: ayar **kendi** toprağında yapılır.¦A cheap capacitive sensor holds a 3.3 V regulator, an oscillator of about 1.5 MHz and a peak detector; its output is between 0 and 3 V. It measures the permittivity of the soil, which water raises. Compaction, salt and porosity change it as well: calibrate in **your own** soil.»
+
+«**A0 ile GND arasına 1 MΩ koy.** İki işi görür:¦**Put 1 MΩ between A0 and GND.** It does two jobs:»
+
+- «Tel koparsa A0 boşta kalmaz, 0 V'a yakın bir değere iner: program “olanaksız” görür (G5). Teli gerçekten çekip dene: ham sayı 100'ün altına inmeli. Pinin kaçağı en kötü durumda (1 µA) 1 MΩ üstünde 1 V yapar; olağan kaçak bunun çok altındadır.¦If the wire breaks, A0 does not float but falls close to 0 V: the program sees “impossible” (G5). Really pull the wire and try: the raw number must drop below 100. In the worst case the leakage of the pin (1 µA) makes 1 V across 1 MΩ; normally it is far smaller.»
+- «Tepe dedektörünün boşalma yolunu tamamlar. İncelenen bazı partilerde karttaki direncin GND bağlantısı **unutulmuştu**; böyle bir algılayıcı ıslandıktan sonra kurumayı çok geç gösterir.¦It completes the discharge path of the peak detector. In some batches that were examined the GND connection of the resistor on the sensor board was **missing**; such a sensor is very slow to show that the soil has dried.»
+
+| «Akım bütçesi¦Current budget» | «Tipik¦Typical» | «Kaynak¦From» |
+|---|
+| «Uno ve algılayıcı¦Uno and sensor» | «100 mA'in altında (ölç!)¦below 100 mA (measure!)» | USB / 5 V |
+| «Pompa, dönerken¦Pump, running» | «0,3 A (örnek)¦0.3 A (example)» | «ayrı 5 V¦separate 5 V» |
+| «Pompa, kalkarken ya da sıkışınca¦Pump, starting or blocked» | «birkaç kat fazla¦several times more» | «kaynağı ve sigortayı buna göre seç¦choose supply and fuse for this» |
+
+:::warn
+«Su ile elektrik yan yanaysa: yalnız 12 V ve altı, belgeli bir adaptör; kart ve bağlantılar bidondan **yukarıda**; kablo karta varmadan önce aşağı doğru bir damlama kıvrımı yapsın. **Hortumun ucu bidondaki su düzeyinden yukarıda** bitsin; altında kalırsa pompa dursa bile su kendi kendine akmayı sürdürür (sifon). Suya, pompaya ya da tellere dokunmadan önce adaptörü prizden çek. Bidonda, sızsa bile zarar vermeyecek kadar su olsun: bu, bütün yazılım bozulsa bile çalışan korumadır.¦Where water meets electricity: only 12 V or less from a certified adapter; board and connectors **above** the can; a drip loop in every cable before it reaches the board. **The hose must end above the water level in the can**; if it ends below, water goes on flowing by itself after the pump has stopped (a siphon). Pull the adapter out of the socket before you touch water, pump or wires. And only as much water in the can as could leak without damage: this protection works even if all software fails.»
+:::
+:::end
+
+:::deep «İlk açılış: ne ölçmelisin, kaç volt beklemelisin?¦First power-up: what to measure, and how many volts to expect»
+«Bir devre ilk kez açılırken “çalıştı mı?” diye bakmak yetmez. Her noktada **önce beklediğin gerilimi hesapla**, sonra ölç. Beklemediğin ilk sayı, hatanın yeridir. (Ölçü aleti: [breadboard ve ölçü aleti](lesson:03-03-breadboard-meter).)¦When a circuit gets power for the first time, “does it work?” is not enough. At every point **first calculate the voltage you expect**, then measure. The first number you did not expect marks the place of the fault. (The meter: [breadboard and meter](lesson:03-03-breadboard-meter).)»
+
+:::svg
+<svg viewBox="0 0 760 232">
+<g fill="var(--side)" stroke="var(--line)" stroke-width="2"><rect x="16" y="70" width="128" height="60" rx="9"/><rect x="440" y="70" width="70" height="60" rx="9"/><rect x="600" y="70" width="144" height="60" rx="9"/></g><rect x="230" y="50" width="130" height="100" rx="10" fill="var(--on)" stroke="var(--accent)" stroke-width="2"/>
+<g fill="var(--ink)" font-size="15" text-anchor="middle"><text x="80" y="105">«algılayıcı¦sensor»</text><text x="295" y="105" font-weight="600">Uno</text><text x="475" y="97">R1</text><text x="475" y="116">330 Ω</text><text x="672" y="97">MOSFET</text><text x="672" y="116">«ve pompa¦and pump»</text></g>
+<g stroke="var(--dim)" stroke-width="3" fill="none"><path d="M144 100H230"/><path d="M360 100H440"/><path d="M510 100H600"/><path d="M555 100V172"/><path d="M672 70V40"/></g><rect x="546" y="150" width="18" height="36" rx="3" fill="var(--on)" stroke="var(--accent)" stroke-width="2"/><path d="M543 194H567M548 200H562" stroke="var(--dim)" stroke-width="2.5"/><path d="M555 186V194" stroke="var(--dim)" stroke-width="3"/><text x="576" y="174" fill="var(--ink)" font-size="14">R2 10 kΩ</text>
+<g fill="var(--live)"><circle cx="295" cy="34" r="12"/><circle cx="187" cy="100" r="12"/><circle cx="400" cy="100" r="12"/><circle cx="555" cy="100" r="12"/><circle cx="672" cy="34" r="12"/></g>
+<g fill="var(--accent-ink)" font-size="14" font-weight="700" text-anchor="middle"><text x="295" y="39">1</text><text x="187" y="105">2</text><text x="400" y="105">3</text><text x="555" y="105">4</text><text x="672" y="39">5</text></g>
+<text x="295" y="222" text-anchor="middle" fill="var(--dim)" font-size="14">«Kara ucu hep ortak GND'de tut, kırmızı ucu 1'den 5'e gezdir.¦Keep the black probe on the common GND and move the red one from 1 to 5.»</text>
+</svg>
+:::
+
+| | «Nokta¦Point» | «Beklenen¦Expected» | «Değilse¦If not» |
+|---|
+| 1 | «kartın 5V pini¦the 5V pin of the board» | «4,5 – 5,25 V¦4.5–5.25 V» | «kısa devre ya da zayıf kaynak: hemen kapat¦short circuit or weak supply: switch off at once» |
+| 2 | «A0, kuru toprak / ıslak toprak¦A0, dry soil / wet soil» | «2,73 V / 1,27 V¦2.73 V / 1.27 V» | «algılayıcının besleme ve GND telleri¦supply and GND wires of the sensor» |
+| 2 | «A0, tel çekik (1 MΩ takılı)¦A0, wire pulled (1 MΩ in place)» | «0,49 V'un altı¦below 0.49 V» | «1 MΩ takılı değil¦the 1 MΩ is missing» |
+| 3 | «D8, düğme basılı¦D8, button held» | 5 V | «program ya da pin numarası¦program or pin number» |
+| 4 | «kapı, düğme basılı / RESET basılı¦gate, button held / RESET held» | «4,84 V / 0 V¦4.84 V / 0 V» | «R1 ya da R2 yanlış yerde¦R1 or R2 in the wrong place» |
+| 5 | «MOSFET'in pompa ucu, kapalı / açık¦pump side of the MOSFET, off / on» | «5 V / 0,1 V'un altı¦5 V / below 0.1 V» | «MOSFET ters takılı ya da tam açılmıyor¦MOSFET the wrong way round or not fully on» |
+
+«Sayılar nereden geldi? Hesaptan; bu devre kurulup ölçülmedi.¦Where do the numbers come from? From a calculation; this circuit was not built and measured.»
+
+:::math
+«A0:   V = ham × 5 / 1024   →   560: 2,73 V     260: 1,27 V     100: 0,49 V¦A0:   V = raw × 5 / 1024   →   560: 2.73 V     260: 1.27 V     100: 0.49 V»
+«kapı:   R1 ile R2 bir bölücüdür:   5 × 10 000 / (10 000 + 330) = 4,84 V¦gate:   R1 and R2 form a divider:   5 × 10,000 / (10,000 + 330) = 4.84 V»
+«açık MOSFET:   0,3 A × 50 mΩ = 15 mV¦MOSFET on:   0.3 A × 50 mΩ = 15 mV»
+:::
+
+«Kapıdaki 4,84 V, MOSFET'in veri sayfasında R_DS(on)'un verildiği 4,5 V'un üstündedir; bölücünün kaybı bu yüzden zararsızdır. R2'yi R1'in **önüne** (D8 tarafına) koysaydın kapı tam 5 V görürdü; iki yerleşim de doğrudur.¦The 4.84 V at the gate are above the 4.5 V for which the data sheet of the MOSFET gives R_DS(on), so the loss in the divider does no harm. With R2 **before** R1 (on the side of D8) the gate would see the full 5 V; both ways are right.»
+
+:::warn
+«Direnç ve “bip” ölçümünü yalnız **elektrik kesikken** yap. Gerilim ölçerken uçları iki komşu bacağa birden değdirme; kısa devre yaparsın. Suyu, ancak bütün sayılar tuttuktan sonra koy.¦Measure resistance and use the “beep” only with the **power off**. While measuring a voltage never let a probe touch two neighbouring contacts; that is a short circuit. Add the water only when all numbers are right.»
+:::
+:::end
+
+:::deep «Aynı sera ESP32 ya da Pico'da: pin planı nasıl değişir?¦The same greenhouse on an ESP32 or a Pico: how does the pin plan change?»
+| «Soru¦Question» | Uno | ESP32 | Pico (RP2040) |
+|---|
+| «Algılayıcı (0 – 3 V) doğrudan takılır mı?¦Can the sensor (0–3 V) be connected directly?» | «evet, A0 – A5¦yes, A0–A5» | «evet, GPIO32 – 39, ama 2,45 V'un üstünde doğruluğu düşer; ADC2 pinleri WiFi açıkken okunmaz¦yes, GPIO32–39, but less accurate above 2.45 V; ADC2 pins cannot be read while WiFi is on» | «evet, GPIO26 – 28¦yes, GPIO26–28» |
+| «Düğme için iç direnç¦Internal resistor for the button» | «var¦yes» | «GPIO34 – 39'da **yok**¦**not** on GPIO34–39» | «var¦yes» |
+| «Pompa pininin açılıştaki hâli¦The pump pin during the start» | «boşta¦open» | «pine göre değişir; 0, 2, 5, 12, 15 açılış ayarını seçer¦depends on the pin; 0, 2, 5, 12 and 15 select the start mode» | «zayıf iç dirençle GND'ye çekili¦pulled to GND by a weak internal resistor» |
+| «Kapıya giden gerilim¦Voltage at the gate» | 5 V | «3,3 V¦3.3 V» | «3,3 V¦3.3 V» |
+
+- «**3,3 V'luk kapı başka bir MOSFET ister.** R_DS(on) değeri 4,5 V'ta verilen tür 3,3 V'ta tam açılmayabilir. R_DS(on)'un 2,5 V için de yazıldığı bir tür seç. Örnek: AO3400A, 2,5 V'ta en çok 48 mΩ. Seçimin hesabı [transistör](lesson:03-07-transistor-motor) dersindedir.¦**A 3.3 V gate needs another MOSFET.** A type whose R_DS(on) is given for 4.5 V may not open fully at 3.3 V. Choose one whose R_DS(on) is also stated for 2.5 V. Example: AO3400A, at most 48 mΩ at 2.5 V. How to choose is worked out in the lesson on the [transistor](lesson:03-07-transistor-motor).»
+- «**R2 her kartta kalır.** RP2040'ın açılıştaki iç direnci 50 – 80 kΩ'dur ve program onu kapatabilir; dıştaki 10 kΩ ise yazılıma bağlı değildir.¦**R2 stays on every board.** The internal resistor of the RP2040 at the start is 50 to 80 kΩ, and a program can switch it off; the 10 kΩ outside does not depend on software.»
+- «**Ayar sayıları taşınmaz.** 560 ve 260, 5 V ve 1024 basamak içindir. 3,3 V ve 4096 basamakta aynı gerilimler yaklaşık 3394 ve 1576 okunur. Yine de hesapla çevirme, yeniden ölç. ESP32'de bir neden daha var: kuru uç (2,73 V), veri sayfasının doğruluk verdiği 0,15 – 2,45 V aralığının dışındadır. İki eşik (%30: 2,29 V, %50: 2,00 V) ise içindedir.¦**The calibration numbers do not travel.** 560 and 260 belong to 5 V and 1024 steps. With 3.3 V and 4096 steps the same voltages read about 3394 and 1576. Even so, do not convert them; measure again. The ESP32 gives one more reason: the dry end (2.73 V) lies outside the range of 0.15 to 2.45 V for which its data sheet states an accuracy. The two thresholds (30 %: 2.29 V, 50 %: 2.00 V) lie inside.»
+
+:::math
+«560 × (5 / 1024) = 2,734 V   →   2,734 / 3,3 × 4096 = 3394¦560 × (5 / 1024) = 2.734 V   →   2.734 / 3.3 × 4096 = 3394»
+:::
+:::end
+
+:::deep «Alıştırmalar ve yanıtları¦Exercises and answers»
+«**Orta: görevin yanıtı.** Şamandıra anahtarı su **varken kapalı** olmalı ve D3 ile GND arasına `INPUT_PULLUP` ile bağlanmalıdır:¦**Middle: the answer to the task.** The float switch must be **closed while there is water** and sits between D3 and GND with `INPUT_PULLUP`:»
+
+| «Durum¦Situation» | «Anahtar¦Switch» | D3 | «Program ne sanır?¦What does the program believe?» |
+|---|
+| «su var¦water» | «kapalı¦closed» | LOW | «su var¦water» |
+| «bidon boş¦can empty» | «açık¦open» | HIGH | «su yok, pompa durur¦no water, the pump stops» |
+| «tel koptu¦wire broken» | – | HIGH | «su yok, pompa durur: **güvenli taraf**¦no water, the pump stops: **the safe side**» |
+| «tel GND'ye değiyor¦wire touches GND» | – | LOW | «su var sanır; bunu ancak G6 yakalar (beşinci ders)¦believes there is water; only G6 catches this (lesson five)» |
+
+```
+const byte SENSOR = A0, BUTTON = 2, PUMP = 8, LAMP = 13, FLOAT = 3;
+
+  pinMode(FLOAT, INPUT_PULLUP);                    // in setup
+
+  bool water = digitalRead(FLOAT) == LOW;          // in loop
+  bool pump = button && !tooLong && water;
+```
+
+«Simülatörde denendi: pompa çalışırken D3 açılınca pompa hemen durdu, su gelince (3 saniyelik sınır dolmadıysa) yeniden çalıştı. Kural genel: güvenlikle ilgili her anahtar, **iyi durumda akım geçirecek** biçimde bağlanır. Böylece kopuk tel, tehlike gibi görünür.¦Tried in the simulator: when D3 opened while the pump was running, the pump stopped at once; with the water back it ran again (if the limit of 3 seconds had not passed). The rule is general: every switch that has to do with safety is wired so that **current flows while all is well**. Then a broken wire looks like danger.»
+
+«**Zor.** Pompa karttan 2 metre uzakta; teli 0,22 mm² bakır. Çalışırken 0,3 A, sıkışınca 1,5 A çekiyor (varsayım). Telde kaç volt kaybolur? Sıkışınca teldeki ısı kaç watt? (Bakırın öz direnci 0,0172 Ω·mm²/m; akım gider **ve döner**.)¦**Hard.** The pump is 2 metres away from the board; the wire is copper of 0.22 mm². It draws 0.3 A while running and 1.5 A when blocked (assumed). How many volts are lost in the wire? How many watts of heat does the wire make when the pump is blocked? (The resistivity of copper is 0.0172 Ω·mm²/m; the current goes there **and back**.)»
+
+:::math
+«R = 0,0172 × 4 m / 0,22 mm² = 0,31 Ω¦R = 0.0172 × 4 m / 0.22 mm² = 0.31 Ω»
+«çalışırken:  0,3 A × 0,31 Ω = 0,09 V        sıkışınca:  1,5 × 0,31 = 0,47 V¦running:  0.3 A × 0.31 Ω = 0.09 V        blocked:  1.5 × 0.31 = 0.47 V»
+«ısı:  I² × R = 1,5² × 0,31 = 0,70 W, 4 metre tele yayılmış¦heat:  I² × R = 1.5² × 0.31 = 0.70 W, spread over 4 metres of wire»
+:::
+
+«Pompa 5 V yerine 4,9 V görür: önemsiz. Asıl sorun başka: sıkışmış pompanın içinde 5 × 1,5 ≈ 7,5 W ısıya döner ve onu durduracak bir akım ölçümü yok. Sulamayı G3 her atımda 3 saniyede keser; yine de pompa hattına, anma akımının biraz üstünde bir [sigorta](lesson:03-13-protection) koymak gerekir; kalkış akımında atmasın diye gecikmeli (T) türü. Sigorta, MOSFET kısa devre olduğunda da çalışır. Ama sağlam bir pompanın olağan akımında atmaz; o durumda evi yine yalnız bidondaki su sınırı korur.¦The pump sees 4.9 V instead of 5 V: that does not matter. The real problem is another one: inside a blocked pump about 5 × 1.5 ≈ 7.5 W turn into heat, and nothing measures the current. G3 ends every shot after 3 seconds; still, a [fuse](lesson:03-13-protection) a little above the rated current belongs in the pump line, a slow one (type T) that survives the starting current. It works even when the MOSFET has failed short. But it does not blow at the normal current of a healthy pump; in that case only the limit of water in the can protects the house.»
+:::end
+
+:::sources
+- P. Placidi vd., *Characterization of Low-Cost Capacitive Soil Moisture Sensors for IoT Networks*, Sensors 20(12), 2020, 3585, «bölüm 3 ve 4¦sections 3 and 4» <https://www.mdpi.com/1424-8220/20/12/3585>
+- Microchip, *ATmega48A/PA/88A/PA/168A/PA/328/P Data Sheet*, DS40002061B, «bölüm 14 ve 29.1–29.2¦chapter 14, sections 29.1–29.2» <https://ww1.microchip.com/downloads/en/DeviceDoc/ATmega48A-PA-88A-PA-168A-PA-328-P-DS-DS40002061B.pdf>
+- Arduino, *ArduinoCore-avr*, optiboot.c («açılışta LED¦LED at the start») <https://github.com/arduino/ArduinoCore-avr/blob/master/bootloaders/optiboot/optiboot.c>
+- Alpha & Omega Semiconductor, *AO3400A*, Rev 3.1, «R_DS(on) tablosu¦table of R_DS(on)» <https://www.aosmd.com/res/datasheets/AO3400A.pdf>
+- Espressif, *ESP32 Series Datasheet* v5.3, «bölüm 2 ve 3 (pinler, açılış pinleri), Tablo 4-4 (ADC aralığı)¦chapters 2 and 3 (pins, strapping pins), Table 4-4 (range of the ADC)» <https://www.espressif.com/sites/default/files/documentation/esp32_datasheet_en.pdf>
+- Espressif, *ESP-IDF Programming Guide*, GPIO & RTC GPIO, «“GPIO Summary” çizelgesi (ADC2 ve WiFi)¦table “GPIO Summary” (ADC2 and WiFi)» <https://docs.espressif.com/projects/esp-idf/en/stable/esp32/api-reference/peripherals/gpio.html>
+- Raspberry Pi, *RP2040 Datasheet*, «bölüm 2.19.6.3 (PDE), 5.5.3.4¦sections 2.19.6.3 (PDE), 5.5.3.4» <https://datasheets.raspberrypi.com/rp2040/rp2040-datasheet.pdf>
+:::

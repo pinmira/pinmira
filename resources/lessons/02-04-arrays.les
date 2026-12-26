@@ -1,0 +1,352 @@
+track: language
+title: «Dizi: yan yana kutular¦Arrays: boxes in a row»
+goal: «Aynı türden birçok değeri tek adla saklayabilir, döngüyle gezebilir ve son kutunun ötesine yazmanın neden tehlikeli olduğunu söyleyebilirsin.¦You can keep many values of one type under one name, walk through them with a loop, and say why writing behind the last box is dangerous.»
+minutes: 14
+words: «Dizi¦Array» = «Yan yana duran, numaralı, aynı türden kutular¦Numbered boxes of the same type, side by side»; «Sıra numarası¦Index» = «Kutunun numarası: 0'dan başlar¦The number of a box: it starts at 0»; «Eleman¦Element» = «Dizideki kutulardan biri¦One of the boxes of an array»
+---
+«Beş ışık süresi saklayacaksın. `sure1`, `sure2`, `sure3`… diye beş ayrı kutu yapabilirsin. Peki yüz tane olsa? Apartmandaki posta kutularını düşün: hepsinin **tek adı** vardır (posta kutuları), her birinin de bir **numarası**. Programda buna **dizi** denir.¦You want to keep five light times. You could make five boxes, `time1`, `time2`, `time3`… But what if there were a hundred? Think of the letter boxes of a house: they share **one name** (the letter boxes), and each has a **number**. In a program this is an **array**.»
+
+:::svg
+<svg viewBox="0 0 760 206">
+<text x="24" y="34" fill="var(--ink)" font-size="19" font-family="Consolas, monospace">int «sure¦time»[5] = {100, 100, 100, 400, 800};</text>
+<g fill="var(--on)" stroke="var(--accent)" stroke-width="2.5"><rect x="110" y="62" width="110" height="62"/><rect x="220" y="62" width="110" height="62"/><rect x="330" y="62" width="110" height="62"/><rect x="440" y="62" width="110" height="62"/><rect x="550" y="62" width="110" height="62"/></g>
+<g fill="var(--ink)" font-size="22" text-anchor="middle" font-weight="600"><text x="165" y="101">100</text><text x="275" y="101">100</text><text x="385" y="101">100</text><text x="495" y="101">400</text><text x="605" y="101">800</text></g>
+<g fill="var(--good)" font-size="17" text-anchor="middle" font-family="Consolas, monospace"><text x="165" y="150">[0]</text><text x="275" y="150">[1]</text><text x="385" y="150">[2]</text><text x="495" y="150">[3]</text><text x="605" y="150">[4]</text></g>
+<text x="96" y="99" text-anchor="end" fill="var(--ink)" font-size="17" font-family="Consolas, monospace">«sure¦time»</text>
+<text x="385" y="188" text-anchor="middle" fill="var(--dim)" font-size="15">«beş kutu, numaralar 0'dan 4'e¦five boxes, numbers from 0 to 4»</text>
+</svg>
+:::
+
+- «`int sure[5]`: beş tane `int` kutusu yap, hepsinin adı `sure`.¦`int time[5]`: make five `int` boxes, all named `time`.»
+- «`sure[3]`: 3 **numaralı** kutu. Bu dördüncü kutudur, çünkü saymaya 0'dan başlanır.¦`time[3]`: the box with **number** 3. That is the fourth one, because counting starts at 0.»
+- «`sure[3] = 50;`: o kutuya yeni değer koy.¦`time[3] = 50;`: put a new value into that box.»
+
+:::note
+«Neden 0'dan? Numara “kaçıncı” demek değildir, “**baştan kaç kutu ileride**” demektir. İlk kutu baştan 0 kutu ileridedir.¦Why from 0? The number does not mean “which one” but “**how many boxes from the start**”. The first box is 0 boxes from the start.»
+:::
+
+## «Dizi ile döngü iyi arkadaştır¦Arrays and loops are good friends»
+«Döngünün sayacı kutu numarası olur. Beş kutu için de yüz kutu için de aynı üç satır yeter.¦The counter of the loop becomes the number of the box. The same three lines do for five boxes and for a hundred.»
+
+:::run
+int «sure¦time»[5] = {100, 100, 100, 400, 800};
+
+void setup() {
+  pinMode(13, OUTPUT);
+  Serial.begin(9600);
+}
+
+void loop() {
+  for (int i = 0; i < 5; i++) {        // «i: 0, 1, 2, 3, 4¦i: 0, 1, 2, 3, 4»
+    Serial.print(i);
+    Serial.print(": ");
+    Serial.println(«sure¦time»[i]);
+    digitalWrite(13, HIGH);
+    delay(«sure¦time»[i]);
+    digitalWrite(13, LOW);
+    delay(150);
+  }
+}
+:::
+
+«Kutulara **pin numarası** da konur. Lambaların pinleri sırayla gitmese bile döngü değişmez; lambayı taşıyınca da yalnız bir satırı düzeltirsin:¦**Pin numbers** can go into boxes as well. Even if the pins of your lamps are not in a row, the loop stays the same, and when you move a lamp you correct a single line:»
+
+```
+const byte LAMPS[4] = {3, 11, 5, 9};
+
+for (int i = 0; i < 4; i++) pinMode(LAMPS[i], OUTPUT);   // «her kutu için bir kez¦once for every box»
+```
+
+## «Satır ve sütun: kutulardan resim¦Rows and columns: a picture made of boxes»
+«Sinemada koltuğunu iki numarayla bulursun: sıra ve koltuk. Dizinin de iki numarası olabilir: önce **satır**, sonra **sütun**. Aşağıdaki kalp 5 satır ve 5 sütundur; 1 olan kutu dolu, 0 olan boştur.¦In a cinema you find your seat with two numbers: the row and the seat. An array can have two numbers too: first the **row**, then the **column**. The heart below has 5 rows and 5 columns; a box with 1 is filled, a box with 0 is empty.»
+
+:::svg
+<svg viewBox="0 0 760 266">
+<g stroke="var(--line)" stroke-width="1.5"><g fill="var(--side)"><rect x="250" y="44" width="38" height="38"/><rect x="326" y="44" width="38" height="38"/><rect x="402" y="44" width="38" height="38"/><rect x="250" y="158" width="38" height="38"/><rect x="402" y="158" width="38" height="38"/><rect x="250" y="196" width="38" height="38"/><rect x="288" y="196" width="38" height="38"/><rect x="364" y="196" width="38" height="38"/><rect x="402" y="196" width="38" height="38"/></g><g fill="var(--bad)" fill-opacity="0.75"><rect x="288" y="44" width="38" height="38"/><rect x="364" y="44" width="38" height="38"/><rect x="250" y="82" width="190" height="38"/><rect x="250" y="120" width="190" height="38"/><rect x="288" y="158" width="114" height="38"/><rect x="326" y="196" width="38" height="38"/></g></g>
+<path d="M288 82V158M326 82V196M364 82V196M402 82V158" stroke="var(--line)" stroke-width="1.5"/>
+<rect x="364" y="158" width="38" height="38" fill="none" stroke="var(--live)" stroke-width="4"/>
+<g fill="var(--good)" font-size="15" text-anchor="middle" font-family="Consolas, monospace"><text x="269" y="34">0</text><text x="307" y="34">1</text><text x="345" y="34">2</text><text x="383" y="34">3</text><text x="421" y="34">4</text></g>
+<g fill="var(--accent)" font-size="15" text-anchor="middle" font-family="Consolas, monospace"><text x="236" y="68">0</text><text x="236" y="106">1</text><text x="236" y="144">2</text><text x="236" y="182">3</text><text x="236" y="220">4</text></g>
+<text x="212" y="144" text-anchor="end" fill="var(--accent)" font-size="15">«satır¦row»</text><text x="456" y="34" fill="var(--good)" font-size="15">«sütun¦column»</text>
+<path d="M408 177H500M416 170l-8 7 8 7" stroke="var(--live)" stroke-width="2.5" fill="none"/><text x="510" y="183" fill="var(--ink)" font-size="18" font-family="Consolas, monospace">«kalp¦heart»[3][3]</text>
+<text x="380" y="258" text-anchor="middle" fill="var(--dim)" font-size="14">«önce satır, sonra sütun; ikisi de 0'dan başlar¦first the row, then the column; both start at 0»</text>
+</svg>
+:::
+
+:::run
+const byte «kalp¦heart»[5][5] = {          // «const: bu kutular değişmeyecek¦const: these boxes will not change»
+  {0, 1, 0, 1, 0},
+  {1, 1, 1, 1, 1},
+  {1, 1, 1, 1, 1},
+  {0, 1, 1, 1, 0},
+  {0, 0, 1, 0, 0}
+};
+
+void setup() {
+  Serial.begin(9600);
+  for (int «satir¦row» = 0; «satir¦row» < 5; «satir¦row»++) {
+    for (int «sutun¦column» = 0; «sutun¦column» < 5; «sutun¦column»++) {   // «döngünün içinde döngü¦a loop inside a loop»
+      if («kalp¦heart»[«satir¦row»][«sutun¦column»] == 1) Serial.print("# ");
+      else Serial.print(". ");
+    }
+    Serial.println();                 // «satır bitti: alta geç¦the row is done: next line»
+  }
+}
+
+void loop() {
+}
+:::
+
+«Küçük ekranlardaki harfler de böyle durur: her harf, dolu ve boş noktalardan oluşan bir tablodur.¦The letters on small displays are kept in the same way: every letter is a table of filled and empty dots.»
+
+## «Son kutudan sonra ne var?¦What is behind the last box?»
+«Beş kutun var, `sure[5]` yazdın. Öyle bir kutu yok; numaralar 4'te biter. Kart sana **hayır demez**. Baştan 5 kutu ilerler ve orada ne varsa onun üstüne yazar. Orada başka bir değişken durur.¦You have five boxes and write `time[5]`. There is no such box; the numbers end at 4. The board does **not say no**. It walks 5 boxes from the start and writes over whatever is there. Another variable lives there.»
+
+:::svg
+<svg viewBox="0 0 760 162">
+<g fill="var(--on)" stroke="var(--accent)" stroke-width="2.5"><rect x="40" y="50" width="90" height="56"/><rect x="130" y="50" width="90" height="56"/><rect x="220" y="50" width="90" height="56"/><rect x="310" y="50" width="90" height="56"/><rect x="400" y="50" width="90" height="56"/></g>
+<rect x="496" y="50" width="136" height="56" fill="var(--side)" stroke="var(--bad)" stroke-width="3"/>
+<g fill="var(--good)" font-size="16" text-anchor="middle" font-family="Consolas, monospace"><text x="85" y="130">[0]</text><text x="175" y="130">[1]</text><text x="265" y="130">[2]</text><text x="355" y="130">[3]</text><text x="445" y="130">[4]</text></g><text x="561" y="130" text-anchor="middle" fill="var(--bad)" font-size="16" font-family="Consolas, monospace">[5] ?</text>
+<text x="564" y="84" text-anchor="middle" fill="var(--ink)" font-size="15">«komşunun kutusu¦neighbour's box»</text>
+<path d="M561 14V42M553 34l8 8 8-8" stroke="var(--bad)" stroke-width="3" fill="none"/><text x="546" y="28" text-anchor="end" fill="var(--bad)" font-size="16" font-family="Consolas, monospace">«sure¦time»[5] = 9;</text>
+<text x="642" y="84" fill="var(--bad)" font-size="15">«sessizce bozulur¦spoiled silently»</text>
+</svg>
+:::
+
+:::warn
+«Bu, C++'ın ünlü hatalarından biridir. Belirtisi çok uzakta çıkar: bozulan, hiç dokunmadığın bir değişkendir. Sınırı hep `i < 5` diye yaz, `i <= 5` değil.¦This is one of the famous mistakes in C++. The symptom shows up far away: what breaks is a variable you never touched. Always write the limit as `i < 5`, not `i <= 5`.»
+:::
+
+:::task
+«Dizideki en büyük değeri bul ve yazdır. İpucu: `int buyuk = sure[0];` ile başla, sonra kalan kutulara tek tek bak; daha büyüğünü görünce `buyuk`'ü değiştir.¦Find and print the largest value in the array. Hint: start with `int largest = time[0];`, then look at the other boxes one by one and change `largest` when you see a bigger one.»
+:::
+
+## «Sık yapılan hatalar¦Common mistakes»
+| «Belirti¦What you see» | «Neden¦Cause» | «Çare¦Cure» |
+|---|
+| «Başka bir değişken kendiliğinden değişiyor¦Another variable changes by itself» | «döngü sınırı `i <= 5`¦the loop limit is `i <= 5`» | `i < 5` |
+| too many initializers for 'int [3]' | «3 kutuya 4 değer yazılmış¦4 values for 3 boxes» | «boyu yazma: `int a[] = {1, 2, 3, 4};` kutuları derleyici sayar¦leave the size out: with `int a[] = {1, 2, 3, 4};` the compiler counts the boxes» |
+| invalid array assignment | «`b = a;` bir dizi tek hamlede kopyalanmaz¦`b = a;` an array cannot be copied in one go» | «döngüyle tek tek kopyala¦copy box by box in a loop» |
+| «Aynı iki dizi “farklı” çıkıyor¦Two equal arrays are called “different”» | «`a == b` içleri değil, **yerleri** karşılaştırır¦`a == b` compares not the contents but the **places**» | «döngüyle ya da `memcmp` ile karşılaştır¦compare in a loop or with `memcmp`» |
+
+:::quiz «int a[8]; dizisinin son kutusu hangisidir?¦Which is the last box of int a[8]; ?»
+- [ ] «a[8]¦a[8]» => «8 kutunun **sayısıdır**. Numaralar 0'dan başladığı için 8 numaralı kutu yoktur.¦8 is the **number of boxes**. Since numbering starts at 0, there is no box number 8.»
+- [x] «a[7]¦a[7]» => «Doğru. 0'dan 7'ye sekiz kutu eder.¦Right. 0 to 7 makes eight boxes.»
+- [ ] «a[1]¦a[1]» => «a[1] ikinci kutudur.¦a[1] is the second box.»
+:::
+
+:::quiz «Program for (int i = 0; i <= 5; i++) sure[i] = 0; satırıyla 5 kutuluk diziyi sıfırlıyor. Ne olur?¦A program clears an array of 5 boxes with for (int i = 0; i <= 5; i++) time[i] = 0; What happens?»
+- [ ] «Kart durur ve hata yazar.¦The board stops and reports an error.» => «Kart sınırı denetlemez. Hata sessizdir.¦The board does not check the limit. The mistake is silent.»
+- [x] «Dizi sıfırlanır, yanındaki başka bir değişken de bozulabilir.¦The array is cleared, and another variable next to it may be spoiled.» => «Evet. i 5 olunca altıncı kutuya yazılır.¦Yes. When i is 5, a sixth box is written.»
+- [ ] «Altıncı kutu kendiliğinden eklenir.¦A sixth box is added by itself.» => «Dizinin boyu yazıldığı anda sabittir, büyümez.¦The size of an array is fixed when it is written; it does not grow.»
+:::
+
+## «Kısaca¦In short»
+- «Dizi, tek adı olan numaralı kutulardır; numara 0'dan başlar.¦An array is a row of numbered boxes with one name; the numbers start at 0.»
+- «Son kutunun numarası kutu sayısından bir eksiktir.¦The number of the last box is one less than the number of boxes.»
+- «Döngünün sayacı kutu numarası olur.¦The counter of the loop becomes the number of the box.»
+- «Sınırı aşarsan kart uyarmaz, komşunun kutusunu bozar.¦If you go past the end, the board does not warn you; it spoils the neighbour's box.»
+
+«Python mu yazıyorsun? Aynı konu MicroPython ile: [Listeler, sözlükler, metin ve baytlar](lesson:14-04-lists-text).¦Do you write Python? The same subject in MicroPython: [Lists, dictionaries, text and bytes](lesson:14-04-lists-text).»
+
+:::deep «Bellekte dizi: adres = başlangıç + numara × boy¦An array in memory: address = start + index × size»
+«Elemanlar aralıksız dizilir. Derleyici bir elemanı aramaz, yerini hesaplar; bu yüzden 1. eleman da 1000. eleman da aynı sürede okunur.¦The elements lie side by side without gaps. The compiler does not search for an element; it computes its place. That is why the 1st and the 1000th element take the same time.»
+
+:::math
+«adres(a[i]) = adres(a[0]) + i × sizeof(a[0])¦address(a[i]) = address(a[0]) + i × sizeof(a[0])»
+«int a[4], başlangıç 0x0102:   a[3] → 0x0102 + 3 × 2 = 0x0108¦int a[4], start 0x0102:   a[3] → 0x0102 + 3 × 2 = 0x0108»
+:::
+
+«Standart `a[i]` yazımını `*(a + i)` diye tanımlar ([expr.sub]). İki boyutlu dizi de tek sıradır; satırlar art arda gelir:¦The standard defines `a[i]` as `*(a + i)` ([expr.sub]). A two-dimensional array is a single row too; the lines follow one another:»
+
+:::svg
+<svg viewBox="0 0 760 168">
+<text x="30" y="30" fill="var(--ink)" font-size="16" font-family="Consolas, monospace">int m[2][3]</text>
+<g stroke-width="2"><g fill="var(--on)" stroke="var(--accent)"><rect x="60" y="56" width="100" height="46"/><rect x="160" y="56" width="100" height="46"/><rect x="260" y="56" width="100" height="46"/></g><g fill="var(--side)" stroke="var(--good)"><rect x="366" y="56" width="100" height="46"/><rect x="466" y="56" width="100" height="46"/><rect x="566" y="56" width="100" height="46"/></g></g>
+<g fill="var(--ink)" font-size="15" text-anchor="middle" font-family="Consolas, monospace"><text x="110" y="84">m[0][0]</text><text x="210" y="84">m[0][1]</text><text x="310" y="84">m[0][2]</text><text x="416" y="84">m[1][0]</text><text x="516" y="84">m[1][1]</text><text x="616" y="84">m[1][2]</text></g>
+<g fill="var(--dim)" font-size="14" text-anchor="middle"><text x="110" y="122">+0</text><text x="210" y="122">+2</text><text x="310" y="122">+4</text><text x="416" y="122">+6</text><text x="516" y="122">+8</text><text x="616" y="122">+10</text></g>
+<text x="363" y="152" text-anchor="middle" fill="var(--ink)" font-size="14">«uzaklık(m[s][k]) = (s × 3 + k) × 2 bayt¦offset(m[r][c]) = (r × 3 + c) × 2 bytes»</text>
+</svg>
+:::
+
+- «**Eleman sayısı:** `sizeof(a) / sizeof(a[0])`. Sayıyı elle iki yere yazma; dizi büyüyünce biri unutulur.¦**Number of elements:** `sizeof(a) / sizeof(a[0])`. Do not write the number by hand in two places; one is forgotten when the array grows.»
+- «**Tuzak:** dizi bir fonksiyona verilince yalnız ilk elemanın adresi gider. İçeride `sizeof` 2 verir (Uno'da işaretçi boyu). Eleman sayısını ayrı parametre yap. GCC bunu `-Wsizeof-array-argument` ile bildirir.¦**The trap:** when an array is handed to a function, only the address of its first element goes along. Inside, `sizeof` gives 2 (the size of a pointer on an Uno). Pass the number of elements as a parameter of its own. GCC reports it with `-Wsizeof-array-argument`.»
+- «**RAM hesabı:** `int olcum[500]` 1000 bayt tutar, Uno'nun 2048 baytının %49'u. Değişmeyen büyük tablolar `PROGMEM` ile Flash'ta bırakılır ([belleği küçültmek](lesson:06-12-save-memory)).¦**RAM budget:** `int samples[500]` takes 1000 bytes, 49% of the 2048 bytes of an Uno. Large tables that never change are left in Flash with `PROGMEM` ([saving memory](lesson:06-12-save-memory)).»
+- «**Aralık döngüsü:** `for (int x : a)` numara kullanmadan bütün elemanları gezer; sınır hatası yapılamaz.¦**Range loop:** `for (int x : a)` visits every element without an index, so the limit cannot be wrong.»
+:::end
+
+:::deep «Sınır aşımı: standart ne der, bellekte ne olur?¦Out of bounds: what the standard says and what happens in memory»
+«n elemanlı dizide `a + j` yalnız 0 ≤ j ≤ n için tanımlıdır ([expr.add]); `a + n` hesaplanabilir ama **okunamaz ve yazılamaz**. Ötesi tanımsız davranıştır. Program bunu gösterir; `i` derleyiciden saklandığı için uyarı da çıkmaz:¦In an array of n elements `a + j` is defined only for 0 ≤ j ≤ n ([expr.add]); `a + n` may be computed but **not read or written**. Beyond that the behaviour is undefined. The program shows it; `i` is hidden from the compiler, so there is no warning either:»
+
+:::run
+struct Memory {
+  int list[4];
+  int neighbour;
+};
+Memory m = {{1, 2, 3, 4}, 77};
+volatile int i = 4;                      // «son kutunun bir ötesi¦one behind the last box»
+
+void setup() {
+  Serial.begin(9600);
+  Serial.print("list[3]   0x"); Serial.println((unsigned int)&m.list[3], HEX);
+  Serial.print("neighbour 0x"); Serial.println((unsigned int)&m.neighbour, HEX);
+  Serial.println(m.neighbour);
+  m.list[i] = 999;                       // «dizinin dışına yaz¦write outside the array»
+  Serial.println(m.neighbour);
+}
+
+void loop() {
+}
+:::
+
+- «**Yığındaki dizi daha tehlikelidir.** Yerel dizinin üst tarafında saklanan yazmaçlar ve fonksiyonun **dönüş adresi** durur ([yığın çerçevesi](lesson:02-03-functions)). Taşan dizi onları ezerse fonksiyon bambaşka bir yere döner; kart yeniden başlar ya da kilitlenir. Saldırganlar da bu yolu kullanır.¦**An array on the stack is more dangerous.** Above a local array lie the saved registers and the **return address** of the function ([stack frame](lesson:02-03-functions)). If the array runs over them, the function returns to a completely different place; the board restarts or hangs. Attackers use this way too.»
+- «**Derleyici ne yakalar?** Numara derleme sırasında belliyse avr-gcc `-Warray-bounds` ya da “iteration 5 invokes undefined behavior” uyarısı verir. Dışarıdan gelen numarayı kimse yakalamaz.¦**What does the compiler catch?** If the index is known during the build, avr-gcc warns with `-Warray-bounds` or “iteration 5 invokes undefined behavior”. An index that comes from outside is caught by nobody.»
+- «**Kural:** dışarıdan gelen her numarayı kullanmadan önce sına. `int` eksi de olabilir; iki sınır gerekir.¦**The rule:** test every index that comes from outside before you use it. An `int` can be negative too, so you need two limits.»
+
+```
+const int N = sizeof(list) / sizeof(list[0]);
+if (i >= 0 && i < N) list[i] = value;
+else reportError();
+```
+
+«Masaüstünde `-fsanitize=address` ve `std::array::at` bu denetimi çalışırken yapar. AVR paketinde C++ standart kitaplığı yoktur; denetim sana kalır. Mantığı bilgisayarda birim testle, `-fsanitize` açıkken çalıştırmak bu yüzden değerlidir.¦On a desktop computer `-fsanitize=address` and `std::array::at` do this check at run time. The AVR package has no C++ standard library, so the check is up to you. That is what makes it worth running the logic in unit tests on a computer with `-fsanitize` switched on.»
+:::end
+
+:::deep «Sıralamak: araya sokma yöntemi ve bedeli¦Sorting: the insertion method and what it costs»
+«Elindeki iskambil kâğıtlarını nasıl dizersin? Yeni kâğıdı alır, kendinden büyük olanları sağa kaydırır, açılan yere sokarsın. Dizide de aynısı yapılır; ek bir dizi gerekmez.¦How do you put the cards in your hand in order? You take the next card, push the larger ones to the right, and slip it into the gap. The same works in an array, with no second array.»
+
+:::svg
+<svg viewBox="0 0 760 210">
+<g stroke-width="2"><g fill="var(--on)" stroke="var(--good)"><rect x="60" y="44" width="70" height="44"/><rect x="130" y="44" width="70" height="44"/><rect x="200" y="44" width="70" height="44"/><rect x="270" y="44" width="70" height="44"/></g><rect x="346" y="44" width="70" height="44" fill="var(--on)" stroke="var(--live)" stroke-width="3"/><g fill="var(--side)" stroke="var(--line)"><rect x="422" y="44" width="70" height="44"/><rect x="492" y="44" width="70" height="44"/><rect x="562" y="44" width="70" height="44"/></g></g>
+<g fill="var(--ink)" font-size="19" text-anchor="middle" font-weight="600"><text x="95" y="73">7</text><text x="165" y="73">15</text><text x="235" y="73">42</text><text x="305" y="73">99</text><text x="381" y="73">63</text></g><g fill="var(--dim)" font-size="19" text-anchor="middle"><text x="457" y="73">7</text><text x="527" y="73">1</text><text x="597" y="73">28</text></g>
+<g font-size="14" text-anchor="middle"><text x="200" y="30" fill="var(--good)">«sıralı bölüm¦sorted part»</text><text x="381" y="30" fill="var(--ink)">«sıradaki¦next one»</text><text x="527" y="30" fill="var(--dim)">«daha bakılmadı¦not looked at yet»</text></g>
+<path d="M305 94C305 112 372 112 381 98M374 104l7-7 4 9" stroke="var(--accent)" stroke-width="2.5" fill="none"/><text x="398" y="118" fill="var(--accent)" font-size="14">«99 sağa kayar¦99 moves right»</text>
+<g stroke-width="2"><g fill="var(--on)" stroke="var(--good)"><rect x="60" y="134" width="70" height="44"/><rect x="130" y="134" width="70" height="44"/><rect x="200" y="134" width="70" height="44"/><rect x="340" y="134" width="70" height="44"/></g><rect x="270" y="134" width="70" height="44" fill="var(--on)" stroke="var(--live)" stroke-width="3"/><g fill="var(--side)" stroke="var(--line)"><rect x="422" y="134" width="70" height="44"/><rect x="492" y="134" width="70" height="44"/><rect x="562" y="134" width="70" height="44"/></g></g>
+<g fill="var(--ink)" font-size="19" text-anchor="middle" font-weight="600"><text x="95" y="163">7</text><text x="165" y="163">15</text><text x="235" y="163">42</text><text x="305" y="163">63</text><text x="375" y="163">99</text></g><g fill="var(--dim)" font-size="19" text-anchor="middle"><text x="457" y="163">7</text><text x="527" y="163">1</text><text x="597" y="163">28</text></g>
+<text x="380" y="202" text-anchor="middle" fill="var(--dim)" font-size="14">«sıralı bölüm bir kutu uzadı¦the sorted part has grown by one box»</text>
+</svg>
+:::
+
+:::run
+int a[8] = {42, 7, 99, 15, 63, 7, 1, 28};
+int moves = 0;
+
+void show() {
+  for (int x : a) { Serial.print(x); Serial.print(' '); }
+  Serial.println();
+}
+
+void setup() {
+  Serial.begin(9600);
+  show();
+  for (int i = 1; i < 8; i++) {
+    int x = a[i];                        // «sıradaki kâğıt¦the next card»
+    int k = i;
+    while (k > 0 && a[k - 1] > x) {      // «büyükleri sağa kaydır¦push larger ones to the right»
+      a[k] = a[k - 1];
+      k--;
+      moves++;
+    }
+    a[k] = x;                            // «boşluğa sok¦into the gap»
+    show();
+  }
+  Serial.print("moves: ");
+  Serial.println(moves);
+}
+
+void loop() {
+}
+:::
+
+«**Kaç kaydırma?** Her kaydırma, yanlış sırada duran bir çifti düzeltir. n sayının n(n−1)/2 çifti vardır; rastgele bir dizide bunların yarısı yanlış sıradadır:¦**How many moves?** Every move repairs one pair that stands in the wrong order. n numbers form n(n−1)/2 pairs; in a random array half of them are in the wrong order:»
+
+:::math
+«ortalama kaydırma = n(n − 1) / 4        en kötü (ters sıralı) = n(n − 1) / 2        en iyi (zaten sıralı) = 0¦average moves = n(n − 1) / 4        worst case (reversed) = n(n − 1) / 2        best case (sorted already) = 0»
+:::
+
+| n | «hesap: n(n−1)/4¦formula: n(n−1)/4» | «sayılan¦counted» | «Uno'da süre¦Time on an Uno» | «zaten sıralıysa¦if sorted already» |
+|---|
+| 10 | 22«,¦.»5 | 22 | 45 µs | 20 µs |
+| 50 | 612«,¦.»5 | 596 | 665 µs | 120 µs |
+| 100 | 2475 | 2508 | 2«,¦.»6 ms | 236 µs |
+| 200 | 9950 | 9944 | 9«,¦.»8 ms | 460 µs |
+
+«Simülatörde 20 rastgele `int` dizisinin ortalamasıdır. n iki katına çıkınca süre yaklaşık dört katına çıkar: O(n²). Yüz elemana kadar bu yöntem çoğu işe yeter ve ek bellek istemez. Dizi hep sıralı tutulup her seferinde tek sayı ekleniyorsa üstünlüğü daha da artar; [ortanca süzgeci](lesson:07-04-average-median) bu yüzden onu kullanır. Süre [zaman bütçene](lesson:04-07-time-budget) sığmıyorsa O(n log n) yöntemlere geçilir.¦Averages over 20 random `int` arrays in the simulator. When n doubles, the time grows about four times: O(n²). Up to a hundred elements this method is good enough for most jobs and needs no extra memory. It gets even better when the array is kept sorted and one number is added at a time, which is why the [median filter](lesson:07-04-average-median) uses it. If the time does not fit your [time budget](lesson:04-07-time-budget), move on to an O(n log n) method.»
+:::end
+
+:::deep «Diziyi fonksiyona vermek, kopyalamak, karşılaştırmak¦Handing over, copying and comparing arrays»
+«Dizinin adı çoğu yerde ilk elemanın adresine dönüşür ([conv.array]). Üç şaşırtıcı davranışın ortak nedeni budur: fonksiyon boyu bilmez, `=` kopyalamaz, `==` içeriğe bakmaz.¦In most places the name of an array turns into the address of its first element ([conv.array]). That is the common cause of three surprises: a function does not know the size, `=` does not copy, `==` does not look at the contents.»
+
+| «İstediğin¦What you want» | «Yazılışı¦How to write it» |
+|---|
+| «okuyan fonksiyon¦a function that reads» | `int total(const int *list, int n)` |
+| «boyu kendisi bilen fonksiyon¦a function that knows the size» | `template <size_t N> int total(const int (&list)[N])` |
+| «kopya¦a copy» | `memcpy(b, a, sizeof a);` |
+| «çakışan yerler arasında kaydırma¦moving between overlapping places» | `memmove(a, a + 1, 4 * sizeof a[0]);` |
+| «karşılaştırma¦comparison» | `memcmp(a, b, sizeof a) == 0` |
+
+- «**Boyu kaybetme denendi:** `sizeof(list) / sizeof(list[0])` fonksiyonun içinde 5 değil 1 verdi (2 / 2) ve toplam 15 yerine 1 çıktı. Referanslı şablon 15 buldu, çünkü boy türün parçası olarak kaldı.¦**Losing the size, tried out:** inside the function `sizeof(list) / sizeof(list[0])` gave 1 instead of 5 (2 / 2), and the total came out as 1 instead of 15. The template with a reference found 15, because the size stayed part of the type.»
+- «**`memcpy` mi, `memmove` mu?** Kaynak ile hedef çakışıyorsa `memcpy` tanımsızdır, çünkü daha okunmamış baytın üstüne yazabilir. `memmove` yönü kendi seçer. Emin değilsen `memmove` yaz.¦**`memcpy` or `memmove`?** If source and target overlap, `memcpy` is undefined, because it may write over a byte that has not been read yet. `memmove` chooses the direction itself. When in doubt, write `memmove`.»
+- «**Struct içine koy:** `struct List { int v[3]; };` yazarsan `b = a` bütün diziyi kopyalar, fonksiyon da onu geri verebilir. ESP32 ve RP2040'ta bunun hazırı `std::array`'dir.¦**Put it into a struct:** with `struct List { int v[3]; };` the line `b = a` copies the whole array, and a function can return it. On ESP32 and RP2040 the ready-made form is `std::array`.»
+- «**Hep kaydırma.** “Son 100 ölçüm” için diziyi her seferinde bir kutu sola itmek 198 baytı taşır. Yerine yazma numarasını döndür: `i = (i + 1) % 100`. Bu [halka tampondur](lesson:04-06-event-queue) ve tek yazmayla biter.¦**Do not keep shifting.** For “the last 100 readings”, pushing the array one box to the left each time moves 198 bytes. Turn the write position instead: `i = (i + 1) % 100`. That is a [ring buffer](lesson:04-06-event-queue), and it takes a single write.»
+:::end
+
+:::deep «Alıştırmalar ve yanıtları¦Exercises and answers»
+«**Orta.** Zarı 60 kez at ve her yüzün kaç kez geldiğini say. Altı ayrı sayaç ya da altı `if` yazma.¦**Middle.** Throw a die 60 times and count how often each face comes up. Do not write six counters or six `if`s.»
+
+«**Yanıt.** İşin sırrı, gelen **değeri kutu numarası** yapmaktır. Kutu 0 boş kalır; karşılığında kod sadeleşir.¦**Answer.** The trick is to use the **value as the number of the box**. Box 0 stays empty; in return the code gets simple.»
+
+:::run
+int count[7];                             // «1 … 6 kullanılır¦1 … 6 are used»
+
+void setup() {
+  Serial.begin(9600);
+  randomSeed(1);
+  for (int i = 0; i < 60; i++) {
+    int face = random(1, 7);              // 1 ... 6
+    count[face]++;                        // «değer, kutunun numarası oldu¦the value became the index»
+  }
+  for (int f = 1; f <= 6; f++) {
+    Serial.print(f);
+    Serial.print(": ");
+    for (int i = 0; i < count[f]; i++) Serial.print('#');
+    Serial.println();
+  }
+}
+
+void loop() {
+}
+:::
+
+«Buna histogram denir; ölçümlerin nasıl dağıldığını böyle görürsün ([belirsizlik](lesson:07-01-uncertainty)).¦This is called a histogram; it shows how measurements are spread ([uncertainty](lesson:07-01-uncertainty)).»
+
+«**Zor.** 1 2 3 4 5 6 7 dizisini iki kutu sola döndür: 3 4 5 6 7 1 2. İkinci bir dizi kullanma ve her elemana en çok iki kez dokun.¦**Hard.** Turn the array 1 2 3 4 5 6 7 two boxes to the left: 3 4 5 6 7 1 2. Use no second array and touch every element at most twice.»
+
+«**Yanıt.** Üç kez ters çevir: önce ilk ikisini, sonra kalan beşini, sonra bütününü.¦**Answer.** Reverse three times: first the front two, then the other five, then all of them.»
+
+```
+void reverse(int *a, int from, int to) {
+  while (from < to) { int t = a[from]; a[from++] = a[to]; a[to--] = t; }
+}
+void rotateLeft(int *a, int n, int k) {
+  k %= n;                     // 9 steps in 7 boxes are 2 steps
+  reverse(a, 0, k - 1);       // 2 1 3 4 5 6 7
+  reverse(a, k, n - 1);       // 2 1 7 6 5 4 3
+  reverse(a, 0, n - 1);       // 3 4 5 6 7 1 2
+}
+```
+
+«k = 0, k = 2 ve k = 9 ile denendi. `k %= n` satırı olmasa 9 adım dizinin dışına yazardı.¦Tried with k = 0, k = 2 and k = 9. Without the line `k %= n`, 9 steps would write outside the array.»
+:::end
+
+:::sources
+- ISO C++, *Working Draft*, [expr.sub], «a[i] tanımı¦definition of a[i]» <https://eel.is/c++draft/expr.sub>
+- ISO C++, *Working Draft*, [expr.add], «dizide işaretçi hesabının sınırı¦limits of pointer arithmetic in an array» <https://eel.is/c++draft/expr.add>
+- ISO C++, *Working Draft*, [dcl.array], «aralıksız yerleşim¦contiguous layout» <https://eel.is/c++draft/dcl.array>
+- ISO C++, *Working Draft*, [conv.array], «dizinin adrese dönüşmesi¦array-to-pointer conversion» <https://eel.is/c++draft/conv.array>
+- NIST, *Dictionary of Algorithms and Data Structures*, “insertion sort” <https://xlinux.nist.gov/dads/HTML/insertionSort.html>
+- AVR-LibC, *User Manual*, “<string.h>: Strings”, memcpy, memmove, memcmp <https://avrdudes.github.io/avr-libc/avr-libc-user-manual/group__avr__string.html>
+- GCC, *Using the GNU Compiler Collection*, “Warning Options”, -Warray-bounds, -Wsizeof-array-argument <https://gcc.gnu.org/onlinedocs/gcc/Warning-Options.html>
+- GCC, *Using the GNU Compiler Collection*, “Program Instrumentation Options”, -fsanitize=address <https://gcc.gnu.org/onlinedocs/gcc/Instrumentation-Options.html>
+- GCC Wiki, *avr-gcc*, “Frame Layout” <https://gcc.gnu.org/wiki/avr-gcc>
+:::

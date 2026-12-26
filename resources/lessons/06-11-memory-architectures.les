@@ -1,0 +1,289 @@
+track: inside
+title: «Bellek mimarileri: bir kapı mı, iki kapı mı?¦Memory architectures: one door or two?»
+goal: «Programın ve verinin işlemciye hangi yoldan gittiğini, bir bitin dört bellek türünde nasıl saklandığını ve Flash'ın neden önce silinmesi gerektiğini anlatabilirsin.¦You can explain by which road program and data reach the processor, how four kinds of memory hold a bit, and why Flash has to be erased first.»
+minutes: 18
+words: «von Neumann¦von Neumann» = «Program ile veri aynı bellekte, tek yoldan gelir¦Program and data share one memory and one road»; Harvard = «Program ile verinin yolu ayrıdır¦Program and data each have a road of their own»; SRAM = «Elektrik oldukça tutan hızlı bellek¦Fast memory that holds while there is power»; DRAM = «Sürekli tazelenmesi gereken ucuz ve büyük bellek¦Cheap, large memory that must be refreshed all the time»; FRAM = «Elektriksiz tutan, çok sık yazılabilen bellek¦Memory that holds without power and can be written very often»; PSRAM = «Çipin dışında duran büyük ama daha yavaş RAM¦Large but slower RAM outside the chip»; «Önbellek¦Cache» = «Son kullanılanların hızlı kopyası¦A fast copy of what was used last»
+---
+«Aşçı iki şeye ihtiyaç duyar: **tarife** ve **malzemeye**. İkisi aynı dolaptaysa ve dolabın tek kapısı varsa, aşçı tarifi okurken malzeme alamaz. İki ayrı dolap varsa yamağı malzemeyi getirirken o sonraki satırı okur. Kartın işlemcisi de böyledir: tarif **program**dır, malzeme **veri**.¦A cook needs two things: the **recipe** and the **ingredients**. If both are in one cupboard with a single door, the cook cannot fetch ingredients while reading the recipe. With two cupboards a helper brings the ingredients while the cook reads the next line. The processor of a board is the same: the recipe is the **program**, the ingredients are the **data**.»
+
+:::svg
+<svg viewBox="0 0 760 262"><path d="M253 20V244M507 20V244" stroke="var(--line)" stroke-width="1.5" fill="none" stroke-dasharray="4 6" stroke-linejoin="round" stroke-linecap="round"/><text x="126" y="26" text-anchor="middle" fill="var(--accent)" font-size="16" font-weight="600">von Neumann</text><path d="M126 90L126 150" stroke="var(--bad)" stroke-width="7" fill="none" fill-opacity="1" stroke-linejoin="round" stroke-linecap="round"/><rect x="66" y="44" width="120" height="46" rx="8" fill="var(--side)" stroke="var(--ink)" stroke-width="2.5"/><text x="126" y="72" text-anchor="middle" fill="var(--ink)" font-size="15" font-weight="600">«işlemci¦processor»</text><rect x="26" y="150" width="200" height="58" rx="8" fill="var(--side)" stroke="var(--bad)" stroke-width="2.5"/><path d="M126 158V200" stroke="var(--line)" stroke-width="2" fill="none" stroke-linejoin="round" stroke-linecap="round"/><text x="76" y="184" text-anchor="middle" fill="var(--accent)" font-size="15" font-weight="600">«program¦program»</text><text x="176" y="184" text-anchor="middle" fill="var(--live)" font-size="15" font-weight="600">«veri¦data»</text><text x="138" y="126" fill="var(--bad)" font-size="14">«tek yol¦one road»</text><text x="126" y="236" text-anchor="middle" fill="var(--ink)" font-size="14">«ikisi sırayla geçer¦they take turns»</text><text x="380" y="26" text-anchor="middle" fill="var(--accent)" font-size="16" font-weight="600">Harvard</text><path d="M346 90L326 150" stroke="var(--accent)" stroke-width="7" fill="none" fill-opacity="1" stroke-linejoin="round" stroke-linecap="round"/><path d="M414 90L434 150" stroke="var(--live)" stroke-width="7" fill="none" fill-opacity="1" stroke-linejoin="round" stroke-linecap="round"/><rect x="320" y="44" width="120" height="46" rx="8" fill="var(--side)" stroke="var(--ink)" stroke-width="2.5"/><text x="380" y="72" text-anchor="middle" fill="var(--ink)" font-size="15" font-weight="600">«işlemci¦processor»</text><rect x="274" y="150" width="100" height="58" rx="8" fill="var(--side)" stroke="var(--accent)" stroke-width="2.5"/><text x="324" y="177" text-anchor="middle" fill="var(--ink)" font-size="15" font-weight="600">«program¦program»</text><text x="324" y="196" text-anchor="middle" fill="var(--dim)" font-size="13">«adres 0…¦address 0…»</text><rect x="386" y="150" width="100" height="58" rx="8" fill="var(--side)" stroke="var(--live)" stroke-width="2.5"/><text x="436" y="177" text-anchor="middle" fill="var(--ink)" font-size="15" font-weight="600">«veri¦data»</text><text x="436" y="196" text-anchor="middle" fill="var(--dim)" font-size="13">«adres 0…¦address 0…»</text><text x="380" y="236" text-anchor="middle" fill="var(--ink)" font-size="14">«iki yol, iki ayrı numaralama¦two roads, two sets of numbers»</text><text x="634" y="26" text-anchor="middle" fill="var(--accent)" font-size="16" font-weight="600">«karma¦mixed»</text><path d="M600 90L580 150" stroke="var(--accent)" stroke-width="7" fill="none" fill-opacity="1" stroke-linejoin="round" stroke-linecap="round"/><path d="M668 90L688 150" stroke="var(--live)" stroke-width="7" fill="none" fill-opacity="1" stroke-linejoin="round" stroke-linecap="round"/><rect x="574" y="44" width="120" height="46" rx="8" fill="var(--side)" stroke="var(--ink)" stroke-width="2.5"/><text x="634" y="72" text-anchor="middle" fill="var(--ink)" font-size="15" font-weight="600">«işlemci¦processor»</text><rect x="524" y="150" width="220" height="58" rx="8" fill="var(--side)" stroke="var(--good)" stroke-width="2.5"/><path d="M634 158V200" stroke="var(--line)" stroke-width="2" fill="none" stroke-linejoin="round" stroke-linecap="round"/><text x="579" y="176" text-anchor="middle" fill="var(--accent)" font-size="15" font-weight="600">«program¦program»</text><text x="689" y="176" text-anchor="middle" fill="var(--live)" font-size="15" font-weight="600">«veri¦data»</text><text x="579" y="197" text-anchor="middle" fill="var(--dim)" font-size="13">0x08…</text><text x="689" y="197" text-anchor="middle" fill="var(--dim)" font-size="13">0x20…</text><text x="634" y="236" text-anchor="middle" fill="var(--ink)" font-size="14">«iki yol, tek numaralama¦two roads, one set of numbers»</text></svg>
+:::
+
+- «**von Neumann:** tek dolap, tek yol. Yalındır; program da veri de aynı yoldan sırayla geçer.¦**von Neumann:** one cupboard, one road. It is simple; program and data take turns on the same road.»
+- «**Harvard:** iki dolap, iki yol. Uno'nun çipi böyledir: program Flash'ta, değişkenler RAM'dedir.¦**Harvard:** two cupboards, two roads. The chip of the Uno is built this way: the program is in Flash, the variables are in RAM.»
+- «**Karma:** yollar ayrıdır ama bütün dolaplar tek bir numara dizisini paylaşır. ESP32 ve STM32 böyledir.¦**Mixed:** the roads are separate, but all cupboards share one row of numbers. The ESP32 and the STM32 work like this.»
+
+## «Dene: aynı kapı numarası, iki ayrı sokak¦Try it: the same house number in two streets»
+«Uno'da 256 numaralı adres iki kez vardır: biri RAM'de, biri Flash'ta. İki sokakta da 256 numaralı ev olması gibi. Program her adresin iki evine de bakar.¦On an Uno the address 256 exists twice: once in RAM and once in Flash. It is like a house number 256 in two different streets. The program looks into both houses.»
+
+:::run
+byte box[4] = {11, 22, 33, 44};           // «RAM'de duran dört kutu¦four boxes in RAM»
+
+void setup() {
+  Serial.begin(9600);
+  for (byte i = 0; i < 4; i++) {
+    unsigned int address = (unsigned int)&box[i];
+    Serial.print("address ");
+    Serial.print(address);
+    Serial.print("   RAM: ");
+    Serial.print(*(byte *)address);           // «RAM sokağı¦the RAM street»
+    Serial.print("   Flash: ");
+    Serial.println(pgm_read_byte(address));   // «Flash sokağı¦the Flash street»
+  }
+}
+
+void loop() {
+}
+:::
+
+«RAM sütununda senin sayıların durur. Flash sütunundakiler ise programın kendisidir; komutlar da birer sayıdır.¦The RAM column shows your numbers. What you see in the Flash column is the program itself; instructions are numbers too.»
+
+## «Bir bit nasıl hatırlanır?¦How does a bit remember?»
+
+:::svg
+<svg viewBox="0 0 760 246"><rect x="10" y="36" width="176" height="128" rx="10" fill="var(--side)" stroke="var(--line)" stroke-width="1.5"/><rect x="198" y="36" width="176" height="128" rx="10" fill="var(--side)" stroke="var(--line)" stroke-width="1.5"/><rect x="386" y="36" width="176" height="128" rx="10" fill="var(--side)" stroke="var(--line)" stroke-width="1.5"/><rect x="574" y="36" width="176" height="128" rx="10" fill="var(--side)" stroke="var(--line)" stroke-width="1.5"/><text x="98" y="26" text-anchor="middle" fill="var(--accent)" font-size="16" font-weight="600">SRAM</text><text x="286" y="26" text-anchor="middle" fill="var(--accent)" font-size="16" font-weight="600">DRAM</text><text x="474" y="26" text-anchor="middle" fill="var(--accent)" font-size="16" font-weight="600">Flash, EEPROM</text><text x="662" y="26" text-anchor="middle" fill="var(--accent)" font-size="16" font-weight="600">FRAM</text><path d="M60 74H46V126H82M122 74H150V126H116" stroke="var(--good)" stroke-width="2.5" fill="none" stroke-linejoin="round" stroke-linecap="round"/><path d="M60 74H84" stroke="var(--good)" stroke-width="2.5" fill="none" stroke-linejoin="round" stroke-linecap="round"/><path d="M84 60L110 74L84 88Z" stroke="var(--good)" stroke-width="2.5" fill="var(--side)" stroke-linejoin="round" stroke-linecap="round"/><circle cx="114" cy="74" r="4" fill="var(--side)" stroke="var(--good)" stroke-width="2"/><path d="M114 112L88 126L114 140Z" stroke="var(--good)" stroke-width="2.5" fill="var(--side)" stroke-linejoin="round" stroke-linecap="round"/><circle cx="84" cy="126" r="4" fill="var(--side)" stroke="var(--good)" stroke-width="2"/><text x="36" y="105" text-anchor="middle" fill="var(--live)" font-size="18" font-weight="600">1</text><text x="163" y="105" text-anchor="middle" fill="var(--ink)" font-size="18" font-weight="600">0</text><path d="M246 60L258 138H314L326 60" stroke="var(--ink)" stroke-width="3" fill="none" stroke-linejoin="round" stroke-linecap="round"/><path d="M251 90L258 136H314L321 90Z" stroke="var(--live)" stroke-width="1" fill="var(--live)" fill-opacity="0.35" stroke-linejoin="round" stroke-linecap="round"/><path d="M228 48L264 48L264 78" stroke="var(--good)" stroke-width="2.5" fill="none" stroke-linejoin="round" stroke-linecap="round"/><path d="M268.31 70.1L264 78L259.69 70.1" stroke="var(--good)" stroke-width="2.5" fill="none" stroke-linejoin="round" stroke-linecap="round"/><path d="M286 142V146M286 151V156" stroke="var(--bad)" stroke-width="4" fill="none" stroke-linejoin="round" stroke-linecap="round"/><rect x="420" y="60" width="108" height="82" rx="4" fill="var(--bg)" stroke="var(--dim)" stroke-width="3"/><rect x="438" y="78" width="72" height="46" rx="4" fill="var(--side)" stroke="var(--accent)" stroke-width="2.5"/><circle cx="456" cy="92" r="7" fill="var(--live)" stroke="var(--live)" stroke-width="1.5" fill-opacity="0.45"/><path d="M452.5 92H459.5" stroke="var(--ink)" stroke-width="1.8" fill="none" stroke-linejoin="round" stroke-linecap="round"/><circle cx="474" cy="110" r="7" fill="var(--live)" stroke="var(--live)" stroke-width="1.5" fill-opacity="0.45"/><path d="M470.5 110H477.5" stroke="var(--ink)" stroke-width="1.8" fill="none" stroke-linejoin="round" stroke-linecap="round"/><circle cx="492" cy="92" r="7" fill="var(--live)" stroke="var(--live)" stroke-width="1.5" fill-opacity="0.45"/><path d="M488.5 92H495.5" stroke="var(--ink)" stroke-width="1.8" fill="none" stroke-linejoin="round" stroke-linecap="round"/><path d="M614 132L614 68" stroke="var(--good)" stroke-width="4" fill="none" stroke-linejoin="round" stroke-linecap="round"/><path d="M607.77 79.41L614 68L620.23 79.41" stroke="var(--good)" stroke-width="4" fill="none" stroke-linejoin="round" stroke-linecap="round"/><path d="M646 68L646 132" stroke="var(--dim)" stroke-width="4" fill="none" stroke-linejoin="round" stroke-linecap="round"/><path d="M652.23 120.59L646 132L639.77 120.59" stroke="var(--dim)" stroke-width="4" fill="none" stroke-linejoin="round" stroke-linecap="round"/><path d="M678 132L678 68" stroke="var(--good)" stroke-width="4" fill="none" stroke-linejoin="round" stroke-linecap="round"/><path d="M671.77 79.41L678 68L684.23 79.41" stroke="var(--good)" stroke-width="4" fill="none" stroke-linejoin="round" stroke-linecap="round"/><path d="M710 68L710 132" stroke="var(--dim)" stroke-width="4" fill="none" stroke-linejoin="round" stroke-linecap="round"/><path d="M716.23 120.59L710 132L703.77 120.59" stroke="var(--dim)" stroke-width="4" fill="none" stroke-linejoin="round" stroke-linecap="round"/><text x="98" y="186" text-anchor="middle" fill="var(--ink)" font-size="13">«iki parça birbirine¦two parts keep»</text><text x="98" y="204" text-anchor="middle" fill="var(--ink)" font-size="13">«hatırlatır durur¦reminding each other»</text><text x="286" y="186" text-anchor="middle" fill="var(--ink)" font-size="13">«sızdıran kova: 64 ms’de¦a leaking bucket: refilled»</text><text x="286" y="204" text-anchor="middle" fill="var(--ink)" font-size="13">«bir yeniden doldurulur¦every 64 ms»</text><text x="474" y="186" text-anchor="middle" fill="var(--ink)" font-size="13">«elektronlar yalıtılmış¦electrons locked in»</text><text x="474" y="204" text-anchor="middle" fill="var(--ink)" font-size="13">«kutuda kapalı kalır¦an insulated box»</text><text x="662" y="186" text-anchor="middle" fill="var(--ink)" font-size="13">«küçük okların¦small arrows keep»</text><text x="662" y="204" text-anchor="middle" fill="var(--ink)" font-size="13">«yönü kalır¦their direction»</text><text x="98" y="232" text-anchor="middle" fill="var(--bad)" font-size="14" font-weight="600">«elektriksiz: silinir¦without power: lost»</text><text x="286" y="232" text-anchor="middle" fill="var(--bad)" font-size="14" font-weight="600">«elektriksiz: silinir¦without power: lost»</text><text x="474" y="232" text-anchor="middle" fill="var(--good)" font-size="14" font-weight="600">«elektriksiz: kalır¦without power: stays»</text><text x="662" y="232" text-anchor="middle" fill="var(--good)" font-size="14" font-weight="600">«elektriksiz: kalır¦without power: stays»</text></svg>
+:::
+
+«Flash'a yazmak kâğıda **delik açmak** gibidir. Delik açabilirsin ama bir deliği kapatamazsın. Temiz kâğıt istiyorsan bütün sayfayı değiştirirsin. Flash'ta da yazmak yalnız 1'i 0 yapar; 1'e dönmek için bütün **sayfa** silinir. Bu yüzden program yüklenirken Flash önce silinir, sonra yazılır.¦Writing to Flash is like **punching holes** into paper. You can punch a hole, but you cannot close one. If you want clean paper you take a new sheet. In Flash, too, writing only turns a 1 into a 0; to get back to 1 a whole **page** is erased. That is why, when a program is uploaded, the Flash is erased first and written afterwards.»
+
+«Bazı kartlarda ikinci, büyük bir RAM çipin dışında durur (**PSRAM**): mutfağa sığmayanı koyduğun kiler gibi, yeri bol ama yolu uzundur.¦Some boards have a second, large RAM outside the chip (**PSRAM**): like a pantry for what does not fit into the kitchen, it has plenty of room, but it is a long walk.»
+
+:::task
+«Kutulara dört başka sayı koy: hangi sütun hemen değişir? Sonra kutulara dokunmadan `setup`'ın sonuna `delay(1000); digitalWrite(5, HIGH);` ekle. Bu kez hangi sütun değişir, neden?¦Put four other numbers into the boxes: which column follows them? Then leave the boxes alone and add `delay(1000); digitalWrite(5, HIGH);` at the end of `setup`. Which column changes this time, and why?»
+:::
+
+:::quiz «Uno'da 256 adresi hem RAM'de hem Flash'ta var. Çip hangisini okuyacağını nereden bilir?¦On an Uno the address 256 exists in RAM and in Flash. How does the chip know which one to read?»
+- [ ] «Adresin büyüklüğünden.¦From the size of the address.» => «Adres ikisinde de aynıdır: 256. Sayıdan anlaşılmaz.¦The address is the same in both: 256. The number does not tell.»
+- [x] «Kullanılan komuttan: biri RAM'i, öbürü Flash'ı okur.¦From the instruction: one reads RAM, another reads Flash.» => «Doğru. Sıradan okuma RAM'e gider, `pgm_read_byte` ise Flash'ı okuyan ayrı bir komut (`LPM`) kullanır.¦Right. An ordinary read goes to RAM, while `pgm_read_byte` uses a separate instruction for Flash (`LPM`).»
+- [ ] «Önce RAM'e bakar, bulamazsa Flash'a.¦It looks into RAM first and then into Flash.» => «Arama yoktur. Her adres hep doludur; RAM'de de bir sayı bulunur.¦There is no searching. Every address always holds something; RAM would have a number there too.»
+:::
+
+:::quiz «Bir Flash hücresinde 00000101 yazılı. Silmeden üstüne 00000110 yazarsan ne kalır?¦A cell of Flash holds 00000101. You write 00000110 over it without erasing. What is left?»
+- [ ] 00000110 => «Bunun için 1. bitin 0'dan 1'e dönmesi gerekirdi. Delik kapanmaz.¦For that, bit 1 would have to go from 0 back to 1. A hole does not close.»
+- [ ] 00000111 => «Bu VEYA olurdu, yani 1'ler eklenirdi. Yazmak 1 eklemez, 0 ekler.¦That would be OR, adding 1s. Writing does not add 1s, it adds 0s.»
+- [x] 00000100 => «Evet. Yalnız ikisinde de 1 olan yer 1 kalır: yazmak VE işlemidir.¦Yes. Only a place that is 1 in both stays 1: writing works like AND.»
+:::
+
+:::quiz «Cihaz saniyede 10 kez bir sayacı saklayacak ve elektrik kesilse de unutmayacak. 10 yıl çalışacak. Hangi bellek?¦A device has to save a counter 10 times a second, keep it without power, and run for 10 years. Which memory?»
+- [ ] «EEPROM, aynı göze.¦EEPROM, always the same cell.» => «100 000 yazma, saniyede 10 kez ile 10 000 saniyede, yani 3 saatten kısa sürede biter.¦100,000 writes at 10 per second are used up after 10,000 seconds, less than 3 hours.»
+- [ ] «SRAM, çünkü yazmakla eskimez.¦SRAM, because writing does not wear it out.» => «Eskimez ama elektrik gidince unutur.¦It does not wear out, but it forgets without power.»
+- [x] FRAM => «Doğru. 10 yılda 3,2 milyar yazma eder; FRAM'in sınırı bunun yüzlerce katıdır.¦Right. In 10 years that is 3.2 billion writes; the limit of FRAM is hundreds of times higher.»
+:::
+
+:::deep «Yollar ve adresler: kartların karşılaştırması¦Roads and addresses: the boards compared»
+«İki ayrı soru vardır ve sık sık karıştırılır. **Kaç yol var?** Bu, hızı belirler. **Kaç numaralama var?** Bu, nasıl kod yazacağını belirler.¦There are two different questions, and they are often mixed up. **How many roads are there?** That decides the speed. **How many sets of addresses are there?** That decides how you write your code.»
+
+| «Kart (çip)¦Board (chip)» | «Program ve veri yolu¦Program and data road» | «Numaralama¦Addresses» | «Program belleği¦Program memory» | RAM | «Kalıcı veri¦Lasting data» |
+|---|
+| «Uno R3, Nano (ATmega328P)¦Uno R3, Nano (ATmega328P)» | «ayrı¦separate» | «iki¦two» | 32 KB | 2 KB | 1 KB EEPROM |
+| Mega 2560 (ATmega2560) | «ayrı¦separate» | «iki¦two» | 256 KB | 8 KB | 4 KB EEPROM |
+| Nano Every (ATmega4809) | «ayrı¦separate» | «Flash veri adreslerinden de görünür¦Flash is also seen among the data addresses» | 48 KB | 6 KB | 256 B EEPROM |
+| Zero, MKR (SAMD21G18) | «ortak¦shared» | «tek¦one» | 256 KB | 32 KB | «yok¦none» |
+| Uno R4 (RA4M1) | «veri sayfasında yazmaz¦not stated in the data sheet» | «tek¦one» | 256 KB | 32 KB | «8 KB veri Flash'ı¦8 KB data Flash» |
+| «Mavi hap (STM32F103C8)¦Blue pill (STM32F103C8)» | «ayrı¦separate» | «tek¦one» | 64 KB | 20 KB | «yok¦none» |
+| Pico (RP2040) | «ortak¦shared» | «tek¦one» | «2 MB, dışarıda¦2 MB, external» | 264 KB | «yok¦none» |
+| Pico 2 (RP2350) | «ayrı¦separate» | «tek¦one» | «4 MB, dışarıda¦4 MB, external» | 520 KB | «yok¦none» |
+| ESP32 | «ayrı¦separate» | «tek¦one» | «dışarıda, modüle göre¦external, depends on the module» | 520 KB | «yok¦none» |
+
+- «**Ad nereden gelir?** 1944'te Harvard'a kurulan Mark I makinesi komutları delikli şeritten, veriyi elektromekanik sayaçlardan okurdu: iki ayrı bellek.¦**Where does the name come from?** The Mark I, shipped to Harvard in 1944, read its instructions from punched tape and its data from electro-mechanical counters: two separate memories.»
+- «**Tek numaralama rahattır.** Bu çiplerde `const` bir tablo Flash'ta kalır ve sıradan bir işaretçiyle okunur. Uno'da ise `const` yetmez, `PROGMEM` gerekir; nedeni [bellek haritası](lesson:06-03-memory-map) dersindedir. ATmega4809 arayı bulur: Flash'ı veri adreslerinin 0x4000'inden başlayarak da gösterir.¦**One set of addresses is convenient.** On these chips a `const` table stays in Flash and is read with an ordinary pointer. On an Uno `const` is not enough and `PROGMEM` is needed; the lesson on the [memory map](lesson:06-03-memory-map) explains why. The ATmega4809 takes a middle way: it also shows the Flash among the data addresses, starting at 0x4000.»
+- «**“Yok” yazan yerde** ayar saklamak için programın durduğu Flash'ın bir köşesi kullanılır. [Flash'ı defter gibi kullanmak](lesson:06-13-flash-as-storage) dersi bunu adım adım gösterir.¦**Where it says “none”**, settings are kept in a corner of the Flash that holds the program. The lesson [using Flash as a notebook](lesson:06-13-flash-as-storage) shows step by step how.»
+- «**ESP32'nin iki yolu farklı davranır.** Veri yolundan tek bayt okunabilir; komut yolundan ise yalnız dörde bölünen adresten, dört bayt birden. Başka türlüsü çökmeye (istisna) yol açar. Veriyi komut belleğine koyarken bunu unutma.¦**The two roads of the ESP32 behave differently.** Over the data road you can read a single byte; over the instruction road only four bytes at once, from an address divisible by four. Anything else causes a crash (an exception). Remember this when you put data into instruction memory.»
+- «**MPU ile MMU aynı şey değildir.** RP2040'taki MPU bir bölgeye erişimi yasaklayabilir ama adresi değiştirmez. Adresi çeviren birim MMU'dur; ESP32 onu dıştaki Flash'ı 64 KB'lik sayfalar hâlinde adres uzayına yerleştirmek için kullanır. Bilgisayardaki gibi her programa ayrı bir dünya kurmaz.¦**An MPU is not an MMU.** The MPU of the RP2040 can forbid access to a region, but it does not change addresses. The unit that translates addresses is the MMU; the ESP32 uses one to place the external Flash into its address space in pages of 64 KB. It does not give every program a world of its own as in a computer.»
+
+«**Tek yol gerçekten darboğaz mı?** Cortex-M0+ komutlarının çoğu 16 bittir, yol ise 32 bit; bir seferde iki komut gelir. Her komut için yolun ne kadar meşgul olduğunu hesapla (p: belleğe veri için giden komutların payı, burada 0,3 **varsayıldı**):¦**Is the single road really a bottleneck?** Most instructions of a Cortex-M0+ have 16 bits, but the road has 32; two instructions arrive at once. Work out how busy the road is per instruction (p: share of instructions that access memory for data, here **assumed** to be 0.3):»
+
+:::math
+«tek yol, 16 bitlik komut:   1/2 + p = 0,5 + 0,3 = 0,8 erişim   < 1   →   yol yetişir¦one road, 16-bit instructions:   1/2 + p = 0.5 + 0.3 = 0.8 accesses   < 1   →   the road keeps up»
+«tek yol, 32 bitlik komut:   1 + p = 1,3 erişim   > 1   →   komut başına en az 1,3 darbe¦one road, 32-bit instructions:   1 + p = 1.3 accesses   > 1   →   at least 1.3 cycles per instruction»
+:::
+
+«Yine de iz kalır: Cortex-M0+'ta bellekten yükleme 2 darbedir. Aynı komut, ayrı bir kapısı olan tek darbelik giriş çıkış birimine (SIO) giderse 1 darbe sürer.¦A trace of it remains: on a Cortex-M0+ a load from memory takes 2 cycles. The same instruction takes 1 cycle when it goes to the single-cycle I/O block (SIO), which has a door of its own.»
+:::end
+
+:::deep «Hücrenin içi: neden silinir, neden eskir?¦Inside the cell: why erase, and why does it wear out?»
+«Flash hücresi tek bir transistördür. Kapısının altında, her yanı yalıtılmış ikinci bir kapı vardır: **yüzen kapı**. Oraya elektron koyarsan transistör daha geç açılır ve bu 0 diye okunur. Elektronlar boşalınca 1 okunur. Elektrik kesilince yalıtkan onları içeride tutar.¦A Flash cell is a single transistor. Below its gate lies a second gate that is insulated on all sides: the **floating gate**. With electrons on it the transistor turns on later, and that is read as 0. Without them it is read as 1. When the power goes, the insulator keeps them inside.»
+
+:::svg
+<svg viewBox="0 0 760 236"><rect x="60" y="40" width="200" height="30" rx="3" fill="var(--side)" stroke="var(--ink)" stroke-width="2"/><text x="160" y="60" text-anchor="middle" fill="var(--ink)" font-size="14">«kapı¦gate»</text><rect x="60" y="70" width="200" height="16" rx="0" fill="var(--bg)" stroke="var(--line)" stroke-width="1"/><rect x="60" y="86" width="200" height="38" rx="3" fill="var(--side)" stroke="var(--accent)" stroke-width="2.5"/><text x="160" y="110" text-anchor="middle" fill="var(--dim)" font-size="14">«boş¦empty»</text><rect x="60" y="124" width="200" height="14" rx="0" fill="var(--bg)" stroke="var(--line)" stroke-width="1"/><rect x="30" y="138" width="260" height="38" rx="3" fill="var(--side)" stroke="var(--dim)" stroke-width="2"/><text x="160" y="162" text-anchor="middle" fill="var(--dim)" font-size="14">«silisyum¦silicon»</text><rect x="500" y="40" width="200" height="30" rx="3" fill="var(--side)" stroke="var(--ink)" stroke-width="2"/><text x="600" y="60" text-anchor="middle" fill="var(--ink)" font-size="14">«kapı¦gate»</text><rect x="500" y="70" width="200" height="16" rx="0" fill="var(--bg)" stroke="var(--line)" stroke-width="1"/><rect x="500" y="86" width="200" height="38" rx="3" fill="var(--side)" stroke="var(--accent)" stroke-width="2.5"/><circle cx="530" cy="105" r="7" fill="var(--live)" stroke="var(--live)" stroke-width="1.5" fill-opacity="0.45"/><path d="M526.5 105H533.5" stroke="var(--ink)" stroke-width="1.8" fill="none" stroke-linejoin="round" stroke-linecap="round"/><circle cx="565" cy="105" r="7" fill="var(--live)" stroke="var(--live)" stroke-width="1.5" fill-opacity="0.45"/><path d="M561.5 105H568.5" stroke="var(--ink)" stroke-width="1.8" fill="none" stroke-linejoin="round" stroke-linecap="round"/><circle cx="600" cy="105" r="7" fill="var(--live)" stroke="var(--live)" stroke-width="1.5" fill-opacity="0.45"/><path d="M596.5 105H603.5" stroke="var(--ink)" stroke-width="1.8" fill="none" stroke-linejoin="round" stroke-linecap="round"/><circle cx="635" cy="105" r="7" fill="var(--live)" stroke="var(--live)" stroke-width="1.5" fill-opacity="0.45"/><path d="M631.5 105H638.5" stroke="var(--ink)" stroke-width="1.8" fill="none" stroke-linejoin="round" stroke-linecap="round"/><circle cx="670" cy="105" r="7" fill="var(--live)" stroke="var(--live)" stroke-width="1.5" fill-opacity="0.45"/><path d="M666.5 105H673.5" stroke="var(--ink)" stroke-width="1.8" fill="none" stroke-linejoin="round" stroke-linecap="round"/><rect x="500" y="124" width="200" height="14" rx="0" fill="var(--bg)" stroke="var(--line)" stroke-width="1"/><rect x="470" y="138" width="260" height="38" rx="3" fill="var(--side)" stroke="var(--dim)" stroke-width="2"/><text x="600" y="162" text-anchor="middle" fill="var(--dim)" font-size="14">«silisyum¦silicon»</text><path d="M312 88L448 88" stroke="var(--bad)" stroke-width="3" fill="none" stroke-linejoin="round" stroke-linecap="round"/><path d="M437.47 82.25L448 88L437.47 93.75" stroke="var(--bad)" stroke-width="3" fill="none" stroke-linejoin="round" stroke-linecap="round"/><text x="380" y="62" text-anchor="middle" fill="var(--bad)" font-size="14" font-weight="600">«yaz: tek tek hücre¦write: single cells»</text><text x="380" y="80" text-anchor="middle" fill="var(--bad)" font-size="15" font-weight="600" font-family="Consolas, monospace">1 → 0</text><path d="M448 138L312 138" stroke="var(--good)" stroke-width="3" fill="none" stroke-linejoin="round" stroke-linecap="round"/><path d="M322.53 143.75L312 138L322.53 132.25" stroke="var(--good)" stroke-width="3" fill="none" stroke-linejoin="round" stroke-linecap="round"/><text x="380" y="162" text-anchor="middle" fill="var(--good)" font-size="14" font-weight="600">«sil: bütün sayfa¦erase: a whole page»</text><text x="380" y="126" text-anchor="middle" fill="var(--good)" font-size="15" font-weight="600" font-family="Consolas, monospace">0 → 1</text><text x="160" y="206" text-anchor="middle" fill="var(--ink)" font-size="15" font-weight="600">«bit = 1 (silinmiş)¦bit = 1 (erased)»</text><text x="600" y="206" text-anchor="middle" fill="var(--ink)" font-size="15" font-weight="600">«bit = 0 (yazılmış)¦bit = 0 (written)»</text><text x="380" y="226" text-anchor="middle" fill="var(--dim)" font-size="13">«ince yalıtkan: elektronlar içinden ancak yüksek gerilimle geçer¦thin insulator: electrons get through it only with a high voltage»</text></svg>
+:::
+
+- «**Neden önce silmek?** Yazma darbesi yüzen kapıya yalnız elektron **ekler**, çıkaramaz. Çıkarma, ters yönde yüksek gerilimle ve bir bütün sayfaya ya da bloğa birden yapılır.¦**Why erase first?** A write pulse can only **add** electrons to the floating gate, not take them away. Taking them away needs a high voltage in the other direction and is done to a whole page or block at once.»
+- «**Neden eskir?** Her geçişte yalıtkanda birkaç elektron takılıp kalır. Yalıtkan zamanla sızdırır, 0 ile 1 arasındaki fark azalır. Üreticinin verdiği sayı bu yüzden **silme ve yazma** sayısıdır; okumak bu sayıya girmez.¦**Why does it wear out?** With every passage a few electrons get stuck in the insulator. In time it begins to leak, and the difference between 0 and 1 shrinks. That is why the makers quote a number of **erase and write** cycles; reading does not count towards it.»
+- «**NOR ve NAND.** NOR türü RAM gibi istenen adresten okunur; program bu yüzden oradan çalışabilir. NAND türü ucuz ve büyüktür ama blok blok okunur; SSD diskler bu türden yapılır.¦**NOR and NAND.** The NOR kind can be read at any address like RAM, so a program can run from it. The NAND kind is cheap and large but is read block by block; SSD drives are built from it.»
+
+:::run
+byte cell = 0b11111111;                   // «silinmiş Flash: hep 1¦erased Flash: all ones»
+
+void show(const char *what) {
+  for (int i = 7; i >= 0; i--) Serial.print((cell >> i) & 1);
+  Serial.print("  ");
+  Serial.println(what);
+  delay(300);
+}
+
+void program(byte value) { cell = cell & value; }   // «yalnız 1'i 0 yapar¦can only turn 1 into 0»
+void erase()             { cell = 0b11111111; }     // «hepsini 1 yapar¦turns everything into 1»
+
+void setup() {
+  Serial.begin(9600);
+}
+
+void loop() {
+  erase();
+  show("erased");
+  program(5);
+  show("wrote 5");
+  program(6);
+  show("wrote 6 without erasing: it is 4!");
+  erase();
+  program(6);
+  show("erased first, then wrote 6");
+  Serial.println();
+}
+:::
+
+«Bu bir model: gerçek Flash'a dokunmaz, yalnız kuralını gösterir. Belleklerin sayıları yan yana:¦This is a model: it does not touch the real Flash, it only shows the rule. The figures of the memories side by side:»
+
+| | SRAM | DRAM | «Flash (STM32F103)¦Flash (STM32F103)» | EEPROM (ATmega328P) | FRAM (MB85RC256V) |
+|---|
+| «Biti tutan¦What holds the bit» | «6 transistörlü kilit¦latch of 6 transistors» | «kondansatördeki yük¦charge in a capacitor» | «yüzen kapıdaki elektron¦electrons on a floating gate» | «yüzen kapıdaki elektron¦electrons on a floating gate» | «kristalin yönü¦direction of a crystal» |
+| «Elektriksiz¦Without power» | «silinir¦lost» | «silinir¦lost» | «kalır¦stays» | «kalır¦stays» | «kalır¦stays» |
+| «Önce silmek¦Erase first» | «gerekmez¦no» | «gerekmez¦no» | «1 KB'lik sayfa, 20 – 40 ms¦a page of 1 KB, 20 to 40 ms» | «bayt başına, kendiliğinden¦per byte, by itself» | «gerekmez¦no» |
+| «Yazma¦Writing» | «hemen¦at once» | «hemen¦at once» | «2 bayt, 40 – 70 µs¦2 bytes, 40 to 70 µs» | «1 bayt, 3,3 ms¦1 byte, 3.3 ms» | «beklemeden¦without waiting» |
+| «Dayanım¦Endurance» | «sınır verilmez¦no limit given» | «sınır verilmez¦no limit given» | 10 000 | 100 000 | 10¹² |
+
+- «**DRAM neden tazelenir?** Kondansatörü çok küçüktür ve sızdırır; yaygın çiplerde her hücre 64 ms'de bir okunup yeniden yazılır. Okumak da yükü boşaltır. Küçük kartların içindeki RAM bu yüzden SRAM'dir: pahalı ama beklemesiz.¦**Why is DRAM refreshed?** Its capacitor is tiny and leaks; in common chips every cell is read and written back once in 64 ms. Reading empties it as well. That is why the RAM inside the chips of small boards is SRAM: expensive, but without waiting.»
+- «**FRAM'de okumak da sayılır.** Okuma hücrenin yönünü bozar ve çip onu geri yazar. Bu yüzden 10¹² sınırı okuma ile yazmanın toplamıdır. Saniyede 1000 erişimle aynı bayt 10¹² / 1000 s = 31,7 yıl dayanır.¦**With FRAM, reading counts too.** A read disturbs the direction of the cell and the chip writes it back. So the limit of 10¹² is the sum of reads and writes. At 1000 accesses a second the same byte lasts 10¹² / 1000 s = 31.7 years.»
+:::end
+
+:::deep «Bekleme durumu, önbellek ve yerinde yürütme¦Wait states, cache and execute in place»
+«Flash, işlemciden yavaştır. Uno'da sorun çıkmaz: 16 MHz'te Flash her darbede yetişir. Hızlı çiplerde işlemci durup bekler; beklenen her darbeye **bekleme durumu** denir.¦Flash is slower than the processor. On an Uno this is no problem: at 16 MHz the Flash keeps up with every cycle. On fast chips the processor stops and waits; each cycle of waiting is called a **wait state**.»
+
+| «Çip¦Chip» | «Beklemesiz¦No waiting» | «1 bekleme¦1 wait state» | «2 bekleme¦2 wait states» |
+|---|
+| STM32F103 | «24 MHz'e kadar¦up to 24 MHz» | «48 MHz'e kadar¦up to 48 MHz» | «72 MHz'e kadar¦up to 72 MHz» |
+| «SAMD21 (2,7 V üstünde)¦SAMD21 (above 2.7 V)» | «24 MHz'e kadar¦up to 24 MHz» | «48 MHz'e kadar¦up to 48 MHz» | — |
+
+«Beklemeyi iki şey gizler. **Geniş okuma:** STM32F103'ün Flash'ı bir seferde 64 bit verir, yani dört kısa komut. **Önbellek:** son kullanılan komutların hızlı kopyası. Aranan komut oradaysa (isabet) beklenmez. Etkin hız, isabet oranı h ile bulunur; aşağıdaki bağıntı MSP430FR5969'un veri sayfasındandır:¦Two things hide the waiting. **Wide reads:** the Flash of the STM32F103 delivers 64 bits at a time, that is, four short instructions. **A cache:** a fast copy of the instructions used last. If the wanted one is there (a hit), nobody waits. The effective speed follows from the hit rate h; the relation below comes from the data sheet of the MSP430FR5969:»
+
+:::math
+«f_etkin = f / (bekleme × (1 − h) + 1)¦f_eff = f / (wait states × (1 − h) + 1)»
+«72 MHz, 2 bekleme:   h = 0 → 24 MHz        h = 0,9 → 60 MHz¦72 MHz, 2 wait states:   h = 0 → 24 MHz        h = 0.9 → 60 MHz»
+:::
+
+«**Yerinde yürütme (XIP).** Pico'nun programı çipin dışındaki ayrı bir Flash parçasındadır. İşlemci onu içerideymiş gibi okur; aradaki donanım adresi dört telli bir seri okumaya çevirir ve sonucu 16 KB'lik önbelleğe koyar.¦**Execute in place (XIP).** The program of a Pico lives in a separate Flash chip outside the processor. The processor reads it as if it were inside; the hardware in between turns the address into a serial read over four wires and puts the result into a cache of 16 KB.»
+
+:::svg
+<svg viewBox="0 0 760 214"><rect x="20" y="56" width="120" height="64" rx="8" fill="var(--side)" stroke="var(--ink)" stroke-width="2.5"/><text x="80" y="86" text-anchor="middle" fill="var(--ink)" font-size="15" font-weight="600">«işlemci¦processor»</text><text x="80" y="105" text-anchor="middle" fill="var(--dim)" font-size="13">125 MHz</text><rect x="240" y="56" width="150" height="64" rx="8" fill="var(--side)" stroke="var(--good)" stroke-width="2.5"/><text x="315" y="86" text-anchor="middle" fill="var(--ink)" font-size="15" font-weight="600">«önbellek¦cache»</text><text x="315" y="105" text-anchor="middle" fill="var(--dim)" font-size="13">16 KB</text><rect x="590" y="56" width="150" height="64" rx="8" fill="var(--side)" stroke="var(--accent)" stroke-width="2.5"/><text x="665" y="86" text-anchor="middle" fill="var(--ink)" font-size="15" font-weight="600">Flash</text><text x="665" y="105" text-anchor="middle" fill="var(--dim)" font-size="13">2 MB</text><path d="M412 38V138" stroke="var(--line)" stroke-width="1.5" fill="none" stroke-dasharray="5 5" stroke-linejoin="round" stroke-linecap="round"/><text x="400" y="154" text-anchor="end" fill="var(--dim)" font-size="13">«çipin içi¦inside the chip»</text><text x="426" y="154" fill="var(--dim)" font-size="13">«ayrı parça¦a separate part»</text><path d="M144 88L236 88" stroke="var(--good)" stroke-width="4" fill="none" stroke-linejoin="round" stroke-linecap="round"/><path d="M225.47 82.25L236 88L225.47 93.75" stroke="var(--good)" stroke-width="4" fill="none" stroke-linejoin="round" stroke-linecap="round"/><text x="190" y="72" text-anchor="middle" fill="var(--good)" font-size="14" font-weight="600">«1 darbe¦1 cycle»</text><path d="M394 76H570M394 84H570M394 92H570M394 100H570" stroke="var(--bad)" stroke-width="2" fill="none" stroke-linejoin="round" stroke-linecap="round"/><path d="M570 88L586 88" stroke="var(--bad)" stroke-width="2" fill="none" stroke-linejoin="round" stroke-linecap="round"/><path d="M575.47 82.25L586 88L575.47 93.75" stroke="var(--bad)" stroke-width="2" fill="none" stroke-linejoin="round" stroke-linecap="round"/><text x="490" y="64" text-anchor="middle" fill="var(--bad)" font-size="14" font-weight="600">«32 darbe ve üstü¦32 cycles and more»</text><text x="490" y="122" text-anchor="middle" fill="var(--dim)" font-size="13">«4 tel¦4 wires»</text><text x="20" y="196" fill="var(--good)" font-size="14">«bulursa (isabet): beklemez¦found in the cache (hit): no waiting»</text><text x="740" y="196" text-anchor="end" fill="var(--bad)" font-size="14">«bulamazsa (ıska): 8 bayt dışarıdan gelir¦not found (miss): 8 bytes come from outside»</text></svg>
+:::
+
+:::math
+«1 satır = 8 bayt = 64 bit   →   64 / 4 tel = 16 seri darbe   →   bölücü 2: en az 32 darbe¦1 line = 8 bytes = 64 bits   →   64 / 4 wires = 16 serial clocks   →   divider 2: at least 32 cycles»
+«ortalama = h × 1 + (1 − h) × 33:      h = 0,95 → 2,6 darbe        h = 0,99 → 1,3 darbe¦average = h × 1 + (1 − h) × 33:      h = 0.95 → 2.6 cycles        h = 0.99 → 1.3 cycles»
+:::
+
+«Bu alt sınırdır; komut ve adresin yollanması üstüne eklenir. Çoğu program küçük döngülerde dolaştığı için isabet oranı yüksektir. İki durumda ise önbelleğe güvenilmez: ilk çalışmada komut henüz orada değildir ve bir kesmenin süresi bu yüzden oynar. Süresi önemli olan küçük bir fonksiyonu RAM'e koyarsın:¦This is a lower limit; sending the command and the address comes on top. Most programs move around in small loops, so the hit rate is high. In two cases you cannot rely on the cache: on the first run the instruction is not there yet, and the time of an interrupt varies because of it. A small function whose timing matters is put into RAM:»
+
+```
+volatile uint32_t pulses = 0;
+void IRAM_ATTR onPulse() { pulses = pulses + 1; }                     // ESP32
+
+int __no_inline_not_in_flash_func(quick)(int x) { return x * 5 + 1; }   // RP2040
+```
+
+«İkisi de derlendi ve çıktısına bakıldı: derleyici onları RAM'e giden bölümlere koyar (`.iram1`, `.time_critical`). Dikkat: böyle bir fonksiyonun **çağırdığı** her şey ve okuduğu sabit tablolar da RAM'de olmalıdır. Addaki “no_inline” da boşuna değildir. Onsuz sürüm (`__not_in_flash_func`) denendi: derleyici fonksiyonu çağıranın içine kopyaladı ve kod yine Flash'ta kaldı.¦Both were compiled and the output was checked: the compiler puts them into sections that go to RAM (`.iram1`, `.time_critical`). Take care: everything such a function **calls**, and every constant table it reads, has to be in RAM too. The “no_inline” in the name has its reason. The version without it (`__not_in_flash_func`) was tried: the compiler copied the function into its caller, and the code stayed in Flash after all.»
+
+- «**Bu iki kartta Flash yazılırken Flash'tan okunamaz.** ESP32 ayar kaydederken önbellek kapanır; o anda çalışması gereken kesme RAM'de olmalıdır. Pico'nun `EEPROM` kitaplığı ise o sürede bütün kesmeleri kapatır ve öbür çekirdeği durdurur; [ne kadar sürdüğünü](lesson:06-13-flash-as-storage) hesaba kat.¦**On these two boards Flash cannot be read while it is being written.** When an ESP32 saves a setting, the cache is switched off; an interrupt that has to run at that moment must be in RAM. The `EEPROM` library of the Pico switches off all interrupts for that time and stops the other core; allow for [how long it takes](lesson:06-13-flash-as-storage).»
+- «**Önbellek yazmadan sonra eskir.** Flash'ı değiştiren kod önbelleği de boşaltmalıdır; yoksa işlemci eski kopyayı okur. Hazır kitaplıklar bunu yapar.¦**A cache is out of date after a write.** Code that changes the Flash must also flush the cache, otherwise the processor reads the old copy. The ready-made libraries do this.»
+- «**Ölçerken ısıt.** Bir fonksiyonun süresini ölçüyorsan ilk çalışmayı ayrı yaz; en kötü süre odur.¦**Warm up when you measure.** If you measure the time of a function, note the first run separately; it is the worst case.»
+:::end
+
+:::deep «Dış RAM (PSRAM): bol ama uzak¦External RAM (PSRAM): plenty, but far away»
+«640 × 480 noktalık, 16 bit renkli bir resim 614 400 bayttır; ESP32'nin 520 KB'lik bütün iç RAM'ine sığmaz. Bu yüzden bazı modüllerde çipin yanında ikinci bir RAM durur: **PSRAM**, yani “durağanmış gibi” RAM. İçindeki veriyi arada tazelemek gerekir, ama bunu iki erişim arasında kendisi yapar; dışarıdan SRAM gibi kullanılır. İlk ESP32'deki yolu:¦A picture of 640 × 480 dots in 16-bit colour has 614,400 bytes; it does not fit into the whole internal RAM of an ESP32, 520 KB. That is why some modules carry a second RAM beside the chip: **PSRAM**, “pseudo-static” RAM. Its content has to be refreshed now and then, but it does this by itself between two accesses; from outside it is used like SRAM. Its road on the first ESP32:»
+
+:::svg
+<svg viewBox="0 0 760 236"><path d="M474 14V178" stroke="var(--line)" stroke-width="1.5" fill="none" stroke-dasharray="5 5"/><path d="M152 50L276 50M265.5 44.2L276 50L265.5 55.8" stroke="var(--good)" stroke-width="3" fill="none" stroke-linejoin="round" stroke-linecap="round"/><path d="M152 134L276 74M264.0 73.4L276 74L269.0 83.8" stroke="var(--good)" stroke-width="4" fill="none" stroke-linejoin="round" stroke-linecap="round"/><path d="M152 146L276 146M265.5 140.2L276 146L265.5 151.8" stroke="var(--good)" stroke-width="4" fill="none" stroke-linejoin="round" stroke-linecap="round"/><path d="M454 146L596 146M585.5 140.2L596 146L585.5 151.8" stroke="var(--accent)" stroke-width="3" fill="none" stroke-linejoin="round" stroke-linecap="round"/><path d="M454 132L596 66M584.0 65.2L596 66L588.9 75.7" stroke="var(--live)" stroke-width="3" fill="none" stroke-linejoin="round" stroke-linecap="round"/><rect x="28" y="22" width="120" height="56" rx="8" fill="var(--side)" stroke="var(--dim)" stroke-width="2.5"/><text x="88" y="55" text-anchor="middle" fill="var(--ink)" font-size="15" font-weight="600">DMA</text><rect x="28" y="118" width="120" height="56" rx="8" fill="var(--side)" stroke="var(--ink)" stroke-width="2.5"/><text x="88" y="151" text-anchor="middle" fill="var(--ink)" font-size="15" font-weight="600">«işlemci¦processor»</text><rect x="280" y="22" width="170" height="56" rx="8" fill="var(--side)" stroke="var(--good)" stroke-width="2.5"/><text x="365" y="47" text-anchor="middle" fill="var(--ink)" font-size="15" font-weight="600">«iç RAM¦internal RAM»</text><text x="365" y="66" text-anchor="middle" fill="var(--dim)" font-size="13">520 KB</text><rect x="280" y="118" width="170" height="56" rx="8" fill="var(--side)" stroke="var(--good)" stroke-width="2.5"/><text x="365" y="143" text-anchor="middle" fill="var(--ink)" font-size="15" font-weight="600">«önbellek¦cache»</text><text x="365" y="162" text-anchor="middle" fill="var(--dim)" font-size="13">32 KB</text><rect x="600" y="22" width="140" height="56" rx="8" fill="var(--side)" stroke="var(--live)" stroke-width="2.5"/><text x="670" y="47" text-anchor="middle" fill="var(--ink)" font-size="15" font-weight="600">PSRAM</text><text x="670" y="66" text-anchor="middle" fill="var(--dim)" font-size="13">«8 MB’ye kadar¦up to 8 MB»</text><rect x="600" y="118" width="140" height="56" rx="8" fill="var(--side)" stroke="var(--accent)" stroke-width="2.5"/><text x="670" y="143" text-anchor="middle" fill="var(--ink)" font-size="15" font-weight="600">Flash</text><text x="670" y="162" text-anchor="middle" fill="var(--dim)" font-size="13">«16 MB’ye kadar¦up to 16 MB»</text><text x="536" y="40" text-anchor="middle" fill="var(--live)" font-size="14" font-weight="600">32 «bayt¦bytes»</text><text x="536" y="58" text-anchor="middle" fill="var(--live)" font-size="14" font-weight="600">≈ 1 µs</text><text x="462" y="194" text-anchor="end" fill="var(--dim)" font-size="13">«çipin içi¦inside the chip»</text><text x="486" y="194" text-anchor="start" fill="var(--dim)" font-size="13">«ayrı parçalar¦separate parts»</text><text x="380" y="222" text-anchor="middle" fill="var(--bad)" font-size="14">«DMA dışarıya uzanamaz; Flash yazılırken önbelleğin arkası kapalıdır¦DMA cannot reach outside; while Flash is written, all behind the cache is closed»</text></svg>
+:::
+
+«Bu RAM veri yolunda 0x3F800000 adresinden başlar ve sıradan bir işaretçiyle okunup yazılır. Araya önbellek girer: aranan bayt orada yoksa dört telden 32 baytlık bütün bir blok gelir. Süresi bellek çipinin veri sayfasından hesaplanır (80 MHz, Arduino paketinin ayarı):¦This RAM begins at address 0x3F800000 on the data road and is read and written with an ordinary pointer. The cache sits in between: if the wanted byte is not there, a whole block of 32 bytes comes over four wires. The time follows from the data sheet of the memory chip (80 MHz, the setting of the Arduino package):»
+
+:::math
+«komut 2 + adres 6 + bekleme 6 + veri 32 × 8 / 4 = 64   →   78 seri darbe¦command 2 + address 6 + wait 6 + data 32 × 8 / 4 = 64   →   78 serial clocks»
+«78 / 80 MHz = 0,98 µs   →   240 MHz'te 234 işlemci darbesi¦78 / 80 MHz = 0.98 µs   →   234 processor cycles at 240 MHz»
+«resmin tamamı: 614 400 / 32 × 0,98 µs = 19 ms¦the whole picture: 614,400 / 32 × 0.98 µs = 19 ms»
+:::
+
+«Bunlar alt sınırdır. Sık kullanılan küçük bir değişken önbellekte kalır ve neredeyse iç RAM kadar hızlıdır. 32 KB'yi aşan veride ise hız dış RAM'in hızına düşer, üstelik programı da önbellekten itip kodu yavaşlatabilir. ESP32'de programdan şöyle istenir:¦These are lower limits. A small variable in frequent use stays in the cache and is almost as fast as internal RAM. With more than 32 KB of data the speed falls to that of the external RAM, and it may push the program out of the cache, which makes the code slower too. On an ESP32 a sketch asks for it like this:»
+
+```
+const size_t BYTES = 640UL * 480 * 2;            // «614 400¦614,400»
+uint16_t *picture = nullptr;
+
+void setup() {
+  Serial.begin(115200);
+  if (!psramFound()) {
+    Serial.println("no PSRAM, or it is off in the board settings");
+    return;
+  }
+  Serial.printf("free: %u bytes\n", (unsigned)ESP.getFreePsram());
+  picture = (uint16_t *)ps_malloc(BYTES);        // «0: yer yok¦0: no room»
+  if (!picture) { Serial.println("no room"); return; }
+  picture[0] = 0xF800;                           // «sıradan RAM gibi¦like any other RAM»
+
+  // «DMA'nın kullanacağı tampon: yalnız iç RAM¦a buffer for DMA: internal RAM only»
+  uint8_t *line = (uint8_t *)heap_caps_malloc(640 * 2, MALLOC_CAP_DMA);
+  Serial.println(line ? "ready" : "no room for the line");
+}
+
+void loop() {
+}
+```
+
+- «**DMA tamponu koyma.** İlk ESP32'de [DMA](lesson:06-08-dma) yalnız iç RAM'e (SRAM 1 ve 2) uzanır. ESP32-S3 dış RAM'e de uzanır, ama bant dar olur ve DMA'nın iş listesi yine iç RAM'de durmalıdır.¦**No DMA buffers.** On the first ESP32 [DMA](lesson:06-08-dma) reaches only the internal RAM (SRAM 1 and 2). The ESP32-S3 reaches external RAM too, but with little bandwidth, and the list of jobs for the DMA must still be in internal RAM.»
+- «**Kesmenin kodunu ve verisini koyma.** Flash yazılırken önbellek kapanır; o anda dış RAM'e dokunan program çöker. Görev yığınları da bu yüzden kendiliğinden iç RAM'de kurulur. Kod ise ilk ESP32'de oradan hiç çalışamaz, çünkü dış RAM yalnız veri yolundadır.¦**No code or data of interrupts.** While Flash is written, the cache is switched off, and a program that touches external RAM at that moment crashes. That is also why task stacks are placed in internal RAM by default. Code cannot run from there at all on the first ESP32, because external RAM is only on the data road.»
+- «**`malloc` da oraya gidebilir.** PSRAM açıkken Arduino paketi 4096 bayttan büyük istekleri önce dış RAM'den karşılar. DMA tamponunu bu yüzden `MALLOC_CAP_DMA` ile iste.¦**`malloc` may go there too.** With PSRAM switched on, the Arduino package looks in external RAM first for requests above 4096 bytes. That is why a DMA buffer is asked for with `MALLOC_CAP_DMA`.»
+- «**Bütünü görünmeyebilir.** İlk ESP32'nin adres penceresi 4 MB'dir; 8 MB'lik bir parçanın aynı anda yarısı görünür. GPIO16 ve GPIO17 de bu belleğe bağlı olabilir; modülünün veri sayfasına bak.¦**You may not see all of it.** The address window of the first ESP32 is 4 MB; of an 8 MB chip half is visible at a time. GPIO16 and GPIO17 may be wired to this memory too; look into the data sheet of your module.»
+- «**Kart ayarı:** ilk ESP32'de “PSRAM: Enabled” seç. Bu ayar, çipin 1.0 sürümündeki bir hatanın (3.0'da düzeltildi) çevresinden dolaşan derleyici seçeneğini de açar.¦**Board setting:** choose “PSRAM: Enabled” for the first ESP32. This also switches on a compiler option that works around a fault of chip revision 1.0 (gone in 3.0).»
+
+«**Pico 2** kartında PSRAM yoktur, ama çipi (RP2350) ikinci bir seçme ucuyla 16 MB'ye kadar kabul eder ve bazı RP2350 kartlarında takılıdır. Orada DMA dış RAM'e uzanır, 16 KB'lik önbellek yine Flash ile ortaktır. Diziye `PSRAM` işareti konur ya da `pmalloc` çağrılır; işaretli diziye başlangıç değeri verilemez:¦The **Pico 2** board has no PSRAM, but its chip (RP2350) accepts up to 16 MB through a second chip-select, and some RP2350 boards carry one. There DMA reaches the external RAM; the cache of 16 KB is again shared with the Flash. An array gets the mark `PSRAM`, or you call `pmalloc`; an array with the mark cannot have start values:»
+
+```
+float weights[4000] PSRAM;                       // «dış RAM'de 16 000 bayt¦16,000 bytes in external RAM»
+uint8_t *sound = nullptr;
+
+void setup() {
+  sound = (uint8_t *)pmalloc(1000000);           // «0: yer yok¦0: no room»
+}
+```
+
+«İki program da kendi paketinin derleyicisiyle derlendi (ESP32 4.0.0, arduino-pico 6.5.0); kartta denenmedi, süreler hesaptır.¦Both programs were compiled with the compiler of their package (ESP32 4.0.0, arduino-pico 6.5.0); they were not tried on a board, and the times are calculated.»
+:::end
+
+:::sources
+- Microchip, *ATmega48A/PA/88A/PA/168A/PA/328/P Data Sheet*, DS40002061B, «bölüm 7 (Harvard mimarisi), 8 (bellekler)¦sections 7 (Harvard architecture), 8 (memories)» <https://ww1.microchip.com/downloads/en/DeviceDoc/ATmega48A-PA-88A-PA-168A-PA-328-P-DS-DS40002061B.pdf>
+- Microchip, *ATmega640/1280/1281/2560/2561 Data Sheet*, «özellikler, bölüm 7 ve 8¦features, sections 7 and 8» <https://ww1.microchip.com/downloads/en/devicedoc/atmel-2549-8-bit-avr-microcontroller-atmega640-1280-1281-2560-2561_datasheet.pdf>
+- Microchip, *ATmega4808/4809 Data Sheet*, DS40002173A, «bölüm 7 (Flash'ın veri adreslerinde görünmesi)¦section 7 (Flash mapped into data space)» <https://ww1.microchip.com/downloads/en/DeviceDoc/ATmega4808-4809-Data-Sheet-DS40002173A.pdf>
+- Microchip, *SAM D21/DA1 Family Data Sheet*, DS40001882G, «bölüm 10 (bellekler), 11 (yol arayüzleri), Tablo 37-42 (bekleme durumları)¦sections 10 (memories), 11 (bus interfaces), Table 37-42 (wait states)» <https://ww1.microchip.com/downloads/en/DeviceDoc/SAM-D21DA1-Family-Data-Sheet-DS40001882G.pdf>
+- Renesas, *RA4M1 Group Datasheet*, «bölüm 1 (bellek boyları)¦section 1 (memory sizes)» <https://www.renesas.com/en/document/dst/ra4m1-group-datasheet>
+- STMicroelectronics, *STM32F103x8, STM32F103xB*, DS5319, «Şekil 1 (yollar), Tablo 28 ve 29 (Flash süreleri, dayanım), bekleme durumları¦Figure 1 (buses), Tables 28 and 29 (Flash times, endurance), wait states» <https://www.st.com/resource/en/datasheet/stm32f103c8.pdf>
+- STMicroelectronics, *RM0008 Reference manual STM32F10xxx*, Rev 21, «bölüm 3.3.3 (64 bitlik okuma tamponu)¦section 3.3.3 (prefetch buffer of 64 bits)» <https://www.st.com/resource/en/reference_manual/rm0008-stm32f101xx-stm32f102xx-stm32f103xx-stm32f105xx-and-stm32f107xx-advanced-armbased-32bit-mcus-stmicroelectronics.pdf>
+- Raspberry Pi, *RP2040 Datasheet*, «bölüm 2.6.3 (XIP ve önbellek), 2.4.2.5 (MPU), Tablo 82¦sections 2.6.3 (XIP and cache), 2.4.2.5 (MPU), Table 82» <https://datasheets.raspberrypi.com/rp2040/rp2040-datasheet.pdf>
+- Raspberry Pi, *RP2350 Datasheet*, «bölüm 2.2.2 (DMA'nın dış belleğe erişimi), 3.7 (Cortex-M33'ün ayrı yolları), 4.2 (SRAM), 4.4 (dış Flash ve PSRAM)¦sections 2.2.2 (DMA access to external memory), 3.7 (separate buses of the Cortex-M33), 4.2 (SRAM), 4.4 (external Flash and PSRAM)» <https://datasheets.raspberrypi.com/rp2350/rp2350-datasheet.pdf>
+- Espressif, *ESP32 Technical Reference Manual*, 5.9, «bölüm 3.3 (yollar, adresler, önbellek, dış RAM, DMA), 4.3.2.2 (MMU)¦sections 3.3 (buses, addresses, cache, external RAM, DMA), 4.3.2.2 (MMU)» <https://www.espressif.com/sites/default/files/documentation/esp32_technical_reference_manual_en.pdf>
+- Y. Cai, S. Ghose, E. F. Haratsch, Y. Luo, O. Mutlu, *Error Characterization, Mitigation, and Recovery in Flash-Memory-Based Solid-State Drives*, arXiv:1706.08642, «bölüm 3 ve 4 (hücre, silme, eskime)¦sections 3 and 4 (cell, erasing, wear)» <https://arxiv.org/pdf/1706.08642>
+- E. F. Philhower, *arduino-pico*, EEPROM.cpp, «commit sırasında kesmeler ve öbür çekirdek¦interrupts and the other core during commit» <https://github.com/earlephilhower/arduino-pico/blob/master/libraries/EEPROM/src/EEPROM.cpp>
+- E. A. Lee, S. A. Seshia, *Introduction to Embedded Systems*, 2. «baskı, sürüm 2.2, bölüm 9.1 (bellek türleri, NOR ve NAND), 9.2 (Harvard mimarisi)¦edition, version 2.2, sections 9.1 (memory technologies, NOR and NAND), 9.2 (Harvard architecture)» <https://ptolemy.berkeley.edu/books/leeseshia/releases/LeeSeshia_DigitalV2_2.pdf>
+- Espressif, *ESP-IDF Programming Guide*, “Concurrency Constraints for Flash on SPI1”, «önbelleğin kapanması, RAM'deki kesmeler¦disabled caches, interrupts in RAM» <https://docs.espressif.com/projects/esp-idf/en/stable/esp32/api-reference/peripherals/spi_flash/spi_flash_concurrency.html>
+- U. Drepper, *What Every Programmer Should Know About Memory*, 2007, «bölüm 2.1 (SRAM ve DRAM hücresi)¦section 2.1 (SRAM and DRAM cells)» <https://www.akkadia.org/drepper/cpumemory.pdf>
+- Fujitsu, *MB85RC256V*, DS501-00017, «dayanım ve yazma¦endurance and writing» <https://cdn-learn.adafruit.com/assets/assets/000/043/904/original/MB85RC256V-DS501-00017-3v0-E.pdf>
+- Texas Instruments, *FRAM FAQs*, SLAT151, «hücre, okuduktan sonra geri yazma¦the cell, restoring after a read» <https://www.ti.com/lit/ml/slat151/slat151.pdf>
+- Texas Instruments, *MSP430FR59xx Data Sheet*, «etkin saat hızı bağıntısı¦relation for the effective clock» <https://www.ti.com/lit/ds/symlink/msp430fr5969.pdf>
+- Espressif, *ESP-IDF Programming Guide*, “Support for External RAM”, «sınırlar, malloc eşiği, çip sürümleri¦restrictions, threshold of malloc, chip revisions» <https://docs.espressif.com/projects/esp-idf/en/stable/esp32/api-guides/external-ram.html>
+- Espressif, *ESP-IDF Programming Guide (ESP32-S3)*, “Support for External RAM”, «dış RAM ve DMA¦external RAM and DMA» <https://docs.espressif.com/projects/esp-idf/en/stable/esp32s3/api-guides/external-ram.html>
+- Espressif, *ESP32 Series Datasheet*, v5.3, «bölüm 2.6 (GPIO16, GPIO17), 4.1.3 (8 MB, aynı anda 4 MB)¦sections 2.6 (GPIO16, GPIO17), 4.1.3 (8 MB, 4 MB at a time)» <https://www.espressif.com/sites/default/files/documentation/esp32_datasheet_en.pdf>
+- Espressif, *ESP-PSRAM64 & ESP-PSRAM64H Datasheet*, «bölüm 5.4 ve 5.5 (QPI okuması, iç tazeleme)¦sections 5.4 and 5.5 (QPI read, internal refresh)» <https://cdn-shop.adafruit.com/product-files/4677/4677_esp-psram64_esp-psram64h_datasheet_en.pdf>
+- Espressif, *Arduino core for ESP32*, 4.0.0, esp32-hal-psram.c, boards.txt, «psramFound, ps_malloc, kart ayarı¦psramFound, ps_malloc, board setting» <https://github.com/espressif/arduino-esp32/blob/master/cores/esp32/esp32-hal-psram.c>
+- E. F. Philhower, *arduino-pico Documentation*, “RP2350 PSRAM Support”, «PSRAM, pmalloc¦PSRAM, pmalloc» <https://arduino-pico.readthedocs.io/en/latest/psram.html>
+:::

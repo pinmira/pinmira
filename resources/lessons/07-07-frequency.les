@@ -1,0 +1,344 @@
+track: signals
+title: «Frekans bulma: içinde hangi ritimler var?¦Finding frequencies: which rhythms are inside?»
+goal: «Bir sinyalin içindeki frekansları bulabilir, FFT ile Goertzel arasında seçim yapabilirsin.¦You can find the frequencies inside a signal and choose between FFT and Goertzel.»
+minutes: 18
+words: «Tayf¦Spectrum» = «Hangi frekanstan ne kadar olduğunu gösteren çizim¦A picture that shows how much of each frequency there is»; FFT = «Bütün frekansları çok az işlemle bulan yöntem¦A method that finds all frequencies with very few operations»; «Çerçeve¦Frame» = «Birlikte incelenen örnek grubu¦The group of samples examined together»
+---
+«Salıncakta bir arkadaşını itiyorsun. **Doğru ritimle** itersen her itiş yardım eder, salıncak yükselir. Yanlış ritimde itersen bazen hızlandırır, bazen frenlersin; sonuç hiçtir. Bir sinyalin ritmini de böyle ararız: elimizdeki bir dalgayla “iteriz” ve toplama bakarız.¦You push a friend on a swing. With the **right rhythm** every push helps and the swing rises. With the wrong rhythm you sometimes speed it up and sometimes brake it; nothing comes of it. We look for the rhythm of a signal in the same way: we “push” it with a wave of our own and look at the sum.»
+
+:::svg
+<svg viewBox="0 0 740 248"><text x="190" y="22" text-anchor="middle" fill="var(--ink)" font-size="15" font-weight="600">«doğru ritim: hep aynı yönde¦right rhythm: always the same way»</text><path d="M40 66L340 66" fill="none" stroke="var(--line)" stroke-width="1.5"/><path d="M40 66L42 62.7L44 59.5L46 56.4L48 53.5L50 50.7L52 48.2L54 46L56 44L58 42.5L60 41.3L62 40.5L64 40.1L66 40.1L68 40.5L70 41.3L72 42.5L74 44L76 46L78 48.2L80 50.7L82 53.5L84 56.4L86 59.5L88 62.7L90 66L92 69.3L94 72.5L96 75.6L98 78.5L100 81.3L102 83.8L104 86L106 88L108 89.5L110 90.7L112 91.5L114 91.9L116 91.9L118 91.5L120 90.7L122 89.5L124 88L126 86L128 83.8L130 81.3L132 78.5L134 75.6L136 72.5L138 69.3L140 66L142 62.7L144 59.5L146 56.4L148 53.5L150 50.7L152 48.2L154 46L156 44L158 42.5L160 41.3L162 40.5L164 40.1L166 40.1L168 40.5L170 41.3L172 42.5L174 44L176 46L178 48.2L180 50.7L182 53.5L184 56.4L186 59.5L188 62.7L190 66L192 69.3L194 72.5L196 75.6L198 78.5L200 81.3L202 83.8L204 86L206 88L208 89.5L210 90.7L212 91.5L214 91.9L216 91.9L218 91.5L220 90.7L222 89.5L224 88L226 86L228 83.8L230 81.3L232 78.5L234 75.6L236 72.5L238 69.3L240 66L242 62.7L244 59.5L246 56.4L248 53.5L250 50.7L252 48.2L254 46L256 44L258 42.5L260 41.3L262 40.5L264 40.1L266 40.1L268 40.5L270 41.3L272 42.5L274 44L276 46L278 48.2L280 50.7L282 53.5L284 56.4L286 59.5L288 62.7L290 66L292 69.3L294 72.5L296 75.6L298 78.5L300 81.3L302 83.8L304 86L306 88L308 89.5L310 90.7L312 91.5L314 91.9L316 91.9L318 91.5L320 90.7L322 89.5L324 88L326 86L328 83.8L330 81.3L332 78.5L334 75.6L336 72.5L338 69.3L340 66" fill="none" stroke="var(--live)" stroke-width="2.5"/><path d="M40 66L42 62.7L44 59.5L46 56.4L48 53.5L50 50.7L52 48.2L54 46L56 44L58 42.5L60 41.3L62 40.5L64 40.1L66 40.1L68 40.5L70 41.3L72 42.5L74 44L76 46L78 48.2L80 50.7L82 53.5L84 56.4L86 59.5L88 62.7L90 66L92 69.3L94 72.5L96 75.6L98 78.5L100 81.3L102 83.8L104 86L106 88L108 89.5L110 90.7L112 91.5L114 91.9L116 91.9L118 91.5L120 90.7L122 89.5L124 88L126 86L128 83.8L130 81.3L132 78.5L134 75.6L136 72.5L138 69.3L140 66L142 62.7L144 59.5L146 56.4L148 53.5L150 50.7L152 48.2L154 46L156 44L158 42.5L160 41.3L162 40.5L164 40.1L166 40.1L168 40.5L170 41.3L172 42.5L174 44L176 46L178 48.2L180 50.7L182 53.5L184 56.4L186 59.5L188 62.7L190 66L192 69.3L194 72.5L196 75.6L198 78.5L200 81.3L202 83.8L204 86L206 88L208 89.5L210 90.7L212 91.5L214 91.9L216 91.9L218 91.5L220 90.7L222 89.5L224 88L226 86L228 83.8L230 81.3L232 78.5L234 75.6L236 72.5L238 69.3L240 66L242 62.7L244 59.5L246 56.4L248 53.5L250 50.7L252 48.2L254 46L256 44L258 42.5L260 41.3L262 40.5L264 40.1L266 40.1L268 40.5L270 41.3L272 42.5L274 44L276 46L278 48.2L280 50.7L282 53.5L284 56.4L286 59.5L288 62.7L290 66L292 69.3L294 72.5L296 75.6L298 78.5L300 81.3L302 83.8L304 86L306 88L308 89.5L310 90.7L312 91.5L314 91.9L316 91.9L318 91.5L320 90.7L322 89.5L324 88L326 86L328 83.8L330 81.3L332 78.5L334 75.6L336 72.5L338 69.3L340 66" fill="none" stroke="var(--dim)" stroke-width="2" stroke-dasharray="5 4"/><path d="M40 150L340 150" fill="none" stroke="var(--dim)" stroke-width="1.5"/><path d="M40 150L40 150L43 148.8L46 145.4L49 140.2L52 134.1L55 127.7L58 122.2L61 118.1L64 116.1L67 116.5L70 119.2L73 123.9L76 129.8L79 136.2L82 142.1L85 146.8L88 149.5L91 149.9L94 147.9L97 143.8L100 138.3L103 131.9L106 125.8L109 120.6L112 117.2L115 116L118 117.2L121 120.6L124 125.8L127 131.9L130 138.3L133 143.8L136 147.9L139 149.9L142 149.5L145 146.8L148 142.1L151 136.2L154 129.8L157 123.9L160 119.2L163 116.5L166 116.1L169 118.1L172 122.2L175 127.7L178 134.1L181 140.2L184 145.4L187 148.8L190 150L193 148.8L196 145.4L199 140.2L202 134.1L205 127.7L208 122.2L211 118.1L214 116.1L217 116.5L220 119.2L223 123.9L226 129.8L229 136.2L232 142.1L235 146.8L238 149.5L241 149.9L244 147.9L247 143.8L250 138.3L253 131.9L256 125.8L259 120.6L262 117.2L265 116L268 117.2L271 120.6L274 125.8L277 131.9L280 138.3L283 143.8L286 147.9L289 149.9L292 149.5L295 146.8L298 142.1L301 136.2L304 129.8L307 123.9L310 119.2L313 116.5L316 116.1L319 118.1L322 122.2L325 127.7L328 134.1L331 140.2L334 145.4L337 148.8L340 150L340 150Z" fill="var(--good)"/><text x="190" y="210" text-anchor="middle" fill="var(--good)" font-size="15" font-weight="600">«toplam büyür¦the sum grows»</text><text x="550" y="22" text-anchor="middle" fill="var(--ink)" font-size="15" font-weight="600">«yanlış ritim: ileri geri¦wrong rhythm: back and forth»</text><path d="M400 66L700 66" fill="none" stroke="var(--line)" stroke-width="1.5"/><path d="M400 66L402 62.7L404 59.5L406 56.4L408 53.5L410 50.7L412 48.2L414 46L416 44L418 42.5L420 41.3L422 40.5L424 40.1L426 40.1L428 40.5L430 41.3L432 42.5L434 44L436 46L438 48.2L440 50.7L442 53.5L444 56.4L446 59.5L448 62.7L450 66L452 69.3L454 72.5L456 75.6L458 78.5L460 81.3L462 83.8L464 86L466 88L468 89.5L470 90.7L472 91.5L474 91.9L476 91.9L478 91.5L480 90.7L482 89.5L484 88L486 86L488 83.8L490 81.3L492 78.5L494 75.6L496 72.5L498 69.3L500 66L502 62.7L504 59.5L506 56.4L508 53.5L510 50.7L512 48.2L514 46L516 44L518 42.5L520 41.3L522 40.5L524 40.1L526 40.1L528 40.5L530 41.3L532 42.5L534 44L536 46L538 48.2L540 50.7L542 53.5L544 56.4L546 59.5L548 62.7L550 66L552 69.3L554 72.5L556 75.6L558 78.5L560 81.3L562 83.8L564 86L566 88L568 89.5L570 90.7L572 91.5L574 91.9L576 91.9L578 91.5L580 90.7L582 89.5L584 88L586 86L588 83.8L590 81.3L592 78.5L594 75.6L596 72.5L598 69.3L600 66L602 62.7L604 59.5L606 56.4L608 53.5L610 50.7L612 48.2L614 46L616 44L618 42.5L620 41.3L622 40.5L624 40.1L626 40.1L628 40.5L630 41.3L632 42.5L634 44L636 46L638 48.2L640 50.7L642 53.5L644 56.4L646 59.5L648 62.7L650 66L652 69.3L654 72.5L656 75.6L658 78.5L660 81.3L662 83.8L664 86L666 88L668 89.5L670 90.7L672 91.5L674 91.9L676 91.9L678 91.5L680 90.7L682 89.5L684 88L686 86L688 83.8L690 81.3L692 78.5L694 75.6L696 72.5L698 69.3L700 66" fill="none" stroke="var(--live)" stroke-width="2.5"/><path d="M400 66L402 61.7L404 57.4L406 53.5L408 49.9L410 46.7L412 44L414 42L416 40.7L418 40.1L420 40.1L422 41L424 42.5L426 44.7L428 47.4L430 50.7L432 54.4L434 58.5L436 62.7L438 67.1L440 71.4L442 75.6L444 79.5L446 83L448 86L450 88.5L452 90.4L454 91.5L456 92L458 91.7L460 90.7L462 89L464 86.7L466 83.8L468 80.4L470 76.6L472 72.5L474 68.2L476 63.8L478 59.5L480 55.4L482 51.6L484 48.2L486 45.3L488 43L490 41.3L492 40.3L494 40L496 40.5L498 41.6L500 43.5L502 46L504 49L506 52.5L508 56.4L510 60.6L512 64.9L514 69.3L516 73.5L518 77.6L520 81.3L522 84.6L524 87.3L526 89.5L528 91L530 91.9L532 91.9L534 91.3L536 90L538 88L540 85.3L542 82.1L544 78.5L546 74.6L548 70.3L550 66L552 61.7L554 57.4L556 53.5L558 49.9L560 46.7L562 44L564 42L566 40.7L568 40.1L570 40.1L572 41L574 42.5L576 44.7L578 47.4L580 50.7L582 54.4L584 58.5L586 62.7L588 67.1L590 71.4L592 75.6L594 79.5L596 83L598 86L600 88.5L602 90.4L604 91.5L606 92L608 91.7L610 90.7L612 89L614 86.7L616 83.8L618 80.4L620 76.6L622 72.5L624 68.2L626 63.8L628 59.5L630 55.4L632 51.6L634 48.2L636 45.3L638 43L640 41.3L642 40.3L644 40L646 40.5L648 41.6L650 43.5L652 46L654 49L656 52.5L658 56.4L660 60.6L662 64.9L664 69.3L666 73.5L668 77.6L670 81.3L672 84.6L674 87.3L676 89.5L678 91L680 91.9L682 91.9L684 91.3L686 90L688 88L690 85.3L692 82.1L694 78.5L696 74.6L698 70.3L700 66" fill="none" stroke="var(--dim)" stroke-width="2" stroke-dasharray="5 4"/><path d="M400 150L700 150" fill="none" stroke="var(--dim)" stroke-width="1.5"/><path d="M400 150L400 150L403 148.4L406 144L409 137.5L412 130.3L415 123.8L418 119.3L421 117.7L424 119.3L427 124L430 131L433 139L436 146.7L439 150L442 150L445 150L448 150L451 148.1L454 141.7L457 135.6L460 131L463 129.1L466 130.3L469 134.8L472 141.7L475 150L478 150L481 150L484 150L487 150L490 150L493 150L496 150L499 150L502 146.7L505 143.8L508 144L511 147.3L514 150L517 150L520 150L523 150L526 150L529 150L532 150L535 150L538 150L541 150L544 150L547 150L550 150L553 150L556 150L559 150L562 150L565 150L568 150L571 150L574 150L577 150L580 150L583 150L586 150L589 147.3L592 144L595 143.8L598 146.7L601 150L604 150L607 150L610 150L613 150L616 150L619 150L622 150L625 150L628 141.7L631 134.8L634 130.3L637 129.1L640 131L643 135.6L646 141.7L649 148.1L652 150L655 150L658 150L661 150L664 146.7L667 139L670 131L673 124L676 119.3L679 117.7L682 119.3L685 123.8L688 130.3L691 137.5L694 144L697 148.4L700 150L700 150Z" fill="var(--good)"/><path d="M400 150L400 150L403 150L406 150L409 150L412 150L415 150L418 150L421 150L424 150L427 150L430 150L433 150L436 150L439 152.7L442 156L445 156.2L448 153.3L451 150L454 150L457 150L460 150L463 150L466 150L469 150L472 150L475 150L478 158.3L481 165.2L484 169.7L487 170.9L490 169L493 164.4L496 158.3L499 151.9L502 150L505 150L508 150L511 150L514 153.3L517 161L520 169L523 176L526 180.7L529 182.3L532 180.7L535 176.2L538 169.7L541 162.5L544 156L547 151.6L550 150L553 151.6L556 156L559 162.5L562 169.7L565 176.2L568 180.7L571 182.3L574 180.7L577 176L580 169L583 161L586 153.3L589 150L592 150L595 150L598 150L601 151.9L604 158.3L607 164.4L610 169L613 170.9L616 169.7L619 165.2L622 158.3L625 150L628 150L631 150L634 150L637 150L640 150L643 150L646 150L649 150L652 153.3L655 156.2L658 156L661 152.7L664 150L667 150L670 150L673 150L676 150L679 150L682 150L685 150L688 150L691 150L694 150L697 150L700 150L700 150Z" fill="var(--bad)"/><text x="550" y="210" text-anchor="middle" fill="var(--bad)" font-size="15" font-weight="600">«toplam ≈ 0¦the sum ≈ 0»</text><text x="370" y="236" text-anchor="middle" fill="var(--dim)" font-size="13">«düz: sinyal, kesikli: denediğin dalga, altta: çarpımları¦solid: signal, dashed: the wave you try, below: their product»</text></svg>
+:::
+
+«“İtmek” burada **çarpmaktır**. Sinyali denediğin dalgayla çarp, hepsini topla. Ritimler uyuyorsa çarpımlar hep artı olur. Uymuyorsa artılar eksileri götürür.¦“Pushing” means **multiplying** here. Multiply the signal by the wave you try and add everything up. If the rhythms match, all products are positive. If not, plus and minus cancel.»
+
+## «Gizli ritimleri bul¦Find the hidden rhythms»
+«Sinyalin içine iki ritim sakladık. Program 1'den 12'ye kadar her ritimle “itiyor” ve sonucu çubukla gösteriyor.¦We have hidden two rhythms in the signal. The program “pushes” with every rhythm from 1 to 12 and shows the result as a bar.»
+
+:::run
+const int N = 100;                           // «çerçeve: 1 saniyede 100 örnek¦frame: 100 samples in 1 second»
+
+float signal(int n) {
+  float t = n / 100.0;
+  return sin(TWO_PI * 3 * t) + 0.5 * sin(TWO_PI * 7 * t);     // «gizli: 3 Hz ve 7 Hz¦hidden: 3 Hz and 7 Hz»
+}
+
+void setup() {
+  Serial.begin(9600);
+  for (int f = 1; f <= 12; f++) {
+    float a = 0, b = 0;
+    for (int n = 0; n < N; n++) {
+      a += signal(n) * sin(TWO_PI * f * n / N);
+      b += signal(n) * cos(TWO_PI * f * n / N);   // «dalga kaymış başlamış olabilir¦the wave may start shifted»
+    }
+    float strength = 2 * sqrt(a * a + b * b) / N;
+    Serial.print(f);
+    Serial.print(" Hz\t");
+    for (int i = 0; i < lround(strength * 30); i++) Serial.print('#');
+    Serial.println();
+  }
+}
+
+void loop() {}
+:::
+
+:::task
+«Bir ritim daha ekle: 0,8 büyüklüğünde 10 Hz. Sonra 7'yi 7,5 yap: çubuklara ne oluyor? (Derinlemesine katında nedenini bulacaksın.)¦Add another rhythm: 10 Hz with strength 0.8. Then change 7 to 7.5: what happens to the bars? (You will find the reason in depth.)»
+:::
+
+## «Ne işe yarar?¦What is it good for?»
+- «Motorun titreşiminden rulmanın bozulmaya başladığını duymak.¦Hearing from the vibration of a motor that a bearing is going bad.»
+- «Telefon tuşunun iki sesinden hangi tuş olduğunu bulmak.¦Telling which telephone key was pressed from its two tones.»
+- «Alkışı, ıslığı ya da düdüğü ayırt etmek.¦Telling clapping, whistling and a whistle apart.»
+- «Ölçümündeki 50 Hz uğultunun şebekeden geldiğini görmek.¦Seeing that the 50 Hz hum in your measurement comes from the mains.»
+
+## «Sık yapılan hatalar¦Common mistakes»
+| «Belirti¦What you see» | «Neden¦Cause» | «Çare¦Cure» |
+|---|
+| «En büyük çubuk hep 0 Hz'te¦The tallest bar is always at 0 Hz» | «Ölçümün ortalaması (örneğin 512) sallanmadan büyük¦The average of the readings (say 512) is larger than the swing» | «Önce ortalamayı çıkar¦Subtract the average first» |
+| «50 Hz yerine 47 ya da 51 çıkıyor¦You get 47 or 51 instead of 50 Hz» | «Çubukların arası 1 / süre kadardır; tam yerinde çubuk yok¦The bars are 1 / length apart; there is no bar at the right place» | «Çerçeveyi uzat ya da tepeyi aradan kestir (aşağıda)¦Use a longer frame or estimate the peak between the bars (below)» |
+| «Bütün frekanslar aynı oranda kaymış¦All frequencies are off by the same factor» | «Örnekleme hızın sandığından başka¦Your sampling rate is not what you think» | «Çerçevenin süresini `micros()` ile ölç¦Measure the length of the frame with `micros()`» |
+| «Program derlenmiyor: “data section exceeds available space”¦The program does not build: “data section exceeds available space”» | «256 noktalık iki `float` dizisi 2048 bayttır: Uno'nun bütün RAM'i¦Two `float` arrays of 256 points are 2048 bytes: all the RAM of the Uno» | «64 ya da 128 nokta kullan¦Use 64 or 128 points» |
+
+## «Kısaca¦In short»
+- «Bir ritmi aramak: sinyali o ritimle çarp, topla. Büyük toplam “var” demektir.¦To look for a rhythm, multiply the signal by it and add up. A large sum means “it is there”.»
+- «Ayrıntı, çerçevenin süresinden gelir: 1 saniye dinlersen 1 Hz'i ayırırsın.¦Detail comes from the length of the frame: listen for 1 second and you can tell 1 Hz apart.»
+- «Tek frekans için Goertzel, hepsi için FFT.¦Goertzel for one frequency, the FFT for all of them.»
+
+:::quiz «Bir çerçeve 0,5 saniye sürüyor. 4 Hz ile 5 Hz'i ayırt edebilir misin?¦A frame lasts 0.5 seconds. Can you tell 4 Hz from 5 Hz?»
+- [ ] «Evet, örnek sayısı yeterse¦Yes, with enough samples» => «Örnek sayısı en yüksek frekansı artırır; ayrıntıyı çerçevenin **süresi** belirler.¦More samples raise the highest frequency; the detail depends on the **length** of the frame.»
+- [x] «Hayır, en az 1 saniye gerekir.¦No, it takes at least 1 second.» => «Doğru: ayrım yaklaşık 1 / süre = 2 Hz'tir.¦Right: the finest detail is about 1 / length = 2 Hz.»
+:::
+
+:::quiz «Yalnız 50 Hz var mı diye bakmak istiyorsun. Ne seçersin?¦You only want to know whether there is any 50 Hz. What do you choose?»
+- [x] «Tek frekansa bakan yöntem (Goertzel)¦The method for one frequency (Goertzel)» => «Evet. Bütün tayfı hesaplayıp tek sayısına bakmak israftır.¦Yes. Working out a whole spectrum to look at one number of it is a waste.»
+- [ ] «Her zaman FFT, çünkü en hızlısı odur¦Always the FFT, because it is the fastest» => «FFT bütün frekanslar gerektiğinde hızlıdır; tek frekans için hem yavaş hem belleği çoktur.¦The FFT is fast when you need all frequencies; for a single one it is slower and needs far more memory.»
+- [ ] «Ortalama¦An average» => «Ortalama 0 Hz'i gösterir, 50 Hz'i saklar.¦An average shows 0 Hz and hides 50 Hz.»
+:::
+
+:::quiz «Neden hem sinüs hem kosinüsle çarpıyoruz?¦Why do we multiply by a sine and by a cosine?»
+- [ ] «Biri yanlış çıkarsa öteki doğrulasın diye¦So that one confirms the other» => «Denetim için değil; ikisi birlikte bilginin tamamını verir.¦It is not a check; the two together hold the full information.»
+- [x] «Dalganın nereden başladığını bilmediğimiz için¦Because we do not know where the wave starts» => «Evet. Kosinüs gibi başlayan bir dalga sinüsle çarpılınca toplam 0 çıkar; ikisinin karekökü başlangıçtan bağımsızdır.¦Yes. A wave that starts like a cosine gives 0 with the sine; the root of both squares does not depend on the start.»
+:::
+
+:::deep «DFT'den FFT'ye¦From the DFT to the FFT»
+:::math
+X[k] = Σ x[n] · e^(−j·2π·k·n/N),   k = 0 … N − 1          f_k = k · f_s / N
+Δf = f_s / N = 1 / «süre¦length»:     f_s = 1000 Hz, N = 128   →   Δf = «7,8¦7.8» Hz
+:::
+
+«Tanımı olduğu gibi hesaplamak N² karmaşık çarpma ister. FFT aynı sonucu verir ama işi böler: çift ve tek numaralı örneklerin dönüşümlerini ayrı bulur, sonra birleştirir. İki yarı da aynı biçimde bölünür.¦Calculating the definition as it stands takes N² complex multiplications. The FFT gives the same result but divides the work: it transforms the even and the odd samples separately and joins them. Each half is divided again in the same way.»
+
+:::svg
+<svg viewBox="0 0 720 202"><rect x="40" y="34" width="32" height="30" rx="4" fill="var(--on)" stroke="var(--accent)" stroke-width="1.5"/><text x="56" y="54" text-anchor="middle" fill="var(--ink)" font-size="14">0</text><rect x="80" y="34" width="32" height="30" rx="4" fill="var(--side)" stroke="var(--live)" stroke-width="1.5"/><text x="96" y="54" text-anchor="middle" fill="var(--ink)" font-size="14">1</text><rect x="120" y="34" width="32" height="30" rx="4" fill="var(--on)" stroke="var(--accent)" stroke-width="1.5"/><text x="136" y="54" text-anchor="middle" fill="var(--ink)" font-size="14">2</text><rect x="160" y="34" width="32" height="30" rx="4" fill="var(--side)" stroke="var(--live)" stroke-width="1.5"/><text x="176" y="54" text-anchor="middle" fill="var(--ink)" font-size="14">3</text><rect x="200" y="34" width="32" height="30" rx="4" fill="var(--on)" stroke="var(--accent)" stroke-width="1.5"/><text x="216" y="54" text-anchor="middle" fill="var(--ink)" font-size="14">4</text><rect x="240" y="34" width="32" height="30" rx="4" fill="var(--side)" stroke="var(--live)" stroke-width="1.5"/><text x="256" y="54" text-anchor="middle" fill="var(--ink)" font-size="14">5</text><rect x="280" y="34" width="32" height="30" rx="4" fill="var(--on)" stroke="var(--accent)" stroke-width="1.5"/><text x="296" y="54" text-anchor="middle" fill="var(--ink)" font-size="14">6</text><rect x="320" y="34" width="32" height="30" rx="4" fill="var(--side)" stroke="var(--live)" stroke-width="1.5"/><text x="336" y="54" text-anchor="middle" fill="var(--ink)" font-size="14">7</text><text x="200" y="22" text-anchor="middle" fill="var(--dim)" font-size="14">«8 örnek¦8 samples»</text><path d="M200 70L120 98" fill="none" stroke="var(--accent)" stroke-width="2"/><path d="M127.9 98.9L120 98L125.6 92.3" fill="none" stroke="var(--accent)" stroke-width="2"/><path d="M220 70L300 98" fill="none" stroke="var(--live)" stroke-width="2"/><path d="M294.4 92.3L300 98L292.1 98.9" fill="none" stroke="var(--live)" stroke-width="2"/><rect x="40" y="104" width="32" height="30" rx="4" fill="var(--on)" stroke="var(--accent)" stroke-width="1.5"/><text x="56" y="124" text-anchor="middle" fill="var(--ink)" font-size="14">0</text><rect x="230" y="104" width="32" height="30" rx="4" fill="var(--side)" stroke="var(--live)" stroke-width="1.5"/><text x="246" y="124" text-anchor="middle" fill="var(--ink)" font-size="14">1</text><rect x="78" y="104" width="32" height="30" rx="4" fill="var(--on)" stroke="var(--accent)" stroke-width="1.5"/><text x="94" y="124" text-anchor="middle" fill="var(--ink)" font-size="14">2</text><rect x="268" y="104" width="32" height="30" rx="4" fill="var(--side)" stroke="var(--live)" stroke-width="1.5"/><text x="284" y="124" text-anchor="middle" fill="var(--ink)" font-size="14">3</text><rect x="116" y="104" width="32" height="30" rx="4" fill="var(--on)" stroke="var(--accent)" stroke-width="1.5"/><text x="132" y="124" text-anchor="middle" fill="var(--ink)" font-size="14">4</text><rect x="306" y="104" width="32" height="30" rx="4" fill="var(--side)" stroke="var(--live)" stroke-width="1.5"/><text x="322" y="124" text-anchor="middle" fill="var(--ink)" font-size="14">5</text><rect x="154" y="104" width="32" height="30" rx="4" fill="var(--on)" stroke="var(--accent)" stroke-width="1.5"/><text x="170" y="124" text-anchor="middle" fill="var(--ink)" font-size="14">6</text><rect x="344" y="104" width="32" height="30" rx="4" fill="var(--side)" stroke="var(--live)" stroke-width="1.5"/><text x="360" y="124" text-anchor="middle" fill="var(--ink)" font-size="14">7</text><text x="114" y="156" text-anchor="middle" fill="var(--accent)" font-size="13">«çiftler: 4’lük DFT¦even ones: DFT of 4»</text><text x="306" y="156" text-anchor="middle" fill="var(--live)" font-size="13">«tekler: 4’lük DFT¦odd ones: DFT of 4»</text><text x="210" y="188" text-anchor="middle" fill="var(--ink)" font-size="14">«birleştir: X[k] = Ç[k] + döndür·T[k]¦join: X[k] = E[k] + turn·O[k]»</text><text x="490" y="64" text-anchor="end" fill="var(--ink)" font-size="14">8</text><text x="590" y="64" text-anchor="end" fill="var(--bad)" font-size="14">64</text><text x="690" y="64" text-anchor="end" fill="var(--good)" font-size="14" font-weight="600">12</text><text x="490" y="94" text-anchor="end" fill="var(--ink)" font-size="14">64</text><text x="590" y="94" text-anchor="end" fill="var(--bad)" font-size="14">4 096</text><text x="690" y="94" text-anchor="end" fill="var(--good)" font-size="14" font-weight="600">192</text><text x="490" y="124" text-anchor="end" fill="var(--ink)" font-size="14">256</text><text x="590" y="124" text-anchor="end" fill="var(--bad)" font-size="14">65 536</text><text x="690" y="124" text-anchor="end" fill="var(--good)" font-size="14" font-weight="600">1 024</text><text x="490" y="154" text-anchor="end" fill="var(--ink)" font-size="14">1024</text><text x="590" y="154" text-anchor="end" fill="var(--bad)" font-size="14">1 048 576</text><text x="690" y="154" text-anchor="end" fill="var(--good)" font-size="14" font-weight="600">5 120</text><text x="490" y="34" text-anchor="end" fill="var(--ink)" font-size="14" font-weight="600">N</text><text x="590" y="34" text-anchor="end" fill="var(--bad)" font-size="13">DFT: N²</text><text x="690" y="34" text-anchor="end" fill="var(--good)" font-size="13">FFT: N/2·log₂N</text><text x="590" y="188" text-anchor="middle" fill="var(--dim)" font-size="13">«karmaşık çarpma sayısı¦number of complex multiplications»</text></svg>
+:::
+
+:::run
+const int N = 64;                                  // «2'nin kuvveti olmalı¦must be a power of 2»
+float re[N], im[N];
+
+void fill() {
+  for (int n = 0; n < N; n++) { re[n] = sin(TWO_PI * 5 * n / N) + 0.3 * cos(TWO_PI * 12 * n / N); im[n] = 0; }
+}
+
+void fft() {
+  for (int i = 1, j = 0; i < N; i++) {             // «bit ters sırala¦bit-reversed order»
+    int bit = N >> 1;
+    for (; j & bit; bit >>= 1) j ^= bit;
+    j ^= bit;
+    if (i < j) { float t = re[i]; re[i] = re[j]; re[j] = t; }
+  }
+  for (int size = 2; size <= N; size *= 2) {       // «2, 4, 8 … birleştir¦join 2, 4, 8 …»
+    for (int k = 0; k < size / 2; k++) {
+      float c = cos(TWO_PI * k / size), s = -sin(TWO_PI * k / size);
+      for (int a = k; a < N; a += size) {
+        int b = a + size / 2;
+        float tr = re[b] * c - im[b] * s, ti = re[b] * s + im[b] * c;
+        re[b] = re[a] - tr;  im[b] = im[a] - ti;
+        re[a] += tr;         im[a] += ti;
+      }
+    }
+  }
+}
+
+float direct(int k) {                              // «tek frekans, tanımdan¦one frequency from the definition»
+  float a = 0, b = 0;
+  for (int n = 0; n < N; n++) {
+    float x = sin(TWO_PI * 5 * n / N) + 0.3 * cos(TWO_PI * 12 * n / N);
+    a += x * cos(TWO_PI * k * n / N);
+    b += x * sin(TWO_PI * k * n / N);
+  }
+  return 2 * sqrt(a * a + b * b) / N;
+}
+
+void setup() {
+  Serial.begin(9600);
+  fill();
+  unsigned long t = micros();
+  fft();
+  t = micros() - t;
+  for (int k = 0; k < N / 2; k++) {
+    float m = 2 * sqrt(re[k] * re[k] + im[k] * im[k]) / N;
+    if (m > 0.05) {
+      Serial.print("k = ");
+      Serial.print(k);
+      Serial.print("   FFT ");
+      Serial.print(m, 3);
+      Serial.print("   DFT ");
+      Serial.println(direct(k), 3);
+    }
+  }
+  Serial.print("«FFT suresi¦FFT time» ms: ");
+  Serial.println(t / 1000.0, 1);
+}
+
+void loop() {}
+:::
+
+- «**Bellek:** 128 noktada `float` ile 1024 bayt, yani Uno'nun RAM'inin yarısı. Tam sayı (Q15) yarısını ister.¦**Memory:** 128 points in `float` take 1024 bytes, half the RAM of the Uno. Integers (Q15) need half of that.»
+- «Gerçek sinyalde X[N − k], X[k]'nin eşleniğidir: yalnız 0 … N/2 anlamlıdır. N/2'nin üstünde çıkan tepe hayaldir ([örtüşme](lesson:07-03-sampling)).¦For a real signal X[N − k] is the conjugate of X[k]: only 0 … N/2 carries information. A peak above N/2 is a mirror image ([aliasing](lesson:07-03-sampling)).»
+- «k = 0 ortalamadır ve çoğu zaman her şeyi bastırır; dönüşümden önce çıkar.¦k = 0 is the average and usually dwarfs the rest; subtract it before the transform.»
+:::end
+
+:::deep «Pencere: tayf neden sızar?¦Windows: why does a spectrum leak?»
+«DFT, çerçevenin sonsuza kadar tekrarlandığını varsayar. Çerçeveye tam tur sığmazsa uçlar birleşmez, ortaya bir **basamak** çıkar; basamağın her frekansta bileşeni vardır. Çare, çerçeveyi iki ucunda sıfıra inen bir eğriyle çarpmaktır:¦The DFT assumes that the frame repeats for ever. If no whole number of turns fits, the ends do not meet and a **step** appears; a step has parts at every frequency. The cure is to multiply the frame by a curve that falls to zero at both ends:»
+
+:::math
+Hann:   w[n] = «0,5¦0.5» − «0,5¦0.5»·cos(2π·n/N)
+:::
+
+:::svg
+<svg viewBox="0 0 740 226"><text x="205" y="22" text-anchor="middle" fill="var(--ink)" font-size="15" font-weight="600">«penceresiz: enerji her yere sızar¦no window: energy leaks everywhere»</text><path d="M60 176L352 176" fill="none" stroke="var(--dim)" stroke-width="1.5"/><path d="M60 40L352 40" fill="none" stroke="var(--line)" stroke-width="1" stroke-dasharray="4 4"/><path d="M60 82L352 82" fill="none" stroke="var(--line)" stroke-width="1" stroke-dasharray="4 4"/><path d="M60 124L352 124" fill="none" stroke="var(--line)" stroke-width="1" stroke-dasharray="4 4"/><path d="M60 166L352 166" fill="none" stroke="var(--line)" stroke-width="1" stroke-dasharray="4 4"/><text x="54" y="45" text-anchor="end" fill="var(--dim)" font-size="12">0</text><text x="54" y="87" text-anchor="end" fill="var(--dim)" font-size="12">−20</text><text x="54" y="129" text-anchor="end" fill="var(--dim)" font-size="12">−40</text><text x="54" y="171" text-anchor="end" fill="var(--dim)" font-size="12">−60</text><rect x="63" y="92.9" width="6" height="83.1" rx="1" fill="var(--live)"/><rect x="72" y="92.7" width="6" height="83.3" rx="1" fill="var(--live)"/><rect x="81" y="92.1" width="6" height="83.9" rx="1" fill="var(--live)"/><rect x="90" y="91.2" width="6" height="84.8" rx="1" fill="var(--live)"/><rect x="99" y="89.7" width="6" height="86.3" rx="1" fill="var(--live)"/><rect x="108" y="87.8" width="6" height="88.2" rx="1" fill="var(--live)"/><rect x="117" y="85.1" width="6" height="90.9" rx="1" fill="var(--live)"/><rect x="126" y="81.4" width="6" height="94.6" rx="1" fill="var(--live)"/><rect x="135" y="76" width="6" height="100" rx="1" fill="var(--live)"/><rect x="144" y="67.4" width="6" height="108.6" rx="1" fill="var(--live)"/><rect x="153" y="48" width="6" height="128" rx="1" fill="var(--accent)"/><rect x="162" y="48.5" width="6" height="127.5" rx="1" fill="var(--accent)"/><rect x="171" y="69" width="6" height="107" rx="1" fill="var(--live)"/><rect x="180" y="78.7" width="6" height="97.3" rx="1" fill="var(--live)"/><rect x="189" y="85.2" width="6" height="90.8" rx="1" fill="var(--live)"/><rect x="198" y="90" width="6" height="86" rx="1" fill="var(--live)"/><rect x="207" y="93.9" width="6" height="82.1" rx="1" fill="var(--live)"/><rect x="216" y="97.1" width="6" height="78.9" rx="1" fill="var(--live)"/><rect x="225" y="99.7" width="6" height="76.3" rx="1" fill="var(--live)"/><rect x="234" y="102" width="6" height="74" rx="1" fill="var(--live)"/><rect x="243" y="104" width="6" height="72" rx="1" fill="var(--live)"/><rect x="252" y="105.7" width="6" height="70.3" rx="1" fill="var(--live)"/><rect x="261" y="107.2" width="6" height="68.8" rx="1" fill="var(--live)"/><rect x="270" y="108.5" width="6" height="67.5" rx="1" fill="var(--live)"/><rect x="279" y="109.7" width="6" height="66.3" rx="1" fill="var(--live)"/><rect x="288" y="110.6" width="6" height="65.4" rx="1" fill="var(--live)"/><rect x="297" y="111.4" width="6" height="64.6" rx="1" fill="var(--live)"/><rect x="306" y="112.1" width="6" height="63.9" rx="1" fill="var(--live)"/><rect x="315" y="112.6" width="6" height="63.4" rx="1" fill="var(--live)"/><rect x="324" y="113.1" width="6" height="62.9" rx="1" fill="var(--live)"/><rect x="333" y="113.3" width="6" height="62.7" rx="1" fill="var(--live)"/><rect x="342" y="113.5" width="6" height="62.5" rx="1" fill="var(--live)"/><text x="161" y="194" text-anchor="middle" fill="var(--accent)" font-size="13">«10,5¦10.5»</text><text x="565" y="22" text-anchor="middle" fill="var(--ink)" font-size="15" font-weight="600">«Hann pencereli¦with a Hann window»</text><path d="M420 176L712 176" fill="none" stroke="var(--dim)" stroke-width="1.5"/><path d="M420 40L712 40" fill="none" stroke="var(--line)" stroke-width="1" stroke-dasharray="4 4"/><path d="M420 82L712 82" fill="none" stroke="var(--line)" stroke-width="1" stroke-dasharray="4 4"/><path d="M420 124L712 124" fill="none" stroke="var(--line)" stroke-width="1" stroke-dasharray="4 4"/><path d="M420 166L712 166" fill="none" stroke="var(--line)" stroke-width="1" stroke-dasharray="4 4"/><rect x="441" y="172.9" width="6" height="3.1" rx="1" fill="var(--live)"/><rect x="450" y="168" width="6" height="8" rx="1" fill="var(--live)"/><rect x="459" y="161.4" width="6" height="14.6" rx="1" fill="var(--live)"/><rect x="468" y="152.8" width="6" height="23.2" rx="1" fill="var(--live)"/><rect x="477" y="141.9" width="6" height="34.1" rx="1" fill="var(--live)"/><rect x="486" y="127.8" width="6" height="48.2" rx="1" fill="var(--live)"/><rect x="495" y="107.8" width="6" height="68.2" rx="1" fill="var(--live)"/><rect x="504" y="72.3" width="6" height="103.7" rx="1" fill="var(--live)"/><rect x="513" y="43" width="6" height="133" rx="1" fill="var(--accent)"/><rect x="522" y="43" width="6" height="133" rx="1" fill="var(--accent)"/><rect x="531" y="72.3" width="6" height="103.7" rx="1" fill="var(--live)"/><rect x="540" y="107.9" width="6" height="68.1" rx="1" fill="var(--live)"/><rect x="549" y="127.9" width="6" height="48.1" rx="1" fill="var(--live)"/><rect x="558" y="142.3" width="6" height="33.7" rx="1" fill="var(--live)"/><rect x="567" y="153.7" width="6" height="22.3" rx="1" fill="var(--live)"/><rect x="576" y="163" width="6" height="13" rx="1" fill="var(--live)"/><rect x="585" y="171" width="6" height="5" rx="1" fill="var(--live)"/><text x="521" y="194" text-anchor="middle" fill="var(--accent)" font-size="13">«10,5¦10.5»</text><text x="30" y="24" text-anchor="middle" fill="var(--dim)" font-size="13">dB</text><text x="370" y="214" text-anchor="middle" fill="var(--dim)" font-size="13">«aynı dalga: 64 örneğe 10,5 tur sığıyor¦the same wave: 10.5 turns in 64 samples»</text></svg>
+:::
+
+| «Pencere¦Window» | «En yüksek yan tepe¦Highest side lobe» | «Ana tepe yarı genişliği¦Half width of the main lobe» |
+|---|
+| «Yok (dikdörtgen)¦None (rectangular)» | −«13,3¦13.3» dB | 1 Δf |
+| Hann | −«31,5¦31.5» dB | 2 Δf |
+| Hamming | −42 dB | 2 Δf |
+| Blackman | −58 dB | 3 Δf |
+
+«(N = 64 için hesaplandı.) Bedava değildir: sızıntı azaldıkça tepe genişler ve yakın iki frekans birleşir. Zayıf bir tonu güçlü bir tonun yanında arıyorsan pencere şarttır. Genliği doğru okumak için sonucu Σw'ye böl (N'ye değil); iki aralığın tam ortasına düşen tepe Hann ile yine de %15 küçük görünür, penceresiz %35.¦(Calculated for N = 64.) It is not free: less leakage means a wider peak, and two close frequencies merge. You need a window when you look for a weak tone next to a strong one. To read the amplitude correctly divide by Σw (not by N); a peak exactly between two bins still looks 15% too small with Hann and 35% too small without a window.»
+:::end
+
+:::deep «Tepeyi çubukların arasında bulmak¦Finding the peak between the bars»
+«Çerçeveyi uzatamıyorsan bile daha iyisini yapabilirsin. Tek bir ton, Hann penceresinden sonra logaritmada hemen hemen **parabol** biçimli bir tepe verir. En yüksek çubuk ile iki komşusundan bir parabol geçir ve tepesini oku:¦Even if you cannot make the frame longer, you can do better. After a Hann window a single tone gives a peak that in logarithms has almost the shape of a **parabola**. Put a parabola through the highest bar and its two neighbours and read its top:»
+
+:::svg
+<svg viewBox="0 0 780 222"><path d="M90 170L600 170" fill="none" stroke="var(--dim)" stroke-width="1.5"/><path d="M192 170L192 138.2" fill="none" stroke="var(--dim)" stroke-width="2"/><circle cx="192" cy="138.2" r="5" fill="var(--dim)"/><text x="192" y="190" text-anchor="middle" fill="var(--dim)" font-size="13">8</text><path d="M264 170L264 86.1" fill="none" stroke="var(--dim)" stroke-width="2"/><circle cx="264" cy="86.1" r="5" fill="var(--live)"/><text x="264" y="190" text-anchor="middle" fill="var(--dim)" font-size="13">9</text><path d="M336 170L336 60.3" fill="none" stroke="var(--dim)" stroke-width="2"/><circle cx="336" cy="60.3" r="5" fill="var(--live)"/><text x="336" y="190" text-anchor="middle" fill="var(--dim)" font-size="13">10</text><path d="M408 170L408 66.1" fill="none" stroke="var(--dim)" stroke-width="2"/><circle cx="408" cy="66.1" r="5" fill="var(--live)"/><text x="408" y="190" text-anchor="middle" fill="var(--dim)" font-size="13">11</text><path d="M480 170L480 113.9" fill="none" stroke="var(--dim)" stroke-width="2"/><circle cx="480" cy="113.9" r="5" fill="var(--dim)"/><text x="480" y="190" text-anchor="middle" fill="var(--dim)" font-size="13">12</text><path d="M552 170L552 150" fill="none" stroke="var(--dim)" stroke-width="2"/><circle cx="552" cy="150" r="5" fill="var(--dim)"/><text x="552" y="190" text-anchor="middle" fill="var(--dim)" font-size="13">13</text><path d="M246 97.6L249 95.5L252 93.5L255 91.6L258 89.7L261 87.9L264 86.1L267 84.4L270 82.8L273 81.2L276 79.6L279 78.2L282 76.7L285 75.3L288 74L291 72.8L294 71.5L297 70.4L300 69.3L303 68.2L306 67.2L309 66.3L312 65.4L315 64.6L318 63.8L321 63.1L324 62.4L327 61.8L330 61.3L333 60.8L336 60.3L339 59.9L342 59.6L345 59.3L348 59.1L351 58.9L354 58.8L357 58.7L360 58.7L363 58.8L366 58.9L369 59.1L372 59.3L375 59.5L378 59.9L381 60.3L384 60.7L387 61.2L390 61.7L393 62.3L396 63L399 63.7L402 64.4L405 65.3L408 66.1L411 67.1L414 68.1L417 69.1L420 70.2L423 71.3L426 72.5L429 73.8L432 75.1L435 76.5L438 77.9L441 79.4L444 80.9L447 82.5L450 84.2L453 85.9L456 87.6L459 89.4L462 91.3" fill="none" stroke="var(--accent)" stroke-width="2.5"/><path d="M358.8 58.7L358.8 170" fill="none" stroke="var(--good)" stroke-width="2" stroke-dasharray="5 4"/><circle cx="358.8" cy="58.7" r="6" fill="var(--good)"/><text x="358.8" y="24" text-anchor="middle" fill="var(--good)" font-size="14" font-weight="600">«10,32: gerçeği 10,30¦10.32: the truth is 10.30»</text><text x="345" y="212" text-anchor="middle" fill="var(--dim)" font-size="13">«sıra numarası k¦bin number k»</text><text x="560" y="96" fill="var(--accent)" font-size="13">«parabol üç noktadan geçer¦a parabola through three points»</text></svg>
+:::
+
+:::math
+α, β, γ = ln|X[k−1]|, ln|X[k]|, ln|X[k+1]|
+δ = ½ · (α − γ) / (α − 2β + γ)          f = (k + δ) · f_s / N
+:::
+
+:::run
+const int N = 64;
+
+float power(float hertz, int k) {                // «Goertzel, Hann pencereli¦Goertzel with a Hann window»
+  float c = 2 * cos(TWO_PI * k / N), s1 = 0, s2 = 0;
+  static float x[N], made = -1;
+  if (made != hertz) {
+    made = hertz;
+    for (int n = 0; n < N; n++) x[n] = sin(TWO_PI * hertz * n / N + 0.7) * (0.5 - 0.5 * cos(TWO_PI * n / N));
+  }
+  for (int n = 0; n < N; n++) { float s = x[n] + c * s1 - s2; s2 = s1; s1 = s; }
+  return s1 * s1 + s2 * s2 - c * s1 * s2;
+}
+
+void setup() {
+  Serial.begin(9600);
+  Serial.println("«gercek  cubuk  parabol¦true    bar    parabola»");
+  const float REAL[] = {10.0, 10.1, 10.3, 10.5, 10.7, 11.4};
+  for (float f : REAL) {
+    int best = 1;
+    for (int k = 2; k < 20; k++) if (power(f, k) > power(f, best)) best = k;
+    float a = log(power(f, best - 1)), b = log(power(f, best)), c = log(power(f, best + 1));
+    float delta = 0.5 * (a - c) / (a - 2 * b + c);
+    Serial.print(f, 1);
+    Serial.print("\t");
+    Serial.print(best);
+    Serial.print("\t");
+    Serial.println(best + delta, 2);
+  }
+}
+
+void loop() {}
+:::
+
+«Hata yarım çubuktan 0,02 çubuğa iner. (Güç, genliğin karesidir; logaritması yalnız iki katı olduğu için δ değişmez.) Sınırı bil: bu yöntem **tek** bir tonun yerini keskinleştirir. Birbirine bir çubuktan yakın iki tonu ayırmaz; onun tek çaresi süredir. Penceresiz tayfta parabol de yanılır: 10,3 yerine 10,12 verir.¦The error falls from half a bar to 0.02 of a bar. (Power is the square of the amplitude; its logarithm is just twice as large, so δ stays the same.) Know the limit: the method sharpens the position of a **single** tone. It does not separate two tones closer than one bar; only time helps there. Without a window the parabola is wrong too: 10.12 instead of 10.3.»
+:::end
+
+:::deep «Goertzel: tek frekans, iki değişken¦Goertzel: one frequency, two variables»
+«Tek bir k için DFT, ikinci derece bir [IIR süzgeç](lesson:07-06-fir-iir) olarak yazılabilir. Örnekler geldikçe işler, dizi tutmaz:¦For a single k the DFT can be written as a second-order [IIR filter](lesson:07-06-fir-iir). It works while the samples arrive and needs no array:»
+
+:::math
+s[n] = x[n] + 2·cos(2π·k/N)·s[n−1] − s[n−2]
+|X[k]|² = s₁² + s₂² − 2·cos(2π·k/N)·s₁·s₂
+«örnek başına 1 çarpma, bellekte 2 sayı¦1 multiplication per sample, 2 numbers in memory»
+:::
+
+«Telefon tuşları (DTMF) tam bu işin örneğidir: her tuş, sekiz frekanstan ikisinin toplamıdır. 8000 örnek/s ve N = 105 ile aşağıdaki k'ler kullanılır; çerçeve 13 ms sürer.¦Telephone keys (DTMF) are the classic example: every key is the sum of two of eight frequencies. With 8000 samples/s and N = 105 the values of k below are used; the frame lasts 13 ms.»
+
+:::run
+const int N = 105;
+const int HERTZ[] = {697, 770, 852, 941, 1209, 1336, 1477, 1633};
+const byte K[]    = {  9,  10,  11,  12,   16,   18,   19,   21};
+const char KEYS[] = "123A456B789C*0#D";
+
+char listen(int row, int column) {                  // «ses üret ve dinle¦make the sound and listen»
+  float s1[8] = {0}, s2[8] = {0}, c[8];
+  for (int i = 0; i < 8; i++) c[i] = 2 * cos(TWO_PI * K[i] / N);
+  for (int n = 0; n < N; n++) {
+    float t = n / 8000.0;
+    float x = sin(TWO_PI * HERTZ[row] * t) + sin(TWO_PI * HERTZ[4 + column] * t) + random(-50, 51) / 100.0;
+    for (int i = 0; i < 8; i++) {
+      float s = x + c[i] * s1[i] - s2[i];
+      s2[i] = s1[i];
+      s1[i] = s;
+    }
+  }
+  int low = 0, high = 4;
+  float best[2] = {0, 0};
+  for (int i = 0; i < 8; i++) {
+    float power = s1[i] * s1[i] + s2[i] * s2[i] - c[i] * s1[i] * s2[i];
+    if (power > best[i / 4]) { best[i / 4] = power; (i < 4 ? low : high) = i; }
+  }
+  return KEYS[low * 4 + high - 4];
+}
+
+void setup() {
+  Serial.begin(9600);
+  Serial.println("«basilan  duyulan¦pressed  heard»");
+  for (int i = 0; i < 16; i++) {
+    Serial.print("   ");
+    Serial.print(KEYS[i]);
+    Serial.print("        ");
+    Serial.println(listen(i / 4, i % 4));
+  }
+}
+
+void loop() {}
+:::
+
+«Gerçek bir çözücü daha fazlasını sorar: iki ton da eşiğin üstünde mi, aralarındaki fark makul mü, ikinci katları (müzik ve konuşmada olur) zayıf mı, ses yeterince uzun sürdü mü? Yalnız “en büyüğü seç” diyen program sessizlikte de bir tuş söyler.¦A real decoder asks more: are both tones above a threshold, is the difference between them reasonable, are their second harmonics (present in music and speech) weak, did the sound last long enough? A program that only picks “the largest” reports a key even in silence.»
+:::end
+
+:::deep «Baştan sona örnek: hangi rulman halkası bozuk?¦Example from start to end: which ring of the bearing is damaged?»
+«Bir motor dakikada 2950 tur dönüyor, rulmanı 6205-2RS tipi. (Hesap örneğidir, bir motorda denenmedi.) Bilyeler hasarlı bir noktadan her geçişte küçük bir vuruş yapar. Vuruşun ritmi, hasarın **nerede** olduğunu söyler; oranlar rulmanın ölçülerinden gelir:¦A motor turns 2950 times per minute; its bearing is of type 6205-2RS. (A calculated example, not tried on a motor.) Every time a ball rolls over a damaged spot there is a small knock. The rhythm of the knock tells **where** the damage is; the ratios come from the dimensions of the bearing:»
+
+| «Hasar yeri¦Place of the damage» | «Tur başına vuruş¦Knocks per turn» | «Frekans¦Frequency» |
+|---|
+| «Dış halka¦Outer ring» | «3,5848¦3.5848» | «176,3¦176.3» Hz |
+| «İç halka¦Inner ring» | «5,4152¦5.4152» | «266,2¦266.2» Hz |
+| «Bilye¦Ball» | «4,7135¦4.7135» | «231,7¦231.7» Hz |
+| «Kafes¦Cage» | «0,39828¦0.39828» | «19,6¦19.6» Hz |
+
+«Hasarlı bilye her dönüşünde hem iç hem dış halkaya vurduğu için o satırda iki vuruş sayılır; kimi tablolar yarısını (2,357) yazar.¦A damaged ball hits both the inner and the outer ring in each of its turns, so that row counts two knocks; some tables give half of it (2.357).»
+
+1. «**Hız:** en yüksek 266 Hz, katıyla 532 Hz. 2000 örnek/s ve önünde alçak geçiren süzgeç.¦**Rate:** the highest is 266 Hz, its double 532 Hz. 2000 samples/s with a low-pass in front.»
+2. «**Çerçeve:** dönüş 49,17 Hz'tir, şebeke uğultusu 50 Hz. Aradaki 0,83 Hz'i ayırmak için en az 1,2 s, Hann penceresiyle 2,4 s gerekir. Yalnız dış halkaya bakıyorsan en yakın komşusu 196,7 Hz'tir (dönüşün dört katı): 20 Hz fark, 0,1 s yeter.¦**Frame:** the rotation is at 49.17 Hz, the hum of the mains at 50 Hz. Separating these 0.83 Hz takes at least 1.2 s, with a Hann window 2.4 s. If you only care about the outer ring, its nearest neighbour is at 196.7 Hz (four times the rotation): 20 Hz apart, so 0.1 s is enough.»
+3. «**Bellek:** 2,4 s · 2000 = 4800 örnek; FFT için 8192 nokta. Uno'ya sığmaz. Dört frekansa Goertzel ile bakarsan örnek saklaman gerekmez: frekans başına iki sayı.¦**Memory:** 2.4 s · 2000 = 4800 samples; 8192 points for an FFT. That does not fit into an Uno. If you look at the four frequencies with Goertzel, no samples need to be stored: two numbers per frequency.»
+4. «**Gürültü:** tek bir çerçevenin tayfı titrektir, çerçeveyi uzatmak titremeyi azaltmaz. K çerçevenin **güçlerini ortala**: titreme √K kat iner.¦**Noise:** the spectrum of a single frame is jumpy, and a longer frame does not make it less so. **Average the powers** of K frames: the jumping falls by √K.»
+5. «**Karar:** mutlak bir sınır koyma; sağlam motorun kaydıyla **karşılaştır** ve artışı izle. Bu dört gücü bir modele [özellik](lesson:07-15-features) olarak da verebilirsin.¦**Decision:** do not set an absolute limit; **compare** with a record of the healthy motor and watch the growth. You can also give these four powers to a model as [features](lesson:07-15-features).»
+6. «**Gerçek rulman kayar:** bilyeler yuvarlanırken biraz da kayar; frekans hesaptakinden %1–2 sapar, dış halkada 2–4 Hz. 2,4 s'lik çerçevede çubuklar 0,4 Hz aralıklıdır ve tek bir Goertzel hasarı kaçırır: kısa çerçeve kullan ya da komşu çubuklara da bak.¦**A real bearing slips:** the balls slide a little while they roll; the frequency differs from the calculated one by 1–2%, for the outer ring by 2–4 Hz. In a frame of 2.4 s the bars are 0.4 Hz apart and a single Goertzel misses the damage: use a short frame or look at the neighbouring bars too.»
+7. «**Zayıf vuruşta zarfa bak:** her vuruş, gövdeyi çok daha yüksek bir frekansta çınlatır; vuruşun kendi ritmi düz tayfta zayıf kalabilir. O zaman daha hızlı ölçülür, çınlamanın **zarfı** (tepelerini izleyen eğri) çıkarılır ve onun tayfına bakılır (zarf çözümlemesi).¦**For weak knocks look at the envelope:** every knock makes the housing ring at a much higher frequency; the rhythm of the knocks itself may stay weak in the plain spectrum. Then one samples fast, takes the **envelope** of the ringing (the curve that follows its peaks) and looks at the spectrum of that (envelope analysis).»
+
+«**Başka hangi yollar var?**¦**Which other ways are there?**»
+
+| «Yöntem¦Method» | «İyi olduğu yer¦Good at» | «Nerede yanılır¦Where it fails» |
+|---|
+| «Sıfır geçişlerini say¦Count zero crossings» | «tek, temiz bir dalga; en ucuzu¦one clean wave; the cheapest» | «gürültü ve üst sesler ek geçiş yapar¦noise and overtones add crossings» |
+| «Öz ilişki: r[L] = Σ x[n]·x[n+L]¦Autocorrelation: r[L] = Σ x[n]·x[n+L]» | «notanın temeli, kendisi zayıfken bile¦the base of a musical note, even when it is weak» | «iki katı periyotta da tepe verir; çok işlem¦also peaks at twice the period; much work» |
+| Goertzel | «bilinen birkaç frekans¦a few known frequencies» | «aranan frekans kayarsa kaçırır¦misses a frequency that has moved» |
+| FFT | «ne aradığını bilmiyorken¦when you do not know what you look for» | «bellek ve bekleme süresi¦memory and waiting time» |
+:::end
+
+:::deep «Alıştırmalar ve yanıtları¦Exercises and answers»
+«**Orta.** Gitarın en kalın teli 82,41 Hz, bir perde üstü 87,31 Hz'tir. 44 100 örnek/s ile ikisini ayırmak için kaç örnek gerekir?¦**Middle.** The lowest string of a guitar has 82.41 Hz, one fret higher 87.31 Hz. How many samples do you need at 44,100 per second to tell them apart?»
+
+:::math
+«süre¦length» = 1 / («87,31¦87.31» − «82,41¦82.41») = «0,204¦0.204» s          N = «0,204¦0.204» · 44 100 = 9000     →     16 384 («2'nin kuvveti¦power of 2»)
+:::
+
+«**Yanıt.** Bu sese hızlı bakmanın yararı yok: 2000 örnek/s ile 408 örnek aynı işi yapar (512 noktalık FFT). Yeter ki önce 1000 Hz'in üstü süzülsün.¦**Answer.** Looking that fast has no use here: at 2000 samples/s 408 samples do the same job (an FFT of 512), as long as everything above 1000 Hz is filtered out first.»
+
+«**Zor.** 1000 örnek/s ile şebekenin 50 mi 60 Hz mi olduğunu Goertzel ile anlayacaksın. N kaç olmalı ki ikisi de tam çubuğa düşsün ve birbirine sızmasın?¦**Hard.** At 1000 samples/s you want to find out with Goertzel whether the mains has 50 or 60 Hz. Which N puts both exactly on a bar, so that neither leaks into the other?»
+
+:::math
+k = N · f / f_s «tam sayı olmalı¦must be a whole number»:     N · «0,05¦0.05»  «ve¦and»  N · «0,06¦0.06»     →     N = 100:   k = 5  «ve¦and»  k = 6
+:::
+
+«**Yanıt.** N = 100 (0,1 s). Çerçeveye tam tur sığan bir dalga öteki çubuklarda sıfır verir; bu yüzden pencere bile gerekmez. DTMF'de bu lüks yoktur: sekiz frekansın hiçbiri tam çubuğa oturmaz; N = 105, hatayı hepsine paylaştıran bir uzlaşmadır (697 Hz için k = 9,15).¦**Answer.** N = 100 (0.1 s). A wave with a whole number of turns in the frame gives zero on all other bars, so you do not even need a window. DTMF has no such luxury: none of the eight frequencies falls exactly on a bar; N = 105 is a compromise that shares the error between them (k = 9.15 for 697 Hz).»
+:::end
+
+:::sources
+- S. W. Smith, *The Scientist and Engineer's Guide to Digital Signal Processing*, «bölüm 8, 9 ve 12¦chapters 8, 9 and 12» <https://www.dspguide.com/CH12.PDF>
+- J. O. Smith, *Spectral Audio Signal Processing*, “Hann or Hanning or Raised Cosine” <https://ccrma.stanford.edu/~jos/sasp/Hann_Hanning_Raised_Cosine.html>
+- J. O. Smith, *Spectral Audio Signal Processing*, “Quadratic Interpolation of Spectral Peaks” <https://ccrma.stanford.edu/~jos/sasp/Quadratic_Interpolation_Spectral_Peaks.html>
+- Case Western Reserve University, *Bearing Data Center*, “Bearing Information”, 6205-2RS <https://engineering.case.edu/bearingdatacenter/bearing-information>
+- J. E. Ruiz-Sarrio, J. A. Antonino-Daviu, C. Martis, *Comprehensive Diagnosis of Localized Rolling Bearing Faults during Rotating Machine Start-Up via Vibration Envelope Analysis*, Electronics 13(2), 375, 2024, «bölüm 2 (kayma, çınlama, zarf)¦section 2 (slip, resonance, envelope)» <https://www.mdpi.com/2079-9292/13/2/375>
+
+- C. J. Chen, *Modified Goertzel Algorithm in DTMF Detection Using the TMS320C80*, Texas Instruments, SPRA066, 1996, «denklem 1–4 ve tablo 1¦equations 1–4 and table 1» <https://www.ti.com/lit/an/spra066/spra066.pdf>
+:::

@@ -1,0 +1,207 @@
+group: «SPI¦SPI»
+---
+# SPI
+«Kartın SPI hattı: saat, giden veri ve gelen veri için üç tel, her cihaz için ayrıca bir seçme teli.¦The SPI bus of the board: three wires for clock, data out and data in, and one select wire for each device.»
+use: #include <SPI.h>
+use: SPI.begin()
+code:
+#include <SPI.h>
+
+void setup() {
+  Serial.begin(9600);
+  Serial.println(MOSI);  // 11
+  Serial.println(MISO);  // 12
+  Serial.println(SCK);  // 13
+}
+
+void loop() {
+}
+:end
+trap: «Birden fazla cihaz varsa kullanılmayanların seçme pini `HIGH` olmalıdır; yoksa iki cihaz aynı tele yazar. Hepsini `setup` başında `HIGH` yap.¦With several devices the select pins of the unused ones must be `HIGH`; otherwise two devices write to the same wire. Set them all `HIGH` at the start of `setup`.»
+see: SPI.begin SPI.beginTransaction SPI.transfer Wire
+lesson: 05-03-spi
+# SPI.begin
+«SPI hattını açar; ekran, hafıza kartı ve hızlı sensörler bununla konuşur.¦Opens the SPI bus, used by displays, memory cards and fast sensors.»
+use: SPI.begin()
+code:
+#include <SPI.h>
+
+void setup() {
+  Serial.begin(9600);
+  pinMode(10, OUTPUT);
+  digitalWrite(10, HIGH);
+  SPI.begin();
+  Serial.println("SPI ready");  // SPI ready
+}
+
+void loop() {
+}
+:end
+trap: «Uno'da pin 13 saat hattı olur; karttaki LED'i artık `digitalWrite` ile yakamazsın.¦On the Uno pin 13 becomes the clock; you can no longer control the LED on the board with `digitalWrite`.»
+trap: «AVR'de pin 10 (Uno) çıkış kalmalıdır, başka işe yarasa bile. Giriş yapılır ve `LOW` olursa SPI durur.¦On AVR pin 10 (Uno) must stay an output, even when you use it for something else. If it is an input and goes `LOW`, SPI stops working.»
+boards: «Uno, Nano: 11 (MOSI), 12 (MISO), 13 (SCK). Mega: 51, 50, 52. ESP32: 23, 19, 18; başka pinler için `SPI.begin(sck, miso, mosi, ss)`.¦Uno, Nano: 11 (MOSI), 12 (MISO), 13 (SCK). Mega: 51, 50, 52. ESP32: 23, 19, 18; use `SPI.begin(sck, miso, mosi, ss)` for other pins.»
+see: SPI.beginTransaction SPI.transfer SPI.end
+lesson: 05-03-spi
+# SPI.end
+«SPI hattını kapatır; pinleri yeniden normal pin olur.¦Closes the SPI bus; its pins become normal pins again.»
+use: SPI.end()
+code:
+#include <SPI.h>
+
+void setup() {
+  SPI.begin();
+  SPI.end();
+}
+
+void loop() {
+  digitalWrite(13, HIGH);
+  delay(300);
+  digitalWrite(13, LOW);
+  delay(300);
+}
+:end
+trap: «AVR'de her `SPI.begin()` sayılır; hat, aynı sayıda `SPI.end()` gelince kapanır. Bir kütüphane de `begin` çağırmış olabilir.¦On AVR every `SPI.begin()` is counted, and the bus closes after the same number of `SPI.end()`. A library may have called `begin` too.»
+see: SPI.begin
+# SPI.beginTransaction
+«SPI hattını bir cihazın istediği hız ve kiple ayırır.¦Reserves the SPI bus with the speed and mode that a device needs.»
+use: SPI.beginTransaction(SPISettings(speed, order, mode))
+param: speed = «cihazın dayandığı en yüksek hız, hertz¦highest speed the device can stand, in hertz»
+param: order = «`MSBFIRST` ya da `LSBFIRST`¦`MSBFIRST` or `LSBFIRST`»
+param: mode = «`SPI_MODE0`, `SPI_MODE1`, `SPI_MODE2` ya da `SPI_MODE3`; cihazın belgesinde yazar¦`SPI_MODE0`, `SPI_MODE1`, `SPI_MODE2` or `SPI_MODE3`; see the data sheet of the device»
+code:
+#include <SPI.h>
+
+void setup() {
+  Serial.begin(9600);
+  SPI.begin();
+}
+void loop() {
+  SPI.beginTransaction(SPISettings(1000000, MSBFIRST, SPI_MODE0));
+  digitalWrite(10, LOW);
+  byte id = SPI.transfer(0x9F);
+  digitalWrite(10, HIGH);
+  SPI.endTransaction();
+  Serial.println(id, HEX);
+  delay(500);
+}
+:end
+trap: «Cihazı seçen pini (CS) bu komut yönetmez: `beginTransaction`'dan sonra `LOW`, `endTransaction`'dan önce `HIGH` yap.¦This command does not control the select pin (CS): set it `LOW` after `beginTransaction` and `HIGH` before `endTransaction`.»
+trap: «Yanlış kip çoğu zaman hata vermez, bir bit kaymış değerler verir.¦A wrong mode often gives no error but values that are shifted by one bit.»
+see: SPISettings SPI.endTransaction SPI.transfer
+lesson: 05-03-spi
+# SPI.endTransaction
+«SPI hattını öbür cihazlara ve kütüphanelere bırakır.¦Frees the SPI bus for other devices and libraries.»
+use: SPI.endTransaction()
+code:
+#include <SPI.h>
+
+void setup() {
+  Serial.begin(9600);
+  SPI.begin();
+  SPI.beginTransaction(SPISettings(4000000, MSBFIRST, SPI_MODE0));
+  SPI.transfer(0x55);
+  SPI.endTransaction();
+  Serial.println("bus free");  // bus free
+}
+
+void loop() {
+}
+:end
+trap: «Unutursan ESP32'de aynı hattı kullanan başka bir görev sonsuza kadar bekleyebilir.¦If you forget it, another task that uses the same bus on ESP32 may wait for ever.»
+see: SPI.beginTransaction
+# SPISettings
+«Bir SPI cihazının hızını, bit sırasını ve kipini tek değişkende tutar.¦Keeps speed, bit order and mode of an SPI device in one variable.»
+use: SPISettings name(speed, order, mode)
+param: speed = «en yüksek hız, hertz¦highest speed in hertz»
+param: order = «`MSBFIRST` ya da `LSBFIRST`¦`MSBFIRST` or `LSBFIRST`»
+param: mode = «`SPI_MODE0`-`SPI_MODE3`¦`SPI_MODE0`-`SPI_MODE3`»
+code:
+#include <SPI.h>
+const SPISettings display(8000000, MSBFIRST, SPI_MODE0);
+
+void setup() {
+  Serial.begin(9600);
+  SPI.begin();
+  SPI.beginTransaction(display);
+  SPI.transfer(0xAA);
+  SPI.endTransaction();
+  Serial.println("sent");  // sent
+}
+
+void loop() {
+}
+:end
+trap: «Yazdığın hız üst sınırdır. Uno yalnız 8 MHz, 4 MHz, 2 MHz... basamaklarını verebilir ve altındaki basamağı seçer.¦The speed is an upper limit. The Uno only has the steps 8 MHz, 4 MHz, 2 MHz... and takes the next one below.»
+see: SPI.beginTransaction MSBFIRST
+# SPI.transfer
+«Bir bayt gönderir ve aynı anda cihazdan bir bayt alır.¦Sends a byte and receives a byte from the device at the same time.»
+use: SPI.transfer(byte)
+use: SPI.transfer16(word)
+use: SPI.transfer(buffer, length)
+param: byte = «gönderilecek bayt; yalnız okuyacaksan 0¦byte to send; 0 when you only want to read»
+param: word = «16 bitlik sayı¦16-bit number»
+param: buffer = «gönderilecek baytlar; gelenler **üstüne yazılır**¦bytes to send; they are **overwritten** with the received ones»
+param: length = «kaç bayt¦how many bytes»
+gives: «Aynı anda gelen bayt (ya da 16 bitlik sayı)¦The byte (or 16-bit number) that came in at the same time»
+code:
+#include <SPI.h>
+
+void setup() {
+  Serial.begin(9600);
+  pinMode(10, OUTPUT);
+  SPI.begin();
+}
+void loop() {
+  digitalWrite(10, LOW);
+  SPI.transfer(0x80);
+  byte answer = SPI.transfer(0);
+  digitalWrite(10, HIGH);
+  Serial.println(answer);
+  delay(500);
+}
+:end
+trap: «Cevap bir bayt geriden gelir: komutu gönderirken dönen değer anlamsızdır, cevap için bir bayt daha gönder.¦The answer comes one byte later: what you get while sending the command is meaningless; send one more byte for the answer.»
+trap: «`SPI.transfer(buffer, length)` dizini gelen baytlarla değiştirir. Aynı veriyi ikinci kez göndereceksen kopyasını kullan.¦`SPI.transfer(buffer, length)` replaces your array with the received bytes. Use a copy when you need the data again.»
+see: SPI.beginTransaction shiftOut
+lesson: 05-03-spi
+# SPI.setBitOrder
+«Eski yol: SPI'da soldaki bitin mi sağdaki bitin mi önce gideceğini seçer.¦Old way: chooses whether the leftmost or the rightmost bit goes first on SPI.»
+use: SPI.setBitOrder(order)
+param: order = «`MSBFIRST` ya da `LSBFIRST`¦`MSBFIRST` or `LSBFIRST`»
+trap: «Yeni programda kullanma: ayar bütün cihazlar için geçerli kalır. `SPI.beginTransaction` her cihaza kendi ayarını verir.¦Do not use it in new programs: the setting stays for all devices. `SPI.beginTransaction` gives each device its own settings.»
+see: SPI.beginTransaction
+# SPI.setClockDivider
+«Eski yol: SPI hızını işlemci hızının bir bölümü olarak ayarlar.¦Old way: sets the SPI speed as a fraction of the processor speed.»
+use: SPI.setClockDivider(divider)
+param: divider = «AVR: `SPI_CLOCK_DIV2`, `SPI_CLOCK_DIV4`... `SPI_CLOCK_DIV128`¦AVR: `SPI_CLOCK_DIV2`, `SPI_CLOCK_DIV4`... `SPI_CLOCK_DIV128`»
+trap: «Aynı satır her kartta başka hız verir: `SPI_CLOCK_DIV4` Uno'da 4 MHz'tir. Hızı hertz olarak veren `SPISettings` kullan.¦The same line gives another speed on every board: `SPI_CLOCK_DIV4` is 4 MHz on the Uno. Use `SPISettings`, which takes hertz.»
+see: SPI.beginTransaction SPISettings
+# SPI.setDataMode
+«Eski yol: SPI kipini (saatin boştaki değeri ve okuma anı) seçer.¦Old way: chooses the SPI mode (idle level of the clock and moment of reading).»
+use: SPI.setDataMode(mode)
+param: mode = «`SPI_MODE0`-`SPI_MODE3`¦`SPI_MODE0`-`SPI_MODE3`»
+trap: «Yeni programda `SPI.beginTransaction` kullan.¦Use `SPI.beginTransaction` in new programs.»
+see: SPI.beginTransaction
+# SPI.usingInterrupt
+«SPI'yı kesme fonksiyonunda da kullanacaksan, o kesmenin işlem sırasında bekletilmesini sağlar.¦When an interrupt function uses SPI too, makes that interrupt wait during a transaction.»
+use: SPI.usingInterrupt(number)
+param: number = «kesme numarası; `digitalPinToInterrupt(pin)`¦number of the interrupt; `digitalPinToInterrupt(pin)`»
+code:
+#include <SPI.h>
+
+void setup() {
+  Serial.begin(9600);
+  SPI.begin();
+  SPI.usingInterrupt(digitalPinToInterrupt(2));
+  SPI.beginTransaction(SPISettings(1000000, MSBFIRST, SPI_MODE0));
+  SPI.transfer(1);
+  SPI.endTransaction();
+  Serial.println("done");  // done
+}
+
+void loop() {
+}
+:end
+trap: «Zamanlayıcı gibi başka bir kesme için 255 yaz; o zaman işlem sırasında bütün kesmeler bekler.¦For another interrupt, such as a timer, write 255; then all interrupts wait during a transaction.»
+boards: «ESP32'de yoktur.¦Not available on ESP32.»
+see: SPI.beginTransaction attachInterrupt

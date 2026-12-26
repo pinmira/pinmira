@@ -1,0 +1,210 @@
+group: «MicroPython: ekran, renkli LED ve algılayıcılar¦MicroPython: displays, colour LEDs and sensors»
+lang: python
+---
+# FrameBuffer
+«Bellekte bir resim tutar; üstüne yazı ve şekil çizer, sonra ekrana gönderirsin.¦Keeps a picture in memory; you draw text and shapes on it and then send it to a display.»
+use: framebuf.FrameBuffer(buffer, width, height, format)
+param: buffer = «resmin durduğu `bytearray`¦the `bytearray` that holds the picture»
+param: format = «`framebuf.MONO_VLSB`: SSD1306 gibi tek renkli ekranlar, `framebuf.RGB565`: renkli ekranlar¦`framebuf.MONO_VLSB`: one-colour displays such as the SSD1306, `framebuf.RGB565`: colour displays»
+gives: «Resim nesnesi¦The picture object»
+code:
+import framebuf
+W, H = 32, 16
+buffer = bytearray(W * H // 8)
+picture = framebuf.FrameBuffer(buffer, W, H, framebuf.MONO_VLSB)
+picture.text("Hi!", 0, 0)
+picture.line(0, 12, 31, 12, 1)
+for y in range(H):
+    print("".join("#" if picture.pixel(x, y) else "." for x in range(W)))
+:end
+trap: «Resim kendiliğinden ekrana çıkmaz; ekranın sürücüsü `buffer` içindekini göndermelidir (çoğunda `show()`).¦The picture does not appear by itself; the driver of the display has to send the `buffer` (usually with `show()`).»
+trap: «Dizi küçük kalırsa ValueError gelir. Tek renkte genişlik × yükseklik / 8, RGB565'te genişlik × yükseklik × 2 bayt gerekir.¦If the array is too small you get a ValueError. One colour needs width × height / 8 bytes, RGB565 width × height × 2.»
+see: FrameBuffer.text FrameBuffer.fill FrameBuffer.rect bytearray
+lesson: 14-07-wires
+# FrameBuffer.text
+«Resme yazı yazar; her karakter 8x8 noktadır.¦Writes text into the picture; every character has 8x8 dots.»
+use: picture.text(text, x, y)
+use: picture.text(text, x, y, colour)
+param: x = «soldan kaç nokta içeride¦how many dots from the left»
+param: y = «yukarıdan kaç nokta aşağıda¦how many dots from the top»
+param: colour = «tek renkli ekranda 1 ya da 0¦1 or 0 on a one-colour display»
+code:
+import framebuf
+picture = framebuf.FrameBuffer(bytearray(40), 40, 8, framebuf.MONO_VLSB)
+picture.text("21 C", 0, 0)
+for y in range(8):
+    print("".join("#" if picture.pixel(x, y) else " " for x in range(40)))
+:end
+trap: «128 nokta genişlikte 16 karakter sığar; fazlası görünmez, alt satıra geçmez.¦16 characters fit into 128 dots; the rest is not shown and does not move to the next line.»
+trap: «Yalnız ASCII karakterler vardır; “ş”, “ğ”, “ı” ve “°” çizilemez.¦Only ASCII characters exist; “é”, “ü” and “°” cannot be drawn.»
+trap: «Eski yazının üstüne yazarsan ikisi karışır. Önce `fill(0)` ile sil.¦Writing over old text mixes the two. Clear with `fill(0)` first.»
+see: FrameBuffer FrameBuffer.fill
+lesson: 14-07-wires
+# FrameBuffer.fill
+«Bütün resmi tek renge boyar; genellikle silmek için kullanılır.¦Paints the whole picture in one colour; mostly used to clear it.»
+use: picture.fill(colour)
+param: colour = «0: boş, 1: dolu; renkli ekranda RGB565 değeri¦0: empty, 1: full; an RGB565 value on a colour display»
+code:
+import framebuf
+picture = framebuf.FrameBuffer(bytearray(8), 8, 8, framebuf.MONO_VLSB)
+picture.fill(1)
+print(picture.pixel(3, 3))  # 1
+picture.fill(0)
+print(picture.pixel(3, 3))  # 0
+:end
+trap: «Ekranı da göndermezsen silme görünmez. Sıra şudur: `fill(0)`, çiz, gönder.¦Clearing does not show until you send the picture. The order is: `fill(0)`, draw, send.»
+see: FrameBuffer FrameBuffer.text
+lesson: 14-07-wires
+# FrameBuffer.rect
+«Resme dikdörtgen çizer; içi boş ya da dolu olabilir.¦Draws a rectangle, empty or filled.»
+use: picture.rect(x, y, width, height, colour)
+use: picture.rect(x, y, width, height, colour, True)
+param: x = «sol üst köşenin yeri; `y` ile birlikte¦place of the upper left corner, together with `y`»
+param: True = «içini de doldurur¦fills it as well»
+code:
+import framebuf
+percent = 60
+picture = framebuf.FrameBuffer(bytearray(64), 64, 8, framebuf.MONO_VLSB)
+picture.rect(0, 0, 52, 8, 1)
+picture.rect(1, 1, percent // 2, 6, 1, True)
+for y in range(8):
+    print("".join("#" if picture.pixel(x, y) else "." for x in range(52)))
+:end
+trap: «Son iki sayı bitiş noktası değil, genişlik ve yüksekliktir.¦The last two numbers are width and height, not the end point.»
+see: FrameBuffer FrameBuffer.fill
+lesson: 14-07-wires
+# NeoPixel
+«WS2812 türü renkli LED şeridini sürer.¦Drives a strip of colour LEDs of the WS2812 kind.»
+use: NeoPixel(pin, count)
+use: strip[i] = (red, green, blue)
+param: pin = «veri telinin bağlı olduğu pin¦pin of the data wire»
+param: count = «LED sayısı¦number of LEDs»
+gives: «Şerit nesnesi; `strip[i]` rengi yazar ve okur, `strip.fill(renk)` hepsini boyar¦The strip object; `strip[i]` writes and reads a colour, `strip.fill(colour)` paints all»
+code:
+from machine import Pin
+from neopixel import NeoPixel
+strip = NeoPixel(Pin(22), 8)
+strip.fill((0, 0, 20))
+strip[0] = (40, 0, 0)
+strip.write()
+print(strip[0], strip[7])  # (40, 0, 0) (0, 0, 20)
+print(len(strip))  # 8
+:end
+trap: «Renk vermek yetmez; `write()` çağrılana kadar LED'ler değişmez.¦Setting a colour is not enough; the LEDs do not change until you call `write()`.»
+trap: «Bir LED tam beyazda 60 mA kadar çeker. Çok LED'i ayrı 5 V kaynakla besle ve GND'leri birleştir.¦One LED draws up to 60 mA for full white. Supply many LEDs from a 5 V source of their own and join the GNDs.»
+trap: «255'ten büyük değer hata vermez, baştan başlar: 300 yazınca 44 olur.¦A value above 255 gives no error but starts again: 300 becomes 44.»
+see: NeoPixel.write Pin
+# NeoPixel.write
+«Ayarlanan renkleri şeride gönderir.¦Sends the colours to the strip.»
+use: strip.write()
+code:
+from machine import Pin
+from neopixel import NeoPixel
+import time
+strip = NeoPixel(Pin(22), 8)
+for i in range(16):
+    strip.fill((0, 0, 0))
+    strip[i % 8] = (0, 30, 0)
+    strip.write()
+    time.sleep_ms(80)
+print("two rounds")
+:end
+trap: «Her LED için `write()` çağırma; bütün renkleri ayarla, sonda bir kez gönder.¦Do not call `write()` for every LED; set all colours and send once at the end.»
+trap: «LED başına yaklaşık 30 µs sürer: 300 LED için 9 ms. Bu sırada kesmeler bekleyebilir.¦It takes about 30 µs per LED: 9 ms for 300 LEDs. Interrupts may have to wait meanwhile.»
+see: NeoPixel
+# OneWire
+«Tek telle konuşan parçaların hattını açar (DS18B20 gibi).¦Opens the bus for parts that talk over one wire (such as the DS18B20).»
+use: onewire.OneWire(pin)
+use: bus.scan()
+param: pin = «veri telinin bağlı olduğu pin¦pin of the data wire»
+gives: «Hat nesnesi; `scan()` bulunan adreslerin listesini verir¦The bus object; `scan()` gives a list of the addresses found»
+code:
+from machine import Pin
+import onewire
+bus = onewire.OneWire(Pin(18))
+found = bus.scan()
+print(len(found), "devices")
+for address in found:
+    print(address.hex())
+:end
+trap: «Veri teli ile 3,3 V arasına 4,7 kΩ direnç gerekir; yoksa hiçbir parça bulunmaz.¦The data wire needs a resistor of 4.7 kΩ to 3.3 V; without it no device is found.»
+see: DS18X20 bytes.hex
+# DS18X20
+«DS18B20 sıcaklık algılayıcılarını okur; birçoğu aynı tele bağlanabilir.¦Reads DS18B20 temperature sensors; many can share one wire.»
+use: ds18x20.DS18X20(onewire.OneWire(pin))
+use: sensor.scan()
+use: sensor.read_temp(address)
+param: address = «`scan()` listesinden bir adres¦an address from the list of `scan()`»
+gives: «`read_temp`: santigrat derece¦`read_temp`: degrees Celsius»
+code:
+from machine import Pin
+import ds18x20, onewire, time
+sensors = ds18x20.DS18X20(onewire.OneWire(Pin(18)))
+addresses = sensors.scan()
+if addresses:
+    sensors.convert_temp()
+    time.sleep_ms(750)
+    for a in addresses:
+        print(a.hex(), sensors.read_temp(a), "C")
+else:
+    print("no sensor")  # no sensor
+:end
+trap: «85.0 okuyorsan ölçüm yapılmamıştır: `convert_temp()` çağrılmamış, 750 ms beklenmemiş ya da beslemesi kesilmiştir.¦A reading of 85.0 means it has not measured: `convert_temp()` was not called, you did not wait 750 ms, or its supply was cut.»
+trap: «Kabloda gürültü varsa “CRC error” gelir. Okumayı `try` içine al ve yeniden dene.¦Noise on the wire gives a “CRC error”. Put the reading into `try` and try again.»
+see: DS18X20.convert_temp OneWire
+# DS18X20.convert_temp
+«Hattaki bütün DS18B20'lere “ölç” der.¦Tells all DS18B20 on the wire to measure.»
+use: sensors.convert_temp()
+code:
+from machine import Pin
+import ds18x20, onewire
+sensors = ds18x20.DS18X20(onewire.OneWire(Pin(18)))
+try:
+    sensors.convert_temp()
+    print("measuring, read in 750 ms")
+except onewire.OneWireError:
+    print("nobody on the wire")  # nobody on the wire
+:end
+trap: «Sonucu beklemez. 12 bit ölçüm 750 ms sürer; hemen okursan eski değeri alırsın.¦It does not wait for the result. A 12-bit measurement takes 750 ms; read at once and you get the old value.»
+trap: «Her ölçümden önce yeniden çağır; yoksa değer hiç değişmez.¦Call it again before every reading, or the value never changes.»
+see: DS18X20
+# DHT22
+«DHT22 sıcaklık ve nem algılayıcısını açar; mavi DHT11 için `DHT11` yaz.¦Opens a DHT22 sensor for temperature and humidity; write `DHT11` for the blue DHT11.»
+use: dht.DHT22(pin)
+use: sensor.temperature()
+use: sensor.humidity()
+param: pin = «veri bacağının bağlı olduğu pin¦pin of the data leg»
+gives: «Santigrat derece ve yüzde nem; son `measure()` sonucundan¦Degrees Celsius and percent humidity from the last `measure()`»
+code:
+from machine import Pin
+import dht
+sensor = dht.DHT22(Pin(19))
+try:
+    sensor.measure()
+    print(f"{sensor.temperature():.1f} C, {sensor.humidity():.0f} %")
+except OSError:
+    print("no answer")  # no answer
+:end
+trap: «`temperature()` ölçmez, yalnız son sonucu verir. Hiç `measure()` çağrılmadıysa 0 gelir.¦`temperature()` does not measure but gives the last result; it is 0 when `measure()` was never called.»
+trap: «DHT22 için `DHT11` yazarsan hata çıkmaz ama sayılar anlamsız olur.¦With `DHT11` for a DHT22 there is no error, but the numbers make no sense.»
+see: DHT22.measure Pin
+# DHT22.measure
+«Algılayıcıya bir ölçüm yaptırır ve sonucu alır.¦Makes the sensor measure and fetches the result.»
+use: sensor.measure()
+code:
+from machine import Pin
+import dht, time
+sensor = dht.DHT22(Pin(19))
+for i in range(3):
+    try:
+        sensor.measure()
+        print(sensor.temperature(), sensor.humidity())
+    except OSError:
+        print("no answer")
+    except Exception as error:  # damaged data
+        print(error)
+    time.sleep(2)
+:end
+trap: «İki ölçüm arasında DHT22'de en az 2, DHT11'de en az 1 saniye bekle.¦Wait at least 2 seconds between two readings with a DHT22 and 1 second with a DHT11.»
+trap: «Arada bir yanıt gelmemesi olağandır. Programı durdurma, bir sonraki turda yeniden dene.¦Now and then there is no answer. Do not stop the program; try again in the next round.»
+see: DHT22

@@ -1,0 +1,276 @@
+group: «Sabitler¦Constants»
+---
+# HIGH
+«Pinde gerilim var demektir; değeri 1'dir.¦Means that there is voltage on the pin; its value is 1.»
+use: digitalWrite(pin, HIGH)
+code:
+void setup() {
+  Serial.begin(9600);
+  pinMode(8, OUTPUT);
+  digitalWrite(8, HIGH);
+  Serial.println(digitalRead(8) == HIGH);  // 1
+}
+
+void loop() {
+}
+:end
+trap: «Girişte tam 5 V gerekmez: Uno'da 3 V ve üstü `HIGH` okunur. 1,5 V ile 3 V arası belirsizdir.¦An input does not need the full 5 V: the Uno reads 3 V and above as `HIGH`. Between 1.5 V and 3 V the result is uncertain.»
+boards: «Uno: 5 V. ESP32, ESP8266, Pico: 3,3 V; bu pinlere 5 V verme.¦Uno: 5 V. ESP32, ESP8266, Pico: 3.3 V; do not connect 5 V to these pins.»
+see: LOW digitalWrite digitalRead
+lesson: 01-02-output
+# LOW
+«Pinde gerilim yok demektir; değeri 0'dır.¦Means that there is no voltage on the pin; its value is 0.»
+use: digitalWrite(pin, LOW)
+trap: «Bir ucu 5 V'a bağlı LED ya da rölede `LOW` **yakar**, `HIGH` söndürür. Modülün belgesine bak.¦With an LED or relay whose other side is at 5 V, `LOW` switches it **on** and `HIGH` off. Check the document of the module.»
+see: HIGH digitalWrite
+lesson: 01-02-output
+# INPUT
+«Pini giriş yapar: gerilimi okur, akım vermez.¦Makes a pin an input: it reads a voltage and gives no current.»
+use: pinMode(pin, INPUT)
+trap: «Pin boştaysa değeri rastgele oynar. Dışarıdan direnç bağla ya da `INPUT_PULLUP` kullan.¦With nothing connected, the value changes at random. Add a resistor or use `INPUT_PULLUP`.»
+see: pinMode INPUT_PULLUP OUTPUT
+lesson: 01-03-input
+# OUTPUT
+«Pini çıkış yapar: gerilim ve akım verebilir.¦Makes a pin an output: it can give voltage and current.»
+use: pinMode(pin, OUTPUT)
+trap: «Bir pin motor, röle ya da güçlü LED sürmek için zayıftır: Uno'da mutlak sınır 40 mA'dir, 20 mA'nın altında kal. Araya transistör koy.¦A pin is too weak for a motor, a relay or a strong LED: the absolute limit on the Uno is 40 mA; stay below 20 mA. Use a transistor.»
+trap: «Çıkış yapılmış pini doğrudan GND'ye ya da 5 V'a bağlama; pin yanabilir.¦Never connect an output directly to GND or 5 V; the pin can be destroyed.»
+see: pinMode INPUT digitalWrite
+lesson: 03-02-led-resistor
+# INPUT_PULLUP
+«Pini giriş yapar ve çipin içindeki direnci besleme gerilimine bağlar; boştaki pin `HIGH` okunur.¦Makes a pin an input and connects a resistor inside the chip to the supply, so that an open pin reads `HIGH`.»
+use: pinMode(pin, INPUT_PULLUP)
+code:
+void setup() {
+  Serial.begin(9600);
+  pinMode(7, INPUT_PULLUP);
+  Serial.println(digitalRead(7) == HIGH ? "open" : "pressed");  // open
+}
+
+void loop() {
+}
+:end
+trap: «Mantık terstir: butonun öbür ucu GND'ye bağlanır ve basılınca `LOW` okunur.¦The logic is reversed: the other side of the button goes to GND, and a pressed button reads `LOW`.»
+trap: «İç direnç zayıftır (Uno'da 20-50 kΩ). Uzun kabloda ya da I2C hattında dışarıdan direnç gerekir.¦The internal resistor is weak (20-50 kΩ on the Uno). Long wires and I2C need a resistor outside.»
+boards: «ESP32'nin 34-39 numaralı pinlerinde iç direnç yoktur.¦Pins 34-39 of the ESP32 have no internal resistor.»
+see: pinMode INPUT INPUT_PULLDOWN digitalRead
+lesson: 03-04-pull-resistors
+# INPUT_PULLDOWN
+«Pini giriş yapar ve içteki direnci GND'ye bağlar; boştaki pin `LOW` okunur.¦Makes a pin an input and connects the internal resistor to GND, so that an open pin reads `LOW`.»
+use: pinMode(pin, INPUT_PULLDOWN)
+code:
+void setup() {
+  Serial.begin(115200);
+  pinMode(4, INPUT_PULLDOWN);
+}
+
+void loop() {
+  Serial.println(digitalRead(4));
+  delay(300);
+}
+:end
+trap: «Uno, Nano ve Mega'da yoktur, derlenmez. Orada `INPUT_PULLUP` kullan ya da dışarıdan direnç bağla.¦Uno, Nano and Mega do not have it, and the program does not build. Use `INPUT_PULLUP` there or a resistor of your own.»
+boards: «ESP32, Pico, Zero. ESP8266'da yalnız pin 16 için `INPUT_PULLDOWN_16`.¦ESP32, Pico, Zero. On ESP8266 only for pin 16, as `INPUT_PULLDOWN_16`.»
+see: INPUT_PULLUP pinMode
+lesson: 03-04-pull-resistors
+# LED_BUILTIN
+«Karttaki LED'in bağlı olduğu pin.¦The pin of the LED on the board.»
+use: pinMode(LED_BUILTIN, OUTPUT)
+code:
+void setup() {
+  Serial.begin(9600);
+  Serial.println(LED_BUILTIN);  // 13
+  pinMode(LED_BUILTIN, OUTPUT);
+}
+
+void loop() {
+  digitalWrite(LED_BUILTIN, millis() / 500 % 2);
+}
+:end
+trap: «ESP8266 kartlarının çoğunda LED ters bağlıdır: `LOW` yakar.¦On most ESP8266 boards the LED is reversed: `LOW` switches it on.»
+trap: «Uno'da pin 13 SPI'nın saat hattıdır; SPI kullanan programda LED'i yakamazsın.¦On the Uno pin 13 is also the clock of SPI; you cannot use the LED in a program with SPI.»
+boards: «Uno, Nano, Mega: 13, NodeMCU: 2, Pico: 25. “ESP32 Dev Module” ayarında tanımlı değildir; pin numarasını kendin yaz.¦Uno, Nano, Mega: 13, NodeMCU: 2, Pico: 25. Not defined for the setting “ESP32 Dev Module”; write the pin number yourself.»
+see: pinMode digitalWrite
+lesson: 01-02-output
+# true
+«Doğru; değeri 1'dir.¦True; its value is 1.»
+use: bool name = true;
+trap: «`if (x == true)`, `x` 2 iken yanlış çıkar, çünkü 2 ile 1 karşılaştırılır. Yalnız `if (x)` yaz.¦`if (x == true)` is false when `x` is 2, because 2 is compared with 1. Just write `if (x)`.»
+trap: «Küçük harfle yazılır; `TRUE` tanınmaz.¦It is written in small letters; `TRUE` is not known.»
+see: false bool
+# false
+«Yanlış; değeri 0'dır.¦False; its value is 0.»
+use: bool name = false;
+see: true bool
+# 0x
+«On altılık (hex) sayı yazmak için ön ek: `0xFF` 255'tir.¦Prefix for hexadecimal numbers: `0xFF` is 255.»
+use: 0xFF
+code:
+void setup() {
+  Serial.begin(9600);
+  Serial.println(0x1F);  // 31
+  Serial.println(0x3C == 60);  // 1
+}
+
+void loop() {
+}
+:end
+trap: «Başına 0 konan sayı sekizliktir: `010` on değil sekizdir, `09` derlenmez. Sayıları hizalamak için başa 0 koyma.¦A number that starts with 0 is octal: `010` is eight, not ten, and `09` does not compile. Do not add zeros to line up numbers.»
+see: 0b HEX UL
+lesson: 06-02-registers-bits
+# 0b
+«İkilik sayı yazmak için ön ek: `0b101` 5'tir.¦Prefix for binary numbers: `0b101` is 5.»
+use: 0b10100101
+code:
+void setup() {
+  Serial.begin(9600);
+  Serial.println(0b1010);  // 10
+  Serial.println(0b11111111);  // 255
+}
+
+void loop() {
+}
+:end
+trap: «Eski örneklerdeki `B10100101` yalnız 8 basamağa kadar ve yalnız Arduino'da çalışır. `0b` her uzunlukta geçerlidir.¦`B10100101` from old examples works only up to 8 digits and only in Arduino. `0b` works for any length.»
+see: 0x bit BIN
+lesson: 06-02-registers-bits
+# UL
+«Sayının türünü yazan son ek: `U` işaretsiz, `L` uzun, `UL` ikisi birden.¦Suffix for the type of a number: `U` unsigned, `L` long, `UL` both.»
+use: 1000UL
+use: 40000U
+use: 100000L
+use: 1.5f
+code:
+void setup() {
+  Serial.begin(9600);
+  Serial.println(60UL * 60 * 24);  // 86400
+  Serial.println(sizeof(1));  // 2
+  Serial.println(sizeof(1UL));  // 4
+}
+
+void loop() {
+}
+:end
+trap: «Son ek hesaba **giren ilk** sayılardan birinde olmalıdır: `60 * 60 * 24UL` Uno'da `60 * 60` (3600) sığdığı için doğru, `600 * 600 * 24UL` ise yanlıştır.¦The suffix must be on one of the **first** numbers: on the Uno `60 * 60 * 24UL` is right only because `60 * 60` still fits; `600 * 600 * 24UL` is wrong.»
+see: long unsigned *
+# 1.5e3
+«Kesirli sayı yazmanın iki yolu: `1500.0` ya da `1.5e3` (1,5 × 10³).¦Two ways to write a number with a fraction: `1500.0` or `1.5e3` (1.5 × 10³).»
+use: 1500.0
+use: 1.5e3
+use: 2e-6
+code:
+void setup() {
+  Serial.begin(9600);
+  float c = 4.7e-6;
+  Serial.println(c * 1e6);  // 4.70
+  Serial.println(1.5e3);  // 1500.00
+  Serial.println(10 / 4.0);  // 2.50
+}
+
+void loop() {
+}
+:end
+trap: «Noktasız `10 / 4` tam sayı bölmesidir ve 2 verir. Kesir istediğin yerde nokta yaz.¦Without a point, `10 / 4` divides whole numbers and gives 2. Write the point where you want a fraction.»
+trap: «`1,5` 1.5 demek değildir; virgül kullanılmaz.¦`1,5` does not mean 1.5; the comma is not used.»
+see: float /
+# nullptr
+«“Hiçbir yeri göstermiyor” diyen boş gösterici.¦The empty pointer that says “points nowhere”.»
+use: type *name = nullptr;
+code:
+const char *find(char c) {
+  static const char text[] = "Hello";
+  for (const char *p = text; *p; p++) if (*p == c) return p;
+  return nullptr;
+}
+
+void setup() {
+  Serial.begin(9600);
+  Serial.println(find('l'));  // llo
+  if (find('x') == nullptr) Serial.println("not found");  // not found
+}
+
+void loop() {
+}
+:end
+trap: «Kullanmadan önce sına: `if (p != nullptr)`. AVR'de boş göstericiden okumak hata vermez, anlamsız değer verir; ESP32'de kart yeniden başlar.¦Test it before use: `if (p != nullptr)`. On AVR reading through an empty pointer gives no error but nonsense; an ESP32 restarts.»
+see: *p -> strstr
+lesson: 02-08-reference-pointer
+# \n
+«Yazı içinde satır sonu.¦A line end inside a text.»
+use: "one\ntwo"
+param: \n = «yeni satır (kod 10)¦new line (code 10)»
+param: \r = «satır başı (kod 13)¦return to the start of the line (code 13)»
+param: \t = «sekme¦tab»
+param: \" = «yazının içinde çift tırnak¦double quote inside a text»
+param: \\ = «ters eğik çizginin kendisi¦the backslash itself»
+code:
+void setup() {
+  Serial.begin(9600);
+  Serial.print("one\ntwo\n");
+  Serial.println("say \"hi\"");
+  Serial.println('\n' == 10);
+}
+
+void loop() {
+}
+:end
+trap: «`'\n'` karakter, `"\n"` yazıdır. `Serial.read() == '\n'` doğrudur, `== "\n"` değildir.¦`'\n'` is a character, `"\n"` a text. `Serial.read() == '\n'` is right, `== "\n"` is not.»
+trap: «`"C:\new"` içinde `\n` satır sonu olur; `"C:\\new"` yaz.¦In `"C:\new"` the `\n` becomes a line end; write `"C:\\new"`.»
+see: Serial.println char[] \0
+# \0
+«Yazının bittiğini gösteren görünmeyen karakter; kodu 0'dır.¦The invisible character that ends a text; its code is 0.»
+use: text[n] = '\0';
+code:
+void setup() {
+  Serial.begin(9600);
+  char text[] = "temperature";
+  text[4] = '\0';
+  Serial.println(text);  // temp
+}
+
+void loop() {
+}
+:end
+trap: «`'0'` ile karıştırma: `'0'` sıfır rakamıdır ve kodu 48'dir.¦Do not confuse it with `'0'`, the digit zero, whose code is 48.»
+see: char[] strlen
+# HEX
+«Sayıyı on altılık yazdırır. `DEC` onluk, `BIN` ikilik, `OCT` sekizliktir.¦Prints a number in hexadecimal. `DEC` is decimal, `BIN` binary, `OCT` octal.»
+use: Serial.print(value, HEX)
+code:
+void setup() {
+  Serial.begin(9600);
+  byte b = 10;
+  if (b < 16) Serial.print('0');
+  Serial.println(b, HEX);  // 0A
+  Serial.println(b, OCT);  // 12
+}
+
+void loop() {
+}
+:end
+trap: «Baştaki sıfır yazılmaz: 10 için `0A` değil `A` çıkar. 16'dan küçükse başına `'0'` yazdır.¦Leading zeros are left out: 10 gives `A`, not `0A`. Print a `'0'` first when the number is below 16.»
+trap: «Eksi `int` Uno'da 8 basamak olur: -1 için `FFFFFFFF`.¦A negative `int` gives 8 digits on the Uno: `FFFFFFFF` for -1.»
+see: Serial.print BIN 0x
+# BIN
+«Sayıyı ikilik yazdırır.¦Prints a number in binary.»
+use: Serial.print(value, BIN)
+see: HEX 0b Serial.print
+# MSBFIRST
+«Baytın soldaki, en büyük biti önce gider. `LSBFIRST` tersidir: sağdaki bit önce.¦The leftmost, largest bit of a byte goes first. `LSBFIRST` is the opposite: the rightmost bit first.»
+use: shiftOut(dataPin, clockPin, MSBFIRST, value)
+trap: «Yanlış sıra değeri aynalar: 0b00000001 yerine 0b10000000 gider. LED'ler ters sırada yanıyorsa bunu değiştir.¦The wrong order mirrors the value: 0b10000000 goes out instead of 0b00000001. Change it when LEDs light up in the reverse order.»
+see: shiftOut SPISettings
+# F_CPU
+«Çipin saat hızı, hertz.¦The clock speed of the chip in hertz.»
+use: F_CPU
+code:
+void setup() {
+  Serial.begin(9600);
+  Serial.println(F_CPU);  // 16000000
+}
+
+void loop() {
+}
+:end
+trap: «Hızı değiştirmez, yalnız seçtiğin karta göre yazılır. Gerçek hız başkaysa `delay` ve baud hızı da yanlış olur.¦It does not change the speed; it only follows the board you selected. If the real speed differs, `delay` and the baud rate are wrong too.»
+see: delayMicroseconds #if

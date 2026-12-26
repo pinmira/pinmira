@@ -1,0 +1,311 @@
+track: professional
+title: «Kütüphane yazmak ve yayımlamak¦Writing and publishing a library»
+goal: «Kodunu başkasının tek satırla kullanabileceği bir kütüphaneye çevirir, lisansını ve sürümünü doğru koyarsın.¦You turn your code into a library that others use with one line, with a proper licence and version.»
+minutes: 15
+words: «Kütüphane¦Library» = «Başka programlarda da kullanılmak üzere paketlenmiş kod¦Code packed so that other programs can use it»; «Arayüz (API)¦Interface (API)» = «Kütüphanenin dışarıya gösterdiği düğmeler; içi görünmez¦The buttons a library shows to the outside; the inside is hidden»; «Lisans¦Licence» = «Kodun hangi koşulla kullanılabileceğini söyleyen izin¦The permission that says how the code may be used»
+---
+«Duvardaki lamba düğmesini düşün: içindeki yayları, telleri bilmezsin; aç ve kapa yeter. İyi bir **kütüphane** de böyle bir düğmedir. Zor kısmı içeride kalır, dışarıya yalnız birkaç anlaşılır düğme çıkar. Yanlış basmak da **zor** olmalıdır.¦Think of a light switch: you know nothing of the springs and wires inside; on and off are enough. A good **library** is such a switch. The difficult part stays inside, and only a few clear buttons show. Pressing the wrong one should be **hard**.»
+
+:::svg
+<svg viewBox="0 0 760 252"><rect x="20" y="20" width="330" height="214" rx="12" fill="var(--side)" stroke="var(--accent)" stroke-width="2"/><g font-size="15" font-family="Consolas, monospace" fill="var(--ink)"><text x="40" y="52" font-weight="700">Every/</text><text x="64" y="80">library.properties</text><text x="64" y="106">src/Every.h</text><text x="64" y="132">examples/TwoTimers/</text><text x="64" y="158">README.md</text><text x="64" y="184">LICENSE</text><text x="64" y="210">tests/</text></g><g stroke="var(--dim)" stroke-width="1.5" fill="none"><path d="M48 60V205M48 75H60M48 101H60M48 127H60M48 153H60M48 179H60M48 205H60"/></g><g font-size="14" fill="var(--dim)"><text x="380" y="80">«kimlik kartı: ad, sürüm, hangi kartlar¦identity card: name, version, boards»</text><text x="380" y="106">«kodun kendisi¦the code itself»</text><text x="380" y="132">«kopyala-çalıştır örneği¦an example to copy and run»</text><text x="380" y="158">«ne işe yarar, 5 satırda¦what it does, in 5 lines»</text><text x="380" y="184">«izin: yoksa kimse kullanamaz¦permission: without it nobody may use it»</text><text x="380" y="210">«çalıştığının kanıtı¦the proof that it works»</text></g></svg>
+:::
+
+## «Küçük bir kütüphane: `Every`¦A small library: `Every`»
+«Ara vermeden iki işi farklı sıklıkta yapmak hep aynı `millis` satırlarını yazdırır. Onları (bkz. [beklemeden zaman ölçmek](lesson:04-01-millis)) bir kez doğru yazıp paketleyelim. Çizginin **üstü** kütüphanedir; **altı**, onu kullanan kişinin yazdığı her şeydir. Kullananın kaç satır yazdığına bak.¦Doing two jobs at different rates without waiting makes you write the same lines with `millis` again and again. Let us write them (see [time without waiting](lesson:04-01-millis)) once, correctly, and pack them. **Above** the line is the library; **below** it is everything the user has to write. Look how little that is.»
+
+:::run
+// ===================== src/Every.h =====================
+// «Zamanı geldi mi? Hiç beklemez, millis taşmasında da doğru çalışır.¦Is it time again? Never waits and works through the overflow of millis.»
+class Every {
+public:
+  // ms: «iki “evet” arasındaki süre, milisaniye¦time between two “yes”, in milliseconds»
+  explicit Every(unsigned long ms) : period(ms > 0 ? ms : 1) {}
+
+  // «Süre dolduysa bir kez true döner. İstediğin sıklıkta çağır.¦Returns true once when the time is over. Call it as often as you like.»
+  bool due(unsigned long now = millis()) {
+    if (now - last < period) return false;
+    last += period;                          // «gecikme birikmesin¦delays must not add up»
+    if (now - last >= period) last = now;    // «çok geç kaldıysak arayı kapatmaya çalışma¦far too late: do not try to catch up»
+    return true;
+  }
+
+private:
+  unsigned long period, last = 0;
+};
+// =======================================================
+
+Every blink(250);
+Every report(1000);
+
+void setup() {
+  Serial.begin(9600);
+  pinMode(13, OUTPUT);
+
+  // «Kütüphanenin küçük testi: zamanı biz veriyoruz.¦A small test of the library: we supply the time.»
+  Every t(100);
+  bool ok = !t.due(99) && t.due(100) && !t.due(150) && t.due(203) && !t.due(299) && t.due(300) && t.due(5000) && !t.due(5050);
+  Serial.println(ok ? F("«test tamam¦test ok»") : F("«TEST KALDI¦TEST FAILED»"));
+}
+
+void loop() {
+  if (blink.due()) digitalWrite(13, !digitalRead(13));
+  if (report.due()) {
+    Serial.print(millis());
+    Serial.println(F(" ms"));
+  }
+}
+:::
+
+:::note
+«Uygulamada bu parçayı `Every.h` adlı bir dosyaya koyup `#include "Every.h"` yazman yeterli. İkinci bir projede de gerekirse kütüphane klasörüne taşınır.¦In the app it is enough to put this part into a file `Every.h` and write `#include "Every.h"`. When a second project needs it, it moves into the library folder.»
+:::
+
+:::task
+«`Every` sınıfına bir düğme ekle: `void restart()` süreyi baştan başlatsın. Önce **nasıl kullanılacağını** yaz (`blink.restart();`), sonra testini, en son içini. Bu sıra neden iyidir?¦Add a button to `Every`: `void restart()` starts the time anew. First write **how it is used** (`blink.restart();`), then its test, and the inside last. Why is this order a good one?»
+:::
+
+## «Sık yapılan hatalar¦Common mistakes»
+| «Belirti¦Symptom» | «Neden¦Cause» | «Çare¦Cure» |
+|---|
+| «Kart hiç açılmıyor, `setup` bile çalışmıyor.¦The board does not start; not even `setup` runs.» | «Kütüphanenin kurucusunda `delay` var; o sırada saat henüz çalışmıyor.¦There is a `delay` in the constructor of the library, and the clock is not running yet.» | «Donanım işlerini `begin()` içine taşı.¦Move everything about hardware into `begin()`.» |
+| «Bağlayıcı `multiple definition of` diyor.¦The linker says `multiple definition of`.» | «`.h` dosyasında gövdesi yazılı bir işlev var ve dosyayı iki kaynak ekliyor.¦The `.h` file holds the body of a function, and two sources include it.» | «Gövdeyi `.cpp`'ye taşı ya da başına `inline` yaz ([dosyalara bölmek](lesson:02-10-files)).¦Move the body to the `.cpp`, or put `inline` in front ([splitting into files](lesson:02-10-files)).» |
+| «Düzeltme sürümü (1.0.1) çıktı, kullananların programı derlenmiyor.¦A patch (1.0.1) came out, and the programs of the users no longer build.» | «Bir işlevin adı ya da parametresi değişti.¦A function got another name or parameter.» | «Eski adı bir süre daha yaşat; kırılma ancak 2.0.0'da olsun.¦Keep the old name alive for a while; break things only in 2.0.0.» |
+
+:::quiz «Kütüphanendeki `Every(5)` şimdiye kadar 5 milisaniye demekti. “Saniye daha kolay” deyip anlamını 5 saniye yaptın. Ne olur?¦Until now `Every(5)` in your library meant 5 milliseconds. You decide that seconds are easier and make it mean 5 seconds. What happens?»
+- [ ] «Derleyici, kullananları uyarır.¦The compiler warns the users.» => «Yazım aynı kaldığı için hiçbir uyarı çıkmaz; en kötü değişiklik türü budur.¦The spelling is the same, so no warning appears; this is the worst kind of change.»
+- [x] «Bütün programlar uyarısız derlenir ama yanlış çalışır.¦Every program builds without warning but works wrongly.» => «Evet. Anlam değişecekse adı da değiştir (`EverySeconds`) ve büyük sürüm numarasını artır.¦Yes. If the meaning changes, change the name (`EverySeconds`) and raise the major version.»
+- [ ] «Bir şey olmaz.¦Nothing.» => «Bin kat yavaş bir motor denetimi “bir şey”dir.¦A motor control that is a thousand times slower is something.»
+:::
+
+:::quiz «İnternette işine yarayan bir kod buldun, ama lisansı yok. Kullanabilir misin?¦You found useful code on the internet, but it has no licence. May you use it?»
+- [ ] «Evet, herkese açık.¦Yes, it is public.» => «Görebilmek, kullanma izni değildir.¦Being able to see it is not permission to use it.»
+- [x] «Hayır; önce yazarından izin ya da lisans istemelisin.¦No; ask the author for permission or a licence first.» => «Doğru. Lisans yoksa bütün haklar yazarındadır.¦Right. Without a licence all rights stay with the author.»
+:::
+
+## «Kısaca¦In short»
+- «İyi kütüphane bir düğme gibidir: içi görünmez, kullanımı bellidir.¦A good library is like a switch: the inside is hidden, the use is clear.»
+- «Önce nasıl kullanılacağını yaz, sonra içini.¦First write how it is used, then the inside.»
+- «Ne kadar az düğme, o kadar az yanlış.¦The fewer buttons, the fewer mistakes.»
+- «Lisanssız kod kullanılamaz; kendi koduna da lisans koy.¦Code without a licence may not be used; put one on yours too.»
+
+:::deep «Arayüz tasarımı: az, açık, yanlış kullanılması zor¦Interface design: small, clear, hard to misuse»
+«J. Bloch'un sık alıntılanan özeti: arayüz öğrenmesi kolay, belgesiz bile kullanılabilir ve **yanlış kullanılması zor** olmalı. En güçlü kural da budur: kuşkudaysan koyma; sonradan ekleyebilirsin ama **çıkaramazsın**.¦The much quoted summary of J. Bloch: an interface should be easy to learn, usable even without documentation, and **hard to misuse**. And the strongest rule: when in doubt, leave it out; you can always add, but you can **never remove**.»
+
+| «Zayıf¦Weak» | «Daha iyi¦Better» | «Neden¦Why» |
+|---|
+| `tmr(3, 1, 0)` | `Every blink(250);` | «çağrı kendini okutur¦the call can be read» |
+| `setPin(13, true, false)` | `Lamp lamp(13, ACTIVE_LOW);` | «`true, false` ne demek, kimse bilmez¦nobody knows what `true, false` means» |
+| «kütüphane içinde `delay(100)`¦`delay(100)` inside the library» | «“bitti mi?” diye sorulan işlev¦a function that answers “finished?”» | «kullananın döngüsünü durdurma¦do not stop the loop of the user» |
+| «kütüphane içinde `Serial.print`¦`Serial.print` inside the library» | «hata kodu döndürmek¦return an error code» | «port kullananındır¦the port belongs to the user» |
+| «sabit pin: 10¦fixed pin: 10» | «pini kurucudan almak¦take the pin in the constructor» | «ikinci bir parça da bağlanabilsin¦a second part must be possible» |
+
+- «**Kurucuda donanıma dokunma.** Küresel nesnelerin kurucuları `main`'den **önce** çalışır; Arduino çekirdeği zamanlayıcıları ancak `main`'in başındaki `init()` ile kurar. Donanım ayarı bu yüzden `begin()` içinde yapılır; `begin()` başarıyı `bool` ile bildirir.¦**Do not touch hardware in a constructor.** Constructors of global objects run **before** `main`; the Arduino core sets up its timers only with `init()` at the beginning of `main`. That is why hardware is set up in `begin()`, which reports success as a `bool`.»
+- «**Zamanı ve veriyi dışarıdan alabil.** `due(now)` parametresi testte saati elle vermeyi sağlar; varsayılan değer sayesinde kullanan bunu bilmek zorunda değildir.¦**Let time and data come from outside.** The parameter of `due(now)` lets a test supply the clock; thanks to the default value the user need not know about it.»
+- «**Portu da dışarıdan al.** Metin yazan bir kütüphane `Serial`'a değil, verilen `Stream &`'e yazsın; aynı kod `Serial1`, `SoftwareSerial` ya da bir ağ bağlantısıyla çalışır (Uno için derlendi):¦**Take the port from outside too.** A library that writes text should write to a `Stream &` it is given, not to `Serial`; then the same code works with `Serial1`, `SoftwareSerial` or a network connection (compiled for the Uno):»
+
+```
+class Reporter {
+ public:
+  explicit Reporter(Stream &out) : port(out) {}
+  void line(const char *name, int value) { port.print(name); port.print('='); port.println(value); }
+ private:
+  Stream &port;
+};
+
+Reporter report(Serial);
+```
+
+- «**Sonucu geri döndür, gösterici isteme.** `readAccel(&x, &y, &z)` yeni başlayanı durdurur; `Vec3 a = readAccel();` ya da `readX()` kendini anlatır.¦**Return the result, do not ask for pointers.** `readAccel(&x, &y, &z)` stops a beginner; `Vec3 a = readAccel();` or `readX()` explains itself.»
+- «**Bilinen sözcükleri kullan:** `begin`, `end`, `read`, `write`, `available`. Arduino dünyasında adlar `camelCase` yazılır; alışılmış ad, okunmamış belgenin yerini tutar.¦**Use the words people know:** `begin`, `end`, `read`, `write`, `available`. In the Arduino world names are written in `camelCase`; a familiar name replaces the manual nobody reads.»
+- «**Adlar bütün programla paylaşılır.** `max`, `state`, `Timer` gibi genel adlar başka kütüphaneyle çakışır; `namespace` ya da belirgin bir ad kullan. Makrodan kaçın: onun sınırı yoktur.¦**Names are shared with the whole program.** General names such as `max`, `state` or `Timer` clash with other libraries; use a `namespace` or a distinct name. Avoid macros: they know no borders.»
+
+| «Değişiklik¦Change» | «Sürüm: 1.4.2 →¦Version: 1.4.2 →» |
+|---|
+| «içeride hata düzeltme¦a bug corrected inside» | 1.4.3 |
+| «yeni işlev ya da varsayılanı olan yeni parametre¦new function, or new parameter with a default» | 1.5.0 |
+| «ad, parametre sırası, birim ya da dönüş anlamı değişti¦name, order of parameters, unit or meaning of the result changed» | 2.0.0 |
+:::end
+
+:::deep «Baştan sona bir örnek: tek dosyadan gerçek bir kütüphaneye¦An example from start to end: from one file to a real library»
+«`Every` sınıfı üç dosyaya bölünür. **`.h`** sözdür: ne sorulabilir? **`.cpp`** iştir: nasıl yapılır? **Örnek** ise kanıttır. Kullanan yalnız `.h` dosyasını okur:¦The class `Every` is split into three files. The **`.h`** is the promise: what can be asked? The **`.cpp`** is the work: how is it done? The **example** is the proof. A user reads only the `.h`:»
+
+:::svg
+<svg viewBox="0 0 760 196"><g stroke-width="2"><rect x="20" y="24" width="210" height="48" rx="8" fill="var(--on)" stroke="var(--accent)"/><rect x="20" y="124" width="210" height="48" rx="8" fill="var(--on)" stroke="var(--accent)"/><rect x="306" y="74" width="140" height="48" rx="8" fill="var(--side)" stroke="var(--good)" stroke-dasharray="6 4"/><rect x="600" y="74" width="140" height="48" rx="8" fill="var(--on)" stroke="var(--live)"/></g><g font-size="15" fill="var(--ink)" text-anchor="middle"><text x="125" y="53">TwoTimers.ino</text><text x="125" y="153">Every.cpp</text><text x="376" y="103">Every.h</text><text x="670" y="103">.hex</text></g><g stroke="var(--good)" stroke-width="2.5" fill="none"><path d="M302 88L238 60M242 69l-5-10 11-1"/><path d="M302 108L238 136M248 138l-11-1 5-10"/></g><g stroke="var(--accent)" stroke-width="2.5" fill="none"><path d="M234 40H540V88H592M585 82l8 6-8 6"/><path d="M234 158H540V108H592M585 102l8 6-8 6"/></g><g font-size="13" fill="var(--dim)" text-anchor="middle"><text x="376" y="142">«ikisi de ekler¦both include it»</text><text x="440" y="30">«ayrı ayrı derlenir¦built separately»</text><text x="640" y="142">«bağlanır¦linked together»</text></g></svg>
+:::
+
+```
+// src/Every.h
+#pragma once                    // «iki kez eklenirse ikincisini atla¦skip it when it is included a second time»
+#include <Arduino.h>            // «byte, millis... .ino dışında kendiliğinden gelmez¦byte, millis... do not come by themselves outside an .ino»
+
+class Every {
+public:
+  explicit Every(unsigned long ms) : period(ms > 0 ? ms : 1) {}
+  bool due(unsigned long now = millis());
+  void restart(unsigned long now = millis()) { last = now; }
+private:
+  unsigned long period, last = 0;
+};
+```
+
+```
+// src/Every.cpp
+#include "Every.h"
+
+bool Every::due(unsigned long now) {
+  if (now - last < period) return false;
+  last += period;
+  if (now - last >= period) last = now;
+  return true;
+}
+```
+
+- «**Nereye konur?** Klasörü bütün hâliyle, içindeki `library.properties` ile birlikte kütüphane klasörüne koy; sonra her programda `#include <Every.h>` yeter. Örnek program Uno için bu düzenle derlendi (`arduino-cli compile --library …/Every examples/TwoTimers`).¦**Where does it go?** Put the whole folder with its `library.properties` into the library folder; then `#include <Every.h>` is enough in every program. The example was built for the Uno in this form (`arduino-cli compile --library …/Every examples/TwoTimers`).»
+- «**`#pragma once` ne yapar?** Aynı başlık iki yoldan gelirse sınıfı iki kez tanımlamayı önler. Eski kodda aynı işi `#ifndef EVERY_H` / `#define EVERY_H` / `#endif` üçlüsü görür.¦**What does `#pragma once` do?** When the same header arrives by two ways, it keeps the class from being defined twice. In older code the three lines `#ifndef EVERY_H` / `#define EVERY_H` / `#endif` do the same.»
+- «**`keywords.txt`** isteğe bağlıdır: Arduino IDE 1'de adları renklendirir (`Every`, sekme, `KEYWORD1`; `due`, sekme, `KEYWORD2`).¦**`keywords.txt`** is optional: it gives the names a colour in the Arduino IDE 1 (`Every`, a tab, `KEYWORD1`; `due`, a tab, `KEYWORD2`).»
+- «**README bir yemek tarifi gibi yazılır:** tek işi olan küçük bir örnek, adım adım ve “sen” diliyle; her yeni terim ilk geçtiğinde açıklanır; bağlantı hem resimle hem şemayla verilir. Bitirince kütüphaneyi hiç görmemiş birine okut: takıldığı yer eksik cümledir.¦**A README is written like a recipe:** one small example with a single job, step by step and addressed to the reader; every new term is explained where it first appears; the wiring is shown as a picture and as a diagram. Then let somebody read it who has never seen the library: where they get stuck, a sentence is missing.»
+- «**Bedeli ölç.** Aynı iki işi elle yazılmış `millis` satırlarıyla yapan program, nasıl yazdığına göre 2136–2188, kütüphaneli olan 2350 bayt Flash kullanır; RAM 8 bayt artar, çünkü her nesne kendi süresini taşır. Yaklaşık 200 bayt karşılığında gecikmeyi yakalama kuralı ve sınanmış bir taşma gelir. Uno'da kabul edilir; 1 KB'lik bir çipte yeniden düşünürsün.¦**Measure the price.** A program that does the same two jobs with handwritten `millis` lines takes 2136 to 2188 bytes of Flash, depending on how you write them, with the library 2350; RAM grows by 8 bytes because each object carries its own period. For about 200 bytes you get the rule for late calls and a tested overflow. That is fine on an Uno; on a chip with 1 KB you would think again.»
+:::end
+
+:::deep «Paket, lisans ve yayımlama¦Package, licence and publishing»
+«Kimlik kartı `library.properties` dosyasıdır. Aşağıdaki alanların hepsi doldurulur; `depends` ve `includes` gibi birkaç alan ise isteğe bağlıdır:¦The identity card is the file `library.properties`. All the fields below are filled in; a few others, such as `depends` and `includes`, are optional:»
+
+```
+name=Every
+version=1.0.0
+author=Your Name
+maintainer=Your Name <you@example.com>
+sentence=Tells you when it is time again.
+paragraph=Periodic jobs without delay. No drift, safe when millis overflows.
+category=Timing
+url=https://example.com/every
+architectures=*
+```
+
+- «**`architectures=*`** yalnız yazmaca dokunmuyorsan doğrudur. Dokunuyorsan desteklediğini yaz (`avr`) ki başka kartta derleyen uyarılsın.¦**`architectures=*`** is right only if you touch no registers. If you do, name what you support (`avr`), so that people who build for another board are warned.»
+- «**Örnek en çok okunan belgedir.** `examples/` içindeki program 20 satırı geçmesin, hemen çalışsın ve bir şey göstersin. Her sürümde derlenip denensin.¦**The example is the most read document.** A program in `examples/` should stay below 20 lines, run at once and show something. Build and try it with every version.»
+
+| «Lisans¦Licence» | «Kullanandan ne ister?¦What does it ask of the user?» |
+|---|
+| MIT, BSD, Apache-2.0 | «telif ve lisans metnini korumak; kapalı üründe kullanılabilir¦keep the copyright and licence text; may go into closed products» |
+| LGPL | «kütüphanedeki değişiklikleri paylaşmak ve kullanıcının yeni sürümle yeniden bağlayabilmesini sağlamak¦share changes to the library and make it possible to relink with a new version» |
+| GPL | «ona bağlanan programın **tamamının** kaynağını aynı lisansla vermek¦give the source of the **whole** program linked with it, under the same licence» |
+| «yok¦none» | «hiçbir izin vermez¦gives no permission at all» |
+
+«Uno çekirdeği LGPL'dir (sürüm 2.1 ya da sonrası). Kapalı bir ürün satabilirsin, ama 6. madde (sürüm 3'te 4.d) yüzünden kullanıcıya yeniden bağlamaya yetecek belge ve nesne dosyalarını vermen gerekir. Tek bir GPL kütüphanesi bunu bütün kaynağı açma yükümlülüğüne çevirir. Lisansı bu yüzden kütüphaneyi **eklerken** oku, ürünü satarken değil. (Bu bir özettir, hukuk danışmanlığı değildir.)¦The Uno core is under the LGPL (version 2.1 or later). You may sell a closed product, but because of section 6 (4.d in version 3) you have to give the user enough documents and object files for relinking. A single GPL library turns this into a duty to open the whole source. So read the licence when you **add** a library, not when you sell the product. (This is a summary, not legal advice.)»
+
+«**Arduino kütüphane listesine girmek:**¦**Getting into the Arduino library list:**»
+
+1. «Depoyu herkese açık yap; kökte `library.properties` ve `LICENSE` olsun.¦Make the repository public, with `library.properties` and `LICENSE` in its root.»
+2. «`arduino-lint --library-manager submit` ile denetle.¦Check it with `arduino-lint --library-manager submit`.»
+3. «Sürümle aynı adda bir Git etiketi koy (`1.0.0`).¦Set a Git tag with the name of the version (`1.0.0`).»
+4. «Deponun adresini `arduino/library-registry` listesine bir değişiklik önerisiyle ekle.¦Add the address of the repository to the list in `arduino/library-registry` with a pull request.»
+5. «Sonraki sürümde `version` satırını artır ve yeni bir etiket koy; dizin saatte bir taranır, gerisi kendiliğinden olur. Yayımlanmış bir etiketi değiştirme; kullananlar eski içeriği indirmiştir.¦For a later version raise the line `version` and set a new tag; the index is updated every hour, and the rest happens by itself. Never move a published tag; users have already downloaded its old content.»
+
+:::warn
+«Adı “Arduino” ile başlayan kütüphaneler resmî olanlara ayrılmıştır; listeye alınmaz. Marka adını kendi ürününün adı gibi kullanma.¦Names that begin with “Arduino” are reserved for official libraries and are not accepted. Do not use the trademark as if it were the name of your product.»
+:::
+:::end
+
+:::deep «Yanlış kullanılamayan arayüz: birimi türe yazmak¦An interface that cannot be misused: put the unit into the type»
+«`Every(5)` 5 ms mi, 5 s mi? Yorum bunu söyler ama okunmaz. C++11'de birim türün içine girebilir: `250_ms`, `5_s`. Birimsiz sayı artık **derlenmez**:¦Is `Every(5)` 5 ms or 5 s? A comment says so, but nobody reads it. In C++11 the unit can go into the type: `250_ms`, `5_s`. A number without a unit no longer **builds**:»
+
+:::run
+struct Duration { unsigned long ms; };
+constexpr Duration operator"" _ms(unsigned long long n)  { return { (unsigned long)n }; }
+constexpr Duration operator"" _s(unsigned long long n)   { return { (unsigned long)n * 1000 }; }
+constexpr Duration operator"" _min(unsigned long long n) { return { (unsigned long)n * 60000 }; }
+
+class Every {
+public:
+  explicit Every(Duration time) : period(time.ms > 0 ? time.ms : 1) {}
+  bool due(unsigned long now = millis()) {
+    if (now - last < period) return false;
+    last += period;
+    if (now - last >= period) last = now;
+    return true;
+  }
+private:
+  unsigned long period, last = 0;
+};
+
+Every blink(250_ms);
+Every report(1_s);
+// Every wrong(5);        // «bu satiri ac ve derle: birimi olmayan sayi kabul edilmez¦open this line and build: a number without a unit is refused»
+
+void setup() {
+  Serial.begin(9600);
+  pinMode(13, OUTPUT);
+  Serial.print(F("2_min = "));
+  Serial.print((2_min).ms);
+  Serial.println(F(" ms"));
+}
+
+void loop() {
+  if (blink.due()) digitalWrite(13, !digitalRead(13));
+  if (report.due()) Serial.println(millis());
+}
+:::
+
+- «**İleti:** `no matching function for call to 'Every::Every(int)'` ve altında `no known conversion for argument 1 from 'int' to 'Duration'`. Hata, müşteride değil, yazarken bulunur; çalışırken hiçbir bedeli yoktur, çünkü hesap derlerken yapılır.¦**The message:** `no matching function for call to 'Every::Every(int)'` and below it `no known conversion for argument 1 from 'int' to 'Duration'`. The mistake is found while writing, not at the customer; it costs nothing while running, because the sum is done by the compiler.»
+- «**Aynı fikir başka yerde:** `enum class Level { ACTIVE_LOW, ACTIVE_HIGH };`, `Celsius` ile `Fahrenheit` için ayrı türler, pin numarası için `Pin(13)`. Yalnız gerçekten karıştırılan şeylere yap; her sayıyı türe sarmak okuyanı yorar.¦**The same idea elsewhere:** `enum class Level { ACTIVE_LOW, ACTIVE_HIGH };`, separate types for `Celsius` and `Fahrenheit`, `Pin(13)` for a pin number. Do it only where people really mix things up; wrapping every number tires the reader.»
+- «**Eski kullananları nasıl taşırsın?** 1.x'te eski kurucu kalır ama işaretlenir: `__attribute__((deprecated("write Every(250_ms)")))`. Derleyici onu her kullanana uyarı ve yeni yazımı gösterir. 2.0.0'da eski kurucu silinir. Böylece kimsenin programı bir gecede bozulmaz.¦**How do you move old users?** In 1.x the old constructor stays but is marked: `__attribute__((deprecated("write Every(250_ms)")))`. The compiler shows everybody who uses it a warning with the new spelling. In 2.0.0 the old one is removed. So nobody's program breaks overnight.»
+:::end
+
+:::deep «Alıştırmalar ve yanıtları¦Exercises and answers»
+«**Orta.** Dersteki görev: `restart()` düğmesini ekle. Testi önce yaz. Hangi iki sayıyı sınarsın?¦**Middle.** The task of the lesson: add the button `restart()`. Write the test first. Which two numbers do you test?»
+
+```
+Every t(100);
+t.restart(70);
+bool ok = !t.due(169) && t.due(170);      // «sınırın iki yanı¦both sides of the limit»
+
+// «içi:¦the inside:»
+void restart(unsigned long now = millis()) { last = now; }
+```
+
+«**Yanıt.** 169 (daha değil) ve 170 (tam zamanı). Önce kullanımı yazınca zamanı dışarıdan alması gerektiği kendiliğinden ortaya çıkar; içini önce yazan `last = millis();` der ve testi 100 ms beklemek zorunda kalır. Yeni bir işlev eklendiği için sürüm 1.1.0 olur.¦**Answer.** 169 (not yet) and 170 (just in time). Writing the use first shows by itself that the time has to come from outside; whoever writes the inside first puts `last = millis();` and then has to wait 100 ms in the test. As a function was added, the version becomes 1.1.0.»
+
+«**Zor.** `PulseCounter left(2), right(3);` diye iki darbe sayacı istiyorsun. Kesme yordamı parametresiz, sıradan bir işlev olmalı; hangi nesneye ait olduğunu nereden bilecek? Yanlış pinde `begin()` `false` döndürsün.¦**Hard.** You want two pulse counters: `PulseCounter left(2), right(3);`. An interrupt routine has to be an ordinary function without parameters; how does it know which object it belongs to? For a wrong pin `begin()` shall return `false`.»
+
+```
+class PulseCounter {
+public:
+  explicit PulseCounter(byte pin) : pin(pin) {}
+  bool begin() {
+    int n = digitalPinToInterrupt(pin);
+    if (n < 0 || n > 1 || owner[n]) return false;      // «pin uygun değil ya da dolu¦pin unsuitable or taken»
+    owner[n] = this;
+    pinMode(pin, INPUT_PULLUP);
+    attachInterrupt(n, n == 0 ? isr0 : isr1, FALLING);
+    return true;
+  }
+  unsigned long count() const {
+    noInterrupts();                                    // «4 baytı bölünmeden oku¦read the 4 bytes in one piece»
+    unsigned long copy = pulses;
+    interrupts();
+    return copy;
+  }
+private:
+  static PulseCounter *owner[2];                       // «hangi kesme kimin?¦which interrupt belongs to whom?»
+  static void isr0() { owner[0]->pulses++; }
+  static void isr1() { owner[1]->pulses++; }
+  byte pin;
+  volatile unsigned long pulses = 0;
+};
+PulseCounter *PulseCounter::owner[2] = { nullptr, nullptr };
+```
+
+«**Yanıt.** `static` bir tablo, her kesmenin sahibini tutar; iki küçük yordam tabloya bakar. Simülatörde D2'ye iki, D3'e bir darbe verildi: `2 1`; `PulseCounter wrong(4)` için `begin()` `false` döndürdü. Zayıf yanı: `count()` kesmeleri koşulsuz **açar**; kesmeler kapalıyken çağrılırsa bu kötü bir sürprizdir. Kütüphanede bunun yerine eski durum (`SREG`) saklanıp geri konur: [kesmeler](lesson:04-04-interrupts).¦**Answer.** A `static` table holds the owner of each interrupt, and two small routines look it up. In the simulator D2 got two pulses and D3 one: `2 1`; for `PulseCounter wrong(4)`, `begin()` returned `false`. Its weak point: `count()` switches interrupts **on** without asking; called while they are off, that is a nasty surprise. In a library the old state (`SREG`) is saved and put back instead: see [interrupts](lesson:04-04-interrupts).»
+:::end
+
+:::sources
+- J. Bloch, *How to Design a Good API and Why it Matters*, Google, 2006 <https://research.google.com/pubs/archive/32713.pdf>
+- Arduino, *Arduino CLI: Library specification* rev. 2.2 <https://arduino.github.io/arduino-cli/latest/library-specification/>
+- Arduino, *Library Registry*, README, FAQ <https://github.com/arduino/library-registry/blob/main/FAQ.md>
+- Arduino, *Licensing for products based on Arduino* <https://support.arduino.cc/hc/en-us/articles/4415094490770-Licensing-for-products-based-on-Arduino>
+- Open Source Initiative, *GNU Lesser General Public License version 2.1*, «madde 6¦section 6» <https://opensource.org/license/lgpl-2-1>
+- GitHub, *Choose a License*, «“Licenses” ve “No License”¦“Licenses” and “No License”» <https://choosealicense.com/no-permission/>
+- T. Preston-Werner, *Semantic Versioning* 2.0.0 <https://semver.org/>
+- B. Stroustrup, H. Sutter (ed.), *C++ Core Guidelines*, F.20, F.21 («sonucu döndürmek¦returning results») <https://isocpp.github.io/CppCoreGuidelines/CppCoreGuidelines>
+:::

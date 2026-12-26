@@ -1,0 +1,438 @@
+track: python
+title: «Beklemeden zaman: saat, Timer ve kesme kuralları¦Time without waiting: the clock, Timer and the rules for interrupts»
+goal: «Birkaç işi beklemeden yürütür, Timer kurar ve bir kesme işlevinde neyin yasak olduğunu bilirsin.¦You can run several jobs without waiting, set up a Timer, and know what is forbidden in the function of an interrupt.»
+minutes: 17
+words: ticks_ms() = «Durmadan ilerleyen milisaniye sayacı¦A counter of milliseconds that never stops»; ticks_diff() = «İki sayaç değeri arasındaki süre; sayaç başa dönse de doğru¦The time between two counter values; right even when the counter starts over»; Timer = «Kurduğun aralıkla bir işlevi çağıran saat¦A clock that calls a function at the interval you set»; «Kesme¦Interrupt» = «Çalışan işi bölüp kısa bir işlev çağırmak¦Breaking into the running job to call a short function»; «Öbek¦Heap» = «Yeni değerlerin yer aldığı bellek¦The memory where new values get their place»
+---
+«Yumurta haşlanırken saatin başında durup yalnız ona bakmazsın. Masayı kurarsın, arada bir saate göz atarsın. Ya da mutfak saatini kurarsın; süre dolunca o çalar. `time.sleep` ise gözünü kapatıp beklemektir: o sırada bir şey olsa görmezsin.¦While an egg is boiling you do not stand in front of the clock and do nothing else. You set the table and glance at the clock now and then. Or you set a kitchen timer, and it rings when the time is up. `time.sleep`, on the other hand, is waiting with your eyes shut: if something happens meanwhile, you do not see it.»
+
+## «Saate bak: ticks_ms¦Look at the clock: ticks_ms»
+:::svg
+<svg viewBox="0 0 760 252"><text x="20" y="24" fill="var(--ink)" font-size="15" font-weight="600">«uyuyarak: ışık 500 ms uyurken düğmeye bakan yok¦by sleeping: nobody looks at the button for 500 ms»</text><text x="130" y="56" text-anchor="end" fill="var(--ink)" font-size="14">«program¦program»</text><rect x="140" y="38" width="290" height="26" rx="4" fill="var(--on)" stroke="var(--bad)" stroke-width="1.5"/><text x="285" y="56" text-anchor="middle" fill="var(--ink)" font-size="13">sleep(0.5)</text><rect x="430" y="38" width="290" height="26" rx="4" fill="var(--on)" stroke="var(--bad)" stroke-width="1.5"/><text x="575" y="56" text-anchor="middle" fill="var(--ink)" font-size="13">sleep(0.5)</text><path d="M288 92L288 70M284.3 76L288 70L291.7 76" fill="none" stroke="var(--bad)" stroke-width="2.5"/><text x="298" y="92" fill="var(--bad)" font-size="13">«basış kaçtı¦press missed»</text><text x="20" y="132" fill="var(--ink)" font-size="15" font-weight="600">«saate bakarak: her turda “sırası geldi mi?” diye sorar¦by looking at the clock: in every round it asks “is it time?”»</text><text x="130" y="164" text-anchor="end" fill="var(--ink)" font-size="14">«program¦program»</text><rect x="140" y="146" width="8.1" height="26" rx="4" fill="var(--side)" stroke="var(--line)" stroke-width="1.5"/><rect x="154.5" y="146" width="8.1" height="26" rx="4" fill="var(--side)" stroke="var(--line)" stroke-width="1.5"/><rect x="169" y="146" width="8.1" height="26" rx="4" fill="var(--side)" stroke="var(--line)" stroke-width="1.5"/><rect x="183.5" y="146" width="8.1" height="26" rx="4" fill="var(--side)" stroke="var(--line)" stroke-width="1.5"/><rect x="198" y="146" width="8.1" height="26" rx="4" fill="var(--side)" stroke="var(--line)" stroke-width="1.5"/><rect x="212.5" y="146" width="8.1" height="26" rx="4" fill="var(--side)" stroke="var(--line)" stroke-width="1.5"/><rect x="227" y="146" width="8.1" height="26" rx="4" fill="var(--side)" stroke="var(--line)" stroke-width="1.5"/><rect x="241.5" y="146" width="8.1" height="26" rx="4" fill="var(--side)" stroke="var(--line)" stroke-width="1.5"/><rect x="256" y="146" width="8.1" height="26" rx="4" fill="var(--side)" stroke="var(--line)" stroke-width="1.5"/><rect x="270.5" y="146" width="8.1" height="26" rx="4" fill="var(--side)" stroke="var(--line)" stroke-width="1.5"/><rect x="285" y="146" width="8.1" height="26" rx="4" fill="var(--side)" stroke="var(--line)" stroke-width="1.5"/><rect x="299.5" y="146" width="8.1" height="26" rx="4" fill="var(--side)" stroke="var(--line)" stroke-width="1.5"/><rect x="314" y="146" width="8.1" height="26" rx="4" fill="var(--side)" stroke="var(--line)" stroke-width="1.5"/><rect x="328.5" y="146" width="8.1" height="26" rx="4" fill="var(--side)" stroke="var(--line)" stroke-width="1.5"/><rect x="343" y="146" width="8.1" height="26" rx="4" fill="var(--side)" stroke="var(--line)" stroke-width="1.5"/><rect x="357.5" y="146" width="8.1" height="26" rx="4" fill="var(--side)" stroke="var(--line)" stroke-width="1.5"/><rect x="372" y="146" width="8.1" height="26" rx="4" fill="var(--side)" stroke="var(--line)" stroke-width="1.5"/><rect x="386.5" y="146" width="8.1" height="26" rx="4" fill="var(--side)" stroke="var(--line)" stroke-width="1.5"/><rect x="401" y="146" width="8.1" height="26" rx="4" fill="var(--side)" stroke="var(--line)" stroke-width="1.5"/><rect x="415.5" y="146" width="8.1" height="26" rx="4" fill="var(--side)" stroke="var(--line)" stroke-width="1.5"/><rect x="430" y="146" width="8.1" height="26" rx="4" fill="var(--side)" stroke="var(--line)" stroke-width="1.5"/><rect x="444.5" y="146" width="8.1" height="26" rx="4" fill="var(--side)" stroke="var(--line)" stroke-width="1.5"/><rect x="459" y="146" width="8.1" height="26" rx="4" fill="var(--side)" stroke="var(--line)" stroke-width="1.5"/><rect x="473.5" y="146" width="8.1" height="26" rx="4" fill="var(--side)" stroke="var(--line)" stroke-width="1.5"/><rect x="488" y="146" width="8.1" height="26" rx="4" fill="var(--side)" stroke="var(--line)" stroke-width="1.5"/><rect x="502.5" y="146" width="8.1" height="26" rx="4" fill="var(--side)" stroke="var(--line)" stroke-width="1.5"/><rect x="517" y="146" width="8.1" height="26" rx="4" fill="var(--side)" stroke="var(--line)" stroke-width="1.5"/><rect x="531.5" y="146" width="8.1" height="26" rx="4" fill="var(--side)" stroke="var(--line)" stroke-width="1.5"/><rect x="546" y="146" width="8.1" height="26" rx="4" fill="var(--side)" stroke="var(--line)" stroke-width="1.5"/><rect x="560.5" y="146" width="8.1" height="26" rx="4" fill="var(--side)" stroke="var(--line)" stroke-width="1.5"/><rect x="575" y="146" width="8.1" height="26" rx="4" fill="var(--side)" stroke="var(--line)" stroke-width="1.5"/><rect x="589.5" y="146" width="8.1" height="26" rx="4" fill="var(--side)" stroke="var(--line)" stroke-width="1.5"/><rect x="604" y="146" width="8.1" height="26" rx="4" fill="var(--side)" stroke="var(--line)" stroke-width="1.5"/><rect x="618.5" y="146" width="8.1" height="26" rx="4" fill="var(--side)" stroke="var(--line)" stroke-width="1.5"/><rect x="633" y="146" width="8.1" height="26" rx="4" fill="var(--side)" stroke="var(--line)" stroke-width="1.5"/><rect x="647.5" y="146" width="8.1" height="26" rx="4" fill="var(--side)" stroke="var(--line)" stroke-width="1.5"/><rect x="662" y="146" width="8.1" height="26" rx="4" fill="var(--side)" stroke="var(--line)" stroke-width="1.5"/><rect x="676.5" y="146" width="8.1" height="26" rx="4" fill="var(--side)" stroke="var(--line)" stroke-width="1.5"/><rect x="691" y="146" width="8.1" height="26" rx="4" fill="var(--side)" stroke="var(--line)" stroke-width="1.5"/><rect x="705.5" y="146" width="8.1" height="26" rx="4" fill="var(--side)" stroke="var(--line)" stroke-width="1.5"/><circle cx="140" cy="186" r="5" fill="var(--accent)"/><circle cx="430" cy="186" r="5" fill="var(--accent)"/><circle cx="720" cy="186" r="5" fill="var(--accent)"/><text x="20" y="191" fill="var(--accent)" font-size="13">«1. ışık¦light 1»</text><circle cx="140" cy="206" r="5" fill="var(--live)"/><circle cx="314" cy="206" r="5" fill="var(--live)"/><circle cx="488" cy="206" r="5" fill="var(--live)"/><circle cx="662" cy="206" r="5" fill="var(--live)"/><text x="20" y="211" fill="var(--live)" font-size="13">«2. ışık¦light 2»</text><path d="M288 234L288 180M284.3 186L288 180L291.7 186" fill="none" stroke="var(--good)" stroke-width="2.5"/><text x="298" y="234" fill="var(--good)" font-size="13">«basış görüldü¦press seen»</text></svg>
+:::
+
+«Aşağıda iki ışık farklı hızda yanıp söner ve düğme her an görülür. Hiç `sleep` yok. Her iş için iki şey saklanır: **en son ne zaman** yapıldı ve **ne kadar aralıkla** yapılacak.¦Below two lights blink at different speeds, and the button is noticed at any moment. There is no `sleep`. For every job two things are kept: **when** it was last done and at **what interval** it is due.»
+
+:::py GP14
+from machine import Pin
+from time import ticks_ms, ticks_diff
+
+light1, light2 = Pin("LED", Pin.OUT), Pin(15, Pin.OUT)
+button = Pin(14, Pin.IN, Pin.PULL_UP)
+last1 = last2 = ticks_ms()
+before = 1
+
+while True:
+    now = ticks_ms()
+    if ticks_diff(now, last1) >= 500:       # «500 ms geçti mi?¦have 500 ms passed?»
+        last1 = now
+        light1.toggle()
+        print(now, "«isik 1¦light 1»")
+    if ticks_diff(now, last2) >= 300:       # «kendi aralığıyla ikinci iş¦the second job at its own interval»
+        last2 = now
+        light2.toggle()
+    pressed = button.value()
+    if before == 1 and pressed == 0:        # «her turda bakılır¦looked at in every round»
+        print(now, "«dugme!¦button!»")
+    before = pressed
+:::
+
+«Bu, C++ derslerindeki [millis](lesson:04-01-millis) kuralının aynısıdır. Tek fark çıkarmanın yazılışıdır. `now - last1` değil, **`ticks_diff(now, last1)`** yazarsın. Neden? Sayaç sonsuza gitmez; bir halka gibi başa döner.¦This is the same rule as [millis](lesson:04-01-millis) in the C++ lessons. The only difference is how you subtract. You do not write `now - last1` but **`ticks_diff(now, last1)`**. Why? The counter does not go on for ever; it goes round like a ring.»
+
+:::svg
+<svg viewBox="0 0 760 252"><circle cx="170" cy="140" r="96" fill="none" stroke="var(--line)" stroke-width="10"/><path d="M124.9 55.2A96 96 0 0 1 223.7 60.4" fill="none" stroke="var(--good)" stroke-width="10"/><path d="M170 32V58" fill="none" stroke="var(--accent)" stroke-width="3"/><circle cx="124.9" cy="55.2" r="8" fill="var(--live)"/><circle cx="223.7" cy="60.4" r="8" fill="var(--live)"/><text x="170" y="28" text-anchor="middle" fill="var(--accent)" font-size="15" font-weight="600">0</text><text x="110.9" y="51.2" text-anchor="end" fill="var(--live)" font-size="14">«önce¦before»</text><text x="237.7" y="56.4" fill="var(--live)" font-size="14">«şimdi¦now»</text><text x="170" y="142" text-anchor="middle" fill="var(--ink)" font-size="17" font-weight="600">2³⁰ ms</text><text x="170" y="164" text-anchor="middle" fill="var(--dim)" font-size="14">«= 12,4 gün¦= 12.4 days»</text><text x="360" y="62" fill="var(--ink)" font-size="15" font-weight="600">«önce: 1 073 741 800   ·   şimdi: 76¦before: 1,073,741,800   ·   now: 76»</text><text x="360" y="106" fill="var(--bad)" font-size="15">«şimdi − önce = −1 073 741 724¦now − before = −1,073,741,724»</text><text x="360" y="128" fill="var(--dim)" font-size="14">«düz çıkarma: saat başa döndü, sonuç saçma¦plain subtraction: the clock went round, nonsense»</text><text x="360" y="172" fill="var(--good)" font-size="15">«ticks_diff(şimdi, önce) = 100¦ticks_diff(now, before) = 100»</text><text x="360" y="194" fill="var(--dim)" font-size="14">«halkanın üstünde yürür: 24 + 76 = 100 ms¦walks along the ring: 24 + 76 = 100 ms»</text></svg>
+:::
+
+:::task
+«Üçüncü bir iş ekle: her 1000 ms'de `print("bir saniye")`. Kaç satır eklemen gerekti? Öteki işlere dokundun mu?¦Add a third job: `print("one second")` every 1000 ms. How many lines did you need? Did you touch the other jobs?»
+:::
+
+## «Saati kur: Timer¦Set an alarm: Timer»
+«`Timer` mutfak saatidir. Aralığı ve çağrılacak işlevi söylersin, gerisini kart yapar. Ana program bambaşka bir işle uğraşırken ışık düzenle yanıp söner.¦`Timer` is the kitchen timer. You give it the interval and the function to call, and the board does the rest. The light blinks regularly while the main program does something quite different.»
+
+:::py
+from machine import Pin, Timer
+import time
+
+led = Pin("LED", Pin.OUT)
+beats = 0
+
+def beat(timer):                            # «saat her çaldığında¦every time the alarm rings»
+    global beats
+    beats += 1
+    led.toggle()
+
+clock = Timer(period=200, callback=beat)    # «200 ms'de bir; ad vermeyi unutma¦every 200 ms; do not forget to give it a name»
+
+number = 0
+while beats < 20:                           # «ana iş: kare sayıları yaz¦the main job: print square numbers»
+    number += 1
+    print(number, "x", number, "=", number * number, "    «vurus¦beats»:", beats)
+    time.sleep_ms(330)                      # «uyusa bile saat işler¦the clock runs even while this sleeps»
+clock.deinit()                              # «saati kapat¦switch the alarm off»
+print("«saat durdu¦the clock has stopped»")
+:::
+
+- «`mode=Timer.ONE_SHOT` yazarsan yalnız bir kez çalar: “üç saniye sonra kapat” gibi işler için.¦With `mode=Timer.ONE_SHOT` it rings only once: for jobs like “switch off after three seconds”.»
+- «`deinit()` saati susturur. Program bitse bile kurulu saat çalmaya devam eder.¦`deinit()` silences the clock. An alarm that is set goes on ringing even when your program has ended.»
+
+## «Zil işlevinin üç kuralı¦Three rules for the function of a bell»
+«`Timer` ve `irq` bir **kesmedir**: senin satırlarının arasına girerler. Araya giren misafir kısa kalmalıdır.¦`Timer` and `irq` are **interrupts**: they come in between your lines. A guest who comes in between must not stay long.»
+
+1. «**Kısa tut.** Say, işaretle, zamanı yaz, çık. İçinde `sleep` ve uzun `print` olmaz.¦**Keep it short.** Count, make a mark, note the time, leave. No `sleep` and no long `print` in there.»
+2. «**Yeni bellek isteme.** Uzayan liste, küsurlu sayı, f-string yer ister. Bir `global` sayıyı artırmak istemez. Kesmenin sert denen türünde (aşağıda) bellek istemek kesin yasaktır.¦**Do not ask for new memory.** A growing list, a fraction or an f-string needs memory. Adding 1 to a `global` number does not. In the kind called hard interrupt (see below) asking for memory is strictly forbidden.»
+3. «**Asıl işi dışarıda yap.** Ana döngü işareti görür ve işi rahatça bitirir.¦**Do the real work outside.** The main loop sees the mark and finishes the job in peace.»
+
+:::py GP14
+from machine import Pin
+from time import ticks_ms, ticks_diff, sleep_ms
+
+button = Pin(14, Pin.IN, Pin.PULL_UP)
+presses = 0
+last = ticks_ms()
+
+def edge(pin):                              # «basınca da bırakınca da çağrılır¦called at pressing and at letting go»
+    global presses, last
+    now = ticks_ms()
+    if pin.value() == 0 and ticks_diff(now, last) > 50:   # «basıldı; 50 ms içindekiler titremedir¦pressed; anything within 50 ms is bounce»
+        presses += 1
+    last = now
+
+button.irq(edge, Pin.IRQ_FALLING | Pin.IRQ_RISING)        # «düğme bırakılırken de titrer¦a button bounces at letting go too»
+
+told = 0
+print("«dugmeye bas¦press the button»")
+while True:
+    if presses != told:                     # «işaret değişti: asıl iş burada¦the mark has changed: the real work is here»
+        told = presses
+        print(f"{told}. «basis¦press»,", "«cift¦even»" if told % 2 == 0 else "«tek¦odd»")
+    sleep_ms(200)                           # «uyku zili engellemez¦sleeping does not stop the bell»
+:::
+
+:::quiz «İki ışığı 500 ve 300 ms'de bir çevirmek için iki sleep yazdın. Ne olur?¦To toggle two lights every 500 and every 300 ms you write two sleeps. What happens?»
+- [x] «İkisi de 800 ms'de bir değişir.¦Both change every 800 ms.» => «Doğru. Uykular art arda gelir ve süreleri toplanır.¦Right. The sleeps come one after the other, and their times add up.»
+- [ ] «Her biri kendi süresiyle değişir.¦Each one changes at its own time.» => «Bunun için ikisinin aynı anda uyuması gerekirdi; tek program sırayla çalışır.¦For that both would have to sleep at the same time; a single program works in sequence.»
+- [ ] «Kısa olan kazanır, ikisi de 300 ms olur.¦The shorter one wins, both take 300 ms.» => «Hiçbir uyku kısalmaz.¦No sleep gets shorter.»
+:::
+
+:::quiz «ticks_diff(now, last) yerine now - last yazdın. Program günlerce iyi çalışır. Sonra?¦You wrote now - last instead of ticks_diff(now, last). The program is fine for days. And then?»
+- [ ] «Hep iyi çalışır; ikisi aynı şeydir.¦It stays fine; both are the same.» => «Sayaç başa dönene kadar aynıdır.¦They are the same until the counter goes round.»
+- [x] «Sayaç başa dönünce fark eksi olur ve iş bir daha hiç yapılmaz.¦When the counter goes round, the difference is negative and the job is never done again.» => «Evet: Pico'da 12,4 gün sonra. En zor bulunan hatalardandır.¦Yes: on a Pico after 12.4 days. It is one of the hardest mistakes to find.»
+- [ ] «Kart hata verip durur.¦The board stops with an error.» => «Hata yoktur; ışık yalnız sessizce donar.¦There is no error; the light just freezes silently.»
+:::
+
+:::quiz «Timer'ın işlevinde time.sleep(1) var ve period=200. Sonuç?¦The function of a Timer contains time.sleep(1), and period=200. The result?»
+- [ ] «İşlev saniyede beş kez çalışır.¦The function runs five times a second.» => «Bir çağrı bitmeden ötekisi başlayamaz.¦One call cannot start before the other has ended.»
+- [x] «Ana program neredeyse hiç çalışamaz.¦The main program hardly gets a turn.» => «Doğru. Misafir hiç gitmez; biri çıkar çıkmaz öteki girer.¦Right. The guest never leaves; as soon as one is out, the next one is in.»
+- [ ] «Uyku yalnız işlevi bekletir, ana program sürer.¦The sleep only stops the function; the main program goes on.» => «Kesme bitmeden ana program kaldığı yere dönemez.¦The main program cannot go back to its place before the interrupt has ended.»
+:::
+
+## «Sık yapılan hatalar¦Common mistakes»
+| «Ne görüyorsun?¦What do you see?» | «Neden?¦Why?» | «Çare¦Cure» |
+|---|
+| `MemoryError` «ve “Uncaught exception in IRQ callback handler”¦and “Uncaught exception in IRQ callback handler”» | «`hard=True` işlevinde yeni bellek istendi.¦New memory was requested in a function with `hard=True`.» | «İşi ana döngüye ya da `micropython.schedule`'a bırak.¦Leave the job to the main loop or to `micropython.schedule`.» |
+| «Tek atışlık saat bazen hiç çalmıyor¦A one-shot timer sometimes never rings» | «`Timer(...)` bir ada bağlanmamış; çöp toplayıcı onu siler.¦`Timer(...)` was not given a name; the garbage collector removes it.» | `t = Timer(...)` |
+| `ValueError: Timer doesn't exist` | «Pico'da `Timer(0)` yazılmış.¦`Timer(0)` was written on a Pico.» | «Numarasız `Timer(...)`. ESP32'de 1.29'dan önceki sürümler tersine numara ister.¦`Timer(...)` without a number. On an ESP32, versions before 1.29 want a number instead.» |
+| «Program durdu, ışık hâlâ yanıp sönüyor¦The program has ended, but the light still blinks» | «Saat kapatılmamış.¦The timer was not switched off.» | «`deinit()` ya da Ctrl+D¦`deinit()` or Ctrl+D» |
+
+## «Kısaca¦In short»
+- «`sleep` gözünü kapatır; `ticks_ms` saate bakar.¦`sleep` shuts its eyes; `ticks_ms` looks at the clock.»
+- «Süreyi hep `ticks_diff(şimdi, önce)` ile bul.¦Always find the time with `ticks_diff(now, before)`.»
+- «`Timer` düzenli işleri kendi yapar; bir ada bağla.¦`Timer` does regular jobs by itself; tie it to a name.»
+- «Zil işlevi: kısa, bellek istemez, asıl işi dışarı bırakır.¦The function of a bell: short, asks for no memory, leaves the real work outside.»
+
+:::deep «Halkanın hesabı: neden 2³⁰?¦The arithmetic of the ring: why 2³⁰?»
+«Sayacın değeri, bellek istemeyen küçük bir tam sayı olmalıdır; bunların en büyüğü 2³⁰ − 1'dir ([neden?](lesson:14-03-values-flow)). MicroPython bu yüzden çipin sayacından yalnız 30 biti verir. `ticks_diff` farkı bu halka üzerinde alır ve −2²⁹ ile 2²⁹ − 1 arasına yerleştirir:¦The value of the counter must be a small whole number that needs no memory; the largest of these is 2³⁰ − 1 ([why?](lesson:14-03-values-flow)). So MicroPython hands out only 30 bits of the chip's counter. `ticks_diff` takes the difference on this ring and places it between −2²⁹ and 2²⁹ − 1:»
+
+:::math
+«P = 2³⁰          ticks_diff(b, a) = ((b − a + P/2) mod P) − P/2¦P = 2³⁰          ticks_diff(b, a) = ((b − a + P/2) mod P) − P/2»
+«ticks_ms:   P = 1 073 741 824 ms = 12,4 gün          en uzun ölçülebilir süre P/2 = 6,2 gün¦ticks_ms:   P = 1,073,741,824 ms = 12.4 days          longest time you can measure P/2 = 6.2 days»
+«ticks_us:   P = 1 073 741 824 µs = 17,9 dakika       en uzun ölçülebilir süre P/2 = 8,9 dakika¦ticks_us:   P = 1,073,741,824 µs = 17.9 minutes       longest time you can measure P/2 = 8.9 minutes»
+:::
+
+:::py
+from time import ticks_add, ticks_diff
+
+print("«en buyuk deger¦largest value»:", ticks_add(0, -1))       # «sıfırdan bir önceki¦the one before zero»
+before, now = 1073741800, 76                    # «arada saat başa döndü¦the clock went round in between»
+print("now - before       =", now - before)
+print("ticks_diff         =", ticks_diff(now, before))
+
+deadline = ticks_add(before, 100)               # «son an: hep ticks_add ile¦the deadline: always with ticks_add»
+print("«son an¦deadline»           =", deadline)
+print("«kalan sure¦time left»     =", ticks_diff(deadline, before), ticks_diff(deadline, now))
+try:
+    ticks_add(0, 2 ** 29)
+except OverflowError as error:
+    print("2**29:", error)
+:::
+
+- «Sayacı `<` ile karşılaştırma ve üstüne `+` ile süre ekleme. `ticks_add(t, 100)` halkada yürür.¦Do not compare the counter with `<` and do not add a time with `+`. `ticks_add(t, 100)` walks along the ring.»
+- «Altı günden uzun süreler için `time.time()` kullan; o saniye sayar ve halka değildir. Takvim zamanını [ağdan almak](lesson:14-10-network) ayrı bir derstir.¦For times longer than six days use `time.time()`; it counts seconds and is no ring. Getting the calendar time [from the network](lesson:14-10-network) is another lesson.»
+- «Dönemi varsayma: belge yalnız “ikinin bir kuvveti” sözünü verir. `ticks_add(0, -1)` kartındaki en büyük değeri söyler.¦Do not assume the period: the documentation only promises “a power of two”. `ticks_add(0, -1)` tells the largest value on your board.»
+:::end
+
+:::deep «Kayma: 50 ms'lik iş neden 57 ms'de bir yapılır?¦Drift: why is a job of 50 ms done every 57 ms?»
+«Bir işi 50 ms'de bir yapacaksın. İşin kendisi 7 ms, döngüdeki öteki işler her turda 3 ms sürüyor. 20. işin ne zaman başladığını dört yolla ölçtük; plana göre 1000. ms'de başlamalıdır (simülatörde):¦A job is due every 50 ms. The job itself takes 7 ms, and the other work in the loop takes 3 ms in every round. We measured in four ways when the 20th job began; by plan that is at 1000 ms (in the simulator):»
+
+| «Yol¦Way» | «20. iş¦20th job» | «Ne oluyor?¦What happens» |
+|---|
+| `sleep_ms(50); work()` | 1133 ms | «iş ve uyku toplanır: 50 + 19 × 57¦work and sleep add up: 50 + 19 × 57» |
+| `last = now` | 1025 – 1032 ms | «sırası geldiği biraz geç görülür ve her gecikme sonrakine geçer¦it is noticed a little late that the time has come, and every delay is passed on» |
+| `Timer(period=50)` | 1000 ms | «aralığı ana döngü değil, kart tutar¦the board keeps the interval, not the main loop» |
+| `next = ticks_add(next, 50)` | 1000 – 1001 ms | «plana göre: gecikme sonraki tura geçmez¦by plan: a delay is not passed on» |
+
+:::py
+from time import ticks_ms, ticks_diff, ticks_add, sleep_ms
+
+class Every:                                  # «kendi aralığını bilen küçük bir nesne¦a small thing that knows its own interval»
+    def __init__(self, ms):
+        self.ms, self.next = ms, ticks_add(ticks_ms(), ms)
+    def due(self):
+        if ticks_diff(ticks_ms(), self.next) < 0:
+            return False
+        self.next = ticks_add(self.next, self.ms)
+        return True
+
+fast, slow = Every(50), Every(400)
+start, rounds = ticks_ms(), 0
+while rounds < 40:
+    if fast.due():
+        rounds += 1
+        sleep_ms(7)                           # «işin kendisi¦the work itself»
+    if slow.due():
+        print(ticks_diff(ticks_ms(), start), "ms:", rounds, "«tur¦rounds»")
+print("«40 tur¦40 rounds»:", ticks_diff(ticks_ms(), start), "ms")
+:::
+
+«Son satır 2007 ms der: 40. iş planda 2000. ms'de başlar ve 7 ms sürer. İş ara sıra aralıktan uzun sürerse plan geride kalır ve `due()` arka arkaya “evet” der. Kaçan turlar önemsizse plana değil şimdiye dön: `self.next = ticks_add(ticks_ms(), self.ms)`. Hangisini istediğin işe bağlıdır: saat sayıyorsan plan, ışık yakıyorsan şimdi.¦The last line says 2007 ms: by plan the 40th job begins at 2000 ms, and it takes 7 ms. If the work now and then takes longer than the interval, the plan falls behind and `due()` says “yes” several times in a row. If missed rounds do not matter, go back to the present instead of the plan: `self.next = ticks_add(ticks_ms(), self.ms)`. Which one you want depends on the job: the plan for keeping time, the present for blinking a light.»
+:::end
+
+:::deep «Yumuşak ve sert kesme: kim, ne zaman araya girer?¦Soft and hard interrupts: who breaks in, and when?»
+«Yorumlayıcı bayt kodunu tek tek yürütür. **Yumuşak** kesmede çip yalnız “sırada bekleyen biri var” diye yazar; işlev, yorumlayıcı iki komut arasındayken çağrılır. `sorted()` gibi C ile yazılmış uzun bir işlev **tek** komuttur, bu yüzden zil onun bitmesini bekler. **Sert** kesme (`hard=True`) işlemcinin gerçek kesmesinin içinde, hemen çalışır.¦The interpreter carries out bytecode one instruction at a time. With a **soft** interrupt the chip only notes “somebody is waiting”; the function is called when the interpreter is between two instructions. A long function written in C, such as `sorted()`, is a **single** instruction, so the bell waits until it is done. A **hard** interrupt (`hard=True`) runs at once, inside the real interrupt of the processor.»
+
+:::svg
+<svg viewBox="0 0 760 250"><text x="130" y="38" text-anchor="end" fill="var(--ink)" font-size="14">«ana program¦main program»</text><rect x="140" y="20" width="70" height="28" rx="4" fill="var(--side)" stroke="var(--line)" stroke-width="1.5"/><rect x="212" y="20" width="330" height="28" rx="4" fill="var(--on)" stroke="var(--accent)" stroke-width="1.5"/><text x="377" y="39" text-anchor="middle" fill="var(--ink)" font-size="13">«sorted(): 6,9 ms, tek parça¦sorted(): 6.9 ms, in one piece»</text><rect x="544" y="20" width="196" height="28" rx="4" fill="var(--side)" stroke="var(--line)" stroke-width="1.5"/><path d="M330 52V226" fill="none" stroke="var(--live)" stroke-width="2" stroke-dasharray="5 4"/><text x="338" y="74" fill="var(--live)" font-size="14">«zil¦bell»</text><text x="130" y="122" text-anchor="end" fill="var(--ink)" font-size="14">hard=True</text><path d="M140 114H740" fill="none" stroke="var(--line)" stroke-width="1.5"/><rect x="334" y="100" width="14" height="28" rx="3" fill="var(--good)"/><text x="356" y="106" fill="var(--good)" font-size="13">«hemen: sorted() bölünür¦at once: cuts into sorted()»</text><text x="130" y="182" text-anchor="end" fill="var(--ink)" font-size="14">«yumuşak¦soft»</text><path d="M140 174H740" fill="none" stroke="var(--line)" stroke-width="1.5"/><rect x="546" y="160" width="14" height="28" rx="3" fill="var(--accent)"/><path d="M334 200H544M334 194V206M544 194V206" fill="none" stroke="var(--bad)" stroke-width="1.5"/><text x="440" y="220" text-anchor="middle" fill="var(--bad)" font-size="13">«yaklaşık 4 ms bekler¦waits about 4 ms»</text><text x="568" y="166" fill="var(--accent)" font-size="13">«şimdi çalışır¦now it runs»</text></svg>
+:::
+
+:::py
+from machine import Timer
+from time import ticks_us, ticks_diff, sleep_ms
+import random
+
+rang = 0
+def ring(timer):
+    global rang
+    rang = ticks_us()
+
+random.seed(1)
+numbers = [random.getrandbits(16) for i in range(600)]
+def loop():
+    for i in range(2000): pass
+def long_c_call():
+    sorted(numbers)
+
+for hard in (False, True):
+    for job in (loop, long_c_call):
+        late = []
+        for i in range(8):
+            start = ticks_us()
+            t = Timer(mode=Timer.ONE_SHOT, period=3, callback=ring, hard=hard)
+            job()
+            sleep_ms(5)
+            late.append(ticks_diff(rang, start) - 3000)       # «3 ms'den ne kadar geç?¦how much later than 3 ms?»
+        kind, what = "«sert¦hard»" if hard else "«yumusak¦soft»", "sorted()" if job is long_c_call else "loop"
+        print(f"{kind:8s} {what:9s} «en gec¦latest»: {max(late)} us")
+:::
+
+| «Simülatörde gecikme¦Delay in the simulator» | «döngü¦loop» | `sorted()` |
+|---|
+| «yumuşak¦soft» | 47 – 49 µs | **3982 µs** |
+| «sert¦hard» | 39 – 40 µs | 39 – 40 µs |
+
+- «Sayılara saatin kurulması da dahildir. Gerçek Pico'da kod Flash'tan beklenirken süre uzar; bunlar en iyi durumdur.¦The numbers include setting up the timer. On a real Pico waiting for code from Flash makes them longer; these are the best case.»
+- «Çöp toplama da tek parçadır. Öbekte 2500 küçük liste varken 17 ms sürdü (simülatörde); yumuşak kesme 16 ms bekledi, sert kesme 45 µs.¦Garbage collection is one piece as well. With 2500 small lists on the heap it took 17 ms (in the simulator); a soft interrupt waited 16 ms, a hard one 45 µs.»
+- «Belgeye göre Pico'da varsayılan yumuşaktır; ESP32'de `Timer` için yalnız yumuşak vardır, `hard=True` `ValueError` verir. ESP8266'da varsayılan yumuşaktır, `Timer` sert de olabilir.¦According to the documentation soft is the default on a Pico; on an ESP32 a `Timer` is always soft and `hard=True` gives a `ValueError`. On an ESP8266 soft is the default, but a `Timer` may be hard as well.»
+:::end
+
+:::deep «Hangi satır bellek ister? Sert kesmede denendi¦Which line needs memory? Tried in a hard interrupt»
+«Sert kesme, öbek tam düzenlenirken gelebilir; bu yüzden MicroPython orada bellek ayırmayı **kilitler**. Hangi satırın yer istediği her zaman belli değildir. Her birini `hard=True` ile denedik:¦A hard interrupt may come while the heap is just being rearranged; so MicroPython **locks** the allocation of memory there. It is not always obvious which line needs some. We tried each one with `hard=True`:»
+
+| «Çalışır¦Works» | `MemoryError` |
+|---|
+| `count += 1` «(2³⁰'dan küçükken)¦(while below 2³⁰)» | `x * 1.5`, `2**30` |
+| `buf[0] = 5` | `buf[0:2]`, `(a, b)` |
+| `led.toggle()`, `ticks_us()` | `f"{count}"`, `"a" + name` |
+| `d["a"] = 2`, «anahtar varken¦when the key exists» | `d["b"] = 2`, «yeni anahtar, tablo doluyken¦a new key when the table is full» |
+| `schedule(function, 0)` | `schedule(self.work, 0)` |
+| `l.append(1)`, «rafta yer varken¦while there is room on the shelf» | `l.append(1)`, «raf doluyken¦when the shelf is full» |
+
+«Son satır sinsidir: masada çalışır, rafın dolduğu gün durur. Kesmede liste büyütme; baştan ayrılmış `bytearray` ya da `array` kullan.¦The last line is sly: it works on your desk and stops on the day the shelf of the list is full. Do not let a list grow in an interrupt; use a `bytearray` or an `array` made beforehand.»
+
+:::py GP14
+from machine import Pin, Timer
+import micropython, time
+
+micropython.alloc_emergency_exception_buf(100)     # «hata raporu için hazır yer¦room set aside for an error report»
+
+class Sensor:
+    def __init__(self):
+        self.count = 0
+        self.job = self.work                       # «nesneye bağlı işlev burada kurulur, zilde değil¦the bound function is made here, not in the bell»
+        self.timer = Timer(period=300, callback=self.ring, hard=True)
+    def ring(self, timer):                         # «sert: yalnız say ve sıraya koy¦hard: only count and put it in the queue»
+        self.count += 1
+        micropython.schedule(self.job, self.count)
+    def work(self, number):                        # «sonra, rahatça: bellek serbest¦later, in peace: memory is free again»
+        print(f"{number}. «olcum¦reading»: {number * 1.5:.1f}")
+
+s = Sensor()
+time.sleep(2)
+
+def bad(timer):
+    return s.count * 1.5                           # «küsurlu sayı yer ister¦a fraction needs memory»
+
+print("«simdi bilerek hata¦now a mistake on purpose»:")
+b = Timer(period=300, callback=bad, hard=True)
+time.sleep(1)
+:::
+
+- «Yakalanmayan hata sert kesmede işlevi **kapatır**: ikinci zil bir kez hata verdi ve sustu. Yumuşak bir `Timer` ise her seferinde yeniden hata verir.¦An uncaught error in a hard interrupt **switches the function off**: the second bell gave one error and fell silent. A soft `Timer` gives the error again every time.»
+- «`alloc_emergency_exception_buf(100)` olmazsa rapor eksik kalır, çünkü raporun kendisi de bellek ister.¦Without `alloc_emergency_exception_buf(100)` the report is incomplete, because the report itself needs memory.»
+- «`schedule` işi “birazdan”, yorumlayıcı boşken yaptırır; küsurlu sayı, liste, `print` orada serbesttir. Bekleyen 8 iş varsa `RuntimeError` verir. Sert kesmede bunu `try … except RuntimeError` ile yakala, yoksa işlev kapanır.¦`schedule` has the job done “soon”, when the interpreter is free; fractions, lists and `print` are allowed there. If 8 jobs are waiting already, it raises a `RuntimeError`. Catch it in a hard interrupt with `try … except RuntimeError`, or the function is switched off.»
+:::end
+
+:::deep «Kaybolan zil, kaybolan sayı: sekiz yerlik sıra ve yarış¦A lost ring and a lost count: the queue of eight and the race»
+«Yumuşak zillerin sırasında **8 yer** vardır. Yorumlayıcı uzun bir C işlevindeyken 9. zil gelirse atılır; hata da çıkmaz.¦The queue for soft bells has **8 places**. If the 9th ring comes while the interpreter is inside a long C function, it is dropped, without any error.»
+
+:::svg
+<svg viewBox="0 0 760 172"><text x="74" y="48" text-anchor="middle" fill="var(--ink)" font-size="14">«zil çalar¦the bell rings»</text><path d="M34 60V100" fill="none" stroke="var(--live)" stroke-width="3"/><path d="M54 60V100" fill="none" stroke="var(--live)" stroke-width="3"/><path d="M74 60V100" fill="none" stroke="var(--live)" stroke-width="3"/><path d="M94 60V100" fill="none" stroke="var(--live)" stroke-width="3"/><path d="M114 60V100" fill="none" stroke="var(--live)" stroke-width="3"/><path d="M140 80L184 80M177.2 75.8L184 80L177.2 84.2" fill="none" stroke="var(--accent)" stroke-width="2.5"/><rect x="190" y="60" width="44" height="40" rx="4" fill="var(--on)" stroke="var(--accent)" stroke-width="2"/><text x="212" y="86" text-anchor="middle" fill="var(--ink)" font-size="15">1</text><rect x="238" y="60" width="44" height="40" rx="4" fill="var(--on)" stroke="var(--accent)" stroke-width="2"/><text x="260" y="86" text-anchor="middle" fill="var(--ink)" font-size="15">2</text><rect x="286" y="60" width="44" height="40" rx="4" fill="var(--on)" stroke="var(--accent)" stroke-width="2"/><text x="308" y="86" text-anchor="middle" fill="var(--ink)" font-size="15">3</text><rect x="334" y="60" width="44" height="40" rx="4" fill="var(--on)" stroke="var(--accent)" stroke-width="2"/><text x="356" y="86" text-anchor="middle" fill="var(--ink)" font-size="15">4</text><rect x="382" y="60" width="44" height="40" rx="4" fill="var(--on)" stroke="var(--accent)" stroke-width="2"/><text x="404" y="86" text-anchor="middle" fill="var(--ink)" font-size="15">5</text><rect x="430" y="60" width="44" height="40" rx="4" fill="var(--on)" stroke="var(--accent)" stroke-width="2"/><text x="452" y="86" text-anchor="middle" fill="var(--ink)" font-size="15">6</text><rect x="478" y="60" width="44" height="40" rx="4" fill="var(--on)" stroke="var(--accent)" stroke-width="2"/><text x="500" y="86" text-anchor="middle" fill="var(--ink)" font-size="15">7</text><rect x="526" y="60" width="44" height="40" rx="4" fill="var(--on)" stroke="var(--accent)" stroke-width="2"/><text x="548" y="86" text-anchor="middle" fill="var(--ink)" font-size="15">8</text><text x="382" y="48" text-anchor="middle" fill="var(--ink)" font-size="14" font-weight="600">«sıra: 8 yer¦queue: 8 places»</text><path d="M578 80L624 80M617.2 75.8L624 80L617.2 84.2" fill="none" stroke="var(--good)" stroke-width="2.5"/><text x="632" y="78" fill="var(--ink)" font-size="14">«yorumlayıcı¦interpreter»</text><text x="632" y="97" fill="var(--dim)" font-size="13">«boş kalınca¦when it is free»</text><path d="M150 92C164 128 180 140 214 140" fill="none" stroke="var(--bad)" stroke-width="2.5"/><path d="M200 140L216 140M210 136.3L216 140L210 143.7" fill="none" stroke="var(--bad)" stroke-width="2.5"/><text x="224" y="145" fill="var(--bad)" font-size="14">«sıra dolu: 9. çağrı sessizce atılır¦queue full: the 9th call is dropped silently»</text></svg>
+:::
+
+:::py
+from machine import Pin, PWM, Timer, disable_irq, enable_irq
+from time import ticks_us, ticks_diff, sleep_ms
+import random
+
+pin = Pin(15)
+signal = PWM(pin, freq=2000, duty_u16=32768)       # «kendi işaretimiz: saniyede 2000 kenar¦our own signal: 2000 edges per second»
+random.seed(1)
+numbers = [random.getrandbits(16) for i in range(1000)]
+rings = 0
+def edge(p):
+    global rings
+    rings += 1
+
+for hard in (False, True):
+    rings = 0
+    pin.irq(edge, Pin.IRQ_RISING, hard=hard)
+    start = ticks_us()
+    while ticks_diff(ticks_us(), start) < 100_000:
+        sorted(numbers)                            # «13 ms'lik tek komut¦a single instruction of 13 ms»
+    pin.irq(None)
+    came = ticks_diff(ticks_us(), start) * 2000 // 1_000_000
+    sleep_ms(1)
+    print("«sert¦hard»" if hard else "«yumusak¦soft»", ": «gelen¦came»", came, "  «kacan¦missed»", max(0, came - rings))
+
+total = hits = 0
+def tick(timer):
+    global total, hits
+    total += 1
+    hits += 1
+def race(guard):
+    global total, hits
+    total = hits = 0
+    t = Timer(freq=2000, callback=tick, hard=True)
+    for i in range(20000):
+        if guard:
+            state = disable_irq()
+            total += 1
+            enable_irq(state)
+        else:
+            total += 1                             # «oku, 1 ekle, yaz: arası bölünebilir¦read, add 1, write: may be cut in between»
+    t.deinit()
+    sleep_ms(1)
+    print("«korumali¦guarded»" if guard else "«korumasiz¦unguarded»", " «eksik¦lost»:", 20000 + hits - total)
+race(False)
+race(True)
+:::
+
+- «Simülatörde yumuşak zil gelen 207 kenardan yalnız 12'sini saydı, sert zil hepsini. **Hiçbir kenarı kaçırmaman gerekiyorsa** sert kesme ya da çipin kendi sayacı (PIO, ESP32'de PCNT) gerekir.¦In the simulator the soft bell counted only 12 of the 207 edges that came, the hard one all of them. **If you must not miss an edge**, you need a hard interrupt or a counter in the chip (PIO, or PCNT on an ESP32).»
+- «**Yarış:** `total += 1` üç adımdır. Sert kesme ikisinin arasına girerse kendi eklediği silinir ([ayrıntısı](lesson:09-06-race)). 20 000 turda yüz dolayında sayı kayboldu. Çaresi, okuma ile yazmanın arasını `disable_irq` ile kapatmak ya da değişkeni yalnız **bir** tarafın yazmasıdır; ikincisi daha iyidir.¦**Race:** `total += 1` has three steps. If a hard interrupt comes in between, what it added is wiped out ([more about it](lesson:09-06-race)). In 20,000 rounds about a hundred counts were lost. The cure is to close the gap between reading and writing with `disable_irq`, or to let only **one** side write the variable; the second is better.»
+- «Kesmeleri kapalı tutma süresi birkaç satırı geçmesin; `Timer` ve USB de o sırada bekler.¦Do not keep interrupts off for more than a few lines; `Timer` and USB have to wait meanwhile.»
+:::end
+
+:::deep «Alıştırmalar ve yanıtları¦Exercises and answers»
+«**Orta.** `t = Timer(...)` yerine yalnız `Timer(...)` yazan bir arkadaşının “üç saniye sonra kapat” işi bazen çalışmıyor. Nedenini göster.¦**Middle.** A friend writes just `Timer(...)` instead of `t = Timer(...)`, and “switch off after three seconds” sometimes does not work. Show why.»
+
+:::py
+from machine import Timer
+import gc, time
+
+rings = 0
+def ring(timer):
+    global rings
+    rings += 1
+
+def set_alarm(keep):
+    timer = Timer(mode=Timer.ONE_SHOT, period=300, callback=ring)
+    return timer if keep else None
+
+for keep in (True, False):
+    rings = 0
+    holder = set_alarm(keep)
+    gc.collect()                       # «bir an gelir, çöp toplanır¦some day the garbage is collected»
+    time.sleep_ms(500)
+    print("«ada bagli¦with a name» " if keep else "«adsiz¦without»", " «caldi¦rang»:", rings)
+:::
+
+«*Yanıt.* Etiketi kalmayan nesne çöptür. Çöp toplayıcı `Timer`'ı silerken onu kapatır da (`__del__` onun `deinit`'idir). Çöpün ne zaman toplanacağı belli olmadığı için hata bazen görünür. Saat kadar yaşayacak bir ad ver: dosyanın bir değişkeni ya da `self.timer`.¦*Answer.* An object without a label is garbage. When the collector removes a `Timer`, it also switches it off (its `__del__` is `deinit`). Nobody knows when garbage is collected, so the mistake shows only sometimes. Give it a name that lives as long as the clock: a variable of the file, or `self.timer`.»
+
+«**Zor.** Bir pine gelen işaretin frekansını ölç. Kendi işaretini PWM ile üret, kenarları say, sonucu iki yolla hesapla: “bir saniyede kaç tane?” ve “iki kenar arası kaç µs?”. Hangisi ne zaman iyidir?¦**Hard.** Measure the frequency of a signal on a pin. Make your own signal with PWM, count its edges and work out the result in two ways: “how many per second?” and “how many µs between two edges?”. Which one is good when?»
+
+:::py
+from machine import Pin, PWM
+from time import ticks_us, ticks_diff, sleep_ms
+from array import array
+
+pin = Pin(15)
+signal = PWM(pin, freq=50, duty_u16=32768)
+data = array("i", [0, 0, 0])                       # «sayı, ilk an, son an: baştan ayrıldı¦count, first moment, last moment: made beforehand»
+
+def edge(p):
+    now = ticks_us()
+    if data[0] == 0:
+        data[1] = now
+    data[2] = now
+    data[0] += 1
+
+for real in (50, 440, 5000, 20_000):
+    signal.freq(real)
+    sleep_ms(30)
+    data[0] = 0
+    start = ticks_us()
+    pin.irq(edge, Pin.IRQ_RISING, hard=True)
+    sleep_ms(100)                                  # «ölçme penceresi¦the measuring window»
+    pin.irq(None)
+    window = ticks_diff(ticks_us(), start)         # «onu da ölç: sleep_ms 1 ms kadar şaşabilir¦measure it too: sleep_ms may be off by 1 ms»
+    by_count = data[0] * 1_000_000 / window
+    by_time = (data[0] - 1) * 1_000_000 / ticks_diff(data[2], data[1])
+    print(real, "Hz   «sayarak¦by count»:", round(by_count, 1), "   «sureyle¦by time»:", round(by_time, 1))
+:::
+
+:::math
+«sayarak:   ±1 kenar / 100 ms = ±10 Hz, her frekansta aynı   →   50 Hz'te %20, 20 kHz'te %0,05¦by count:   ±1 edge / 100 ms = ±10 Hz at every frequency   →   20 % at 50 Hz, 0.05 % at 20 kHz»
+«süreyle:   ± birkaç µs / 100 ms ≈ %0,01, her frekansta¦by time:   ± a few µs / 100 ms ≈ 0.01 % at every frequency»
+:::
+
+«*Yanıt.* Saymak kolaydır ama yavaş işarette kabadır. İlk ile son kenarın arasını ölçmek pencerenin nereye denk geldiğinden etkilenmez. Hız arttıkça ikisi de kesmenin süresine yenilir: işlevin kendisi 30 µs kadar sürer. Simülatörde 30 kHz hâlâ ölçüldü, 35 kHz'te ana programa hiç sıra gelmedi. Bunun üstünde iş çipin sayacınındır.¦*Answer.* Counting is easy but coarse for a slow signal. Measuring from the first to the last edge does not depend on where the window falls. As the speed grows, both lose against the time an interrupt takes: the function itself needs about 30 µs. In the simulator 30 kHz could still be measured; at 35 kHz the main program never got a turn. Above that it is a job for a counter in the chip.»
+:::end
+
+:::sources
+- MicroPython, *Documentation* v1.29.0, “time – time related functions”, «ticks_ms, ticks_diff, ticks_add ve halka¦ticks_ms, ticks_diff, ticks_add and the ring» <https://docs.micropython.org/en/v1.29.0/library/time.html>
+- MicroPython, *Documentation* v1.29.0, “Writing interrupt handlers”, «bellek, küsurlu sayı, schedule, kritik bölge¦memory, fractions, schedule, critical sections» <https://docs.micropython.org/en/v1.29.0/reference/isr_rules.html>
+- MicroPython, *Documentation* v1.29.0, “class Timer – control hardware timers” <https://docs.micropython.org/en/v1.29.0/library/machine.Timer.html>
+- MicroPython, *Documentation* v1.29.0, “micropython – access and control MicroPython internals”, «schedule, alloc_emergency_exception_buf¦schedule, alloc_emergency_exception_buf» <https://docs.micropython.org/en/v1.29.0/library/micropython.html>
+- MicroPython, *Documentation* v1.29.0, “Quick reference for the RP2”, “for the ESP32”, “Timers” <https://docs.micropython.org/en/v1.29.0/rp2/quickref.html>
+- MicroPython, *micropython* v1.29.0, extmod/modtime.c, py/scheduler.c, ports/rp2/machine_timer.c, ports/rp2/mphalport.c, ports/rp2/mpconfigport.h, «halka hesabı, sıranın 8 yeri, çöp olan Timer'ın kapanması, sleep_ms'nin ölçüsü¦arithmetic of the ring, the 8 places of the queue, switching off a Timer that is garbage, how sleep_ms measures» <https://github.com/micropython/micropython/blob/v1.29.0/ports/rp2/machine_timer.c>
+:::

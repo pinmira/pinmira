@@ -1,0 +1,353 @@
+track: connected
+title: «Bluetooth LE uygulaması: telefonla lamba yakmak¦Bluetooth LE in practice: a lamp on your phone»
+goal: «Kartını telefona bağlayıp bir lambayı yakabilir, düğmeni telefona haber verdirebilir, bağlantının hızını, pilini ve güvenliğini ayarlayabilirsin.¦You can connect your board to a phone, switch a lamp, let a button report to the phone, and set the speed, battery use and security of the connection.»
+minutes: 20
+words: «Çevre birim¦Peripheral» = «İlan veren ve bağlanılmayı bekleyen taraf, çoğu zaman kart¦The side that advertises and waits for a connection, mostly the board»; «Merkez¦Central» = «Tarayan ve bağlanan taraf, çoğu zaman telefon¦The side that scans and connects, mostly the phone»; «Özellik¦Characteristic» = «Hizmetin içindeki tek bir değer: led, sıcaklık, düğme¦One single value inside a service: led, temperature, button»; UUID = «Bir hizmetin ya da özelliğin dünyada tek olan numarası¦The number of a service or characteristic, unique in the world»
+---
+«[Geçen derste](lesson:10-09-ble-lora) BLE'yi bir dükkâna benzettik: önce vitrin (ilan), içeride raflar. Şimdi dükkânı açıyoruz. Rafta iki şey var: yakıp söndürebildiğin bir **led** ve basılınca haber veren bir **düğme**. Müşteri senin telefonun.¦In [an earlier lesson](lesson:10-09-ble-lora) we compared BLE to a shop: first the window (advertising), inside the shelves. Now we open the shop. There are two things on the shelves: a **led** you can switch, and a **button** that tells you when it is pressed. The customer is your phone.»
+
+:::svg
+<svg viewBox="0 0 760 380"><rect x="96" y="10" width="150" height="34" rx="8" fill="var(--on)" stroke="var(--accent)" stroke-width="2"/><text x="171" y="33" text-anchor="middle" fill="var(--ink)" font-size="14" font-weight="600">«Kart (çevre birim)¦Board (peripheral)»</text><rect x="514" y="10" width="150" height="34" rx="8" fill="var(--on)" stroke="var(--live)" stroke-width="2"/><text x="589" y="33" text-anchor="middle" fill="var(--ink)" font-size="14" font-weight="600">«Telefon (merkez)¦Phone (central)»</text><path d="M171 44L171 372" fill="none" stroke="var(--line)" stroke-width="2"/><path d="M589 44L589 372" fill="none" stroke="var(--line)" stroke-width="2"/><path d="M177 74L583 74" fill="none" stroke="var(--dim)" stroke-width="2.2" stroke-dasharray="6 5"/><path d="M575.8 70.5L583 74L575.8 77.5" fill="none" stroke="var(--dim)" stroke-width="2.2"/><text x="380" y="67" text-anchor="middle" fill="var(--ink)" font-size="13">«“ben buradayım, adım Lamba-1”¦“here I am, my name is Lamp-1”»</text><path d="M177 100L583 100" fill="none" stroke="var(--dim)" stroke-width="2.2" stroke-dasharray="6 5"/><path d="M575.8 96.5L583 100L575.8 103.5" fill="none" stroke="var(--dim)" stroke-width="2.2"/><text x="380" y="93" text-anchor="middle" fill="var(--ink)" font-size="13">«“ben buradayım…”¦“here I am…”»</text><path d="M583 140L177 140" fill="none" stroke="var(--live)" stroke-width="2.2"/><path d="M184.2 143.5L177 140L184.2 136.5" fill="none" stroke="var(--live)" stroke-width="2.2"/><text x="380" y="133" text-anchor="middle" fill="var(--ink)" font-size="13">«bağlanalım¦let us connect»</text><path d="M583 176L177 176" fill="none" stroke="var(--live)" stroke-width="2.2"/><path d="M184.2 179.5L177 176L184.2 172.5" fill="none" stroke="var(--live)" stroke-width="2.2"/><text x="380" y="169" text-anchor="middle" fill="var(--ink)" font-size="13">«raflarında ne var?¦what is on your shelves?»</text><path d="M177 212L583 212" fill="none" stroke="var(--accent)" stroke-width="2.2"/><path d="M575.8 208.5L583 212L575.8 215.5" fill="none" stroke="var(--accent)" stroke-width="2.2"/><text x="380" y="205" text-anchor="middle" fill="var(--ink)" font-size="13">«led: oku, yaz · düğme: oku, haber ver¦led: read, write · button: read, notify»</text><path d="M583 252L177 252" fill="none" stroke="var(--live)" stroke-width="2.2"/><path d="M184.2 255.5L177 252L184.2 248.5" fill="none" stroke="var(--live)" stroke-width="2.2"/><text x="380" y="245" text-anchor="middle" fill="var(--ink)" font-size="13">«led = 1 yaz¦write led = 1»</text><path d="M583 288L177 288" fill="none" stroke="var(--live)" stroke-width="2.2"/><path d="M184.2 291.5L177 288L184.2 284.5" fill="none" stroke="var(--live)" stroke-width="2.2"/><text x="380" y="281" text-anchor="middle" fill="var(--ink)" font-size="13">«düğmeye abone ol¦subscribe to the button»</text><path d="M177 336L583 336" fill="none" stroke="var(--accent)" stroke-width="2.2"/><path d="M575.8 332.5L583 336L575.8 339.5" fill="none" stroke="var(--accent)" stroke-width="2.2"/><text x="380" y="329" text-anchor="middle" fill="var(--ink)" font-size="13">«haber: düğme = 1¦notify: button = 1»</text><circle cx="130" cy="254" r="9" fill="var(--live)"/><text x="112" y="259" text-anchor="end" fill="var(--ink)" font-size="13">«yandı¦lit»</text><rect x="120" y="326" width="20" height="20" rx="4" fill="var(--accent)"/><text x="112" y="341" text-anchor="end" fill="var(--ink)" font-size="13">«basıldı¦pressed»</text><text x="604" y="90" fill="var(--dim)" font-size="13">«tarar¦scans»</text></svg>
+:::
+
+- «Kart **çevre birimdir**: ilan verir ve bekler. Az iş yapar, çok uyur.¦The board is the **peripheral**: it advertises and waits. It does little and sleeps a lot.»
+- «Telefon **merkezdir**: tarar, seçer, bağlanır. Pili büyük olan yorucu işi yapar.¦The phone is the **central**: it scans, picks and connects. The one with the larger battery does the tiring part.»
+- «Değeri üç yolla taşırsın: **oku** (telefon sorar), **yaz** (telefon değiştirir), **haber ver** (kart, değişince kendisi söyler).¦A value travels in three ways: **read** (the phone asks), **write** (the phone changes it), **notify** (the board tells by itself when it changes).»
+
+## «Telefon sen ol¦You be the phone»
+«Klasik Uno'nun çipinde Bluetooth yoktur, ama konuşma aynıdır. Kutuya sırayla yaz: `baglan`, `liste`, `led 1`, `abone`. Sonra **D2**'ye bas.¦The chip of the classic Uno has no Bluetooth, but the talk is the same. Type into the box one after the other: `connect`, `list`, `led 1`, `notify`. Then press **D2**.»
+
+:::run D2
+// «Kart: çevre birim. Sen: telefon. Aşağıdaki kutuya yaz: baglan, liste, oku led, led 1, abone, kop¦The board is the peripheral, you are the phone. Type below: connect, list, read led, led 1, notify, leave»
+const int LAMP = 13, BUTTON = 2;
+bool connected = false, subscribed = false, before = true;
+char line[16];
+byte used = 0;
+
+bool is(const char *word) { return strcmp(line, word) == 0; }
+
+void obey() {
+  Serial.print("> ");
+  Serial.println(line);
+  if (is("«baglan¦connect»")) { connected = true; Serial.println("«baglandi. liste yaz¦connected. type list»"); }
+  else if (!connected) Serial.println("«once: baglan¦first: connect»");
+  else if (is("«liste¦list»")) {
+    Serial.println("«hizmet LAMBA¦service LAMP»");
+    Serial.println("  led     «oku, yaz¦read, write»");
+    Serial.println("  «dugme¦button»  «oku, haber ver¦read, notify»");
+  }
+  else if (is("«oku led¦read led»")) { Serial.print("led = "); Serial.println(digitalRead(LAMP)); }
+  else if (is("led 1") || is("led 0")) { digitalWrite(LAMP, line[4] == '1'); Serial.println("«yazildi¦written»"); }
+  else if (is("«abone¦notify»")) { subscribed = true; Serial.println("«dugme degisince haber verecegim¦I will tell you when the button changes»"); }
+  else if (is("«kop¦leave»")) connected = subscribed = false;
+  else if (is("«dugme 1¦button 1»") || is("«dugme 0¦button 0»")) Serial.println("«bu rafa yazilmaz, yalniz okunur¦this shelf cannot be written, only read»");
+  else Serial.println("«boyle bir raf yok¦there is no such shelf»");
+}
+
+void setup() {
+  Serial.begin(9600);
+  pinMode(LAMP, OUTPUT);
+  pinMode(BUTTON, INPUT_PULLUP);
+}
+
+void loop() {
+  static unsigned long last = 0;
+  if (!connected && millis() - last >= 1000) {        // «vitrin: saniyede bir ilan¦shop window: one advertisement per second»
+    last = millis();
+    Serial.println("«((ilan)) adim Lamba-1¦((advert)) my name is Lamp-1»");
+  }
+  while (Serial.available()) {
+    char c = Serial.read();
+    if (c == '\n') { line[used] = 0; used = 0; obey(); }
+    else if (used < sizeof line - 1) line[used++] = c;
+  }
+  bool now = digitalRead(BUTTON);
+  if (now != before) {
+    before = now;
+    if (connected && subscribed) { Serial.print("«((haber)) dugme = ¦((notify)) button = »"); Serial.println(!now); }
+    delay(20);
+  }
+}
+:::
+
+:::task
+«1) `abone` yazmadan D2'ye bas: haber geliyor mu? Neden böyle olması iyi? 2) `dugme`'ye yazmayı dene: `dugme 1`. Kart ne diyor?¦1) Press D2 without typing `notify`: do you get a message? Why is that good? 2) Try to write to the button: `button 1`. What does the board say?»
+:::
+
+## «Gerçek telefonla¦With a real phone»
+1. «ESP32 gibi BLE'li bir karta aşağıdaki “ESP32 kodu” bölümündeki birinci programı yükle.¦Load the first program of the part “The ESP32 code” below onto a board with BLE, such as an ESP32.»
+2. «Telefona bir BLE tarayıcı uygulaması kur (nRF Connect ve LightBlue iki örnektir) ve Bluetooth'u aç.¦Install a BLE scanner app on the phone (nRF Connect and LightBlue are two examples) and switch Bluetooth on.»
+3. «Tara, `Lamp-1` adını bul, bağlan. `abec6b3a…` ile başlayan hizmeti aç.¦Scan, find the name `Lamp-1`, connect. Open the service that begins with `abec6b3a…`.»
+4. «`4ec70798…` özelliğine `01` yaz (bayt olarak): karttaki LED yanar. `00` söndürür.¦Write `01` (as a byte) to the characteristic `4ec70798…`: the LED on the board lights up. `00` switches it off.»
+5. «`2a2d5c5d…` özelliğine abone ol, kartın düğmesine bas: değer telefonda değişir.¦Subscribe to `2a2d5c5d…` and press the button on the board: the value changes on the phone.»
+
+:::warn
+«Bu lambayı yakındaki **herkes** yakabilir. LED'le oyna, ama kilit, ısıtıcı ya da prizdeki lambayı bağlama: hem eşleşme (aşağıda) hem de şebeke gerilimi bilgisi gerekir. 230 V öldürebilir.¦**Anybody** nearby can switch this lamp. Play with the LED, but do not connect a lock, a heater or a mains lamp: that takes pairing (below) and knowledge about mains voltage. 230 V can kill.»
+:::
+
+:::note
+«**Bulamıyorum!** Araya giren duvar, metal kutu ve cam sinyali zayıflatır; 2,4 GHz'i WiFi ile paylaşırsın. Kartı telefona yaklaştırıp yeniden tara. Başka bir telefon bağlıyken kart vitrinde görünmeyebilir. Uygulamanın istediği Bluetooth iznini verdiğinden emin ol.¦**I cannot find it!** Walls, a metal box and glass in between weaken the signal, and 2.4 GHz is shared with WiFi. Bring board and phone closer and scan again. While another phone is connected, the board may not be in the shop window. Make sure the app has the Bluetooth permission it asks for.»
+:::
+
+:::quiz «Sıcaklığı telefonda canlı görmek istiyorsun. En iyi yol hangisi?¦You want to see a temperature live on the phone. Which way is best?»
+- [ ] «Telefon saniyede on kez okusun.¦The phone reads it ten times a second.» => «Değer değişmese de iki telsiz on kez uyanır; pil boşa gider.¦Both radios wake up ten times even if nothing has changed; the battery is wasted.»
+- [x] «Telefon abone olsun, kart değişince haber versin.¦The phone subscribes and the board notifies when the value changes.» => «Doğru. Değişmeyen değer için kimse konuşmaz.¦Right. Nobody talks about a value that does not change.»
+- [ ] «Kart telefona bağlanıp yazsın.¦The board connects to the phone and writes.» => «Telefon dükkân değil müşteridir; bağlanan taraf odur.¦The phone is the customer, not the shop; it is the side that connects.»
+:::
+
+:::quiz «Kendi lamban için hangi UUID'yi kullanırsın?¦Which UUID do you use for your own lamp?»
+- [ ] «Kısa olsun diye 16 bitlik bir numara uydururum.¦I make up a 16-bit number, because it is short.» => «16 bitlik numaraları Bluetooth SIG dağıtır; uydurduğun numara “pil düzeyi” gibi başka bir anlama gelebilir.¦16-bit numbers are handed out by the Bluetooth SIG; the one you make up may already mean something else, such as “battery level”.»
+- [x] «Rastgele üretilmiş 128 bitlik bir numara¦A random number of 128 bits» => «Evet. Bir kez üret, programda ve telefon uygulamasında hep aynısını kullan.¦Yes. Generate it once and use the same one in the program and in the phone app.»
+- [ ] «İnternetteki örnekten kopyalarım.¦I copy one from an example on the Internet.» => «O zaman senin uygulaman başkasının cihazını da kendi lamban sanabilir.¦Then your app may take somebody else's device for your lamp.»
+:::
+
+:::quiz «Kart şifreli bağlantı kuruyor ama ekranı yok ve kod sormuyor. Neye karşı korunmuş sayılmazsın?¦The board uses an encrypted connection, but it has no display and asks for no code. What are you not protected against?»
+- [ ] «Hiçbir şeye; şifre varsa güvendeyim.¦Nothing; with encryption I am safe.» => «Şifreleme “kimse okuyamasın” der, “karşımdaki gerçekten kartım mı?” sorusunu cevaplamaz.¦Encryption says “nobody else can read”; it does not answer “is that really my board?”.»
+- [x] «Eşleşme anında araya giren birine.¦Somebody who gets in between while pairing.» => «Doğru. Bunu ancak iki tarafın karşılaştırdığı bir kod ya da ayrı bir kanal önler.¦Right. Only a code that both sides compare, or a separate channel, prevents that.»
+- [ ] «Pilin bitmesine.¦The battery running empty.» => «Bunun şifreyle ilgisi yok.¦That has nothing to do with encryption.»
+:::
+
+:::deep «Veri modeli: hizmet, özellik, UUID ve ilan paketi¦The data model: service, characteristic, UUID and the advertising packet»
+:::svg
+<svg viewBox="0 0 760 210"><rect x="10" y="10" width="740" height="190" rx="12" fill="none" stroke="var(--accent)" stroke-width="2"/><text x="26" y="34" fill="var(--ink)" font-size="15" font-weight="600">«Hizmet: Lamba¦Service: lamp»</text><text x="734" y="34" text-anchor="end" fill="var(--dim)" font-size="12">abec6b3a-bb11-49d8-9769-c007deb10bea</text><rect x="26" y="50" width="344" height="134" rx="10" fill="var(--side)" stroke="var(--line)" stroke-width="1.5"/><text x="40" y="76" fill="var(--ink)" font-size="14" font-weight="600">«Özellik: led¦Characteristic: led»</text><text x="356" y="76" text-anchor="end" fill="var(--dim)" font-size="12">4ec70798-…</text><text x="40" y="108" fill="var(--dim)" font-size="13">«değer¦value»</text><rect x="96" y="92" width="44" height="24" rx="4" fill="var(--on)" stroke="var(--live)" stroke-width="1.5"/><text x="118" y="109" text-anchor="middle" fill="var(--ink)" font-size="14" font-weight="600">00</text><text x="152" y="108" fill="var(--dim)" font-size="13">«1 bayt¦1 byte»</text><text x="40" y="154" fill="var(--dim)" font-size="13">«izin¦allowed»</text><rect x="96" y="137" width="96" height="26" rx="13" fill="none" stroke="var(--good)" stroke-width="1.5"/><text x="144" y="155" text-anchor="middle" fill="var(--ink)" font-size="13">«oku¦read»</text><rect x="200" y="137" width="96" height="26" rx="13" fill="none" stroke="var(--good)" stroke-width="1.5"/><text x="248" y="155" text-anchor="middle" fill="var(--ink)" font-size="13">«yaz¦write»</text><rect x="390" y="50" width="344" height="134" rx="10" fill="var(--side)" stroke="var(--line)" stroke-width="1.5"/><text x="404" y="76" fill="var(--ink)" font-size="14" font-weight="600">«Özellik: düğme¦Characteristic: button»</text><text x="720" y="76" text-anchor="end" fill="var(--dim)" font-size="12">2a2d5c5d-…</text><text x="404" y="108" fill="var(--dim)" font-size="13">«değer¦value»</text><rect x="460" y="92" width="44" height="24" rx="4" fill="var(--on)" stroke="var(--live)" stroke-width="1.5"/><text x="482" y="109" text-anchor="middle" fill="var(--ink)" font-size="14" font-weight="600">01</text><text x="516" y="108" fill="var(--dim)" font-size="13">«1 bayt¦1 byte»</text><text x="404" y="154" fill="var(--dim)" font-size="13">«izin¦allowed»</text><rect x="460" y="137" width="96" height="26" rx="13" fill="none" stroke="var(--good)" stroke-width="1.5"/><text x="508" y="155" text-anchor="middle" fill="var(--ink)" font-size="13">«oku¦read»</text><rect x="564" y="137" width="96" height="26" rx="13" fill="none" stroke="var(--good)" stroke-width="1.5"/><text x="612" y="155" text-anchor="middle" fill="var(--ink)" font-size="13">«haber ver¦notify»</text></svg>
+:::
+
+«Programdan **önce** bu çizimi yap: hangi değerler var, kaç bayt, birimi ne, kim yazabilir? Telefon uygulamasını yazan kişinin tek belgesi budur. Standart karşılığı olan şeyi uydurma: pil düzeyi `180F` / `2A19`, nabız `180D` / `2A37`, sıcaklık `181A` / `2A6E`. Belli bir iş için kararlaştırılmış hizmet ve davranış takımına **profil** denir; herkes ona uyarsa her telefon her nabız bandını okur.¦Make this drawing **before** the program: which values exist, how many bytes, in which unit, who may write? It is the only document for the person who writes the phone app. Do not invent what has a standard: battery level is `180F` / `2A19`, heart rate `180D` / `2A37`, temperature `181A` / `2A6E`. A set of services and behaviour agreed for one kind of job is called a **profile**; if everybody keeps to it, any phone can read any heart rate belt.»
+
+:::math
+«16 bitlik numara kısaltmadır¦a 16-bit number is an abbreviation»:   180F  →  0000180F-0000-1000-8000-00805F9B34FB
+«rastgele UUID (v4)¦random UUID (v4)»:   122 «bit¦bits»   →   2¹²² = «5,3¦5.3» · 10³⁶ «numara¦numbers»
+:::
+
+«**İlan paketi dardır:** eski biçimde 31 bayt. Her parça “uzunluk, tür, veri” diye yazılır. Kendi 128 bitlik UUID'n tek başına 18 bayt yer:¦**The advertising packet is narrow:** 31 bytes in the classic format. Every part is written as “length, type, data”. Your own 128-bit UUID alone takes 18 bytes:»
+
+:::run
+const char NAME[] = "«Lamba-1¦Lamp-1»";
+const bool OWN_UUID = true;                          // «true: 128 bitlik kendi numaran, false: 16 bitlik standart¦true: your own 128-bit number, false: a 16-bit standard one»
+const byte UUID128[16] = {0xEA, 0x0B, 0xB1, 0xDE, 0x07, 0xC0, 0x69, 0x97, 0xD8, 0x49, 0x11, 0xBB, 0x3A, 0x6B, 0xEC, 0xAB};
+const byte UUID16[2] = {0x0F, 0x18};                 // «0x180F pil hizmeti, küçük bayt önce¦0x180F battery service, low byte first»
+int total = 0;
+
+void part(const char *what, byte type, const void *data, byte size) {
+  const byte *d = (const byte *)data;
+  Serial.print(size + 1, HEX);                       // «uzunluk¦length»
+  Serial.print(' ');
+  Serial.print(type, HEX);                           // «tür¦type»
+  for (byte i = 0; i < size; i++) { Serial.print(d[i] < 16 ? " 0" : " "); Serial.print(d[i], HEX); }
+  Serial.print("   <- ");
+  Serial.print(what);
+  Serial.print(", ");
+  Serial.print(size + 2);
+  Serial.println("« bayt¦ bytes»");
+  total += size + 2;
+}
+
+void setup() {
+  Serial.begin(9600);
+  const byte flags = 0x06;
+  part("«bayraklar¦flags»", 0x01, &flags, 1);
+  if (OWN_UUID) part("«hizmet UUID¦service UUID»", 0x07, UUID128, 16);
+  else part("«hizmet UUID¦service UUID»", 0x03, UUID16, 2);
+  part("«ad¦name»", 0x09, NAME, strlen(NAME));
+  Serial.print("«toplam¦total» ");
+  Serial.print(total);
+  Serial.println(total > 31 ? " / 31  «SIGMAZ¦DOES NOT FIT»" : " / 31  «sigar¦fits»");
+}
+
+void loop() {}
+:::
+
+«Adı `Bahce-Lambasi-1` yapınca sığmaz. Çareler: kısa ad, 16 bitlik standart hizmet ya da adı **tarama yanıtına** koymak (telefon sorunca yollanan ikinci 31 bayt; birçok kitaplık bunu kendisi yapar). Uygulaman cihazı adıyla değil **hizmet UUID'siyle** bulsun; adı herkes kopyalayabilir, dili değişebilir.¦With the name `Garden-lamp-number-1` it no longer fits. The cures: a short name, a 16-bit standard service, or the name in the **scan response** (a second packet of 31 bytes, sent when the phone asks; many libraries do that by themselves). Let your app find the device by its **service UUID** and not by its name; anybody can copy a name, and it may change with the language.»
+
+| | «Klasik Bluetooth¦Bluetooth Classic» | «Bluetooth LE¦Bluetooth LE» |
+|---|
+| «Ne için?¦What for?» | «sürekli akış: ses, kablosuz seri hat¦a steady stream: sound, a wireless serial line» | «küçük değerler: ölçüm, ayar, haber¦small values: readings, settings, notices» |
+| «Bağlantı¦Connection» | «sürekli¦continuous» | «kısa randevular, arası uyku¦short meetings, sleep in between» |
+| «Kart¦Board» | «ilk ESP32'de var, ESP32-C3'te yok¦in the first ESP32, not in the ESP32-C3» | «ikisinde de¦in both» |
+
+«(Adı 10. yüzyıldaki kral Harald “Bluetooth” Gormsson'dan gelir; Danimarka ile Norveç'i birleştirmişti, bu telsiz de bilgisayarla telefonu birleştirsin istendi.)¦(The name comes from king Harald “Bluetooth” Gormsson of the 10th century; he united Denmark and Norway, and this radio was meant to unite computers and phones.)»
+:::end
+
+:::deep «Randevular: gecikme, hız ve enerji¦Meetings: delay, speed and energy»
+:::svg
+<svg viewBox="0 0 760 162"><text x="108" y="47" text-anchor="end" fill="var(--ink)" font-size="14" font-weight="600">«telefon¦phone»</text><text x="108" y="97" text-anchor="end" fill="var(--ink)" font-size="14" font-weight="600">«kart¦board»</text><path d="M116 60L744 60" fill="none" stroke="var(--line)" stroke-width="1.5"/><path d="M116 110L744 110" fill="none" stroke="var(--line)" stroke-width="1.5"/><rect x="120" y="34" width="9" height="26" rx="1" fill="var(--live)"/><rect x="131" y="84" width="9" height="26" rx="1" fill="var(--accent)"/><rect x="182" y="34" width="9" height="26" rx="1" fill="var(--live)"/><text x="187" y="104" text-anchor="middle" fill="var(--dim)" font-size="14">–</text><rect x="244" y="34" width="9" height="26" rx="1" fill="var(--live)"/><text x="249" y="104" text-anchor="middle" fill="var(--dim)" font-size="14">–</text><rect x="306" y="34" width="9" height="26" rx="1" fill="var(--live)"/><text x="311" y="104" text-anchor="middle" fill="var(--dim)" font-size="14">–</text><rect x="368" y="34" width="9" height="26" rx="1" fill="var(--live)"/><text x="373" y="104" text-anchor="middle" fill="var(--dim)" font-size="14">–</text><rect x="430" y="34" width="9" height="26" rx="1" fill="var(--live)"/><rect x="441" y="84" width="9" height="26" rx="1" fill="var(--accent)"/><rect x="492" y="34" width="9" height="26" rx="1" fill="var(--live)"/><rect x="503" y="84" width="9" height="26" rx="1" fill="var(--accent)"/><rect x="554" y="34" width="9" height="26" rx="1" fill="var(--live)"/><text x="559" y="104" text-anchor="middle" fill="var(--dim)" font-size="14">–</text><rect x="616" y="34" width="9" height="26" rx="1" fill="var(--live)"/><text x="621" y="104" text-anchor="middle" fill="var(--dim)" font-size="14">–</text><rect x="678" y="34" width="9" height="26" rx="1" fill="var(--live)"/><text x="683" y="104" text-anchor="middle" fill="var(--dim)" font-size="14">–</text><path d="M120 128L182 128" fill="none" stroke="var(--dim)" stroke-width="1.5"/><path d="M120 122L120 134" fill="none" stroke="var(--dim)" stroke-width="1.5"/><path d="M182 122L182 134" fill="none" stroke="var(--dim)" stroke-width="1.5"/><text x="120" y="152" fill="var(--dim)" font-size="13">«aralık, 30 ms¦interval, 30 ms»</text><text x="283.1" y="80" text-anchor="middle" fill="var(--dim)" font-size="13">«kart 4 randevuyu atlar, uyur¦the board skips 4 meetings, asleep»</text><text x="467.2" y="152" text-anchor="middle" fill="var(--accent)" font-size="13">«düğmeye basıldı: beklemeden konuşur¦button pressed: it talks without waiting»</text><path d="M507 138L507 114" fill="none" stroke="var(--accent)" stroke-width="1.5"/></svg>
+:::
+
+«Bağlı iki taraf sürekli konuşmaz; **bağlantı aralığı** kadar arayla buluşur (7,5 ms – 4 s). Kart, *peripheral latency* izin verirse bazı buluşmalara gelmez. Bu yüzden, paket kaybolmazsa, telefonun yazdığı değer karta en geç aralık · (latency + 1) sonra ulaşır; kartın haberi ise ilk buluşmada gider. Belirlenen süre (100 ms – 32 s) boyunca hiç buluşulmazsa bağlantı kopmuş sayılır.¦Two connected sides do not talk all the time; they meet at the **connection interval** (7.5 ms to 4 s). If *peripheral latency* allows it, the board stays away from some meetings. So, if no packet is lost, a value written by the phone reaches the board after interval · (latency + 1) at most; a notice from the board leaves at the very next meeting. If they have not met for a set time (100 ms to 32 s), the connection counts as lost.»
+
+| «Yol¦Way» | «Başlatan¦Started by» | «Karşı taraf onaylar mı?¦Does the other side confirm?» | «Ne zaman?¦When?» |
+|---|
+| «oku¦read» | «merkez¦central» | «cevabın kendisi¦the answer itself» | «seyrek ayarlar¦settings, seldom» |
+| «yaz (yanıtlı)¦write (with response)» | «merkez¦central» | «evet¦yes» | «komut: ulaştığından emin ol¦a command: be sure it arrived» |
+| «yaz (yanıtsız)¦write without response» | «merkez¦central» | «hayır¦no» | «çok ve hızlı veri¦a lot of fast data» |
+| «haber ver (notify)¦notify» | «çevre birim¦peripheral» | «hayır¦no» | «canlı ölçüm¦live readings» |
+| «haber ver, onay bekle (indicate)¦indicate» | «çevre birim¦peripheral» | «evet¦yes» | «kaçırılmaması gereken alarm¦an alarm that must not be missed» |
+
+«**Hız.** Bir haber en çok MTU − 3 bayt taşır; anlaşma yapılmazsa MTU 23'tür, yani 20 bayt. Havadaki süre 1 Mbit/s'de bayt başına 8 µs'dir:¦**Speed.** One notice carries MTU − 3 bytes at most; without an agreement the MTU is 23, so 20 bytes. At 1 Mbit/s a byte takes 8 µs on air:»
+
+:::math
+«aralık 30 ms, her buluşmada 20 bayt¦interval 30 ms, 20 bytes per meeting»:   20 / «0,03¦0.03» = 667 «bayt/s¦bytes/s»
+«büyük paket¦large packet» (MTU 247):   (1 + 4 + 2 + 4 + 3 + 244 + 3) · 8 µs = 2088 µs   + 150 + 80 + 150 = 2468 µs
+«üst sınır, 1 Mbit/s¦upper limit, 1 Mbit/s»:   244 / 2468 µs = 99 kB/s
+:::
+
+«**Enerji.** Her buluşma bir miktar yük harcar, arası uykudur. Bir buluşmayı 100 mA · 3 ms = 0,3 mC kabul edelim; üreticinin ölçtüğü uyku akımı ESP32-C3'te 0,14 mA, ilk ESP32'de 1,9 mA'dir (ikisi de 32 kHz kristal ve özel ayarla; hazır kartın ışığı ve gerilim düzenleyicisi buna eklenir, [uyku kipleri](lesson:11-09-sleep-modes)):¦**Energy.** Every meeting uses some charge, and there is sleep in between. Let us assume 100 mA · 3 ms = 0.3 mC for a meeting; the sleep current measured by the maker is 0.14 mA for the ESP32-C3 and 1.9 mA for the first ESP32 (both with a 32 kHz crystal and special settings; the light and the regulator of a finished board come on top, see [sleep modes](lesson:11-09-sleep-modes)):»
+
+| «Kartın gerçekten geldiği aralık¦Interval at which the board really comes» | «ortalama, ESP32-C3¦mean, ESP32-C3» | «1000 mAh ile¦with 1000 mAh» | «ortalama, ESP32¦mean, ESP32» |
+|---|
+| 30 ms | «10,1¦10.1» mA | «4 gün¦4 days» | «11,9¦11.9» mA |
+| 100 ms | «3,1¦3.1» mA | «13 gün¦13 days» | «4,9¦4.9» mA |
+| «1 s (100 ms, latency 9)¦1 s (100 ms, latency 9)» | «0,44¦0.44» mA | «95 gün¦95 days» | «2,2¦2.2» mA |
+| 4 s | «0,22¦0.22» mA | «194 gün¦194 days» | «2,0¦2.0» mA |
+
+- «Aralığı uzatmak bir yere kadar kazandırır; sonra uyku akımı belirler. İlk ESP32'de 1 s ile 4 s arasında neredeyse fark yoktur.¦A longer interval helps up to a point, then the sleep current decides. With the first ESP32 there is hardly any difference between 1 s and 4 s.»
+- «**Son sözü telefon söyler.** Kart bir aralık önerir, merkez seçer. Apple, aralığın 15 ms ile 2 s arasında ve 15 ms'nin katı olmasını ister; uymayan istek geri çevrilebilir. Ayrıca ilanı ilk 30 saniye 20 ms'de bir, sonra 152,5 ms'de bir ya da daha seyrek yayınlamanı önerir.¦**The phone has the last word.** The board proposes an interval, the central chooses. Apple asks for intervals between 15 ms and 2 s that are multiples of 15 ms; other requests may be refused. It also recommends advertising every 20 ms for the first 30 seconds, then at 152.5 ms or more.»
+:::end
+
+:::deep «Eşleşme ve güvenlik¦Pairing and security»
+:::svg
+<svg viewBox="0 0 760 236"><text x="16" y="24" fill="var(--ink)" font-size="14" font-weight="600">«Kodsuz eşleşme (Just Works)¦Pairing without a code (Just Works)»</text><rect x="22" y="48" width="96" height="36" rx="8" fill="var(--side)" stroke="var(--live)" stroke-width="2"/><text x="70" y="71" text-anchor="middle" fill="var(--ink)" font-size="14" font-weight="600">«telefon¦phone»</text><rect x="332" y="48" width="96" height="36" rx="8" fill="var(--side)" stroke="var(--bad)" stroke-width="2"/><text x="380" y="71" text-anchor="middle" fill="var(--ink)" font-size="14" font-weight="600">«yabancı¦stranger»</text><rect x="642" y="48" width="96" height="36" rx="8" fill="var(--side)" stroke="var(--accent)" stroke-width="2"/><text x="690" y="71" text-anchor="middle" fill="var(--ink)" font-size="14" font-weight="600">«kart¦board»</text><path d="M118 66L332 66" fill="none" stroke="var(--bad)" stroke-width="2.5"/><path d="M428 66L642 66" fill="none" stroke="var(--bad)" stroke-width="2.5"/><text x="225" y="54" text-anchor="middle" fill="var(--bad)" font-size="13">«şifreli, ama kiminle?¦encrypted, but with whom?»</text><text x="535" y="54" text-anchor="middle" fill="var(--bad)" font-size="13">«şifreli, ama kiminle?¦encrypted, but with whom?»</text><text x="16" y="128" fill="var(--ink)" font-size="14" font-weight="600">«Kodla eşleşme¦Pairing with a code»</text><rect x="22" y="152" width="96" height="36" rx="8" fill="var(--side)" stroke="var(--live)" stroke-width="2"/><text x="70" y="175" text-anchor="middle" fill="var(--ink)" font-size="14" font-weight="600">«telefon¦phone»</text><rect x="332" y="190" width="96" height="36" rx="8" fill="var(--side)" stroke="var(--dim)" stroke-width="2"/><text x="380" y="213" text-anchor="middle" fill="var(--ink)" font-size="14" font-weight="600">«yabancı¦stranger»</text><rect x="642" y="152" width="96" height="36" rx="8" fill="var(--side)" stroke="var(--accent)" stroke-width="2"/><text x="690" y="175" text-anchor="middle" fill="var(--ink)" font-size="14" font-weight="600">«kart¦board»</text><path d="M118 170L642 170" fill="none" stroke="var(--good)" stroke-width="2.5"/><text x="380" y="160" text-anchor="middle" fill="var(--good)" font-size="13">«kart “492 718” gösterir, sen telefona yazarsın¦the board shows “492 718”, you type it into the phone»</text><text x="438" y="213" fill="var(--dim)" font-size="13">«kodu bilmez: eşleşme bozulur¦does not know the code: pairing fails»</text></svg>
+:::
+
+«İki cihaz **eşleşince** ortak bir anahtar üretir ve bağlantıyı şifreler; **bağ** (bonding) kurulursa anahtar saklanır, bir daha sorulmaz. Yöntemi, cihazların ne gösterebildiği belirler:¦When two devices **pair** they make a common key and encrypt the connection; if they **bond**, the key is stored and nobody asks again. What the devices can show or read decides about the method:»
+
+| «Yöntem¦Method» | «Kartta gereken¦Needed on the board» | «Araya girene karşı¦Against somebody in the middle» |
+|---|
+| Just Works | «hiçbir şey¦nothing» | «korumaz¦no protection» |
+| Passkey Entry | «ekran ya da tuşlar¦a display or keys» | «korur; tahmin şansı milyonda 1–4¦yes; the chance of a guess is 1 to 4 in a million» |
+| Numeric Comparison | «ekran ve evet/hayır düğmesi¦a display and a yes/no button» | «korur; yalnız LE Secure Connections ile¦yes; only with LE Secure Connections» |
+| Out of Band | «NFC ya da QR kodu gibi ikinci bir yol¦a second way such as NFC or a QR code» | «o yol ne kadar güvenliyse o kadar¦as good as that second way» |
+
+- «**LE Secure Connections iste** (Bluetooth 4.2 ve sonrası). Eski usul eşleşmede kod sorulsa bile, eşleşme anını **dinleyen** biri anahtarı bulabilir; yenisi eliptik eğriyle anahtar değiş tokuşu yapar.¦**Demand LE Secure Connections** (Bluetooth 4.2 and later). With the legacy way somebody who **listens** while you pair can find the key, even if a code is asked for; the new one exchanges keys with an elliptic curve.»
+- «**Sabit kod, kod değildir.** Bütün ürünlerde “123456” ise herkes bilir. Etikete basılmış, her cihazda başka olan kod daha iyidir ama o da sabittir: eşleşirken kodun bitleri tek tek açılır, o anı dinleyen biri kodu bir sonraki eşleşme için öğrenir. Standart bu yüzden her eşleşmede yeni kod ister. Ekranın yoksa ikinci bir yol (Out of Band) kullan ya da eşleşmeyi yalnız cihazdaki bir düğmeye basınca, kısa süre aç.¦**A fixed code is no code.** If every product uses “123456”, everybody knows it. A code printed on the label, different for every device, is better but still fixed: while pairing, its bits are opened one by one, and somebody who listens then knows the code for the next pairing. This is why the standard wants a new code every time. Without a display use a second way (Out of Band), or allow pairing only for a short time after a button on the device is pressed.»
+- «**İzni özelliğe yaz.** Bağlanmak serbest olabilir; önemli olan `led` özelliğinin şifresiz ve doğrulanmamış yazmayı geri çevirmesidir. Gelen değerin boyunu ve aralığını da denetle; eşleşmiş telefon da hata yapar.¦**Put the permission on the characteristic.** Connecting may be open to all; what matters is that `led` refuses writes that are not encrypted and authenticated. Check length and range of the value too; a paired phone makes mistakes as well.»
+- «**Bağlanıp oturan yabancı.** Tek bağlantı kabul eden bir kartı, bağlanıp hiçbir şey yapmayan biri kilitler. Eşleşmeyeni 30 saniye sonra at ve yeniden ilan ver. El değiştiren üründe bağları silen bir düğme bırak. ([Cihaz güvenliği](lesson:10-08-device-security))¦**The stranger who just sits there.** A board that accepts one connection can be blocked by somebody who connects and does nothing. Throw out whoever has not paired after 30 seconds and advertise again. Give a product that changes hands a button that deletes the bonds. ([Device security](lesson:10-08-device-security))»
+:::end
+
+:::deep «ESP32 kodu: lamba ve uzaktaki düğmesi¦The ESP32 code: the lamp and its remote button»
+«Birinci program lambadır. `LOCKED` `true` olunca kart, eşleşirken altı basamaklı bir kod üretir ve seri porta yazar; telefon bu kodu sorar.¦The first program is the lamp. With `LOCKED` set to `true` the board makes a code of six digits while pairing and prints it to the serial port; the phone asks for that code.»
+
+```
+// ESP32 (Arduino-ESP32 4.0.0): «lamba, çevre birim¦the lamp, a peripheral»
+#include <BLE.h>
+const int LAMP = 2, BUTTON = 0;                    // «birçok kartta LED ve BOOT düğmesi; seninkine bak¦LED and BOOT button on many boards; check yours»
+const bool LOCKED = false;                         // «true: led yalnız kodla eşleşene açık¦true: led only for those who paired with the code»
+const BLEUUID SERVICE("abec6b3a-bb11-49d8-9769-c007deb10bea"), LED("4ec70798-28ee-4a13-970d-d9431f11d2ef"), KEY("2a2d5c5d-7f45-4f73-8878-0f6d1f05d4e2");
+BLECharacteristic key;
+
+void setup() {
+  Serial.begin(115200);
+  pinMode(LAMP, OUTPUT);
+  pinMode(BUTTON, INPUT_PULLUP);
+  if (!BLE.begin("Lamp-1")) { Serial.println("BLE!"); return; }
+
+  if (LOCKED) {
+    BLESecurity security = BLE.getSecurity();
+    security.setIOCapability(BLEIOCapability::DisplayOnly);
+    security.setRandomPassKey();                   // «her eşleşmede yeni kod¦a new code for every pairing»
+    security.setAuthenticationMode(true, true, true);   // «hatırla, araya girene karşı koru, Secure Connections¦remember, protect against somebody in the middle, Secure Connections»
+    security.onPassKeyDisplay([](const BLEConnInfo &, uint32_t code) { Serial.printf("«kod¦code»: %06lu\n", (unsigned long)code); });
+  }
+
+  BLEServer server = BLE.createServer();
+  server.advertiseOnDisconnect(true);              // «kopunca yeniden vitrine¦back into the shop window after a disconnect»
+  BLEService service = server.createService(SERVICE);
+  BLECharacteristic led = service.createCharacteristic(LED, BLEProperty::Read | BLEProperty::Write, LOCKED ? BLEPermission::ReadWriteAuthenticated : BLEPermission::ReadWriteOpen);
+  led.setValue(uint8_t(0));
+  led.onWrite([](BLECharacteristic &c, const BLEConnInfo &) {
+    size_t size = 0;
+    const uint8_t *value = c.getValue(&size);
+    if (size == 1 && value[0] <= 1) digitalWrite(LAMP, value[0]);   // «dışarıdan gelen her şeyi denetle¦check everything that comes from outside»
+  });
+  key = service.createCharacteristic(KEY, BLEProperty::Read | BLEProperty::Notify, BLEPermission::ReadOpen);
+  key.setValue(uint8_t(0));
+  server.start();
+
+  BLEAdvertising advertising = BLE.getAdvertising();
+  advertising.addServiceUUID(SERVICE);
+  advertising.setInterval(100, 150);               // ms
+  advertising.start();
+}
+
+void loop() {
+  static bool before = true;
+  bool now = digitalRead(BUTTON);
+  if (now != before) {
+    before = now;
+    key.setValue(uint8_t(!now));
+    if (key.getSubscribedCount() > 0) key.notify();
+  }
+  delay(20);
+}
+```
+
+«İkinci program başka bir ESP32'yi **merkez** yapar: telefon yerine o bağlanır ve düğmesi uzaktaki lambayı yakar (`LOCKED` `false` iken).¦The second program makes another ESP32 the **central**: it connects instead of the phone, and its button switches the distant lamp (with `LOCKED` set to `false`).»
+
+```
+// ESP32 (Arduino-ESP32 4.0.0): «uzaktaki düğme, merkez¦the remote button, a central»
+#include <BLE.h>
+const int BUTTON = 0;
+const BLEUUID SERVICE("abec6b3a-bb11-49d8-9769-c007deb10bea"), LED("4ec70798-28ee-4a13-970d-d9431f11d2ef");
+BLEClient lamp;
+BLERemoteCharacteristic led;
+BTAddress address;
+volatile bool found = false;
+
+void setup() {
+  Serial.begin(115200);
+  pinMode(BUTTON, INPUT_PULLUP);
+  if (!BLE.begin("Button-1")) { Serial.println("BLE!"); return; }
+  BLEScan scan = BLE.getScan();
+  scan.onResult([](const BLEAdvertisedDevice &d) {
+    if (found || !d.isAdvertisingService(SERVICE)) return;     // «adına değil hizmetine bak¦look at the service, not at the name»
+    address = d.getAddress();
+    found = true;                                  // «burada bağlanma: bu işlev çabuk bitmeli¦do not connect here: this function must end quickly»
+    BLE.getScan().stop();
+  });
+  scan.start(0);
+}
+
+void loop() {
+  if (!lamp || !lamp.isConnected()) {
+    if (!found) { delay(50); return; }
+    lamp = BLE.createClient();
+    BLERemoteService service;
+    if (lamp.connect(address) && lamp.discoverServices()) service = lamp.getService(SERVICE);
+    if (service) led = service.getCharacteristic(LED);
+    Serial.println(service && led ? "«baglandi¦connected»" : "«olmadi¦failed»");
+    if (!service || !led) { found = false; BLE.getScan().start(0); return; }
+  }
+  static bool before = true, on = false;
+  bool now = digitalRead(BUTTON);
+  if (before && !now) {
+    on = !on;
+    if (!led.writeValue(uint8_t(on))) { Serial.println("«yazilamadi¦not written»"); lamp.disconnect(); found = false; BLE.getScan().start(0); }
+  }
+  before = now;
+  delay(20);
+}
+```
+
+- «Tarama ve yazma bildirimleri Bluetooth'un kendi [görevinde](lesson:09-02-rtos) çalışır: içlerinde bekleme, bağlanma, uzun yazdırma yapma; bir bayrak kaldır, işi `loop`'ta yap.¦The handlers for scan results and writes run in the [task](lesson:09-02-rtos) of the Bluetooth stack: do not wait, connect or print at length in them; raise a flag and do the work in `loop`.»
+- «Bağlantı her an kopabilir. Kullanıcının göreceği iki şeyi baştan tasarla: kopunca lamba ne yapacak ve yeniden nasıl bağlanılacak?¦A connection can break at any moment. Design from the start what the user will see: what does the lamp do when the link is lost, and how does it come back?»
+- «Başka kart ailelerinin kitaplıklarında adlar değişir (`BLEService`, `BLECharacteristic`, `advertise`…), ama sıra aynıdır: başlat, hizmet, özellik, izin, ilan.¦Libraries for other boards use other names (`BLEService`, `BLECharacteristic`, `advertise`…), but the order is the same: begin, service, characteristic, permission, advertise.»
+
+«İki program da ESP32 için hatasız ve uyarısız derlendi ve kitaplıklarıyla birlikte bağlandı (Arduino-ESP32 4.0.0), ama gerçek kart ve telefonla denenmediler.¦Both programs were compiled for the ESP32 and linked with their libraries without errors or warnings (Arduino-ESP32 4.0.0), but they were not tried with real boards and a phone.»
+:::end
+
+:::sources
+- Bluetooth SIG, *Bluetooth Core Specification 5.4*, Vol 6 Part B, «bölüm 2.4, 4.1.1, 4.4.2 ve 4.5 (paket, 150 µs, ilan, bağlantı)¦sections 2.4, 4.1.1, 4.4.2 and 4.5 (packet, 150 µs, advertising, connection)» <https://www.bluetooth.com/wp-content/uploads/Files/Specification/HTML/Core-54/out/en/low-energy-controller/link-layer-specification.html>
+- Bluetooth SIG, *Bluetooth Core Specification 5.4*, Vol 3 Part F (ATT), «bölüm 3.2.9 ve 3.4 (MTU − 3, yazma, haber)¦sections 3.2.9 and 3.4 (MTU − 3, writing, notifying)» <https://www.bluetooth.com/wp-content/uploads/Files/Specification/HTML/Core-54/out/en/host/attribute-protocol--att-.html>
+- Bluetooth SIG, *Bluetooth Core Specification 5.4*, Vol 3 Part H (SMP), «bölüm 2.3 (eşleşme yöntemleri; 2.3.5.6.3: sabit kod)¦section 2.3 (pairing methods; 2.3.5.6.3: fixed code)» <https://www.bluetooth.com/wp-content/uploads/Files/Specification/HTML/Core-54/out/en/host/security-manager-specification.html>
+- Bluetooth SIG, *Assigned Numbers*, «ad_types, service_uuids, characteristic_uuids¦ad_types, service_uuids, characteristic_uuids» <https://bitbucket.org/bluetooth-SIG/public/src/main/assigned_numbers/>
+- Bluetooth SIG, *Understanding Bluetooth Range* («engeller, anten, güç¦obstacles, antenna, power») <https://www.bluetooth.com/learn-about-bluetooth/key-attributes/range/>
+- Bluetooth SIG, *Origin of the Bluetooth Name* <https://www.bluetooth.com/about-us/bluetooth-origin/>
+- Espressif, *ESP-IDF Programming Guide*, "Device Discovery" («31 baytlık ilan paketi¦advertising packet of 31 bytes») <https://docs.espressif.com/projects/esp-idf/en/stable/esp32/api-guides/ble/get-started/ble-device-discovery.html>
+- NIST, *SP 800-121 Rev. 2: Guide to Bluetooth Security*, 2017 («güncelleme 2022¦updated 2022»), «bölüm 3.2 (LE eşleşmesi ve güvenlik düzeyleri)¦section 3.2 (LE pairing and security levels)» <https://nvlpubs.nist.gov/nistpubs/SpecialPublications/NIST.SP.800-121r2-upd1.pdf>
+- Apple, *Accessory Design Guidelines for Apple Devices*, 17.12.2026, «bölüm 57.5 ve 57.6¦sections 57.5 and 57.6» <https://developer.apple.com/accessories/Accessory-Design-Guidelines.pdf>
+- Espressif, *ESP-IDF, BLE power_save example*, README, «uykudaki akım tablosu¦table of sleep currents» <https://github.com/espressif/esp-idf/blob/master/examples/bluetooth/nimble/power_save/README.md>
+- Espressif, *ESP-IDF Programming Guide*, "Connection" («MTU, denetim süresi¦MTU, supervision timeout») <https://docs.espressif.com/projects/esp-idf/en/stable/esp32/api-guides/ble/get-started/ble-connection.html>
+- Espressif, *ESP32 Series Datasheet*, «Bluetooth (BR/EDR ve LE)¦Bluetooth (BR/EDR and LE)» <https://www.espressif.com/sites/default/files/documentation/esp32_datasheet_en.pdf>
+- Espressif, *ESP32-C3 Series Datasheet*, «Bluetooth (yalnız LE)¦Bluetooth (LE only)» <https://www.espressif.com/sites/default/files/documentation/esp32-c3_datasheet_en.pdf>
+- IETF, *RFC 9562: Universally Unique IDentifiers*, 2024, «UUIDv4 (122 rastgele bit)¦UUIDv4 (122 random bits)» <https://www.rfc-editor.org/rfc/rfc9562.txt>
+:::

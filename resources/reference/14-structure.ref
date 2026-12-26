@@ -1,0 +1,406 @@
+group: «Programın yapısı¦Structure of a program»
+---
+# setup
+«Kart açılınca bir kez çalışan bölüm; hazırlık işleri buraya yazılır.¦The part that runs once when the board starts; preparations go here.»
+use: void setup() { ... }
+code:
+void setup() {
+  Serial.begin(9600);
+  pinMode(LED_BUILTIN, OUTPUT);
+  Serial.println("ready");  // ready
+}
+
+void loop() {
+}
+:end
+trap: «Boş olsa bile bulunmalıdır; yoksa program derlenmez.¦It must exist even when it is empty; otherwise the program does not build.»
+trap: «`setup` içinde tanımlanan değişken `loop` içinde görülmez. Ortak değişkeni ikisinin de üstüne yaz.¦A variable made inside `setup` is not visible in `loop`. Put shared variables above both.»
+see: loop pinMode Serial.begin
+lesson: 01-02-output
+# loop
+«`setup` bitince durmadan yeniden çalışan bölüm.¦The part that runs again and again after `setup`.»
+use: void loop() { ... }
+code:
+int turns = 0;
+
+void setup() {
+  Serial.begin(9600);
+}
+
+void loop() {
+  turns++;
+  Serial.println(turns);
+  delay(500);
+}
+:end
+trap: «`loop` içinde tanımlanan değişken her turda sıfırdan başlar. Değerini koruması için üstte tanımla ya da `static` yaz.¦A variable made inside `loop` starts anew every turn. To keep its value, define it above or write `static`.»
+trap: «Program hiç bitmez. Bir işi bir kez yapmak için `setup` ya da bir `bool` işareti kullan.¦The program never ends. To do something once, use `setup` or a `bool` flag.»
+see: setup static delay
+lesson: 01-02-output
+# if
+«Bir koşul doğruysa bir bölümü çalıştırır.¦Runs a block when a condition is true.»
+use: if (condition) { ... }
+param: condition = «doğru ya da yanlış çıkan ifade; 0 yanlış, her başka sayı doğrudur¦expression that is true or false; 0 is false, any other number is true»
+code:
+void setup() {
+  Serial.begin(9600);
+}
+
+void loop() {
+  int light = analogRead(A0);
+  if (light > 600) {
+    Serial.println("bright");
+  }
+  delay(300);
+}
+:end
+trap: «`if (x = 5)` karşılaştırmaz, `x`'i 5 yapar ve hep doğru olur. Karşılaştırma `==` ile yazılır.¦`if (x = 5)` does not compare; it sets `x` to 5 and is always true. Compare with `==`.»
+trap: «`if (x > 5);` satırının sonundaki `;` koşulu orada bitirir; alttaki blok her zaman çalışır.¦In `if (x > 5);` the `;` ends the condition right there, and the block below always runs.»
+see: else == && ||
+lesson: 01-06-if
+# else
+«`if` koşulu yanlışsa çalışacak bölümü yazar.¦Holds the block that runs when the condition of `if` is false.»
+use: if (condition) { ... } else { ... }
+use: if (first) { ... } else if (second) { ... } else { ... }
+param: condition = «doğru ya da yanlış çıkan ifade¦expression that is true or false»
+code:
+void setup() {
+  Serial.begin(9600);
+}
+
+void loop() {
+  int t = analogRead(A0) / 20;
+  if (t < 10) Serial.println("cold");
+  else if (t < 25) Serial.println("warm");
+  else Serial.println("hot");
+  delay(300);
+}
+:end
+trap: «İlk doğru koşul çalışır, gerisine bakılmaz. Dar koşulu önce yaz: `t < 25` üstte olsaydı “cold” hiç görünmezdi.¦The first true condition wins and the rest is skipped. Write the narrower one first: with `t < 25` on top, “cold” would never appear.»
+see: if switch ?:
+lesson: 01-06-if
+# for
+«Bir bölümü belirli sayıda tekrarlar.¦Repeats a block a certain number of times.»
+use: for (start; condition; step) { ... }
+param: start = «bir kez, en başta çalışır: `int i = 0`¦runs once at the start: `int i = 0`»
+param: condition = «doğru olduğu sürece tekrarlanır: `i < 10`¦repeats while it is true: `i < 10`»
+param: step = «her turun sonunda çalışır: `i++`¦runs at the end of each turn: `i++`»
+code:
+void setup() {
+  Serial.begin(9600);
+  int sum = 0;
+  for (int i = 1; i <= 10; i++) {
+    sum += i;
+  }
+  Serial.println(sum);  // 55
+}
+
+void loop() {
+}
+:end
+trap: «`for (byte i = 0; i < 256; i++)` hiç bitmez: `byte` 255'ten sonra 0 olur. `int` kullan.¦`for (byte i = 0; i < 256; i++)` never ends: after 255 a `byte` becomes 0. Use `int`.»
+trap: «10 elemanlı dizide son numara 9'dur. `i <= 10` dizinin dışına taşar; `i < 10` yaz.¦The last number in an array of 10 is 9. `i <= 10` runs out of the array; write `i < 10`.»
+trap: «`for (...);` sonundaki `;` boş bir döngü kurar, alttaki blok yalnız bir kez çalışır.¦The `;` in `for (...);` makes an empty loop, and the block below runs just once.»
+see: for(:) while break ++
+lesson: 01-07-loops
+# for(:)
+«Bir dizinin bütün elemanlarını sırayla gezer.¦Goes through all elements of an array, one after the other.»
+use: for (type name : array) { ... }
+param: type = «elemanın türü; değiştirmek için `int &` gibi `&` ekle¦type of the element; add `&`, as in `int &`, to change it»
+param: name = «o turdaki eleman¦the element of this turn»
+param: array = «gezilecek dizi¦the array»
+code:
+int values[] = {4, 8, 15};
+
+void setup() {
+  Serial.begin(9600);
+  for (int &v : values) v *= 2;
+  int sum = 0;
+  for (int v : values) sum += v;
+  Serial.println(sum);  // 54
+}
+
+void loop() {
+}
+:end
+trap: «`&` yazmazsan yalnız kopya değişir, dizi olduğu gibi kalır.¦Without `&` only a copy changes and the array stays as it was.»
+trap: «Fonksiyona verilen bir dizide çalışmaz: orada boyu bilinmez. Boyu ayrıca ver ve normal `for` kullan.¦It does not work on an array passed to a function, because the length is not known there. Pass the length and use a normal `for`.»
+trap: «`"abc"` yazısını gezerken sondaki 0 karakteri de gelir.¦Going through the text `"abc"`, you also get the 0 at its end.»
+see: for [] sizeof auto
+lesson: 02-04-arrays
+# while
+«Bir koşul doğru olduğu sürece bir bölümü tekrarlar.¦Repeats a block as long as a condition is true.»
+use: while (condition) { ... }
+param: condition = «her turdan önce bakılan ifade¦expression that is checked before every turn»
+code:
+void setup() {
+  Serial.begin(9600);
+  int n = 100, steps = 0;
+  while (n > 1) {
+    n /= 2;
+    steps++;
+  }
+  Serial.println(steps);  // 6
+}
+
+void loop() {
+}
+:end
+trap: «Koşulu değiştiren bir şey yoksa program orada kalır. Butonu ya da sensörü döngünün **içinde** yeniden oku.¦If nothing changes the condition, the program stays there. Read the button or sensor again **inside** the loop.»
+trap: «ESP8266'da boş bir `while` kartı yeniden başlatır; içine `yield()` ya da `delay(1)` koy.¦An empty `while` restarts an ESP8266; put `yield()` or `delay(1)` inside.»
+see: do for break
+lesson: 01-07-loops
+# do
+«Bir bölümü önce bir kez çalıştırır, sonra koşul doğru olduğu sürece tekrarlar.¦Runs a block once and then repeats it as long as a condition is true.»
+use: do { ... } while (condition);
+param: condition = «her turdan sonra bakılan ifade¦expression that is checked after every turn»
+code:
+void setup() {
+  Serial.begin(9600);
+}
+
+void loop() {
+  int raw;
+  do {
+    raw = analogRead(A0);
+  } while (raw == 0 && millis() < 2000);
+  Serial.println(raw);
+  delay(500);
+}
+:end
+trap: «Sondaki `;` burada zorunludur ve kolay unutulur.¦The `;` at the end is required here and is easily forgotten.»
+see: while
+lesson: 01-07-loops
+# switch
+«Bir sayının değerine göre birkaç yoldan birini seçer.¦Chooses one of several ways by the value of a number.»
+use: switch (value) { case 1: ... break; default: ... }
+param: value = «tam sayı, karakter ya da `enum`¦whole number, character or `enum`»
+code:
+void setup() {
+  Serial.begin(9600);
+}
+
+void loop() {
+  if (!Serial.available()) return;
+  switch (Serial.read()) {
+    case '2': Serial.println("two"); break;
+    case '4': Serial.println("four"); break;
+    case '\r':
+    case '\n': break;
+    default: Serial.println("other");
+  }
+}
+:end
+trap: «`break` unutulursa alttaki `case` de çalışır.¦Without `break` the next `case` runs as well.»
+trap: «Yazı ve kesirli sayı seçilemez: `switch (text)` derlenmez. Onlar için `if` ve `else if` kullan.¦It cannot choose by text or by a number with a fraction: `switch (text)` does not compile. Use `if` and `else if` for them.»
+trap: «Bir `case` içinde değişken tanımlayacaksan o bölümü `{ }` içine al; yoksa “jump to case label” uyarısı ya da hatası gelir.¦To define a variable inside a `case`, put that part into `{ }`; otherwise you get the warning or error “jump to case label”.»
+see: case default break else enum
+lesson: 02-07-struct-enum
+# case
+«`switch` içindeki yollardan birini, seçileceği değerle başlatır.¦Starts one of the ways in a `switch`, with the value that selects it.»
+use: case value:
+param: value = «derlenirken bilinen sabit bir sayı ya da karakter¦a fixed number or character known at build time»
+trap: «Değişken ya da `case > 5` gibi bir koşul yazılamaz. Aralıklar için `if` kullan.¦You cannot write a variable or a condition such as `case > 5`. Use `if` for ranges.»
+see: switch break default
+# default
+«`switch` içinde hiçbir `case` uymadığında çalışacak yol.¦The way taken in a `switch` when no `case` fits.»
+use: default:
+trap: «Yazmazsan beklenmeyen değerler sessizce geçer. En azından bir hata mesajı yazdır.¦Without it, unexpected values pass silently. At least print an error message.»
+see: switch case
+# break
+«Bir döngüden ya da `switch`'ten hemen çıkar.¦Leaves a loop or a `switch` at once.»
+use: break;
+code:
+int values[] = {3, 9, 27, 81};
+
+void setup() {
+  Serial.begin(9600);
+  int found = -1;
+  for (int i = 0; i < 4; i++) {
+    if (values[i] > 10) { found = i; break; }
+  }
+  Serial.println(found);  // 2
+}
+
+void loop() {
+}
+:end
+trap: «Yalnız **en içteki** döngüden çıkar. İç içe iki döngüden çıkmak için işi bir fonksiyona alıp `return` kullan.¦It leaves only the **innermost** loop. To leave two nested loops, move them into a function and use `return`.»
+trap: «Döngünün içindeki bir `switch`'te `break` yalnız `switch`'i bitirir, döngü sürer.¦Inside a `switch` within a loop, `break` ends only the `switch`; the loop goes on.»
+see: continue return switch for
+# continue
+«Döngüde o turun kalanını atlar, sonraki tura geçer.¦Skips the rest of this turn of a loop and goes on with the next.»
+use: continue;
+code:
+void setup() {
+  Serial.begin(9600);
+  for (int i = 1; i <= 6; i++) {
+    if (i % 2 == 0) continue;
+    Serial.print(i);
+  }
+  Serial.println();  // 135
+}
+
+void loop() {
+}
+:end
+trap: «`while` içinde sayacı artıran satır `continue`'dan sonraysa atlanır ve döngü hiç bitmez.¦If the line that counts up stands after `continue` in a `while`, it is skipped and the loop never ends.»
+see: break for while
+# return
+«Fonksiyonu bitirir ve istersen bir değer geri verir.¦Ends a function and gives back a value if you want.»
+use: return;
+use: return value;
+param: value = «fonksiyonun türüne uyan değer¦value that suits the type of the function»
+code:
+float celsius(int raw) {
+  return raw * 500.0 / 1024 - 50;
+}
+
+void setup() {
+  Serial.begin(9600);
+  Serial.println(celsius(150));  // 23.24
+}
+
+void loop() {
+}
+:end
+trap: «`return`'den sonraki satırlar çalışmaz.¦Lines after `return` do not run.»
+trap: «Değer vermesi gereken bir fonksiyonda bir yolun sonunda `return` yoksa sonuç rastgeledir; ESP32'de program çökebilir. Uyarıyı ciddiye al.¦If one way through a function that should give a value has no `return`, the result is random and an ESP32 may even crash. Take the warning seriously.»
+trap: «Fonksiyonun içindeki bir dizinin adresini geri verme: dizi, fonksiyon bitince yok olur.¦Do not give back the address of an array inside the function: it is gone when the function ends.»
+see: void loop
+lesson: 02-03-functions
+# goto
+«Programı işaretlenmiş bir satıra atlatır.¦Jumps to a marked line of the program.»
+use: goto label;
+param: label = «aynı fonksiyondaki işaret: `label:`¦mark in the same function: `label:`»
+code:
+void setup() {
+  Serial.begin(9600);
+  for (int a = 1; a < 20; a++)
+    for (int b = 1; b < 20; b++)
+      if (a * b == 91) {
+        Serial.println(a);  // 7
+        goto done;
+      }
+done:
+  Serial.println("end");  // end
+}
+
+void loop() {
+}
+:end
+trap: «Programın akışını izlenmez yapar. Bir fonksiyon ve `return` hemen her zaman daha anlaşılırdır.¦It makes the flow hard to follow. A function with `return` is nearly always clearer.»
+see: break return
+# #include
+«Başka bir dosyayı, çoğunlukla bir kütüphaneyi, programa katar.¦Adds another file, mostly a library, to the program.»
+use: #include <Library.h>
+use: #include "myfile.h"
+code:
+#include <EEPROM.h>
+
+void setup() {
+  Serial.begin(9600);
+  Serial.println(EEPROM.length());  // 1024
+}
+
+void loop() {
+}
+:end
+trap: «Satırın sonuna `;` konmaz.¦There is no `;` at the end of the line.»
+trap: «“No such file or directory” hatası kütüphanenin kurulu olmadığını ya da adının büyük-küçük harfle yanlış yazıldığını gösterir.¦The error “No such file or directory” means that the library is not installed or that capital letters in its name are wrong.»
+see: #define
+lesson: 02-10-files
+# #define
+«Bir ada, derlemeden önce yerine konacak bir metin verir.¦Gives a name to a piece of text that is put in its place before the program is built.»
+use: #define NAME value
+param: NAME = «ad, çoğunlukla büyük harfle¦name, mostly in capitals»
+param: value = «yerine konacak metin¦text to put in its place»
+code:
+#define LED_PIN 13
+#define TWICE(x) ((x) * 2)
+
+void setup() {
+  Serial.begin(9600);
+  pinMode(LED_PIN, OUTPUT);
+  Serial.println(TWICE(3 + 4));  // 14
+}
+
+void loop() {
+}
+:end
+trap: «`#define LED 13;` ve `#define LED = 13` yanlıştır: `;` ve `=` de metnin parçası olur ve hata başka bir satırda çıkar.¦`#define LED 13;` and `#define LED = 13` are wrong: the `;` and `=` become part of the text, and the error shows up on another line.»
+trap: «Parantezsiz makro yanlış hesaplar: `#define TWICE(x) x * 2` ile `TWICE(3 + 4)` 11 eder.¦A macro without brackets calculates wrongly: with `#define TWICE(x) x * 2`, `TWICE(3 + 4)` is 11.»
+trap: «Sabit bir sayı için `const int LED_PIN = 13;` ya da `constexpr` daha iyidir: türü vardır ve hataları derleyici bulur.¦For a fixed number `const int LED_PIN = 13;` or `constexpr` is better: it has a type, and the compiler finds mistakes.»
+see: const constexpr #if
+lesson: 02-10-files
+# #if
+«Programın bir bölümünü yalnız belirli bir kartta ya da ayarda derletir.¦Builds a part of the program only for a certain board or setting.»
+use: #if condition ... #else ... #endif
+use: #ifdef NAME ... #endif
+param: condition = «derlenirken bilinen ifade: `defined(ESP32)`, `F_CPU > 8000000`¦expression known at build time: `defined(ESP32)`, `F_CPU > 8000000`»
+param: NAME = «tanımlıysa doğru sayılan ad¦a name that counts as true when it is defined»
+code:
+#if defined(ARDUINO_ARCH_AVR)
+const char board[] = "AVR";
+#elif defined(ARDUINO_ARCH_ESP32)
+const char board[] = "ESP32";
+#else
+const char board[] = "other";
+#endif
+
+void setup() {
+  Serial.begin(9600);
+  Serial.println(board);  // AVR
+}
+
+void loop() {
+}
+:end
+trap: «Değişkenlere bakamaz, çünkü program çalışmadan önce karar verir. Çalışırken karar için `if` kullan.¦It cannot look at variables, because it decides before the program runs. Use `if` to decide while it runs.»
+trap: «Yanlış yazılmış bir ad hata vermez: `#ifdef ARDUINO_ARCH_ERP32` sessizce atlanır.¦A misspelled name gives no error: `#ifdef ARDUINO_ARCH_ERP32` is silently skipped.»
+see: #define if
+# //
+«Satırın kalanını yorum yapar; bilgisayar okumaz, insan okur.¦Makes the rest of the line a comment: for people, not for the computer.»
+use: // text
+code:
+void setup() {
+  Serial.begin(9600);
+  // Serial.println("switched off");
+  Serial.println("on");  // on
+}
+
+void loop() {
+}
+:end
+trap: «Yorum `\` ile bitiyorsa alttaki satır da yorum olur.¦If a comment ends with `\`, the next line becomes a comment too.»
+see: /*
+# /*
+«Birkaç satırlık yorumu başlatır; `*/` bitirir.¦Starts a comment of several lines; `*/` ends it.»
+use: /* text */
+code:
+/* Shows the time since the start.
+   One line per second. */
+void setup() {
+  Serial.begin(9600);
+}
+
+void loop() {
+  Serial.println(millis() / 1000);
+  delay(1000);
+}
+:end
+trap: «İç içe olmaz: ilk `*/` yorumu bitirir ve kalanı hata verir. İçinde yorum olan kodu kapatmak için `#if 0 ... #endif` kullan.¦Comments cannot be nested: the first `*/` ends the comment, and the rest gives errors. Use `#if 0 ... #endif` to switch off code that contains comments.»
+see: // #if
+# ;
+«Bir komutu bitirir, cümlenin noktası gibi.¦Ends a statement, like the full stop of a sentence.»
+use: statement;
+trap: «Unutulunca derleyici çoğu zaman bir **sonraki** satırı gösterir. Hatalı görünen satırın üstüne de bak.¦When it is missing, the compiler usually points to the **next** line. Look at the line above the error too.»
+trap: «`if (...)`, `for (...)` ve `while (...)` satırlarının sonuna konmaz; konursa bloktan ayrılırlar.¦Do not put it after `if (...)`, `for (...)` or `while (...)`; it would cut them off from their block.»
+see: {} if for
+# {}
+«Birden fazla komutu tek bir blok yapar.¦Makes one block of several statements.»
+use: { ... }
+trap: «Süslü parantezsiz `if` yalnız **ilk** komutu etkiler; girinti bilgisayar için anlam taşımaz.¦An `if` without braces controls only the **first** statement; indentation means nothing to the computer.»
+trap: «Kapanmayan bir `{` hatayı dosyanın sonunda gösterir: “expected '}' at end of input”.¦A `{` that is never closed gives an error at the end of the file: “expected '}' at end of input”.»
+trap: «Blok içinde tanımlanan değişken blok bitince yok olur.¦A variable defined inside a block is gone when the block ends.»
+see: if ; static

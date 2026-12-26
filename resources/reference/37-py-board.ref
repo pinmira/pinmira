@@ -1,0 +1,143 @@
+group: «MicroPython: kart, uyku ve bekçi köpeği¦MicroPython: board, sleep and watchdog»
+lang: python
+---
+# machine.freq
+«İşlemcinin hızını okur ya da değiştirir.¦Reads or changes the speed of the processor.»
+use: machine.freq()
+use: machine.freq(hz)
+param: hz = «hertz¦hertz»
+gives: «Parantez boşsa hertz olarak hız¦The speed in hertz when the brackets are empty»
+code:
+import machine
+print(machine.freq() // 1000000, "MHz")
+machine.freq(48000000)
+print(machine.freq() // 1000000, "MHz")  # 48 MHz
+machine.freq(125000000)
+:end
+trap: «Yavaşlatmak akımı azaltır ama her iş uzar. Uygun olmayan değer ValueError verir.¦Going slower saves current, but everything takes longer. A value that does not fit raises a ValueError.»
+boards: «Pico: olağan 125 MHz, en çok yaklaşık 250 MHz. ESP32: 20, 40, 80, 160 ya da 240 MHz. ESP8266: 80 ya da 160 MHz.¦Pico: normally 125 MHz, about 250 MHz at most. ESP32: 20, 40, 80, 160 or 240 MHz. ESP8266: 80 or 160 MHz.»
+see: machine.lightsleep time.ticks_us
+# machine.reset
+«Kartı, elektriği kesilip gelmiş gibi yeniden başlatır.¦Restarts the board as if the power had been off for a moment.»
+use: machine.reset()
+use: machine.soft_reset()
+code:
+import machine
+errors = 0
+for value in (5, 7, None, None, None):
+    errors = errors + 1 if value is None else 0
+    if errors == 5:
+        machine.reset()  # last way out after 5 errors in a row
+print("errors:", errors)  # errors: 3
+:end
+trap: «Açılışta hemen `reset()` çağıran bir `main.py` kartı sonsuz döngüye sokar. Önüne `time.sleep(5)` koy ki programı durdurabilesin.¦A `main.py` that calls `reset()` right at the start puts the board into an endless loop. Put `time.sleep(5)` before it so that you can stop it.»
+trap: «USB bağlantısı da kopar ve yeniden kurulur. `machine.soft_reset()` yalnız Python'u baştan başlatır, bağlantı kalır.¦The USB connection breaks and comes back. `machine.soft_reset()` restarts only Python and keeps the connection.»
+see: machine.reset_cause WDT
+lesson: 14-12-faults
+# machine.reset_cause
+«Kartın son açılışının nedenini söyler.¦Tells why the board started last time.»
+use: machine.reset_cause()
+gives: «`machine.PWRON_RESET`: elektrik geldi, `machine.WDT_RESET`: bekçi köpeği, `machine.DEEPSLEEP_RESET`: derin uyku (ESP)¦`machine.PWRON_RESET`: power came on, `machine.WDT_RESET`: watchdog, `machine.DEEPSLEEP_RESET`: deep sleep (ESP)»
+code:
+import machine
+if machine.reset_cause() == machine.WDT_RESET:
+    print("the watchdog restarted the board")
+else:
+    print("normal start")  # normal start
+:end
+trap: «Pico'da `machine.reset()` ile yapılan açılış da `WDT_RESET` görünür, çünkü çip kendini bekçi köpeğiyle başlatır.¦On a Pico a start made by `machine.reset()` also shows as `WDT_RESET`, because the chip uses its watchdog to restart.»
+boards: «Pico'da yalnız `PWRON_RESET` ve `WDT_RESET` vardır. ESP32 ve ESP8266 ayrıca `HARD_RESET`, `SOFT_RESET` ve `DEEPSLEEP_RESET` bilir.¦A Pico knows only `PWRON_RESET` and `WDT_RESET`. ESP32 and ESP8266 also know `HARD_RESET`, `SOFT_RESET` and `DEEPSLEEP_RESET`.»
+see: machine.reset WDT machine.deepsleep
+lesson: 14-12-faults
+# machine.unique_id
+«Çipin değişmeyen kimlik numarasını verir.¦Gives the fixed identity number of the chip.»
+use: machine.unique_id()
+gives: «Baytlar: Pico'da 8, ESP32'de 6, ESP8266'da 4¦Bytes: 8 on a Pico, 6 on ESP32, 4 on ESP8266»
+code:
+import machine
+number = machine.unique_id().hex()
+print("board", number)
+print("name: sensor-" + number[-4:])
+:end
+trap: «Gizli bir parola değildir; kartta çalışan her program okuyabilir. Yalnız kartları birbirinden ayırmak için kullan.¦It is no secret; every program on the board can read it. Use it only to tell boards apart.»
+trap: «Simülatörde hepsi sıfırdır.¦In the simulator it is all zeros.»
+see: bytes.hex WLAN
+# machine.deepsleep
+«Çipi en derin uykuya geçirir; uyanınca program baştan başlar.¦Puts the chip into its deepest sleep; after waking up the program starts from the top.»
+use: machine.deepsleep(ms)
+use: machine.deepsleep()
+param: ms = «kaç milisaniye sonra uyanacağı¦after how many milliseconds to wake up»
+code:
+import machine
+import time
+SLEEP = False  # set to True on a real board
+print("measuring...")
+time.sleep(1)
+if SLEEP:
+    machine.deepsleep(60000)
+print("still awake")  # still awake
+:end
+trap: «Değişkenler silinir. Uykudan sonra gerekeni dosyaya ya da ESP'de `RTC().memory()` içine yaz.¦Variables are lost. Put what you need afterwards into a file, or into `RTC().memory()` on an ESP.»
+trap: «Uyuyan karta bilgisayardan ulaşılamaz. Programın başına birkaç saniye bekleme koy ki değiştirmek istediğinde durdurabilesin.¦The computer cannot reach a board that sleeps. Begin your program with a few seconds of waiting, so that you can stop it when you want to change it.»
+trap: «Uykudan önce WiFi'yi kapat: `wlan.active(False)`.¦Switch WiFi off before sleeping: `wlan.active(False)`.»
+boards: «ESP32: süreyle ya da pinle uyanır. ESP8266: GPIO16 ile RST ucu birleşik olmalı, yoksa uyanamaz. Pico: `lightsleep` gibi uyur, sonra yeniden başlar.¦ESP32: wakes up by time or by a pin. ESP8266: GPIO16 must be joined with RST, or it cannot wake up. Pico: sleeps like `lightsleep` and then restarts.»
+see: machine.lightsleep machine.reset_cause RTC
+# machine.lightsleep
+«Çipi hafif uykuya geçirir; uyanınca program kaldığı yerden sürer.¦Puts the chip into light sleep; after waking up the program goes on where it was.»
+use: machine.lightsleep(ms)
+param: ms = «en çok kaç milisaniye uyuyacağı¦how many milliseconds to sleep at most»
+code:
+import machine
+import time
+count = 1
+for i in range(3):
+    print("awake", count)
+    count += 1
+    time.sleep_ms(20)  # let the text leave the board
+    machine.lightsleep(300)
+print("still knows the count:", count)  # still knows the count: 4
+:end
+trap: «Uyurken USB durabilir ve seri monitör kopmuş görünebilir. Programı bitene kadar `time.sleep_ms` ile dene.¦USB may stop during sleep, and the serial monitor may look disconnected. Try your program with `time.sleep_ms` until it is finished.»
+trap: «Süre dolmadan da uyanabilir. Ne kadar uyuduğun önemliyse saate bak.¦It may wake up before the time is over. Look at the clock if the length matters.»
+see: machine.deepsleep time.sleep_ms
+# WDT
+«Bekçi köpeğini başlatır: süresinde beslenmezse kart yeniden başlar.¦Starts the watchdog: unless it is fed in time, the board restarts.»
+use: WDT(timeout=ms)
+param: timeout = «milisaniye; Pico'da en çok 8388¦milliseconds; at most 8388 on a Pico»
+gives: «Bekçi köpeği nesnesi¦The watchdog object»
+code:
+from machine import WDT
+import time
+dog = WDT(timeout=5000)
+for i in range(4):
+    print("working", i)
+    time.sleep_ms(300)
+    dog.feed()
+while True:  # it cannot be stopped, so go on feeding
+    dog.feed()
+    time.sleep_ms(500)
+:end
+trap: «Bir kez başlayınca durdurulamaz ve süresi değiştirilemez. Programı durdurursan kart birkaç saniye sonra yeniden başlar.¦Once started it cannot be stopped and its time cannot be changed. If you stop the program, the board restarts a few seconds later.»
+trap: «Beslemeyi `Timer` içinden yapma: ana döngü takılsa bile beslenir ve bekçinin anlamı kalmaz.¦Do not feed it from a `Timer`: it would be fed even when the main loop hangs, and the watchdog would be useless.»
+boards: «ESP8266'da süre seçilemez: `WDT()` yaz.¦The time cannot be chosen on the ESP8266: write `WDT()`.»
+see: WDT.feed machine.reset_cause
+lesson: 14-12-faults
+# WDT.feed
+«Bekçi köpeğini besler; süre baştan başlar.¦Feeds the watchdog; its time starts again.»
+use: dog.feed()
+code:
+from machine import WDT
+import time
+dog = WDT(timeout=4000)
+def measure():
+    time.sleep_ms(100)
+    return True
+while True:
+    if measure():  # feed only when the work was done
+        dog.feed()
+        print("fed")
+    time.sleep(1)
+:end
+trap: «Uzun süren bir işten önce ve sonra besle; ağ isteği tek başına süreyi aşabilir.¦Feed it before and after a long job; a single network request can take longer than the limit.»
+see: WDT
+lesson: 14-12-faults

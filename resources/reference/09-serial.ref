@@ -1,0 +1,537 @@
+group: «Seri port¦Serial port»
+---
+# Serial
+«Kart ile bilgisayarın (ya da başka bir cihazın) konuştuğu seri port.¦The serial port through which the board talks to the computer or another device.»
+use: Serial.begin(speed)
+use: Serial1.begin(speed)
+code:
+void setup() {
+  Serial.begin(9600);
+  Serial.println("Hello");  // Hello
+}
+
+void loop() {
+}
+:end
+trap: «Uno ve Nano'da `Serial` 0 ve 1 numaralı pinleri kullanır. Bu pinlere başka bir şey bağlarsan yükleme ve yazışma bozulur.¦On Uno and Nano, `Serial` uses pins 0 and 1. If you connect anything else to them, uploading and talking fail.»
+trap: «Seri monitörün hızı `Serial.begin` ile aynı olmalıdır; değilse anlamsız karakterler görürsün.¦The serial monitor must run at the speed given in `Serial.begin`; otherwise you see garbage.»
+boards: «Mega'da `Serial1`-`Serial3`, Leonardo'da `Serial1`, ESP32'de `Serial1` ve `Serial2` de vardır.¦The Mega also has `Serial1`-`Serial3`, the Leonardo `Serial1`, the ESP32 `Serial1` and `Serial2`.»
+see: Serial.begin Serial.println Serial.read Stream
+lesson: 01-04-serial
+# Serial.begin
+«Seri portu verilen hızda açar.¦Opens the serial port at the given speed.»
+use: Serial.begin(speed)
+use: Serial.begin(speed, config)
+param: speed = «baud, yani saniyedeki bit sayısı: 9600, 115200...¦baud, the number of bits per second: 9600, 115200...»
+param: config = «veri biçimi; olağan `SERIAL_8N1` (8 bit, eşlik yok, 1 durma biti)¦data format; default `SERIAL_8N1` (8 bits, no parity, 1 stop bit)»
+code:
+void setup() {
+  Serial.begin(115200);
+  Serial.println("ready");  // ready
+}
+
+void loop() {
+}
+:end
+trap: «`setup` içinde bir kez çağrılır. Unutursan hata mesajı almazsın ama hiçbir şey yazılmaz.¦Call it once in `setup`. If you forget it, there is no error message, but nothing is printed.»
+trap: «9600 baud saniyede yalnız 960 karakterdir. Çok yazdıran bir programda `loop` yavaşlar; 115200 kullan.¦9600 baud are only 960 characters per second. A program that prints a lot slows its `loop` down; use 115200.»
+boards: «ESP32'de pinler de seçilir: `Serial2.begin(9600, SERIAL_8N1, rx, tx)`. Leonardo gibi kendi USB'si olan çiplerde yazılan hızın önemi yoktur.¦On ESP32 you can choose the pins: `Serial2.begin(9600, SERIAL_8N1, rx, tx)`. On chips with their own USB, such as the Leonardo, the speed does not matter.»
+see: Serial.end Serial.println if(Serial)
+lesson: 01-04-serial
+# Serial.end
+«Seri portu kapatır; pinleri normal pin olarak kullanabilirsin.¦Closes the serial port, so that its pins can be used as normal pins.»
+use: Serial.end()
+code:
+void setup() {
+  Serial.begin(9600);
+  Serial.println("closing");  // closing
+  Serial.end();
+  pinMode(1, OUTPUT);
+}
+
+void loop() {
+  digitalWrite(1, !digitalRead(1));
+  delay(200);
+}
+:end
+trap: «Henüz okunmamış gelen veri silinir.¦Data that has arrived but was not read yet is lost.»
+see: Serial.begin Serial.flush
+# if(Serial)
+«Seri portun hazır olup olmadığına bakar.¦Checks whether the serial port is ready.»
+use: if (Serial) { ... }
+use: while (!Serial) { }
+gives: «USB'si çipin içinde olan kartlarda bilgisayar portu açtıysa `true`; Uno'da hep `true`¦On boards whose chip has its own USB, `true` when the computer has opened the port; always `true` on the Uno»
+code:
+void setup() {
+  Serial.begin(9600);
+  while (!Serial && millis() < 3000) {
+  }
+  Serial.println("started");  // started
+}
+
+void loop() {
+}
+:end
+trap: «`while (!Serial);` Leonardo gibi kartlarda bilgisayar yoksa sonsuza kadar bekler. Pille çalışacak programda süre sınırı koy.¦On boards such as the Leonardo, `while (!Serial);` waits for ever when there is no computer. Add a time limit when the program runs from a battery.»
+see: Serial.begin
+# Serial.print
+«Yazıyı ya da sayıyı seri porta yazar, satır sonu eklemez.¦Prints text or a number to the serial port without a line end.»
+use: Serial.print(value)
+use: Serial.print(value, format)
+param: value = «yazı, karakter ya da sayı¦text, character or number»
+param: format = «tam sayıda taban: `DEC`, `HEX`, `BIN`, `OCT`; kesirli sayıda virgülden sonraki basamak (olağan 2)¦for whole numbers the base: `DEC`, `HEX`, `BIN`, `OCT`; for fractions the number of decimals (default 2)»
+gives: «Gönderilen karakter sayısı¦The number of characters sent»
+code:
+void setup() {
+  Serial.begin(9600);
+  Serial.print("t = ");
+  Serial.print(23.456, 1);
+  Serial.println(" C");  // t = 23.5 C
+  Serial.println(200, HEX);  // C8
+  Serial.println('A' + 1);  // 66
+  Serial.println(char('A' + 1));  // B
+}
+
+void loop() {
+}
+:end
+trap: «`Serial.print("count = " + 5)` yazıyı ve sayıyı birleştirmez, yazının ortasından bir yer yazar. Ayrı ayrı yazdır.¦`Serial.print("count = " + 5)` does not join text and number but prints from the middle of the text. Print them one after the other.»
+trap: «Tırnak içindeki yazılar Uno'nun 2048 baytlık RAM'inde yer tutar. Uzun yazıları `F("...")` ile flash bellekte bırak.¦Texts in quotes take space in the 2048 bytes of RAM of the Uno. Leave long texts in flash with `F("...")`.»
+trap: «Uno'nun çıkış kuyruğu 64 bayttır. Dolunca `print` boşalana kadar bekler ve programı yavaşlatır.¦The output queue of the Uno has 64 bytes. When it is full, `print` waits and slows the program down.»
+see: Serial.println Serial.write Serial.printf F HEX
+lesson: 01-04-serial
+# Serial.println
+«Yazıyı ya da sayıyı seri porta yazar ve satırı bitirir.¦Prints text or a number to the serial port and ends the line.»
+use: Serial.println(value)
+use: Serial.println(value, format)
+use: Serial.println()
+param: value = «yazı, karakter ya da sayı¦text, character or number»
+param: format = «`Serial.print` ile aynı¦as in `Serial.print`»
+gives: «Gönderilen karakter sayısı, satır sonu dahil¦The number of characters sent, line end included»
+code:
+void setup() {
+  Serial.begin(9600);
+  Serial.println(42);  // 42
+  Serial.println(3.14159, 3);  // 3.142
+  Serial.println(10, BIN);  // 1010
+  Serial.println(true);  // 1
+}
+
+void loop() {
+}
+:end
+trap: «Satır sonu iki karakterdir: `\r\n`. Yazıyı okuyan program yalnız `\n` bekliyorsa satırın sonunda bir `\r` kalır.¦The line end is two characters: `\r\n`. A program that expects only `\n` is left with a `\r` at the end of the line.»
+trap: «`BIN` baştaki sıfırları yazmaz: 5 için `00000101` değil `101` görürsün.¦`BIN` leaves out leading zeros: for 5 you see `101`, not `00000101`.»
+trap: «4294967040'tan büyük `float` için Uno `ovf` yazar.¦For a `float` above 4294967040 the Uno prints `ovf`.»
+see: Serial.print Serial.printf
+lesson: 01-04-serial
+# Serial.printf
+«Birkaç değeri tek bir kalıba yerleştirip yazar.¦Prints several values with one pattern.»
+use: Serial.printf(pattern, value, ...)
+param: pattern = «içinde yer tutucular olan yazı: `%d` tam sayı, `%u` işaretsiz, `%.2f` kesirli, `%s` yazı, `%x` on altılık¦text with placeholders: `%d` whole number, `%u` unsigned, `%.2f` fraction, `%s` text, `%x` hexadecimal»
+param: value = «her yer tutucu için bir değer¦one value for each placeholder»
+gives: «Gönderilen karakter sayısı¦The number of characters sent»
+code:
+void setup() {
+  Serial.begin(115200);
+  int pin = 4;
+  float volts = 3.287;
+  Serial.printf("pin %d: %.2f V\n", pin, volts);
+  Serial.printf("%02d:%02d\n", 9, 5);
+}
+
+void loop() {
+}
+:end
+trap: «Uno, Nano ve Mega'da **yoktur**. Orada `snprintf` ile bir diziye yaz, sonra `Serial.print` kullan.¦**Not available** on Uno, Nano and Mega. Write into an array with `snprintf` there and use `Serial.print`.»
+trap: «Satır sonu eklemez; `\n` yaz.¦It adds no line end; write `\n`.»
+trap: «`String` doğrudan verilmez: `%s` için `text.c_str()` yaz.¦A `String` cannot be given directly: write `text.c_str()` for `%s`.»
+boards: «ESP32, ESP8266, Pico ve Teensy.¦ESP32, ESP8266, Pico and Teensy.»
+see: snprintf Serial.print String.c_str
+# Serial.write
+«Seri porta sayının yazısını değil, baytın kendisini gönderir.¦Sends the byte itself to the serial port, not the number as text.»
+use: Serial.write(byte)
+use: Serial.write(text)
+use: Serial.write(array, length)
+param: byte = «0-255¦0-255»
+param: text = «karakter dizisi¦characters in quotes»
+param: array = «gönderilecek baytlar¦bytes to send»
+param: length = «kaç bayt¦how many bytes»
+gives: «Gönderilen bayt sayısı¦The number of bytes sent»
+code:
+void setup() {
+  Serial.begin(9600);
+  Serial.write(65);
+  Serial.println();  // A
+  Serial.println(65);  // 65
+  byte packet[] = {72, 105};
+  Serial.write(packet, sizeof(packet));
+}
+
+void loop() {
+}
+:end
+trap: «`Serial.write(65)` `A` gönderir, `Serial.print(65)` ise `6` ve `5` karakterlerini. Cihazlara veri paketi göndermek için `write` gerekir.¦`Serial.write(65)` sends `A`; `Serial.print(65)` sends the characters `6` and `5`. Data packets for devices need `write`.»
+trap: «`Serial.write(1000)` yalnız alt baytı (232) gönderir. Büyük sayıyı `highByte` ve `lowByte` ile böl.¦`Serial.write(1000)` sends only the low byte (232). Split large numbers with `highByte` and `lowByte`.»
+see: Serial.print highByte lowByte
+lesson: 05-01-serial-line
+# Serial.available
+«Gelip bekleyen, henüz okunmamış bayt sayısını verir.¦Gives the number of bytes that have arrived and wait to be read.»
+use: Serial.available()
+gives: «Bayt sayısı (`int`); Uno'da en çok 63¦The number of bytes (`int`); 63 at most on the Uno»
+code:
+void setup() {
+  Serial.begin(9600);
+}
+
+void loop() {
+  while (Serial.available() > 0) {
+    char c = Serial.read();
+    Serial.print(c);
+  }
+}
+:end
+trap: «`available() > 0` bütün mesajın geldiği anlamına gelmez. 9600 baud'da her karakter yaklaşık 1 ms sürer; satır sonunu (`\n`) bekle.¦`available() > 0` does not mean that the whole message is there. At 9600 baud each character takes about 1 ms; wait for the line end (`\n`).»
+trap: «Kuyruk Uno'da 64 bayttır. `delay` yüzünden okumaya geç kalırsan fazlası sessizce kaybolur.¦The queue of the Uno has 64 bytes. If a `delay` keeps you from reading, the rest is lost without a message.»
+boards: «ESP32 ve ESP8266'da gelen kuyruğu 256 bayttır.¦On ESP32 and ESP8266 the input queue has 256 bytes.»
+see: Serial.read Serial.readStringUntil
+lesson: 05-01-serial-line
+# Serial.read
+«Bekleyen baytlardan birini okur ve kuyruktan alır.¦Reads one of the waiting bytes and takes it out of the queue.»
+use: Serial.read()
+gives: «Bayt, 0-255 (`int`); bekleyen yoksa -1¦The byte, 0-255 (`int`); -1 when nothing waits»
+code:
+void setup() {
+  Serial.begin(9600);
+  pinMode(LED_BUILTIN, OUTPUT);
+}
+
+void loop() {
+  int c = Serial.read();
+  if (c < 0) return;
+  digitalWrite(LED_BUILTIN, c == '4');
+  Serial.println(char(c));
+}
+:end
+trap: «`5` yazıp gönderirsen 5 değil 53 gelir, çünkü gelen rakamın karakter kodudur. `c - '0'` ile sayıya çevir ya da `Serial.parseInt()` kullan.¦When you send `5`, you get 53, not 5, because the code of the character arrives. Convert it with `c - '0'` or use `Serial.parseInt()`.»
+trap: «-1'i sınayacaksan sonucu `int` içinde tut. ESP32 ve Pico'da `char` işaretsizdir ve `c == -1` hiç doğru olmaz.¦Keep the result in an `int` when you test for -1. On ESP32 and Pico `char` is unsigned and `c == -1` is never true.»
+trap: «Seri monitör yazdığının sonuna satır sonu da ekler: `a` gönderince `\n` da gelir.¦The serial monitor adds a line end: after `a` a `\n` arrives too.»
+see: Serial.available Serial.peek Serial.parseInt
+lesson: 05-01-serial-line
+# Serial.peek
+«Sıradaki baytı kuyruktan almadan gösterir.¦Shows the next byte without taking it out of the queue.»
+use: Serial.peek()
+gives: «Bayt, 0-255 (`int`); bekleyen yoksa -1¦The byte, 0-255 (`int`); -1 when nothing waits»
+code:
+void setup() {
+  Serial.begin(9600);
+}
+
+void loop() {
+  if (!Serial.available()) return;
+  if (isDigit(Serial.peek())) {
+    Serial.print("number ");
+    Serial.println(Serial.parseInt());
+  } else {
+    Serial.read();
+  }
+}
+:end
+trap: «Arka arkaya çağırırsan hep aynı baytı görürsün. İlerlemek için `Serial.read()` gerekir.¦Called again and again, it shows the same byte. You need `Serial.read()` to go on.»
+see: Serial.read Serial.available
+# Serial.parseInt
+«Gelen karakterlerin içindeki ilk tam sayıyı bulur ve sayı olarak verir.¦Finds the first whole number in the incoming characters and gives it as a number.»
+use: Serial.parseInt()
+use: Serial.parseInt(lookahead, ignore)
+param: lookahead = «`SKIP_ALL` (olağan): sayıya kadar her şeyi atlar, `SKIP_WHITESPACE`: yalnız boşlukları, `SKIP_NONE`: hiçbir şeyi¦`SKIP_ALL` (default): skips everything before the number, `SKIP_WHITESPACE`: only spaces, `SKIP_NONE`: nothing»
+param: ignore = «sayının içinde atlanacak karakter, örneğin `','`¦character to ignore inside the number, for example `','`»
+gives: «Sayı (`long`); sayı gelmezse 1 saniye sonra 0¦The number (`long`); 0 after 1 second without a number»
+code:
+void setup() {
+  Serial.begin(9600);
+}
+
+void loop() {
+  if (Serial.available() == 0) return;
+  long a = Serial.parseInt();
+  long b = Serial.parseInt();
+  Serial.println(a + b);
+  while (Serial.available()) Serial.read();
+}
+:end
+trap: «0, “0 geldi” ya da “hiç sayı gelmedi” demek olabilir; ayırt edemezsin. Gerekiyorsa satırı okuyup `strtol` ile çevir.¦0 can mean “a 0 arrived” or “no number arrived”; you cannot tell. If it matters, read the line and convert it with `strtol`.»
+trap: «Satır sonu kuyrukta kalır. Bir sonraki `parseInt` onu görür, 1 saniye bekler ve 0 verir. Kalanı oku ve at.¦The line end stays in the queue. The next `parseInt` sees it, waits 1 second and gives 0. Read the rest and throw it away.»
+see: Serial.parseFloat Serial.setTimeout strtol
+# Serial.parseFloat
+«Gelen karakterlerin içindeki ilk kesirli sayıyı bulur ve verir.¦Finds the first number with a fraction in the incoming characters and gives it.»
+use: Serial.parseFloat()
+use: Serial.parseFloat(lookahead, ignore)
+param: lookahead = «`Serial.parseInt` ile aynı¦as in `Serial.parseInt`»
+param: ignore = «sayının içinde atlanacak karakter¦character to ignore inside the number»
+gives: «Sayı (`float`); sayı gelmezse 1 saniye sonra 0¦The number (`float`); 0 after 1 second without a number»
+code:
+void setup() {
+  Serial.begin(9600);
+}
+
+void loop() {
+  if (Serial.available() == 0) return;
+  float x = Serial.parseFloat();
+  Serial.println(x * 2);
+  while (Serial.available()) Serial.read();
+}
+:end
+trap: «Kesir ayracı nokta olmalıdır. `3,5` yazılırsa 3 okunur, 5 kuyrukta kalır.¦The decimal sign must be a point. From `3,5` it reads 3 and leaves the 5 in the queue.»
+trap: «Çok basamaklı sayı bozulur: AVR'de rakamların tümü (nokta sayılmadan) 2147483647'yi geçmemelidir. `3.14159265358` yanlış okunur.¦Numbers with many digits go wrong: on AVR all digits together, without the point, must not exceed 2147483647. `3.14159265358` is read wrongly.»
+see: Serial.parseInt Serial.setTimeout atof
+# Serial.readString
+«Gelen her şeyi, 1 saniye boyunca yeni karakter gelmeyene kadar `String` olarak okur.¦Reads everything that arrives into a `String`, until no new character comes for 1 second.»
+use: Serial.readString()
+gives: «Okunan yazı (`String`)¦The text (`String`)»
+code:
+void setup() {
+  Serial.begin(9600);
+  Serial.setTimeout(50);
+}
+
+void loop() {
+  if (Serial.available() == 0) return;
+  String text = Serial.readString();
+  text.trim();
+  Serial.println(text);
+}
+:end
+trap: «Son karakterden sonra 1 saniye boş bekler, `loop` o sırada durur. Satır satır konuşuyorsan `readStringUntil('\n')` kullan.¦After the last character it waits a whole second, and `loop` stands still. Use `readStringUntil('\n')` for messages in lines.»
+trap: «Yazının sonunda satır sonu da gelir: `text == "on"` bu yüzden tutmaz. Önce `text.trim()` çağır.¦The line end is part of the text, so `text == "on"` fails. Call `text.trim()` first.»
+see: Serial.readStringUntil String.trim Serial.setTimeout
+# Serial.readStringUntil
+«Verilen karaktere kadar gelen yazıyı `String` olarak okur.¦Reads the text up to a given character into a `String`.»
+use: Serial.readStringUntil(end)
+param: end = «durulacak karakter, çoğunlukla `'\n'`; sonuca girmez¦character to stop at, mostly `'\n'`; it is not part of the result»
+gives: «Okunan yazı (`String`); süre dolarsa o ana kadar gelen¦The text (`String`); after the timeout, what has arrived so far»
+code:
+void setup() {
+  Serial.begin(9600);
+}
+
+void loop() {
+  if (Serial.available() == 0) return;
+  String line = Serial.readStringUntil('\n');
+  line.trim();
+  Serial.println(line);
+}
+:end
+trap: «Karşı taraf satırı `\r\n` ile bitiriyorsa sonda görünmeyen bir `\r` kalır ve karşılaştırma tutmaz. `trim()` onu temizler.¦When the other side ends lines with `\r\n`, an invisible `\r` stays at the end and comparisons fail. `trim()` removes it.»
+trap: «Karakter gelmezse 1 saniye bekler. Önce `Serial.available()` ile bak.¦It waits 1 second when nothing arrives. Check `Serial.available()` first.»
+see: Serial.readString Serial.readBytesUntil String.trim
+# Serial.readBytes
+«Verilen sayıda baytı bir diziye okur.¦Reads a given number of bytes into an array.»
+use: Serial.readBytes(buffer, length)
+param: buffer = «baytların yazılacağı dizi (`char` ya da `byte`)¦array for the bytes (`char` or `byte`)»
+param: length = «kaç bayt okunacak¦how many bytes to read»
+gives: «Gerçekten okunan bayt sayısı; süre dolarsa daha az¦The number of bytes really read; less after the timeout»
+code:
+char buffer[5];
+
+void setup() {
+  Serial.begin(9600);
+}
+
+void loop() {
+  if (Serial.available() < 4) return;
+  size_t n = Serial.readBytes(buffer, 4);
+  buffer[n] = '\0';
+  Serial.println(buffer);
+}
+:end
+trap: «Sona 0 koymaz. Diziyi yazı olarak kullanacaksan bir yer fazla ayır ve `buffer[n] = '\0'` yaz.¦It does not add the final 0. To use the array as text, make it one place larger and write `buffer[n] = '\0'`.»
+trap: «`length` dizinin boyunu geçerse komşu değişkenler ezilir. `sizeof(buffer) - 1` kullan.¦If `length` is larger than the array, other variables are overwritten. Use `sizeof(buffer) - 1`.»
+see: Serial.readBytesUntil Serial.setTimeout sizeof
+# Serial.readBytesUntil
+«Verilen karaktere kadar gelen baytları bir diziye okur.¦Reads bytes into an array up to a given character.»
+use: Serial.readBytesUntil(end, buffer, length)
+param: end = «durulacak karakter; diziye yazılmaz¦character to stop at; it is not stored»
+param: buffer = «baytların yazılacağı dizi¦array for the bytes»
+param: length = «en çok kaç bayt¦largest number of bytes»
+gives: «Diziye yazılan bayt sayısı¦The number of bytes stored»
+code:
+char line[20];
+
+void setup() {
+  Serial.begin(9600);
+}
+
+void loop() {
+  if (Serial.available() == 0) return;
+  size_t n = Serial.readBytesUntil('\n', line, sizeof(line) - 1);
+  line[n] = '\0';
+  Serial.println(line);
+}
+:end
+trap: «Sona 0 koymaz; `line[n] = '\0'` satırını unutursan arkasından eski harfler de yazılır.¦It does not add the final 0; without `line[n] = '\0'` old characters are printed after the new ones.»
+trap: «Satır diziden uzunsa kalanı kuyrukta durur ve bir sonraki okumada gelir.¦When the line is longer than the array, the rest stays in the queue and comes with the next call.»
+see: Serial.readBytes Serial.readStringUntil
+# Serial.find
+«Gelen karakterlerin içinde bir yazıyı arar.¦Searches the incoming characters for a text.»
+use: Serial.find(target)
+param: target = «aranan yazı¦text to look for»
+gives: «Bulunduysa `true`, süre dolduysa `false`¦`true` when found, `false` after the timeout»
+code:
+char key[] = "7 ";
+
+void setup() {
+  Serial.begin(9600);
+}
+
+void loop() {
+  if (Serial.available() == 0) return;
+  if (Serial.find(key)) Serial.println(Serial.parseFloat());
+}
+:end
+trap: «Arananın kendisi ve ondan önce gelen her şey kuyruktan silinir; geri okuyamazsın.¦The text itself and everything before it are taken out of the queue; you cannot read them again.»
+trap: «AVR'de `Serial.find("OK")` uyarı verir, çünkü değiştirilebilir bir dizi ister. Yazıyı `char key[] = "OK";` diye tanımla.¦On AVR, `Serial.find("OK")` gives a warning, because the function wants an array that may change. Define the text as `char key[] = "OK";`.»
+see: Serial.findUntil Serial.parseInt Serial.setTimeout
+# Serial.findUntil
+«Bir yazıyı arar; bitiş yazısı önce gelirse vazgeçer.¦Searches for a text, but gives up when an end text comes first.»
+use: Serial.findUntil(target, end)
+param: target = «aranan yazı¦text to look for»
+param: end = «aramayı bitiren yazı¦text that ends the search»
+gives: «Aranan bulunduysa `true`; bitiş geldiyse ya da süre dolduysa `false`¦`true` when the target was found; `false` when the end came or time ran out»
+code:
+char key[] = "on";
+char end[] = "\n";
+void setup() {
+  Serial.begin(9600);
+}
+void loop() {
+  if (Serial.available() == 0) return;
+  bool found = Serial.findUntil(key, end);
+  Serial.println(found ? "on" : "not in this line");
+}
+:end
+trap: «`Serial.find` sonraki satırlara da taşar. Aramayı tek satırda tutmak için bitiş olarak `"\n"` ver.¦`Serial.find` runs on into the next lines. Give `"\n"` as the end to stay within one line.»
+see: Serial.find Serial.setTimeout
+# Serial.setTimeout
+«Bekleyen okuma komutlarının en çok ne kadar bekleyeceğini ayarlar.¦Sets how long the reading commands wait at most.»
+use: Serial.setTimeout(ms)
+param: ms = «milisaniye; olağan 1000¦milliseconds; default 1000»
+code:
+void setup() {
+  Serial.begin(9600);
+  Serial.setTimeout(20);
+  unsigned long start = millis();
+  Serial.parseInt();
+  Serial.println(millis() - start < 30 ? "fast" : "slow");  // fast
+}
+
+void loop() {
+}
+:end
+trap: «Süre bütün mesaj için değil, **her karakter** için yeniden başlar.¦The time starts again for **every character**, not for the whole message.»
+trap: «`read`, `peek` ve `available` zaten beklemez; onlara etkisi yoktur.¦`read`, `peek` and `available` never wait, so it has no effect on them.»
+see: Serial.getTimeout Serial.readString Serial.parseInt
+# Serial.getTimeout
+«Okuma komutlarının bekleme süresini verir.¦Gives the waiting time of the reading commands.»
+use: Serial.getTimeout()
+gives: «Milisaniye (`unsigned long`)¦Milliseconds (`unsigned long`)»
+code:
+void setup() {
+  Serial.begin(9600);
+  Serial.println(Serial.getTimeout());  // 1000
+}
+
+void loop() {
+}
+:end
+see: Serial.setTimeout
+# Serial.flush
+«Yazılan her karakterin gerçekten gönderilmesini bekler.¦Waits until every printed character has really been sent.»
+use: Serial.flush()
+code:
+void setup() {
+  Serial.begin(9600);
+  unsigned long start = micros();
+  Serial.println("12345678");  // 12345678
+  Serial.flush();
+  Serial.println(micros() - start > 9000 ? "sent" : "waiting");  // sent
+}
+
+void loop() {
+}
+:end
+trap: «Gelen veriyi **silmez**. Onun için `while (Serial.available()) Serial.read();` yaz.¦It does **not** clear the incoming data. Write `while (Serial.available()) Serial.read();` for that.»
+trap: «Kartı uyutmadan ya da portu kapatmadan önce gereklidir; başka yerde programı yalnız yavaşlatır.¦You need it before sleep or before you close the port; elsewhere it only slows the program down.»
+see: Serial.available Serial.availableForWrite
+# Serial.availableForWrite
+«Çıkış kuyruğunda kaç baytlık yer olduğunu verir.¦Gives the number of bytes that still fit into the output queue.»
+use: Serial.availableForWrite()
+gives: «Bayt sayısı; Uno'da boş kuyruk için 63¦The number of bytes; 63 on the Uno when the queue is empty»
+code:
+void setup() {
+  Serial.begin(9600);
+  int space = Serial.availableForWrite();
+  Serial.println(space);  // 63
+}
+
+void loop() {
+  if (Serial.availableForWrite() > 20) Serial.println("no waiting");
+  delay(200);
+}
+:end
+trap: «Yer olduğunda yazdırırsan `Serial.print` hiç beklemez. Hızlı bir `loop` için bu denetimi kullan.¦If you print only when there is space, `Serial.print` never waits. Use this check to keep `loop` fast.»
+see: Serial.flush Serial.print
+# serialEvent
+«Seri portta bekleyen veri varsa her `loop` turundan sonra çağrılan, senin yazdığın fonksiyon.¦A function you write; it is called after each turn of `loop` when serial data is waiting.»
+use: void serialEvent() { ... }
+code:
+int bytes = 0;
+
+void serialEvent() {
+  while (Serial.available()) {
+    Serial.read();
+    bytes++;
+  }
+}
+void setup() {
+  Serial.begin(9600);
+}
+void loop() {
+  Serial.println(bytes);
+  delay(500);
+}
+:end
+trap: «Kesme değildir: `loop` içinde `delay` varsa o bitene kadar çağrılmaz.¦It is not an interrupt: while a `delay` in `loop` runs, it is not called.»
+boards: «Leonardo ve Micro'da USB portu için çağrılmaz. `loop` başında `Serial.available()` ile bakmak her kartta çalışır.¦On Leonardo and Micro it is not called for the USB port. Checking `Serial.available()` in `loop` works on every board.»
+see: Serial.available loop
+# SoftwareSerial
+«Uno ve Nano'da başka iki pini ikinci bir seri port yapar.¦On Uno and Nano, turns two other pins into a second serial port.»
+use: SoftwareSerial name(rx, tx)
+use: SoftwareSerial name(rx, tx, inverted)
+use: name.begin(speed)
+use: name.listen()
+use: name.isListening()
+use: name.overflow()
+param: rx = «veri alan pin¦pin that receives»
+param: tx = «veri gönderen pin¦pin that sends»
+param: inverted = «`true`: hat boştayken 0 volttur (ters çevrilmiş RS-232 düzeyi gibi); yazmazsan `false`¦`true`: the resting line is at 0 volts (as with inverted RS-232 levels); `false` if left out»
+code:
+#include <SoftwareSerial.h>
+SoftwareSerial device(4, 5);
+
+void setup() {
+  Serial.begin(9600);
+  device.begin(9600);
+  device.println("hello");
+}
+
+void loop() {
+  if (device.available()) Serial.write(device.read());
+  if (Serial.available()) device.write(Serial.read());
+}
+:end
+trap: «Teller çapraz bağlanır: senin `rx` pinin karşının TX ucuna gider. GND'ler de birleşmelidir.¦The wires cross: your `rx` pin goes to TX of the other side. The grounds must be connected too.»
+trap: «Her bayt sırasında kesmeler kapanır: `millis()` ve servo titreyebilir, yüksek hızlarda harf kaybolabilir. 9600 baud güvenli bir seçimdir.¦Interrupts are off during every byte: `millis()` and servos can jitter, and characters may get lost at high speeds. 9600 baud is a safe choice.»
+trap: «İki tanesi varsa aynı anda yalnız biri dinler; seçmek için `name.listen()` çağır, `name.isListening()` hangisi olduğunu söyler. Başkasına geçince bekleyen harfler silinir.¦With two of them, only one listens at a time; call `name.listen()` to choose, `name.isListening()` tells which one it is. Changing over throws away the letters that were waiting.»
+trap: «Kuyruk 63 harf alır (64 kutunun biri hep boş kalır). Dolunca gelen harf atılır; `name.overflow()` bunu bir kez `true` ile bildirir.¦The queue takes 63 letters (one of its 64 boxes always stays empty). When it is full, new ones are dropped; `name.overflow()` reports it once with `true`.»
+boards: «Mega, Leonardo ve ESP32'de donanım portları (`Serial1`...) daha iyidir. `rx`, Mega'da yalnız 10-13, 50-53 ve A8-A15; Leonardo'da yalnız 8-11 ve 14-16 olabilir.¦On Mega, Leonardo and ESP32 the hardware ports (`Serial1`...) are better. On a Mega `rx` can only be 10-13, 50-53 or A8-A15, on a Leonardo only 8-11 or 14-16.»
+see: Serial Serial.begin Serial.available

@@ -1,0 +1,246 @@
+track: electronics
+title: «Koruma: ters tel, fazla akım, fazla gerilim¦Protection: reversed wires, too much current, too much voltage»
+goal: «Devreni dört yaygın kazaya karşı koruyabilir, her tehlike için doğru parçayı seçebilir ve değerini hesaplayabilirsin.¦You can protect your circuit against four common accidents, choose the right part for each danger and work out its value.»
+minutes: 18
+words: «Sigorta¦Fuse» = «Akım fazla olunca yolu açan parça¦A part that opens the path when the current is too large»; «Diyot¦Diode» = «Akımı yalnız bir yönde geçiren parça¦A part that lets current pass in one direction only»; TVS = «Gerilim sınırı aşınca birden iletip fazlasını GND'ye akıtan diyot¦A diode that suddenly conducts when the voltage goes over a limit and sends the excess to GND»; «Ters kutup¦Reverse polarity» = «Artı ile eksinin yer değiştirmesi¦Plus and minus swapped»
+---
+«Bir evde sigorta, paratoner ve kapı kilidi vardır. Üçü de korur ama hiçbiri öbürünün işini yapmaz: kilit yıldırımı durdurmaz. Devrede de **her tehlikenin kendi bekçisi** vardır.¦A house has fuses, a lightning rod and a door lock. All three protect, but none can do the work of another: a lock does not stop lightning. In a circuit too **every danger has its own guard**.»
+
+:::svg
+<svg viewBox="0 0 760 214">
+<g fill="var(--side)" stroke="var(--good)" stroke-width="2.5"><rect x="8" y="50" width="124" height="62" rx="9"/><rect x="164" y="50" width="124" height="62" rx="9"/><rect x="320" y="50" width="124" height="62" rx="9"/><rect x="628" y="50" width="124" height="62" rx="9"/></g><rect x="476" y="42" width="120" height="78" rx="10" fill="var(--on)" stroke="var(--accent)" stroke-width="2.5"/>
+<g fill="var(--ink)" font-size="15" font-weight="600" text-anchor="middle"><text x="70" y="78">«bekçi¦guard»</text><text x="226" y="78">«tek yönlü kapı¦one-way door»</text><text x="382" y="78">«taşma savağı¦overflow»</text><text x="536" y="87">«kartın¦your board»</text><text x="690" y="78">«dar boru¦narrow pipe»</text></g>
+<g fill="var(--good)" font-size="14" text-anchor="middle"><text x="70" y="99">«sigorta¦fuse»</text><text x="226" y="99">«diyot, MOSFET¦diode, MOSFET»</text><text x="382" y="99">TVS</text><text x="690" y="99">«seri direnç¦series resistor»</text></g>
+<g stroke="var(--dim)" stroke-width="2.5" fill="none"><path d="M136 81H158M151 75l7 6-7 6"/><path d="M292 81H314M307 75l7 6-7 6"/><path d="M448 81H470M463 75l7 6-7 6"/><path d="M624 81H602M609 75l-7 6 7 6"/><path d="M382 116V138M375 131l7 7 7-7"/></g>
+<g fill="var(--bad)" font-size="14" text-anchor="middle"><text x="70" y="164">«çok akım,¦too much current,»</text><text x="70" y="182">«kısa devre¦short circuit»</text><text x="226" y="164">«ters takılan¦reversed»</text><text x="226" y="182">«tel ya da pil¦wire or battery»</text><text x="382" y="164">«gerilim¦voltage»</text><text x="382" y="182">«sıçraması¦spike»</text><text x="690" y="164">«pine gelen¦foreign voltage»</text><text x="690" y="182">«yabancı gerilim¦at a pin»</text></g>
+<text x="70" y="28" text-anchor="middle" fill="var(--dim)" font-size="14">«besleme girişi¦supply input»</text><text x="690" y="28" text-anchor="middle" fill="var(--dim)" font-size="14">«dışarıya giden tel¦wire to the outside»</text><text x="536" y="164" text-anchor="middle" fill="var(--dim)" font-size="14">«korunan¦protected»</text>
+</svg>
+:::
+
+## «Parçadan önce alışkanlık¦Habits come before parts»
+- «Kendi devrelerinde **artıya kırmızı, eksiye (GND) siyah** tel kullan. Rengi karışık bir devrede en iyi mühendis bile yanılır.¦In your own circuits use **red wire for plus and black for minus (GND)**. In a circuit with mixed colours even the best engineer gets it wrong.»
+- «Kabloyu **besleme kapalıyken** tak. Vermeden önce artı ile eksiyi [ölçü aletiyle](lesson:03-03-breadboard-meter) kontrol et.¦Connect wires **while the power is off**. Before you switch on, check plus and minus [with a meter](lesson:03-03-breadboard-meter).»
+- «Ters takılamayan konnektör, en ucuz korumadır.¦A connector that cannot be plugged in the wrong way round is the cheapest protection.»
+- «Yeni bir devreye ilk elektriği, akımı sınırlanabilen bir kaynaktan ver. Hata varsa duman değil, düşük bir gerilim görürsün.¦Give a new circuit its first power from a supply with an adjustable current limit. If there is a mistake you see a low voltage instead of smoke.»
+
+## «Tek yönlü kapı¦The one-way door»
+«Diyot, akımı yalnız okun yönünde geçirir. Beslemeye art arda bir diyot koyarsan ters takılan pil **hiçbir şey yapmaz**: kart çalışmaz ama bozulmaz da.¦A diode lets current pass only in the direction of its arrow. Put one in series with the supply, and a reversed battery **does nothing**: the board does not work, but it is not damaged either.»
+
+:::svg
+<svg viewBox="0 0 760 214">
+<g font-size="16" font-weight="600" text-anchor="middle"><text x="185" y="22" fill="var(--good)">«pil doğru¦battery right»</text><text x="575" y="22" fill="var(--bad)">«pil ters¦battery reversed»</text></g>
+<g fill="var(--side)" stroke="var(--line)" stroke-width="2"><rect x="20" y="86" width="84" height="66" rx="8"/><rect x="262" y="86" width="96" height="66" rx="8"/><rect x="410" y="86" width="84" height="66" rx="8"/><rect x="652" y="86" width="96" height="66" rx="8"/></g>
+<g fill="var(--ink)" font-size="15" text-anchor="middle"><text x="62" y="125">«pil¦battery»</text><text x="310" y="125">«kart¦board»</text><text x="452" y="125">«pil¦battery»</text><text x="700" y="125">«kart¦board»</text></g>
+<g font-size="18" font-weight="600"><text x="42" y="74" text-anchor="middle" fill="var(--good)">+</text><text x="42" y="174" text-anchor="middle" fill="var(--ink)">−</text><text x="432" y="74" text-anchor="middle" fill="var(--ink)">−</text><text x="432" y="174" text-anchor="middle" fill="var(--bad)">+</text></g>
+<g stroke="var(--good)" stroke-width="3" fill="none"><path d="M62 82V52H156"/><path d="M196 52H310V78M303 71l7 7 7-7"/><path d="M310 156V194H62V160M55 167l7-7 7 7"/></g>
+<path d="M156 36V68L192 52Z" fill="var(--good)"/><path d="M194 36V68" stroke="var(--good)" stroke-width="4"/>
+<g stroke="var(--dim)" stroke-width="2" fill="none" stroke-dasharray="5 5"><path d="M452 82V52H546"/><path d="M586 52H700V82"/><path d="M700 156V194H452V156"/></g>
+<path d="M546 36V68L582 52Z" fill="var(--bad)"/><path d="M584 36V68" stroke="var(--bad)" stroke-width="4"/>
+<text x="575" y="86" text-anchor="middle" fill="var(--bad)" font-size="14">«kapı kapalı, akım yok¦door shut, no current»</text>
+</svg>
+:::
+
+«Bedeli var: diyot, gerilimin bir parçasını kendine alır. 12 voltluk kaynakta fark etmez; iki küçük pilde kartı erken susturur. Derin bölümde daha iyi bir kapı var.¦It has a price: the diode keeps a part of the voltage for itself. With a 12 volt supply you hardly notice; with two small batteries your board stops early. The in-depth part shows a better door.»
+
+## «Dene: yükü ayıran bekçi¦Try it: a guard that disconnects»
+«**A0** besleme gerilimidir (sürgünün sonu 20 V). **D13**, arkadaki 12 voltluk cihazı bağlayan anahtardır. Gerilim çok yükselir ya da düşerse program cihazı ayırır ve ancak iki saniye **sakin** geçince yeniden bağlar.¦**A0** is the supply voltage (the end of the slider is 20 V). **D13** is the switch that connects a 12 volt device behind it. If the voltage gets too high or too low, the program disconnects the device and connects it again only after two **quiet** seconds.»
+
+:::run A0
+const float TOO_HIGH = 14.0, TOO_LOW = 9.0;
+const unsigned long QUIET_MS = 2000;
+bool connected = false;
+unsigned long lastFault = 0;
+
+void setup() {
+  Serial.begin(9600);
+  pinMode(13, OUTPUT);
+}
+
+void loop() {
+  float volt = analogRead(A0) * 5.0 / 1023 * 4;    // «bölücü 30k + 10k: dörtte biri¦divider 30k + 10k: a quarter»
+  bool fault = volt > TOO_HIGH || volt < TOO_LOW;
+
+  if (fault) {                                     // «hemen ayır¦disconnect at once»
+    connected = false;
+    lastFault = millis();
+  } else if (millis() - lastFault >= QUIET_MS) {   // «yavaş bağla¦connect slowly»
+    connected = true;
+  }
+  digitalWrite(13, connected);
+
+  Serial.print(volt, 1);
+  Serial.print(F(" V  "));
+  Serial.println(fault ? F("«HATA, ayrildi¦FAULT, disconnected»") : connected ? F("«bagli¦connected»") : F("«bekliyor¦waiting»"));
+  delay(200);
+}
+:::
+
+:::note
+«Program **arkasındaki** cihazı korur, kendini değil: fazla gerilim önce karta gelir. Bu yüzden kartın girişinde her zaman parçalardan yapılmış bir koruma da bulunur.¦The program protects the device **behind** it, not itself: a voltage that is too high reaches the board first. That is why the input of the board always needs protection made of parts as well.»
+:::
+
+:::task
+«Sürgüyü 14 V sınırının hemen altında ve üstünde gezdir; cihaz kaç kez bağlandı? Sonra `QUIET_MS` değerini 1 yap ve aynısını dene. Gerçek bir motor için hangisini isterdin?¦Move the slider just below and just above the 14 V limit; how often was the device connected? Then set `QUIET_MS` to 1 and try the same. Which one would you want for a real motor?»
+:::
+
+:::quiz «Girişte 1 amperlik sigorta var. Kısa devrede çipi korur mu?¦There is a 1 ampere fuse at the input. Does it protect the chip in a short circuit?»
+- [ ] «Evet, sigorta her şeyi korur.¦Yes, a fuse protects everything.» => «Sigorta ısınınca açar; bu milisaniyeler, hatta saniyeler sürer. Çip çok daha çabuk bozulur.¦A fuse opens when it gets hot; that takes milliseconds or even seconds. A chip is destroyed much faster.»
+- [x] «Güvenilmez; sigorta asıl kabloyu, pili ve evi korur.¦Do not count on it; a fuse mainly protects the wires, the battery and the house.» => «Doğru. Bozulan çip bozulmuştur; sigorta yangını önler.¦Right. A broken chip is broken; the fuse prevents the fire.»
+- [ ] «Hayır, sigorta yalnız şebekede işe yarar.¦No, fuses are only for the mains.» => «Bir lityum pil de kısa devrede kabloyu kızdıracak akımı verir; pil devresinde sigorta şarttır.¦A lithium cell can also make a wire glow in a short circuit; a battery circuit needs a fuse.»
+:::
+
+:::quiz «İki AA pille çalışan ölçerine seri diyot ekledin. Artık piller yarı doluyken duruyor. Neden?¦You added a series diode to a meter that runs on two AA cells. Now it stops with the cells half full. Why?»
+- [x] «Diyot gerilimin bir bölümünü alıyor; kart alt sınıra daha erken iniyor.¦The diode takes part of the voltage, so the board reaches its lower limit earlier.» => «Evet. 3 voltta yarım volt çoktur. Çaresi MOSFET'li kapıdır.¦Yes. Half a volt is a lot out of 3 volts. The cure is the door made of a MOSFET.»
+- [ ] «Diyot akım harcıyor.¦The diode uses up current.» => «Seri diyottan giren akım çıkar; azalan şey gerilimdir.¦The current that enters a series diode also leaves it; what gets smaller is the voltage.»
+- [ ] «Diyot ters takılmıştır.¦The diode is the wrong way round.» => «Öyle olsaydı ölçer hiç çalışmazdı.¦Then the meter would not work at all.»
+:::
+
+:::quiz «Bir makinenin 24 voltluk çıkışını Uno ile okuyacaksın. En iyi yol hangisi?¦You want to read the 24 volt output of a machine with an Uno. Which way is best?»
+- [ ] «Doğrudan bağlamak; pin yalnız okuyor.¦Connecting it directly; the pin only reads.» => «Okuyan pin de 5,5 volttan fazlasını kaldıramaz.¦A pin that reads cannot stand more than 5.5 volts either.»
+- [ ] «Yalnız büyük bir seri direnç koymak¦Using only a large series resistor» => «Kazaya karşı iyi bir sigortadır, ama burada fazlalık **sürekli**dir ve hep çipin içindeki küçük diyottan akar.¦That is good insurance against an accident, but here the excess is **permanent** and always flows through the tiny diode inside the chip.»
+- [x] «Gerilimi bir [bölücüyle](lesson:03-05-voltage-divider) küçültmek ya da ışıkla ayıran bir çip (optokuplör) kullanmak¦Reducing the voltage with a [divider](lesson:03-05-voltage-divider), or using a chip that separates with light (an optocoupler)» => «Doğru. Normal çalışmada pine doğru gerilim gelir; koruma yalnız kazaya kalır.¦Right. In normal operation the pin sees the proper voltage; the protection is left for accidents.»
+:::
+
+:::deep «Ters kutup: diyottan MOSFET'e¦Reverse polarity: from the diode to the MOSFET»
+| «Yol¦Way» | «1 A'de kayıp¦Loss at 1 A» | «Artısı¦For it» | «Eksisi¦Against it» |
+|---|
+| «Seri Schottky diyot (1N5819)¦Series Schottky diode (1N5819)» | «en çok 0,6 V, 0,6 W¦0.6 V at most, 0.6 W» | «tek parça; geri akımı da keser¦one part; blocks reverse current too» | «3 V'luk pilden beşte birini alır¦takes a fifth of a 3 V battery» |
+| «Paralel diyot + sigorta¦Diode across the input + fuse» | «sigortanın direnci¦resistance of the fuse» | «normalde neredeyse kayıpsız¦almost no loss in normal use» | «ters takılınca sigorta atar, değiştirilir¦a mistake blows the fuse» |
+| «P-kanal MOSFET (AO3401A)¦P-channel MOSFET (AO3401A)» | «en çok 0,06 V, 0,06 W (V_GS = −4,5 V)¦0.06 V, 0.06 W at most (V_GS = −4.5 V)» | «küçük kayıp, kendiliğinden toparlar¦small loss, recovers by itself» | «geri akımı kesmez; kapı sınırı ±12 V¦does not block reverse current; gate limit ±12 V» |
+
+:::svg
+<svg viewBox="0 0 760 276">
+<rect x="22" y="104" width="84" height="66" rx="8" fill="var(--side)" stroke="var(--line)" stroke-width="2"/><rect x="600" y="104" width="120" height="66" rx="8" fill="var(--on)" stroke="var(--accent)" stroke-width="2"/>
+<g fill="var(--ink)" font-size="15" text-anchor="middle"><text x="64" y="142">«pil¦battery»</text><text x="660" y="142">«kart¦board»</text></g>
+<g stroke="var(--live)" stroke-width="3" fill="none"><path d="M64 100V70H262"/><path d="M350 70H660V96M653 89l7 7 7-7"/></g>
+<g stroke="var(--ink)" stroke-width="2" fill="none"><path d="M660 174V236H64V174"/><path d="M262 70V82M306 82V70H350V82" /><path d="M306 112V158"/></g>
+<g stroke="var(--ink)" stroke-width="4"><path d="M254 86H274"/><path d="M296 86H316"/><path d="M338 86H358"/></g><path d="M254 108H358" stroke="var(--ink)" stroke-width="3"/>
+<g stroke="var(--good)" stroke-width="2.5" fill="none"><path d="M240 70V38H290M322 38H372V70"/><path d="M322 26V50"/></g><path d="M290 26V50L320 38Z" fill="var(--good)"/>
+<rect x="298" y="158" width="16" height="50" rx="3" fill="var(--bg)" stroke="var(--good)" stroke-width="2"/><path d="M306 208V236" stroke="var(--ink)" stroke-width="2"/>
+<g stroke="var(--accent)" stroke-width="2.5" fill="none"><path d="M420 70V98M420 126V140H306"/><path d="M406 104L410 98H430L434 92"/></g><path d="M408 126H432L420 100Z" fill="var(--accent)"/>
+<g fill="var(--ink)"><circle cx="306" cy="140" r="4"/><circle cx="306" cy="236" r="4"/><circle cx="420" cy="70" r="4"/><circle cx="240" cy="70" r="4"/><circle cx="372" cy="70" r="4"/></g>
+<g font-size="15" font-weight="600"><text x="226" y="94" text-anchor="end" fill="var(--ink)">D</text><text x="386" y="94" text-anchor="end" fill="var(--ink)">S</text><text x="292" y="134" text-anchor="end" fill="var(--ink)">G</text><text x="288" y="188" text-anchor="end" fill="var(--good)">10 kΩ</text><text x="446" y="118" fill="var(--accent)">«10 V zener¦10 V Zener»</text></g>
+<text x="388" y="42" fill="var(--good)" font-size="14">«gövde diyodu (içinde)¦body diode (inside)»</text>
+<text x="380" y="266" text-anchor="middle" fill="var(--dim)" font-size="14">«Savak (D) pile, kaynak (S) karta bakar: alıştığının tersi.¦The drain (D) faces the battery, the source (S) the board: the opposite of what you are used to.»</text>
+</svg>
+:::
+
+1. «**Pil doğru:** önce gövde diyodu iletir ve kaynağı yaklaşık pil gerilimine çıkarır. Kapı 10 kΩ üzerinden GND'dedir; V_GS ≈ −V_pil olur, MOSFET açılır ve diyodunu kısa devre eder.¦**Battery right:** first the body diode conducts and lifts the source to nearly the battery voltage. The gate is at GND through 10 kΩ; V_GS becomes about −V_battery, the MOSFET turns on and bypasses its own diode.»
+2. «**Pil ters:** kapı artıya gider, V_GS eksi olamaz, MOSFET kapalı kalır. Gövde diyodu da ters yöndedir. Akım yoktur.¦**Battery reversed:** the gate goes to plus, V_GS cannot become negative, and the MOSFET stays off. The body diode points the wrong way too. No current flows.»
+
+- «**Zener ne zaman gerekir?** Kapı ile kaynak arası ±12 V'u aşarsa yalıtkan delinir. 12 V ve üstü beslemede 10 V'luk zener koy; kapı akımı 10 kΩ ile sınırlanır: 20 V'ta (20 − 10) / 10 kΩ = 1 mA.¦**When do you need the Zener diode?** If gate and source differ by more than ±12 V, the insulation breaks. For supplies of 12 V and more add a 10 V Zener; the 10 kΩ limit its current: at 20 V, (20 − 10) / 10 kΩ = 1 mA.»
+- «**Düşük gerilimde seçim:** 2 × AA ile V_GS yalnız −3 V'tur. V_GS = −2,5 V'ta garanti edilen değere bak (AO3401A: en çok 85 mΩ).¦**Choosing for a low voltage:** with 2 × AA, V_GS is only −3 V. Look at the value guaranteed at V_GS = −2.5 V (AO3401A: 85 mΩ at most).»
+- «**Sınırı:** açık MOSFET iki yönde de iletir. Giriş birden kesilirse çıkıştaki kondansatörler geriye boşalır. İki kaynağı birleştireceksen diyot ya da “ideal diyot” denetleyicisi gerekir.¦**Its limit:** a MOSFET that is on conducts both ways. If the input drops suddenly, the capacitors at the output discharge backwards. To join two sources you need diodes or an “ideal diode” controller.»
+:::end
+
+:::deep «Sigorta: ne zaman atar, ne zaman atmaz?¦Fuses: when do they open, and when not?»
+«Uno'nun USB girişindeki F1, kendini onaran bir sigortadır (PTC): ısınınca direnci birden büyür, soğuyunca eski hâline yaklaşır. Kartın şemasında MF-MSMF050 yazar; veri sayfası 23 °C için şunları verir:¦F1 at the USB input of the Uno is a resettable fuse (PTC): when hot its resistance jumps up, and as it cools it comes back close to the old value. The schematic names an MF-MSMF050; the data sheet gives for 23 °C:»
+
+| «Değer¦Value» | | «Anlamı¦What it means» |
+|---|
+| I_hold | «0,50 A¦0.50 A» | «bu akımı süresiz taşır¦carries this current for ever» |
+| I_trip | «1,00 A¦1.00 A» | «bu akımda **sonunda** atar¦will **eventually** open at this current» |
+| «8 A'de süre¦Time at 8 A» | «en çok 0,15 s¦0.15 s at most» | «kısa devrede bile çabuk değil¦not fast even in a short circuit» |
+| «Direnç¦Resistance» | «0,15 – 1,0 Ω¦0.15 to 1.0 Ω» | «0,5 A'de 0,5 V'a kadar düşüm!¦up to 0.5 V lost at 0.5 A!» |
+| V_max | 15 V | «atmışken dayandığı en büyük gerilim; 24 V için başka tür gerekir¦highest voltage it stands while open; 24 V needs another type» |
+| «Atmışken harcadığı¦Power while open» | «0,8 W¦0.8 W» | «5 V'ta hâlâ 0,8 / 5 = 160 mA akar¦at 5 V still 0.8 / 5 = 160 mA flow» |
+
+- «**0,5 ile 1,0 A arası belirsizdir;** sigorta atabilir de atmayabilir de. Sıcakta hepsi küçülür: 60 °C'de I_hold 0,37 A'dir. Kapalı bir kutuda 0,4 A çeken kart kendi kendine kapanıyorsa neden bu olabilir.¦**Between 0.5 and 1.0 A nothing is certain;** the fuse may or may not open. In the heat everything shrinks: at 60 °C I_hold is 0.37 A. If a board that draws 0.4 A keeps switching off in a closed box, this may be why.»
+- «**Seçim:** V_max besleme geriliminden, en yüksek sıcaklıktaki I_hold normal akımından büyük olsun. I_trip, kaynağın verebildiğinden ve kablonun dayandığından **küçük** olsun; 500 mA'lik bir adaptörün 1 A'de atan sigortayı attıracağına güvenme.¦**Choosing:** V_max must be above the supply voltage, and I_hold at the highest temperature above your normal current. I_trip must be **below** what the source can deliver and what the wire can stand; do not count on an adapter of 500 mA to open a fuse that trips at 1 A.»
+- «**Yeri:** kaynağın hemen yanı. Sigortadan önceki tel korunmaz.¦**Place:** right at the source. The wire before the fuse is not protected.»
+
+| | «Eriyen sigorta¦Fuse that melts» | PTC | «Elektronik sigorta (eFuse)¦Electronic fuse (eFuse)» |
+|---|
+| «Tepki¦Response» | «ms – s, ısıyla¦ms to s, by heat» | «ms – s, ısıyla¦ms to s, by heat» | «µs, akımı ölçerek¦µs, by measuring the current» |
+| «Sonra¦Afterwards» | «değiştirilir¦must be replaced» | «kesilince soğur, direnci biraz büyümüş olur¦cools when unplugged; resistance a little higher» | «kendi dener ya da kapalı kalır¦tries again or stays off» |
+| «Ek işi¦Extra» | «yolu gerçekten açar¦really opens the path» | «yok¦none» | «aşırı gerilimi keser (TPS2595'te 3 µs), yumuşak açar¦cuts off high voltage (3 µs in the TPS2595), starts softly» |
+:::end
+
+:::deep «Fazla gerilim: TVS ne yapar, ne yapamaz?¦Too much voltage: what a TVS can and cannot do»
+«TVS, girişe **paralel** bağlanan bir diyottur. Normal gerilimde uyur; sıçrama sınırını aşınca iletir ve akımı GND'ye saptırır. Ne kadar hızlı olacağını kendisi değil, bağlantı yolunun uzunluğu belirler: girişe yakın ve kısa bağla. Seçerken dört sayıya bakılır:¦A TVS is a diode connected **across** the input. It sleeps at normal voltage; when a spike exceeds its limit it conducts and diverts the current to GND. How fast that happens is decided not by the diode but by the length of its connections: place it close to the input, with short tracks. Four numbers matter:»
+
+| | SMBJ5.0A | SMBJ12A |
+|---|
+| «V_WM: rahat çalıştığı en büyük gerilim¦V_WM: highest voltage it ignores» | «5,0 V¦5.0 V» | 12 V |
+| «V_BR: iletmeye başladığı yer¦V_BR: where it starts to conduct» | «6,40 – 7,07 V¦6.40 to 7.07 V» | «13,3 – 14,7 V¦13.3 to 14.7 V» |
+| «V_C: tepe akımında kalan gerilim¦V_C: voltage left at peak current» | «9,2 V (65,2 A)¦9.2 V (65.2 A)» | «19,9 V (30,2 A)¦19.9 V (30.2 A)» |
+| «V_WM'de sızıntı¦Leakage at V_WM» | «800 µA!¦800 µA!» | 5 µA |
+
+:::svg
+<svg viewBox="0 0 760 240">
+<path d="M84 18V204H744" stroke="var(--dim)" stroke-width="1.5" fill="none"/>
+<path d="M84 158H250L292 24L330 60L420 138L470 158H740" stroke="var(--bad)" stroke-width="2.5" stroke-dasharray="7 5" fill="none"/>
+<path d="M84 158H250L266 108L300 102L360 112L432 142L470 158H740" stroke="var(--good)" stroke-width="3.5" fill="none"/>
+<g stroke="var(--accent)" stroke-width="1.5" stroke-dasharray="4 5"><path d="M84 102H740"/><path d="M84 132H740"/></g>
+<g font-size="14"><text x="736" y="96" text-anchor="end" fill="var(--accent)">«V_C: 19,9 V¦V_C: 19.9 V»</text><text x="736" y="126" text-anchor="end" fill="var(--accent)">«V_BR: 14 V dolayı¦V_BR: about 14 V»</text><text x="736" y="178" text-anchor="end" fill="var(--ink)">«normal: 12 V¦normal: 12 V»</text><text x="336" y="46" fill="var(--bad)">«korumasız¦without protection»</text><text x="180" y="122" text-anchor="middle" fill="var(--good)">«TVS ile¦with a TVS»</text><text x="76" y="30" text-anchor="end" fill="var(--dim)">«gerilim¦voltage»</text><text x="742" y="224" text-anchor="end" fill="var(--dim)">«zaman (µs – ms)¦time (µs to ms)»</text></g>
+<text x="90" y="224" fill="var(--dim)" font-size="13">«nitel çizim¦sketch»</text>
+</svg>
+:::
+
+- «**TVS, 5 V'luk çipi tek başına kurtarmaz.** ATmega328P'nin mutlak sınırı 6,0 V'tur; SMBJ5.0A ise ancak 6,4 V'tan sonra iletir ve büyük akımda 9,2 V bırakır. Doğru yer **düzenleyicinin önüdür**: SMBJ12A en kötü durumda 19,9 V bırakır ve NCP1117'nin 20 V'luk giriş sınırının altında kalır (kıl payı).¦**A TVS alone does not save a 5 V chip.** The absolute limit of the ATmega328P is 6.0 V; an SMBJ5.0A conducts only above 6.4 V and leaves 9.2 V at a large current. Its proper place is **in front of the regulator**: an SMBJ12A leaves 19.9 V in the worst case, just below the 20 V input limit of an NCP1117.»
+- «**Sızıntı tuzağı:** 5 V'luk türün 800 µA'lik sınır sızıntısı, uyuyan bir kartın akımının yüz katıdır. Pilli üründe çalışma geriliminin bir üst sınıfını seç: SMBJ8.0A'da 50 µA, SMBJ12A'da 5 µA.¦**The leakage trap:** the 800 µA limit of the 5 V type is a hundred times the current of a sleeping board. In a battery product choose a type with a higher working voltage: 50 µA for the SMBJ8.0A, 5 µA for the SMBJ12A.»
+- «**Sıçrama içindir, yanlış adaptör için değil.** 600 W yalnız 10/1000 µs'lik darbede geçerlidir:¦**It is for spikes, not for the wrong adapter.** The 600 W hold only for a pulse of 10/1000 µs:»
+
+:::math
+«E_darbe ≈ 600 W × 1,44 ms ≈ 0,9 J¦E_pulse ≈ 600 W × 1.44 ms ≈ 0.9 J»
+«12 V'luk girişe 24 V, 8 A, 24 V'luk PTC (…050/24X) 0,2 s'de atana kadar:  15 V × 8 A × 0,2 s = 24 J¦24 V on a 12 V input, 8 A, until a 24 V PTC (…050/24X) opens after 0.2 s:  15 V × 8 A × 0.2 s = 24 J»
+:::
+
+«TVS, sigorta atmadan dayanabildiğinin yirmi beş katından fazla enerji görür ve yanar. **Kalıcı** fazla gerilime karşı yolu kesen bir parça gerekir: aşırı gerilim eşiği olan bir elektronik sigorta ya da bir karşılaştırıcı ile P-MOSFET. Ters takılan pilde ise bu ikili iyi çalışır: tek yönlü TVS ters gerilimde sıradan diyot gibi iletir ve hızlı bir eriyen sigortayı attırır.¦Before the fuse opens, the TVS sees more than twenty-five times the energy it can stand, and burns. Against a **lasting** overvoltage you need a part that cuts the path: an electronic fuse with an overvoltage limit, or a comparator with a P-MOSFET. Against a reversed battery, however, the pair works well: a one-way TVS then conducts like an ordinary diode and blows a fast fuse.»
+
+«Birçok sıçrama kendi bobinlerinden gelir; onları [doğduğu yerde](lesson:03-07-transistor-motor) diyotla söndür. Statik elektrik ve kablodan gelen vuruşlar [EMC dersinde](lesson:12-09-emc).¦Many spikes come from your own coils; quench them with a diode [where they are born](lesson:03-07-transistor-motor). Static electricity and strikes from cables are in the [EMC lesson](lesson:12-09-emc).»
+:::end
+
+:::deep «Pini korumak: seri direncin hesabı¦Protecting a pin: working out the series resistor»
+«Pinin içinde iki küçük diyot vardır: biri V_CC'ye, biri GND'ye. Pindeki gerilim V_CC + 0,5 V'u aşınca üstteki iletir. Üretici bu diyotlardan 1 mA'den fazla geçirmemeyi önerir; direnç bunu sağlar:¦Inside the pin there are two small diodes, one to V_CC and one to GND. When the pin goes above V_CC + 0.5 V, the upper one conducts. The maker advises not to send more than 1 mA through these diodes; the resistor takes care of that:»
+
+:::math
+R ≥ (V_«yabancı¦foreign» − V_CC − 0«,¦.»5 V) / 1 mA        «12 V: 6,5 kΩ → 10 kΩ;    24 V: 18,5 kΩ → 22 kΩ¦12 V: 6.5 kΩ → 10 kΩ;    24 V: 18.5 kΩ → 22 kΩ»
+:::
+
+:::run A0
+const long OHMS[] = { 220, 1000, 4700, 10000, 22000 };
+const float VCC = 5.0, DIODE = 0.5;
+
+void setup() {
+  Serial.begin(9600);
+}
+
+void loop() {
+  float foreign = 5 + analogRead(A0) * 25.0 / 1023;      // 5 ... 30 V
+  Serial.print(foreign, 1);
+  Serial.println(F(" V «pine geldi¦at the pin»:"));
+  for (long r : OHMS) {
+    float mA = max(0.0, (foreign - VCC - DIODE) * 1000 / r);
+    Serial.print(F("  "));
+    Serial.print(r);
+    Serial.print(F(" ohm\t"));
+    Serial.print(mA, 2);
+    Serial.println(mA <= 1 ? F(" mA  «iyi¦ok»") : mA <= 40 ? F(" mA  «cok¦too much»") : F(" mA  «BOZAR¦DESTROYS»"));
+  }
+  delay(1500);
+}
+:::
+
+- «**Bedeli hızdır.** 22 kΩ ile 30 pF'lık pin ve hat sığası (varsayım) 0,7 µs'lik bir süzgeç yapar; düğme ve algılayıcı için önemsiz, SPI için fazladır. ADC girişinde kaynak direnci 10 kΩ'u geçmesin ya da pine 100 nF koy.¦**The price is speed.** 22 kΩ with 30 pF of pin and line capacitance (assumed) form a filter of 0.7 µs; that is nothing for a button or a sensor but too much for SPI. At an ADC input keep the source resistance below 10 kΩ or put 100 nF at the pin.»
+- «**Çıkış pini:** dışarıya giden çıkışa 220 Ω koy. Tel GND'ye değerse akım 5 V / 220 Ω = 23 mA'de kalır: mutlak sınırın (40 mA) altında, ama sürekli kullanım için konan 20 mA'in biraz üstünde. Kazayı atlatmaya yeter; iki çıkış yanlışlıkla birleşirse de aynı.¦**Output pins:** put 220 Ω into an output that leaves the box. If the wire touches GND, the current stays at 5 V / 220 Ω = 23 mA: below the absolute limit of 40 mA, though slightly above the 20 mA for continuous use. That is enough to survive an accident; the same holds if two outputs are joined by mistake.»
+- «**Kapalı kart:** Uno'nun beslemesi yokken V_CC = 0'dır. Dışarıdan gelen 12 V, üst diyottan V_CC hattını beslemeye başlar: (12 − 0,5) / 10 kΩ = 1,2 mA. Garip bir yarı uyanıklığın nedeni budur; dış işareti kartla birlikte kes.¦**A board without power:** if the Uno is off, V_CC = 0. A foreign 12 V then feeds the V_CC line through the upper diode: (12 − 0.5) / 10 kΩ = 1.2 mA. This explains boards that seem half awake; switch the outside signal off together with the board.»
+
+:::warn
+«Bu dersteki hiçbir çözüm **şebeke gerilimi** (230 V) için değildir. Şebekeyi yalnız hazır, belgeli bir güç kaynağı ya da röle modülü görsün; ona dokunan işi bir uzman yapsın.¦Nothing in this lesson is meant for **mains voltage** (230 V). Only a ready-made, certified power supply or relay module may touch the mains, and such work belongs to a qualified person.»
+:::
+:::end
+
+:::sources
+- Texas Instruments, *Reverse Current/Battery Protection Circuits*, SLVA139 <https://www.ti.com/lit/an/slva139/slva139.pdf>
+- Texas Instruments, *Basics of eFuses*, SLVA862A, «bölüm 1, 3.4, 3.5, 3.8¦sections 1, 3.4, 3.5, 3.8» <https://www.ti.com/lit/pdf/slva862>
+- Texas Instruments, *TPS2595xx eFuse*, «aşırı gerilim kesme süresi t_OVLO¦overvoltage lockout time t_OVLO» <https://www.ti.com/lit/ds/symlink/tps2595.pdf>
+- Alpha & Omega Semiconductor, *AO3401A*, «R_DS(on), V_GS sınırı¦R_DS(on), limit of V_GS» <https://www.aosmd.com/res/datasheets/AO3401A.pdf>
+- Vishay, *1N5817–1N5819*, Doc. 88525 <https://www.vishay.com/docs/88525/1n5817.pdf>
+- Bourns, *MF-MSMF Series PTC Resettable Fuses*, «elektriksel özellikler, sıcaklık tablosu¦electrical characteristics, thermal derating table» <https://www.bourns.com/docs/product-datasheets/mfmsmf.pdf>
+- Vishay, *SMBJ5.0A thru SMBJ188A*, Doc. 88392, «elektriksel özellikler¦electrical characteristics» <https://www.vishay.com/docs/88392/smbj.pdf>
+- Microchip, *AVR182: Zero Cross Detector*, «bölüm 1.1 (iç diyotlar, 1 mA)¦section 1.1 (clamping diodes, 1 mA)» <https://ww1.microchip.com/downloads/en/AppNotes/Atmel-2508-Zero-Cross-Detector_ApplicationNote_AVR182.pdf>
+- Microchip, *ATmega48A/PA/88A/PA/168A/PA/328/P Data Sheet*, DS40002061B, «bölüm 24.6.1, 29.1¦sections 24.6.1, 29.1» <https://ww1.microchip.com/downloads/en/DeviceDoc/ATmega48A-PA-88A-PA-168A-PA-328-P-DS-DS40002061B.pdf>
+- onsemi, *NCP1117*, «giriş geriliminin sınırı¦limit of the input voltage» <https://www.onsemi.com/pdf/datasheet/ncp1117-d.pdf>
+- Arduino, *UNO-TH Rev3e Schematic*, F1 <https://docs.arduino.cc/resources/schematics/A000066-schematics.pdf>
+:::

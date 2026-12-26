@@ -1,0 +1,297 @@
+track: time
+title: «Zaman bütçesi¦Time budget»
+goal: «Bir döngünün ne kadar sürdüğünü ölçebilir, en kötü durumda bile işlerin süreye sığıp sığmadığını söyleyebilirsin.¦You can measure how long a loop takes and say whether the work fits into the time even in the worst case.»
+minutes: 15
+words: «Periyot¦Period» = «İşin ne kadar sürede bir tekrarlandığı¦The time from one repeat of the work to the next»; «Son süre (deadline)¦Deadline» = «İşin en geç bitmesi gereken an¦The latest moment by which the work must be finished»; «En kötü süre (WCET)¦Worst-case time (WCET)» = «Bir işin sürebileceği en uzun zaman¦The longest time a job can ever take»; «Titreme (jitter)¦Jitter» = «İşin her turda biraz erken ya da geç yapılması¦The work being done a little early or late from round to round»
+---
+«Okul servisi 8:00'de kalkar. Kahvaltı 10 dakika, giyinmek 5, ayakkabı 2. Çoğu gün yetişirsin. Ayakkabının tekini **bulamadığın** gün kaçırırsın. Servis ortalamaya bakmaz, o güne bakar. Programda da öyledir: süreyi **en kötü** güne göre hesaplarsın.¦The school bus leaves at 8:00. Breakfast takes 10 minutes, dressing 5, shoes 2. On most days you make it. On the day you **cannot find** one shoe you miss it. The bus does not care about the average, only about that day. A program is the same: you plan its time for the **worst** day.»
+
+:::svg
+<svg viewBox="0 0 760 270"><text x="20" y="98" fill="var(--ink)" font-size="14" font-weight="600">«sıradan tur¦ordinary round»</text><rect x="170" y="70" width="90" height="44" rx="3" fill="var(--good)" stroke="var(--good)" stroke-width="1.5" fill-opacity="0.4"/><text x="215" y="98" text-anchor="middle" fill="var(--ink)" font-size="14">«ölç¦read»</text><rect x="260" y="70" width="60" height="44" rx="3" fill="var(--live)" stroke="var(--live)" stroke-width="1.5" fill-opacity="0.4"/><text x="290" y="98" text-anchor="middle" fill="var(--ink)" font-size="14">«hesapla¦think»</text><rect x="320" y="70" width="120" height="44" rx="3" fill="var(--accent)" stroke="var(--accent)" stroke-width="1.5" fill-opacity="0.4"/><text x="380" y="98" text-anchor="middle" fill="var(--ink)" font-size="14">«yaz¦print»</text><rect x="440" y="70" width="190" height="44" rx="3" fill="none" stroke="var(--line)" stroke-width="1.5" stroke-dasharray="5 5"/><text x="535" y="98" text-anchor="middle" fill="var(--dim)" font-size="14">«boş süre¦spare time»</text><text x="20" y="188" fill="var(--bad)" font-size="14" font-weight="600">«kötü tur¦bad round»</text><rect x="170" y="160" width="90" height="44" rx="3" fill="var(--good)" stroke="var(--good)" stroke-width="1.5" fill-opacity="0.4"/><text x="215" y="188" text-anchor="middle" fill="var(--ink)" font-size="14">«ölç¦read»</text><rect x="260" y="160" width="150" height="44" rx="3" fill="var(--live)" stroke="var(--live)" stroke-width="1.5" fill-opacity="0.4"/><text x="335" y="188" text-anchor="middle" fill="var(--ink)" font-size="14">«hesapla¦think»</text><rect x="410" y="160" width="300" height="44" rx="3" fill="var(--accent)" stroke="var(--accent)" stroke-width="1.5" fill-opacity="0.4"/><text x="560" y="188" text-anchor="middle" fill="var(--ink)" font-size="14">«yaz¦print»</text><path d="M630 40L630 226" stroke="var(--bad)" stroke-width="3" fill="none" stroke-linejoin="round" stroke-linecap="round"/><text x="630" y="30" text-anchor="middle" fill="var(--bad)" font-size="14" font-weight="600">«son süre: 10 ms¦deadline: 10 ms»</text><path d="M170 40L170 226" stroke="var(--dim)" stroke-width="1.5" fill="none" stroke-linejoin="round" stroke-linecap="round"/><text x="170" y="30" text-anchor="middle" fill="var(--dim)" font-size="14">0</text><text x="674" y="236" text-anchor="middle" fill="var(--bad)" font-size="15" font-weight="600">«taştı¦too late»</text><text x="380" y="258" text-anchor="middle" fill="var(--dim)" font-size="14">«Aynı program. Yalnız veriler ve araya giren işler farklı.¦The same program. Only the data and the interruptions differ.»</text></svg>
+:::
+
+## «Ölçmeden bilemezsin¦You cannot know without measuring»
+«Program 10 ms'de bir iş yapar ve her turun süresini `micros()` ile ölçer. Sürgü işin zorluğudur. Saniyede bir **ortalamayı** ve **en uzun** turu yazar. En uzun tur 10 000 mikrosaniyeyi geçince tur kaçar.¦The program does a job every 10 ms and measures each round with `micros()`. The slider is the difficulty of the job. Once a second it prints the **average** and the **longest** round. When the longest passes 10,000 microseconds, a round is missed.»
+
+:::run A0
+const unsigned long PERIOD = 10000;      // «10 ms, mikrosaniye olarak¦10 ms in microseconds»
+unsigned long next = 0, sum = 0, longest = 0;
+int rounds = 0, missed = 0;
+volatile float x = 2;
+
+void setup() {
+  Serial.begin(9600);
+  pinMode(13, OUTPUT);
+  next = micros();
+}
+
+void loop() {
+  if (micros() - next < PERIOD) return;  // «sıra gelmedi¦not yet»
+  next += PERIOD;
+  unsigned long start = micros();
+
+  int work = analogRead(A0) / 8;         // «iş: 0-127 kez karekök¦job: 0 to 127 square roots»
+  if (rounds % 20 == 0) work *= 3;       // «arada bir üç kat uzun¦now and then three times as long»
+  for (int i = 0; i < work; i++) x = sqrt(x) + 1;
+
+  unsigned long took = micros() - start;
+  sum += took;
+  if (took > longest) longest = took;
+  if (took > PERIOD) missed++;
+
+  if (++rounds == 100) {                 // «saniyede bir rapor¦a report once a second»
+    Serial.print("average ");
+    Serial.print(sum / rounds);
+    Serial.print("  longest ");
+    Serial.print(longest);
+    Serial.print(" of 10000 us  missed ");
+    Serial.println(missed);
+    digitalWrite(13, longest > PERIOD);
+    rounds = missed = 0;
+    sum = longest = 0;
+  }
+}
+:::
+
+«Ortalamaya bakarsan her şey yolundadır. Kaçan turları ortaya çıkaran, **en uzun** olandır.¦The average says that all is well. It is the **longest** round that reveals the missed ones.»
+
+:::task
+«Sürgüyü yavaşça sağa çek ve ilk `missed` göründüğü andaki iki sayıyı yaz: ortalama kaç, en uzun kaç? Bu programa “ortalama üçte biri kadar sürüyor, yer var” diyen birine ne cevap verirsin?¦Move the slider slowly to the right and write down both numbers when the first `missed` appears: what is the average, what is the longest? What do you answer someone who says “the average is only a third, there is room”?»
+:::
+
+## «Sık yapılan hatalar¦Common mistakes»
+| «Ne görürsün?¦What do you see?» | «Neden¦Cause» | «Çare¦Cure» |
+|---|---|---|
+| «Ölçüm 0 mikrosaniye çıkıyor¦The measurement says 0 microseconds» | «Sonuç hiçbir yerde kullanılmıyor; derleyici işi tümden silmiş¦The result is used nowhere, so the compiler removed the whole job» | «Sonucu `volatile` bir değişkene yaz¦Store the result in a `volatile` variable» |
+| «Aynı iş bir 4, bir 8 µs sürüyor¦The same job takes 4 µs, then 8» | «`micros()` 4 µs'lik adımlarla sayar¦`micros()` counts in steps of 4 µs» | «İşi 100 kez yap, toplamı 100'e böl¦Do the job 100 times and divide the total by 100» |
+| «Ölçüm eklenince program yavaşlıyor¦The program gets slower when you measure» | «`Serial.print` ölçülen bölümün içinde¦`Serial.print` is inside the measured part» | «Önce say ve biriktir, sonunda yazdır¦Count and collect first, print at the end» |
+| «Ortalama iyi, iş yine de arada takılıyor¦The average is fine, yet the job stutters now and then» | «En uzun tur hiç ölçülmemiş¦The longest round was never measured» | «Yukarıdaki gibi `longest` tut¦Keep `longest` as above» |
+
+:::quiz «Bir işin ortalaması 3 ms, en uzunu 12 ms. 10 ms'de bir yapılması gerekiyor. Uygun mu?¦A job takes 3 ms on average and 12 ms at most. It has to be done every 10 ms. Is that all right?»
+- [ ] «Evet, ortalama çok düşük.¦Yes, the average is low.» => «Ortalama, kaçırılan servisi geri getirmez.¦The average does not bring back a bus you missed.»
+- [x] «Hayır; bazı turlar yetişmez.¦No; some rounds will be late.» => «Doğru. Bütçe en uzun süreye göre yapılır.¦Right. The budget is made for the longest time.»
+- [ ] «10 ms'yi 3 ms yaparsam düzelir.¦It is fine if I change 10 ms to 3 ms.» => «Periyodu kısaltmak süreyi daha da daraltır.¦A shorter period leaves even less time.»
+:::
+
+:::quiz «En uzun süreyi bulmak için programı bir saat çalıştırdın ve en çok 6 ms gördün. Kesin sonuç bu mudur?¦To find the longest time you ran the program for an hour and saw at most 6 ms. Is that certain?»
+- [ ] «Evet, bir saat yeter.¦Yes, an hour is enough.» => «Ölçüm yalnız **gördüğün** durumları verir. Nadir bir karışım o saatte hiç gelmemiş olabilir.¦A measurement only shows the cases you **saw**. A rare combination may not have come up in that hour.»
+- [x] «Hayır; daha uzununu görmemiş olabilirim.¦No; I may not have seen a longer one.» => «Doğru. Bu yüzden en zor veriyi bilerek vermek ve pay bırakmak gerekir.¦Right. That is why you feed the hardest data on purpose and leave a margin.»
+:::
+
+:::quiz «Serial.print neden zaman bütçesinde tehlikelidir?¦Why is Serial.print dangerous for a time budget?»
+- [x] «Tampon dolunca satır gidene kadar bekler.¦When its buffer is full it waits until there is room.» => «Doğru. Bazen çok kısa, bazen milisaniyelerce sürer.¦Right. Sometimes it is very short, sometimes it takes milliseconds.»
+- [ ] «Yazılar ekranda yer kaplar.¦The text takes up room on the screen.» => «Ekran bilgisayardadır; kartın süresini etkilemez.¦The screen is on the computer and does not cost the board any time.»
+:::
+
+## «Kısaca¦In short»
+- «Bütçe en uzun tura göre yapılır, ortalamaya göre değil.¦A budget is made for the longest round, not for the average.»
+- «Ölçmeden bilemezsin: başta ve sonda saate bak, farkı al.¦You cannot know without measuring: look at the clock before and after and take the difference.»
+- «Bütçeyi hesap değil, çoğu zaman **beklemek** bozar.¦It is mostly **waiting**, not calculating, that breaks a budget.»
+- «Uzun işi parçalara böl; her turda birini yap.¦Cut a long job into pieces and do one in each round.»
+
+:::deep «En kötü süreyi bulmak¦Finding the worst case»
+«En kötü çalışma süresi (WCET), programın bütün girişleri ve başlangıç durumları üzerinden en büyük süredir. **Ölçüm bunu alttan yaklaşır:** denenmeyen bir yol daha uzun olabilir. Wilhelm ve arkadaşlarının inceleme makalesi, uçtan uca ölçümün en kötü süreyi genelde **olduğundan kısa** gösterdiğini ve sert gerçek zamanlı sistemler için güvenli olmadığını yazar. Güvenli üst sınır, kodun yollarını ve komut sürelerini çözümleyen (statik) yöntemle bulunur.¦The worst-case execution time (WCET) is the maximum over all inputs and starting conditions of the program. **Measurement approaches it from below:** a path you did not try may be longer. The survey by Wilhelm and others states that end-to-end measurements in general **underestimate** the worst case and are not safe for hard real-time systems. A safe upper bound comes from (static) methods that analyse the paths and instruction times.»
+
+«AVR'de statik hesap el ile yapılabilir: önbellek yoktur, komutların süreleri tablodadır. Aşağıdakiler simülatörde Timer1 ile sayıldı (avr-gcc 7.3, `-Os`); derleyici ve bağlama göre birkaç darbe oynar.¦On an AVR the static sum can be done by hand: there is no cache, and the time of every instruction is in a table. The following were counted with Timer1 in the simulator (avr-gcc 7.3, `-Os`); they move by a few cycles with compiler and context.»
+
+| «İşlem¦Operation» | «Darbe¦Cycles» | «16 MHz'te¦At 16 MHz» |
+|---|
+| `PORTB` «yazmacında bir bit¦one bit of the register» | 2 | «0,13 µs¦0.13 µs» |
+| `digitalWrite` | 39 | «2,4 µs¦2.4 µs» |
+| «`long` bölme¦`long` division» | 646 | «40 µs¦40 µs» |
+| «`float` çarpma / bölme¦`float` multiply / divide» | 160 / 513 | «10 / 32 µs¦10 / 32 µs» |
+| `sin` | 1707 | «107 µs¦107 µs» |
+| `analogRead` | «yaklaşık 1700¦about 1700» | «yaklaşık 0,11 ms¦about 0.11 ms» |
+| «20 harf yazdırma, tampon boş¦printing 20 letters, buffer empty» | 2495 | «0,16 ms¦0.16 ms» |
+| «aynısı, tampon dolu, 9600 baud¦the same, buffer full, 9600 baud» | «333 000¦333,000» | «20,8 ms (20 × 10 bit / 9600)¦20.8 ms (20 × 10 bits / 9600)» |
+| «EEPROM'a 1 bayt¦1 byte to EEPROM» | «53 000¦53,000» | «3,3 ms¦3.3 ms» |
+
+«Son üç satır dersin özüdür: aynı `print` satırı 0,16 ms de sürebilir 20,8 ms de. Bütçeyi hızlı hesap değil **bekleyen** işler bozar.¦The last three lines are the heart of the lesson: the same `print` may take 0.16 ms or 20.8 ms. It is not the quick sums but the jobs that **wait** that break a budget.»
+
+:::math
+«bütçe koşulu:  C₁ + C₂ + … + C_n + (kesme yükü) ≤ T¦budget condition:  C₁ + C₂ + … + C_n + (interrupt load) ≤ T»
+«kesme yükü = Σ ⌈T / T_i⌉ × C_i¦interrupt load = Σ ⌈T / T_i⌉ × C_i»
+«örnek, T = 10 ms:  3 × 0,11 + 0,5 + 0,16 + ⌈10 / 1,024⌉ × 0,006 = 1,05 ms   →   yük %10,5¦example, T = 10 ms:  3 × 0.11 + 0.5 + 0.16 + ⌈10 / 1.024⌉ × 0.006 = 1.05 ms   →   load 10.5%»
+«(üç analogRead + varsayılan 0,5 ms hesap + kuyruğa 20 harf + millis kesmesi)¦(three analogRead + an assumed 0.5 ms of calculation + 20 letters into the buffer + the millis interrupt)»
+:::
+
+- «**Pay bırak.** Yeni özellik ve ölçülmeyen yol için tasarımda yarısını boş tutmak yaygın bir alışkanlıktır; standart bir sayı yoktur, sen gerekçelendirirsin.¦**Leave a margin.** Keeping half of the time free in a new design, for later features and unmeasured paths, is a common habit; there is no standard number, you justify it yourself.»
+- «**Birden çok iş** farklı periyotlarla çalışıyorsa toplamın sığması yetmez, sıra da önemlidir: [öncelik ve kullanım payı](lesson:09-03-priority).¦**Several jobs** with different periods need more than a sum that fits; their order matters as well: [priority and utilisation](lesson:09-03-priority).»
+- «**Sert ve yumuşak son süre:** hava yastığı için geç kalmak arızadır, ekran için yalnız çirkindir. Hangi işin hangisi olduğunu yaz.¦**Hard and soft deadlines:** for an airbag being late is a failure, for a display it is merely ugly. Write down which job is which.»
+- «**Büyük çiplerde** aynı kod her seferinde aynı sürmez: Flash bekleme durumları, önbellek ve DMA süreyi oynatır. Orada kritik kod RAM'e alınır ya da payı büyütülür.¦**On larger chips** the same code does not always take the same time: Flash wait states, caches and DMA change it. There, critical code is moved to RAM or gets a larger margin.»
+:::end
+
+:::deep «Titreme: ortalama doğru, an yanlış¦Jitter: the average is right, the moment is wrong»
+:::svg
+<svg viewBox="0 0 760 250"><path d="M70 56L70 104" stroke="var(--dim)" stroke-width="1" fill="none" stroke-dasharray="4 5" stroke-linejoin="round" stroke-linecap="round"/><path d="M70 136L70 190" stroke="var(--dim)" stroke-width="1" fill="none" stroke-dasharray="4 5" stroke-linejoin="round" stroke-linecap="round"/><path d="M158 56L158 104" stroke="var(--dim)" stroke-width="1" fill="none" stroke-dasharray="4 5" stroke-linejoin="round" stroke-linecap="round"/><path d="M158 136L158 190" stroke="var(--dim)" stroke-width="1" fill="none" stroke-dasharray="4 5" stroke-linejoin="round" stroke-linecap="round"/><path d="M246 56L246 104" stroke="var(--dim)" stroke-width="1" fill="none" stroke-dasharray="4 5" stroke-linejoin="round" stroke-linecap="round"/><path d="M246 136L246 190" stroke="var(--dim)" stroke-width="1" fill="none" stroke-dasharray="4 5" stroke-linejoin="round" stroke-linecap="round"/><path d="M334 56L334 104" stroke="var(--dim)" stroke-width="1" fill="none" stroke-dasharray="4 5" stroke-linejoin="round" stroke-linecap="round"/><path d="M334 136L334 190" stroke="var(--dim)" stroke-width="1" fill="none" stroke-dasharray="4 5" stroke-linejoin="round" stroke-linecap="round"/><path d="M422 56L422 104" stroke="var(--dim)" stroke-width="1" fill="none" stroke-dasharray="4 5" stroke-linejoin="round" stroke-linecap="round"/><path d="M422 136L422 190" stroke="var(--dim)" stroke-width="1" fill="none" stroke-dasharray="4 5" stroke-linejoin="round" stroke-linecap="round"/><path d="M510 56L510 104" stroke="var(--dim)" stroke-width="1" fill="none" stroke-dasharray="4 5" stroke-linejoin="round" stroke-linecap="round"/><path d="M510 136L510 190" stroke="var(--dim)" stroke-width="1" fill="none" stroke-dasharray="4 5" stroke-linejoin="round" stroke-linecap="round"/><path d="M598 56L598 104" stroke="var(--dim)" stroke-width="1" fill="none" stroke-dasharray="4 5" stroke-linejoin="round" stroke-linecap="round"/><path d="M598 136L598 190" stroke="var(--dim)" stroke-width="1" fill="none" stroke-dasharray="4 5" stroke-linejoin="round" stroke-linecap="round"/><path d="M686 56L686 104" stroke="var(--dim)" stroke-width="1" fill="none" stroke-dasharray="4 5" stroke-linejoin="round" stroke-linecap="round"/><path d="M686 136L686 190" stroke="var(--dim)" stroke-width="1" fill="none" stroke-dasharray="4 5" stroke-linejoin="round" stroke-linecap="round"/><path d="M70 60L70 92" stroke="var(--good)" stroke-width="4" fill="none" stroke-linejoin="round" stroke-linecap="round"/><path d="M158 60L158 92" stroke="var(--good)" stroke-width="4" fill="none" stroke-linejoin="round" stroke-linecap="round"/><path d="M246 60L246 92" stroke="var(--good)" stroke-width="4" fill="none" stroke-linejoin="round" stroke-linecap="round"/><path d="M334 60L334 92" stroke="var(--good)" stroke-width="4" fill="none" stroke-linejoin="round" stroke-linecap="round"/><path d="M422 60L422 92" stroke="var(--good)" stroke-width="4" fill="none" stroke-linejoin="round" stroke-linecap="round"/><path d="M510 60L510 92" stroke="var(--good)" stroke-width="4" fill="none" stroke-linejoin="round" stroke-linecap="round"/><path d="M598 60L598 92" stroke="var(--good)" stroke-width="4" fill="none" stroke-linejoin="round" stroke-linecap="round"/><path d="M686 60L686 92" stroke="var(--good)" stroke-width="4" fill="none" stroke-linejoin="round" stroke-linecap="round"/><path d="M70 140L70 172" stroke="var(--bad)" stroke-width="4" fill="none" stroke-linejoin="round" stroke-linecap="round"/><path d="M180 140L180 172" stroke="var(--bad)" stroke-width="4" fill="none" stroke-linejoin="round" stroke-linecap="round"/><path d="M252 140L252 172" stroke="var(--bad)" stroke-width="4" fill="none" stroke-linejoin="round" stroke-linecap="round"/><path d="M364 140L364 172" stroke="var(--bad)" stroke-width="4" fill="none" stroke-linejoin="round" stroke-linecap="round"/><path d="M426 140L426 172" stroke="var(--bad)" stroke-width="4" fill="none" stroke-linejoin="round" stroke-linecap="round"/><path d="M524 140L524 172" stroke="var(--bad)" stroke-width="4" fill="none" stroke-linejoin="round" stroke-linecap="round"/><path d="M624 140L624 172" stroke="var(--bad)" stroke-width="4" fill="none" stroke-linejoin="round" stroke-linecap="round"/><path d="M694 140L694 172" stroke="var(--bad)" stroke-width="4" fill="none" stroke-linejoin="round" stroke-linecap="round"/><text x="70" y="48" fill="var(--good)" font-size="14" font-weight="600">«zamanlayıcı başlatıyor¦started by a timer»</text><text x="70" y="128" fill="var(--bad)" font-size="14" font-weight="600">«loop sırası gelince¦when loop comes round»</text><path d="M334 200L364 200" stroke="var(--bad)" stroke-width="2" fill="none" stroke-linejoin="round" stroke-linecap="round"/><path d="M359.61 202.4L364 200L359.61 197.6" stroke="var(--bad)" stroke-width="2" fill="none" stroke-linejoin="round" stroke-linecap="round"/><path d="M338.39 197.6L334 200L338.39 202.4" stroke="var(--bad)" stroke-width="2" fill="none" stroke-linejoin="round" stroke-linecap="round"/><text x="374" y="205" fill="var(--bad)" font-size="14">«titreme¦jitter»</text><text x="380" y="238" text-anchor="middle" fill="var(--dim)" font-size="14">«kesik çizgiler: olması gereken anlar¦dashed lines: the moments it should happen»</text></svg>
+:::
+
+«Titremenin zararı işarete bağlıdır. Yanlış anda alınan örnek, işaretin o andaki **eğimi** kadar yanılır. Genliği A, frekansı f olan bir sinüste:¦How much jitter hurts depends on the signal. A sample taken at the wrong moment is wrong by the **slope** of the signal at that moment. For a sine of amplitude A and frequency f:»
+
+:::math
+«en büyük hata = 2π·f·A·Δt        işaret/gürültü (rms) = 1 / (2π·f·σ)¦largest error = 2π·f·A·Δt        signal/noise (rms) = 1 / (2π·f·σ)»
+«f = 50 Hz, σ = 100 µs:  2π × 50 × 10⁻⁴ = %3,1   →   30 dB ≈ 4,7 etkin bit¦f = 50 Hz, σ = 100 µs:  2π × 50 × 10⁻⁴ = 3.1 %   →   30 dB ≈ 4.7 effective bits»
+«10 bitin korunması (62 dB) için:  σ ≤ 1 / (2π × 50 × 1259) = 2,5 µs¦to keep 10 bits (62 dB):  σ ≤ 1 / (2π × 50 × 1259) = 2.5 µs»
+:::
+
+«`loop` içinden çağrılan `analogRead` bunu tutturamaz: araya giren her iş anı oynatır. ISR içinden çağırmak da sınırdadır: yazılımla başlatılan çevrim ADC saatinin (125 kHz, bir darbesi 8 µs) sonraki kenarını bekler. Örnekleme aralığı 8 µs'nin tam katı değilse an bu kadar oynar; eşit dağılımda σ = 8 / √12 = 2,3 µs eder.¦An `analogRead` called from `loop` cannot meet this: everything that comes in between moves the moment. Calling it in an ISR is borderline too: a conversion started by software waits for the next edge of the ADC clock (125 kHz, 8 µs per cycle). Unless the sampling interval is an exact multiple of 8 µs, the moment moves by up to that much; evenly spread this makes σ = 8 / √12 = 2.3 µs.»
+
+1. «**Donanımla başlat:** ADC'yi zamanlayıcıya bağla (ATmega328P'de *auto trigger*, ADTS bitleri). Örnekleme anını donanım belirler; ISR yalnız sonucu okur ve geç kalabilir.¦**Start it in hardware:** tie the ADC to a timer (*auto trigger* on the ATmega328P, bits ADTS). Hardware fixes the moment of sampling; the ISR merely reads the result and may be late.»
+2. «**Çıkışı sabit anda ver:** hesap ne kadar sürerse sürsün sonucu bir sonraki periyodun başında yaz. Gecikme uzar ama **sabit** olur; denetim için sabit gecikme, oynayan gecikmeden iyidir.¦**Output at a fixed moment:** however long the calculation takes, write its result at the start of the next period. The delay grows but is **constant**; for control a constant delay is better than a changing one.»
+3. «**Ölç:** işin başında bir pini HIGH, sonunda LOW yap (`PORTB` ile 2 darbe) ve mantık çözümleyiciyle bak. Darbenin genişliği süreyi, başlangıçların dağılımı titremeyi gösterir.¦**Measure it:** set a pin HIGH at the start of the job and LOW at the end (2 cycles with `PORTB`) and look with a logic analyser. The width of the pulse is the time, the spread of its starts the jitter.»
+
+«[Kesme gecikmesi](lesson:04-04-interrupts) ve [zamanlayıcı](lesson:04-05-timers) dersleri bu iki derin bölümün malzemesidir.¦The lessons on [interrupt latency](lesson:04-04-interrupts) and [timers](lesson:04-05-timers) supply the material for these two sections.»
+:::end
+
+:::deep «Uzun işi dilimle: 28 ms'lik bir iş kimseyi bekletmesin¦Slice a long job: 28 ms of work without making anybody wait»
+«600 karekökün toplamı Uno'da 28 ms sürer. `loop` 10 ms'de bir dönmek zorundaysa bu iş tek parça yapılamaz. Hızlandırmak da şart değildir: **kaldığın yeri hatırla**, süren dolunca çık, sonraki turda devam et.¦Adding 600 square roots takes 28 ms on the Uno. If `loop` has to come round every 10 ms, this job cannot be done in one piece. You need not make it faster: **remember where you were**, leave when your time is up, go on in the next round.»
+
+:::svg
+<svg viewBox="0 0 760 232"><text x="20" y="52" fill="var(--bad)" font-size="14" font-weight="600">«tek parça¦one piece»</text><text x="20" y="152" fill="var(--good)" font-size="14" font-weight="600">«dilimli¦in slices»</text><path d="M120 20L120 29" fill="none" stroke="var(--dim)" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round"/><path d="M120 67L120 76" fill="none" stroke="var(--dim)" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round"/><path d="M120 120L120 129" fill="none" stroke="var(--dim)" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round"/><path d="M120 167L120 176" fill="none" stroke="var(--dim)" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round"/><path d="M218 20L218 29" fill="none" stroke="var(--dim)" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round"/><path d="M218 67L218 76" fill="none" stroke="var(--dim)" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round"/><path d="M218 120L218 129" fill="none" stroke="var(--dim)" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round"/><path d="M218 167L218 176" fill="none" stroke="var(--dim)" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round"/><path d="M316 20L316 29" fill="none" stroke="var(--dim)" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round"/><path d="M316 67L316 76" fill="none" stroke="var(--dim)" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round"/><path d="M316 120L316 129" fill="none" stroke="var(--dim)" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round"/><path d="M316 167L316 176" fill="none" stroke="var(--dim)" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round"/><path d="M414 20L414 29" fill="none" stroke="var(--dim)" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round"/><path d="M414 67L414 76" fill="none" stroke="var(--dim)" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round"/><path d="M414 120L414 129" fill="none" stroke="var(--dim)" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round"/><path d="M414 167L414 176" fill="none" stroke="var(--dim)" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round"/><path d="M512 20L512 29" fill="none" stroke="var(--dim)" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round"/><path d="M512 67L512 76" fill="none" stroke="var(--dim)" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round"/><path d="M512 120L512 129" fill="none" stroke="var(--dim)" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round"/><path d="M512 167L512 176" fill="none" stroke="var(--dim)" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round"/><path d="M610 20L610 29" fill="none" stroke="var(--dim)" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round"/><path d="M610 67L610 76" fill="none" stroke="var(--dim)" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round"/><path d="M610 120L610 129" fill="none" stroke="var(--dim)" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round"/><path d="M610 167L610 176" fill="none" stroke="var(--dim)" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round"/><path d="M708 20L708 29" fill="none" stroke="var(--dim)" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round"/><path d="M708 67L708 76" fill="none" stroke="var(--dim)" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round"/><path d="M708 120L708 129" fill="none" stroke="var(--dim)" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round"/><path d="M708 167L708 176" fill="none" stroke="var(--dim)" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round"/><rect x="120" y="30" width="276" height="36" rx="6" fill="var(--bad)" fill-opacity="0.25" stroke="var(--bad)" stroke-width="1.5"/><text x="258" y="53" text-anchor="middle" fill="var(--ink)" font-size="14">«uzun iş¦the long job» 28 ms</text><rect x="400" y="30" width="8" height="36" rx="1" fill="var(--live)"/><rect x="414" y="30" width="8" height="36" rx="1" fill="var(--live)"/><rect x="512" y="30" width="8" height="36" rx="1" fill="var(--live)"/><rect x="610" y="30" width="8" height="36" rx="1" fill="var(--live)"/><rect x="708" y="30" width="8" height="36" rx="1" fill="var(--live)"/><text x="266" y="96" text-anchor="middle" fill="var(--bad)" font-size="13">«10. ve 20. ms’nin işi gecikti¦the jobs of 10 and 20 ms are late»</text><rect x="120" y="130" width="8" height="36" rx="1" fill="var(--live)"/><rect x="132" y="130" width="50" height="36" rx="3" fill="var(--good)" fill-opacity="0.25" stroke="var(--good)" stroke-width="1.5"/><rect x="218" y="130" width="8" height="36" rx="1" fill="var(--live)"/><rect x="230" y="130" width="50" height="36" rx="3" fill="var(--good)" fill-opacity="0.25" stroke="var(--good)" stroke-width="1.5"/><rect x="316" y="130" width="8" height="36" rx="1" fill="var(--live)"/><rect x="328" y="130" width="50" height="36" rx="3" fill="var(--good)" fill-opacity="0.25" stroke="var(--good)" stroke-width="1.5"/><rect x="414" y="130" width="8" height="36" rx="1" fill="var(--live)"/><rect x="426" y="130" width="50" height="36" rx="3" fill="var(--good)" fill-opacity="0.25" stroke="var(--good)" stroke-width="1.5"/><rect x="512" y="130" width="8" height="36" rx="1" fill="var(--live)"/><rect x="524" y="130" width="50" height="36" rx="3" fill="var(--good)" fill-opacity="0.25" stroke="var(--good)" stroke-width="1.5"/><rect x="610" y="130" width="8" height="36" rx="1" fill="var(--live)"/><rect x="622" y="130" width="26" height="36" rx="3" fill="var(--good)" fill-opacity="0.25" stroke="var(--good)" stroke-width="1.5"/><rect x="708" y="130" width="8" height="36" rx="1" fill="var(--live)"/><text x="414" y="196" text-anchor="middle" fill="var(--dim)" font-size="13">«sarı: zamanı gelen iş. Yeşil: uzun işin bir dilimi.¦yellow: the job that is due. Green: one slice of the long job.»</text><path d="M116 212L744 212" fill="none" stroke="var(--dim)" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round"/><path d="M736.8 208.5L744 212L736.8 215.5" fill="none" stroke="var(--dim)" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round"/><text x="120" y="229" text-anchor="middle" fill="var(--dim)" font-size="13">0</text><text x="218" y="229" text-anchor="middle" fill="var(--dim)" font-size="13">10 ms</text><text x="316" y="229" text-anchor="middle" fill="var(--dim)" font-size="13">20 ms</text></svg>
+:::
+
+:::run
+const int STEPS = 600;                     // «uzun iş: 600 karekök¦the long job: 600 square roots»
+float total;
+int at;                                    // «kaldığımız yer¦where we were»
+
+bool work(unsigned long budget) {          // «true: bitti¦true: finished»
+  unsigned long start = micros();
+  while (at < STEPS) {
+    total += sqrt(at++);
+    if (micros() - start >= budget) return false;   // «bu tur bu kadar¦enough for this round»
+  }
+  return true;
+}
+
+void trial(const char *name, unsigned long budget) {
+  unsigned long longest = 0;
+  unsigned int rounds = 0;
+  bool done = false;
+  total = 0;
+  at = 0;
+  while (!done) {                          // «loop'un yerine¦this stands for loop»
+    unsigned long start = micros();
+    done = work(budget);
+    unsigned long took = micros() - start;
+    if (took > longest) longest = took;
+    rounds++;
+  }
+  Serial.print(name);
+  Serial.print("rounds ");
+  Serial.print(rounds);
+  Serial.print("   longest ");
+  Serial.print(longest);
+  Serial.print(" us   result ");
+  Serial.println(total);
+}
+
+void setup() {
+  Serial.begin(9600);
+  trial("in one piece:   ", 1000000UL);
+  trial("1 ms per round: ", 1000);
+}
+
+void loop() {}
+:::
+
+- «Sonuç aynıdır, en uzun tur 28 ms'den yaklaşık 1 ms'ye iner. Bedeli: iş daha **geç** biter ve her adımda bir `micros()` (55 darbe) ödenir.¦The result is the same, and the longest round falls from 28 ms to about 1 ms. The price: the job ends **later**, and every step pays for one `micros()` (55 cycles).»
+- «Süre, sınırı bir adım kadar aşar; çünkü bakış adımın **ardındandır**. Bütçeye bir adımın en uzun süresini ekle.¦The time exceeds the limit by one step, because the look comes **after** the step. Add the longest time of a single step to the budget.»
+- «Dilimlenen iş yarımken sonucu okuma; `true` dönene kadar eski sonucu kullan.¦Do not read the result while a sliced job is half done; use the old one until it returns `true`.»
+- «Yazdırmanın dilimi hazırdır: `Serial.availableForWrite()` kuyrukta kaç yer kaldığını söyler. Yer yoksa yazma, sonraki turda dene.¦Printing has a slice of its own: `Serial.availableForWrite()` tells how many places are left in the queue. If there is no room, do not print; try in the next round.»
+:::end
+
+:::deep «Tek sayı yetmez: sürelerin dağılımı¦One number is not enough: the spread of the times»
+«Ortalama ile en uzun arasında ne olduğunu **histogram** gösterir: her tur, süresine göre bir sınıfa atılır. Program 500 tur ölçer; her 5 turda bir 9600 baud ile yazar.¦A **histogram** shows what lies between the average and the longest: each round goes into a class by its time. The program measures 500 rounds; in every fifth it prints at 9600 baud.»
+
+:::run
+unsigned int bin[8];                       // «her sınıfa kaç tur düştü¦how many rounds fell into each class»
+unsigned long sum = 0, longest = 0;
+volatile float x = 2;
+
+void oneRound(int n) {                     // «merak ettiğimiz program¦the program we want to know»
+  int v = analogRead(A0);
+  for (int i = 0; i < 20; i++) x = sqrt(x) + 1;
+  if (n % 5 == 0) { Serial.print("value "); Serial.println(v); }
+}
+
+void setup() {
+  Serial.begin(9600);
+  for (int n = 0; n < 500; n++) {
+    unsigned long start = micros();
+    oneRound(n);
+    unsigned long took = micros() - start;
+    sum += took;
+    if (took > longest) longest = took;
+    byte c = 0;                            // «sınıf: 250, 500, 1000 ... µs altı¦class: below 250, 500, 1000 ... us»
+    while (c < 7 && took >= (250UL << c)) c++;
+    bin[c]++;
+  }
+  Serial.println();
+  for (byte c = 0; c < 8; c++) {
+    Serial.print(c < 7 ? "below " : "from ");   // «son sınıfın üst sınırı yok¦the last class has no upper limit»
+    Serial.print(250UL << (c < 7 ? c : 6));
+    Serial.print(" us\t");
+    for (unsigned int i = 0; i < (bin[c] + 9) / 10; i++) Serial.print('#');
+    Serial.print(' ');
+    Serial.println(bin[c]);
+  }
+  Serial.print("average ");
+  Serial.print(sum / 500);
+  Serial.print("  longest ");
+  Serial.println(longest);
+}
+
+void loop() {}
+:::
+
+- «**İki tepe** görürsün: sıradan turlar bir yerde, yazdıran turların çoğu kuyruk dolduğu için çok daha sağda. İki tepenin ortasındaki ortalama, neredeyse **hiç yaşanmayan** bir süredir.¦You see **two peaks**: ordinary rounds in one place, most printing rounds far to the right because the queue is full. The average between the two is a time that **hardly ever happens**.»
+- «Sınıflar ikişer kat büyür. Böylece 8 sayaçla 0,25 ms'den 16 ms'nin üstüne kadar her şey görülür ve RAM'de 16 bayt yeter.¦The classes double in size. So 8 counters cover everything from 0.25 ms to above 16 ms and take 16 bytes of RAM.»
+- «Sahada böyle bir histogramı sürekli tutan bir cihaz, “arada bir takılıyor” şikâyetinin ne sıklıkta geldiğini ve ne kadar sürdüğünü kendisi söyler.¦A device that keeps such a histogram all the time can tell by itself how often and how long it “hangs now and then”.»
+:::end
+
+:::deep «Başka kartlarda: daha ince saat, daha oynak süre¦On other boards: a finer clock, a less steady time»
+| | «En ince saat¦Finest clock» | «Kod nereden okunur?¦Where is code read from?» |
+|---|---|---|
+| Uno | «Timer1, bölücü 1: 62,5 ns¦Timer1, prescaler 1: 62.5 ns» | «iç Flash, beklemesiz¦internal flash, no waiting» |
+| STM32F103 | «SysTick, 72 MHz'te 13,9 ns¦SysTick, 13.9 ns at 72 MHz» | «iç Flash; 48 MHz'in üstünde 2 bekleme¦internal flash; 2 wait states above 48 MHz» |
+| RP2040 | «SysTick, 125 MHz'te 8 ns¦SysTick, 8 ns at 125 MHz» | «dış Flash + 16 kB önbellek¦external flash + 16 kB of cache» |
+| ESP32 | «`ESP.getCycleCount()`, 240 MHz'te 4,2 ns¦`ESP.getCycleCount()`, 4.2 ns at 240 MHz» | «dış Flash + çekirdek başına 32 KB önbellek¦external flash + 32 KB of cache per core» |
+
+- «**Önbellek ne yapar?** Son okunan kodun kopyasını hızlı bellekte tutar. Bu yüzden bir fonksiyonun **ilk** çağrısı, sonrakilerden uzun sürebilir. En kötü süreyi ararken ilk çağrıyı atma, asıl onu ölç.¦**What does a cache do?** It keeps a copy of recently read code in fast memory. So the **first** call of a function may take longer than the next ones. When you look for the worst case do not discard the first call; it is the one to measure.»
+- «Sıkı süreli kod RAM'e konur: ESP32'de `IRAM_ATTR`, RP2040'ta `__not_in_flash_func(ad)`. Önbellek o zaman araya giremez.¦Code with a tight deadline is placed in RAM: `IRAM_ATTR` on the ESP32, `__not_in_flash_func(name)` on the RP2040. Then the cache cannot interfere.»
+- «`getCycleCount()` 32 bittir; 240 MHz'te 2³² / 240 000 000 = 17,9 saniyede başa döner. Farkı yine çıkarmayla al.¦`getCycleCount()` has 32 bits; at 240 MHz it starts over after 2³² / 240,000,000 = 17.9 seconds. Again take the difference by subtracting.»
+:::end
+
+:::deep «Alıştırmalar ve yanıtları¦Exercises and answers»
+«**Orta.** 100 Hz ile ölçüm yapıp her seferinde 40 harflik bir satır yazmak istiyorsun. 9600 baud neden yetmez? En küçük uygun hız hangisidir?¦**Middle.** You want to measure at 100 Hz and print a line of 40 letters each time. Why is 9600 baud not enough? What is the lowest speed that fits?»
+
+:::math
+«9600 baud: 40 · 10 / 9600 = 41,7 ms > 10 ms¦9600 baud: 40 · 10 / 9600 = 41.7 ms > 10 ms»
+«gereken en az: 40 · 10 · 100 = 40 000 baud   →   57 600 (yük %69), 115 200 (yük %35)¦needed at least: 40 · 10 · 100 = 40,000 baud   →   57,600 (load 69%), 115,200 (load 35%)»
+:::
+
+«Kuyruk burada işe yaramaz: hat, gelen harften yavaşsa kuyruk ne kadar büyük olursa olsun dolar. 115 200'de satır kuyruğa bir anda girer (40 < 63) ve `print` hiç beklemez.¦A queue does not help here: if the line is slower than the letters arriving, any queue fills up. At 115,200 the line enters the queue at once (40 < 63), and `print` never waits.»
+
+«**Zor.** 10 ms'lik dilimlerde üç iş var: A her dilimde 2 ms, B her 5 dilimde bir 5 ms, C her 10 dilimde bir 6 ms. Toplam yük %36, ama ilk dilim 13 ms sürüyor. Neden? İşleri hızlandırmadan düzelt.¦**Hard.** There are three jobs in slots of 10 ms: A takes 2 ms in every slot, B 5 ms in every 5th, C 6 ms in every 10th. The load is only 36%, yet the first slot takes 13 ms. Why? Repair it without making the jobs faster.»
+
+«*Yanıt.* Üçü de 0. dilimde başlıyor: 2 + 5 + 6 = 13 ms. Onlara farklı **başlangıç dilimi** ver:¦*Answer.* All three start in slot 0: 2 + 5 + 6 = 13 ms. Give them different **starting slots**:»
+
+```
+jobA();
+if (slot % 5 == 1)  jobB();     // «1, 6, 11 ... : 2 + 5 = 7 ms¦1, 6, 11 ... : 2 + 5 = 7 ms»
+if (slot % 10 == 3) jobC();     // «3, 13, 23 ... : 2 + 6 = 8 ms¦3, 13, 23 ... : 2 + 6 = 8 ms»
+slot++;
+```
+
+«Denedik: en uzun dilim 13,05 ms'den 8,04 ms'ye indi. B ile C hiç çakışmaz, çünkü 5'e bölümden kalanları farklıdır (1 ve 3). Yük değişmedi; yalnız iş yayıldı. Bu düzene **döngüsel yürütücü** denir ve [işbirlikli zamanlayıcının](lesson:09-01-cooperative) en yalın biçimidir.¦We tried it: the longest slot fell from 13.05 ms to 8.04 ms. B and C never meet, because their remainders when divided by 5 differ (1 and 3). The load is the same; the work is only spread. This arrangement is called a **cyclic executive** and is the simplest form of a [cooperative scheduler](lesson:09-01-cooperative).»
+:::end
+
+:::sources
+- E. A. Lee, S. A. Seshia, *Introduction to Embedded Systems*, «2. baskı, sürüm 2.2, bölüm 12.1 (sert ve yumuşak son süre), 16.1 (WCET, BCET)¦2nd edition, version 2.2, sections 12.1 (hard and soft deadlines), 16.1 (WCET, BCET)» <https://ptolemy.berkeley.edu/books/leeseshia/releases/LeeSeshia_DigitalV2_2.pdf>
+- R. Wilhelm «ve diğ.¦et al.», *The Worst-Case Execution-Time Problem: Overview of Methods and Survey of Tools*, ACM TECS 7(3), 2008, «bölüm 1 ve 2¦sections 1 and 2» <https://www.es.mdu.se/pdf_publications/1258.pdf>
+- Microchip, *ATmega48A/PA/88A/PA/168A/PA/328/P Data Sheet*, DS40002061B, «Tablo 8-2 (EEPROM yazma süresi), bölüm 24.3 (auto trigger), 24.4 (dönüşüm süresi)¦Table 8-2 (EEPROM programming time), sections 24.3 (auto trigger), 24.4 (conversion time)» <https://ww1.microchip.com/downloads/en/DeviceDoc/ATmega48A-PA-88A-PA-168A-PA-328-P-DS-DS40002061B.pdf>
+- Raspberry Pi, *RP2040 Datasheet*, «bölüm 2.6.3 (dış Flash önbelleği)¦section 2.6.3 (flash XIP cache)» <https://datasheets.raspberrypi.com/rp2040/rp2040-datasheet.pdf>
+- Espressif, *ESP32 Technical Reference Manual*, «sürüm 5.9, bölüm 3.3.4 (önbellek)¦version 5.9, section 3.3.4 (cache)» <https://www.espressif.com/sites/default/files/documentation/esp32_technical_reference_manual_en.pdf>
+- STMicroelectronics, *STM32F103x8/xB Data Sheet*, DS5319, «bölüm 5.3.5 (Flash bekleme sayısı)¦section 5.3.5 (flash wait states)» <https://www.st.com/resource/en/datasheet/stm32f103c8.pdf>
+:::

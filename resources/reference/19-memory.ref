@@ -1,0 +1,241 @@
+group: «Kapsam, niteleyiciler ve bellek¦Scope, qualifiers and memory»
+---
+# const
+«Değişmeyecek bir değişken yapar.¦Makes a variable that never changes.»
+use: const type NAME = value;
+code:
+const int LED_PIN = 13;
+const float FACTOR = 5.0 / 1024;
+
+void setup() {
+  Serial.begin(9600);
+  pinMode(LED_PIN, OUTPUT);
+  Serial.println(512 * FACTOR);  // 2.50
+}
+
+void loop() {
+}
+:end
+trap: «Sonradan değer vermek hatadır: “assignment of read-only variable”. Bu, yanlışlıkla değiştirmeyi önler.¦Giving it a new value is an error: “assignment of read-only variable”. This protects you from changing it by accident.»
+trap: «AVR'de `const` bir dizi RAM'de kalır. Büyük tabloyu flash bellekte tutmak için `PROGMEM` gerekir.¦On AVR a `const` array stays in RAM. You need `PROGMEM` to keep a large table in flash.»
+see: constexpr #define PROGMEM
+lesson: 01-05-variables
+# constexpr
+«Değeri derlenirken hesaplanan sabit; çalışırken zaman ve RAM harcamaz.¦A constant worked out while the program is built; it costs no time or RAM later.»
+use: constexpr type NAME = value;
+code:
+constexpr unsigned long BAUD = 9600;
+constexpr int square(int x) { return x * x; }
+int table[square(4)];
+
+void setup() {
+  Serial.begin(BAUD);
+  Serial.println(sizeof(table) / sizeof(table[0]));  // 16
+}
+
+void loop() {
+}
+:end
+trap: «Yalnız derlenirken bilinen değerlerle olur: `constexpr int x = analogRead(A0);` hata verir. Orada `const` yaz.¦It works only with values known at build time: `constexpr int x = analogRead(A0);` is an error. Write `const` there.»
+trap: «AVR çekirdeği C++11 kullanır: `constexpr` fonksiyon tek bir `return` satırı olmalıdır.¦The AVR core uses C++11: a `constexpr` function must be a single `return` line.»
+see: const #define
+lesson: 02-06-scope
+# static
+«Fonksiyon içindeki değişkenin değerini çağrılar arasında korur.¦Makes a variable inside a function keep its value between calls.»
+use: static type name = value;
+code:
+int nextNumber() {
+  static int n = 0;
+  n++;
+  return n;
+}
+
+void setup() {
+  Serial.begin(9600);
+  nextNumber();
+  nextNumber();
+  Serial.println(nextNumber());  // 3
+}
+
+void loop() {
+}
+:end
+trap: «İlk değer yalnız **bir kez** verilir. `static int n = 0;` her çağrıda sıfırlamaz; sıfırlamak için ayrıca `n = 0;` yaz.¦The first value is given only **once**. `static int n = 0;` does not reset it at every call; write `n = 0;` for that.»
+trap: «Bir sınıfın fonksiyonundaki `static` değişkeni bütün nesneler paylaşır. Her nesnenin kendi değeri olsun istiyorsan sınıfın parçası yap.¦A `static` variable in a function of a class is shared by all objects. Make it a member of the class when each object needs its own.»
+see: volatile const loop millis()-start
+lesson: 02-06-scope
+# volatile
+«Derleyiciye “bu değişken her an değişebilir” der; her seferinde bellekten okunur.¦Tells the compiler that a variable can change at any moment, so it is read from memory every time.»
+use: volatile type name;
+code:
+volatile bool flag = false;
+void hit() { flag = true; }
+
+void setup() {
+  Serial.begin(9600);
+  pinMode(2, INPUT_PULLUP);
+  attachInterrupt(digitalPinToInterrupt(2), hit, FALLING);
+}
+
+void loop() {
+  if (!flag) return;
+  flag = false;
+  Serial.println("pulse");
+}
+:end
+trap: «Kesmede değişen değişkende unutursan program bazen çalışır, bazen değişikliği hiç görmez.¦If you forget it for a variable that changes in an interrupt, the program sometimes works and sometimes never sees the change.»
+trap: «Tek başına yetmez: AVR'de bir bayttan büyük değer okunurken kesme araya girebilir. `noInterrupts()` ile kopyala.¦It is not enough alone: on AVR an interrupt can come while a value larger than one byte is being read. Copy it with `noInterrupts()`.»
+trap: «Her değişkene koyma; programı yavaşlatır ve büyütür.¦Do not put it on every variable; it makes the program slower and larger.»
+see: attachInterrupt noInterrupts ISR
+lesson: 04-04-interrupts
+# extern
+«Başka bir dosyada tanımlanan değişkeni bu dosyada da kullanılır yapar.¦Makes a variable that is defined in another file usable in this one.»
+use: extern type name;
+code:
+extern int level;
+
+void setup() {
+  Serial.begin(9600);
+  Serial.println(level);  // 42
+}
+
+void loop() {
+}
+
+int level = 42;
+:end
+trap: «Yalnız duyurur, yer ayırmaz. Tanım (`int level = 42;`) tek bir dosyada bulunmalıdır; yoksa “undefined reference”, iki dosyada varsa “multiple definition” hatası gelir.¦It only announces the variable. The definition (`int level = 42;`) must be in exactly one file; without it you get “undefined reference”, with two “multiple definition”.»
+see: static #include
+lesson: 02-06-scope
+# sizeof
+«Bir değişkenin ya da türün kaç bayt tuttuğunu verir.¦Gives the number of bytes that a variable or type takes.»
+use: sizeof(x)
+param: x = «değişken ya da tür¦variable or type»
+gives: «Bayt sayısı (`size_t`)¦The number of bytes (`size_t`)»
+code:
+int values[6];
+
+void setup() {
+  Serial.begin(9600);
+  Serial.println(sizeof(values));  // 12
+  Serial.println(sizeof(values) / sizeof(values[0]));  // 6
+}
+
+void loop() {
+}
+:end
+trap: «Eleman sayısı değil **bayt** sayısıdır. Eleman sayısı için `sizeof(a) / sizeof(a[0])` yaz.¦It gives **bytes**, not elements. Write `sizeof(a) / sizeof(a[0])` for the number of elements.»
+trap: «Fonksiyona verilen dizide işe yaramaz: orada göstericinin boyunu (Uno'da 2) verir. Boyu ayrı bir değerle geçir.¦It fails for an array passed to a function, where it gives the size of a pointer (2 on the Uno). Pass the length as a second value.»
+trap: «Yazının uzunluğu için `strlen` kullan; `sizeof` sondaki 0'ı ve boş yerleri de sayar. `String` için ikisi de olmaz, `text.length()` gerekir.¦Use `strlen` for the length of a text; `sizeof` also counts the final 0 and empty places. For a `String` you need `text.length()`.»
+see: [] strlen size_t
+lesson: 02-04-arrays
+# F
+«Tırnak içindeki yazıyı RAM'e kopyalamadan flash bellekten yazdırır.¦Prints a text in quotes from flash memory without copying it to RAM.»
+use: Serial.print(F("text"))
+param: text = «tırnak içinde sabit yazı¦fixed text in quotes»
+code:
+void setup() {
+  Serial.begin(9600);
+  Serial.println(F("This text takes no RAM."));  // This text takes no RAM.
+}
+
+void loop() {
+}
+:end
+trap: «Yalnız tırnak içindeki yazıyla çalışır; bir değişkenle (`F(name)`) derlenmez.¦It works only with a text in quotes, not with a variable (`F(name)`).»
+trap: «Sonuç `const char *` değildir: `strcmp` ya da `snprintf` içine konamaz. `print` ve `String` onu anlar.¦The result is not a `const char *`: it cannot go into `strcmp` or `snprintf`. `print` and `String` understand it.»
+boards: «Uno'da 2048 bayt RAM olduğu için önemlidir. ESP32'de sabit yazılar zaten flash'tadır; `F` zarar vermez ama kazandırmaz.¦It matters on the Uno with its 2048 bytes of RAM. On ESP32 fixed texts are in flash anyway; `F` does no harm and gains nothing.»
+see: PROGMEM Serial.print
+lesson: 02-05-text
+# PROGMEM
+«AVR ve ESP8266'da sabit bir tabloyu RAM yerine flash bellekte tutar.¦On AVR and ESP8266, keeps a fixed table in flash memory instead of RAM.»
+use: const type name[] PROGMEM = { ... };
+code:
+const uint16_t notes[] PROGMEM = {262, 294, 330, 349};
+
+void setup() {
+  Serial.begin(9600);
+  for (byte i = 0; i < 4; i++) {
+    Serial.print(pgm_read_word(&notes[i]));
+    Serial.print(' ');
+  }
+  Serial.println();
+}
+
+void loop() {
+}
+:end
+trap: «`notes[2]` diye doğrudan okunmaz: AVR'de RAM'deki aynı adrese gider ve anlamsız sayı gelir. `pgm_read_byte`, `pgm_read_word`, `pgm_read_float` ya da `memcpy_P` kullan.¦Do not read it directly as `notes[2]`: on AVR this goes to the same address in RAM and gives nonsense. Use `pgm_read_byte`, `pgm_read_word`, `pgm_read_float` or `memcpy_P`.»
+trap: «Dizi `const` ve genel (ya da `static`) olmalıdır.¦The array must be `const` and global (or `static`).»
+boards: «ESP32 ve Pico'da gereksizdir; `const` diziler zaten flash'ta kalır ve `pgm_read_...` normal okur.¦Not needed on ESP32 and Pico; `const` arrays stay in flash anyway and `pgm_read_...` reads them normally.»
+see: pgm_read_byte F const
+# pgm_read_byte
+«`PROGMEM` tablosundan bir değer okur.¦Reads one value from a `PROGMEM` table.»
+use: pgm_read_byte(&table[i])
+use: pgm_read_word(&table[i])
+use: pgm_read_dword(&table[i])
+use: pgm_read_float(&table[i])
+param: &table[i] = «elemanın **adresi**¦the **address** of the element»
+gives: «`byte`: 8 bit, `word`: 16 bit, `dword`: 32 bit, `float`: kesirli¦`byte`: 8 bits, `word`: 16 bits, `dword`: 32 bits, `float`: with a fraction»
+code:
+const byte wave[] PROGMEM = {128, 218, 255, 218, 128, 38, 1, 38};
+
+void setup() {
+}
+
+void loop() {
+  static byte i = 0;
+  analogWrite(9, pgm_read_byte(&wave[i]));
+  i = (i + 1) % sizeof(wave);
+  delay(100);
+}
+:end
+trap: «Komut tablonun türüne uymalıdır: Uno'da `int` tablosunu `pgm_read_byte` ile okursan sayının yarısını alırsın.¦The command must fit the type of the table: on the Uno, `pgm_read_byte` on a table of `int` gives half of the number.»
+trap: «`&` işaretini unutma: adres verilir, değer değil.¦Do not forget the `&`: you pass the address, not the value.»
+see: PROGMEM
+# new
+«Program çalışırken bellekten yeni bir nesne için yer alır.¦Takes memory for a new object while the program runs.»
+use: type *name = new type;
+use: type *name = new type[count];
+use: delete name;
+use: delete[] name;
+gives: «Yerin adresi; AVR'de yer yoksa `nullptr`¦The address of the place; `nullptr` on AVR when there is no memory»
+code:
+void setup() {
+  Serial.begin(9600);
+  int n = 5;
+  int *values = new int[n];
+  if (values == nullptr) return;
+  for (int i = 0; i < n; i++) values[i] = i * i;
+  Serial.println(values[4]);  // 16
+  delete[] values;
+}
+
+void loop() {
+}
+:end
+trap: «`loop` içinde alıp geri vermezsen bellek birkaç dakikada biter. Her `new` için bir `delete`, her `new[]` için bir `delete[]` gerekir.¦If you take memory in `loop` and never give it back, it is used up in minutes. Every `new` needs a `delete`, every `new[]` a `delete[]`.»
+trap: «Farklı boylarda sürekli alıp vermek belleği parçalar. Uno'da boyu baştan belli dizi kullan.¦Taking and freeing different sizes all the time breaks memory into pieces. Use arrays of fixed size on the Uno.»
+see: nullptr [] String.reserve
+# namespace
+«Adları bir başlık altında toplar; iki yerde aynı ad kullanılabilir.¦Groups names under a heading, so that the same name can be used twice.»
+use: namespace Name { ... }
+code:
+namespace heater {
+  const byte pin = 5;
+  void on() { digitalWrite(pin, HIGH); }
+}
+namespace fan {
+  const byte pin = 6;
+  void on() { digitalWrite(pin, HIGH); }
+}
+void setup() {
+  pinMode(heater::pin, OUTPUT);
+  pinMode(fan::pin, OUTPUT);
+  fan::on();
+}
+void loop() {
+}
+:end
+trap: «Başlıksız yazılan ad (`on()`) bulunamaz; `fan::on()` yaz.¦The name without its heading (`on()`) is not found; write `fan::on()`.»
+see: :: static

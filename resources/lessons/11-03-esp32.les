@@ -1,0 +1,278 @@
+track: families
+title: «ESP32 ailesi: telsizi içinde¦The ESP32 family: radio on board»
+goal: «ESP32'nin nerede işe yaradığını, hangi pinlerden uzak durman gerektiğini ve telsizin neden iyi bir besleme istediğini bilirsin.¦You know what an ESP32 is good for, which pins to stay away from and why the radio needs a good supply.»
+minutes: 13
+words: «Telsiz¦Radio» = «WiFi ve Bluetooth sinyali gönderip alan birim¦The unit that sends and receives WiFi and Bluetooth»; «Açılış pini¦Strapping pin» = «Kart açılırken çipin okuyup ayar olarak kullandığı pin¦A pin the chip reads at the start and uses as a setting»; «Çekirdek¦Core» = «Programı yürüten birim; ESP32'nin çoğunda iki tane¦The unit that runs the program; most ESP32 have two»
+---
+«Uno bir hesap makinesiyse ESP32 küçük bir telefondur: içinde telsiz, iki çekirdek ve bol bellek vardır. Telefonla konuşmak nasıl pilden çok yerse, ESP32'nin telsizi de en çok elektriği harcayan parçadır.¦If an Uno is a pocket calculator, an ESP32 is a small telephone: it has a radio, two cores and plenty of memory. As talking drains the battery of a phone, the radio is what uses most of the electricity here.»
+
+:::svg
+<svg viewBox="0 0 760 262"><rect x="150" y="16" width="460" height="196" rx="14" fill="var(--side)" stroke="var(--accent)" stroke-width="2"/><g fill="var(--on)" stroke="var(--line)"><rect x="172" y="36" width="130" height="66" rx="8"/><rect x="172" y="122" width="130" height="66" rx="8"/><rect x="458" y="122" width="130" height="66" rx="8"/></g><rect x="458" y="36" width="130" height="66" rx="8" fill="var(--on)" stroke="var(--live)" stroke-width="2"/><rect x="326" y="36" width="108" height="152" rx="8" fill="var(--on)" stroke="var(--line)"/><g fill="var(--ink)" font-size="15" text-anchor="middle"><text x="237" y="66">«1. çekirdek¦core 1»</text><text x="237" y="152">«2. çekirdek¦core 2»</text><text x="380" y="106">RAM</text><text x="523" y="66">«Telsiz¦Radio»</text><text x="523" y="152">«Uyku bekçisi¦Sleep keeper»</text></g><g fill="var(--dim)" font-size="13" text-anchor="middle"><text x="237" y="87">«ağ işleri¦network jobs»</text><text x="237" y="173">«senin programın¦your program»</text><text x="380" y="127">520 KB</text><text x="523" y="87">WiFi, Bluetooth</text><text x="523" y="173">«saat, uyanma¦clock, wake-up»</text></g><g stroke="var(--live)" stroke-width="2.5" fill="none"><path d="M650 88V52M650 52L634 34M650 52L666 34"/><path d="M682 30C692 42 692 60 682 72"/><path d="M698 20C714 40 714 62 698 82"/><path d="M590 69H650"/></g><text x="380" y="242" text-anchor="middle" font-size="14" fill="var(--dim)">«Pinler 3,3 V: 5 V verme¦The pins are 3.3 V: never give them 5 V»</text></svg>
+:::
+
+## «Her pin serbest değildir¦Not every pin is free»
+«ESP32'nin bazı pinlerinin gizli bir görevi vardır. Örneğin kart açılırken GPIO0 yere bağlıysa çip programı çalıştırmaz, yeni program bekler. Karttaki BOOT düğmesi tam bunu yapar. Aşağıdaki program (Uno'da çalışır) bir pin numarası sorar ve o pinin huyunu söyler.¦Some pins of the ESP32 have a hidden job. If GPIO0 is connected to ground while the board starts, for example, the chip does not run your program but waits for a new one. The BOOT button does exactly that. The program below (it runs on the Uno) asks for a pin number and tells you the habits of that pin.»
+
+:::run
+// «ESP32 (ilk nesil) icin pin rehberi. Her pinin ozellikleri bir bayttaki bitlerdir.¦Pin guide for the first ESP32. The properties of a pin are bits in one byte.»
+const byte STRAP = 1, FLASH_PIN = 2, IN_ONLY = 4, ADC1_PIN = 8, ADC2_PIN = 16, ABSENT = 32, USB_LINE = 64, RAM_PIN = 128;
+
+byte traits(int pin) {
+  if (pin < 0 || pin > 39 || pin == 20 || pin == 24 || (pin >= 28 && pin <= 31)) return ABSENT;
+  byte t = 0;
+  if (pin == 0 || pin == 2 || pin == 5 || pin == 12 || pin == 15) t |= STRAP;
+  if (pin >= 6 && pin <= 11) t |= FLASH_PIN;
+  if (pin == 1 || pin == 3) t |= USB_LINE;
+  if (pin == 16 || pin == 17) t |= RAM_PIN;
+  if (pin >= 34) t |= IN_ONLY;
+  if (pin >= 32) t |= ADC1_PIN;
+  if (pin == 0 || pin == 2 || pin == 4 || (pin >= 12 && pin <= 15) || (pin >= 25 && pin <= 27)) t |= ADC2_PIN;
+  return t;
+}
+
+void explain(int pin) {
+  byte t = traits(pin);
+  Serial.print(F("GPIO"));
+  Serial.println(pin);
+  if (t & ABSENT)    { Serial.println(F("  «boyle bir pin yok¦there is no such pin»")); return; }
+  if (t & FLASH_PIN) Serial.println(F("  «KULLANMA: Flash bellege bagli¦DO NOT USE: wired to the Flash memory»"));
+  if (t & STRAP)     Serial.println(F("  «DIKKAT: acilista okunur¦CAREFUL: read at the start»"));
+  if (t & USB_LINE)  Serial.println(F("  «DIKKAT: USB seri hatti, yukleme ve acilis yazisi buradan gecer¦CAREFUL: USB serial line, for uploads and start-up text»"));
+  if (t & RAM_PIN)   Serial.println(F("  «ek bellekli modullerde (WROVER) dolu¦taken on modules with extra memory (WROVER)»"));
+  if (t & IN_ONLY)   Serial.println(F("  «yalniz giris, ic direnc yok¦input only, no pull-up»"));
+  if (t & ADC1_PIN)  Serial.println(F("  «analog okur (ADC1)¦reads analog (ADC1)»"));
+  if (t & ADC2_PIN)  Serial.println(F("  «analog (ADC2): WiFi acikken okunmaz¦analog (ADC2): not while WiFi is on»"));
+  if (t == 0)        Serial.println(F("  «serbest¦free to use»"));
+}
+
+void setup() {
+  Serial.begin(9600);
+  explain(0);
+  explain(34);
+  explain(21);
+  Serial.println(F("«Bir pin numarasi gonder (0-39).¦Send a pin number (0-39).»"));
+}
+
+void loop() {
+  static int number = -1;
+  if (!Serial.available()) return;
+  char c = Serial.read();
+  if (c >= '0' && c <= '9') number = (number < 0 ? 0 : number * 10 % 1000) + (c - '0');
+  if (c == '\n' && number >= 0) {
+    explain(number);
+    number = -1;
+  }
+}
+:::
+
+:::task
+«Bir röle, bir düğme ve bir analog nem algılayıcısı için programdan üç pin seç. WiFi açık olacak ve röle kart açılırken tık diye çekmemeli. Seçimini tek cümleyle savun.¦Choose three pins for a relay, a button and an analog moisture sensor with the help of the program. WiFi will be on, and the relay must not click while the board starts. Defend your choice in one sentence.»
+:::
+
+## «Sık yapılan hatalar¦Common mistakes»
+| «Belirti¦Symptom» | «Neden¦Cause» | «Çare¦Cure» |
+|---|
+| «Yükleme `Wrong boot mode detected` yazıp duruyor.¦The upload stops with `Wrong boot mode detected`.» | «Çip yükleme kipine geçmedi; GPIO0'a bağlı bir parça onu yukarıda tutuyor olabilir.¦The chip did not enter upload mode; a part on GPIO0 may hold it high.» | «Yükleme başlarken BOOT düğmesini basılı tut. GPIO0'ı boşalt.¦Hold the BOOT button while the upload starts. Free GPIO0.» |
+| «`Brownout detector was triggered` yazıyor, kart yeniden başlıyor.¦It prints `Brownout detector was triggered` and restarts.» | «Telsiz çalışınca besleme gerilimi çöktü.¦The supply voltage sagged when the radio started.» | «Kısa, kalın bir USB kablosu ve daha güçlü bir kaynak kullan.¦Use a short, thick USB cable and a stronger source.» |
+| «GPIO34'teki düğme kendi kendine basılıyor.¦A button on GPIO34 presses itself.» | «GPIO34–39'un iç direnci yoktur; pin boşta kalır.¦GPIO34–39 have no internal resistor; the pin floats.» | «3,3 V'a 10 kΩ bağla ya da başka pin seç (bkz. [pull-up](lesson:03-04-pull-resistors)).¦Add 10 kΩ to 3.3 V or choose another pin (see [pull-up](lesson:03-04-pull-resistors)).» |
+| «GPIO25–27'deki algılayıcı WiFi açılınca okunmuyor.¦A sensor on GPIO25–27 cannot be read once WiFi is on.» | «Bu pinler ADC2'dedir; onu WiFi kullanır.¦These pins belong to ADC2, which WiFi uses.» | «GPIO32–39 arasına taşı.¦Move it to GPIO32–39.» |
+
+:::quiz «Analog algılayıcı WiFi kapalıyken doğru, açıkken hep hata veriyor. En olası neden?¦An analog sensor reads well with WiFi off and always fails with WiFi on. The most likely reason?»
+- [ ] «Algılayıcı bozuktur.¦The sensor is broken.» => «WiFi kapalıyken doğru çalışıyorsa sağlamdır; değişen tek şey telsiz.¦If it works with WiFi off, it is fine; only the radio changed.»
+- [x] «Algılayıcı bir ADC2 pinine bağlıdır.¦The sensor is on an ADC2 pin.» => «Evet. ADC2'yi WiFi sürücüsü de kullanır; algılayıcıyı GPIO32–39 arasına taşı.¦Yes. The WiFi driver uses ADC2 as well; move the sensor to GPIO32–39.»
+- [ ] «WiFi programı yavaşlatmıştır.¦WiFi has slowed the program down.» => «Yavaşlık ölçümü geciktirir ama her seferinde hata yapmaz.¦Being slow delays a reading but does not make it fail every time.»
+:::
+
+:::quiz «Kart WiFi'ye bağlanırken kendiliğinden yeniden başlıyor. Önce neye bakarsın?¦The board restarts by itself whenever it joins the WiFi. What do you check first?»
+- [x] «Besleme: kablo, güç kaynağı ve kartın yanındaki kondansatör¦The supply: cable, power source and the capacitor near the board» => «Doğru. Telsiz bir anda yüzlerce miliamper çeker; besleme çökerse çip yeniden başlar.¦Right. The radio takes hundreds of milliamps at once; if the supply sags, the chip restarts.»
+- [ ] «WiFi parolası¦The WiFi password» => «Yanlış parola bağlanmayı engeller ama kartı yeniden başlatmaz.¦A wrong password stops the connection but does not restart the board.»
+- [ ] «Seri port hızı¦The speed of the serial port» => «Yanlış hız yalnız ekrandaki yazıyı bozar.¦A wrong speed only garbles the text on the screen.»
+:::
+
+## «Kısaca¦In short»
+- «ESP32'de telsiz, iki çekirdek ve bol bellek aynı çiptedir.¦An ESP32 has a radio, two cores and plenty of memory on one chip.»
+- «Pin seçmeden önce huyuna bak: bazıları açılışta okunur, bazıları yalnız giriştir.¦Look at the habits of a pin before you choose it: some are read at the start, some are inputs only.»
+- «Telsiz bir anda çok akım ister; beslemen güçlü olsun.¦The radio wants a lot of current at once; have a strong supply.»
+- «Pinler 3,3 V'tur, 5 V verme.¦The pins are 3.3 V; never give them 5 V.»
+
+«Python mu yazıyorsun? Aynı konu MicroPython ile: [MicroPython: kartla doğrudan konuş](lesson:14-01-first-program).¦Do you write Python? The same subject in MicroPython: [MicroPython: talk to the board directly](lesson:14-01-first-program).»
+
+:::deep «Telsizin akım darbesi ve kondansatör hesabı¦The current pulse of the radio and the capacitor»
+«Veri sayfası 802.11b gönderiminde (19,5 dBm) 3,3 V'tan tipik **240 mA**, alımda 95–100 mA verir; beslemenin en az 500 mA verebilmesini önerir. Akım mikrosaniyeler içinde değişir; regülatör ve ince kablo bu hıza yetişene kadar farkı karttaki kondansatör karşılar. Gerilim düşmesi:¦The data sheet gives a typical **240 mA** from 3.3 V while sending 802.11b (19.5 dBm) and 95–100 mA while receiving; it recommends a supply that can give 500 mA or more. The current changes within microseconds; until the regulator and the thin cable follow, the capacitor on the board supplies the difference. The drop in voltage is:»
+
+:::math
+ΔV = I × Δt / C
+«Örnek¦Example»:  ΔI = 240 − 40 = 200 mA,  Δt = 50 µs,  «izin verilen¦allowed» ΔV = «0,1¦0.1» V
+C = «0,2¦0.2» A × 50×10⁻⁶ s / «0,1¦0.1» V = 100 µF
+:::
+
+:::svg
+<svg viewBox="0 0 760 236"><path d="M90 20V200H740" stroke="var(--dim)" fill="none"/><g font-size="14" fill="var(--dim)"><text x="80" y="62" text-anchor="end">240 mA</text><text x="80" y="176" text-anchor="end">40 mA</text><text x="740" y="222" text-anchor="end">«zaman¦time»</text></g><path d="M90 172H250V58H400V172H740" stroke="var(--live)" stroke-width="3" fill="none"/><path d="M90 100H250L290 126L400 112L440 100H740" stroke="var(--bad)" stroke-width="2.5" stroke-dasharray="7 5" fill="none"/><g font-size="15"><text x="325" y="46" text-anchor="middle" fill="var(--ink)">«gönderme¦sending»</text><text x="560" y="160" fill="var(--ink)">«çekilen akım¦current drawn»</text><text x="560" y="88" fill="var(--bad)">«besleme gerilimi¦supply voltage»</text><text x="325" y="150" text-anchor="middle" fill="var(--dim)" font-size="13">«burada çöker¦sags here»</text></g></svg>
+:::
+
+«Buradaki 50 µs bir **varsayımdır**: regülatörün tepki süresini kendi veri sayfasından al. Kondansatörün iç direnci (ESR) düşmeye `I × ESR` kadar daha ekler; 1 Ω'luk bir elektrolitik tek başına 0,2 V düşürür. Bu yüzden büyük bir elektrolitiğin yanına küçük bir seramik konur.¦The 50 µs are an **assumption**: take the response time of the regulator from its own data sheet. The series resistance (ESR) of the capacitor adds a drop of `I × ESR`; an electrolytic one with 1 Ω loses 0.2 V by itself. That is why a small ceramic capacitor stands next to the big one.»
+
+«Hesabı kaydırıcıyla dene: **A0** kondansatörü seçer, **D2** basılıyken kondansatör eskidir (ESR 1 Ω). İki ESR değeri de varsayımdır. Her `#` yaklaşık 40 mV düşme demektir; sınır aşılınca D13 yanar.¦Try the sum with a slider: **A0** chooses the capacitor, and while **D2** is held the capacitor is an old one (ESR 1 Ω). Both ESR values are assumed. Each `#` stands for a drop of about 40 mV; D13 lights when the limit is passed.»
+
+:::run A0 D2
+const float STEP_A = 0.200;            // «akım sıçraması¦jump of the current»
+const float WAIT_US = 50.0;            // «regülatörün gecikmesi (varsayım)¦delay of the regulator (assumed)»
+const float ALLOWED_V = 0.10;
+const float SIZES_UF[] = { 4.7, 10, 22, 47, 100, 220, 470, 1000 };
+
+void setup() {
+  Serial.begin(9600);
+  pinMode(2, INPUT_PULLUP);
+  pinMode(13, OUTPUT);
+}
+
+void loop() {
+  float size = SIZES_UF[analogRead(A0) / 128];
+  float esr = digitalRead(2) == LOW ? 1.0 : 0.05;
+  float drop = STEP_A * WAIT_US / size + STEP_A * esr;   // «boşalma + iç direnç¦discharge + series resistance»
+  bool ok = drop <= ALLOWED_V;
+
+  Serial.print(size, 1);
+  Serial.print(F(" uF, ESR "));
+  Serial.print(esr, 2);
+  Serial.print(F(" ohm: "));
+  for (float v = 0; v < drop && v < 1; v += 0.04) Serial.print('#');
+  Serial.print(' ');
+  Serial.print(drop * 1000, 0);
+  Serial.println(ok ? F(" mV «tamam¦ok»") : F(" mV «COK FAZLA¦TOO MUCH»"));
+  digitalWrite(13, !ok);
+  delay(700);
+}
+:::
+
+«100 µF, yalnız 0,05 Ω'luk bir ESR ile bile 110 mV'a çıkar ve sınırı aşar. ESR 1 Ω ise 1000 µF de yetmez: 200 mV'u kondansatörün büyüklüğü değil, iç direnci belirler.¦Even with an ESR of only 0.05 Ω, 100 µF give 110 mV and miss the limit. With an ESR of 1 Ω not even 1000 µF are enough: 200 mV come from the series resistance, whatever the size of the capacitor.»
+:::end
+
+:::deep «Açılış pinleri, uyku ve gerçek kod¦Strapping pins, sleep and the real code»
+«Reset bırakılırken beş pinin düzeyi (GPIO0, 2, 5, MTDI = 12, MTDO = 15) mandallanır. GPIO0 ile GPIO2 açılış kipini, MTDI Flash beslemesini (1,8 V ya da 3,3 V) seçer. Bu ayar eFuse ile sabitlenmemişse ve GPIO12'yi dışarıdan bir devre yukarı çekiyorsa, 3,3 V'luk Flash 1,8 V ile beslenir ve kart hiç açılmaz: “bağlayınca çalışmıyor, sökünce çalışıyor” arızasının klasik nedeni budur.¦When reset is released, the levels of five pins (GPIO0, 2, 5, MTDI = 12, MTDO = 15) are latched. GPIO0 and GPIO2 choose the boot mode, MTDI the supply of the Flash (1.8 V or 3.3 V). Unless eFuse bits fix this setting, a circuit that pulls GPIO12 up from outside gives a 3.3 V Flash only 1.8 V, and the board does not start at all: the classic cause of “it works until I connect it”.»
+
+| «Kip¦Mode» | «Tipik akım¦Typical current» | «Ne açık kalır¦What stays on» |
+|---|
+| «WiFi gönderme¦WiFi sending» | 180–240 mA | «her şey¦everything» |
+| Modem-sleep, 240 MHz | 30–68 mA | «çekirdekler; telsiz kapalı¦the cores; radio off» |
+| Light-sleep | «0,8¦0.8» mA | «RAM korunur, çekirdek durur¦RAM is kept, cores stand still» |
+| Deep-sleep | 10 µA | «RTC saati ve RTC belleği (16 KB)¦RTC timer and RTC memory (16 KB)» |
+| Hibernation | 5 µA | «yalnız RTC saati¦RTC timer only» |
+
+«Derin uykudan uyanış **yeniden başlamadır**: `setup` baştan çalışır, sıradan değişkenler sıfırlanır. Kalması gereken sayı `RTC_DATA_ATTR` ile RTC belleğine konur. Bütün uyku türleri ve uyanma yolları [uyku kipleri](lesson:11-09-sleep-modes) dersindedir. Bu kod ESP32 çekirdeği 4.0.0 ile derlendi, kartta denenmedi; 3.x sürümlerinde işlevin adı `esp_sleep_get_wakeup_cause` idi ve tek neden döndürürdü:¦Waking up from deep sleep **is a restart**: `setup` runs from the beginning and ordinary variables are lost. A number that must survive goes into RTC memory with `RTC_DATA_ATTR`. All kinds of sleep and ways to wake up are in the lesson on [sleep modes](lesson:11-09-sleep-modes). This code was compiled with version 4.0.0 of the ESP32 core, not tried on a board; in the 3.x versions the function was called `esp_sleep_get_wakeup_cause` and returned a single cause:»
+
+```
+#include <esp_sleep.h>
+
+RTC_DATA_ATTR int bootCount = 0;          // «derin uykuda korunur¦survives deep sleep»
+const uint64_t SLEEP_US = 600ULL * 1000000ULL;   // «10 dakika¦10 minutes»
+
+void setup() {
+  Serial.begin(115200);
+  bootCount++;
+  bool timer = esp_sleep_get_wakeup_causes() & BIT(ESP_SLEEP_WAKEUP_TIMER);  // «her neden bir bit¦one bit per cause»
+  Serial.printf("%d. boot, by timer: %s\n", bootCount, timer ? "yes" : "no");
+  int mv = analogReadMilliVolts(34);      // «ADC1: WiFi ile çakışmaz¦ADC1: no conflict with WiFi»
+  Serial.printf("sensor: %d mV\n", mv);
+  Serial.flush();                         // «uykudan önce yazı bitsin¦let the text finish before sleeping»
+  esp_sleep_enable_timer_wakeup(SLEEP_US);
+  esp_deep_sleep_start();                 // «buradan geri dönülmez¦this never returns»
+}
+
+void loop() {}
+```
+
+- «**İki çekirdek ve FreeRTOS.** Arduino çekirdeğinde `loop` bir FreeRTOS görevidir ve iki çekirdekli çipte varsayılan olarak 1 numaralı çekirdekte (şekildeki ikinci) çalışır; WiFi sürücüsü başka bir görevdedir ve önceliği (23) `loop`'unkinden (1) çok yüksektir. Bu yüzden boş dönen bir `loop` WiFi'yi durdurmaz; ama aynı çekirdekteki Idle görevini aç bırakır, eşit öncelikli görevlerin süresinden yer ve boşuna akım çeker. Beklerken `delay` ya da `vTaskDelay` işlemciyi bırakır (bkz. [RTOS nedir](lesson:09-02-rtos)).¦**Two cores and FreeRTOS.** In the Arduino core, `loop` is a FreeRTOS task that runs by default on core number 1 (the second one in the drawing) of a dual-core chip; the WiFi driver runs in another task whose priority (23) is far above that of `loop` (1). So a `loop` that spins does not stop the WiFi, but it starves the Idle task of its core, takes time from tasks of equal priority and wastes current. `delay` or `vTaskDelay` give the processor away while waiting (see [what an RTOS is](lesson:09-02-rtos)).»
+- «**ESP32 tek çip değildir.** S2, S3, C3, C6 gibi türlerde çekirdek (Xtensa ya da RISC-V), pin numaraları, açılış pinleri ve ADC kısıtları farklıdır. Yukarıdaki program ve çizelge **ilk ESP32** içindir; başka tür için o türün veri sayfasını aç.¦**ESP32 is not one chip.** Types such as S2, S3, C3 and C6 differ in their core (Xtensa or RISC-V), pin numbers, strapping pins and ADC limits. The program and table above are for the **first ESP32**; open the data sheet of the type you have.»
+- «**ADC çipten çipe farklı ölçer.** Veri sayfası ayarsız ölçümde çipler arasında ±%6 fark verir. `analogReadMilliVolts` fabrikada çipe yazılan ayarı kullanır; ham `analogRead` değerini gerilim sanma.¦**The ADC differs from chip to chip.** Without calibration the data sheet gives ±6 % between chips. `analogReadMilliVolts` uses the calibration stored in the chip at the factory; do not take the raw value of `analogRead` for a voltage.»
+:::end
+
+:::deep «Baştan sona bir örnek: pilin gerilimini ölçmek¦An example from start to end: measuring the battery voltage»
+«İstek: Tek hücreli lityum pilin gerilimini (3,0–4,2 V) ölç ve az kalınca haber ver. Pine en çok 3,3 V verilebildiği için bir [gerilim bölücü](lesson:03-05-voltage-divider) gerekir. Hangi oran? Yanıtı ADC'nin **güvenilir aralığı** verir. ESP32 girişi dört ayrı kısma (zayıflatma) ayarıyla ölçer ve veri sayfası her biri için ayarlı ölçümün hatasını yazar:¦The wish: measure the voltage of a single lithium cell (3.0–4.2 V) and report when it runs low. A pin takes at most 3.3 V, so a [voltage divider](lesson:03-05-voltage-divider) is needed. Which ratio? The answer comes from the **trusted range** of the ADC. The ESP32 measures with four settings of attenuation, and the data sheet gives the error of a calibrated reading for each:»
+
+:::svg
+<svg viewBox="0 0 760 226"><g fill="var(--on)" stroke="var(--accent)" stroke-width="1.5"><rect x="216" y="40" width="136" height="24" rx="4"/><rect x="216" y="76" width="184" height="24" rx="4"/><rect x="224" y="112" width="256" height="24" rx="4"/><rect x="224" y="148" width="368" height="24" rx="4"/></g><rect x="392" y="32" width="77" height="150" fill="var(--good)" opacity="0.25"/><path d="M392 32V182M469 32V182" stroke="var(--good)" stroke-width="1.5" stroke-dasharray="5 4"/><path d="M200 190H728" stroke="var(--dim)" stroke-width="1.5"/><path d="M200 185V195M360 185V195M520 185V195M680 185V195" stroke="var(--dim)" stroke-width="1.5"/><g font-size="14" fill="var(--ink)" text-anchor="end"><text x="190" y="57">0 dB</text><text x="190" y="93">«2,5¦2.5» dB</text><text x="190" y="129">6 dB</text><text x="190" y="165">11 dB</text></g><g font-size="14" fill="var(--ink)" text-anchor="middle"><text x="680" y="57">±23 mV</text><text x="680" y="93">±30 mV</text><text x="680" y="129">±40 mV</text><text x="680" y="165">±60 mV</text></g><g font-size="13" fill="var(--dim)" text-anchor="middle"><text x="680" y="24">«toplam hata¦total error»</text><text x="200" y="214">0 V</text><text x="360" y="214">1 V</text><text x="520" y="214">2 V</text><text x="680" y="214">3 V</text></g><text x="430" y="24" text-anchor="middle" font-size="13" fill="var(--good)">«bölünmüş pil¦divided battery»</text></svg>
+:::
+
+:::math
+«oran¦ratio» = (150 + 100) / 100 = «2,5¦2.5»        «3,0¦3.0» V → «1,20¦1.20» V        «4,2¦4.2» V → «1,68¦1.68» V
+«hata¦error», 6 dB:  «2,5¦2.5» × 40 mV = 100 mV
+«eşit iki dirençle¦with two equal resistors», 11 dB:  2 × 60 mV = 120 mV
+:::
+
+«150 kΩ ile 100 kΩ, bütün pili 6 dB'lik aralığın (150–1750 mV) içine oturtur. Hata yine de 100 mV'tur; bu, 1,2 V'luk pil aralığının %8'idir. Yani bu ölçüm “az kaldı” der, ama “%37 kaldı” diyemez. Hatanın sabit bölümünü tek noktalı bir [ayar](lesson:07-02-calibration) azaltır. Kod ESP32 için derlendi:¦150 kΩ and 100 kΩ fit the whole battery into the 6 dB range (150–1750 mV). The error is still 100 mV, which is 8 % of the 1.2 V a cell uses. So this measurement can say “running low” but not “37 % left”. A one-point [calibration](lesson:07-02-calibration) reduces the constant part of the error. The code was compiled for the ESP32:»
+
+```
+const int BATTERY = 35;                          // «ADC1, yalnız giriş¦ADC1, input only»
+const float RATIO = (150.0 + 100.0) / 100.0;     // «dirençler, kΩ¦resistors, kΩ»
+
+void setup() {
+  Serial.begin(115200);
+  analogSetPinAttenuation(BATTERY, ADC_6db);     // 150-1750 mV
+}
+
+void loop() {
+  uint32_t sum = 0;
+  for (int i = 0; i < 16; i++) sum += analogReadMilliVolts(BATTERY);
+  Serial.printf("battery: %.2f V\n", sum / 16.0 * RATIO / 1000);
+  delay(1000);
+}
+```
+
+- «**Bölücü, uyuyan çipten çok akım çeker!** 4,2 V / 250 kΩ = 17 µA; derin uykudaki çip ise 10 µA ister. Yılda 17 µA × 8760 h ≈ 150 mAh gider. Çare: bölücüyü bir transistörle yalnız ölçerken bağlamak.¦**The divider draws more than the sleeping chip!** 4.2 V / 250 kΩ = 17 µA, while the chip needs 10 µA in deep sleep. That is 17 µA × 8760 h ≈ 150 mAh a year. The cure: connect the divider through a transistor only while measuring.»
+- «**Pine 100 nF koy.** Bölücünün kaynak direnci 150 kΩ ∥ 100 kΩ = 60 kΩ'dur; örnekleme anındaki yükü kondansatör sağlar. Bölücüyü açınca beş zaman sabiti bekle: 5 × 60 kΩ × 100 nF = 30 ms.¦**Put 100 nF at the pin.** The source resistance of the divider is 150 kΩ ∥ 100 kΩ = 60 kΩ; the capacitor supplies the charge at the moment of sampling. After switching the divider on, wait five time constants: 5 × 60 kΩ × 100 nF = 30 ms.»
+
+:::warn
+«Lityum hücreyi kısa devre etme, ters bağlama, delme ve doldurmak için yalnız ona uygun bir şarj devresi kullan; yanabilir. Koruma devresi olan bir hücre seç.¦Never short a lithium cell, connect it the wrong way round or pierce it, and charge it only with a circuit made for it; it can catch fire. Choose a cell with a protection circuit.»
+:::
+:::end
+
+:::deep «ESP32'nin kardeşleri: aynı ad, başka çip¦The sisters of the ESP32: same name, other chip»
+| | ESP32 | ESP32-S3 | ESP32-C3 | ESP32-C6 |
+|---|
+| «Çekirdek¦Core» | 2 × LX6, 240 MHz | 2 × LX7, 240 MHz | 1 × RISC-V, 160 MHz | «1 × RISC-V, 160 MHz + küçük, 20 MHz¦1 × RISC-V, 160 MHz + a small one, 20 MHz» |
+| SRAM | 520 KB | 512 KB | 400 KB | 512 KB |
+| «Pin¦Pins» | 34 | 45 | «22 ya da 16¦22 or 16» | «30 ya da 22¦30 or 22» |
+| «Açılış pinleri¦Strapping pins» | 0, 2, 5, 12, 15 | 0, 3, 45, 46 | 2, 8, 9 | 4, 5, 8, 9, 15 |
+| Bluetooth | «Klasik + LE (4.2)¦Classic + LE (4.2)» | LE 5 | LE 5 | «LE 5 (+ Zigbee, Thread)¦LE 5 (+ Zigbee, Thread)» |
+| «USB çipin içinde¦USB on the chip» | «yok¦no» | «var (OTG da)¦yes (OTG too)» | «var (seri, JTAG)¦yes (serial, JTAG)» | «var (seri, JTAG)¦yes (serial, JTAG)» |
+| Deep-sleep | 10 µA | 7 µA | 5 µA | 7 µA |
+
+- «**Pin çizelgeleri birbirine uymaz.** GPIO8, C3 ile C6'da açılış pinidir; ilk ESP32'de Flash'a gider. GPIO12, ilk ESP32'nin tehlikeli pinidir; S3'te açılış pini değildir. Bir şemayı kopyalarken önce hangi türe ait olduğuna bak.¦**The pin tables do not match.** GPIO8 is a strapping pin on the C3 and C6; on the first ESP32 it goes to the Flash. GPIO12 is the dangerous pin of the first ESP32 but no strapping pin on the S3. Before you copy a circuit, check which type it is for.»
+- «**Klasik Bluetooth** (eski tip seri bağlantı, kulaklık) bu dört çipten yalnız ilkinde vardır. LE başka bir dildir; onu bekleyen telefon uygulaması gerekir ([BLE](lesson:10-09-ble-lora)).¦**Classic Bluetooth** (the older serial link, headphones) exists only on the first of these four chips. LE is another language and needs a phone app that speaks it ([BLE](lesson:10-09-ble-lora)).»
+- «**ADC2 derdi türe göre değişir.** S3'ün veri sayfası da ADC2'nin WiFi ile birlikte kullanılamayacağını yazar. C3'te ADC2'nin tek kanalı vardır; o da fabrikada ayarlanmaz ve bazı çip sürümlerinde çalışmaz.¦**The trouble with ADC2 depends on the type.** The data sheet of the S3 also says that ADC2 cannot be used together with WiFi. On the C3 it has a single channel, which is not calibrated at the factory and does not work on some chip revisions.»
+- «**Tek çekirdekte iş bölüşülür.** C3 ve C6'da WiFi görevi ile `loop` aynı çekirdeği paylaşır; uzun süre beklemeden dönen kod burada daha çok zarar verir.¦**One core means sharing.** On the C3 and C6 the WiFi task and `loop` share the same core; code that spins without waiting does more harm there.»
+:::end
+
+:::deep «Alıştırmalar ve yanıtları¦Exercises and answers»
+«**Orta.** Telsiz akımı 40 mA'den 240 mA'e çıkarıyor, regülatör 50 µs sonra yetişiyor. 470 µF'lık kondansatörün ESR'si 0,2 Ω. Gerilim en çok ne kadar düşer? İzin verilen 0,1 V aşılır mı?¦**Middle.** The radio raises the current from 40 mA to 240 mA, and the regulator follows after 50 µs. A capacitor of 470 µF has an ESR of 0.2 Ω. How far does the voltage drop at most? Does it stay within the allowed 0.1 V?»
+
+:::math
+«0,2¦0.2» A × 50 µs / 470 µF = 21 mV        «0,2¦0.2» A × «0,2¦0.2» Ω = 40 mV        «toplam¦total» = 61 mV
+:::
+
+«**Yanıt.** 61 mV; sınırın altındadır. Payın üçte ikisi ESR'dendir: daha iyi sonuç için kapasiteyi değil, ESR'yi küçült. İki kondansatörü yan yana koymak ikisini birden iyileştirir: ESR yarıya iner, kapasite iki katına çıkar.¦**Answer.** 61 mV, within the limit. Two thirds come from the ESR: for a better result lower the ESR rather than raise the capacitance. Two capacitors side by side improve both: half the ESR and twice the capacitance.»
+
+«**Zor.** Bir sera düğümünün pinlerini seç: I2C ekran, röle, analog nem algılayıcısı ve çipi **derin uykudan uyandıracak** bir düğme. WiFi açık olacak; röle açılışta çekmemeli.¦**Hard.** Choose the pins of a greenhouse node: an I2C display, a relay, an analog moisture sensor and a button that shall **wake the chip from deep sleep**. WiFi will be on, and the relay must not click at the start.»
+
+| «Parça¦Part» | «Seçim¦Choice» | «Gerekçe¦Reason» |
+|---|
+| «I2C ekran¦I2C display» | 21, 22 | «rehber ikisine de “serbest” diyor¦the guide calls both “free”» |
+| «röle¦relay» | 23 | «açılış pini değil; ama reset sırasında boşta kalır, bu yüzden rölenin girişini kapalı tutan bir direnç gerekir¦no strapping pin; but it floats during reset, so a resistor must hold the input of the relay off» |
+| «nem¦moisture» | 34 | «ADC1'dedir, WiFi ile çakışmaz; yalnız giriş olması burada zarar vermez¦on ADC1, no conflict with WiFi; being input only does no harm here» |
+| «düğme¦button» | 27 | «RTC pinidir. ADC2'de olması önemsizdir, çünkü analog okunmuyor¦an RTC pin. ADC2 does not matter, because it is not read as an analog input» |
+
+«**Yanıt.** Belirleyici olan düğmedir: derin uykudan bir pinle uyanmak için pin RTC bölümüne bağlı olmalıdır. İlk ESP32'de bunlar 0, 2, 4, 12–15, 25–27 ve 32–39'dur. Açılış pinlerini çıkarınca 4, 13, 14, 25–27 ve 32–39 kalır. 21, 22 ve 23 “serbest” görünür ama çipi uyandıramaz; bunu dersteki program söylemez.¦**Answer.** The button decides: to wake the chip from deep sleep, a pin has to belong to the RTC part. On the first ESP32 these are 0, 2, 4, 12–15, 25–27 and 32–39. Without the strapping pins, 4, 13, 14, 25–27 and 32–39 are left. 21, 22 and 23 look “free” but cannot wake the chip; the program of this lesson does not tell you that.»
+:::end
+
+:::sources
+- Espressif, *ESP32 Series Datasheet* v5.3, «bölüm 2.5.2 ve 3, Tablo 3-1, 4-2, 4-4, 5-1, 5-4¦section 2.5.2, chapter 3, tables 3-1, 4-2, 4-4, 5-1, 5-4» <https://www.espressif.com/sites/default/files/documentation/esp32_datasheet_en.pdf>
+- Espressif, *ESP-IDF Programming Guide*, GPIO & RTC GPIO, «“GPIO Summary” çizelgesi¦table “GPIO Summary”» <https://docs.espressif.com/projects/esp-idf/en/stable/esp32/api-reference/peripherals/gpio.html>
+- Espressif, *ESP-IDF Programming Guide*, Speed Optimization, «“Built-in Task Priorities” bölümü¦section “Built-in Task Priorities”» <https://docs.espressif.com/projects/esp-idf/en/stable/esp32/api-guides/performance/speed.html>
+- Espressif, *Arduino core for the ESP32*, main.cpp, Kconfig.projbuild <https://github.com/espressif/arduino-esp32/blob/master/cores/esp32/main.cpp>
+- Espressif, *ESP32-S3 Series Datasheet* v2.2, «“Features” sayfası, bölüm 3¦“Features” page, chapter 3» <https://www.espressif.com/sites/default/files/documentation/esp32-s3_datasheet_en.pdf>
+- Espressif, *ESP32-C3 Series Datasheet*, «“Features” sayfası, bölüm 3¦“Features” page, chapter 3» <https://www.espressif.com/sites/default/files/documentation/esp32-c3_datasheet_en.pdf>
+- Espressif, *ESP32-C6 Series Datasheet* v1.6, «“Features” sayfası, bölüm 3¦“Features” page, chapter 3» <https://www.espressif.com/sites/default/files/documentation/esp32-c6_datasheet_en.pdf>
+- Espressif, *Esptool Documentation*, Troubleshooting <https://docs.espressif.com/projects/esptool/en/latest/esp32/troubleshooting.html>
+- Espressif, *ESP-IDF Programming Guide*, Fatal Errors, «“Brownout” bölümü¦section “Brownout”» <https://docs.espressif.com/projects/esp-idf/en/stable/esp32/api-guides/fatal-errors.html>
+:::

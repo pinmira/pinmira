@@ -1,0 +1,354 @@
+track: talk
+title: «Ses: hoparlör ve mikrofon¦Sound: loudspeaker and microphone»
+goal: «Kartınla nota çalabilir, sesin sayıya ve sayının sese nasıl çevrildiğini anlatabilirsin.¦You can play notes with your board and explain how sound becomes numbers and numbers become sound.»
+minutes: 17
+words: Hertz = «Saniyedeki titreşim sayısı¦Number of vibrations per second»; «Buzzer¦Buzzer» = «Gerilim verince tık diye bükülen küçük ses parçası¦A small part that bends with a click when it gets a voltage»; PWM = «Pini çok hızlı açıp kapatıp açık kalma süresini ayarlamak¦Switching a pin very fast and setting how long it stays on»; PDM = «1'lerin sıklığıyla ses taşıyan bit akışı¦A stream of bits that carries sound in how dense the 1s are»
+---
+«Bir lastiği gerip bırak: titrer ve ses çıkarır. Ses, havanın **titremesidir**. Hoparlörün zarı ileri geri gider, havayı iter ve çeker; hava da kulak zarını titretir. Kartın işi zara “ileri, geri, ileri, geri” demektir.¦Stretch a rubber band and let go: it vibrates and makes a sound. Sound is **vibrating** air. The skin of a loudspeaker moves back and forth, pushes and pulls the air, and the air moves your eardrum. The job of your board is to tell the skin “forward, back, forward, back”.»
+
+:::svg
+<svg viewBox="0 0 750 160"><path d="M30 62L180 62" fill="none" stroke="var(--line)" stroke-width="1.5"/><path d="M30 62L31.5 58.2L33 54.5L34.5 51L36 47.5L37.5 44.4L39 41.5L40.5 38.9L42 36.7L43.5 34.9L45 33.5L46.5 32.5L48 32.1L49.5 32.1L51 32.5L52.5 33.5L54 34.9L55.5 36.7L57 38.9L58.5 41.5L60 44.4L61.5 47.5L63 51L64.5 54.5L66 58.2L67.5 62L69 65.8L70.5 69.5L72 73L73.5 76.5L75 79.6L76.5 82.5L78 85.1L79.5 87.3L81 89.1L82.5 90.5L84 91.5L85.5 91.9L87 91.9L88.5 91.5L90 90.5L91.5 89.1L93 87.3L94.5 85.1L96 82.5L97.5 79.6L99 76.5L100.5 73L102 69.5L103.5 65.8L105 62L106.5 58.2L108 54.5L109.5 51L111 47.5L112.5 44.4L114 41.5L115.5 38.9L117 36.7L118.5 34.9L120 33.5L121.5 32.5L123 32.1L124.5 32.1L126 32.5L127.5 33.5L129 34.9L130.5 36.7L132 38.9L133.5 41.5L135 44.4L136.5 47.5L138 51L139.5 54.5L141 58.2L142.5 62L144 65.8L145.5 69.5L147 73L148.5 76.5L150 79.6L151.5 82.5L153 85.1L154.5 87.3L156 89.1L157.5 90.5L159 91.5L160.5 91.9L162 91.9L163.5 91.5L165 90.5L166.5 89.1L168 87.3L169.5 85.1L171 82.5L172.5 79.6L174 76.5L175.5 73L177 69.5L178.5 65.8L180 62" fill="none" stroke="var(--live)" stroke-width="3"/><text x="105" y="122" text-anchor="middle" fill="var(--ink)" font-size="15" font-weight="600">«kalın ses¦low sound»</text><path d="M210 62L360 62" fill="none" stroke="var(--line)" stroke-width="1.5"/><path d="M210 62L211.5 51L213 41.5L214.5 34.9L216 32.1L217.5 33.5L219 38.9L220.5 47.5L222 58.2L223.5 69.5L225 79.6L226.5 87.3L228 91.5L229.5 91.5L231 87.3L232.5 79.6L234 69.5L235.5 58.2L237 47.5L238.5 38.9L240 33.5L241.5 32.1L243 34.9L244.5 41.5L246 51L247.5 62L249 73L250.5 82.5L252 89.1L253.5 91.9L255 90.5L256.5 85.1L258 76.5L259.5 65.8L261 54.5L262.5 44.4L264 36.7L265.5 32.5L267 32.5L268.5 36.7L270 44.4L271.5 54.5L273 65.8L274.5 76.5L276 85.1L277.5 90.5L279 91.9L280.5 89.1L282 82.5L283.5 73L285 62L286.5 51L288 41.5L289.5 34.9L291 32.1L292.5 33.5L294 38.9L295.5 47.5L297 58.2L298.5 69.5L300 79.6L301.5 87.3L303 91.5L304.5 91.5L306 87.3L307.5 79.6L309 69.5L310.5 58.2L312 47.5L313.5 38.9L315 33.5L316.5 32.1L318 34.9L319.5 41.5L321 51L322.5 62L324 73L325.5 82.5L327 89.1L328.5 91.9L330 90.5L331.5 85.1L333 76.5L334.5 65.8L336 54.5L337.5 44.4L339 36.7L340.5 32.5L342 32.5L343.5 36.7L345 44.4L346.5 54.5L348 65.8L349.5 76.5L351 85.1L352.5 90.5L354 91.9L355.5 89.1L357 82.5L358.5 73L360 62" fill="none" stroke="var(--accent)" stroke-width="3"/><text x="285" y="122" text-anchor="middle" fill="var(--ink)" font-size="15" font-weight="600">«ince ses¦high sound»</text><path d="M390 62L540 62" fill="none" stroke="var(--line)" stroke-width="1.5"/><path d="M390 62L391.5 56L393 50.2L394.5 44.9L396 40.1L397.5 36.1L399 33L400.5 31L402 30.1L403.5 30.3L405 31.6L406.5 34L408 37.3L409.5 41.6L411 46.6L412.5 52.1L414 58L415.5 64L417 70L418.5 75.6L420 80.8L421.5 85.3L423 89L424.5 91.8L426 93.4L427.5 94L429 93.4L430.5 91.8L432 89L433.5 85.3L435 80.8L436.5 75.6L438 70L439.5 64L441 58L442.5 52.1L444 46.6L445.5 41.6L447 37.3L448.5 34L450 31.6L451.5 30.3L453 30.1L454.5 31L456 33L457.5 36.1L459 40.1L460.5 44.9L462 50.2L463.5 56L465 62L466.5 68L468 73.8L469.5 79.1L471 83.9L472.5 87.9L474 91L475.5 93L477 93.9L478.5 93.7L480 92.4L481.5 90L483 86.7L484.5 82.4L486 77.4L487.5 71.9L489 66L490.5 60L492 54L493.5 48.4L495 43.2L496.5 38.7L498 35L499.5 32.2L501 30.6L502.5 30L504 30.6L505.5 32.2L507 35L508.5 38.7L510 43.2L511.5 48.4L513 54L514.5 60L516 66L517.5 71.9L519 77.4L520.5 82.4L522 86.7L523.5 90L525 92.4L526.5 93.7L528 93.9L529.5 93L531 91L532.5 87.9L534 83.9L535.5 79.1L537 73.8L538.5 68L540 62" fill="none" stroke="var(--good)" stroke-width="3"/><text x="465" y="122" text-anchor="middle" fill="var(--ink)" font-size="15" font-weight="600">«güçlü ses¦loud sound»</text><path d="M570 62L720 62" fill="none" stroke="var(--line)" stroke-width="1.5"/><path d="M570 62L571.5 60.3L573 58.7L574.5 57.2L576 55.8L577.5 54.7L579 53.9L580.5 53.3L582 53L583.5 53.1L585 53.4L586.5 54.1L588 55.1L589.5 56.3L591 57.7L592.5 59.2L594 60.9L595.5 62.6L597 64.2L598.5 65.8L600 67.3L601.5 68.6L603 69.6L604.5 70.4L606 70.8L607.5 71L609 70.8L610.5 70.4L612 69.6L613.5 68.6L615 67.3L616.5 65.8L618 64.2L619.5 62.6L621 60.9L622.5 59.2L624 57.7L625.5 56.3L627 55.1L628.5 54.1L630 53.4L631.5 53.1L633 53L634.5 53.3L636 53.9L637.5 54.7L639 55.8L640.5 57.2L642 58.7L643.5 60.3L645 62L646.5 63.7L648 65.3L649.5 66.8L651 68.2L652.5 69.3L654 70.1L655.5 70.7L657 71L658.5 70.9L660 70.6L661.5 69.9L663 68.9L664.5 67.7L666 66.3L667.5 64.8L669 63.1L670.5 61.4L672 59.8L673.5 58.2L675 56.7L676.5 55.4L678 54.4L679.5 53.6L681 53.2L682.5 53L684 53.2L685.5 53.6L687 54.4L688.5 55.4L690 56.7L691.5 58.2L693 59.8L694.5 61.4L696 63.1L697.5 64.8L699 66.3L700.5 67.7L702 68.9L703.5 69.9L705 70.6L706.5 70.9L708 71L709.5 70.7L711 70.1L712.5 69.3L714 68.2L715.5 66.8L717 65.3L718.5 63.7L720 62" fill="none" stroke="var(--dim)" stroke-width="3"/><text x="645" y="122" text-anchor="middle" fill="var(--ink)" font-size="15" font-weight="600">«kısık ses¦soft sound»</text><text x="190" y="146" text-anchor="middle" fill="var(--dim)" font-size="13">«saniyedeki dalga sayısı değişir¦the number of waves per second changes»</text><text x="555" y="146" text-anchor="middle" fill="var(--dim)" font-size="13">«dalganın yüksekliği değişir¦the height of the wave changes»</text></svg>
+:::
+
+«İnsan kulağı saniyede yaklaşık 20 ile 20 000 titreşim arasını duyar. Orkestraların akort sesi olan “la” 440 hertzdir.¦The human ear hears about 20 to 20,000 vibrations per second. The “A” that orchestras tune to has 440 hertz.»
+
+## «Bir melodi çal¦Play a tune»
+«`tone(pin, hertz)` pini istediğin sıklıkta açıp kapatır. Simülatörden ses çıkmaz, ama D8 lambasının yandığını ve notaları görürsün. Gerçek kartta D8 ile GND arasına, **220 Ω direnç üzerinden**, küçük bir buzzer tak (“pasif” olanı; “aktif” buzzer hep aynı sesi çıkarır).¦`tone(pin, hertz)` switches the pin on and off as often as you ask. The simulator makes no sound, but you see the D8 lamp and the notes. On a real board connect a small buzzer between D8 and GND **through a 220 Ω resistor** (the “passive” kind; an “active” buzzer always makes the same sound).»
+
+:::svg
+<svg viewBox="0 0 760 120"><text x="40" y="64" text-anchor="end" fill="var(--ink)" font-size="15" font-weight="600">D8</text><path d="M48 58L150 58" fill="none" stroke="var(--accent)" stroke-width="2.5"/><rect x="150" y="48" width="70" height="20" rx="3" fill="var(--side)" stroke="var(--ink)" stroke-width="2"/><text x="185" y="38" text-anchor="middle" fill="var(--ink)" font-size="15" font-weight="600">220 Ω</text><path d="M220 58L330 58" fill="none" stroke="var(--accent)" stroke-width="2.5"/><circle cx="356" cy="58" r="26" fill="var(--on)" stroke="var(--good)" stroke-width="2"/><circle cx="356" cy="58" r="5" fill="var(--good)"/><text x="356" y="104" text-anchor="middle" fill="var(--ink)" font-size="14">«pasif buzzer¦passive buzzer»</text><path d="M382 58L470 58" fill="none" stroke="var(--dim)" stroke-width="2.5"/><text x="480" y="64" fill="var(--ink)" font-size="15" font-weight="600">GND</text><text x="185" y="92" text-anchor="middle" fill="var(--good)" font-size="13">«dirençle: 5 V / 262 Ω = 19 mA¦with resistor: 5 V / 262 Ω = 19 mA»</text><text x="660" y="48" text-anchor="middle" fill="var(--bad)" font-size="14" font-weight="600">«dirençsiz:¦without it:»</text><text x="660" y="68" text-anchor="middle" fill="var(--bad)" font-size="14">5 V / 42 Ω = 119 mA</text><text x="660" y="88" text-anchor="middle" fill="var(--bad)" font-size="14">«pin bozulabilir¦the pin may be damaged»</text></svg>
+:::
+
+- «**Parçalar:** 1 küçük pasif buzzer, 1 adet 220 Ω direnç, breadboard, 2 kablo.¦**Parts:** 1 small passive buzzer, 1 resistor of 220 Ω, a breadboard, 2 wires.»
+- «**Direnç neden?** Yaygın bir manyetik buzzer'ın teli yalnız 42 Ω'dur. Dirençsiz bağlarsan pinden 119 mA ister. Pin ise sürekli 20 mA verebilir; 40 mA'den sonra bozulabilir.¦**Why the resistor?** The wire inside a common magnetic buzzer has only 42 Ω. Without the resistor it asks the pin for 119 mA. But a pin can only give 20 mA all the time; above 40 mA it may be damaged.»
+
+:::run
+const int SPEAKER = 8;
+const char *NAMES[] = {"«do¦C»", "«re¦D»", "«mi¦E»", "«fa¦F»", "«sol¦G»", "«la¦A»", "«si¦B»"};
+const int STEPS[] = {-9, -7, -5, -4, -2, 0, 2};       // «la'dan kaç yarım ses uzakta¦half tones away from A»
+const byte TUNE[] = {0, 0, 4, 4, 5, 5, 4, 3, 3, 2, 2, 1, 1, 0};
+
+void setup() {
+  Serial.begin(9600);
+}
+
+void loop() {
+  for (byte note : TUNE) {
+    int hertz = lround(440 * pow(2, STEPS[note] / 12.0));
+    Serial.print(NAMES[note]);
+    Serial.print("\t");
+    Serial.print(hertz);
+    Serial.println(" Hz");
+    tone(SPEAKER, hertz);
+    delay(300);
+    noTone(SPEAKER);                                   // «kısa sus: notalar ayrılsın¦a short rest separates the notes»
+    delay(60);
+  }
+  delay(1000);
+}
+:::
+
+:::task
+«`440` yerine `880` yaz: her nota adını korur ama daha ince çıkar. Bu adıma **oktav** denir. Neden iki katı? Sonra kendi melodini `TUNE` dizisine yaz.¦Write `880` instead of `440`: every note keeps its name but sounds higher. This step is called an **octave**. Why twice as much? Then write your own tune into `TUNE`.»
+:::
+
+## «Mikrofon: sesten sayıya¦Microphone: from sound to numbers»
+«Mikrofonun zarını hava titretir, o da küçük bir gerilim üretir. Kart bu gerilime saniyede binlerce kez bakar ve sayıları yazar. Ne sıklıkta? En ince ses saniyede kaç kez titreşiyorsa onun iki katından fazla. Daha seyrek bakarsan ince ses kayda **kalın bir ses kılığında** girer; nedenini [örnekleme](lesson:07-03-sampling) dersi gösterir.¦The air moves the skin of a microphone, and that makes a small voltage. The board looks at it thousands of times per second and writes down the numbers. How often? More than twice as often as the highest sound vibrates. If it looks more rarely, a high sound enters the record **disguised as a low one**; the lesson about [sampling](lesson:07-03-sampling) shows why.»
+
+| «Ne kaydediyorsun?¦What do you record?» | «En ince ses¦Highest sound» | «Saniyede bakış¦Looks per second» | «1 saniye kaç bayt?¦Bytes for 1 second» |
+|---|
+| «Konuşma, telefon¦Speech, telephone» | «4000 Hz'e kadar¦up to 4000 Hz» | 8 000 | «8 000 (8 bit)¦8,000 (8 bits)» |
+| «Müzik, CD, tek kanal¦Music, CD, one channel» | «20 000 Hz'e kadar¦up to 20,000 Hz» | 44 100 | «88 200 (16 bit)¦88,200 (16 bits)» |
+
+«Uno'nun belleği 2048 bayttır: telefon kalitesinde bile yalnız çeyrek saniye. Bu yüzden ses kaydeden kartlarda çok bellek ya da bir hafıza kartı bulunur.¦The memory of the Uno has 2048 bytes: a quarter of a second even in telephone quality. That is why boards that record sound have much more memory or a memory card.»
+
+:::warn
+«Hoparlörü pine doğrudan bağlama. 8 ohmluk bir hoparlör 5 voltta 0,6 amper ister; pin güvenle 0,02 amper verir. Küçük buzzer 220 Ω dirençle olur. Hoparlöre daha büyük bir direnç, [transistör](lesson:03-07-transistor-motor) ya da yükselteç gerekir ([nasıl?](lesson:05-13-make-sound)).¦Do not connect a loudspeaker straight to a pin. An 8 ohm speaker wants 0.6 amperes at 5 volts; a pin safely gives 0.02. A small buzzer is fine with a 220 Ω resistor. A loudspeaker needs a larger resistor, a [transistor](lesson:03-07-transistor-motor) or an amplifier ([how?](lesson:05-13-make-sound)).»
+:::
+
+## «Sık yapılan hatalar¦Common mistakes»
+| «Belirti¦What you hear» | «Neden¦Cause» | «Çare¦Cure» |
+|---|
+| «Nota değişiyor, ses hep aynı¦The notes change, the sound does not» | «“Aktif” buzzer: sesi kendi içindeki devre üretir¦An “active” buzzer: a circuit inside makes the sound» | «“Pasif” buzzer kullan¦Use a “passive” one» |
+| «Melodi tek bir cızırtı¦The tune is one short buzz» | «`tone(8, 440, 200)` **beklemez**; sıradaki nota onu hemen keser¦`tone(8, 440, 200)` does **not wait**; the next note cuts it off at once» | «Ardından `delay(250)` yaz¦Write `delay(250)` after it» |
+| «İkinci buzzer susuyor¦The second buzzer is silent» | «`tone` aynı anda tek pinde çalar; ötekine verilen emir yok sayılır¦`tone` plays on one pin at a time; an order for another pin is ignored» | «Önce `noTone(8)`, sonra `tone(9, …)`¦First `noTone(8)`, then `tone(9, …)`» |
+| «Ses çalarken D3 ya da D11'deki LED'in parlaklığı bozuluyor¦While a sound plays, the brightness of an LED on D3 or D11 is wrong» | «`tone` çipin içindeki bir sayacı ([zamanlayıcı](lesson:04-05-timers)) kullanır; bu iki pin de aynı sayaca bağlıdır¦`tone` uses a counter inside the chip (a [timer](lesson:04-05-timers)); these two pins depend on the same one» | «LED'i D5, D6, D9 ya da D10'a tak¦Move the LED to D5, D6, D9 or D10» |
+
+## «Kısaca¦In short»
+- «Ses titreşen havadır; saniyedeki titreşim sayısı notayı, dalganın yüksekliği gücü belirler.¦Sound is vibrating air; the number of vibrations per second sets the note, the height of the wave the loudness.»
+- «`tone(8, 440)` pini saniyede 440 kez açıp kapatır; `noTone(8)` susturur.¦`tone(8, 440)` switches the pin on and off 440 times per second; `noTone(8)` makes it quiet.»
+- «Mikrofon tersini yapar: hava titreşir, sayılar çıkar. En ince sesin iki katından sık bakmalısın.¦A microphone does the reverse: the air vibrates and numbers come out. Look more than twice as often as the highest sound vibrates.»
+- «Pine doğrudan ne buzzer ne hoparlör bağla: buzzer için araya 220 Ω koy.¦Connect neither a buzzer nor a loudspeaker straight to a pin: for a buzzer put 220 Ω in between.»
+
+«Buradan iki yol ayrılır: [ses üretmek](lesson:05-13-make-sound) ve [sesi duymak](lesson:05-14-hear-sound).¦From here two roads lead on: [making sound](lesson:05-13-make-sound) and [hearing sound](lesson:05-14-hear-sound).»
+
+:::quiz «Sesi inceltmek için neyi değiştirirsin?¦What do you change to make a sound higher?»
+- [x] «Saniyedeki titreşim sayısını artırırım.¦I increase the number of vibrations per second.» => «Evet. İki katı bir oktav incedir.¦Yes. Twice as many is one octave higher.»
+- [ ] «Gerilimi artırırım.¦I increase the voltage.» => «Bu sesi inceltmez, güçlendirir.¦That does not make it higher but louder.»
+- [ ] «Pini daha uzun açık tutarım.¦I keep the pin on for longer.» => «Aynı sıklıkta açık süreyi değiştirmek sesin rengini ve gücünü değiştirir.¦At the same rate this changes the colour and strength of the sound.»
+:::
+
+:::quiz «Saniyede 8000 kez bakıyorsun ve biri 7000 Hz'lik düdük çalıyor. Kayıtta ne duyarsın?¦You look 8000 times per second and somebody blows a 7000 Hz whistle. What do you hear in the record?»
+- [ ] 7000 Hz => «Bunun için 14 000'den fazla bakış gerekir.¦That would take more than 14,000 looks.»
+- [ ] «Hiçbir şey¦Nothing» => «Kaybolmaz; başka bir ses kılığına girer.¦It does not vanish; it disguises itself as another sound.»
+- [x] «1000 Hz'lik bir düdük¦A 1000 Hz whistle» => «Doğru: |7000 − 8000| = 1000. Bu yüzden mikrofondan sonra süzgeç gerekir.¦Right: |7000 − 8000| = 1000. That is why a filter follows the microphone.»
+:::
+
+:::deep «Hoparlörün ve buzzer'ın içi: kaç miliamper ister?¦Inside a loudspeaker and a buzzer: how many milliamperes?»
+:::svg
+<svg viewBox="0 0 740 232"><text x="180" y="20" text-anchor="middle" fill="var(--ink)" font-size="15" font-weight="600">«Hoparlör: mıknatıs ve bobin¦Loudspeaker: magnet and coil»</text><text x="560" y="20" text-anchor="middle" fill="var(--ink)" font-size="15" font-weight="600">«Piezo buzzer: bükülen pul¦Piezo buzzer: a bending disc»</text><rect x="50" y="72" width="44" height="96" rx="3" fill="var(--on)" stroke="var(--dim)" stroke-width="1.5"/><text x="72" y="125" text-anchor="middle" fill="var(--ink)" font-size="14" font-weight="600">«M¦M»</text><rect x="94" y="108" width="46" height="24" rx="0" fill="var(--on)" stroke="var(--dim)" stroke-width="1.5"/><path d="M112 100V140M120 100V140M128 100V140M136 100V140" fill="none" stroke="var(--live)" stroke-width="3"/><path d="M136 120L176 120" fill="none" stroke="var(--dim)" stroke-width="2"/><path d="M176 104L250 60M176 136L250 180M176 104V136" fill="none" stroke="var(--accent)" stroke-width="3"/><path d="M250 60V180" fill="none" stroke="var(--accent)" stroke-width="1.5" stroke-dasharray="5 4"/><path d="M276 120L314 120" fill="none" stroke="var(--good)" stroke-width="2.5"/><path d="M306.8 116.5L314 120L306.8 123.5" fill="none" stroke="var(--good)" stroke-width="2.5"/><path d="M314 140L276 140" fill="none" stroke="var(--good)" stroke-width="2.5"/><path d="M283.2 143.5L276 140L283.2 136.5" fill="none" stroke="var(--good)" stroke-width="2.5"/><text x="296" y="104" text-anchor="middle" fill="var(--dim)" font-size="13">«zar¦cone»</text><text x="72" y="190" text-anchor="middle" fill="var(--dim)" font-size="13">«mıknatıs¦magnet»</text><text x="150" y="92" text-anchor="middle" fill="var(--live)" font-size="13">«bobin¦coil»</text><text x="180" y="218" text-anchor="middle" fill="var(--dim)" font-size="14">«akım bobini çeker ya da iter¦current pulls or pushes the coil»</text><path d="M470 72Q560 72 650 72" fill="none" stroke="var(--accent)" stroke-width="5"/><path d="M490 79Q560 79 630 79" fill="none" stroke="var(--live)" stroke-width="3"/><path d="M470 146Q560 106 650 146" fill="none" stroke="var(--accent)" stroke-width="5"/><path d="M490 149Q560 119 630 149" fill="none" stroke="var(--live)" stroke-width="3"/><circle cx="470" cy="72" r="4" fill="var(--dim)"/><circle cx="650" cy="72" r="4" fill="var(--dim)"/><circle cx="470" cy="146" r="4" fill="var(--dim)"/><circle cx="650" cy="146" r="4" fill="var(--dim)"/><text x="452" y="77" text-anchor="end" fill="var(--dim)" font-size="13">0 V</text><text x="452" y="151" text-anchor="end" fill="var(--dim)" font-size="13">5 V</text><text x="560" y="102" text-anchor="middle" fill="var(--dim)" font-size="13">«düz¦flat»</text><text x="560" y="176" text-anchor="middle" fill="var(--dim)" font-size="13">«bükük: hava itildi¦bent: the air was pushed»</text><text x="560" y="218" text-anchor="middle" fill="var(--dim)" font-size="14">«gerilim pulu büker; akım çok küçüktür¦voltage bends the disc; the current is tiny»</text></svg>
+:::
+
+- «**Bobinli olan** (hoparlör, manyetik buzzer) akımla çalışır. Hoparlörde bobin mıknatısın alanındadır ve akımın yönüne göre itilir ya da çekilir. Manyetik buzzer'da bobin yerinde durur, ince demir bir pulu kendine çekip bırakır. Bobinin teli yalnız birkaç on ohm olduğu için dirençsiz bağlanırsa pinden verebileceğinin kat kat fazlasını ister.¦**The kind with a coil** (loudspeaker, magnetic buzzer) works with current. In a loudspeaker the coil sits in the field of a magnet and is pushed or pulled, depending on the direction of the current. In a magnetic buzzer the coil stays in place and pulls a thin iron disc towards itself and lets it go. The wire of the coil has only some tens of ohms, so without a resistor it asks the pin for many times what it can give.»
+- «**Piezo pul** gerilimle bükülür ve elektriksel olarak bir kondansatördür. Akım yalnız gerilim değişirken akar; pin onu rahatça sürer. En yüksek sesi kendi doğal frekansında verir; veri sayfasında bu sayı yazar.¦**A piezo disc** bends with voltage and is electrically a capacitor. Current flows only while the voltage changes; a pin drives it easily. It is loudest at its own natural frequency; the number is in its data sheet.»
+
+«Yani 8 ohmluk bir hoparlör pine doğrudan bağlanırsa 5 / 8 = 625 mA isterdi. Hangi dirençle, hangi devreyle bağlanacağını ve ne kadar ses çıkacağını [ses üretmek](lesson:05-13-make-sound) dersinde hesaplıyoruz. Bobinli her parçada bir de geri gerilim vardır: akım kesilince bobin yüksek bir gerilim üretir, bu yüzden transistörün yanına [koruma diyodu](lesson:03-07-transistor-motor) konur.¦So an 8 ohm loudspeaker straight on a pin would ask for 5 / 8 = 625 mA. Which resistor and which circuit to use, and how loud it gets, is worked out in the lesson on [making sound](lesson:05-13-make-sound). Every part with a coil also hits back: when the current is cut the coil makes a high voltage, and that is why a [protective diode](lesson:03-07-transistor-motor) sits next to the transistor.»
+
+«Mikrofon aynı iki düzenin **tersidir**: hava zarı iter, bobin ya da pul gerilim üretir. Piezo buzzer'a hafifçe vurursan analog girişte bir darbe görürsün; bundan bir vuruş algılayıcısı yapabilirsin. Dikkat: sert bir vuruş çok daha yüksek bir gerilim üretip pini bozabilir. Piezo'ya paralel 5,1 V'luk bir Zener diyot, analog girişe giden yola da seri bir direnç koy.¦A microphone is the same two arrangements **in reverse**: the air pushes the skin, and the coil or disc makes a voltage. Tap a piezo buzzer gently and you see a pulse at an analog input; you can make a knock sensor from it. Take care: a hard knock can make a much higher voltage and damage the pin. Put a 5.1 V Zener diode in parallel with the piezo and a resistor in series on the way to the analog input.»
+:::end
+
+:::deep «Kare dalganın içi: aynı notada başka sesler¦Inside a square wave: other tones in the same note»
+«`tone` pini yalnız açıp kapatır. Çıkan kare dalga tek bir titreşim değildir; 440 Hz'in yanında 3, 5, 7 … katı da vardır:¦`tone` only switches the pin on and off. The square wave that comes out is not one vibration; next to 440 Hz it contains 3, 5, 7 … times that frequency:»
+
+:::math
+«kare¦square»(t) = 4/π · [ sin(ωt) + 1/3·sin(3ωt) + 1/5·sin(5ωt) + … ]          ω = 2π · 440
+1/3 → −«9,5¦9.5» dB          1/5 → −14 dB          1/7 → −17 dB
+:::
+
+:::svg
+<svg viewBox="0 0 740 156"><path d="M60 78L620 78" fill="none" stroke="var(--line)" stroke-width="1.5"/><path d="M60 78V32H200V124H340V32H480V124H620V78" fill="none" stroke="var(--dim)" stroke-width="2"/><path d="M60 78L64 72.7L68 67.5L72 62.4L76 57.4L80 52.6L84 48L88 43.6L92 39.5L96 35.7L100 32.2L104 29.1L108 26.4L112 24.1L116 22.3L120 20.9L124 20L128 19.5L132 19.5L136 20L140 20.9L144 22.3L148 24.1L152 26.4L156 29.1L160 32.2L164 35.7L168 39.5L172 43.6L176 48L180 52.6L184 57.4L188 62.4L192 67.5L196 72.7L200 78L204 83.3L208 88.5L212 93.6L216 98.6L220 103.4L224 108L228 112.4L232 116.5L236 120.3L240 123.8L244 126.9L248 129.6L252 131.9L256 133.7L260 135.1L264 136L268 136.5L272 136.5L276 136L280 135.1L284 133.7L288 131.9L292 129.6L296 126.9L300 123.8L304 120.3L308 116.5L312 112.4L316 108L320 103.4L324 98.6L328 93.6L332 88.5L336 83.3L340 78L344 72.7L348 67.5L352 62.4L356 57.4L360 52.6L364 48L368 43.6L372 39.5L376 35.7L380 32.2L384 29.1L388 26.4L392 24.1L396 22.3L400 20.9L404 20L408 19.5L412 19.5L416 20L420 20.9L424 22.3L428 24.1L432 26.4L436 29.1L440 32.2L444 35.7L448 39.5L452 43.6L456 48L460 52.6L464 57.4L468 62.4L472 67.5L476 72.7L480 78L484 83.3L488 88.5L492 93.6L496 98.6L500 103.4L504 108L508 112.4L512 116.5L516 120.3L520 123.8L524 126.9L528 129.6L532 131.9L536 133.7L540 135.1L544 136L548 136.5L552 136.5L556 136L560 135.1L564 133.7L568 131.9L572 129.6L576 126.9L580 123.8L584 120.3L588 116.5L592 112.4L596 108L600 103.4L604 98.6L608 93.6L612 88.5L616 83.3L620 78" fill="none" stroke="var(--live)" stroke-width="2"/><path d="M60 78L63 74.1L66 70.3L69 66.9L72 63.9L75 61.5L78 59.7L81 58.7L84 58.5L87 59.1L90 60.4L93 62.5L96 65.2L99 68.4L102 72L105 75.8L108 79.8L111 83.6L114 87.3L117 90.5L120 93.3L123 95.4L126 96.8L129 97.5L132 97.3L135 96.4L138 94.8L141 92.4L144 89.5L147 86.1L150 82.3L153 78.4L156 74.5L159 70.7L162 67.2L165 64.2L168 61.7L171 59.9L174 58.8L177 58.5L180 59L183 60.2L186 62.2L189 64.8L192 68L195 71.6L198 75.4L201 79.3L204 83.2L207 86.9L210 90.2L213 93L216 95.2L219 96.7L222 97.4L225 97.4L228 96.6L231 95L234 92.7L237 89.8L240 86.5L243 82.8L246 78.9L249 74.9L252 71.1L255 67.6L258 64.5L261 62L264 60L267 58.9L270 58.5L273 58.9L276 60L279 62L282 64.5L285 67.6L288 71.1L291 74.9L294 78.9L297 82.8L300 86.5L303 89.8L306 92.7L309 95L312 96.6L315 97.4L318 97.4L321 96.7L324 95.2L327 93L330 90.2L333 86.9L336 83.2L339 79.3L342 75.4L345 71.6L348 68L351 64.8L354 62.2L357 60.2L360 59L363 58.5L366 58.8L369 59.9L372 61.7L375 64.2L378 67.2L381 70.7L384 74.5L387 78.4L390 82.3L393 86.1L396 89.5L399 92.4L402 94.8L405 96.4L408 97.3L411 97.5L414 96.8L417 95.4L420 93.3L423 90.5L426 87.3L429 83.6L432 79.8L435 75.8L438 72L441 68.4L444 65.2L447 62.5L450 60.4L453 59.1L456 58.5L459 58.7L462 59.7L465 61.5L468 63.9L471 66.9L474 70.3L477 74.1L480 78L483 81.9L486 85.7L489 89.1L492 92.1L495 94.5L498 96.3L501 97.3L504 97.5L507 96.9L510 95.6L513 93.5L516 90.8L519 87.6L522 84L525 80.2L528 76.2L531 72.4L534 68.7L537 65.5L540 62.7L543 60.6L546 59.2L549 58.5L552 58.7L555 59.6L558 61.2L561 63.6L564 66.5L567 69.9L570 73.7L573 77.6L576 81.5L579 85.3L582 88.8L585 91.8L588 94.3L591 96.1L594 97.2L597 97.5L600 97L603 95.8L606 93.8L609 91.2L612 88L615 84.4L618 80.6" fill="none" stroke="var(--good)" stroke-width="2"/><path d="M60 78L62 75.4L64 72.9L66 70.7L68 68.8L70 67.4L72 66.6L74 66.3L76 66.6L78 67.4L80 68.8L82 70.7L84 72.9L86 75.4L88 78L90 80.6L92 83.1L94 85.3L96 87.2L98 88.6L100 89.4L102 89.7L104 89.4L106 88.6L108 87.2L110 85.3L112 83.1L114 80.6L116 78L118 75.4L120 72.9L122 70.7L124 68.8L126 67.4L128 66.6L130 66.3L132 66.6L134 67.4L136 68.8L138 70.7L140 72.9L142 75.4L144 78L146 80.6L148 83.1L150 85.3L152 87.2L154 88.6L156 89.4L158 89.7L160 89.4L162 88.6L164 87.2L166 85.3L168 83.1L170 80.6L172 78L174 75.4L176 72.9L178 70.7L180 68.8L182 67.4L184 66.6L186 66.3L188 66.6L190 67.4L192 68.8L194 70.7L196 72.9L198 75.4L200 78L202 80.6L204 83.1L206 85.3L208 87.2L210 88.6L212 89.4L214 89.7L216 89.4L218 88.6L220 87.2L222 85.3L224 83.1L226 80.6L228 78L230 75.4L232 72.9L234 70.7L236 68.8L238 67.4L240 66.6L242 66.3L244 66.6L246 67.4L248 68.8L250 70.7L252 72.9L254 75.4L256 78L258 80.6L260 83.1L262 85.3L264 87.2L266 88.6L268 89.4L270 89.7L272 89.4L274 88.6L276 87.2L278 85.3L280 83.1L282 80.6L284 78L286 75.4L288 72.9L290 70.7L292 68.8L294 67.4L296 66.6L298 66.3L300 66.6L302 67.4L304 68.8L306 70.7L308 72.9L310 75.4L312 78L314 80.6L316 83.1L318 85.3L320 87.2L322 88.6L324 89.4L326 89.7L328 89.4L330 88.6L332 87.2L334 85.3L336 83.1L338 80.6L340 78L342 75.4L344 72.9L346 70.7L348 68.8L350 67.4L352 66.6L354 66.3L356 66.6L358 67.4L360 68.8L362 70.7L364 72.9L366 75.4L368 78L370 80.6L372 83.1L374 85.3L376 87.2L378 88.6L380 89.4L382 89.7L384 89.4L386 88.6L388 87.2L390 85.3L392 83.1L394 80.6L396 78L398 75.4L400 72.9L402 70.7L404 68.8L406 67.4L408 66.6L410 66.3L412 66.6L414 67.4L416 68.8L418 70.7L420 72.9L422 75.4L424 78L426 80.6L428 83.1L430 85.3L432 87.2L434 88.6L436 89.4L438 89.7L440 89.4L442 88.6L444 87.2L446 85.3L448 83.1L450 80.6L452 78L454 75.4L456 72.9L458 70.7L460 68.8L462 67.4L464 66.6L466 66.3L468 66.6L470 67.4L472 68.8L474 70.7L476 72.9L478 75.4L480 78L482 80.6L484 83.1L486 85.3L488 87.2L490 88.6L492 89.4L494 89.7L496 89.4L498 88.6L500 87.2L502 85.3L504 83.1L506 80.6L508 78L510 75.4L512 72.9L514 70.7L516 68.8L518 67.4L520 66.6L522 66.3L524 66.6L526 67.4L528 68.8L530 70.7L532 72.9L534 75.4L536 78L538 80.6L540 83.1L542 85.3L544 87.2L546 88.6L548 89.4L550 89.7L552 89.4L554 88.6L556 87.2L558 85.3L560 83.1L562 80.6L564 78L566 75.4L568 72.9L570 70.7L572 68.8L574 67.4L576 66.6L578 66.3L580 66.6L582 67.4L584 68.8L586 70.7L588 72.9L590 75.4L592 78L594 80.6L596 83.1L598 85.3L600 87.2L602 88.6L604 89.4L606 89.7L608 89.4L610 88.6L612 87.2L614 85.3L616 83.1L618 80.6L620 78" fill="none" stroke="var(--bad)" stroke-width="1.8"/><path d="M60 78L62 70.1L64 62.5L66 55.2L68 48.4L70 42.2L72 36.9L74 32.4L76 28.8L78 26.1L80 24.4L82 23.5L84 23.4L86 23.9L88 25L90 26.5L92 28.3L94 30.1L96 32L98 33.7L100 35.2L102 36.3L104 37.1L106 37.4L108 37.3L110 36.9L112 36.1L114 35L116 33.8L118 32.4L120 31.1L122 29.8L124 28.8L126 27.9L128 27.4L130 27.2L132 27.4L134 27.9L136 28.8L138 29.8L140 31.1L142 32.4L144 33.8L146 35L148 36.1L150 36.9L152 37.3L154 37.4L156 37.1L158 36.3L160 35.2L162 33.7L164 32L166 30.1L168 28.3L170 26.5L172 25L174 23.9L176 23.4L178 23.5L180 24.4L182 26.1L184 28.8L186 32.4L188 36.9L190 42.2L192 48.4L194 55.2L196 62.5L198 70.1L200 78L202 85.9L204 93.5L206 100.8L208 107.6L210 113.8L212 119.1L214 123.6L216 127.2L218 129.9L220 131.6L222 132.5L224 132.6L226 132.1L228 131L230 129.5L232 127.7L234 125.9L236 124L238 122.3L240 120.8L242 119.7L244 118.9L246 118.6L248 118.7L250 119.1L252 119.9L254 121L256 122.2L258 123.6L260 124.9L262 126.2L264 127.2L266 128.1L268 128.6L270 128.8L272 128.6L274 128.1L276 127.2L278 126.2L280 124.9L282 123.6L284 122.2L286 121L288 119.9L290 119.1L292 118.7L294 118.6L296 118.9L298 119.7L300 120.8L302 122.3L304 124L306 125.9L308 127.7L310 129.5L312 131L314 132.1L316 132.6L318 132.5L320 131.6L322 129.9L324 127.2L326 123.6L328 119.1L330 113.8L332 107.6L334 100.8L336 93.5L338 85.9L340 78L342 70.1L344 62.5L346 55.2L348 48.4L350 42.2L352 36.9L354 32.4L356 28.8L358 26.1L360 24.4L362 23.5L364 23.4L366 23.9L368 25L370 26.5L372 28.3L374 30.1L376 32L378 33.7L380 35.2L382 36.3L384 37.1L386 37.4L388 37.3L390 36.9L392 36.1L394 35L396 33.8L398 32.4L400 31.1L402 29.8L404 28.8L406 27.9L408 27.4L410 27.2L412 27.4L414 27.9L416 28.8L418 29.8L420 31.1L422 32.4L424 33.8L426 35L428 36.1L430 36.9L432 37.3L434 37.4L436 37.1L438 36.3L440 35.2L442 33.7L444 32L446 30.1L448 28.3L450 26.5L452 25L454 23.9L456 23.4L458 23.5L460 24.4L462 26.1L464 28.8L466 32.4L468 36.9L470 42.2L472 48.4L474 55.2L476 62.5L478 70.1L480 78L482 85.9L484 93.5L486 100.8L488 107.6L490 113.8L492 119.1L494 123.6L496 127.2L498 129.9L500 131.6L502 132.5L504 132.6L506 132.1L508 131L510 129.5L512 127.7L514 125.9L516 124L518 122.3L520 120.8L522 119.7L524 118.9L526 118.6L528 118.7L530 119.1L532 119.9L534 121L536 122.2L538 123.6L540 124.9L542 126.2L544 127.2L546 128.1L548 128.6L550 128.8L552 128.6L554 128.1L556 127.2L558 126.2L560 124.9L562 123.6L564 122.2L566 121L568 119.9L570 119.1L572 118.7L574 118.6L576 118.9L578 119.7L580 120.8L582 122.3L584 124L586 125.9L588 127.7L590 129.5L592 131L594 132.1L596 132.6L598 132.5L600 131.6L602 129.9L604 127.2L606 123.6L608 119.1L610 113.8L612 107.6L614 100.8L616 93.5L618 85.9L620 78" fill="none" stroke="var(--accent)" stroke-width="3"/><text x="632" y="40" fill="var(--live)" font-size="13">440 Hz: 1</text><text x="632" y="62" fill="var(--good)" font-size="13">1320 Hz: 1/3</text><text x="632" y="84" fill="var(--bad)" font-size="13">2200 Hz: 1/5</text><text x="632" y="110" fill="var(--accent)" font-size="13">«toplam¦the sum»</text><text x="632" y="132" fill="var(--dim)" font-size="13">«kare dalga¦square wave»</text></svg>
+:::
+
+«Kulak bu üst sesleri ayrı duymaz, “ses rengi” olarak duyar. Açık kalma oranını (D) değiştirirsen nota aynı kalır, renk değişir: n. üst sesin payı sin(n·π·D)/n ile orantılıdır. Program üç oranın içindekileri ölçüyor (temel ses = 1):¦The ear does not hear these overtones one by one but as the “colour” of the sound. Change the share of time the pin is on (D) and the note stays while the colour changes: overtone n goes with sin(n·π·D)/n. The program measures what is inside three waves (the base tone = 1):»
+
+:::run
+const int N = 96;                                  // «bir dalgada örnek¦samples per wave»
+
+float part(int on, int n) {                        // «n. üst sesin büyüklüğü¦size of overtone n»
+  float a = 0, b = 0;
+  for (int i = 0; i < on; i++) {                   // «dalga yalnız burada 1¦the wave is 1 only here»
+    a += cos(TWO_PI * n * i / N);
+    b += sin(TWO_PI * n * i / N);
+  }
+  return sqrt(a * a + b * b);
+}
+
+void setup() {
+  Serial.begin(9600);
+  Serial.println("D      x1    x2    x3    x4    x5    x6");
+  const int ON[] = {48, 24, 12};                   // 1/2, 1/4, 1/8
+  for (int on : ON) {
+    Serial.print("1/");
+    Serial.print(N / on);
+    for (int n = 1; n <= 6; n++) {
+      Serial.print("   ");
+      Serial.print(part(on, n) / part(on, 1), 2);
+    }
+    Serial.println();
+  }
+}
+
+void loop() {}
+:::
+
+«D = 1/2'de çift katlar yoktur ve ses “oyuk” gelir; D = 1/4'te 4. kat kaybolur; ince darbede (1/8) üst sesler çok yavaş azalır ve ses keskinleşir. Bir sesin içindekileri bulmayı [frekans dersinde](lesson:07-07-frequency), kendi dalganı çizmeyi [ses üretmek](lesson:05-13-make-sound) dersinde göreceksin.¦At D = 1/2 there are no even multiples and the sound is “hollow”; at D = 1/4 the 4th disappears; in a thin pulse (1/8) the overtones fall off very slowly and the sound gets sharp. How to find what is inside a sound is the topic of the [lesson on frequencies](lesson:07-07-frequency); how to draw your own wave comes in [making sound](lesson:05-13-make-sound).»
+:::end
+
+:::deep «PWM ile gerçek dalga: faz toplayıcı¦Real waves with PWM: the phase accumulator»
+«`tone` yalnız kare dalga verir; her nota aynı cızırtılı renkte çıkar. İstediğin dalgayı çalmak için iki zamanlayıcı kullan: biri pini 62,5 kHz ile açıp kapatır, öteki saniyede 8000 kez **açık kalma oranını** değiştirir. Zar 62,5 kHz'i izleyemez, yalnız ortalamayı duyar.¦`tone` only gives square waves; every note has the same buzzing colour. To play any wave use two timers: one switches the pin at 62.5 kHz, the other changes the **share of time it is on** 8000 times per second. The skin cannot follow 62.5 kHz, it only feels the average.»
+
+:::svg
+<svg viewBox="0 0 790 224"><path d="M60 60L64 58.6L68 57.2L72 55.8L76 54.5L80 53.1L84 51.7L88 50.4L92 49.1L96 47.8L100 46.5L104 45.2L108 44L112 42.8L116 41.6L120 40.4L124 39.3L128 38.2L132 37.2L136 36.2L140 35.2L144 34.3L148 33.4L152 32.5L156 31.7L160 31L164 30.3L168 29.6L172 29L176 28.5L180 28L184 27.6L188 27.2L192 26.8L196 26.6L200 26.3L204 26.2L208 26.1L212 26L216 26L220 26.1L224 26.2L228 26.4L232 26.6L236 26.9L240 27.2L244 27.6L248 28.1L252 28.6L256 29.1L260 29.7L264 30.4L268 31.1L272 31.8L276 32.6L280 33.5L284 34.4L288 35.3L292 36.3L296 37.3L300 38.4L304 39.5L308 40.6L312 41.7L316 42.9L320 44.1L324 45.4L328 46.6L332 47.9L336 49.2L340 50.6L344 51.9L348 53.3L352 54.6L356 56L360 57.4L364 58.8L368 60.2L372 61.6L376 62.9L380 64.3L384 65.7L388 67.1L392 68.4L396 69.8L400 71.1L404 72.4L408 73.7L412 74.9L416 76.2L420 77.4L424 78.6L428 79.7L432 80.8L436 81.9L440 82.9L444 83.9L448 84.9L452 85.8L456 86.7L460 87.6L464 88.3L468 89.1L472 89.8L476 90.4L480 91L484 91.6L488 92.1L492 92.5L496 92.9L500 93.2L504 93.5L508 93.7L512 93.8L516 94L520 94L524 94L528 93.9L532 93.8L536 93.6L540 93.4L544 93.1L548 92.7L552 92.3L556 91.9L560 91.4L564 90.8L568 90.2L572 89.5L576 88.8L580 88.1L584 87.2L588 86.4L592 85.5L596 84.6L600 83.6L604 82.6L608 81.5L612 80.4L616 79.3L620 78.1L624 76.9L628 75.7L632 74.5L636 73.2L640 71.9L644 70.6L648 69.3L652 67.9L656 66.6L660 65.2L664 63.8L668 62.4L672 61" fill="none" stroke="var(--live)" stroke-width="3"/><text x="52" y="64" text-anchor="end" fill="var(--dim)" font-size="14">«ses¦sound»</text><path d="M60 150V114H71.1V150H80.5V114H93.4V150H101V114H115.6V150H121.5V114H137.5V150H142V114H159.2V150H162.5V114H180.6V150H183V114H201.7V150H203.5V114H222.4V150H224V114H242.7V150H244.5V114H262.6V150H265V114H282.2V150H285.5V114H301.5V150H306V114H320.6V150H326.5V114H339.4V150H347V114H358.1V150H367.5V114H376.9V150H388V114H395.6V150H408.5V114H414.4V150H429V114H433.5V150H449.5V114H452.8V150H470V114H472.4V150H490.5V114H492.3V150H511V114H512.6V150H531.5V114H533.3V150H552V114H554.4V150H572.5V114H575.8V150H593V114H597.5V150H613.5V114H619.4V150H634V114H641.6V150H654.5V114H663.9V150H675" fill="none" stroke="var(--accent)" stroke-width="2"/><text x="52" y="136" text-anchor="end" fill="var(--dim)" font-size="14">PWM</text><rect x="65" y="176" width="4.2" height="34" rx="0" fill="var(--good)"/><rect x="75" y="176" width="4.2" height="34" rx="0" fill="var(--good)"/><rect x="85" y="176" width="4.2" height="34" rx="0" fill="var(--good)"/><rect x="95" y="176" width="4.2" height="34" rx="0" fill="var(--good)"/><rect x="100" y="176" width="4.2" height="34" rx="0" fill="var(--good)"/><rect x="110" y="176" width="4.2" height="34" rx="0" fill="var(--good)"/><rect x="115" y="176" width="4.2" height="34" rx="0" fill="var(--good)"/><rect x="120" y="176" width="4.2" height="34" rx="0" fill="var(--good)"/><rect x="130" y="176" width="4.2" height="34" rx="0" fill="var(--good)"/><rect x="135" y="176" width="4.2" height="34" rx="0" fill="var(--good)"/><rect x="140" y="176" width="4.2" height="34" rx="0" fill="var(--good)"/><rect x="145" y="176" width="4.2" height="34" rx="0" fill="var(--good)"/><rect x="155" y="176" width="4.2" height="34" rx="0" fill="var(--good)"/><rect x="160" y="176" width="4.2" height="34" rx="0" fill="var(--good)"/><rect x="165" y="176" width="4.2" height="34" rx="0" fill="var(--good)"/><rect x="170" y="176" width="4.2" height="34" rx="0" fill="var(--good)"/><rect x="175" y="176" width="4.2" height="34" rx="0" fill="var(--good)"/><rect x="180" y="176" width="4.2" height="34" rx="0" fill="var(--good)"/><rect x="185" y="176" width="4.2" height="34" rx="0" fill="var(--good)"/><rect x="195" y="176" width="4.2" height="34" rx="0" fill="var(--good)"/><rect x="200" y="176" width="4.2" height="34" rx="0" fill="var(--good)"/><rect x="205" y="176" width="4.2" height="34" rx="0" fill="var(--good)"/><rect x="210" y="176" width="4.2" height="34" rx="0" fill="var(--good)"/><rect x="215" y="176" width="4.2" height="34" rx="0" fill="var(--good)"/><rect x="220" y="176" width="4.2" height="34" rx="0" fill="var(--good)"/><rect x="225" y="176" width="4.2" height="34" rx="0" fill="var(--good)"/><rect x="230" y="176" width="4.2" height="34" rx="0" fill="var(--good)"/><rect x="235" y="176" width="4.2" height="34" rx="0" fill="var(--good)"/><rect x="240" y="176" width="4.2" height="34" rx="0" fill="var(--good)"/><rect x="250" y="176" width="4.2" height="34" rx="0" fill="var(--good)"/><rect x="255" y="176" width="4.2" height="34" rx="0" fill="var(--good)"/><rect x="260" y="176" width="4.2" height="34" rx="0" fill="var(--good)"/><rect x="265" y="176" width="4.2" height="34" rx="0" fill="var(--good)"/><rect x="270" y="176" width="4.2" height="34" rx="0" fill="var(--good)"/><rect x="275" y="176" width="4.2" height="34" rx="0" fill="var(--good)"/><rect x="280" y="176" width="4.2" height="34" rx="0" fill="var(--good)"/><rect x="290" y="176" width="4.2" height="34" rx="0" fill="var(--good)"/><rect x="295" y="176" width="4.2" height="34" rx="0" fill="var(--good)"/><rect x="300" y="176" width="4.2" height="34" rx="0" fill="var(--good)"/><rect x="310" y="176" width="4.2" height="34" rx="0" fill="var(--good)"/><rect x="315" y="176" width="4.2" height="34" rx="0" fill="var(--good)"/><rect x="320" y="176" width="4.2" height="34" rx="0" fill="var(--good)"/><rect x="330" y="176" width="4.2" height="34" rx="0" fill="var(--good)"/><rect x="335" y="176" width="4.2" height="34" rx="0" fill="var(--good)"/><rect x="345" y="176" width="4.2" height="34" rx="0" fill="var(--good)"/><rect x="355" y="176" width="4.2" height="34" rx="0" fill="var(--good)"/><rect x="365" y="176" width="4.2" height="34" rx="0" fill="var(--good)"/><rect x="375" y="176" width="4.2" height="34" rx="0" fill="var(--good)"/><rect x="385" y="176" width="4.2" height="34" rx="0" fill="var(--good)"/><rect x="395" y="176" width="4.2" height="34" rx="0" fill="var(--good)"/><rect x="410" y="176" width="4.2" height="34" rx="0" fill="var(--good)"/><rect x="430" y="176" width="4.2" height="34" rx="0" fill="var(--good)"/><rect x="450" y="176" width="4.2" height="34" rx="0" fill="var(--good)"/><rect x="490" y="176" width="4.2" height="34" rx="0" fill="var(--good)"/><rect x="545" y="176" width="4.2" height="34" rx="0" fill="var(--good)"/><rect x="585" y="176" width="4.2" height="34" rx="0" fill="var(--good)"/><rect x="610" y="176" width="4.2" height="34" rx="0" fill="var(--good)"/><rect x="630" y="176" width="4.2" height="34" rx="0" fill="var(--good)"/><rect x="645" y="176" width="4.2" height="34" rx="0" fill="var(--good)"/><rect x="655" y="176" width="4.2" height="34" rx="0" fill="var(--good)"/><rect x="665" y="176" width="4.2" height="34" rx="0" fill="var(--good)"/><path d="M60 210L675 210" fill="none" stroke="var(--dim)" stroke-width="1"/><text x="52" y="198" text-anchor="end" fill="var(--dim)" font-size="14">PDM</text><text x="690" y="136" fill="var(--dim)" font-size="12">«süre taşır¦width carries»</text><text x="690" y="198" fill="var(--dim)" font-size="12">«sıklık taşır¦density carries»</text></svg>
+:::
+
+«Dalga bir tabloda durur ([zamanlayıcılar](lesson:04-05-timers) ayrı bir derstir). 16 bitlik bir “faz” sayacı her örnekte `step` kadar ilerler ve taşınca dalga baştan başlar. Böylece tablo hiç değişmeden her frekans çalınır:¦The wave sits in a table ([timers](lesson:04-05-timers) have a lesson of their own). A 16-bit “phase” counter moves on by `step` with every sample, and when it overflows the wave starts again. So any frequency can be played from the same table:»
+
+:::math
+step = f · 2¹⁶ / f_s = 440 · 65536 / 8000 = «3604,5¦3604.5» → 3604          f = 3604 · 8000 / 65536 = «439,94¦439.94» Hz
+«en küçük adım¦smallest step» = 8000 / 65536 = «0,12¦0.12» Hz
+:::
+
+:::run
+const int RATE = 8000;                            // «saniyede örnek¦samples per second»
+byte wave[64];
+volatile unsigned int phase = 0, step = 0;
+volatile unsigned long turns = 0;                 // «çalınan dalga sayısı¦waves played»
+
+ISR(TIMER1_COMPA_vect) {                          // «saniyede 8000 kez¦8000 times per second»
+  unsigned int before = phase;
+  phase += step;
+  if (phase < before) turns++;
+  OCR2B = wave[phase >> 10];                      // «üst 6 bit tablodaki yer¦the top 6 bits are the place in the table»
+}
+
+void setup() {
+  Serial.begin(9600);
+  for (int i = 0; i < 64; i++) wave[i] = 128 + 120 * sin(TWO_PI * i / 64);
+  pinMode(3, OUTPUT);                             // «ses çıkışı: D3¦sound output: D3»
+  TCCR2A = _BV(COM2B1) | _BV(WGM21) | _BV(WGM20); // «hızlı PWM, 16 MHz / 256 = 62,5 kHz¦fast PWM, 16 MHz / 256 = 62.5 kHz»
+  TCCR2B = _BV(CS20);
+  TCCR1A = 0;
+  TCCR1B = _BV(WGM12) | _BV(CS10);
+  OCR1A = F_CPU / RATE - 1;
+  TIMSK1 = _BV(OCIE1A);
+}
+
+void loop() {
+  const int NOTES[] = {440, 523, 659};
+  for (int hertz : NOTES) {
+    noInterrupts();
+    step = hertz * 65536UL / RATE;
+    turns = 0;
+    interrupts();
+    delay(1000);
+    noInterrupts();
+    unsigned long played = turns;
+    interrupts();
+    Serial.print("«istenen¦wanted» ");
+    Serial.print(hertz);
+    Serial.print(" Hz   step ");
+    Serial.print(step);
+    Serial.print("   «sayilan¦counted» ");
+    Serial.println(played);
+  }
+}
+:::
+
+«Zamanlayıcıları böyle kullanınca `tone`, D3, D9, D10 ve D11'deki `analogWrite` ve Servo kitaplığı çalışmaz; onlar da aynı birimleri ister.¦While the timers are used like this, `tone`, `analogWrite` on D3, D9, D10 and D11 and the Servo library do not work; they want the same units.»
+
+«Gerçek kartta bu programın sesi **D3**'ten çıkar; buzzer'ı yine 220 Ω üzerinden oraya bağla.¦On a real board the sound of this program comes out of **D3**; connect the buzzer there, again through 220 Ω.»
+
+«**Süzgeç ve kalite.** N bitlik bir dalganın yuvarlama gürültüsü basamağın 1/√12'sidir. Tam ölçekli sinüse oranı:¦**Filter and quality.** The rounding noise of an N-bit wave is 1/√12 of a step. Compared with a full-scale sine:»
+
+:::math
+SNR = 20·log₁₀(2ᴺ · √«1,5¦1.5») = «6,02¦6.02»·N + «1,76¦1.76» dB     →     8 bit: «49,9¦49.9» dB     16 bit: «98,1¦98.1» dB
+f_c = 1 / (2π · 1 kΩ · 33 nF) = «4,8¦4.8» kHz:     «62,5¦62.5» kHz «için¦is reduced by» −22 dB,  «iki kat¦two stages» −44 dB
+:::
+
+«PWM'de hız ile çözünürlük takas edilir: 16 MHz / 2ᴺ. 10 bit istersen taşıyıcı 15,6 kHz'e iner ve genç kulaklar onu duyar.¦PWM trades speed for resolution: 16 MHz / 2ᴺ. With 10 bits the carrier drops to 15.6 kHz, which young ears can hear.»
+:::end
+
+:::deep «Sayısal mikrofonlar: PDM ve I2S¦Digital microphones: PDM and I2S»
+«Küçük mikrofonların içinde bir sigma-delta çevirici vardır. Saniyede 1–3,25 milyon kez yalnız **bir bit** verir; ses yüksekse 1'ler sıklaşır. Sürgüyü oynat ve sıklığı izle:¦Small microphones contain a sigma-delta converter. It gives a **single bit** 1 to 3.25 million times per second; the higher the sound pressure, the denser the 1s. Move the slider and watch the density:»
+
+:::run A0
+void setup() {
+  Serial.begin(115200);
+}
+
+void loop() {
+  long level = analogRead(A0), rest = 0;
+  int ones = 0;
+  for (int i = 0; i < 64; i++) {
+    rest += level;                          // «fark birikir¦the difference piles up»
+    bool bit = rest >= 1023;                // «bir tam dolunca 1 ver¦give a 1 when it is full»
+    if (bit) rest -= 1023;
+    ones += bit;
+    Serial.print(bit ? '1' : '.');
+  }
+  Serial.print("   ");
+  Serial.print(ones);
+  Serial.print("/64 = ");
+  Serial.print(ones / 64.0, 2);
+  Serial.print("   «gercek¦true» ");
+  Serial.println(level / 1023.0, 2);
+  delay(300);
+}
+:::
+
+«Bitleri sese çevirmek için say ve seyrelt: 64 bitte bir ortalama alırsan 1,024 MHz'ten 16 000 örnek/s çıkar. Tek bitin gürültüsü büyüktür ama çevirici onu **yüksek frekanslara iter**; iyi bir alçak geçiren süzgeç orada keser. Düz sayma kaba kalır; gerçek süzgeçler birkaç kademelidir (CIC, ardından [FIR](lesson:07-06-fir-iir)).¦To turn the bits into sound, count them and keep fewer values: one average per 64 bits makes 16,000 samples/s out of 1.024 MHz. The noise of a single bit is large, but the converter **pushes it to high frequencies**, where a good low-pass cuts it off. Plain counting is rough; real filters have several stages (CIC followed by a [FIR](lesson:07-06-fir-iir)).»
+
+«**I2S** ise bitmiş örnekleri taşır. Üç tel vardır: SCK vuruş, WS sol/sağ, SD veri. İlk ikisini veren tarafa denetleyici denir; bu çoğu zaman karttır, ister ses göndersin ister dinlesin.¦**I2S** carries finished samples. There are three wires: SCK for the beat, WS for left/right, SD for the data. The side that gives the first two is the controller; mostly it is the board, whether it sends sound or listens.»
+
+:::svg
+<svg viewBox="0 0 730 204"><text x="84" y="52" text-anchor="end" fill="var(--ink)" font-size="14">SCK</text><path d="M92 60V60H101.5V34H111V60V60H120.5V34H130V60V60H139.5V34H149V60V60H158.5V34H168V60V60H177.5V34H187V60V60H196.5V34H206V60V60H215.5V34H225V60V60H234.5V34H244V60V60H253.5V34H263V60V60H272.5V34H282V60V60H291.5V34H301V60V60H310.5V34H320V60V60H329.5V34H339V60V60H348.5V34H358V60V60H367.5V34H377V60V60H386.5V34H396V60V60H405.5V34H415V60V60H424.5V34H434V60V60H443.5V34H453V60V60H462.5V34H472V60V60H481.5V34H491V60V60H500.5V34H510V60V60H519.5V34H529V60V60H538.5V34H548V60V60H557.5V34H567V60V60H576.5V34H586V60V60H595.5V34H605V60V60H614.5V34H624V60V60H633.5V34H643V60V60H652.5V34H662V60V60H671.5V34H681V60V60H690.5V34H700V60" fill="none" stroke="var(--dim)" stroke-width="1.5"/><text x="84" y="96" text-anchor="end" fill="var(--ink)" font-size="14">WS</text><path d="M92 104H377V78H681V104H700" fill="none" stroke="var(--accent)" stroke-width="3"/><text x="84" y="140" text-anchor="end" fill="var(--ink)" font-size="14">SD</text><rect x="92" y="122" width="302" height="28" rx="4" fill="var(--side)" stroke="var(--live)" stroke-width="1.5"/><text x="244" y="141" text-anchor="middle" fill="var(--ink)" font-size="13">«sol: 16 bit, büyük basamak önce¦left: 16 bits, highest first»</text><rect x="396" y="122" width="302" height="28" rx="4" fill="var(--side)" stroke="var(--live)" stroke-width="1.5"/><text x="548" y="141" text-anchor="middle" fill="var(--ink)" font-size="13">«sağ¦right»</text><path d="M377 70L377 176" fill="none" stroke="var(--bad)" stroke-width="1.3" stroke-dasharray="4 3"/><path d="M396 112L396 176" fill="none" stroke="var(--bad)" stroke-width="1.3" stroke-dasharray="4 3"/><text x="386.5" y="192" text-anchor="middle" fill="var(--bad)" font-size="13">«WS bir vuruş önce değişir¦WS changes one beat early»</text></svg>
+:::
+
+:::math
+f_SCK = «kanal¦channels» · «bit¦bits» · f_s = 2 · 32 · 48 000 = «3,072¦3.072» MHz
+:::
+
+- «Sayılar ikiye tümleyendir, büyük basamak önce gelir. Uzunluklar farklıysa alıcı fazla bitleri atar, eksikleri 0 sayar.¦The numbers are two's complement, highest digit first. If the lengths differ, the receiver drops extra bits and takes missing ones as 0.»
+- «WS bir vuruş **önce** değişir. Bunu gözden kaçıran program sesi yarı düzeyde ya da cızırtılı duyar: bütün sayılar bir bit kaymıştır.¦WS changes one beat **early**. A program that overlooks this hears sound at half level or as a crackle: every number is shifted by one bit.»
+- «Uno'da ne I2S ne de bu hızda sayacak güç vardır; ESP32, RP2040 (PIO ile) ve birçok STM32 bunu DMA ile işlemciyi meşgul etmeden yapar.¦The Uno has neither I2S nor the speed to count this fast; ESP32, RP2040 (with PIO) and many STM32 do it with DMA without keeping the processor busy.»
+:::end
+
+:::deep «Bütçe: bir örneğe kaç vuruş, bir saniyeye kaç bayt?¦The budget: how many clock beats per sample, how many bytes per second?»
+«Sesle uğraşan her programın iki sınırı vardır: iki örnek arasına **sığan iş** ve belleğe **sığan süre**.¦Every program that works with sound has two limits: the **work that fits** between two samples and the **time that fits** into the memory.»
+
+| | Uno | RP2040 (Pico) | ESP32 |
+|---|
+| «Saat¦Clock» | 16 MHz | 133 MHz | 240 MHz |
+| «16 kHz'te örnek başına vuruş¦Beats per sample at 16 kHz» | 1000 | 8312 | 15 000 |
+| «44,1 kHz'te örnek başına vuruş¦Beats per sample at 44.1 kHz» | 362 | 3015 | 5442 |
+| RAM | 2 KB | 264 KB | 520 KB |
+| «Bütün RAM ses olsa, 16 kHz 16 bit¦If all RAM were sound, 16 kHz 16 bits» | «0,06¦0.06» s | «8,4¦8.4» s | «16,6¦16.6» s |
+
+«Son satır bir üst sınırdır; RAM'in bir bölümünü hep program kullanır. Uzun kayıt [SD karta](lesson:06-10-storage) akar, RAM yalnız ara tampon olur.¦The last row is an upper limit; the program itself always needs part of the RAM. Long records flow to an [SD card](lesson:06-10-storage), and the RAM is only a buffer in between.»
+
+«Uno'da 8 kHz için bir örneğe 125 µs düşer. Aynı sinüs dalgasının üç yazılışı ne kadar sürüyor?¦At 8 kHz the Uno has 125 µs per sample. How long do three ways of writing the same sine wave take?»
+
+:::run
+byte wave[64];
+volatile byte out;                                 // «sonucu gerçekten yazdır¦make sure the result is really written»
+
+void show(const char *name, unsigned long took) {
+  float each = took / 200.0;
+  Serial.print(name);
+  Serial.print(each, 1);
+  Serial.print(" us = % ");
+  Serial.println(each / 125 * 100, 1);             // «8 kHz bütçesinin payı¦share of the 8 kHz budget»
+}
+
+void setup() {
+  Serial.begin(9600);
+  for (int i = 0; i < 64; i++) wave[i] = 128 + 120 * sin(TWO_PI * i / 64);
+  unsigned int phase = 0;
+  unsigned long t = micros();
+  for (int i = 0; i < 200; i++) { phase += 3604; out = 128 + 120 * sin(phase * (TWO_PI / 65536)); }
+  show("sin()               ", micros() - t);
+  t = micros();
+  for (int i = 0; i < 200; i++) { phase += 3604; out = 128 + 0.5 * (wave[phase >> 10] - 128); }
+  show("«tablo, float ses    ¦table, float volume »", micros() - t);
+  t = micros();
+  for (int i = 0; i < 200; i++) { phase += 3604; out = 128 + ((wave[phase >> 10] - 128) * 128 >> 8); }
+  show("«tablo, tam sayi     ¦table, integers     »", micros() - t);
+}
+
+void loop() {}
+:::
+
+«`sin()` tek başına bütçeyi aşar: 125 µs yerine 142 µs. Tablo ve tam sayıyla aynı dalga bütçenin %1,4'ünü alır, yani yaklaşık 80 kat ucuzdur. Ses programlarında kural budur: pahalı hesabı **önceden** yap, çalarken yalnız oku, çarp, kaydır.¦`sin()` alone exceeds the budget: 142 µs instead of 125. With a table and integers the same wave takes 1.4% of it, about 80 times less. That is the rule for sound programs: do the expensive work **beforehand** and only read, multiply and shift while playing.»
+:::end
+
+:::deep «Alıştırmalar ve yanıtları¦Exercises and answers»
+«**Orta.** Faz toplayıcıyı saniyede 16 000 örnekle çalıştırıyorsun. 440 Hz için `step` kaç olmalı, gerçekte kaç hertz çıkar? Bütçen kaç mikrosaniyeye iner?¦**Middle.** You run the phase accumulator with 16,000 samples per second. What is `step` for 440 Hz, and how many hertz do you really get? How many microseconds is your budget now?»
+
+:::math
+step = 440 · 65536 / 16 000 = «1802,2¦1802.2» → 1802          f = 1802 · 16 000 / 65536 = «439,94¦439.94» Hz
+«bütçe¦budget» = 1 / 16 000 = «62,5¦62.5» µs = 1000 «vuruş¦beats»
+:::
+
+«**Zor.** Aynı programda tabloya sinüs yerine kare dalga koydun ve 8000 örnek/s ile 1500 Hz çalıyorsun. `tone(8, 1500)` temiz duyulurken seninki neden akortsuz çınlıyor?¦**Hard.** In the same program you put a square wave into the table instead of a sine and play 1500 Hz at 8000 samples/s. `tone(8, 1500)` sounds clean, yours rings out of tune. Why?»
+
+:::math
+«üst sesler¦overtones»: 4500, 7500, 10 500 Hz …          «sınır¦limit»: 8000 / 2 = 4000 Hz
+|4500 − 8000| = 3500 Hz          |7500 − 8000| = 500 Hz          |10 500 − 8000| = 2500 Hz
+:::
+
+«**Yanıt.** Kare dalganın üst sesleri 4000 Hz'i aşar ve [örtüşerek](lesson:07-03-sampling) geri katlanır. 500, 2500 ve 3500 Hz, 1500'ün katı değildir; kulak bunları yanlış nota olarak duyar. `tone` örneklemez: kenarları 16 MHz'lik sayaç koyar, üst sesler yerinde kalır. Çare, tabloyu yalnız sığan üst seslerle kurmak (burada yalnız temel ses) ya da örnekleme hızını artırmaktır.¦**Answer.** The overtones of the square wave lie above 4000 Hz and fold back by [aliasing](lesson:07-03-sampling). 500, 2500 and 3500 Hz are not multiples of 1500, and the ear hears them as wrong notes. `tone` does not sample: the 16 MHz counter places its edges, so the overtones stay where they belong. The cure is to build the table only from overtones that fit (here only the base tone) or to raise the sampling rate.»
+:::end
+
+:::sources
+- S. W. Smith, *The Scientist and Engineer's Guide to Digital Signal Processing*, «bölüm 22 “Audio Processing” ve bölüm 3 (yuvarlama gürültüsü)¦chapter 22 “Audio Processing” and chapter 3 (quantization noise)» <https://www.dspguide.com/CH22.PDF>
+- Microchip, *ATmega48A/PA/88A/PA/168A/PA/328/P Data Sheet*, DS40002061B, «Timer1 (CTC), Timer2 (hızlı PWM), 30.1¦Timer1 (CTC), Timer2 (fast PWM), 30.1» <https://ww1.microchip.com/downloads/en/DeviceDoc/ATmega48A-PA-88A-PA-168A-PA-328-P-DS-DS40002061B.pdf>
+- NXP Semiconductors, *UM11732: I2S bus specification*, Rev. 3.0, 2022, «bölüm 3.1, 3.2¦sections 3.1, 3.2» <https://www.nxp.com/docs/en/user-manual/UM11732.pdf>
+- Same Sky, *CEM-1203(42) Magnetic Buzzer Transducer*, «bobin direnci (42 Ω)¦coil resistance (42 Ω)» <https://sameskydevices.com/product/resource/cem-1203-42-.pdf>
+- Same Sky (CUI Devices), *Buzzer Basics: Technologies, Tones, and Drive Circuits* <https://www.sameskydevices.com/blog/buzzer-basics-technologies-tones-and-driving-circuits>
+- Murata, *FAQ: drive circuit for a piezoelectric sounder*, «paralel Zener diyot ve seri direnç¦Zener diode in parallel and resistor in series» <https://www.murata.com/en-global/support/faqs/products/sound/sounder/char/sch0001>
+- Raspberry Pi, *RP2040 Datasheet*, «bölüm 1 (133 MHz, 264 KB RAM)¦chapter 1 (133 MHz, 264 KB RAM)» <https://datasheets.raspberrypi.com/rp2040/rp2040-datasheet.pdf>
+- Espressif, *ESP32 Series Datasheet*, v5.3, «“Features” sayfası (240 MHz, 520 KB RAM)¦“Features” page (240 MHz, 520 KB RAM)» <https://www.espressif.com/sites/default/files/documentation/esp32_datasheet_en.pdf>
+
+- STMicroelectronics, *AN3998: PDM audio software decoding on STM32 microcontrollers*, «bölüm 2 ve 4¦sections 2 and 4» <https://www.st.com/resource/en/application_note/an3998-pdm-audio-software-decoding-on-stm32-microcontrollers-stmicroelectronics.pdf>
+- STMicroelectronics, *MP34DT01-M MEMS audio sensor*, «tablo 5 (saat 1–3,25 MHz)¦table 5 (clock 1–3.25 MHz)» <https://www.st.com/resource/en/datasheet/mp34dt01-m.pdf>
+:::

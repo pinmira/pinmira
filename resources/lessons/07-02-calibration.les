@@ -1,0 +1,282 @@
+track: signals
+title: «Kalibrasyon: algılayıcına doğruyu öğret¦Calibration: teach your sensor the truth»
+goal: «Bilinen iki nokta ile bir algılayıcıyı kalibre edebilir, daha çok noktadan en iyi doğruyu bulabilirsin.¦You can calibrate a sensor with two known points and find the best line through more of them.»
+minutes: 17
+words: «Ham sayı¦Raw number» = «Algılayıcıdan gelen, henüz anlamı olmayan sayı¦The number from the sensor that has no meaning yet»; «Kalibrasyon¦Calibration» = «Ham sayıyı bilinen değerlerle karşılaştırıp düzeltme bulmak¦Comparing raw numbers with known values to find a correction»; «Artık¦Residual» = «Ölçülen nokta ile doğru arasındaki fark¦The difference between a measured point and the line»
+---
+«Mutfak terazisi boşken 40 gram gösteriyor. Un tartmadan önce ne yaparsın? Sıfırlarsın. Peki 1 kiloluk paketi 950 gram gösteriyorsa? O zaman sıfırlamak yetmez; her sayıyı biraz **büyütmek** de gerekir. Kalibrasyon bu iki düzeltmeyi bulmaktır.¦A kitchen scale shows 40 grams when it is empty. What do you do before weighing flour? You set it to zero. But what if it shows 950 grams for a pack of 1 kilo? Then zeroing is not enough; every number also has to be made a little **larger**. Calibration means finding these two corrections.»
+
+«[Geçen derste](lesson:07-01-uncertainty) ortalamanın kaymayı düzeltemediğini gördün. Kaymayı ancak **doğrusunu bildiğin** bir şeyle karşılaştırarak bulabilirsin.¦In the [last lesson](lesson:07-01-uncertainty) you saw that averaging cannot remove an offset. You can only find an offset by comparing with something whose **true value you know**.»
+
+## «İki nokta yeter¦Two points are enough»
+«Bir toprak nemi algılayıcısı yüzde vermez, yalnız bir sayı verir. Onu önce kupkuru toprağa, sonra sırılsıklam toprağa sok ve sayıları yaz. İki noktadan bir doğru geçer; aradaki her şeyi bu doğru söyler.¦A soil moisture sensor does not give a percentage, only a number. Put it into bone-dry soil, then into soaking wet soil, and write down the numbers. One line passes through two points, and it tells you everything in between.»
+
+:::svg
+<svg viewBox="0 0 700 212"><path d="M90 176L640 176" fill="none" stroke="var(--dim)" stroke-width="1.5"/><path d="M90 176L90 24" fill="none" stroke="var(--dim)" stroke-width="1.5"/><text x="82" y="40" text-anchor="end" fill="var(--dim)" font-size="13">«%100¦100%»</text><text x="82" y="180" text-anchor="end" fill="var(--dim)" font-size="13">«%0¦0%»</text><text x="640" y="200" text-anchor="end" fill="var(--dim)" font-size="13">«ham sayı¦raw number»</text><path d="M166 36L536.5 176" fill="none" stroke="var(--accent)" stroke-width="3"/><circle cx="166" cy="36" r="7" fill="var(--good)"/><path d="M166 36L166 182" fill="none" stroke="var(--good)" stroke-width="1.2" stroke-dasharray="4 4"/><circle cx="536.5" cy="176" r="7" fill="var(--good)"/><path d="M536.5 176L536.5 182" fill="none" stroke="var(--good)" stroke-width="1.2" stroke-dasharray="4 4"/><text x="180" y="38" fill="var(--good)" font-size="14">«ıslak toprak: 430¦wet soil: 430»</text><text x="548.5" y="164" fill="var(--good)" font-size="14">«kuru toprak: 820¦dry soil: 820»</text><path d="M327.5 182L327.5 97" fill="none" stroke="var(--live)" stroke-width="1.5" stroke-dasharray="5 4"/><path d="M327.5 97L90 97" fill="none" stroke="var(--live)" stroke-width="1.5" stroke-dasharray="5 4"/><circle cx="327.5" cy="97" r="5" fill="var(--live)"/><text x="327.5" y="200" text-anchor="middle" fill="var(--live)" font-size="14" font-weight="600">600</text><text x="82" y="102" text-anchor="end" fill="var(--live)" font-size="14" font-weight="600">«%56¦56%»</text></svg>
+:::
+
+:::run A0
+const float DRY = 820, WET = 430;       // «kendi algılayıcında ölçtüğün sayılar¦the numbers you measured with your own sensor»
+
+float percent(float raw) {
+  float p = (raw - DRY) * 100 / (WET - DRY);
+  return constrain(p, 0, 100);          // «aralığın dışını kırp¦cut off what lies outside»
+}
+
+void setup() {
+  Serial.begin(9600);
+}
+
+void loop() {
+  int raw = analogRead(A0);
+  Serial.print("«ham¦raw» ");
+  Serial.print(raw);
+  Serial.print("   «nem¦moisture» % ");
+  Serial.println(percent(raw), 0);
+  delay(500);
+}
+:::
+
+- «`raw - DRY` kaymayı giderir: kuru toprakta sonuç 0 olur.¦`raw - DRY` removes the offset: in dry soil the result is 0.»
+- «`100 / (WET - DRY)` ölçeği düzeltir: ıslak toprakta sonuç 100 olur. Bu algılayıcıda sayı, toprak ıslandıkça küçülür; formül bunu kendiliğinden çözer.¦`100 / (WET - DRY)` corrects the scale: in wet soil the result is 100. With this sensor the number gets smaller as the soil gets wetter; the formula handles that by itself.»
+
+:::task
+«Sürgüyü iki uca götürüp %0 ve %100'ü bul. Sonra `DRY` ile `WET`'in yerini değiştir. Ne oldu? Son olarak `constrain` satırını kaldırıp sürgüyü sonuna kadar çek.¦Move the slider to find 0% and 100%. Then swap `DRY` and `WET`. What happened? Finally remove `constrain` and pull the slider to the end.»
+:::
+
+:::note
+«Noktaları, kullanacağın aralığın **iki ucuna yakın** seç. Birbirine yakın iki noktadan geçen doğru, uzakta çok yanılır: küçük bir ölçüm hatası, uzadıkça büyüyen bir makas gibi açılır.¦Choose points **near both ends** of the range you will use. A line through two points that are close together is far off at a distance: a small error opens like a pair of scissors.»
+:::
+
+## «Baştan sona örnek: mutfak terazisi¦Example from start to end: the kitchen scale»
+«Baştaki terazi boşken 40, bir kiloluk paketle 950 gösteriyordu. İki düzeltmeyi bulalım:¦The scale from the beginning showed 40 when empty and 950 with a pack of one kilo. Let us find the two corrections:»
+
+1. «Kaydır: her okumadan 40 çıkar. Boşken 0 olur, paket 910 olur.¦Shift: subtract 40 from every reading. Empty gives 0, the pack gives 910.»
+2. «Büyüt: 910'un 1000 olması için 1000 / 910 = 1,099 ile çarp.¦Stretch: to make 1000 out of 910, multiply by 1000 / 910 = 1.099.»
+3. «Dene: terazi 500 gösteriyorsa gerçek ağırlık (500 − 40) · 1,099 = 505,5 gramdır.¦Try it: if the scale shows 500, the true weight is (500 − 40) · 1.099 = 505.5 grams.»
+4. «Sına: bildiğin **üçüncü** bir ağırlık koy. Tutmuyorsa terazi düz bir çizgi izlemiyordur, iki sayı yetmez.¦Test it: put on a **third** weight that you know. If it does not fit, the scale does not follow a line and two numbers are not enough.»
+
+## «Sık yapılan hatalar¦Common mistakes»
+| «Belirti¦What you see» | «Neden¦Cause» | «Çare¦Cure» |
+|---|
+| «Yüzde bir anda eksiye düşüyor¦The percentage suddenly turns negative» | «`int` ile `(raw - 820) * 100` taşar: −390 · 100 = −39 000¦With `int`, `(raw - 820) * 100` overflows: −390 · 100 = −39,000» | «`float` ya da `long` kullan¦Use `float` or `long`» |
+| «Pille çalışınca değerler kaydı¦On a battery the values moved» | «Besleme değişti; kalibrasyon USB'nin 5 V'u ile yapılmıştı¦The supply changed; the calibration was made with the 5 V of USB» | «Kullanacağın beslemeyle kalibre et¦Calibrate with the supply you will use» |
+| «Buzlu suda 0 değil 3 çıkıyor¦Ice water gives 3 instead of 0» | «Su çok, buz az; ya da beklemedin¦Much water and little ice, or you did not wait» | «Kabı kırılmış buzla doldur, aralarına su koy, karıştır, bekle¦Fill the cup with crushed ice, add water between it, stir and wait» |
+| «İki noktada kusursuz, ortada yanlış¦Perfect at two points, wrong in between» | «Algılayıcı eğridir¦The sensor is curved» | «Ortada bir nokta daha ölç; aşağıda “eğri algılayıcı”¦Measure one more point in the middle; see “curved sensors” below» |
+
+## «Kısaca¦In short»
+- «Kalibrasyon, bilinen bir değerle karşılaştırmaktır.¦Calibrating means comparing with something you know.»
+- «Kayma çıkarılır, ölçek çarpılır: iki nokta iki düzeltme verir.¦The offset is subtracted, the scale multiplied: two points give two corrections.»
+- «Noktaları kullanacağın aralığın uçlarına yakın seç, ortada bir üçüncüyle sına.¦Choose the points near the ends of your range and test with a third in the middle.»
+- «Her algılayıcının sayıları kendine aittir.¦The numbers of a sensor belong to that sensor only.»
+
+:::quiz «Termometre buzlu suda 2, kaynar suda 98 gösteriyor (doğrusu 0 ve 100). Yalnız 2 çıkarırsan ne olur?¦A thermometer shows 2 in ice water and 98 in boiling water (it should be 0 and 100). What happens if you only subtract 2?»
+- [ ] «Tamamen düzelir.¦It is completely corrected.» => «Kaynar suda 96 okursun; ölçek hâlâ yanlış.¦In boiling water you would read 96; the scale is still wrong.»
+- [x] «Buzda doğru, kaynarda daha yanlış olur.¦Right in ice, even worse in boiling water.» => «Evet. Önce kaydır, sonra 100 / 96 ile çarp.¦Yes. Shift first, then multiply by 100 / 96.»
+- [ ] «Hiçbir şey değişmez.¦Nothing changes.» => «Bütün okumalar 2 azalır.¦All readings become 2 smaller.»
+:::
+
+:::quiz «Aynı marka iki algılayıcın var. Birini kalibre ettin. Sayıları ötekinde de kullanabilir misin?¦You have two sensors of the same make and calibrated one. Can you use the numbers for the other one as well?»
+- [ ] «Evet, aynı marka aynı sayıyı verir.¦Yes, the same make gives the same numbers.» => «Üretimde her parça biraz farklı çıkar; kalibrasyonun nedeni zaten budur.¦Every part leaves the factory slightly different; that is the very reason for calibration.»
+- [x] «Hayır, her birini ayrı ölçmelisin.¦No, each one has to be measured on its own.» => «Doğru. Sayıları karta kalıcı olarak kaydet ve hangi algılayıcıya ait olduğunu yaz.¦Right. Store the numbers permanently on the board and note which sensor they belong to.»
+:::
+
+:::quiz «Kalibrasyonu 10–50 °C arasında yaptın. Algılayıcı 90 °C gösteriyor. Ne dersin?¦You calibrated between 10 and 50 °C. The sensor shows 90 °C. What do you say?»
+- [x] «Bu değer bir tahmindir.¦This value is a guess.» => «Evet. Doğrunun orada da doğru kaldığını hiç sınamadın.¦Yes. You never tested whether the line still holds there.»
+- [ ] «Doğru sonsuza gider, sorun yok.¦A line goes on for ever, no problem.» => «Çizdiğin doğru gider, ama algılayıcı eğrilebilir ya da doyabilir.¦Your line does, but the sensor may bend or saturate.»
+:::
+
+:::deep «En küçük kareler: çok noktadan tek doğru¦Least squares: one line from many points»
+«İki nokta ölçüm hatasını gizler: doğru ikisinden de tam geçer. Beş nokta alırsan hiçbir doğru hepsinden geçmez. En iyi doğru, artıkların **karelerinin toplamını** en küçük yapandır: Q = Σ(y_i − a − b·x_i)². a ve b'ye göre türevleri sıfıra eşitlersen:¦Two points hide the errors of measurement: the line passes through both exactly. With five points no line passes through all. The best line is the one with the smallest **sum of squared residuals**: Q = Σ(y_i − a − b·x_i)². Setting the derivatives for a and b to zero gives:»
+
+:::math
+b = Σ(x_i − x̄)(y_i − ȳ) / Σ(x_i − x̄)²          a = ȳ − b·x̄
+:::
+
+| «Ham sayı¦Raw» x | 112 | 203 | 296 | 391 | 488 |
+|---|
+| «Gerçek¦True» y (°C) | 10 | 20 | 30 | 40 | 50 |
+| «Artık¦Residual» (°C) | −«0,22¦0.22» | +«0,10¦0.10» | +«0,21¦0.21» | +«0,11¦0.11» | −«0,21¦0.21» |
+
+:::math
+x̄ = 298,  ȳ = 30,  S_xx = 88 374,  S_xy = 9400
+b = 9400 / 88 374 = «0,10637¦0.10637» °C          a = 30 − «0,10637¦0.10637» · 298 = −«1,697¦1.697» °C
+s = √(Σr² / (n − 2)) = «0,23¦0.23» °C
+:::
+
+:::svg
+<svg viewBox="0 0 740 224"><path d="M60 190L352 190" fill="none" stroke="var(--dim)" stroke-width="1.5"/><path d="M60 190L60 26" fill="none" stroke="var(--dim)" stroke-width="1.5"/><text x="200" y="18" text-anchor="middle" fill="var(--ink)" font-size="14">«doğru, bütün noktalara en yakın¦the line closest to all points»</text><path d="M66.6 180.5L337.2 36.6" fill="none" stroke="var(--accent)" stroke-width="3"/><path d="M81.1 172.8L81.1 212" fill="none" stroke="var(--bad)" stroke-width="3"/><circle cx="81.1" cy="212" r="5" fill="var(--good)"/><path d="M141.2 140.8L141.2 121.8" fill="none" stroke="var(--bad)" stroke-width="3"/><circle cx="141.2" cy="121.8" r="5" fill="var(--good)"/><path d="M202.6 108.2L202.6 69.5" fill="none" stroke="var(--bad)" stroke-width="3"/><circle cx="202.6" cy="69.5" r="5" fill="var(--good)"/><path d="M265.3 74.9L265.3 55.3" fill="none" stroke="var(--bad)" stroke-width="3"/><circle cx="265.3" cy="55.3" r="5" fill="var(--good)"/><path d="M329.3 40.8L329.3 78.9" fill="none" stroke="var(--bad)" stroke-width="3"/><circle cx="329.3" cy="78.9" r="5" fill="var(--good)"/><text x="206" y="212" text-anchor="middle" fill="var(--bad)" font-size="13">«kırmızı: artık (büyütülmüş)¦red: residual (magnified)»</text><text x="560" y="18" text-anchor="middle" fill="var(--ink)" font-size="14">«artıklar tek başına¦the residuals alone»</text><path d="M430 106L700 106" fill="none" stroke="var(--dim)" stroke-width="1.5"/><text x="424" y="111" text-anchor="end" fill="var(--dim)" font-size="13">0</text><text x="424" y="59" text-anchor="end" fill="var(--dim)" font-size="13">«+0,2¦+0.2»</text><text x="424" y="163" text-anchor="end" fill="var(--dim)" font-size="13">«−0,2¦−0.2»</text><path d="M442.4 173.9L446.4 165.9L450.4 158.1L454.4 150.6L458.4 143.4L462.4 136.5L466.4 129.8L470.4 123.3L474.4 117.2L478.4 111.3L482.4 105.6L486.4 100.3L490.4 95.2L494.4 90.3L498.4 85.7L502.4 81.4L506.4 77.4L510.4 73.6L514.4 70.1L518.4 66.8L522.4 63.8L526.4 61.1L530.4 58.6L534.4 56.4L538.4 54.5L542.4 52.8L546.4 51.4L550.4 50.2L554.4 49.3L558.4 48.7L562.4 48.4L566.4 48.3L570.4 48.5L574.4 48.9L578.4 49.6L582.4 50.6L586.4 51.8L590.4 53.3L594.4 55L598.4 57.1L602.4 59.3L606.4 61.9L610.4 64.7L614.4 67.8L618.4 71.1L622.4 74.7L626.4 78.6L630.4 82.7L634.4 87.1L638.4 91.8L642.4 96.7L646.4 101.9L650.4 107.4L654.4 113.1L658.4 119.1L662.4 125.3L666.4 131.8L670.4 138.6L674.4 145.6L678.4 152.9L682.4 160.5L686.4 168.3L690.4 176.4" fill="none" stroke="var(--live)" stroke-width="2" stroke-dasharray="5 4"/><path d="M449.8 106L449.8 162.2" fill="none" stroke="var(--bad)" stroke-width="2"/><circle cx="449.8" cy="162.2" r="5" fill="var(--good)"/><path d="M506.3 106L506.3 78.7" fill="none" stroke="var(--bad)" stroke-width="2"/><circle cx="506.3" cy="78.7" r="5" fill="var(--good)"/><path d="M563.9 106L563.9 50.6" fill="none" stroke="var(--bad)" stroke-width="2"/><circle cx="563.9" cy="50.6" r="5" fill="var(--good)"/><path d="M622.8 106L622.8 77.9" fill="none" stroke="var(--bad)" stroke-width="2"/><circle cx="622.8" cy="77.9" r="5" fill="var(--good)"/><path d="M683 106L683 160.6" fill="none" stroke="var(--bad)" stroke-width="2"/><circle cx="683" cy="160.6" r="5" fill="var(--good)"/><text x="565" y="212" text-anchor="middle" fill="var(--live)" font-size="13">«yay biçimi: doğru yetmiyor¦an arc: a straight line is not enough»</text></svg>
+:::
+
+«Aşağıdaki program hesabı kartta yapar. Noktalar geldikçe yalnız beş toplam tutar; 1000 nokta için bile dizi gerekmez.¦The program below does the calculation on the board. It keeps only five sums while the points arrive; even 1000 points need no array.»
+
+:::run
+const float RAW[]  = {112, 203, 296, 391, 488};
+const float TRUE_C[] = {10, 20, 30, 40, 50};
+const int N = 5;
+
+void setup() {
+  Serial.begin(9600);
+  float mx = 0, my = 0, sxx = 0, sxy = 0;
+  for (int i = 0; i < N; i++) {                   // «her nokta gelince güncelle¦update with every point»
+    float dx = RAW[i] - mx;
+    mx += dx / (i + 1);
+    my += (TRUE_C[i] - my) / (i + 1);
+    sxx += dx * (RAW[i] - mx);
+    sxy += dx * (TRUE_C[i] - my);
+  }
+  float b = sxy / sxx, a = my - b * mx, q = 0;
+  Serial.print("b = ");
+  Serial.print(b, 5);
+  Serial.print("   a = ");
+  Serial.println(a, 3);
+  for (int i = 0; i < N; i++) {
+    float r = TRUE_C[i] - (a + b * RAW[i]);
+    q += r * r;
+    Serial.print("«artik¦residual» ");
+    Serial.println(r, 2);
+  }
+  Serial.print("s = ");
+  Serial.println(sqrt(q / (N - 2)), 3);
+}
+
+void loop() {}
+:::
+
+- «**Artıklara bak, yalnız s'ye değil.** Rastgele dağılıyorlarsa model uygundur. Burada −, +, +, +, − sırası bir **yay** çizer: algılayıcı hafifçe eğridir. İkinci derece terim eklenince s 0,23'ten 0,006'ya iner.¦**Look at the residuals, not only at s.** If they are spread at random, the model fits. Here the order −, +, +, +, − draws an **arc**: the sensor is slightly curved. With a quadratic term s falls from 0.23 to 0.006.»
+- «Ama her terim bir bilinmeyendir: beş noktadan dördüncü derece eğri geçirirsen s sıfır olur ve hiçbir şey öğrenmemiş olursun. Kalibrasyonda **kullanmadığın** bir noktayla sına.¦But every term is one more unknown: a curve of degree four through five points gives s = 0 and teaches you nothing. Test with a point you did **not** use for the calibration.»
+- «Kitaplara uygun yol, bilinen değeri x, okumayı y alıp doğruyu tersine çevirmektir; okuma hatası küçükken iki yol aynı yere çıkar. Burada eğimler 0,10637 ve 0,10638'dir.¦The textbook way takes the known value as x and the reading as y and then inverts the line; as long as the reading errors are small both ways agree. Here the slopes are 0.10637 and 0.10638.»
+:::end
+
+:::deep «Eğri algılayıcı: formül mü, tablo mu?¦Curved sensors: a formula or a table?»
+«NTC, ısındıkça direnci düşen ucuz bir algılayıcıdır ve düz gitmez. Örnek: 25 °C'de 10 kΩ olan bir NTC, 10 kΩ'luk dirençle 5 V arasında; NTC toprak tarafında. Veri sayfası 0 °C'de 32 554 Ω, 50 °C'de 3605 Ω veriyor. İki ucu bilen üç yöntemi deneyelim:¦An NTC is a cheap sensor whose resistance falls as it gets warmer, and it does not follow a line. Example: an NTC of 10 kΩ at 25 °C in series with 10 kΩ at 5 V, the NTC on the ground side. Its data sheet gives 32,554 Ω at 0 °C and 3605 Ω at 50 °C. Let us try three ways that know both ends:»
+
+:::math
+R = 10 kΩ · N / (1024 − N)
+1/T = 1/T₀ + ln(R / R₀) / B          «(T kelvin olarak)¦(T in kelvin)»
+B = ln(32 554 / 3605) / (1/«273,15¦273.15» − 1/«323,15¦323.15») = 3885 K
+:::
+
+:::svg
+<svg viewBox="0 0 740 234"><path d="M80 150L610 150" fill="none" stroke="var(--dim)" stroke-width="1.5"/><path d="M80 24L80 180" fill="none" stroke="var(--dim)" stroke-width="1.5"/><path d="M80 180L610 180" fill="none" stroke="var(--dim)" stroke-width="1.5"/><text x="72" y="43" text-anchor="end" fill="var(--dim)" font-size="13">+2 °C</text><path d="M80 38L610 38" fill="none" stroke="var(--line)" stroke-width="1"/><text x="72" y="99" text-anchor="end" fill="var(--dim)" font-size="13">+1 °C</text><path d="M80 94L610 94" fill="none" stroke="var(--line)" stroke-width="1"/><text x="72" y="155" text-anchor="end" fill="var(--dim)" font-size="13">0</text><path d="M80 180L80 186" fill="none" stroke="var(--dim)" stroke-width="1.5"/><text x="80" y="201" text-anchor="middle" fill="var(--dim)" font-size="13">0</text><path d="M184 180L184 186" fill="none" stroke="var(--dim)" stroke-width="1.5"/><text x="184" y="201" text-anchor="middle" fill="var(--dim)" font-size="13">10</text><path d="M288 180L288 186" fill="none" stroke="var(--dim)" stroke-width="1.5"/><text x="288" y="201" text-anchor="middle" fill="var(--dim)" font-size="13">20</text><path d="M392 180L392 186" fill="none" stroke="var(--dim)" stroke-width="1.5"/><text x="392" y="201" text-anchor="middle" fill="var(--dim)" font-size="13">30</text><path d="M496 180L496 186" fill="none" stroke="var(--dim)" stroke-width="1.5"/><text x="496" y="201" text-anchor="middle" fill="var(--dim)" font-size="13">40</text><path d="M600 180L600 186" fill="none" stroke="var(--dim)" stroke-width="1.5"/><text x="600" y="201" text-anchor="middle" fill="var(--dim)" font-size="13">50</text><path d="M80 150L132 161.3L184 151.3L236 126.9L288 95.8L340 66.1L392 45.1L444 39.3L496 53.1L548 89.7L600 150" fill="none" stroke="var(--bad)" stroke-width="3"/><path d="M80 150L132 155.7L184 160L236 163.1L288 165.1L340 165.7L392 165L444 163.2L496 160.1L548 155.8L600 150" fill="none" stroke="var(--good)" stroke-width="3"/><text x="622" y="52" fill="var(--bad)" font-size="14" font-weight="600">«düz doğru¦straight line»</text><text x="622" y="160" fill="var(--good)" font-size="14" font-weight="600">«B formülü¦B formula»</text><circle cx="80" cy="150" r="6" fill="var(--accent)"/><circle cx="600" cy="150" r="6" fill="var(--accent)"/><text x="345" y="222" text-anchor="middle" fill="var(--dim)" font-size="13">«gerçek sıcaklık (°C); iki uçta kalibre edildi¦true temperature (°C); calibrated at both ends»</text></svg>
+:::
+
+:::run
+const long OHMS[] = {32554, 25339, 19872, 15698, 12488, 10000, 8059, 6535, 5330, 4372, 3605};   // «0, 5 … 50 °C, veri sayfası¦0, 5 … 50 °C, data sheet»
+const int POINTS = 6;                                // «tablo: 0, 10 … 50 °C¦table: 0, 10 … 50 °C»
+float table[POINTS];
+
+float reading(int i) { return 1024.0 * OHMS[i] / (OHMS[i] + 10000); }
+
+float byLine(float n) { return (n - reading(0)) * 50 / (reading(10) - reading(0)); }
+
+float byFormula(float n) {
+  float r = 10000 * n / (1024 - n);
+  return 1 / (1 / 273.15 + log(r / 32554) / 3885) - 273.15;
+}
+
+float byTable(float n) {
+  int i = 0;
+  while (i < POINTS - 2 && n < table[i + 1]) i++;    // «hangi parçadayız?¦which piece are we in?»
+  return 10 * (i + (table[i] - n) / (table[i] - table[i + 1]));
+}
+
+void setup() {
+  Serial.begin(9600);
+  for (int i = 0; i < POINTS; i++) table[i] = reading(2 * i);
+  Serial.println("«gercek  dogru   formul  tablo   (hata)¦true    line    formula table   (error)»");
+  for (int i = 0; i <= 10; i++) {
+    float n = reading(i), t = 5 * i;
+    Serial.print(t, 0);
+    Serial.print("\t");
+    Serial.print(byLine(n) - t, 2);
+    Serial.print("\t");
+    Serial.print(byFormula(n) - t, 2);
+    Serial.print("\t");
+    Serial.println(byTable(n) - t, 2);
+  }
+}
+
+void loop() {}
+:::
+
+| «Yöntem¦Method» | «Bilinen nokta¦Known points» | «En büyük hata, 0–50 °C¦Largest error, 0–50 °C» |
+|---|
+| «Düz doğru¦Straight line» | 2 | «2,0¦2.0» °C |
+| «B formülü¦B formula» | 2 | «0,3¦0.3» °C |
+| «Tablo, 10 °C arayla¦Table, every 10 °C» | 6 | «0,3¦0.3» °C |
+| Steinhart–Hart (0, 25, 50 °C) | 3 | «0,01¦0.01» °C |
+
+- «Fiziği bilinen algılayıcıda formül az noktayla çok iş görür. Fizik bilinmiyorsa tablo her eğriye uyar; hatayı yarı aralık dörtte bire indirir.¦With a sensor whose physics is known, a formula does a lot with few points. If the physics is unknown, a table fits any curve; half the spacing cuts the error to a quarter.»
+- «Steinhart–Hart, B formülüne bir terim ekler: 1/T = A + B·ln R + C·(ln R)³. Üç nokta üç katsayıyı verir. Tablodaki 0,01 °C, formülün eğriye uyumudur; parçanın toleransı ve ADC çok daha büyük pay ekler.¦Steinhart–Hart adds a term to the B formula: 1/T = A + B·ln R + C·(ln R)³. Three points give the three coefficients. The 0.01 °C in the table is how well the formula follows the curve; the tolerance of the part and the ADC add far more.»
+:::end
+
+:::deep «Kalibrasyonun kendi belirsizliği ve saklanması¦The uncertainty of the calibration itself, and how to store it»
+«Bulunan doğru da ölçümlerden geldiği için kesin değildir. Yeni bir okumanın standart belirsizliği, noktaların ortasından uzaklaştıkça büyür:¦The line comes from measurements and is therefore not exact either. The standard uncertainty of a new reading grows with the distance from the middle of the points:»
+
+:::math
+u(x₀) = s · √(1 + 1/n + (x₀ − x̄)² / S_xx)
+x₀ = 300: «0,25¦0.25» °C          x₀ = 488: «0,29¦0.29» °C          x₀ = 900: «0,53¦0.53» °C
+:::
+
+:::svg
+<svg viewBox="0 0 720 220"><path d="M60 71.1L66 71.6L72 72.3L78 72.8L84 73.4L90 74L96 74.4L102 75L108 75.5L114 76L120 76.5L126 77L132 77.4L138 77.8L144 78.3L150 78.6L156 79L162 79.3L168 79.7L174 80L180 80.3L186 80.5L192 80.8L198 81L204 81.2L210 81.4L216 81.5L222 81.6L228 81.7L234 81.7L240 81.8L246 81.8L252 81.8L258 81.7L264 81.6L270 81.6L276 81.4L282 81.3L288 81.1L294 80.9L300 80.7L306 80.4L312 80.2L318 79.9L324 79.5L330 79.2L336 78.8L342 78.5L348 78L354 77.6L360 77.2L366 76.8L372 76.3L378 75.8L384 75.3L390 74.8L396 74.2L402 73.7L408 73.2L414 72.6L420 72L426 71.4L432 70.8L438 70.2L444 69.6L450 68.9L456 68.3L462 67.6L468 67L474 66.3L480 65.6L486 64.9L492 64.2L498 63.6L504 62.9L510 62.1L516 61.4L522 60.7L528 60L534 59.2L540 58.5L546 57.7L552 57L558 56.2L564 55.5L570 54.8L576 54L582 53.2L588 52.4L594 51.6L600 50.9L606 50.1L612 49.3L618 48.5L624 47.7L630 46.9L636 46.1L642 45.4L648 44.5L654 43.7L660 42.9L666 42.1L672 41.3L678 40.5L678 183.5L672 182.7L666 181.9L660 181.1L654 180.3L648 179.5L642 178.6L636 177.9L630 177.1L624 176.3L618 175.5L612 174.7L606 173.9L600 173.1L594 172.4L588 171.6L582 170.8L576 170L570 169.2L564 168.5L558 167.8L552 167L546 166.3L540 165.5L534 164.8L528 164L522 163.3L516 162.6L510 161.9L504 161.1L498 160.4L492 159.8L486 159.1L480 158.4L474 157.7L468 157L462 156.4L456 155.7L450 155.1L444 154.4L438 153.8L432 153.2L426 152.6L420 152L414 151.4L408 150.8L402 150.3L396 149.8L390 149.2L384 148.7L378 148.2L372 147.7L366 147.2L360 146.8L354 146.4L348 146L342 145.5L336 145.2L330 144.8L324 144.5L318 144.1L312 143.8L306 143.6L300 143.3L294 143.1L288 142.9L282 142.7L276 142.6L270 142.4L264 142.4L258 142.3L252 142.2L246 142.2L240 142.2L234 142.3L228 142.3L222 142.4L216 142.5L210 142.6L204 142.8L198 143L192 143.2L186 143.5L180 143.7L174 144L168 144.3L162 144.7L156 145L150 145.4L144 145.7L138 146.2L132 146.6L126 147L120 147.5L114 148L108 148.5L102 149L96 149.6L90 150L84 150.6L78 151.2L72 151.7L66 152.4L60 152.9Z" fill="var(--on)"/><path d="M60 112L680 112" fill="none" stroke="var(--accent)" stroke-width="3"/><rect x="129.4" y="6" width="233.1" height="186" rx="4" fill="none" stroke="var(--good)" stroke-width="1.5" stroke-dasharray="6 4"/><text x="246" y="24" text-anchor="middle" fill="var(--good)" font-size="14">«kalibre edilen aralık¦calibrated range»</text><text x="500.2" y="24" text-anchor="middle" fill="var(--bad)" font-size="14">«dışarısı tahmin¦outside: a guess»</text><path d="M246 81.8L246 142.2" fill="none" stroke="var(--ink)" stroke-width="2"/><text x="254" y="136" fill="var(--ink)" font-size="14">«±0,25¦±0.25»</text><path d="M362.6 77.1L362.6 146.9" fill="none" stroke="var(--ink)" stroke-width="2"/><text x="370.6" y="136" fill="var(--ink)" font-size="14">«±0,29¦±0.29»</text><path d="M618 48.5L618 175.5" fill="none" stroke="var(--ink)" stroke-width="2"/><text x="626" y="136" fill="var(--ink)" font-size="14">«±0,53¦±0.53»</text><text x="129.4" y="210" text-anchor="middle" fill="var(--dim)" font-size="13">112</text><text x="246" y="210" text-anchor="middle" fill="var(--dim)" font-size="13">300</text><text x="362.6" y="210" text-anchor="middle" fill="var(--dim)" font-size="13">488</text><text x="494" y="210" text-anchor="middle" fill="var(--dim)" font-size="13">700</text><text x="618" y="210" text-anchor="middle" fill="var(--dim)" font-size="13">900</text></svg>
+:::
+
+«Ve bu, doğrunun dışarıda da doğru kaldığı varsayımıyla böyledir; eğrilik hesaba hiç girmez. Yukarıdaki toplama **referansın** belirsizliğini de ekle: 0,5 °C'lik bir termometreyle 0,1 °C'lik algılayıcı yapamazsın.¦And that assumes the line still holds outside; the curvature is not in the formula at all. Add the uncertainty of the **reference** as well: with a thermometer good to 0.5 °C you cannot make a sensor good to 0.1 °C.»
+
+- «**Eğri algılayıcılar:** aralığı parçalara böl, her parçada doğru kullan (tablo ve ara değer), ya da bilinen formülü doğrusallaştır. Bir üstel eğride ln(y) doğrusal olur; en küçük kareler yine işler, ama artıklar artık ln(y)'nin artıklarıdır.¦**Curved sensors:** split the range and use a line in every part (table with interpolation), or make the known formula linear. For an exponential curve ln(y) is linear; least squares works again, but the residuals are then those of ln(y).»
+- «**Tam sayı ile:** b = 0,10637 yerine b·2¹⁶ = 6971 sakla; y = (x·6971 + a·2¹⁶) >> 16. Hata %0,003'tür. `long` taşmasın diye en büyük x'i denetle: 1023 · 6971 = 7,1 milyon, sınır 2,1 milyardır.¦**With integers:** store b·2¹⁶ = 6971 instead of b = 0.10637; y = (x·6971 + a·2¹⁶) >> 16. The error is 0.003%. Check the largest x so that the `long` does not overflow: 1023 · 6971 = 7.1 million, the limit is 2.1 billion.»
+- «**Saklama:** a ve b'yi tarih, algılayıcı numarası ve [CRC](lesson:05-04-packet-crc) ile [EEPROM'a](lesson:06-10-storage) yaz. CRC tutmazsa fabrika değerine dön ve bunu bildir; boş EEPROM 0xFF okunur ve anlamsız bir sayı gibi görünür.¦**Storing:** write a and b with date, sensor number and a [CRC](lesson:05-04-packet-crc) into the [EEPROM](lesson:06-10-storage). If the CRC fails, return to factory values and say so; an empty EEPROM reads 0xFF and looks like a meaningless number.»
+- «**Kayma zamanla döner:** algılayıcı yaşlanır. Aynı referansla düzenli ölç, sonucu kaydet; hızlanan bir değişim arızanın ilk işaretidir.¦**Drift returns with time:** sensors age. Measure regularly with the same reference and keep the results; a change that speeds up is the first sign of a fault.»
+:::end
+
+:::deep «Evdeki referanslar: buz ve kaynar su¦References at home: ice and boiling water»
+«Buzla su bir arada durduğu sürece sıcaklık 0 °C'de kalır; ısı, suyu ısıtmak yerine buzu eritmeye gider. NIST'in ölçümünde, çeşme suyundan yapılan buz banyosu −0,016 °C verdi. Evdeki bir algılayıcı için bu kusursuzdur, yeter ki kap **buzla dolu** olsun ve su yalnız araları doldursun.¦As long as ice and water are together, the temperature stays at 0 °C; the heat goes into melting ice instead of warming the water. In a measurement at NIST an ice bath made from tap water gave −0.016 °C. For a sensor at home that is perfect, provided the cup is **full of ice** and water only fills the gaps.»
+
+«Kaynama noktası ise hava basıncına, yani yüksekliğe bağlıdır:¦The boiling point, however, depends on the air pressure and so on the altitude:»
+
+| «Yükseklik (m)¦Altitude (m)» | 0 | 500 | 1000 | 1500 | 2000 |
+|---|
+| «Basınç (hPa)¦Pressure (hPa)» | 1013 | 955 | 899 | 846 | 795 |
+| «Kaynama (°C)¦Boiling (°C)» | «100,0¦100.0» | «98,3¦98.3» | «96,7¦96.7» | «95,0¦95.0» | «93,3¦93.3» |
+
+«(Standart hava için, ABD Ulusal Hava Servisi'nin basınç-yükseklik formülü ve NIST'in buhar basıncı katsayılarıyla hesaplandı.) Ankara yaklaşık 900 metrededir; orada kaynar suya 100 dersen ölçeğin %3 yanlış olur. Hava basıncı günden güne de değişir; elinde bir basınç algılayıcısı varsa onu kullan.¦(Calculated for the standard atmosphere with the pressure and altitude formula of the US National Weather Service and the vapour pressure coefficients of NIST.) Ankara lies at about 900 metres; call boiling water 100 there and your scale is 3% wrong. The pressure also changes from day to day; use a pressure sensor if you have one.»
+
+:::warn
+«Kaynar su ve buhar ağır yanık yapar. Bu ölçümü bir yetişkinle yap ve yalnız su geçirmez, kılıflı algılayıcı kullan; açık bacaklı parça hem yanlış ölçer hem kısa devre yapar.¦Boiling water and steam cause severe burns. Do this measurement with an adult and only with a waterproof sensor in a sleeve; a part with bare legs reads wrongly and makes a short circuit.»
+:::
+:::end
+
+:::deep «Alıştırmalar ve yanıtları¦Exercises and answers»
+«**Orta.** Sorudaki termometre buzda 2, kaynar suda 98 gösteriyordu. 37 gösterdiğinde gerçek sıcaklık nedir? Hangi okumada hiç hata yoktur?¦**Middle.** The thermometer from the question showed 2 in ice and 98 in boiling water. What is the true temperature when it shows 37? At which reading is there no error at all?»
+
+:::math
+T = (37 − 2) · 100 / 96 = «36,5¦36.5» °C
+T = x:   (x − 2) · 100 / 96 = x     →     100x − 200 = 96x     →     x = 50
+:::
+
+«**Yanıt.** 36,5 °C. 50'de iki hata (kayma +2, ölçek −2) birbirini götürür. Bu yüzden **tek noktada** doğru gösteren bir termometreye güvenilmez.¦**Answer.** 36.5 °C. At 50 the two errors (offset +2, scale −2) cancel. That is why a thermometer that is right **at one point** proves nothing.»
+
+«**Zor.** En küçük kareler örneğindeki beş noktayı dürüstçe sına: her seferinde birini dışarıda bırak, doğruyu ötekilerden bul, dışarıdakini tahmin et.¦**Hard.** Test the five points of the least squares example honestly: leave one out each time, find the line from the others and predict the one left out.»
+
+| «Dışarıda kalan (°C)¦Left out (°C)» | 10 | 20 | 30 | 40 | 50 |
+|---|
+| «Tahmin (°C)¦Predicted (°C)» | «10,53¦10.53» | «19,85¦19.85» | «29,73¦29.73» | «39,85¦39.85» | «50,54¦50.54» |
+| «Hata (°C)¦Error (°C)» | −«0,53¦0.53» | +«0,15¦0.15» | +«0,27¦0.27» | +«0,15¦0.15» | −«0,54¦0.54» |
+
+«**Yanıt.** Uçlarda hata 0,54 °C'dir, artıkların gösterdiği 0,22'nin iki katından çok: uçtaki nokta dışarıda kalınca doğru onu **uzatarak** tahmin etmek zorundadır. Kalibrasyonunun gerçek gücünü artıklar değil, görmediği noktalar söyler. (Aynı düşünce makine öğrenmesinde [sınama verisi](lesson:07-11-train-test) adını alır.)¦**Answer.** At the ends the error is 0.54 °C, more than twice the 0.22 shown by the residuals: with an end point left out, the line has to **extend** to reach it. The real strength of a calibration is told not by the residuals but by points it has not seen. (In machine learning the same idea is called [test data](lesson:07-11-train-test).)»
+:::end
+
+:::sources
+- NIST/SEMATECH, *e-Handbook of Statistical Methods*, 4.4.3.1 “Least Squares” <https://www.itl.nist.gov/div898/handbook/pmd/section4/pmd431.htm>
+- NIST/SEMATECH, *e-Handbook of Statistical Methods*, 2.3.6 “Instrument calibration over a regime” <https://www.itl.nist.gov/div898/handbook/mpc/section3/mpc36.htm>
+- NIST/SEMATECH, *e-Handbook of Statistical Methods*, 4.5.1.2 “How can I predict the value and estimate the uncertainty of a single response?” <https://www.itl.nist.gov/div898/handbook/pmd/section5/pmd512.htm>
+- Vishay BCcomponents, *NTCLE100E3 NTC Thermistors*, 29049, «10 kΩ parçanın direnç tablosu¦resistance table of the 10 kΩ part» <https://www.vishay.com/docs/29049/ntcle100.pdf>
+- Stanford Research Systems, *Calibrate Steinhart–Hart Coefficients for Thermistors*, LDC Note 4 <https://www.thinksrs.com/downloads/pdfs/applicationnotes/LDC%20Note%204%20NTC%20Calculator.pdf>
+- B. W. Mangum, *Reproducibility of the Temperature of the Ice Point in Routine Measurements*, NIST Technical Note 1411, 1995 <https://nvlpubs.nist.gov/nistpubs/Legacy/TN/nbstechnicalnote1411.pdf>
+- NIST, *Chemistry WebBook*, “Water”, «Antoine katsayıları (344–373 K)¦Antoine coefficients (344–373 K)» <https://webbook.nist.gov/cgi/cbook.cgi?ID=C7732185&Units=SI&Mask=4&Type=ANTOINE&Plot=on>
+- US National Weather Service, *Pressure Altitude* <https://www.weather.gov/media/epz/wxcalc/pressureAltitude.pdf>
+
+- JCGM, *Guide to the expression of uncertainty in measurement*, JCGM 100:2008, «ek H.3 “Bir termometrenin kalibrasyonu”¦annex H.3 “Calibration of a thermometer”» <https://www.bipm.org/documents/20126/2071204/JCGM_100_2008_E.pdf>
+:::

@@ -1,0 +1,304 @@
+track: electronics
+title: «Kartın besleme bacakları: USB, VIN, 5V, 3V3¦The supply pins of a board: USB, VIN, 5V, 3V3»
+goal: «Kartına elektriği doğru kapıdan verebilir, hangi bacaktan ne kadar akım alabileceğini söyleyebilirsin.¦You can feed your board through the right door and say how much current you may take from which pin.»
+minutes: 15
+words: «Besleme¦Supply» = «Devreye elektrik veren kaynak¦The source that gives a circuit its electricity»; «Düzenleyici¦Regulator» = «Yüksek gerilimi sabit, düşük bir gerilime indiren parça¦A part that turns a higher voltage into a steady lower one»; VIN = «Düzenleyicinin girişi: 7 – 12 V¦The input of the regulator: 7 to 12 V»; «Kısa devre¦Short circuit» = «Akımın yük olmadan doğrudan dönmesi: tehlikelidir¦Current returning straight without a load: dangerous»
+---
+«Bir evin birden çok kapısı olabilir, ama kamyon bahçe kapısından girer, mutfak penceresinden değil. Kartın da birkaç **elektrik kapısı** vardır. Yanlış kapıdan verilen elektrik kartı bozabilir.¦A house may have several doors, but a lorry comes in through the yard gate, not through the kitchen window. A board has several **doors for electricity** too. Power given through the wrong one can destroy the board.»
+
+:::svg
+<svg viewBox="0 0 760 250">
+<g fill="var(--side)" stroke-width="2.5"><rect x="15" y="38" width="130" height="52" rx="9" stroke="var(--accent)"/><rect x="15" y="158" width="130" height="52" rx="9" stroke="var(--accent)"/><rect x="215" y="38" width="130" height="52" rx="9" stroke="var(--bad)"/><rect x="430" y="98" width="100" height="52" rx="9" stroke="var(--good)"/><rect x="570" y="98" width="62" height="52" rx="9" stroke="var(--bad)"/><rect x="672" y="98" width="74" height="52" rx="9" stroke="var(--good)"/></g>
+<g fill="var(--ink)" font-size="16" font-weight="600" text-anchor="middle"><text x="80" y="60">«jak, VIN¦jack, VIN»</text><text x="80" y="180">USB</text><text x="280" y="60">«düzenleyici¦regulator»</text><text x="480" y="130">5V</text><text x="709" y="130">3V3</text></g>
+<g fill="var(--dim)" font-size="13" text-anchor="middle"><text x="80" y="80">7 – 12 V</text><text x="80" y="200">5 V</text><text x="280" y="80">«ısınır!¦gets hot!»</text><text x="601" y="121">«düzen-¦regu-»</text><text x="601" y="138">«leyici¦lator»</text></g>
+<g stroke="var(--dim)" stroke-width="2.5" fill="none"><path d="M149 64H207M199 57l8 7-8 7"/><path d="M349 64H390V116H422M414 109l8 7-8 7"/><path d="M149 184H390V134H422M414 127l8 7-8 7"/><path d="M534 124H562M555 118l7 6-7 6"/><path d="M636 124H664M657 118l7 6-7 6"/></g>
+<text x="272" y="174" text-anchor="middle" fill="var(--dim)" font-size="13">«sigorta ve anahtar¦fuse and switch»</text>
+<g fill="var(--dim)" font-size="13" text-anchor="middle"><text x="480" y="172">«kartın çalıştığı hat¦the line the board runs on»</text><text x="690" y="172">«en çok 50 mA¦50 mA at most»</text></g>
+<text x="380" y="238" text-anchor="middle" fill="var(--ink)" font-size="14">«Solda girişler, sağda çıkışlar. Elektrik soldan sağa akar.¦Inputs on the left, outputs on the right. Power flows from left to right.»</text>
+</svg>
+:::
+
+| «Kapı¦Door» | «Ne için?¦What for?» | «Dikkat¦Careful» |
+|---|
+| USB | «giriş: 5 V, bilgisayar ya da telefon adaptörü¦input: 5 V from a computer or phone charger» | «500 mA'lik sigortası vardır¦has a 500 mA fuse» |
+| «Güç jakı¦Power jack» | «giriş: 7 – 12 V adaptör¦input: a 7 to 12 V adapter» | «12 V'ta düzenleyici çok ısınır¦at 12 V the regulator gets very hot» |
+| VIN | «giriş: 7 – 12 V, telle¦input: 7 to 12 V by wire» | «ters bağlamaya karşı koruması **yoktur**¦**no** protection against reversed wires» |
+| 5V | «çıkış: algılayıcılara 5 V¦output: 5 V for sensors» | «buraya 5 V'tan fazlasını **asla** verme¦**never** put more than 5 V in here» |
+| 3V3 | «çıkış: 3,3 V'luk parçalara¦output: for 3.3 V parts» | «en çok 50 mA; WiFi modülüne yetmez¦50 mA at most; not enough for a WiFi module» |
+| GND | «bütün akımların dönüşü¦the way back of all currents» | «iki kartın GND'si birleşmelidir¦the GND of two boards must be joined» |
+
+:::warn
+«9 voltluk pili **5V** bacağına takma. O bacak doğrudan çipin beslemesidir; arada düzenleyici yoktur. ATmega328P'nin mutlak sınırı 6 volttur. 9 V'luk kaynak VIN'e ya da jaka bağlanır.¦Do not connect a 9 volt battery to the **5V** pin. That pin is the supply of the chip itself, with no regulator in between. The absolute limit of the ATmega328P is 6 volts. A 9 V source goes to VIN or to the jack.»
+:::
+
+## «Düzenleyici neden ısınır?¦Why does the regulator get hot?»
+«Düzenleyici fazla gerilimi saklamaz, **ısıya** çevirir. 12 V verip 5 V kullanırsan, her 12 parçanın 7'si ısı olur. Kart aynı işi yapar, düzenleyici parmak yakar.¦The regulator does not store the extra voltage; it turns it into **heat**. Give it 12 V and use 5 V, and 7 parts out of every 12 become heat. The board does the same work, but the regulator burns your finger.»
+
+:::svg
+<svg viewBox="0 0 760 146">
+<g stroke="var(--line)" stroke-width="2"><rect x="150" y="26" width="225" height="38" fill="var(--good)" fill-opacity="0.5"/><rect x="375" y="26" width="315" height="38" fill="var(--bad)" fill-opacity="0.5"/><rect x="150" y="86" width="225" height="38" fill="var(--good)" fill-opacity="0.5"/><rect x="375" y="86" width="90" height="38" fill="var(--bad)" fill-opacity="0.5"/></g>
+<g fill="var(--ink)" font-size="15" text-anchor="middle"><text x="262" y="50">«5 V: işe yarayan¦5 V: useful»</text><text x="532" y="50">«7 V: ısı¦7 V: heat»</text><text x="262" y="110">«5 V: işe yarayan¦5 V: useful»</text><text x="420" y="110">«2 V: ısı¦2 V: heat»</text></g>
+<g fill="var(--ink)" font-size="15" text-anchor="end"><text x="138" y="50">«12 V adaptör¦12 V adapter»</text><text x="138" y="110">«7 V adaptör¦7 V adapter»</text></g>
+</svg>
+:::
+
+:::run A0
+void setup() {
+  pinMode(13, OUTPUT);
+  Serial.begin(9600);
+}
+
+void loop() {
+  int «giris¦input» = 70 + analogRead(A0) * 50L / 1023;   // «7.0 ... 12.0 V, onda bir volt¦7.0 ... 12.0 V in tenths»
+  int «isi¦heat» = («giris¦input» - 50) * 20;               // «200 mA icin milivat¦milliwatts at 200 mA»
+  Serial.print("VIN ");
+  Serial.print(«giris¦input» / 10.0, 1);
+  Serial.print(" V   «isi¦heat» ");
+  Serial.print(«isi¦heat»);
+  Serial.println(" mW");
+  digitalWrite(13, «isi¦heat» > 625);                // «sınırı aştı¦over the limit»
+  delay(300);
+}
+:::
+
+«A0 sürgüsü adaptörün gerilimidir; devre 200 mA çekiyor. Isı miliwatt (mW) ile yazılır: watt'ın binde biri. D13, ısı 625 mW'ı geçince yanar; bu sınırın hangi kabullerle bulunduğu derin bölümdedir.¦The A0 slider is the voltage of the adapter; the circuit draws 200 mA. Heat is written in milliwatts (mW), thousandths of a watt. D13 lights when it exceeds 625 mW; the in-depth part shows on which assumptions this limit rests.»
+
+## «Örnek: bir projenin akım bütçesi¦Example: the current budget of a project»
+«Uno'ya bir OLED ekran, bir sıcaklık algılayıcı ve bir WiFi modülü takacaksın. Akımları veri sayfalarından toplayıp hangi kapıdan geleceğini yaz. (Buradaki sayılar örnektir; kendi kartını [ölçebilirsin](lesson:11-10-measure-current).)¦You want to add an OLED display, a temperature sensor and a WiFi module to an Uno. Collect the currents from the data sheets and note which door each part uses. (The numbers here are examples; you can [measure](lesson:11-10-measure-current) your own board.)»
+
+| «Parça¦Part» | «Akım¦Current» | «Kapı¦Door» |
+|---|
+| «Uno'nun kendisi¦The Uno itself» | 50 mA | 5V |
+| «OLED¦OLED» | 20 mA | 5V |
+| «Sıcaklık algılayıcı¦Temperature sensor» | 2 mA | 3V3 |
+| «WiFi modülü, gönderirken¦WiFi module, while sending» | 240 mA | 3V3 |
+
+:::svg
+<svg viewBox="0 0 760 270"><text x="380" y="22" text-anchor="middle" fill="var(--ink)" font-size="15" font-weight="600">«İki kapı, iki sınır¦Two doors, two limits»</text><text x="30" y="62" fill="var(--ink)" font-size="15" font-weight="600">3V3</text><rect x="90" y="40" width="40" height="36" rx="3" fill="var(--on)" stroke="var(--good)" stroke-width="2"/><path d="M130 32L130 86" stroke="var(--bad)" stroke-width="3" fill="none" stroke-linejoin="round" stroke-linecap="round"/><rect x="90" y="48" width="194" height="20" rx="3" fill="var(--bad)" stroke="none" stroke-width="1.5" fill-opacity="0.55"/><text x="142" y="102" fill="var(--bad)" font-size="14">«sınır 50 mA¦limit 50 mA»</text><text x="298" y="63" fill="var(--bad)" font-size="15" font-weight="600">«istenen: 242 mA, olmaz¦wanted: 242 mA, too much»</text><text x="30" y="172" fill="var(--ink)" font-size="15" font-weight="600">5V</text><rect x="90" y="150" width="400" height="36" rx="3" fill="var(--on)" stroke="var(--good)" stroke-width="2"/><path d="M490 142L490 196" stroke="var(--bad)" stroke-width="3" fill="none" stroke-linejoin="round" stroke-linecap="round"/><rect x="90" y="158" width="40" height="20" rx="2" fill="var(--accent)" stroke="none" stroke-width="1.5" fill-opacity="0.7"/><text x="110" y="212" text-anchor="middle" fill="var(--dim)" font-size="13">«kart¦board»</text><rect x="130" y="158" width="16" height="20" rx="2" fill="var(--live)" stroke="none" stroke-width="1.5" fill-opacity="0.7"/><rect x="146" y="158" width="193.6" height="20" rx="2" fill="var(--good)" stroke="none" stroke-width="1.5" fill-opacity="0.7"/><text x="242.8" y="212" text-anchor="middle" fill="var(--dim)" font-size="13">«3V3 hattı¦3V3 line»</text><text x="502" y="173" fill="var(--good)" font-size="15" font-weight="600">«312 mA, sınır 500 mA¦312 mA, limit 500 mA»</text><text x="380" y="252" text-anchor="middle" fill="var(--dim)" font-size="14">«3V3’ten çekilen akım 5V’tan da sayılır: aynı yoldan gelir.¦What 3V3 gives also counts on the 5V line: it comes the same way.»</text></svg>
+:::
+
+«**Sonuç:** USB ile 5V tarafı rahattır, ama 3V3 bacağından izin verilenin neredeyse beş katı isteniyor. Çare, WiFi modülüne 5V hattından beslenen **kendi** 3,3 V düzenleyicisini vermektir. Kartı adaptörle beslersen 5V tarafının sınırı da değişir: 9 V'ta düzenleyici sürekli 312 mA ile fazla ısınır (derin bölümdeki tabloda sınır 190 mA'dir).¦**Result:** on USB the 5V side is fine, but the 3V3 pin is asked for almost five times what it may give. The cure is to give the WiFi module its **own** 3.3 V regulator, fed from the 5V line. With an adapter the limit of the 5V side is a different one: at 9 V the regulator gets too hot at a steady 312 mA (the table in the in-depth part gives 190 mA).»
+
+:::note
+«Motor, servo ve uzun LED şeridi kartın 5V bacağından beslenmez. Onlara ayrı bir 5 V kaynak ver, yalnız **GND'leri birleştir**. Kart pille aylarca çalışacaksa [pil dersine](lesson:11-06-battery) bak.¦Motors, servos and long LED strips are not fed from the 5V pin of the board. Give them a 5 V supply of their own and only **join the GNDs**. If the board is to run on a battery for months, see the [lesson on batteries](lesson:11-06-battery).»
+:::
+
+:::task
+«Projendeki parçaların akımlarını topla: her algılayıcının ve LED'in veri sayfasına bak, bir liste yap. Toplam 500 mA'i geçiyor mu? 3V3'ten beslenenlerin toplamı 50 mA'i geçiyor mu?¦Add up the currents of the parts in your project: look into the data sheet of each sensor and LED and make a list. Is the total above 500 mA? Is the sum of those fed from 3V3 above 50 mA?»
+:::
+
+:::quiz «Elinde 9 V'luk bir adaptör ve açık uçlu iki tel var. Artı teli nereye bağlarsın?¦You have a 9 V adapter with two loose wires. Where does the plus wire go?»
+- [ ] «5V bacağına¦To the 5V pin» => «Çip 9 V'u doğrudan görür ve büyük olasılıkla ölür.¦The chip would see 9 V directly and most likely die.»
+- [x] «VIN bacağına, eksiyi GND'ye¦To VIN, and the minus to GND» => «Evet; bağlamadan önce artı ve eksiyi iki kez kontrol et, bu bacakta koruma yoktur.¦Yes; check plus and minus twice before you connect, for this pin has no protection.»
+- [ ] «3V3 bacağına¦To the 3V3 pin» => «O bir çıkıştır ve 3,3 V'luk parçaları besler; 9 V hepsini bozar.¦That is an output for 3.3 V parts; 9 V would destroy them all.»
+:::
+
+:::quiz «Kart 12 V adaptörle çalışıyor, düzenleyici çok sıcak. En iyi ilk adım?¦The board runs from a 12 V adapter and the regulator is very hot. What is the best first step?»
+- [ ] «Daha çok amper veren 12 V'luk adaptör almak¦Buy a 12 V adapter with more amperes» => «Akımı adaptör değil devre belirler. Isı aynı kalır.¦The circuit sets the current, not the adapter. The heat stays the same.»
+- [x] «7,5 ya da 9 V'luk adaptöre geçmek¦Change to a 7.5 or 9 V adapter» => «Doğru. Isı, fazla gerilimle orantılıdır: 12 V'ta 7 V, 7,5 V'ta 2,5 V fazladır.¦Right. The heat is proportional to the extra voltage: 7 V at 12 V, but only 2.5 V at 7.5 V.»
+- [ ] «Sıcaklık normaldir, dokunma yeter¦It is normal; just do not touch it» => «Bir yere kadar. Sınırı aşınca düzenleyici kendini kapatır ve kart durup durup yeniden başlar.¦Only up to a point. Beyond the limit the regulator switches itself off, and the board stops and restarts again and again.»
+:::
+
+## «Kısaca¦In short»
+- «7–12 V yalnız jaka ya da VIN'e gider; 5V ve 3V3 çıkıştır.¦7 to 12 V go to the jack or VIN only; 5V and 3V3 are outputs.»
+- «3V3 en çok 50 mA verir. USB toplam 500 mA ile sınırlıdır.¦3V3 gives 50 mA at most. USB is limited to 500 mA in all.»
+- «Artan gerilim ısı olur; adaptörü 7,5–9 V seç.¦Extra voltage becomes heat; choose an adapter of 7.5 to 9 V.»
+- «Motorlara ayrı kaynak, GND'ler ortak.¦Separate supply for motors, joined grounds.»
+
+:::deep «Doğrusal düzenleyicinin ısı hesabı¦The heat of a linear regulator»
+«Uno R3'ün düzenleyicisi SOT-223 kılıfında bir NCP1117-5.0'dır (kartın yeni belgesinde eşdeğeri SPX1117 yazar). Giriş akımı çıkış akımına eşit sayılabilir; aradaki gerilim ısıdır:¦The regulator of the Uno R3 is an NCP1117-5.0 in an SOT-223 package (the newer document of the board lists the equivalent SPX1117). Input and output current are practically equal, so the voltage between them becomes heat:»
+
+:::math
+P = (V_IN − V_OUT) × I
+«verim ≈ V_OUT / V_IN:     12 V → %42,     7 V → %71¦efficiency ≈ V_OUT / V_IN:     12 V → 42%,     7 V → 71%»
+T_J = T_A + P × R_θJA
+:::
+
+«Veri sayfası en küçük pedle R_θJA = 160 °C/W verir; bakır alan büyüdükçe düşer. Mutlak sınır T_J = 150 °C'dir, ısıl koruma yaklaşık 175 °C'de keser. Aşağıdaki iki sayı veri sayfasından gelmez, bizim **kabulümüzdür**: eklemi 125 °C'de tutmak (sınıra 25 °C pay) ve 25 °C'lik bir oda:¦The data sheet gives R_θJA = 160 °C/W for the smallest pad; it falls with more copper. The absolute limit is T_J = 150 °C, and the thermal shutdown acts at about 175 °C. The next two numbers are not from the data sheet but our **assumptions**: a junction kept at 125 °C (25 °C below the limit) and a room of 25 °C:»
+
+:::math
+«P_en çok = (125 − 25) / 160 = 0,625 W¦P_max = (125 − 25) / 160 = 0.625 W»
+:::
+
+| «Jaktaki gerilim¦Voltage at the jack» | «Diyottan sonra (0,7 V kabul)¦After the diode (0.7 V assumed)» | «Düzenleyicide¦Across the regulator» | «En çok akım¦Highest current» |
+|---|
+| 7 V | «6,3 V¦6.3 V» | «1,3 V¦1.3 V» | 480 mA |
+| 9 V | «8,3 V¦8.3 V» | «3,3 V¦3.3 V» | 190 mA |
+| 12 V | «11,3 V¦11.3 V» | «6,3 V¦6.3 V» | 99 mA |
+
+- «**0,7 V bir kabuldür.** Diyotun düşümü akımla ve sıcaklıkla değişir; bu sınıftaki bir diyot (1N4007) 1 A'de en çok 1,1 V düşürür.¦**0.7 V is an assumption.** The drop of the diode changes with current and temperature; a diode of this class (1N4007) drops at most 1.1 V at 1 A.»
+- «Bu, **kötümser** bir hesaptır; kartın bakırı ısıyı yayar ve gerçek değer daha yüksektir. Kutunun içinde hava ısındıkça ise T_A ile birlikte pay erir.¦This is a **cautious** sum; the copper of the board spreads the heat, and the real value is higher. In a closed case, however, the margin melts away with rising T_A.»
+- «**Alt sınır neden 7 V?** Düzenleyici 800 mA'de en çok 1,2 V düşüm ister (dropout), diyot için yine 0,7 V kabul edelim: 5 + 1,2 + 0,7 = 6,9 V.¦**Why 7 V at least?** At 800 mA the regulator needs up to 1.2 V across it (dropout), and for the diode we assume 0.7 V again: 5 + 1.2 + 0.7 = 6.9 V.»
+- «Isı sorun olunca çözüm **anahtarlamalı** düzenleyicidir: enerjiyi bobinde taşır, yakmaz. Bedeli gürültü ve daha çok parçadır.¦When heat is the problem, the answer is a **switching** regulator: it carries the energy through a coil instead of burning it. The price is noise and more parts.»
+:::end
+
+:::deep «Besleme ağacı: şema ne diyor?¦The power tree: what does the schematic say?»
+«Uno Rev3'ün açık şeması (UNO-TH Rev3e) üç ince ayrıntıyı gösterir:¦The open schematic of the Uno Rev3 (UNO-TH Rev3e) shows three fine points:»
+
+:::svg
+<svg viewBox="0 0 760 236">
+<g fill="var(--side)" stroke="var(--line)" stroke-width="2"><rect x="16" y="34" width="70" height="40" rx="6"/><rect x="128" y="34" width="70" height="40" rx="6"/><rect x="330" y="34" width="110" height="40" rx="6"/><rect x="16" y="164" width="70" height="40" rx="6"/><rect x="128" y="164" width="90" height="40" rx="6"/><rect x="330" y="164" width="110" height="40" rx="6"/></g><rect x="540" y="96" width="70" height="44" rx="6" fill="var(--on)" stroke="var(--good)" stroke-width="2.5"/><rect x="660" y="96" width="84" height="44" rx="6" fill="var(--side)" stroke="var(--line)" stroke-width="2"/>
+<g fill="var(--ink)" font-size="14" text-anchor="middle"><text x="51" y="59">«jak¦jack»</text><text x="163" y="59">D1</text><text x="385" y="59">NCP1117</text><text x="51" y="189">USB</text><text x="173" y="189">F1 500 mA</text><text x="385" y="189">T1 (MOSFET)</text><text x="575" y="123">+5V</text><text x="702" y="123">LP2985</text></g>
+<circle cx="262" cy="54" r="6" fill="var(--bad)"/><text x="262" y="34" text-anchor="middle" fill="var(--bad)" font-size="14" font-weight="600">VIN</text>
+<g stroke="var(--dim)" stroke-width="2.5" fill="none"><path d="M90 54H120M113 48l7 6-7 6"/><path d="M202 54H322M315 48l7 6-7 6"/><path d="M444 54H575V88M569 81l6 7 6-7"/><path d="M90 184H120M113 178l7 6-7 6"/><path d="M222 184H322M315 178l7 6-7 6"/><path d="M444 184H575V148M569 155l6-7 6 7"/><path d="M614 118H652M645 112l7 6-7 6"/></g>
+<path d="M262 60V122H385V156M379 149l6 7 6-7" stroke="var(--accent)" stroke-width="2" stroke-dasharray="5 4" fill="none"/><text x="272" y="113" fill="var(--accent)" font-size="13">«VIN / 2 &gt; 3,3 V ise USB'yi keser¦VIN / 2 &gt; 3.3 V cuts USB»</text>
+<text x="702" y="162" text-anchor="middle" fill="var(--dim)" font-size="13">3V3, 150 mA</text><text x="163" y="96" text-anchor="middle" fill="var(--dim)" font-size="13">«ters akımı durdurur¦stops reverse current»</text>
+</svg>
+:::
+
+1. «**Ters bağlama koruması yalnız jaktadır.** D1 diyodu jak ile VIN hattı arasındadır; VIN **bacağı** diyottan sonradır. Bacağa ters verilen gerilim doğrudan düzenleyiciye gider.¦**Only the jack is protected against reversed wires.** The diode D1 lies between the jack and the VIN line; the VIN **pin** comes after the diode. Reversed voltage on the pin goes straight to the regulator.»
+2. «**Kaynağı bir karşılaştırıcı seçer.** VIN'in yarısı 3,3 V'u geçince (VIN > 6,6 V) T1 kapanır ve USB'nin 5 V'u ayrılır. İkisini birlikte takman bu yüzden güvenlidir.¦**A comparator chooses the source.** When half of VIN exceeds 3.3 V (VIN > 6.6 V), T1 switches off and disconnects the 5 V of USB. That is why you may plug in both.»
+3. «**5V bacağından beslemek bu düzeni atlar.** VIN boşken T1 açıktır; dışarıdan verdiğin 5 V, sigorta üzerinden bilgisayarın USB hattıyla **paralel** kalır. 5V bacağından besliyorsan USB'yi çıkar ya da yalnız veri hatlarını bağla.¦**Feeding through the 5V pin bypasses all this.** With VIN empty, T1 is on, and your external 5 V sits **in parallel** with the USB line of the computer, through the fuse. If you feed the 5V pin, unplug USB or connect only its data lines.»
+
+«**Akım bütçesi en dar yerden okunur:** USB sigortası 500 mA, 3V3 bacağı 50 mA (Arduino'nun verdiği sınır; düzenleyici çipin kendisi 150 mA verebilir), çipin V_CC ve GND uçları toplam 200 mA (mutlak sınır), tek pin 40 mA (mutlak sınır).¦**Read the current budget at the narrowest place:** USB fuse 500 mA, 3V3 pin 50 mA (the limit given by Arduino; the regulator chip itself can deliver 150 mA), the V_CC and GND contacts of the chip 200 mA in total (absolute limit), a single pin 40 mA (absolute limit).»
+
+«Kart kendi beslemesini ölçebilir: referans V_CC iken içerideki yaklaşık 1,1 V okunur ve oran ters çevrilir.¦A board can measure its own supply: with V_CC as the reference it reads the internal voltage of about 1.1 V and turns the ratio round.»
+
+:::run
+long supplyMillivolts() {
+  ADMUX = _BV(REFS0) | 14;            // «referans V_CC, giriş 1,1 V¦reference V_CC, input 1.1 V»
+  delay(2);                           // «gerilim otursun¦let it settle»
+  ADCSRA |= _BV(ADSC);
+  while (ADCSRA & _BV(ADSC)) {}
+  return 1100L * 1024 / ADC;
+}
+
+void setup() {
+  Serial.begin(9600);
+}
+
+void loop() {
+  Serial.print("VCC = ");
+  Serial.print(supplyMillivolts());
+  Serial.println(" mV");
+  delay(500);
+}
+:::
+
+:::math
+«V_CC = 1100 mV × 1024 / ADC       örnek: ADC = 225 → 5006 mV¦V_CC = 1100 mV × 1024 / ADC       example: ADC = 225 → 5006 mV»
+:::
+
+«İç referans çipten çipe 1,0 – 1,2 V arasındadır; bir kez ölçü aletiyle karşılaştırıp 1100 sayısını düzeltirsen, motor çalışırken beslemenin çöktüğü anı kart sana kendisi söyler.¦The internal reference lies between 1.0 and 1.2 V from chip to chip. Compare it once with a meter and correct the number 1100, and the board itself will tell you when a motor makes the supply sag.»
+:::end
+
+:::deep «Anahtarlamalı düzenleyici: yakmadan düşürmek¦The switching regulator: lowering without burning»
+«Doğrusal düzenleyici ayarlı bir dirençtir. Anahtarlamalı olan (*buck*) ise kaynağı hızla açıp kapatır ve akımı bir bobinle düzler. Anahtar iletirken bobin enerji toplar, kesikken bunu diyot üzerinden yüke verir:¦A linear regulator is an adjustable resistor. A switching one (*buck*) turns the source on and off quickly and smooths the current with a coil. While the switch is closed the coil collects energy; while it is open it hands it to the load through a diode:»
+
+:::svg
+<svg viewBox="0 0 760 290"><text x="190" y="24" text-anchor="middle" fill="var(--ink)" font-size="15" font-weight="600">«Anahtar iletimde: bobin dolar¦Switch closed: the coil fills»</text><text x="40" y="76" text-anchor="middle" fill="var(--bad)" font-size="15" font-weight="600">12 V</text><circle cx="40" cy="90" r="4" fill="var(--bad)" stroke="none" stroke-width="1.5"/><path d="M40 90L60 90" stroke="var(--ink)" stroke-width="2" fill="none" stroke-linejoin="round" stroke-linecap="round"/><g transform="translate(60 90)"><path d="M0 0L14 0" stroke="var(--live)" stroke-width="2" fill="none" stroke-linejoin="round" stroke-linecap="round"/><circle cx="16" cy="0" r="3" fill="var(--live)" stroke="none" stroke-width="1.5"/><circle cx="44" cy="0" r="3" fill="var(--live)" stroke="none" stroke-width="1.5"/><path d="M46 0L60 0" stroke="var(--live)" stroke-width="2" fill="none" stroke-linejoin="round" stroke-linecap="round"/><path d="M16 0L44 0" stroke="var(--live)" stroke-width="2.5" fill="none" stroke-linejoin="round" stroke-linecap="round"/></g><path d="M120 90L190 90" stroke="var(--ink)" stroke-width="2" fill="none" stroke-linejoin="round" stroke-linecap="round"/><circle cx="150" cy="90" r="4" fill="var(--ink)" stroke="none" stroke-width="1.5"/><g transform="translate(190 90)"><path d="M0 0L8 0" stroke="var(--accent)" stroke-width="2" fill="none" stroke-linejoin="round" stroke-linecap="round"/><path d="M8 0a5.5 6 0 0 1 11 0a5.5 6 0 0 1 11 0a5.5 6 0 0 1 11 0a5.5 6 0 0 1 11 0" stroke="var(--accent)" stroke-width="2" fill="none"/><path d="M52 0L60 0" stroke="var(--accent)" stroke-width="2" fill="none" stroke-linejoin="round" stroke-linecap="round"/></g><path d="M250 90L320 90L320 110" stroke="var(--ink)" stroke-width="2" fill="none" stroke-linejoin="round" stroke-linecap="round"/><g transform="translate(320 110) rotate(90)"><path d="M0 0L10 0" stroke="var(--good)" stroke-width="2" fill="none" stroke-linejoin="round" stroke-linecap="round"/><rect x="10" y="-8" width="40" height="16" rx="2" fill="var(--bg)" stroke="var(--good)" stroke-width="2"/><path d="M50 0L60 0" stroke="var(--good)" stroke-width="2" fill="none" stroke-linejoin="round" stroke-linecap="round"/></g><path d="M320 170L320 210L40 210" stroke="var(--ink)" stroke-width="2" fill="none" stroke-linejoin="round" stroke-linecap="round"/><path d="M150 210L150 180" stroke="var(--ink)" stroke-width="2" fill="none" stroke-linejoin="round" stroke-linecap="round"/><g transform="translate(150 180) rotate(-90)"><path d="M0 0L20 0" stroke="var(--dim)" stroke-width="2" fill="none" stroke-linejoin="round" stroke-linecap="round"/><path d="M20 -11L20 11L40 0Z" stroke="var(--dim)" stroke-width="2" fill="var(--bg)" stroke-linejoin="round" stroke-linecap="round"/><path d="M40 -11L40 11" stroke="var(--dim)" stroke-width="2.5" fill="none" stroke-linejoin="round" stroke-linecap="round"/><path d="M40 0L60 0" stroke="var(--dim)" stroke-width="2" fill="none" stroke-linejoin="round" stroke-linecap="round"/></g><path d="M150 120L150 90" stroke="var(--ink)" stroke-width="2" fill="none" stroke-linejoin="round" stroke-linecap="round"/><circle cx="150" cy="210" r="4" fill="var(--ink)" stroke="none" stroke-width="1.5"/><text x="336" y="90" fill="var(--good)" font-size="15" font-weight="600">5 V</text><text x="220" y="118" text-anchor="middle" fill="var(--accent)" font-size="14">«bobin¦coil»</text><path d="M192 72L252 72" stroke="var(--live)" stroke-width="3" fill="none" stroke-linejoin="round" stroke-linecap="round"/><path d="M244.98 75.84L252 72L244.98 68.16" stroke="var(--live)" stroke-width="3" fill="none" stroke-linejoin="round" stroke-linecap="round"/><text x="40" y="230" text-anchor="middle" fill="var(--ink)" font-size="13">GND</text><text x="190" y="246" text-anchor="middle" fill="var(--dim)" font-size="14">«akım kaynaktan gelir¦the current comes from the source»</text><text x="570" y="24" text-anchor="middle" fill="var(--ink)" font-size="15" font-weight="600">«Anahtar kesik: bobin boşalır¦Switch open: the coil empties»</text><text x="420" y="76" text-anchor="middle" fill="var(--bad)" font-size="15" font-weight="600">12 V</text><circle cx="420" cy="90" r="4" fill="var(--bad)" stroke="none" stroke-width="1.5"/><path d="M420 90L440 90" stroke="var(--ink)" stroke-width="2" fill="none" stroke-linejoin="round" stroke-linecap="round"/><g transform="translate(440 90)"><path d="M0 0L14 0" stroke="var(--dim)" stroke-width="2" fill="none" stroke-linejoin="round" stroke-linecap="round"/><circle cx="16" cy="0" r="3" fill="var(--dim)" stroke="none" stroke-width="1.5"/><circle cx="44" cy="0" r="3" fill="var(--dim)" stroke="none" stroke-width="1.5"/><path d="M46 0L60 0" stroke="var(--dim)" stroke-width="2" fill="none" stroke-linejoin="round" stroke-linecap="round"/><path d="M16 -1L42 -15" stroke="var(--dim)" stroke-width="2.5" fill="none" stroke-linejoin="round" stroke-linecap="round"/></g><path d="M500 90L570 90" stroke="var(--ink)" stroke-width="2" fill="none" stroke-linejoin="round" stroke-linecap="round"/><circle cx="530" cy="90" r="4" fill="var(--ink)" stroke="none" stroke-width="1.5"/><g transform="translate(570 90)"><path d="M0 0L8 0" stroke="var(--accent)" stroke-width="2" fill="none" stroke-linejoin="round" stroke-linecap="round"/><path d="M8 0a5.5 6 0 0 1 11 0a5.5 6 0 0 1 11 0a5.5 6 0 0 1 11 0a5.5 6 0 0 1 11 0" stroke="var(--accent)" stroke-width="2" fill="none"/><path d="M52 0L60 0" stroke="var(--accent)" stroke-width="2" fill="none" stroke-linejoin="round" stroke-linecap="round"/></g><path d="M630 90L700 90L700 110" stroke="var(--ink)" stroke-width="2" fill="none" stroke-linejoin="round" stroke-linecap="round"/><g transform="translate(700 110) rotate(90)"><path d="M0 0L10 0" stroke="var(--good)" stroke-width="2" fill="none" stroke-linejoin="round" stroke-linecap="round"/><rect x="10" y="-8" width="40" height="16" rx="2" fill="var(--bg)" stroke="var(--good)" stroke-width="2"/><path d="M50 0L60 0" stroke="var(--good)" stroke-width="2" fill="none" stroke-linejoin="round" stroke-linecap="round"/></g><path d="M700 170L700 210L420 210" stroke="var(--ink)" stroke-width="2" fill="none" stroke-linejoin="round" stroke-linecap="round"/><path d="M530 210L530 180" stroke="var(--ink)" stroke-width="2" fill="none" stroke-linejoin="round" stroke-linecap="round"/><g transform="translate(530 180) rotate(-90)"><path d="M0 0L20 0" stroke="var(--live)" stroke-width="2" fill="none" stroke-linejoin="round" stroke-linecap="round"/><path d="M20 -11L20 11L40 0Z" stroke="var(--live)" stroke-width="2" fill="var(--bg)" stroke-linejoin="round" stroke-linecap="round"/><path d="M40 -11L40 11" stroke="var(--live)" stroke-width="2.5" fill="none" stroke-linejoin="round" stroke-linecap="round"/><path d="M40 0L60 0" stroke="var(--live)" stroke-width="2" fill="none" stroke-linejoin="round" stroke-linecap="round"/></g><path d="M530 120L530 90" stroke="var(--ink)" stroke-width="2" fill="none" stroke-linejoin="round" stroke-linecap="round"/><circle cx="530" cy="210" r="4" fill="var(--ink)" stroke="none" stroke-width="1.5"/><text x="716" y="90" fill="var(--good)" font-size="15" font-weight="600">5 V</text><text x="600" y="118" text-anchor="middle" fill="var(--accent)" font-size="14">«bobin¦coil»</text><path d="M572 72L632 72" stroke="var(--live)" stroke-width="3" fill="none" stroke-linejoin="round" stroke-linecap="round"/><path d="M624.98 75.84L632 72L624.98 68.16" stroke="var(--live)" stroke-width="3" fill="none" stroke-linejoin="round" stroke-linecap="round"/><text x="420" y="230" text-anchor="middle" fill="var(--ink)" font-size="13">GND</text><text x="570" y="246" text-anchor="middle" fill="var(--dim)" font-size="14">«akım diyottan döner¦the current returns through the diode»</text><text x="380" y="280" text-anchor="middle" fill="var(--dim)" font-size="14">«Saniyede yüz binlerce kez: iletimde kalma payı çıkışı belirler.¦Hundreds of thousands of times a second; the share of “closed” sets the output.»</text></svg>
+:::
+
+«Kayıpları saymayalım ve bobinin akımı hiç sıfıra inmesin. Kararlı durumda bu akım her turda aynı değere döner. İletirken artan ile kesikken azalan eşit olmalıdır:¦Let us ignore the losses and assume that the coil current never falls to zero. In steady state it returns to the same value in every cycle. What it gains while closed must equal what it loses while open:»
+
+:::math
+(V_IN − V_OUT) × D = V_OUT × (1 − D)   →   D = V_OUT / V_IN
+«12 V → 5 V:   D = 5 / 12 = 0,42¦12 V → 5 V:   D = 5 / 12 = 0.42»
+«ΔI = (V_IN − V_OUT) × D / (f × L) = 7 × 0,42 / (500 kHz × 22 µH) = 0,27 A¦ΔI = (V_IN − V_OUT) × D / (f × L) = 7 × 0.42 / (500 kHz × 22 µH) = 0.27 A»
+:::
+
+«1 A'lik bir yük için bu dalgalanma %27'dir; TI'nin tasarım notu %20–40 önerir. Küçük bobin akımı daha çok dalgalandırır, büyük bobin yer kaplar ve ani yüke yavaş yanıt verir.¦For a load of 1 A this ripple is 27 %; TI's design note suggests 20 to 40 %. A small coil means more ripple; a large one takes space and answers slowly to a sudden load.»
+
+| «12 V → 5 V, 0,5 A¦12 V → 5 V, 0.5 A» | «Doğrusal¦Linear» | «Anahtarlamalı (verim %90 kabul)¦Switching (90 % efficiency assumed)» |
+|---|
+| «Isı¦Heat» | «7 × 0,5 = 3,5 W¦7 × 0.5 = 3.5 W» | «2,5 / 0,9 − 2,5 = 0,28 W¦2.5 / 0.9 − 2.5 = 0.28 W» |
+| «Kaynaktan çekilen akım¦Current from the source» | 500 mA | 231 mA |
+| «Çıkıştaki gürültü¦Noise at the output» | «çok az¦very little» | «anahtarlama dalgası; ADC ve radyo için süzülür¦switching ripple; filtered for an ADC or a radio» |
+| «Parça¦Parts» | «bir çip, iki kondansatör¦one chip, two capacitors» | «çip, bobin, diyot, kondansatörler¦chip, coil, diode, capacitors» |
+
+«İkinci satır ilk bakışta şaşırtır: anahtarlamalı düzenleyici kaynaktan, yüke verdiğinden **daha az** akım çeker. Korunan şey akım değil, güçtür. Hassas ölçümde ikisi art arda konur: anahtarlamalı 5,5 V'a indirir, doğrusal olan son 0,5 V'u yakarken gürültüyü de süzer. (Bunun için düşümü 0,5 V'tan küçük bir düzenleyici gerekir; Uno'daki NCP1117 yetmez.)¦The second row looks odd at first: a switching regulator draws **less** current from the source than it gives to the load. What is preserved is not current but power. For sensitive measurement both are used in a row: the switching one goes down to 5.5 V, and the linear one burns the last 0.5 V and filters the noise on the way. (This takes a regulator with a dropout below 0.5 V; the NCP1117 of the Uno will not do.)»
+:::end
+
+:::deep «Öbür kartların kapıları¦The doors of other boards»
+| «Kart¦Board» | «Nereden beslenir¦Where to feed it» | «Tuzak¦Trap» |
+|---|
+| «Uno R3¦Uno R3» | «USB, jak ya da VIN (7–12 V)¦USB, jack or VIN (7 to 12 V)» | «pinler 5 V; 3V3 yalnız 50 mA¦pins at 5 V; 3V3 only 50 mA» |
+| «Raspberry Pi Pico¦Raspberry Pi Pico» | «USB ya da VSYS: 1,8–5,5 V¦USB or VSYS: 1.8 to 5.5 V» | «9 V pil VSYS'i bozar; 3V3 bacağından en çok 300 mA önerilir¦a 9 V battery destroys VSYS; at most 300 mA is recommended from 3V3» |
+| «ESP32-DevKitC¦ESP32-DevKitC» | «USB, 5V **ya da** 3V3¦USB, 5V **or** 3V3» | «üçünden yalnız biri; ikisi birden kartı ya da kaynağı bozabilir¦only one of the three; two at once may damage the board or the supply» |
+
+«Üç kural hepsinde geçerlidir:¦Three rules hold for all of them:»
+
+- «**Adı aynı, anlamı farklı.** “5V” yazan bacak birinde yalnız çıkış, öbüründe asıl giriştir. Kartın kendi belgesine bakmadan bağlama.¦**Same name, different meaning.** The pin marked “5V” is an output on one board and the main input on another. Do not connect it without looking at the document of that board.»
+- «**Düzenleyicisiz kapı hata kaldırmaz.** 3V3 bacağından beslerken arada hiçbir koruma yoktur: ESP32 ve RP2040'ın mutlak sınırı 3,6 V dolayındadır, dolu bir lityum hücre ise 4,2 V'tur.¦**A door without a regulator forgives nothing.** When you feed 3V3 there is no protection: the absolute limit of the ESP32 and the RP2040 is around 3.6 V, while a full lithium cell has 4.2 V.»
+- «**İki kaynak birbirine akım basmamalı.** Pico'da USB, VSYS'e bir Schottky diyottan geçer. Pili de ikinci bir diyotla bağlarsan hangisi yüksekse kart ondan beslenir; ikisi birbirine akamaz.¦**Two sources must not push current into each other.** On the Pico the USB reaches VSYS through a Schottky diode. Connect the battery through a second diode and the board runs from whichever is higher; neither can feed the other.»
+
+:::warn
+«Lityum hücreyi (3,7 V) düzenleyicisiz ve korumasız bağlama, 5 V'luk bir hatta “doldurmaya” çalışma. Ters akım ya da aşırı şarj hücreyi yakabilir. Şarj için hazır, korumalı bir devre kullan ([pil dersi](lesson:11-06-battery)).¦Never connect a lithium cell (3.7 V) without a regulator and protection, and never try to “charge” it from a 5 V line. Reverse current or overcharging can set the cell on fire. Use a ready-made, protected charging circuit ([lesson on batteries](lesson:11-06-battery)).»
+:::
+:::end
+
+:::deep «Sık yapılan hatalar, alıştırmalar ve yanıtları¦Common mistakes, exercises and answers»
+| «Belirti¦Symptom» | «Neden¦Cause» | «Çare¦Cure» |
+|---|
+| «Adaptör takılı ama kart yanmıyor¦The adapter is plugged in but the board stays dark» | «jakın kutbu ters: Uno'da iç pim artı olmalı; D1 akımı keser¦the plug has the wrong polarity: on the Uno the inner pin must be plus; D1 blocks the current» | «adaptörün üstündeki kutup çizimine bak¦look at the polarity drawing on the adapter» |
+| «Kart USB ile çalışıyor, VIN'e 5 V verince garip davranıyor¦The board runs on USB but acts strangely with 5 V at VIN» | «düzenleyici 1,2 V'a kadar düşürür; çipe 4 V dolayı kalır¦the regulator needs up to 1.2 V; about 4 V are left for the chip» | «VIN'e en az 7 V ya da USB¦at least 7 V at VIN, or USB» |
+| «WiFi modülü bağlanırken sıfırlanıyor¦The WiFi module resets while connecting» | «3V3 bacağı darbeyi karşılayamıyor¦the 3V3 pin cannot supply the bursts» | «ayrı 3,3 V düzenleyici ve [kondansatör](lesson:03-06-capacitor-supply)¦a separate 3.3 V regulator and a [capacitor](lesson:03-06-capacitor-supply)» |
+| «Uno ile Pico konuşmuyor¦An Uno and a Pico do not talk» | «GND'ler ayrı ya da 5 V / 3,3 V uyumsuz¦grounds not joined, or 5 V against 3.3 V» | «GND'yi birleştir, sonra [seviyeye](lesson:03-05-voltage-divider) bak¦join the GND, then check the [levels](lesson:03-05-voltage-divider)» |
+
+«**Bütçeyi program tutsun.** Parçalarını listeye yaz; sınırlar kendiliğinden denetlenir. 3V3'ten çekilenin 5V toplamına da eklendiğine dikkat et.¦**Let a program keep the budget.** Put your parts into the list and the limits are checked for you. Note that whatever 3V3 gives is added to the 5V total as well.»
+
+:::run
+struct Part { const char *name; int mA; bool on3V3; };
+const Part parts[] = {                   // «kendi listeni yaz¦write your own list»
+  {"board", 50, false},
+  {"OLED", 20, false},
+  {"thermometer", 2, true},
+  {"WiFi", 240, true}
+};
+
+void report(const char *rail, int sum, int limit) {
+  Serial.print(rail);
+  Serial.print(": ");
+  Serial.print(sum);
+  Serial.print(" mA of ");
+  Serial.print(limit);
+  Serial.println(sum <= limit ? "  ok" : "  TOO MUCH");
+}
+
+void setup() {
+  Serial.begin(9600);
+  int sum3 = 0, sum5 = 0;
+  for (const Part &p : parts) {
+    sum5 += p.mA;                        // «3V3 da 5V'tan beslenir¦3V3 is fed from 5V too»
+    if (p.on3V3) sum3 += p.mA;
+  }
+  report("3V3", sum3, 50);
+  report("5V ", sum5, 500);
+}
+
+void loop() { }
+:::
+
+«**Orta.** Uno, 9 V'luk bir adaptörden 5 V hattına 250 mA veriyor. Düzenleyicinin eklemi kaç dereceye çıkar (diyot 0,7 V, oda 25 °C, 160 °C/W)? 7,5 V'luk adaptörle?¦**Middle.** An Uno on a 9 V adapter supplies 250 mA on its 5 V line. How hot does the junction of the regulator get (diode 0.7 V, room 25 °C, 160 °C/W)? And with a 7.5 V adapter?»
+
+:::math
+«9 V:     (8,3 − 5) × 0,25 = 0,83 W   →   25 + 132 = 157 °C   (sınır 150 °C) ✗¦9 V:     (8.3 − 5) × 0.25 = 0.83 W   →   25 + 132 = 157 °C   (limit 150 °C) ✗»
+«7,5 V:  (6,8 − 5) × 0,25 = 0,45 W   →   25 + 72 = 97 °C ✓¦7.5 V:  (6.8 − 5) × 0.25 = 0.45 W   →   25 + 72 = 97 °C ✓»
+:::
+
+«1,5 V'luk fark, güvenli ile sınırı aşmış arasındaki farktır. (160 °C/W en küçük bakır içindir; Uno'da gerçek değer daha iyidir, ama kutu içinde oda 25 °C değildir.)¦A difference of 1.5 V separates safe from beyond the limit. (160 °C/W is for the smallest copper; the real value on an Uno is better, but inside a case the air is not at 25 °C.)»
+
+«**Zor.** Kart 5 V'ta 50 mA çekiyor. 9 V, 500 mAh (kabul) pille doğrusal düzenleyiciyle mi, %85 verimli anahtarlamalı düzenleyiciyle mi kaç saat çalışır? Aynı işi 5V bacağına bağlanan dört NiMH kalem pil (4 × 1,2 V, 2000 mAh kabul) ne kadar yapar ve tehlikesi nedir?¦**Hard.** The board draws 50 mA at 5 V. How long does a 9 V battery of 500 mAh (assumed) last with a linear regulator, and how long with a switching one of 85 % efficiency? How long would four NiMH cells (4 × 1.2 V, 2000 mAh assumed) at the 5V pin last, and what is the danger?»
+
+:::math
+«doğrusal:   500 / 50 = 10 saat          (giriş akımı = çıkış akımı)¦linear:   500 / 50 = 10 hours          (input current = output current)»
+«anahtarlamalı:   I = 5 × 50 / (9 × 0,85) = 32,7 mA   →   500 / 32,7 = 15,3 saat¦switching:   I = 5 × 50 / (9 × 0.85) = 32.7 mA   →   500 / 32.7 = 15.3 hours»
+«NiMH:   2000 / 50 = 40 saat;   dolu 4 × 1,4 = 5,6 V  <  6,0 V mutlak sınır¦NiMH:   2000 / 50 = 40 hours;   full 4 × 1.4 = 5.6 V  <  6.0 V absolute limit»
+:::
+
+«9 V'luk pilin saatleri üst sınırdır: pil boşalırken 7 V'un altına iner ve doğrusal düzenleyici kalanını kullanamaz. NiMH en uzun dayanır, ama arada düzenleyici yoktur. Dolu pilin 5,6 V'u çipin çalışma aralığını (en çok 5,5 V) şimdiden aşar; aynı yuvaya alkalin pil takılırsa 4 × 1,6 = 6,4 V mutlak sınırı da geçer, ters takılırsa hiçbir şey durdurmaz. Piller takılıyken USB'yi de takma. Ürün olacaksa yuva ile kart arasına en az bir ters bağlama koruması ve sigorta gerekir ([koruma dersi](lesson:03-13-protection)).¦The hours of the 9 V battery are an upper limit: as it empties it falls below 7 V, and the linear regulator cannot use the rest. The NiMH cells last longest, but there is no regulator in between. The 5.6 V of full cells already exceed the operating range of the chip (5.5 V at most); with alkaline cells in the same holder, 4 × 1.6 = 6.4 V pass the absolute limit too, and nothing stops a reversed holder. Do not plug in USB while the cells are connected. For a product, at least a reverse protection and a fuse go between holder and board ([lesson on protection](lesson:03-13-protection)).»
+:::end
+
+:::sources
+- Arduino, *UNO R3 Datasheet*, A000066, «bölüm 2.2 (USB en çok 5,5 V, jak 7 – 12 V), 3.3 (besleme ağacı)¦sections 2.2 (USB up to 5.5 V, jack 7 to 12 V), 3.3 (power tree)» <https://docs.arduino.cc/resources/datasheets/A000066-datasheet.pdf>
+- Arduino, *UNO R3 Full Pinout*, A000066, «“MAXIMUM current per +3.3V pin is 50mA”¦“MAXIMUM current per +3.3V pin is 50mA”» <https://docs.arduino.cc/resources/pinouts/A000066-full-pinout.pdf>
+- Vishay, *1N4001–1N4007*, Doc. 88503, «V_F en çok 1,1 V (1 A)¦V_F at most 1.1 V (1 A)» <https://www.vishay.com/docs/88503/1n4001.pdf>
+- Arduino, *UNO-TH Rev3e Schematic* <https://docs.arduino.cc/resources/schematics/A000066-schematics.pdf>
+- onsemi, *NCP1117*, «en büyük değerler, düşüm gerilimi, ısıl direnç¦maximum ratings, dropout voltage, thermal resistance» <https://www.onsemi.com/pdf/datasheet/ncp1117-d.pdf>
+- Texas Instruments, *LP2985-N*, SNVS018, «150 mA¦150 mA» <https://www.ti.com/lit/ds/symlink/lp2985-n.pdf>
+- Microchip, *ATmega48A/PA/88A/PA/168A/PA/328/P Data Sheet*, DS40002061B, «bölüm 30.1 (mutlak sınırlar), 24.9.1 (1,1 V girişi), 29.8 (V_INT)¦sections 30.1 (absolute limits), 24.9.1 (1.1 V input), 29.8 (V_INT)» <https://ww1.microchip.com/downloads/en/DeviceDoc/ATmega48A-PA-88A-PA-168A-PA-328-P-DS-DS40002061B.pdf>
+- Texas Instruments, *Basic Calculation of a Buck Converter's Power Stage*, SLVA477, «doluluk oranı, bobin dalgalanması (%20–40)¦duty cycle, inductor ripple (20 to 40 %)» <https://www.ti.com/lit/an/slva477b/slva477b.pdf>
+- Raspberry Pi, *Raspberry Pi Pico Datasheet*, «bölüm 2.1 (VBUS, VSYS, 3V3) ve 4.4–4.5 (besleme zinciri)¦sections 2.1 (VBUS, VSYS, 3V3) and 4.4–4.5 (power chain)» <https://datasheets.raspberrypi.com/pico/pico-datasheet.pdf>
+- Espressif, *ESP32-DevKitC V4 User Guide*, «Power Supply Options¦Power Supply Options» <https://docs.espressif.com/projects/esp-dev-kits/en/latest/esp32/esp32-devkitc/user_guide.html>
+- Arduino, *Powering Alternatives for Arduino Boards*, «jakın kutbu (iç pim artı)¦polarity of the jack (inner pin plus)» <https://docs.arduino.cc/learn/electronics/power-pins>
+:::

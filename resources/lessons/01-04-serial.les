@@ -1,0 +1,288 @@
+track: start
+title: «Kartla konuş: seri port¦Talk with the board: the serial port»
+goal: «Kartın bilgisayarına yazı göndermesini sağlayabilir ve programının içinde ne olduğunu bu yazıdan okuyabilirsin.¦You can let the board send text to your computer and read from it what happens inside your program.»
+minutes: 11
+words: «Seri port¦Serial port» = «Harfleri tek tek, sırayla taşıyan hat¦A line that carries letters one after another»; «Seri monitör¦Serial monitor» = «Kartın yazdıklarını gösteren pencere¦The window that shows what the board writes»; Baud = «Hattın hızı: saniyedeki bit sayısı¦Speed of the line: bits per second»; Bit = «En küçük bilgi: 0 ya da 1¦The smallest piece of information: 0 or 1»
+---
+«Kartın ekranı yoktur. Peki içinde ne olup bittiğini nasıl anlarsın? Karta **yazı yazdırırsın**. Yazı, programı yüklediğin USB kablosundan bilgisayarına gelir.¦The board has no screen. So how do you know what goes on inside? You let the board **write text**. The text comes to your computer through the same USB cable that carried the program.»
+
+:::svg
+<svg viewBox="0 0 760 236">
+<g fill="var(--side)" stroke-width="2"><rect x="15" y="40" width="140" height="150" rx="12" stroke="var(--accent)"/><rect x="605" y="40" width="140" height="150" rx="12" stroke="var(--line)"/></g>
+<text x="85" y="28" text-anchor="middle" fill="var(--ink)" font-size="16" font-weight="600">«Kart¦Board»</text><text x="675" y="28" text-anchor="middle" fill="var(--ink)" font-size="16" font-weight="600">«Bilgisayar¦Computer»</text>
+<g fill="var(--ink)" font-size="14"><text x="140" y="87" text-anchor="end">«TX (söyler)¦TX (speaks)»</text><text x="140" y="157" text-anchor="end">«RX (dinler)¦RX (listens)»</text><text x="620" y="87">RX</text><text x="620" y="157">TX</text></g>
+<g stroke="var(--dim)" stroke-width="2" fill="none"><path d="M157 104H596M590 98l8 6-8 6"/><path d="M603 174H164M170 168l-8 6 8 6"/></g>
+<g fill="var(--on)" stroke="var(--accent)" stroke-width="1.5"><rect x="190" y="62" width="34" height="34" rx="5"/><rect x="232" y="62" width="34" height="34" rx="5"/><rect x="274" y="62" width="34" height="34" rx="5"/><rect x="316" y="62" width="34" height="34" rx="5"/><rect x="358" y="62" width="34" height="34" rx="5"/><rect x="400" y="62" width="34" height="34" rx="5"/><rect x="442" y="62" width="34" height="34" rx="5"/></g>
+<g fill="var(--ink)" font-size="18" font-weight="600" text-anchor="middle"><text x="459" y="85">«M¦H»</text><text x="417" y="85">«e¦e»</text><text x="375" y="85">«r¦l»</text><text x="333" y="85">«h¦l»</text><text x="291" y="85">«a¦o»</text><text x="249" y="85">«b¦!»</text><text x="207" y="85">«a¦!»</text></g>
+<text x="488" y="84" fill="var(--dim)" font-size="13">«ilk harf önde¦first letter leads»</text>
+<g fill="var(--side)" stroke="var(--line)" stroke-width="1.5"><rect x="300" y="132" width="34" height="34" rx="5"/></g><text x="317" y="155" text-anchor="middle" fill="var(--ink)" font-size="18" font-weight="600">5</text>
+<text x="380" y="222" text-anchor="middle" fill="var(--dim)" font-size="14">«Harfler tek sıra gider. Her yönün kendi yolu vardır.¦Letters travel in single file. Each direction has its own track.»</text>
+</svg>
+:::
+
+«**TX** söyleyen, **RX** dinleyen uçtur. Birinin ağzı öbürünün kulağına bağlanır: kartın TX'i bilgisayarın RX'ine gider.¦**TX** is the contact that speaks, **RX** the one that listens. The mouth of one goes to the ear of the other: TX of the board leads to RX of the computer.»
+
+## «Kart sana anlatsın¦Let the board tell you»
+«Geçen derste düğmeyi LED ile gördün. Şimdi kartın gördüğü değeri **yazıyla** oku. Çalıştır, sonra düğmeye bas.¦In the last lesson you saw the button through an LED. Now read the value the board sees as **text**. Run it, then press the button.»
+
+:::run D2
+void setup() {
+  pinMode(2, INPUT_PULLUP);
+  Serial.begin(9600);                 // «hattı aç, hızı 9600¦open the line, speed 9600»
+  Serial.println("«Merhaba, ben kart!¦Hello, I am the board!»");
+}
+
+void loop() {
+  Serial.print("«Dugme¦Button»: ");         // «yaz, aynı satırda kal¦write and stay on the line»
+  Serial.println(digitalRead(2));     // «yaz, sonra alt satıra geç¦write, then go to the next line»
+  delay(500);
+}
+:::
+
+- «`Serial.begin(9600)` hattı açar. İki taraf da **aynı hızda** konuşmalıdır; seri monitörde de 9600 seçilir. Nedenini [seri hattın içi](lesson:05-01-serial-line) dersi gösterir.¦`Serial.begin(9600)` opens the line. Both sides must talk at the **same speed**, so the serial monitor is set to 9600 as well. The lesson [inside the serial line](lesson:05-01-serial-line) shows why.»
+- «`print` yazar ve aynı satırda kalır, `println` yazdıktan sonra alt satıra geçer.¦`print` writes and stays on the line, `println` goes to the next line afterwards.»
+- «Tırnak içindeki yazı olduğu gibi çıkar. Tırnaksız olan önce hesaplanır, sonra yazılır.¦Text in quotation marks appears as it is. Without them it is worked out first and then written.»
+- «`HIGH` ekranda 1, `LOW` ise 0 görünür.¦`HIGH` is shown as 1 and `LOW` as 0.»
+
+:::note
+«Bu küçük yazılar en önemli aracındır. Program beklediğin gibi çalışmazsa “kart şu anda ne görüyor?” diye yazdır. Tahmin etmekten hızlıdır.¦These little texts are your most important tool. When a program does not do what you expect, print what the board sees right now. It is faster than guessing.»
+:::
+
+## «Sen de karta yaz¦Write to the board»
+«Hat iki yönlüdür. Aşağıdaki program, yazdığın her harfi sana geri yollar. Çalıştır, alttaki kutuya bir şey yaz ve gönder.¦The line works both ways. The program below sends every letter you write back to you. Run it, write something into the box below and send it.»
+
+:::run
+void setup() {
+  Serial.begin(9600);
+  Serial.println("«Bana bir sey yaz¦Write something to me»");
+}
+
+void loop() {
+  if (Serial.available() > 0) {   // «bekleyen harf var mı?¦is a letter waiting?»
+    Serial.write(Serial.read());  // «varsa al ve geri yolla¦if so, take it and send it back»
+  }
+}
+:::
+
+«`if` “eğer” demektir: parantezin `( )` içi doğruysa süslü parantezin `{ }` içi yapılır. `Serial.available()` kaç harfin beklediğini, `Serial.read()` sıradaki harfi verir. Gelen harfler sen okuyana kadar bir kuyrukta bekler.¦`if` runs what is between the braces `{ }` only when what is in the brackets `( )` is true. `Serial.available()` tells how many letters are waiting, `Serial.read()` gives the next one. Letters that arrive wait in a queue until you read them.»
+
+:::task
+«İlk programı değiştir: satırda hem düğmenin değeri, hem de kartın kaç milisaniyedir açık olduğu görünsün. `millis()` bu süreyi verir. Örnek satır: `Dugme: 1  Sure: 1500`.¦Change the first program so that a line shows both the value of the button and how many milliseconds the board has been running. `millis()` gives that time. Example of a line: `Button: 1  Time: 1500`.»
+:::
+
+:::quiz «Kart 9600, seri monitör 115200 hızında. Ne görürsün?¦The board talks at 9600, the serial monitor listens at 115200. What do you see?»
+- [ ] «Yazı aynı, yalnız daha hızlı gelir.¦The same text, only faster.» => «Hızı gönderen belirler. Dinleyen yanlış anlarda bakarsa 0 ve 1'leri karıştırır.¦The sender sets the speed. A listener that looks at the wrong moments mixes up the zeros and ones.»
+- [x] «Anlamsız işaretler ya da hiçbir şey.¦Meaningless signs or nothing.» => «Doğru. Anlamsız işaret görünce ilk bakılacak yer hızdır.¦Right. When you see meaningless signs, check the speed first.»
+- [ ] «Bilgisayar doğru hızı kendi bulur.¦The computer finds the right speed by itself.» => «Hatta hız bilgisi gitmez; iki tarafa da senin söylemen gerekir.¦The line does not carry the speed; you have to tell both sides.»
+:::
+
+:::quiz «Serial.print("2 + 2") ile Serial.print(2 + 2) aynı şeyi mi yazar?¦Do Serial.print("2 + 2") and Serial.print(2 + 2) write the same?»
+- [ ] «Evet, ikisi de 4 yazar.¦Yes, both write 4.» => «Tırnak içi hesaplanmaz, harf harf yazılır.¦What is in quotation marks is not worked out; it is written letter by letter.»
+- [x] «Hayır: ilki 2 + 2, ikincisi 4 yazar.¦No: the first writes 2 + 2, the second 4.» => «Evet. Tırnak “bunu yazı olarak al” demektir.¦Yes. The quotation marks mean “take this as text”.»
+- [ ] «Hayır: ilki hata verir.¦No: the first is an error.» => «Tırnak içindeki işaretler hesap değil, yazıdır; derleyici onları hesaplamaya kalkmaz.¦Signs in quotation marks are text, not a sum; the compiler does not try to work them out.»
+:::
+
+:::quiz «Program Serial.print(12); ve hemen ardından Serial.print(34); diyor. Ekranda ne görürsün?¦The program says Serial.print(12); and right after it Serial.print(34);. What do you see?»
+- [ ] 12 34 => «Boşluk kendiliğinden gelmez. İstersen onu da yazdırman gerekir: `Serial.print(" ");`¦A space does not come by itself. If you want one you have to print it: `Serial.print(" ");`»
+- [ ] 46 => «Toplama yok; iki yazı yan yana gelir.¦Nothing is added; the two texts stand side by side.»
+- [x] 1234 => «Evet. `print` satırda kalır, ikinci sayı birincinin hemen arkasına yazılır.¦Yes. `print` stays on the line, and the second number follows right behind the first.»
+:::
+
+## «Sık yapılan hatalar¦Common mistakes»
+| «Ne görüyorsun?¦What do you see?» | «Neden?¦Why?» | «Çare¦Cure» |
+|---|
+| «Tuhaf işaretler geliyor.¦Strange signs arrive.» | «İki tarafın hızı farklı.¦The two sides have different speeds.» | «Monitörde, `Serial.begin` içindeki sayıyı seç.¦Choose the number from `Serial.begin` in the monitor.» |
+| «Gerçek kartta hiçbir şey gelmiyor.¦On a real board nothing arrives.» | «`Serial.begin` unutulmuş ya da başka bir port seçili.¦`Serial.begin` is missing, or another port is selected.» | «`setup` içine `Serial.begin(9600);` yaz, portu denetle.¦Write `Serial.begin(9600);` into `setup` and check the port.» |
+| «Sayılar birbirine yapışıyor: 511512513.¦Numbers stick together: 511512513.» | «Hep `print` kullanılmış.¦Only `print` was used.» | «Satırın sonunda `println` kullan.¦Use `println` at the end of the line.» |
+| «Değer yerine `digitalRead(2)` yazısı çıkıyor.¦You see the text `digitalRead(2)` and not its value.» | «Komut tırnak içine alınmış.¦The command is in quotation marks.» | «Tırnakları kaldır.¦Take the quotation marks away.» |
+| «Yükleme durup dururken bozuldu.¦Uploading has suddenly stopped working.» | «D0 ya da D1'e bir parça takılı; USB de bu iki pini kullanır.¦A part is connected to D0 or D1; USB uses these two pins as well.» | «Yüklerken o parçayı çıkar ya da başka pin kullan.¦Take the part off while uploading, or use other pins.» |
+
+## «Kısaca¦In short»
+- «Seri port, kartla bilgisayarın yazıştığı hattır.¦The serial port is the line on which the board and the computer write to each other.»
+- «`Serial.begin(9600)` hattı açar; iki tarafın hızı aynı olmalıdır.¦`Serial.begin(9600)` opens it; both sides need the same speed.»
+- «`print` satırda kalır, `println` alt satıra geçer.¦`print` stays on the line, `println` goes to the next.»
+- «Tırnak içi yazıdır, tırnaksız olan hesaplanır.¦In quotation marks it is text; without them it is worked out.»
+- «Program şaşırtırsa önce ne gördüğünü yazdır.¦When a program surprises you, first print what it sees.»
+
+:::deep «Bir harf hatta nasıl görünür? 8N1 çerçevesi¦What does a letter look like on the line? The 8N1 frame»
+«Hatta saat teli yoktur; alıcı bitlerin nerede olduğunu yalnız zamandan bilir. Boştaki hat `HIGH`'dır. Gönderen önce bir **başlangıç biti** (0) yollar; alıcı saatini bu düşüşe göre kurar. Ardından en düşük değerlisi önde sekiz veri biti, sonunda bir **bitiş biti** (1) gelir. Adı buradan gelir: **8** veri biti, eşlik biti yok (**N**one), **1** bitiş biti.¦The line has no clock wire; the receiver knows only from time where the bits are. An idle line is `HIGH`. The sender starts with a **start bit** (0), and the receiver sets its clock by that falling edge. Eight data bits follow, the lowest one first, then a **stop bit** (1). Hence the name: **8** data bits, parity **N**one, **1** stop bit.»
+
+:::svg
+<svg viewBox="0 0 760 318">
+<text x="20" y="24" fill="var(--ink)" font-size="15" font-weight="600">«'A' harfi = 0x41 = 0100 0001¦letter 'A' = 0x41 = 0100 0001»</text>
+<g stroke="var(--line)" stroke-width="1.5" stroke-dasharray="4 4"><path d="M80 66V262M140 66V262M200 66V262M260 66V262M320 66V262M380 66V262M440 66V262M500 66V262M560 66V262M620 66V262M680 66V262"/></g>
+<path d="M20 78H80V138H140V78H200V138H500V78H560V138H620V78H745" stroke="var(--accent)" stroke-width="3.5" fill="none"/>
+<g fill="var(--dim)" font-size="13" text-anchor="middle"><text x="110" y="58">«başla¦start»</text><text x="170" y="58">b0</text><text x="230" y="58">b1</text><text x="290" y="58">b2</text><text x="350" y="58">b3</text><text x="410" y="58">b4</text><text x="470" y="58">b5</text><text x="530" y="58">b6</text><text x="590" y="58">b7</text><text x="650" y="58">«bitiş¦stop»</text></g>
+<g fill="var(--ink)" font-size="16" text-anchor="middle"><text x="110" y="162">0</text><text x="170" y="162">1</text><text x="230" y="162">0</text><text x="290" y="162">0</text><text x="350" y="162">0</text><text x="410" y="162">0</text><text x="470" y="162">0</text><text x="530" y="162">1</text><text x="590" y="162">0</text><text x="650" y="162">1</text></g>
+<text x="8" y="219" fill="var(--good)" font-size="13">«saat doğru¦clock right»</text>
+<g fill="var(--good)"><circle cx="110" cy="214" r="5"/><circle cx="170" cy="214" r="5"/><circle cx="230" cy="214" r="5"/><circle cx="290" cy="214" r="5"/><circle cx="350" cy="214" r="5"/><circle cx="410" cy="214" r="5"/><circle cx="470" cy="214" r="5"/><circle cx="530" cy="214" r="5"/><circle cx="590" cy="214" r="5"/><circle cx="650" cy="214" r="5"/></g>
+<text x="8" y="255" fill="var(--bad)" font-size="13">«%8 yavaş¦8% slow»</text>
+<g fill="var(--dim)"><circle cx="112.4" cy="250" r="5"/><circle cx="177.2" cy="250" r="5"/><circle cx="242" cy="250" r="5"/><circle cx="306.8" cy="250" r="5"/><circle cx="371.6" cy="250" r="5"/><circle cx="436.4" cy="250" r="5"/></g>
+<g fill="var(--bad)"><circle cx="501.8" cy="250" r="6"/><circle cx="566" cy="250" r="6"/><circle cx="630.8" cy="250" r="6"/></g>
+<text x="380" y="286" text-anchor="middle" fill="var(--ink)" font-size="14">«Nokta = alıcının hatta baktığı an. Kayan alıcı son üç bitte komşu bite bakar¦Dot = moment when the receiver looks. The drifting one looks at the neighbour in the last three bits»</text>
+<text x="380" y="308" text-anchor="middle" fill="var(--ink)" font-size="14">«ve 0x41 yerine 0xA1 okur.¦and reads 0xA1 instead of 0x41.»</text>
+</svg>
+:::
+
+:::math
+«bir bit = 1 / 9600 s = 104,2 µs¦one bit = 1 / 9600 s = 104.2 µs»
+«bir harf = 1 + 8 + 1 = 10 bit = 1,04 ms   →   saniyede en çok 960 harf¦one letter = 1 + 8 + 1 = 10 bits = 1.04 ms   →   at most 960 letters per second»
+«115200 baud: bir harf 86,8 µs, saniyede 11 520 harf¦115200 baud: one letter 86.8 µs, 11,520 letters per second»
+:::
+
+«**Ne kadar kayma kaldırılır?** Alıcı saatini her harfin başında yeniden kurar; hata bir harf boyunca birikir. Son bakış, bitiş bitinin ortasında, yani başlangıçtan 9,5 bit sonradır. Kayma yarım biti geçmemelidir:¦**How much drift is allowed?** The receiver sets its clock anew for every letter, so the error builds up over one letter. The last look is in the middle of the stop bit, 9.5 bits after the start. The drift must stay below half a bit:»
+
+:::math
+«en büyük hata < 0,5 / 9,5 = %5,3   (kuramsal sınır)¦largest error < 0.5 / 9.5 = 5.3%   (limit in theory)»
+:::
+
+«ATmega328P her bitin ortasında üç kez bakıp çoğunluğa uyar. Bu yüzden gerçek sınır daha dardır: 8 veri biti ve çift hızlı kipte (U2X) toplam **+%3,9 / −%4,0**. Veri sayfası, hata iki taraf arasında bölüşüldüğü için taraf başına en çok %1,5 önerir. İç RC osilatörün fabrika ayarı ise yalnız ±%10'dur; kristalsiz bir çipte seri hattın güvenilmez olmasının nedeni budur.¦The ATmega328P looks three times in the middle of every bit and takes the majority. The real limit is therefore tighter: **+3.9% / −4.0%** in total for 8 data bits in double-speed mode (U2X). Because both sides share this error, the data sheet recommends at most 1.5% per side. The internal RC oscillator is factory-calibrated only to ±10%, which is why the serial line of a chip without a crystal is unreliable.»
+:::end
+
+:::deep «Baud hatası, 64 baytlık kuyruk ve print'in bedeli¦Baud error, the 64-byte queue and the cost of print»
+«Çip istenen hızı tam üretemez; saati bir tam sayıya böler. Çift hızlı kipte bölen `UBRR` ile ayarlanır:¦The chip cannot produce every speed exactly; it divides its clock by a whole number. In double-speed mode `UBRR` sets the divider:»
+
+:::math
+baud = f / (8 × (UBRR + 1))
+«115200 için: UBRR = 16 000 000 / (8 × 115200) − 1 = 16,36 → 16¦for 115200: UBRR = 16,000,000 / (8 × 115200) − 1 = 16.36 → 16»
+«gerçek hız = 16 000 000 / (8 × 17) = 117 647   →   hata +%2,1¦real speed = 16,000,000 / (8 × 17) = 117,647   →   error +2.1%»
+:::
+
+| «İstenen hız¦Wanted speed» | UBRR (U2X) | «Hata, 16 MHz¦Error at 16 MHz» |
+|---|
+| 9600 | 207 | «+%0,2¦+0.2%» |
+| 57600 | 34 | «−%0,8¦−0.8%» |
+| 115200 | 16 | «+%2,1¦+2.1%» |
+| 230400 | 8 | «−%3,5¦−3.5%» |
+| 250000 | 7 | «%0,0¦0.0%» |
+
+«115200 önerilen %1,5'i aşar ama karşı taraf doğruysa toplam sınırın içinde kaldığı için çalışır. 230400'de pay kalmaz; 16 MHz'lik çipte 250000 daha hızlı **ve** daha güvenlidir. Kart çekirdeği `Serial.begin` içinde önce U2X kipini dener; yalnız 57600'de eski önyükleyicilere uymak için normal kipe döner (UBRR 16, hata +%2,1).¦115200 exceeds the recommended 1.5%, but it works because the total stays inside the limit if the other side is accurate. At 230400 there is no margin left; on a 16 MHz chip 250000 is faster **and** safer. `Serial.begin` of the board core tries U2X first; only for 57600 it goes back to normal mode to match old bootloaders (UBRR 16, error +2.1%).»
+
+«`Serial.print` harfleri 64 baytlık bir halkaya koyar, kesmeler arkada gönderir. Halka 63 harf alır. Dolunca `print` **bekler**; programın zamanlaması bozulur:¦`Serial.print` puts letters into a ring of 64 bytes, and interrupts send them in the background. The ring holds 63 letters. When it is full, `print` **waits**, and the timing of your program suffers:»
+
+:::math
+«9600 baud, 200 harf: bekleme ≈ (200 − 65) × 1,042 ms = 141 ms¦9600 baud, 200 letters: waiting ≈ (200 − 65) × 1.042 ms = 141 ms»
+«115200 baud, aynı yazı: (200 − 65) × 86,8 µs = 11,7 ms¦115200 baud, same text: (200 − 65) × 86.8 µs = 11.7 ms»
+:::
+
+«(63 harf halkada, 2 harf çipin gönderim yazmaçlarında durur.) Gelen yönde de 64 baytlık halka vardır. 115200'de sürekli veri gelirken program `Serial.read` çağırmadan 63 × 86,8 µs = 5,5 ms'den uzun beklerse, örneğin `delay(100)` içindeyse, fazlası **sessizce kaybolur**.¦(63 letters sit in the ring, 2 in the transmit registers of the chip.) The receiving side has a ring of 64 bytes as well. If data keeps coming at 115200 and the program does not call `Serial.read` for longer than 63 × 86.8 µs = 5.5 ms, for example inside `delay(100)`, the rest is **lost without a message**.»
+:::end
+
+:::deep «Sayı nasıl yazıya dönüşür? print ile write farkı¦How does a number become text? print and write»
+«Hatta yalnız 0 ile 255 arasında sayılar gider. Hangi sayının hangi işaret olduğunu ASCII tablosu belirler: `0` – `9` rakamları 48 – 57, `A` – `Z` 65 – 90, boşluk 32, satır sonu 10. `Serial.write(65)` hatta 65 sayısını koyar, ekranda **A** görünür. `Serial.print(65)` ise iki işaret yollar: `6` (54) ve `5` (53).¦Only numbers from 0 to 255 travel on the line. The ASCII table says which number stands for which sign: the digits `0` to `9` are 48 to 57, `A` to `Z` are 65 to 90, a space is 32, the end of a line 10. `Serial.write(65)` puts the number 65 on the line, and the screen shows **A**. `Serial.print(65)` sends two signs: `6` (54) and `5` (53).»
+
+«`print` bir sayıyı rakamlarına böler. Her adımda 10'a böler; kalan, sıradaki rakamdır. Rakamlar **sondan** başa çıktığı için önce küçük bir listeye dizilir, sonra ters sırayla gönderilir:¦`print` splits a number into its digits. In every step it divides by 10; the remainder is the next digit. The digits come out **from the end**, so they are first put into a short list and then sent in reverse:»
+
+:::svg
+<svg viewBox="0 0 760 196">
+<g fill="var(--side)" stroke="var(--line)" stroke-width="2"><rect x="20" y="30" width="150" height="58" rx="9"/><rect x="220" y="30" width="150" height="58" rx="9"/><rect x="420" y="30" width="150" height="58" rx="9"/></g>
+<g fill="var(--ink)" font-size="15" text-anchor="middle"><text x="95" y="54">409 ÷ 10 = 40</text><text x="295" y="54">40 ÷ 10 = 4</text><text x="495" y="54">4 ÷ 10 = 0</text></g>
+<g fill="var(--accent)" font-size="15" font-weight="600" text-anchor="middle"><text x="95" y="76">«kalan¦remainder» 9</text><text x="295" y="76">«kalan¦remainder» 0</text><text x="495" y="76">«kalan¦remainder» 4</text></g>
+<g stroke="var(--dim)" stroke-width="2.5" fill="none"><path d="M172 59H212M205 53l7 6-7 6"/><path d="M372 59H412M405 53l7 6-7 6"/><path d="M572 59H612M605 53l7 6-7 6"/></g><text x="622" y="64" fill="var(--dim)" font-size="14">«0 oldu: dur¦0: stop»</text>
+<g fill="var(--on)" stroke="var(--accent)" stroke-width="2"><rect x="220" y="126" width="44" height="40" rx="6"/><rect x="273" y="126" width="44" height="40" rx="6"/><rect x="326" y="126" width="44" height="40" rx="6"/></g>
+<g fill="var(--ink)" font-size="19" font-weight="600" text-anchor="middle"><text x="242" y="152">4</text><text x="295" y="152">0</text><text x="348" y="152">9</text></g>
+<text x="206" y="151" text-anchor="end" fill="var(--dim)" font-size="14">«ters sırayla gider¦sent in reverse»</text><text x="384" y="151" fill="var(--dim)" font-size="14">«hatta: 52, 48, 57¦on the line: 52, 48, 57»</text>
+</svg>
+:::
+
+:::run
+void setup() {
+  Serial.begin(9600);
+  Serial.println(65);          // «yazı olarak sayı: 65¦the number as text: 65»
+  Serial.write(65);            // «65 numaralı işaret: A¦sign number 65: A»
+  Serial.println();
+  Serial.println('A');         // «tek tırnak: bir harf¦single quotes: one letter»
+  Serial.println(65, BIN);     // «ikilik düzen¦binary»
+  Serial.println(65, HEX);     // «on altılık düzen¦hexadecimal»
+  Serial.println(3.14159);     // «küsurattan iki basamak¦two decimals»
+  Serial.println(3.14159, 4);  // «dört basamak, yuvarlanmış¦four decimals, rounded»
+  Serial.println(7 / 2);       // «tam sayı bölmesi: 3¦integer division: 3»
+}
+
+void loop() {
+}
+:::
+
+«Bu bölmeler bedava değildir, çünkü `print` bütün sayıları 32 bit olarak böler. Yalnız işlemcinin harcadığı süre, simülatörde Timer1 ile ölçüldü (115200 baud, kuyruk boş):¦These divisions are not free, because `print` divides every number as a 32-bit value. The time of the processor alone was measured with Timer1 in the simulator (115200 baud, empty queue):»
+
+| «Komut¦Command» | «Darbe¦Cycles» | «Süre¦Time» |
+|---|
+| `Serial.write(65)` | 69 | «4,3 µs¦4.3 µs» |
+| `Serial.print("409")` | 400 | 25 µs |
+| `Serial.print(n)`, n = 409 | «2 280¦2,280» | 143 µs |
+| `Serial.print(x)`, `float` x = 3.14 | «4 027¦4,027» | 252 µs |
+
+«Hızlı bir döngüde ham sayıyı `write` ile iki bayt olarak göndermek bu yüzden 16 kattan ucuzdur (2 × 69 darbe). Bedeli, ekranda okunamamasıdır; karşı tarafta bir program gerekir.¦In a fast loop it is therefore more than 16 times cheaper to send a raw number as two bytes with `write` (2 × 69 cycles). The price: you cannot read it on the screen; the other side needs a program.»
+:::end
+
+:::deep «USB'den çipe: hangi kartta Serial nereye gider?¦From USB to the chip: where does Serial go on which board?»
+«Uno'nun ana çipi USB bilmez. Kart üstündeki ikinci çip, [ATmega16U2](lesson:01-01-board), USB paketlerini 0 ve 1 numaralı pinlerdeki seri hatta çevirir. Bilgisayar yalnız bir “seri port” görür. Başka kartlarda aynı `Serial` sözcüğü başka bir yolu gösterir:¦The main chip of the Uno does not know USB. The second chip on the board, the [ATmega16U2](lesson:01-01-board), turns USB packets into the serial line on pins 0 and 1. The computer sees only a “serial port”. On other boards the same word `Serial` means another way:»
+
+| «Kart¦Board» | «Çipteki seri birim¦Serial units in the chip» | «Serial nereye gider?¦Where does Serial go?» |
+|---|
+| Uno | 1 | «birim 0, oradan USB çevirici çipe¦unit 0, from there to the USB chip» |
+| Mega 2560 | 4 | «birim 0; `Serial1` – `Serial3` ek pinlerde¦unit 0; `Serial1` to `Serial3` on extra pins» |
+| ESP32 («klasik modül¦classic module») | 3 | «UART0, oradan kartın çevirici çipine¦UART0, from there to the USB chip of the board» |
+| Pico (RP2040) | 2 | «çipin kendi USB birimi; `Serial1` pinlerde¦the USB unit of the chip itself; `Serial1` on pins» |
+
+- «**USB'si kendi içinde olan kartta hız anlamsızdır.** RP2040 çekirdeği `Serial.begin(9600)` içindeki sayıyı okumaz bile. Hız sorunu orada yaşanmaz. Tek istisna 1200'dür: bilgisayar portu bu hızla açıp kapatınca kart yükleme kipine geçer.¦**On a board with its own USB the speed means nothing.** The RP2040 core does not even read the number in `Serial.begin(9600)`. The trouble with speeds does not exist there. The one exception is 1200: when the computer opens and closes the port at this speed, the board goes into upload mode.»
+- «**Ama ilk satırlar kaybolabilir.** Kart ancak bilgisayar portu açınca yazabilir; bu yüzden orada `setup` içine `while (!Serial) {}` yazılır. Bilgisayarsız çalışacak üründe bu satır programı **sonsuza kadar bekletir**: bir süre sınırı koy. Uno'da `Serial` hep “hazır” der, satır etkisizdir.¦**But the first lines can get lost.** The board can write only once the computer has opened the port, so `setup` there often contains `while (!Serial) {}`. In a product that runs without a computer this line makes the program **wait for ever**: give it a time limit. On the Uno `Serial` always says “ready”, and the line does nothing.»
+- «**İkinci bir seri aygıt**, örneğin [GPS](lesson:05-11-gps), Uno'da sorun çıkarır, çünkü tek birim USB'ye ayrılmıştır. Çok birimli kartta `Serial1` kullanılır.¦**A second serial device**, a [GPS](lesson:05-11-gps) for example, is a problem on the Uno, because its only unit is taken by USB. On a board with more units you use `Serial1`.»
+- «**Uno'da portu açmak kartı yeniden başlatır.** Monitörü her açışında `setup` baştan çalışır; bu bir arıza değildir.¦**Opening the port restarts an Uno.** Each time you open the monitor `setup` runs again; this is not a fault.»
+:::end
+
+:::deep «Alıştırmalar ve yanıtları¦Exercises and answers»
+«**Orta.** `Button: 1` satırını 9600 baud ile beklemeden, art arda yazdırıyorsun. Saniyede kaç satır gelir? 115200 ile kaç? (Satır sonu iki işarettir: `\r` ve `\n`.)¦**Middle.** You print the line `Button: 1` at 9600 baud again and again, without waiting. How many lines arrive per second? How many at 115200? (The end of a line is two signs: `\r` and `\n`.)»
+
+:::math
+«9 + 2 = 11 işaret   →   960 / 11 = 87 satır/s        11 520 / 11 = 1047 satır/s¦9 + 2 = 11 signs   →   960 / 11 = 87 lines/s        11,520 / 11 = 1047 lines/s»
+:::
+
+«Simülatörde 5 saniyede 442 satır sayıldı: 5 × 87,3 = 436 satır, artı kuyrukta bekleyen 6 satır. Program satırları yazdıktan sonra onlar henüz yoldaydı.¦In the simulator 442 lines were counted in 5 seconds: 5 × 87.3 = 436 lines, plus 6 lines waiting in the queue. The program had written them, but they were still on their way.»
+
+«**Zor.** LED yanıp sönsün; ekrandan yazdığın sayı yanıp sönme süresi olsun. `100` yazınca 100 ms, `500` yazınca 500 ms. İpucu: rakamlar **tek tek** gelir; yeni rakam gelince eskileri 10 ile çarp. `'7' - '0'` tam 7 eder.¦**Hard.** The LED shall blink, and a number you type shall set the time: `100` for 100 ms, `500` for 500 ms. Hint: the digits arrive **one by one**; when a new one comes, multiply the old ones by 10. `'7' - '0'` is exactly 7.»
+
+:::run
+unsigned int period = 500;        // «açık ve kapalı kalma süresi, ms¦time on and time off, ms»
+unsigned int typed = 0;           // «yazılmakta olan sayı¦the number being typed»
+
+void setup() {
+  pinMode(13, OUTPUT);
+  Serial.begin(9600);
+  Serial.println("«bir sayi yaz, ornek: 100¦write a number, for example 100»");
+}
+
+void loop() {
+  digitalWrite(13, millis() / period % 2);     // «beklemeden yanıp söner¦blinks without waiting»
+
+  if (Serial.available() > 0) {
+    char c = Serial.read();
+    if (c >= '0' && c <= '9') {
+      typed = typed * 10 + (c - '0');          // «bir basamak daha¦one more digit»
+    } else if (c == '\n' && typed > 0) {       // «satır bitti¦the line is complete»
+      period = typed;
+      typed = 0;
+      Serial.print("«yeni sure: ¦new time: »");
+      Serial.println(period);
+    }
+  }
+}
+:::
+
+- «`typed > 0` koşulu olmasaydı boş satır `period`'u 0 yapar, `millis() / 0` ise anlamsız bir sonuç verirdi.¦Without the condition `typed > 0` an empty line would make `period` 0, and `millis() / 0` has no meaning.»
+- «Hazır komut `Serial.parseInt()` da sayı okur. Ama sayının bittiğini anlamak için ardından bir işaret gelmesini **en çok 1 saniye** bekler ve bu sırada LED donar. Yukarıdaki yol hiç beklemez.¦The ready-made `Serial.parseInt()` reads numbers too. But to know that the number is complete it waits for another sign for **up to 1 second**, and the LED freezes meanwhile. The way above never waits.»
+- «Sayı ancak **satır sonu** gelince alınır. Gerçek kartta monitörün “Satır sonu” ayarı “Yok” ise yazdığın hiçbir şeyi değiştirmez.¦The number is taken only when the **end of the line** arrives. On a real board, if “Line ending” in the monitor is set to “None”, what you type changes nothing.»
+- «65 535'ten büyük bir sayı yazarsan kutu [taşar](lesson:02-01-types). Bunu nasıl yakalardın?¦If you type a number above 65,535 the box [overflows](lesson:02-01-types). How would you catch that?»
+:::end
+
+:::sources
+- Microchip, *ATmega48A/PA/88A/PA/168A/PA/328/P Data Sheet*, DS40002061B, «bölüm 20.3.1 (Tablo 20-1), 20.4 (çerçeve), 20.8.3 (Tablo 20-2, 20-3), 20.10 (Tablo 20-7), 29.4.1 (Tablo 29-9, RC osilatör)¦sections 20.3.1 (Table 20-1), 20.4 (frame), 20.8.3 (Tables 20-2, 20-3), 20.10 (Table 20-7), 29.4.1 (Table 29-9, RC oscillator)» <https://ww1.microchip.com/downloads/en/DeviceDoc/ATmega48A-PA-88A-PA-168A-PA-328-P-DS-DS40002061B.pdf>
+- Arduino, *ArduinoCore-avr*, HardwareSerial.cpp, HardwareSerial.h, «begin, write, halka boyu¦begin, write, ring size» <https://github.com/arduino/ArduinoCore-avr/blob/master/cores/arduino/HardwareSerial.cpp>
+- Arduino, *ArduinoCore-avr*, Print.cpp («printNumber, printFloat¦printNumber, printFloat»), Stream.h («1000 ms sınırı¦the limit of 1000 ms») <https://github.com/arduino/ArduinoCore-avr/blob/master/cores/arduino/Print.cpp>
+- V. Cerf, *ASCII format for Network Interchange*, RFC 20, 1969 <https://www.rfc-editor.org/rfc/rfc20.txt>
+- Arduino, *UNO-TH Rev3e Schematic*, «D0 ve D1'deki 1 kΩ dirençler¦the 1 kΩ resistors at D0 and D1» <https://docs.arduino.cc/resources/schematics/A000066-schematics.pdf>
+- Microchip, *ATmega640/1280/1281/2560/2561 Datasheet*, 2549Q, «“Features” sayfası (dört USART)¦“Features” page (four USARTs)» <https://ww1.microchip.com/downloads/en/devicedoc/atmel-2549-8-bit-avr-microcontroller-atmega640-1280-1281-2560-2561_datasheet.pdf>
+- Espressif, *ESP32 Series Datasheet* v5.3, «bölüm 1 (üç UART)¦chapter 1 (three UARTs)» <https://www.espressif.com/sites/default/files/documentation/esp32_datasheet_en.pdf>
+- Raspberry Pi, *RP2040 Datasheet*, «bölüm 1 (iki UART, USB)¦chapter 1 (two UARTs, USB)» <https://datasheets.raspberrypi.com/rp2040/rp2040-datasheet.pdf>
+- E. F. Philhower, *arduino-pico*, SerialUSB.cpp <https://github.com/earlephilhower/arduino-pico/blob/master/cores/rp2040/SerialUSB.cpp>
+:::

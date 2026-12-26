@@ -1,0 +1,341 @@
+track: python
+title: «Gerilim oku, ışığı kıs, servo çevir¦Read a voltage, dim a light, turn a servo»
+goal: «ADC ile bir gerilimi okur, PWM ile ışığı kısar ve bir servoyu istediğin açıya götürürsün.¦You can read a voltage with the ADC, dim a light with PWM and send a servo to any angle.»
+minutes: 16
+words: ADC = «Gerilimi sayıya çeviren birim¦The unit that turns a voltage into a number»; read_u16() = «Gerilimi 0 ile 65535 arasında bir sayı olarak verir¦Gives the voltage as a number from 0 to 65535»; PWM = «Pini çok hızlı açıp kapatarak gücü ayarlamak¦Setting the power by switching a pin on and off very fast»; duty_u16() = «Sürenin ne kadarında açık? 0 hiç, 65535 hep¦For how much of the time is it on? 0 never, 65535 always»; «Servo¦Servo» = «Söylenen açıya giden ve orada duran küçük motor¦A small motor that goes to the angle you tell it and stays there»
+---
+«Duvardaki ışık düğmesi iki şey bilir: açık, kapalı. Sesi ayarlayan düğme ise çevrilir; arada binlerce durum vardır. Pinler de böyledir. Şimdiye kadar 0 ve 1 konuştuk. Bu derste **aradaki** değerleri okuyacak ve yazacağız.¦The light switch on the wall knows two things: on and off. A volume knob is turned; there are thousands of positions in between. Pins are the same. So far we talked in 0 and 1. In this lesson we read and write the values **in between**.»
+
+## «Oku: gerilim bir sayı olur¦Read: a voltage becomes a number»
+:::svg
+<svg viewBox="0 0 760 186"><text x="20" y="28" fill="var(--dim)" font-size="14">«gerilim¦voltage»</text><text x="20" y="162" fill="var(--dim)" font-size="14">«read_u16() ne der?¦what read_u16() says»</text><path d="M60 94L700 82V106L60 94Z" fill="var(--live)" fill-opacity="0.5"/><path d="M60 84V104" fill="none" stroke="var(--dim)" stroke-width="2"/><text x="60" y="74" text-anchor="middle" fill="var(--ink)" font-size="14">0 V</text><text x="60" y="126" text-anchor="middle" fill="var(--accent)" font-size="14">0</text><path d="M220 84V104" fill="none" stroke="var(--dim)" stroke-width="2"/><text x="220" y="74" text-anchor="middle" fill="var(--ink)" font-size="14">«0,83 V¦0.83 V»</text><text x="220" y="126" text-anchor="middle" fill="var(--accent)" font-size="14">16 384</text><path d="M380 84V104" fill="none" stroke="var(--dim)" stroke-width="2"/><text x="380" y="74" text-anchor="middle" fill="var(--ink)" font-size="14">«1,65 V¦1.65 V»</text><text x="380" y="126" text-anchor="middle" fill="var(--accent)" font-size="14">32 768</text><path d="M540 84V104" fill="none" stroke="var(--dim)" stroke-width="2"/><text x="540" y="74" text-anchor="middle" fill="var(--ink)" font-size="14">«2,48 V¦2.48 V»</text><text x="540" y="126" text-anchor="middle" fill="var(--accent)" font-size="14">49 152</text><path d="M700 84V104" fill="none" stroke="var(--accent)" stroke-width="2"/><text x="700" y="74" text-anchor="middle" fill="var(--ink)" font-size="14" font-weight="600">«3,3 V¦3.3 V»</text><text x="700" y="126" text-anchor="middle" fill="var(--accent)" font-size="14" font-weight="600">65 535</text><text x="380" y="162" text-anchor="middle" fill="var(--ink)" font-size="15" font-weight="600">«gerilim = sayı × 3,3 / 65535¦voltage = number × 3.3 / 65535»</text></svg>
+:::
+
+«Çevrilen bir düğmeye **potansiyometre** denir. Uçlarını 3,3 V'a (3V3) ve GND'ye, ortasını GP26'ya bağlarsın; ortadaki uç 0 ile 3,3 volt arasında bir gerilim verir. Aşağıda onun yerine **A0** kaydırıcısı vardır. Çalıştır ve kaydır.¦A knob you can turn is called a **potentiometer**. You connect its ends to 3.3 V (3V3) and GND and its middle to GP26; the middle gives a voltage between 0 and 3.3 volts. Below, the slider **A0** stands in for it. Run it and move the slider.»
+
+:::py A0
+from machine import ADC, Pin
+import time
+
+knob = ADC(Pin(26))                       # «A0, Pico'da GP26'dır¦A0 is GP26 on a Pico»
+
+while True:
+    number = knob.read_u16()              # «0 … 65535¦0 … 65535»
+    volts = number * 3.3 / 65535
+    print(f"{number:5d}  {volts:.2f} V  " + "#" * (number // 2048))
+    time.sleep(0.3)
+:::
+
+- «`ADC(Pin(26))` o pinin gerilim ölçücüsünü eline verir. Pico'da yalnız GP26, GP27 ve GP28 ölçebilir.¦`ADC(Pin(26))` hands you the voltage meter of that pin. On a Pico only GP26, GP27 and GP28 can measure.»
+- «`read_u16()` bir kez ölçer. `u16`, “16 bitlik, eksisiz sayı” demektir; en büyüğü 65535'tir. Aralık her kartta aynıdır; yalnız 65535'in kaç volt demek olduğu değişir. Pico'da 3,3 V'tur, ESP32'de seçtiğin ayara bağlıdır (en altta).¦`read_u16()` measures once. `u16` means “a number of 16 bits without a minus sign”; the largest is 65535. The range is the same on every board; only what 65535 means in volts differs. On a Pico it is 3.3 V, on an ESP32 it depends on the setting you choose (at the end of the lesson).»
+
+:::warn
+«Pico'nun pinine **3,3 volttan fazlasını verme**. 5 V veren bir algılayıcıyı doğrudan bağlama; araya [gerilim bölücü](lesson:03-05-voltage-divider) koy.¦Never give a pin of the Pico **more than 3.3 volts**. Do not connect a sensor that gives 5 V directly; put a [voltage divider](lesson:03-05-voltage-divider) in between.»
+:::
+
+## «Yaz: ışığı kıs¦Write: dim a light»
+«Pin aslında 1,65 volt veremez; yalnız 0 ya da 3,3 volt verir. Ama saniyede bin kez açılıp kapanabilir. Göz bu hızı göremez, ortalamayı görür. Buna **PWM** denir.¦A pin cannot really give 1.65 volts; it gives 0 or 3.3 volts. But it can switch a thousand times per second. The eye cannot follow that; it sees the average. This is called **PWM**.»
+
+:::svg
+<svg viewBox="0 0 760 236"><text x="150" y="46" text-anchor="end" fill="var(--ink)" font-size="14">duty_u16(16384)</text><path d="M170 56L170 22L197.5 22L197.5 56L280 56L280 56L280 22L307.5 22L307.5 56L390 56L390 56L390 22L417.5 22L417.5 56L500 56L500 56L500 22L527.5 22L527.5 56L610 56" fill="none" stroke="var(--accent)" stroke-width="3"/><circle cx="690" cy="40" r="17" fill="var(--live)" fill-opacity="0.25" stroke="var(--dim)" stroke-width="1.5"/><text x="150" y="106" text-anchor="end" fill="var(--ink)" font-size="14">duty_u16(32768)</text><path d="M170 116L170 82L225 82L225 116L280 116L280 116L280 82L335 82L335 116L390 116L390 116L390 82L445 82L445 116L500 116L500 116L500 82L555 82L555 116L610 116" fill="none" stroke="var(--accent)" stroke-width="3"/><circle cx="690" cy="100" r="17" fill="var(--live)" fill-opacity="0.5" stroke="var(--dim)" stroke-width="1.5"/><text x="150" y="166" text-anchor="end" fill="var(--ink)" font-size="14">duty_u16(49152)</text><path d="M170 176L170 142L252.5 142L252.5 176L280 176L280 176L280 142L362.5 142L362.5 176L390 176L390 176L390 142L472.5 142L472.5 176L500 176L500 176L500 142L582.5 142L582.5 176L610 176" fill="none" stroke="var(--accent)" stroke-width="3"/><circle cx="690" cy="160" r="17" fill="var(--live)" fill-opacity="0.8" stroke="var(--dim)" stroke-width="1.5"/><path d="M170 196H280M170 190V202M280 190V202" fill="none" stroke="var(--dim)" stroke-width="1.5"/><text x="170" y="220" fill="var(--dim)" font-size="13">«bir tur: 1 ms (freq=1000)¦one round: 1 ms (freq=1000)»</text><text x="690" y="220" text-anchor="middle" fill="var(--dim)" font-size="13">«göz ne görür?¦what the eye sees»</text></svg>
+:::
+
+:::py A0
+from machine import ADC, PWM, Pin
+import time
+
+knob = ADC(Pin(26))
+lamp = PWM(Pin(15), freq=1000, duty_u16=0)   # «saniyede 1000 tur, şimdilik kapalı¦1000 rounds per second, off for now»
+
+rounds = 0
+while True:
+    number = knob.read_u16()
+    lamp.duty_u16(number)                    # «ikisi de 0 … 65535: olduğu gibi geçer¦both are 0 … 65535: it passes straight through»
+    if rounds % 25 == 0:
+        print("duty", number, "=", number * 100 // 65535, "%")
+    rounds += 1
+    time.sleep_ms(20)
+:::
+
+«İşlemci `duty_u16` satırından sonra ışıkla ilgilenmez. Pini çipin içindeki ayrı bir birim açıp kapatır; program uyurken bile sürer.¦After the line `duty_u16` the processor no longer cares about the light. A separate unit in the chip switches the pin, even while the program sleeps.»
+
+:::task
+«Kaydırıcının ilk yarısında ışık hemen parlar, ikinci yarısında pek değişmez. Göz böyle görür ([neden?](lesson:01-08-analog)). `lamp.duty_u16(number * number // 65535)` yaz: şimdi daha düzgün mü kısılıyor?¦In the first half of the slider the light soon gets bright, in the second half little changes. That is how the eye sees ([why?](lesson:01-08-analog)). Write `lamp.duty_u16(number * number // 65535)`: does it dim more evenly now?»
+:::
+
+## «Servo: açıyı söyle¦Servo: tell it the angle»
+«Bir **servo** saniyede 50 kez bir darbe bekler. Darbenin **süresi** açıyı söyler. Burada gücü değil süreyi ayarlarız, bu yüzden `duty_ns` kullanırız: süre nanosaniyedir, 1 000 000 ns bir milisaniyedir.¦A **servo** expects a pulse 50 times a second. The **length** of the pulse tells the angle. Here we set a time, not a power, so we use `duty_ns`: the time in nanoseconds; 1,000,000 ns are one millisecond.»
+
+:::svg
+<svg viewBox="0 0 760 330"><path d="M40 72L70 72L70 36L130 36L130 72L430 72L430 36L490 36L490 72L580 72" fill="none" stroke="var(--live)" stroke-width="3"/><text x="100" y="28" text-anchor="middle" fill="var(--ink)" font-size="14" font-weight="600">«1,0 ms¦1.0 ms»</text><rect x="645" y="48" width="60" height="40" rx="5" fill="var(--side)" stroke="var(--line)" stroke-width="2"/><circle cx="675" cy="54" r="9" fill="var(--on)" stroke="var(--accent)" stroke-width="2"/><path d="M675 54L629 54" fill="none" stroke="var(--accent)" stroke-width="6"/><text x="148" y="60" fill="var(--dim)" font-size="14">duty_ns(1_000_000)</text><path d="M40 162L70 162L70 126L160 126L160 162L430 162L430 126L520 126L520 162L580 162" fill="none" stroke="var(--live)" stroke-width="3"/><text x="115" y="118" text-anchor="middle" fill="var(--ink)" font-size="14" font-weight="600">«1,5 ms¦1.5 ms»</text><rect x="645" y="138" width="60" height="40" rx="5" fill="var(--side)" stroke="var(--line)" stroke-width="2"/><circle cx="675" cy="144" r="9" fill="var(--on)" stroke="var(--accent)" stroke-width="2"/><path d="M675 144L675 98" fill="none" stroke="var(--accent)" stroke-width="6"/><text x="178" y="150" fill="var(--dim)" font-size="14">duty_ns(1_500_000)</text><path d="M40 252L70 252L70 216L190 216L190 252L430 252L430 216L550 216L550 252L580 252" fill="none" stroke="var(--live)" stroke-width="3"/><text x="130" y="208" text-anchor="middle" fill="var(--ink)" font-size="14" font-weight="600">«2,0 ms¦2.0 ms»</text><rect x="645" y="228" width="60" height="40" rx="5" fill="var(--side)" stroke="var(--line)" stroke-width="2"/><circle cx="675" cy="234" r="9" fill="var(--on)" stroke="var(--accent)" stroke-width="2"/><path d="M675 234L721 234" fill="none" stroke="var(--accent)" stroke-width="6"/><text x="208" y="240" fill="var(--dim)" font-size="14">duty_ns(2_000_000)</text><path d="M260 292L72 292M78 295.7L72 292L78 288.3" fill="none" stroke="var(--dim)" stroke-width="1.5"/><path d="M240 292L428 292M422 288.3L428 292L422 295.7" fill="none" stroke="var(--dim)" stroke-width="1.5"/><text x="250" y="314" text-anchor="middle" fill="var(--dim)" font-size="14">«20 ms: saniyede 50 kez¦20 ms: 50 times a second»</text></svg>
+:::
+
+:::py A0
+from machine import ADC, PWM, Pin, time_pulse_us
+import time
+
+knob = ADC(Pin(26))
+pin = Pin(15)
+servo = PWM(pin, freq=50, duty_ns=1_500_000)     # «ortada başla¦start in the middle»
+
+def turn_to(degrees):                            # «0 … 180 → 1 … 2 ms¦0 … 180 → 1 … 2 ms»
+    servo.duty_ns(1_000_000 + degrees * 1_000_000 // 180)
+
+while True:
+    angle = knob.read_u16() * 180 // 65535
+    turn_to(angle)
+    time.sleep_ms(40)                            # «yeni ayar bir sonraki darbede başlar¦the new setting starts with the next pulse»
+    while pin.value():                           # «darbenin ortasındaysak bitmesini bekle¦if we are inside a pulse, wait for its end»
+        pass
+    width = time_pulse_us(pin, 1, 30_000)        # «sonraki darbeyi ölç¦measure the next pulse»
+    print(angle, "«derece¦degrees» ->", width, "us")
+    time.sleep_ms(240)
+:::
+
+«Burada 1 – 2 ms'yi 0 – 180° saydık. Gerçek servolar farklıdır: HS-422 bu aralıkta yalnız 112° kadar döner. Kendi servonun sayılarını belgesinden al ve işleve onları yaz.¦Here we took 1 to 2 ms as 0 to 180°. Real servos differ: an HS-422 turns only about 112° in this range. Take the numbers of your servo from its document and put them into the function.»
+
+:::warn
+«Servoyu Pico'nun 3V3 ucundan besleme. Yaygın bir servo olan HS-422 örneğin 4,8 – 6 V ister ve yüksüz dönerken bile 150 mA çeker; sıkışan bir servo çok daha fazlasını. Ona ayrı bir 5 V kaynak ver ve kaynağın **GND'sini Pico'nun GND'sine bağla**. Kendi servonun belgesinden besleme gerilimini, darbe sınırlarını ve 3,3 V'luk işareti kabul edip etmediğini oku.¦Do not power a servo from the 3V3 contact of the Pico. The HS-422, a common servo, wants 4.8 to 6 V for example and draws 150 mA even without a load; a blocked servo draws much more. Give it a 5 V supply of its own and **connect the GND of that supply to the GND of the Pico**. Read in the document of your servo which supply and pulse limits it needs and whether it accepts a 3.3 V signal.»
+:::
+
+:::quiz «read_u16() 16384 verdi. Pinde kaç volt var?¦read_u16() gives 16384. How many volts are on the pin?»
+- [ ] «1,64 V; on binde birini alırım.¦1.64 V; I divide by ten thousand.» => «Tam değer 10 000 değil 65535'tir.¦The full value is 65535, not 10,000.»
+- [x] «Yaklaşık 0,83 V.¦About 0.83 V.» => «Doğru: 65535'in dörtte biri, 3,3 V'un da dörtte biri.¦Right: a quarter of 65535, and a quarter of 3.3 V.»
+- [ ] «16,4 V.¦16.4 V.» => «Öyle bir gerilim pini yakardı; sayı volt değil, bir orandır.¦Such a voltage would burn the pin; the number is not volts but a share.»
+:::
+
+:::quiz «Eski bir programdan lamp.duty_u16(255) satırını aldın. LED neredeyse sönük. Neden?¦You took the line lamp.duty_u16(255) from an older program. The LED is almost dark. Why?»
+- [x] «Burada tam açık 65535'tir; 255 binde dörttür.¦Here full on is 65535; 255 is four in a thousand.» => «Evet. 255, Uno'daki `analogWrite`'ın tavanıdır.¦Yes. 255 is the top of `analogWrite` on an Uno.»
+- [ ] «PWM açılmadı.¦PWM was not switched on.» => «Açıldı; %0,4 ışık da ışıktır.¦It was; 0.4 % of light is light too.»
+- [ ] «Frekans düşük.¦The frequency is too low.» => «Frekans parlaklığı değil, ne kadar sık yanıp söndüğünü belirler.¦The frequency does not set the brightness, only how often it blinks.»
+:::
+
+:::quiz «Potansiyometrenin üst ucunu 3V3 yerine 5 V'a taktın. Ne olur?¦You connect the upper end of the potentiometer to 5 V instead of 3V3. What happens?»
+- [ ] «Bir şey olmaz; en çok 65535 okunur.¦Nothing; the reading just stops at 65535.» => «Okunan sayı öyledir, ama pine giren akım çipe zarar verir.¦That is what you read, but the current into the pin harms the chip.»
+- [x] «Düğmeyi sonuna çevirince pin 3,3 V'u aşar ve bozulabilir.¦When the knob is turned up, the pin gets more than 3.3 V and may be destroyed.» => «Doğru. ADC pinlerinde sınır, beslemenin 0,3 V kadar üstüdür.¦Right. On the ADC pins the limit is about 0.3 V above the supply.»
+- [ ] «Sayılar daha doğru olur.¦The numbers get more exact.» => «Hayır; üst üçte bir ölçülemez, pin de tehlikededir.¦No; the upper third cannot be measured, and the pin is in danger.»
+:::
+
+## «Sık yapılan hatalar¦Common mistakes»
+| «Ne görüyorsun?¦What do you see?» | «Neden?¦Why?» | «Çare¦Cure» |
+|---|
+| `ValueError: Pin doesn't have ADC capabilities` | «O pin ölçemez.¦That pin cannot measure.» | «GP26, GP27 ya da GP28¦GP26, GP27 or GP28» |
+| «Bağlı bir şey yokken sayı oynuyor¦The number moves with nothing connected» | «Pin havada; ölçtüğün rastgele bir gerilimdir.¦The pin floats; you measure a random voltage.» | «Pini bir yere bağla.¦Connect the pin to something.» |
+| «GP14'ün frekansını değiştirince GP15 de değişti¦Changing the frequency of GP14 changed GP15 as well» | «GP14 ile GP15 aynı PWM birimindedir; frekansları ortaktır.¦GP14 and GP15 share a PWM unit and its frequency.» | «Komşu olmayan bir pin seç (GP13 gibi).¦Choose a pin that is not its partner (GP13, say).» |
+| «Servo titriyor ya da kart yeniden başlıyor¦The servo trembles or the board restarts» | «Besleme yetmiyor ya da GND'ler birleşmemiş.¦The supply is too weak, or the grounds are not joined.» | «Ayrı 5 V, ortak GND¦Own 5 V supply, common GND» |
+| «Ölçüm birkaç birim oynuyor¦The reading wobbles by a few units» | «Her ölçümde biraz gürültü vardır.¦There is a little noise in every reading.» | «Birkaç ölçümün ortalamasını al.¦Take the mean of several readings.» |
+
+## «Kısaca¦In short»
+- «`ADC(Pin(26)).read_u16()` gerilimi 0 – 65535 arası bir sayı yapar.¦`ADC(Pin(26)).read_u16()` turns a voltage into a number from 0 to 65535.»
+- «`PWM(pin, freq=1000)` pini hızla açıp kapatır; `duty_u16` ne kadar açık kalacağını söyler.¦`PWM(pin, freq=1000)` switches a pin fast; `duty_u16` says how much of the time it is on.»
+- «Servo: 50 Hz, 1 – 2 ms'lik darbe, `duty_ns`.¦Servo: 50 Hz, pulses of 1 to 2 ms, `duty_ns`.»
+- «Pine en çok 3,3 V; motora ayrı besleme.¦At most 3.3 V on a pin; a supply of its own for a motor.»
+
+:::deep «12 bit nasıl 16 bit olur ve kaçı gerçektir?¦How do 12 bits become 16, and how many of them are real?»
+«RP2040'ın ADC'si 12 bittir: 4096 basamak. MicroPython sayıyı 16 bite **uzatır**, çünkü program her kartta aynı aralığı görsün ister. Boş kalan dört bite sıfır koymak en büyük değeri 65520 yapardı; onun yerine en üstteki dört bit yinelenir.¦The ADC of the RP2040 has 12 bits: 4096 steps. MicroPython **stretches** the number to 16 bits so that a program sees the same range on every board. Zeros in the four empty places would make the largest value 65520; the top four bits are repeated there instead.»
+
+:::svg
+<svg viewBox="0 0 760 252"><text x="138" y="77" text-anchor="end" fill="var(--ink)" font-size="14">«ADC, 12 bit¦ADC, 12 bits»</text><rect x="150" y="54" width="34" height="34" rx="3" fill="var(--on)" stroke="var(--live)" stroke-width="2"/><text x="167" y="77" text-anchor="middle" fill="var(--ink)" font-size="14">b11</text><rect x="186" y="54" width="34" height="34" rx="3" fill="var(--on)" stroke="var(--live)" stroke-width="2"/><text x="203" y="77" text-anchor="middle" fill="var(--ink)" font-size="14">b10</text><rect x="222" y="54" width="34" height="34" rx="3" fill="var(--on)" stroke="var(--live)" stroke-width="2"/><text x="239" y="77" text-anchor="middle" fill="var(--ink)" font-size="14">b9</text><rect x="258" y="54" width="34" height="34" rx="3" fill="var(--on)" stroke="var(--live)" stroke-width="2"/><text x="275" y="77" text-anchor="middle" fill="var(--ink)" font-size="14">b8</text><rect x="294" y="54" width="34" height="34" rx="3" fill="var(--side)" stroke="var(--line)" stroke-width="2"/><text x="311" y="77" text-anchor="middle" fill="var(--ink)" font-size="14">b7</text><rect x="330" y="54" width="34" height="34" rx="3" fill="var(--side)" stroke="var(--line)" stroke-width="2"/><text x="347" y="77" text-anchor="middle" fill="var(--ink)" font-size="14">b6</text><rect x="366" y="54" width="34" height="34" rx="3" fill="var(--side)" stroke="var(--line)" stroke-width="2"/><text x="383" y="77" text-anchor="middle" fill="var(--ink)" font-size="14">b5</text><rect x="402" y="54" width="34" height="34" rx="3" fill="var(--side)" stroke="var(--line)" stroke-width="2"/><text x="419" y="77" text-anchor="middle" fill="var(--ink)" font-size="14">b4</text><rect x="438" y="54" width="34" height="34" rx="3" fill="var(--side)" stroke="var(--line)" stroke-width="2"/><text x="455" y="77" text-anchor="middle" fill="var(--ink)" font-size="14">b3</text><rect x="474" y="54" width="34" height="34" rx="3" fill="var(--side)" stroke="var(--line)" stroke-width="2"/><text x="491" y="77" text-anchor="middle" fill="var(--ink)" font-size="14">b2</text><rect x="510" y="54" width="34" height="34" rx="3" fill="var(--side)" stroke="var(--line)" stroke-width="2"/><text x="527" y="77" text-anchor="middle" fill="var(--ink)" font-size="14">b1</text><rect x="546" y="54" width="34" height="34" rx="3" fill="var(--side)" stroke="var(--line)" stroke-width="2"/><text x="563" y="77" text-anchor="middle" fill="var(--ink)" font-size="14">b0</text><text x="138" y="183" text-anchor="end" fill="var(--ink)" font-size="14">read_u16()</text><rect x="150" y="160" width="34" height="34" rx="3" fill="var(--on)" stroke="var(--live)" stroke-width="2"/><text x="167" y="183" text-anchor="middle" fill="var(--ink)" font-size="14">b11</text><rect x="186" y="160" width="34" height="34" rx="3" fill="var(--on)" stroke="var(--live)" stroke-width="2"/><text x="203" y="183" text-anchor="middle" fill="var(--ink)" font-size="14">b10</text><rect x="222" y="160" width="34" height="34" rx="3" fill="var(--on)" stroke="var(--live)" stroke-width="2"/><text x="239" y="183" text-anchor="middle" fill="var(--ink)" font-size="14">b9</text><rect x="258" y="160" width="34" height="34" rx="3" fill="var(--on)" stroke="var(--live)" stroke-width="2"/><text x="275" y="183" text-anchor="middle" fill="var(--ink)" font-size="14">b8</text><rect x="294" y="160" width="34" height="34" rx="3" fill="var(--side)" stroke="var(--line)" stroke-width="2"/><text x="311" y="183" text-anchor="middle" fill="var(--ink)" font-size="14">b7</text><rect x="330" y="160" width="34" height="34" rx="3" fill="var(--side)" stroke="var(--line)" stroke-width="2"/><text x="347" y="183" text-anchor="middle" fill="var(--ink)" font-size="14">b6</text><rect x="366" y="160" width="34" height="34" rx="3" fill="var(--side)" stroke="var(--line)" stroke-width="2"/><text x="383" y="183" text-anchor="middle" fill="var(--ink)" font-size="14">b5</text><rect x="402" y="160" width="34" height="34" rx="3" fill="var(--side)" stroke="var(--line)" stroke-width="2"/><text x="419" y="183" text-anchor="middle" fill="var(--ink)" font-size="14">b4</text><rect x="438" y="160" width="34" height="34" rx="3" fill="var(--side)" stroke="var(--line)" stroke-width="2"/><text x="455" y="183" text-anchor="middle" fill="var(--ink)" font-size="14">b3</text><rect x="474" y="160" width="34" height="34" rx="3" fill="var(--side)" stroke="var(--line)" stroke-width="2"/><text x="491" y="183" text-anchor="middle" fill="var(--ink)" font-size="14">b2</text><rect x="510" y="160" width="34" height="34" rx="3" fill="var(--side)" stroke="var(--line)" stroke-width="2"/><text x="527" y="183" text-anchor="middle" fill="var(--ink)" font-size="14">b1</text><rect x="546" y="160" width="34" height="34" rx="3" fill="var(--side)" stroke="var(--line)" stroke-width="2"/><text x="563" y="183" text-anchor="middle" fill="var(--ink)" font-size="14">b0</text><rect x="582" y="160" width="34" height="34" rx="3" fill="var(--on)" stroke="var(--live)" stroke-width="2"/><text x="599" y="183" text-anchor="middle" fill="var(--ink)" font-size="14">b11</text><rect x="618" y="160" width="34" height="34" rx="3" fill="var(--on)" stroke="var(--live)" stroke-width="2"/><text x="635" y="183" text-anchor="middle" fill="var(--ink)" font-size="14">b10</text><rect x="654" y="160" width="34" height="34" rx="3" fill="var(--on)" stroke="var(--live)" stroke-width="2"/><text x="671" y="183" text-anchor="middle" fill="var(--ink)" font-size="14">b9</text><rect x="690" y="160" width="34" height="34" rx="3" fill="var(--on)" stroke="var(--live)" stroke-width="2"/><text x="707" y="183" text-anchor="middle" fill="var(--ink)" font-size="14">b8</text><path d="M150 100H580M150 100V94M580 100V94" fill="none" stroke="var(--dim)" stroke-width="1.5"/><path d="M365 102L365 152M368.7 146L365 152L361.3 146" fill="none" stroke="var(--dim)" stroke-width="2"/><text x="378" y="132" fill="var(--dim)" font-size="14">«4 yer sola¦4 places to the left»</text><path d="M222 50V32H654V140" fill="none" stroke="var(--live)" stroke-width="2" stroke-dasharray="5 4"/><path d="M654 136L654 153M657.7 147L654 153L650.3 147" fill="none" stroke="var(--live)" stroke-width="2"/><text x="438" y="24" text-anchor="middle" fill="var(--live)" font-size="14">«üstteki 4 bit, bir kez daha¦the top 4 bits once more»</text><text x="150" y="226" fill="var(--dim)" font-size="14">«0 → 0,   4095 → 65535,   arada 16’lık adımlar¦0 → 0,   4095 → 65535,   steps of 16 in between»</text></svg>
+:::
+
+:::math
+«u16 = raw << 4 | raw >> 8          1,00 V  →  raw = 1241  →  19860¦u16 = raw << 4 | raw >> 8          1.00 V  →  raw = 1241  →  19860»
+«bir basamak = 3,3 V / 4096 = 0,81 mV¦one step = 3.3 V / 4096 = 0.81 mV»
+«8,7 etkin bit:   3,3 V / 2^8,7 = 7,9 mV¦8.7 effective bits:   3.3 V / 2^8.7 = 7.9 mV»
+:::
+
+- «**12 bit yazar, 8,7 bit ölçer.** Veri sayfasının etkin bit sayısı budur. Kabaca: art arda okumalarda son üç dört bit güvenilir değildir. `raw` değerini istersen `read_u16() >> 4` yaz.¦**It writes 12 bits and measures 8.7.** That is the effective number of bits in the data sheet. Roughly: the last three or four bits of a reading cannot be trusted. For the `raw` value write `read_u16() >> 4`.»
+- «**Kayma:** Pico'da ADC'nin kendi beslemesi 200 Ω'luk bir dirençten geçer. Çektiği 150 µA orada 30 mV düşürür; okumalar bu kadar kayabilir. Boş bir ADC pinini GND'ye bağlayıp okuduğunu çıkarmak kaymayı azaltır.¦**Offset:** on a Pico the ADC gets its own supply through a resistor of 200 Ω. Its 150 µA drop 30 mV there, and readings may be off by about that much. Connect a free ADC pin to GND and subtract what it reads to reduce the offset.»
+- «**Dört kötü basamak:** `raw` 512, 1536, 2560 ve 3584 dolayında basamaklar düzgün değildir (hata RP2040-E11). Ortalama almak bunu düzeltmez.¦**Four bad steps:** near `raw` 512, 1536, 2560 and 3584 the steps are uneven (erratum RP2040-E11). Averaging does not cure that.»
+- «**Süre:** çevirmenin kendisi 96 saat / 48 MHz = 2 µs'dir; `read_u16()` çağrısı simülatörde 7,2 µs sürdü. Saniyede on binlerce düzenli örnek gerekiyorsa iş [DMA](lesson:06-08-dma)'nındır.¦**Time:** the conversion itself takes 96 clocks / 48 MHz = 2 µs; the call `read_u16()` took 7.2 µs in the simulator. If you need tens of thousands of regular samples per second, that is a job for [DMA](lesson:06-08-dma).»
+
+:::py A0
+from machine import ADC, Pin
+import time
+
+knob = ADC(Pin(26))
+
+def millivolts(n=16):                  # «16 ölçümün ortalaması, tam sayıyla¦mean of 16 readings, in whole numbers»
+    total = 0
+    for i in range(n):
+        total += knob.read_u16()
+    return total * 3300 // (65535 * n)
+
+while True:
+    u16 = knob.read_u16()
+    print("u16", u16, " raw", u16 >> 4, " ", millivolts(), "mV")
+    time.sleep(0.4)
+:::
+:::end
+
+:::deep «PWM'in basamakları: frekans yükselince ne kaybolur?¦The steps of PWM: what is lost when the frequency goes up?»
+«PWM birimi 0'dan `top`'a kadar sayan bir sayaçtır. Pin, sayaç bir eşiğin altındayken açıktır. Sayaç sistem saatiyle, 125 MHz'te ilerler; bunu bir turdaki darbe sayısına bölünce frekans çıkar. MicroPython `top`'u olabildiğince büyük seçer (en çok 65534), çünkü `top + 1` ışığın kaç basamağı olduğudur.¦The PWM unit is a counter that runs from 0 to `top`. The pin is on while the counter is below a limit. The counter runs with the system clock of 125 MHz; divide that by the clocks of one round and you get the frequency. MicroPython chooses `top` as large as possible (at most 65534), because `top + 1` is the number of steps of your light.»
+
+:::math
+f = 125 MHz / (div · (top + 1))
+«50 Hz:   div = 38,1875,  top + 1 = 65 466   →   bir basamak = 20 ms / 65 466 = 305 ns¦50 Hz:   div = 38.1875,  top + 1 = 65,466   →   one step = 20 ms / 65,466 = 305 ns»
+:::
+
+| `freq=` | «Basamak sayısı¦Number of steps» | «Gerçekte çıkan¦What really comes out» |
+|---|
+| 50 Hz | 65 466 | «50,0003 Hz¦50.0003 Hz» |
+| 1 kHz | 64 516 | «1000,002 Hz¦1000.002 Hz» |
+| 20 kHz | 6250 | 20 kHz |
+| 38 kHz | 3289 | «38,005 kHz¦38.005 kHz» |
+| 1 MHz | 125 | 1 MHz |
+| 10 MHz | 13 | «9,615 MHz¦9.615 MHz» |
+
+«Son satıra bak: 125 / 10 = 12,5 tam sayı değildir, 13'e yuvarlanır ve frekans %4 düşük çıkar. `lamp.freq()` sana istediğini değil, **çıkanı** söyler; önemliyse sor.¦Look at the last line: 125 / 10 = 12.5 is no whole number, it is rounded to 13, and the frequency comes out 4 % too low. `lamp.freq()` tells you not what you wanted but **what came out**; ask it when it matters.»
+
+:::py
+from machine import PWM, Pin, mem32
+
+TOP = 0x40050000 + 7 * 0x14 + 0x10          # «GP15 7. birimdedir; onun TOP yazmacı¦GP15 belongs to unit 7; this is its register TOP»
+lamp = PWM(Pin(15), freq=1000, duty_u16=32768)
+for want in (50, 1000, 20_000, 38_000, 1_000_000, 10_000_000):
+    lamp.freq(want)
+    print(want, "Hz ->", lamp.freq(), "Hz,", mem32[TOP] + 1, "«basamak¦steps»")
+
+partner = PWM(Pin(14), freq=440, duty_u16=1000)      # «aynı birim!¦the same unit!»
+print("GP15 «simdi¦now»:", lamp.freq(), "Hz")
+try:
+    lamp.freq(7)
+except ValueError as error:
+    print("7 Hz:", error)                            # «en yavaş 8 Hz¦the slowest is 8 Hz»
+:::
+
+- «**Pinler ikişer ikişer eştir:** GP0 ile GP1, GP2 ile GP3, … GP14 ile GP15. Ayrıca GP16 yeniden GP0'ın birimidir; ikisi aynı işareti verir. RP2040'ta 8 birim, yani 8 ayrı frekans vardır.¦**Pins come in pairs:** GP0 with GP1, GP2 with GP3, … GP14 with GP15. In addition GP16 is the unit of GP0 again; both give the same signal. The RP2040 has 8 units, that is, 8 different frequencies.»
+- «Yeni değer bir sonraki turda geçerli olur; 50 Hz'te bu 20 ms sürebilir. Yukarıdaki servo programı bu yüzden ölçmeden önce bekler.¦A new value counts from the next round on; at 50 Hz that may take 20 ms. That is why the servo program above waits before it measures.»
+:::end
+
+:::deep «Gerçek bir servo: sınırlar, ölü bant, yumuşak hareket¦A real servo: limits, dead band, smooth motion»
+«1 – 2 ms bir alışkanlıktır, standart değildir. Örnek olarak HS-422'nin belgesi: orta 1500 µs, 45° için 400 µs, ölü bant 8 µs. Buradan işlevi yeniden yazmak gerekir:¦1 to 2 ms is a habit, not a standard. Take the document of the HS-422 as an example: middle 1500 µs, 400 µs for 45°, dead band 8 µs. With that the function has to be written anew:»
+
+:::math
+«1° = 400 µs / 45 = 8,9 µs          30° sağa = 1500 + 30 · 8,9 = 1767 µs¦1° = 400 µs / 45 = 8.9 µs          30° to one side = 1500 + 30 · 8.9 = 1767 µs»
+«1 – 2 ms arası = 1000 µs / 8,9 µs = 112°¦from 1 to 2 ms = 1000 µs / 8.9 µs = 112°»
+«PWM basamağı 0,305 µs = 0,03°     ölü bant 8 µs = 0,9°   →   sınır servodadır, Pico'da değil¦PWM step 0.305 µs = 0.03°     dead band 8 µs = 0.9°   →   the servo is the limit, not the Pico»
+:::
+
+«Servoyu bir anda uzağa yollarsan sıçrar, akım çeker ve yükü sarsar. Hedefe küçük adımlarla git; başta ve sonda yavaşla. Aşağıdaki program bunu yapar ve süreyi `ticks` ile tutar ([sonraki ders](lesson:14-06-ticks-irq)).¦Send a servo far away at once and it jumps, draws current and jerks its load. Go to the target in small steps, slowly at the start and at the end. The program below does that and keeps the time with `ticks` ([next lesson](lesson:14-06-ticks-irq)).»
+
+:::py
+from machine import PWM, Pin
+import time
+
+class Servo:
+    def __init__(self, pin, middle=1500, us_per_degree=400 / 45, limit=45):
+        self.pwm = PWM(Pin(pin), freq=50, duty_ns=middle * 1000)
+        self.middle, self.scale, self.limit = middle, us_per_degree, limit
+        self.angle = 0
+
+    def write(self, angle):                          # «sınırın dışına çıkma¦never go beyond the limit»
+        self.angle = max(-self.limit, min(self.limit, angle))
+        self.pwm.duty_ns(round((self.middle + self.angle * self.scale) * 1000))
+
+    def glide(self, target, ms):                     # «yumuşak geçiş¦a smooth move»
+        begin, start = self.angle, time.ticks_ms()
+        while (passed := time.ticks_diff(time.ticks_ms(), start)) < ms:
+            x = passed / ms                          # 0 … 1
+            self.write(begin + (target - begin) * x * x * (3 - 2 * x))
+            time.sleep_ms(20)                        # «servo zaten 20 ms'de bir dinler¦the servo listens every 20 ms anyway»
+        self.write(target)
+
+arm = Servo(15)
+while True:
+    for target in (45, -45, 90):                     # «90 sınırda kesilir¦90 is cut at the limit»
+        arm.glide(target, 700)
+        print(target, "->", arm.angle, "«derece¦degrees»,", round(arm.pwm.duty_ns() / 1000), "us")
+        time.sleep_ms(200)
+:::
+
+- «`x²(3 − 2x)` 0'dan 1'e giden, iki ucunda eğimi 0 olan eğridir; hız başta ve sonda sıfırdır.¦`x²(3 − 2x)` runs from 0 to 1 with a slope of 0 at both ends; the speed is zero at the start and at the end.»
+- «`self.pwm.deinit()` darbeyi keser. Servo o zaman tutmaz; pil kazandırır ama kol yükün altında kayabilir.¦`self.pwm.deinit()` stops the pulses. The servo then no longer holds; that saves the battery, but the arm may give way under its load.»
+:::end
+
+:::deep «Başka kartta: aynı adlar, başka sınırlar¦On another board: same names, other limits»
+| | «Pico (RP2040)¦Pico (RP2040)» | ESP32 | ESP8266 |
+|---|
+| «ADC pinleri¦ADC pins» | GP26 – GP28 | «32 – 39; ötekiler WiFi açıkken çalışmaz¦32 – 39; the others fail while WiFi is on» | «tek özel pin: `ADC(0)`¦one special pin: `ADC(0)`» |
+| «Ölçtüğü aralık¦Range it measures» | «0 – 3,3 V¦0 – 3.3 V» | «`atten` ile seçilir: 0,1 – 0,95 V … 0,15 – 2,45 V¦chosen with `atten`: 0.1 – 0.95 V … 0.15 – 2.45 V» | «0 – 1,0 V¦0 – 1.0 V» |
+| `read_uv()` | «yok¦none» | «var, fabrika ayarlı¦yes, calibrated in the factory» | – |
+| «Ayrı PWM frekansı¦Different PWM frequencies» | 8 | 8 | «1, en çok 1000 Hz¦1, at most 1000 Hz» |
+| «En yavaş PWM¦Slowest PWM» | «8 Hz (125 MHz'te)¦8 Hz (at 125 MHz)» | 1 Hz | 1 Hz |
+
+- «**ESP32'de `number * 3.3 / 65535` yanlış sonuç verir.** Sonuç seçilen aralığa bağlıdır ve uçlarda eğridir. Orada `read_uv()` kullan. İki kartta da çalışan bir işlev:¦**On an ESP32 `number * 3.3 / 65535` gives wrong results.** The number depends on the range you chose and is not straight near the ends. Use `read_uv()` there. A function that works on both boards:»
+
+```
+def volts(adc):
+    if hasattr(adc, "read_uv"):              # «kart ölçüyü kendisi biliyorsa¦if the board knows the scale itself»
+        return adc.read_uv() / 1_000_000
+    return adc.read_u16() * 3.3 / 65535
+
+adc = ADC(Pin(32), atten=ADC.ATTN_11DB)      # «ESP32: 2,45 V'a kadar¦ESP32: up to 2.45 V»
+```
+
+- «`volts` işlevi simüle edilen Pico'da denendi; son satır yalnız ESP32'de çalışır ve denenmedi.¦The function `volts` was tried on the simulated Pico; the last line works only on an ESP32 and was not tried.»
+- «ESP32'nin giriş pini de 3,6 V'un üstünde bozulur; `atten` yalnız ölçülen aralığı değiştirir, pini korumaz.¦An input pin of the ESP32 is damaged above 3.6 V as well; `atten` only changes the measured range and does not protect the pin.»
+- «Pico'nun çip içi sıcaklık algılayıcısı `ADC(ADC.CORE_TEMP)`'tir. Simülatörde yoktur, orada hep 0 okunur.¦The temperature sensor inside the chip of the Pico is `ADC(ADC.CORE_TEMP)`. The simulator does not have it; it always reads 0 there.»
+:::end
+
+:::deep «Alıştırmalar ve yanıtları¦Exercises and answers»
+«**Orta.** Bir gece lambası yap: A0'daki ışık algılayıcısı 1 V'un altına inince GP15 yansın. Işık tam sınırdayken lamba titremesin.¦**Middle.** Make a night lamp: when the light sensor on A0 drops below 1 V, GP15 goes on. The lamp must not flicker while the light is right at the limit.»
+
+:::py A0
+from machine import ADC, Pin
+import time
+
+sensor = ADC(Pin(26))
+lamp = Pin(15, Pin.OUT, value=0)
+DARK, BRIGHT = 1000, 1300                  # «mV: altında yak, üstünde söndür¦mV: on below, off above»
+on = False
+
+while True:
+    mv = sensor.read_u16() * 3300 // 65535
+    if on and mv > BRIGHT:
+        on = False
+    elif not on and mv < DARK:
+        on = True
+    lamp.value(on)
+    print(mv, "mV", "«lamba yaniyor¦lamp on»" if on else "-")
+    time.sleep(0.25)
+:::
+
+«*Yanıt.* Tek sınır yerine iki sınır koy. 1000 ile 1300 mV arasında lamba son durumunda kalır; bu aralığa **histerezis** denir. Aralık, gürültüden ve lambanın kendi ışığının algılayıcıya yaptığı etkiden büyük olmalıdır.¦*Answer.* Use two limits instead of one. Between 1000 and 1300 mV the lamp stays as it was; this gap is called **hysteresis**. It must be larger than the noise and than the effect of the lamp's own light on the sensor.»
+
+«**Zor.** Kaydırıcıyla ses yüksekliğini ayarlayan bir çalgı yap: 220 Hz ile 1760 Hz arası, kulağa **eşit** gelen adımlarla. Pasif bir buzzer GP15'e 220 Ω dirençle bağlanır.¦**Hard.** Build an instrument whose pitch follows the slider: from 220 Hz to 1760 Hz in steps that sound **equal** to the ear. A passive buzzer is connected to GP15 through a resistor of 220 Ω.»
+
+:::py A0
+from machine import ADC, PWM, Pin
+import time
+
+knob = ADC(Pin(26))
+tone = PWM(Pin(15), freq=220, duty_u16=32768)
+last = -1
+
+while True:
+    step = knob.read_u16() * 36 // 65535           # «0 … 36 yarım ses: üç oktav¦0 … 36 semitones: three octaves»
+    if step != last:                               # «yalnız değişince; yoksa çıtırdar¦only on a change; otherwise it crackles»
+        last = step
+        tone.freq(round(220 * 2 ** (step / 12)))
+        print("«yarim ses¦semitone»", step, " ", tone.freq(), "Hz")
+    time.sleep_ms(30)
+:::
+
+:::math
+«kulak oranı duyar:   f(n) = 220 · 2^(n/12)          bir yarım ses = × 1,0595¦the ear hears ratios:   f(n) = 220 · 2^(n/12)          one semitone = × 1.0595»
+«220 → 440 → 880 → 1760 Hz:   her oktav × 2, toplam 36 yarım ses¦220 → 440 → 880 → 1760 Hz:   every octave × 2, 36 semitones in total»
+:::
+
+«*Yanıt.* Frekansı kaydırıcıyla düz orantılı değiştirseydin üst oktav (880 – 1760 Hz) kaydırıcının yarısından çoğunu kaplardı. Sesin nasıl oluştuğu [ses çıkarmak](lesson:05-13-make-sound) dersindedir. GP14'e aynı anda başka bir frekans veremezsin; ikinci bir ses için GP13 gibi başka birimden pin seç.¦*Answer.* If the frequency followed the slider in a straight line, the top octave (880 to 1760 Hz) would take more than half of the slider. How sound is made is in the lesson on [making sound](lesson:05-13-make-sound). You cannot give GP14 another frequency at the same time; for a second voice choose a pin of another unit, such as GP13.»
+:::end
+
+:::sources
+- MicroPython, *Documentation* v1.29.0, “class ADC – analog to digital conversion” <https://docs.micropython.org/en/v1.29.0/library/machine.ADC.html>
+- MicroPython, *Documentation* v1.29.0, “class PWM – pulse width modulation”, «frekans ile basamak sayısının ilişkisi¦relation of frequency and resolution» <https://docs.micropython.org/en/v1.29.0/library/machine.PWM.html>
+- MicroPython, *Documentation* v1.29.0, “Quick reference for the RP2”, “for the ESP32”, “for the ESP8266”, «ADC ve PWM bölümleri¦sections on ADC and PWM» <https://docs.micropython.org/en/v1.29.0/esp32/quickref.html>
+- MicroPython, *micropython* v1.29.0, ports/rp2/machine_adc.c, ports/rp2/machine_pwm.c, «16 bite uzatma, `top` ve `div` seçimi¦stretching to 16 bits, choice of `top` and `div`» <https://github.com/micropython/micropython/blob/v1.29.0/ports/rp2/machine_pwm.c>
+- Raspberry Pi, *RP2040 Datasheet*, «bölüm 4.5.2 ve 4.5.3 (PWM, pin çiftleri, TOP yazmacı), 4.9.2 – 4.9.4 (ADC: 96 saat, etkin bit, basamak hatası), ek B.4.2 (E11)¦sections 4.5.2 and 4.5.3 (PWM, pairs of pins, register TOP), 4.9.2 – 4.9.4 (ADC: 96 clocks, effective bits, step errors), appendix B.4.2 (E11)» <https://datasheets.raspberrypi.com/rp2040/rp2040-datasheet.pdf>
+- Raspberry Pi, *Raspberry Pi Pico Datasheet*, «bölüm 4.2 ve 4.3 (ADC pinlerinin sınırı, 30 mV kayma), 2.1 (3V3 ucu)¦sections 4.2 and 4.3 (limit of the ADC pins, offset of 30 mV), 2.1 (the 3V3 contact)» <https://datasheets.raspberrypi.com/pico/pico-datasheet.pdf>
+- Hitec, *HS-422 Standard Servo*, “Technical Values” <https://cdn.sparkfun.com/datasheets/Robotics/hs422-31422S.pdf>
+:::

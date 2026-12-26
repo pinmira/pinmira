@@ -1,0 +1,190 @@
+track: start
+title: «Kart nedir?¦What is a board?»
+goal: «Bir geliştirme kartının parçalarını ve bilgisayardan farkını anlatabilirsin.¦You can explain the parts of a development board and how it differs from a computer.»
+minutes: 8
+words: «Çip¦Chip» = «Programı çalıştıran küçük bilgisayar¦The small computer that runs the program»; Pin = «Çipin dış dünyaya açılan ucu¦A contact of the chip to the outside»; «Program¦Program» = «Çipin sırayla yaptığı komutlar¦The instructions the chip carries out in order»; «Derleyici¦Compiler» = «Yazdığını çipin anladığı sayılara çeviren program¦The program that turns what you write into the numbers the chip understands»; Flash = «Programı elektriksiz de saklayan bellek¦The memory that keeps the program without power»
+---
+«Çamaşır makinesinin, kumandanın ya da oyuncağın içinde küçük bir bilgisayar vardır. Ekranı ve klavyesi yoktur; tek bir işi sürekli yapar. Bir aygıtın içine gömülen böyle bir bilgisayara **gömülü sistem** denir. **Geliştirme kartı**, böyle bir bilgisayarı kolayca programlayabilmen için hazırlanmış hâlidir. Bu derslerde en çok **Arduino Uno** adlı kartı kullanacağız.¦A washing machine, a remote control or a toy has a small computer inside. It has no screen or keyboard and does one single job all the time. A computer built into a device like this is called an **embedded system**. A **development board** is such a computer, prepared so that you can program it easily. In these lessons we mostly use a board called **Arduino Uno**.»
+
+:::svg
+<svg viewBox="0 0 760 250"><rect x="150" y="20" width="460" height="200" rx="14" fill="var(--side)" stroke="var(--accent)" stroke-width="2"/><rect x="120" y="55" width="60" height="46" rx="4" fill="var(--line)"/><text x="105" y="125" text-anchor="middle" fill="var(--ink)" font-size="15">USB</text><rect x="300" y="85" width="180" height="70" rx="6" fill="var(--on)" stroke="var(--ink)"/><text x="390" y="117" text-anchor="middle" fill="var(--ink)" font-size="16" font-weight="600">«Çip¦Chip»</text><text x="390" y="139" text-anchor="middle" fill="var(--dim)" font-size="13">«programı çalıştırır¦runs the program»</text><g fill="var(--live)"><rect x="250" y="24" width="14" height="12"/><rect x="274" y="24" width="14" height="12"/><rect x="298" y="24" width="14" height="12"/><rect x="322" y="24" width="14" height="12"/><rect x="346" y="24" width="14" height="12"/><rect x="370" y="24" width="14" height="12"/><rect x="394" y="24" width="14" height="12"/><rect x="418" y="24" width="14" height="12"/></g><text x="660" y="36" fill="var(--ink)" font-size="15">«Pinler¦Pins»</text><path d="M436 30H650" stroke="var(--dim)" stroke-dasharray="4 4"/><circle cx="545" cy="70" r="8" fill="var(--good)"/><text x="660" y="75" fill="var(--ink)" font-size="15">LED</text><path d="M556 70H650" stroke="var(--dim)" stroke-dasharray="4 4"/><text x="380" y="244" text-anchor="middle" fill="var(--dim)" font-size="14">«USB: elektrik ve program buradan gelir¦USB: power and the program come in here»</text></svg>
+:::
+
+## «Dört parça yeter¦Four parts are enough»
+- «**Çip:** Programı saklar ve çalıştırır.¦**Chip:** keeps the program and runs it.»
+- «**Pinler:** Çipin elleri ve duyuları. Bir pin küçük bir lambayı (**LED**) yakabilir ya da bir düğmenin basılı olup olmadığını okuyabilir.¦**Pins:** the hands and senses of the chip. A pin can light a tiny lamp (an **LED**) or read whether a button is pressed.»
+- «**USB:** Bilgisayarından elektrik ve program getirir.¦**USB:** brings power and the program from your computer.»
+- «**Kart üstündeki LED:** Hiçbir şey bağlamadan deneme yapabilesin diye oradadır.¦**The LED on the board:** is there so that you can try things without connecting anything.»
+
+## «Bilgisayardan farkı¦How it differs from a computer»
+| | «Bilgisayar¦Computer» | «Kart¦Board» |
+|---|
+| «Program sayısı¦Programs» | «yüzlerce, aynı anda¦hundreds at once» | «tek, sürekli¦one, all the time» |
+| «Açılış¦Start» | «dakika¦a minute» | «saniyeden kısa¦less than a second» |
+| «Bellek (RAM)¦Memory (RAM)» | «milyarlarca bayt¦billions of bytes» | «Uno'da 2048 bayt¦2048 bytes on an Uno» |
+| «Dış dünya¦Outside world» | «ekran, klavye¦screen, keyboard» | «pinler¦pins» |
+
+«**RAM**, programın çalışırken kullandığı not kâğıdıdır. Bir **bayt**, bir harfin sığdığı yerdir; 2048 bayt yaklaşık bir sayfa yazı eder.¦**RAM** is the scrap paper a program uses while it runs. One **byte** is room for one letter; 2048 bytes are about one page of text.»
+
+## «Program çipe nasıl girer?¦How does the program get into the chip?»
+«Sen sözcükler yazarsın, çip ise yalnız sayılardan anlar. Bilgisayarındaki **derleyici** adlı program yazdığını sayılara çevirir. USB kablosu sayıları taşır. Çipin **Flash** adlı belleği onları saklar. Flash bir defter gibidir: elektrik gidince içindeki yazı silinmez.¦You write words, but the chip understands only numbers. A program on your computer, the **compiler**, turns your words into numbers. The USB cable carries them. A memory of the chip, called **Flash**, keeps them. Flash is like a notebook: what is written in it stays when the power goes.»
+
+:::svg
+<svg viewBox="0 0 760 150">
+<g fill="var(--side)" stroke="var(--line)" stroke-width="2"><rect x="15" y="34" width="150" height="66" rx="10"/><rect x="208" y="34" width="150" height="66" rx="10"/><rect x="402" y="34" width="150" height="66" rx="10"/></g><rect x="595" y="34" width="150" height="66" rx="10" fill="var(--on)" stroke="var(--accent)" stroke-width="2"/>
+<g fill="var(--ink)" font-size="15" font-weight="600" text-anchor="middle"><text x="90" y="62">1. «Sen¦You»</text><text x="283" y="62">2. «Derleyici¦Compiler»</text><text x="477" y="62">3. USB</text><text x="670" y="62">4. Flash</text></g>
+<g fill="var(--dim)" font-size="13" text-anchor="middle"><text x="90" y="84">«yazarsın¦write»</text><text x="283" y="84">«sayılara çevirir¦makes numbers»</text><text x="477" y="84">«taşır¦carries them»</text><text x="670" y="84">«saklar¦keeps them»</text></g>
+<g stroke="var(--live)" stroke-width="2.5" fill="none"><path d="M167 67H200M193 61l7 6-7 6"/><path d="M360 67H394M387 61l7 6-7 6"/><path d="M554 67H587M580 61l7 6-7 6"/></g>
+<path d="M15 116H358M402 116H552M595 116H745" stroke="var(--dim)" stroke-width="1.5"/><g fill="var(--dim)" font-size="13" text-anchor="middle"><text x="186" y="136">«bilgisayarında¦on your computer»</text><text x="477" y="136">«kabloda¦in the cable»</text><text x="670" y="136">«çipin içinde¦inside the chip»</text></g>
+</svg>
+:::
+
+:::task
+«Etrafına bak ve içinde böyle küçük bir bilgisayar olduğunu düşündüğün üç alet say. Her birinin neyi okuduğunu ve neyi yönettiğini yaz.¦Look around and name three devices that you think have such a small computer inside. For each, say what it reads and what it controls.»
+:::
+
+:::quiz «Elektriği kesip yeniden verince karttaki programa ne olur?¦What happens to the program on the board when you switch the power off and on?»
+- [ ] «Silinir, yeniden yüklemek gerekir.¦It is lost and must be uploaded again.» => «Program Flash adlı kalıcı bellekte durur; elektrik gidince silinmez.¦The program is kept in Flash, a memory that needs no power.»
+- [x] «Baştan çalışmaya başlar.¦It starts again from the beginning.» => «Evet. Kalıcı bellekten okunur ve ilk satırdan başlar.¦Yes. It is read from the lasting memory and starts at its first line.»
+- [ ] «Kaldığı yerden devam eder.¦It goes on where it stopped.» => «Kaldığı yeri tutan RAM elektriksiz kalınca boşalır.¦The place where it stopped was in RAM, which is empty without power.»
+:::
+
+:::quiz «Pin ne işe yarar?¦What is a pin for?»
+- [x] «Çipin dışarıyı okuması ya da dışarıya etki etmesi için¦It lets the chip read or act on the outside» => «Evet, aynı pin program ne derse onu yapar: giriş ya da çıkış.¦Yes, the same pin can be an input or an output, as the program says.»
+- [ ] «Yalnız kartı kutuya sabitlemek için¦Only to fix the board in a case» => «Sabitleme için köşelerdeki delikler kullanılır.¦The holes in the corners are for that.»
+:::
+
+:::quiz «Programı yükledin. Sonra kartı bilgisayardan çıkarıp bir telefon şarj aletine taktın. Ne olur?¦You uploaded the program. Then you unplug the board from the computer and plug it into a phone charger. What happens?»
+- [ ] «Çalışmaz, çünkü program bilgisayarda kaldı.¦It does not run, because the program stayed on the computer.» => «Bilgisayar programı yalnız yazar ve gönderir. Çalışan kopya çipin içindedir.¦The computer only writes and sends the program. The copy that runs is inside the chip.»
+- [x] «Çalışır; karta yalnız elektrik gerekir.¦It runs; the board needs only power.» => «Doğru. Oyuncağın ya da çamaşır makinesi de bilgisayara bağlı değildir.¦Right. A toy or a washing machine is not connected to a computer either.»
+- [ ] «Yarım saat çalışır, sonra durur.¦It runs for half an hour and stops.» => «Program süreye bağlı değildir; elektrik olduğu sürece döner.¦The program has no time limit; it goes on as long as there is power.»
+:::
+
+## «Sık yapılan hatalar¦Common mistakes»
+| «Ne görüyorsun?¦What do you see?» | «Neden?¦Why?» | «Ne yaparsın?¦What do you do?» |
+|---|
+| «Kartın ışığı yanıyor ama bilgisayar kartı bulmuyor.¦The light of the board is on, but the computer does not find it.» | «Bazı şarj kabloları yalnız elektrik taşır, içlerinde bilgi teli yoktur.¦Some charging cables carry only power; they have no wires for data.» | «Bilgi de taşıyan bir kablo dene.¦Try a cable that carries data too.» |
+| «Hiç ışık yok.¦There is no light at all.» | «Karta elektrik gelmiyor.¦No power reaches the board.» | «Kabloyu ve bilgisayarın başka bir girişini dene.¦Try the cable and another socket of the computer.» |
+| «Kart metal bir yüzeyde kapanıp açılıyor.¦On a metal surface the board switches off and on.» | «Alttaki uçlar metal üzerinden birbirine değiyor.¦The contacts below touch each other through the metal.» | «Kabloyu hemen çek; kartı tahta ya da kâğıt üstüne koy.¦Unplug it at once and put the board on wood or paper.» |
+| «Yükleme hata veriyor.¦The upload reports an error.» | «Başka bir kart ya da başka bir port seçili. (**Port**, bilgisayarın karta açılan kapısıdır.)¦Another board or another port is selected. (The **port** is the computer's door to the board.)» | «Kartın adını ve portu yeniden seç.¦Select the name of the board and the port again.» |
+
+## «Kısaca¦In short»
+- «Kart, tek bir işi sürekli yapan küçük bir bilgisayardır.¦A board is a small computer that does one job all the time.»
+- «Çip programı çalıştırır, pinler dış dünyaya dokunur.¦The chip runs the program, the pins touch the outside world.»
+- «Program Flash'ta kalır; elektrik gelince baştan başlar.¦The program stays in Flash; when the power returns it starts from the beginning.»
+- «RAM not kâğıdıdır; elektrik gidince boşalır.¦RAM is scrap paper; without power it is empty.»
+
+:::deep «Mikrodenetleyici, mikroişlemciden neden farklı?¦Why is a microcontroller not a microprocessor?»
+«Bilgisayardaki işlemci belleğini ve çevre birimlerini ayrı çiplerden alır. Mikrodenetleyicide işlemci, Flash, RAM, zamanlayıcılar, ADC ve seri birimler **aynı çiptedir**. Bu, devreyi küçültür ve olayların zamanlamasını öngörülebilir yapar.¦The processor of a computer gets its memory and peripherals from other chips. In a microcontroller, processor, Flash, RAM, timers, ADC and serial units are **on one chip**. That makes the circuit small and the timing of events predictable.»
+
+| | ATmega328P (Uno) | RP2040 (Pico) |
+|---|
+| «Çekirdek¦Core» | «8 bit AVR, 1 çekirdek¦8-bit AVR, 1 core» | «32 bit Cortex-M0+, 2 çekirdek¦32-bit Cortex-M0+, 2 cores» |
+| «En yüksek saat (resmî)¦Highest clock (rated)» | 20 MHz («Uno'da¦Uno runs at» 16 MHz) | 133 MHz («1,15 V çekirdek gerilimiyle 200 MHz¦200 MHz with a core voltage of 1.15 V») |
+| RAM | 2 KB | 264 KB |
+| Flash | 32 KB, «çipin içinde¦on the chip» | «ayrı bir çipte, en çok 16 MB¦in a separate chip, up to 16 MB» |
+
+«AVR **Harvard** düzenindedir: program ve veri ayrı yollardan okunur. Bu yüzden Flash'taki bir sabiti okumak özel komut (`LPM`) ister; `PROGMEM` ve `F()` bunun için vardır.¦The AVR has a **Harvard** layout: program and data travel on separate buses. Reading a constant from Flash therefore needs a special instruction (`LPM`), which is what `PROGMEM` and `F()` are for.»
+:::end
+
+:::deep «Uno'nun üstünde çipten başka ne var?¦What else is on the Uno besides the chip?»
+«Kartın açık şeması, ana çipin çevresinde beş yardımcı gösterir. Hiçbiri programını çalıştırmaz; hepsi onun çalışabilmesi içindir.¦The open schematic of the board shows five helpers around the main chip. None of them runs your program; all of them are there so that it can run.»
+
+:::svg
+<svg viewBox="0 0 760 300">
+<rect x="430" y="96" width="190" height="112" rx="10" fill="var(--on)" stroke="var(--accent)" stroke-width="2"/><text x="525" y="146" text-anchor="middle" fill="var(--ink)" font-size="16" font-weight="600">ATmega328P</text><text x="525" y="168" text-anchor="middle" fill="var(--dim)" font-size="13">«programın burada¦your program is here»</text>
+<g fill="var(--side)" stroke="var(--line)" stroke-width="2"><rect x="15" y="116" width="90" height="72" rx="8"/><rect x="190" y="96" width="140" height="112" rx="10"/><rect x="190" y="18" width="140" height="48" rx="8"/><rect x="430" y="18" width="190" height="48" rx="8"/><rect x="430" y="240" width="190" height="44" rx="8"/><rect x="666" y="128" width="84" height="48" rx="8"/></g>
+<g fill="var(--ink)" font-size="15" text-anchor="middle"><text x="60" y="157">USB</text><text x="260" y="142" font-weight="600">ATmega16U2</text><text x="260" y="164" fill="var(--dim)" font-size="13">«USB ile seri¦translates USB»</text><text x="260" y="181" fill="var(--dim)" font-size="13">«hat çevirmeni¦to a serial line»</text><text x="260" y="39">«Regülatörler¦Regulators»</text><text x="260" y="57" fill="var(--dim)" font-size="13">«5 V ve 3,3 V¦5 V and 3.3 V»</text><text x="525" y="39">«Rezonatör¦Resonator»</text><text x="525" y="57" fill="var(--dim)" font-size="13">«saniyede 16 milyon vuruş¦16 million beats a second»</text><text x="525" y="267">«RESET düğmesi¦RESET button»</text><text x="708" y="157">LED L</text></g>
+<g stroke="var(--dim)" stroke-width="2.5" fill="none"><path d="M107 152H182M114 146l-7 6 7 6M175 146l7 6-7 6"/><path d="M332 132H422M415 126l7 6-7 6"/><path d="M428 160H338M345 154l-7 6 7 6"/><path d="M525 68V90M519 83l6 7 6-7"/><path d="M525 238V214M519 221l6-7 6 7"/><path d="M622 152H658M651 146l7 6-7 6"/></g>
+<path d="M260 210V262H422M415 256l7 6-7 6" stroke="var(--live)" stroke-width="2.5" fill="none"/><text x="272" y="252" fill="var(--ink)" font-size="13">«port açılınca reset¦reset when the port opens»</text>
+<g fill="var(--ink)" font-size="13" text-anchor="middle"><text x="377" y="122">TX → D0</text><text x="377" y="180">RX ← D1</text></g>
+</svg>
+:::
+
+- «**Çevirmen çip.** ATmega328P'nin USB birimi yoktur. ATmega16U2 bilgisayardan gelen USB paketlerini [seri hatta](lesson:01-04-serial) çevirir. İki çip arasındaki her yolda 1 kΩ direnç bulunur; bu yüzden D0'a bağladığın bir parça USB'den gelen işareti bastırabilir ve yükleme başarısız olur.¦**The translator chip.** The ATmega328P has no USB unit. The ATmega16U2 turns the USB packets of the computer into a [serial line](lesson:01-04-serial). Each path between the two chips has a resistor of 1 kΩ, so a part that you connect to D0 can override the signal from USB, and the upload fails.»
+- «**Rezonatör.** Çipin her adımı onun vuruşuyla olur. Kesinliği [saat](lesson:06-05-clock) dersindedir.¦**The resonator.** Every step of the chip follows its beat. How exact it is stands in the lesson on the [clock](lesson:06-05-clock).»
+- «**Regülatörler** adaptörün gerilimini 5 V ve 3,3 V'a indirir; bkz. [besleme pinleri](lesson:03-12-supply-pins).¦**The regulators** lower the voltage of an adapter to 5 V and 3.3 V; see [the supply pins](lesson:03-12-supply-pins).»
+- «**RESET** ucuna bir düğme ve 100 nF'lık bir kondansatör bağlıdır. Bilgisayar portu açınca bu kondansatör ucu bir an aşağı çeker; kart bu yüzden yeniden başlar.¦**RESET** is connected to a button and to a capacitor of 100 nF. When the computer opens the port, this capacitor pulls the contact down for a moment; that is why the board restarts.»
+- «**LED L** D13'e doğrudan değil, bir yükselteç üzerinden bağlıdır. LED'in akımını pin değil yükselteç verir. Sarı LED için 2 V varsayarsak akım (5 − 2) V / 1 kΩ = 3 mA olur.¦**LED L** is not connected to D13 directly but through an amplifier, which supplies the current in place of the pin. If we assume 2 V for the yellow LED, that current is (5 − 2) V / 1 kΩ = 3 mA.»
+:::end
+
+:::deep «Bir programı yüklemek kaç saniye sürer?¦How many seconds does an upload take?»
+«Çipin içinde küçük bir **önyükleyici** durur. Yeni programı seri hattan alır ve Flash'a **sayfa sayfa** yazar; ATmega328P'de bir sayfa 128 bayttır. Uno'da hat 115200 baud ile çalışır; bir bayt 10 bitlik yer tutar, yani 86,8 µs sürer. Önyükleyicinin kaynak kodundan bir sayfanın masrafı sayılabilir:¦A small **boot loader** sits in the chip. It takes the new program from the serial line and writes it to Flash **page by page**; on the ATmega328P a page has 128 bytes. The line of the Uno runs at 115200 baud; one byte takes the room of 10 bits, or 86.8 µs. The cost of a page can be counted in the source code of the boot loader:»
+
+| «İş¦Job» | «Hattaki bayt¦Bytes on the line» | «Süre¦Time» |
+|---|
+| «adresi söyle¦send the address» | 4 + 2 | «0,5 ms¦0.5 ms» |
+| «128 baytı gönder¦send 128 bytes» | 133 + 2 | «11,7 ms¦11.7 ms» |
+| «sayfayı yaz¦write the page» | – | «3,7–4,5 ms¦3.7–4.5 ms» |
+| «geri oku ve karşılaştır¦read back and compare» | 9 + 132 | «12,2 ms¦12.2 ms» |
+
+:::math
+«bir sayfa ≈ 0,5 + 11,7 + 4,5 + 12,2 ≈ 29 ms¦one page ≈ 0.5 + 11.7 + 4.5 + 12.2 ≈ 29 ms»
+«2000 baytlık program: 2000 / 128 = 15,6 → 16 sayfa → 0,46 s¦a program of 2000 bytes: 2000 / 128 = 15.6 → 16 pages → 0.46 s»
+«dolu Flash: 32 256 / 128 = 252 sayfa → 7,3 s¦a full Flash: 32,256 / 128 = 252 pages → 7.3 s»
+:::
+
+«Bu bir **alt sınırdır**: reset, ilk selamlaşma ve USB'nin kendi gecikmesi üstüne eklenir. Sayfanın silinmesi hesapta yoktur, çünkü önyükleyici eski sayfayı yeni baytlar gelirken siler. Yalnız son 28 sayfayı baytlar geldikten sonra siler; dolu Flash'ta bu 28 × 4,5 ms = 0,13 s'ye kadar ekler. Son 512 bayt programa kapalıdır; önyükleyicinin kendisi oradadır (32 768 − 512 = 32 256).¦This is a **lower limit**: the reset, the first greeting and the delay of USB itself come on top. Erasing does not appear in the sum, because the boot loader erases the old page while the new bytes arrive. Only the last 28 pages are erased after their bytes have come; with a full Flash this adds up to 28 × 4.5 ms = 0.13 s. The last 512 bytes are closed to your program; the boot loader itself lives there (32,768 − 512 = 32,256).»
+
+«Flash yıpranır da: veri sayfası bir sayfa için **en az 10 000** silme ve yazma sözü verir. Günde 50 yükleme yapsan 10 000 / 50 = 200 gün eder. Bu bir ömür sonu değil, sözün bittiği yerdir; yine de deneme için simülatörü kullanmanın bir nedeni daha olur.¦Flash also wears out: the data sheet promises **at least 10,000** cycles of erasing and writing for a page. With 50 uploads a day that is 10,000 / 50 = 200 days. This is not the end of its life but the end of the promise; still, it is one more reason to try things in the simulator.»
+:::end
+
+:::deep «Karta kendini tanıttır¦Let the board introduce itself»
+«Programlama dersi bir sonraki derste başlıyor; burada yalnız `Çalıştır`'a basıp oku. Her AVR çipinde üç baytlık bir **imza** vardır. ATmega328P'ninki 1E 95 0F'dir. Veri sayfasındaki tabloya bakınca düzen görünür: ilk bayt bütün ailede aynıdır, ikincisi Flash boyuyla değişir (4 KB'ta 92, 32 KB'ta 95), üçüncüsü modeli ayırır.¦Programming starts in the next lesson; here you only press `Run` and read. Every AVR chip has a **signature** of three bytes. For the ATmega328P it is 1E 95 0F. The table in the data sheet shows the pattern: the first byte is the same in the whole family, the second changes with the size of the Flash (92 for 4 KB, 95 for 32 KB), the third tells the models apart.»
+
+:::run
+void show(const char *what, unsigned long value) {
+  Serial.print(what);
+  Serial.println(value);
+}
+
+void setup() {
+  Serial.begin(9600);
+  Serial.print("«imza: ¦signature: »");
+  Serial.print(SIGNATURE_0, HEX); Serial.print(' ');
+  Serial.print(SIGNATURE_1, HEX); Serial.print(' ');
+  Serial.println(SIGNATURE_2, HEX);
+  show("«saat (Hz): ¦clock (Hz): »", F_CPU);
+  show("«Flash (bayt): ¦Flash (bytes): »", FLASHEND + 1UL);
+  show("«RAM (bayt): ¦RAM (bytes): »", RAMEND - RAMSTART + 1UL);
+  show("«EEPROM (bayt): ¦EEPROM (bytes): »", E2END + 1UL);
+  show("«saatin bir adimi (ns): ¦one beat of the clock (ns): »", 1000000000UL / F_CPU);
+}
+
+void loop() {
+}
+:::
+
+- «Son satır 62 yazar, doğrusu 62,5'tir: [tam sayı bölmesi](lesson:02-02-arithmetic) küsuratı atar.¦The last line says 62, the exact value is 62.5: [integer division](lesson:02-02-arithmetic) drops the fraction.»
+- «İmzadaki 0F ekranda F görünür, çünkü `print` baştaki sıfırı yazmaz.¦The 0F of the signature appears as F, because `print` does not write a leading zero.»
+- «Bu sayıları program **çipten okumaz**; derleyici, seçtiğin karta göre içine yazar. Yanlış kart seçersen program da yanlış tanıtır. Yükleme programı da imzayı sorar ve seçtiğin kartınkiyle karşılaştırır; tutmazsa yazmayı reddeder.¦The program does **not read these numbers from the chip**; the compiler puts them in according to the board you selected. With the wrong board selected the introduction is wrong too. The upload program also asks for the signature and compares it with the board you selected; if they differ it refuses to write.»
+- «**EEPROM** üçüncü bellektir: elektriksiz de saklar ve program çalışırken değişebilir. Ayrıntısı [bellek haritası](lesson:06-03-memory-map) dersindedir.¦**EEPROM** is the third memory: it keeps its content without power and can be changed while the program runs. Details are in the lesson on the [memory map](lesson:06-03-memory-map).»
+:::end
+
+:::deep «Alıştırmalar ve yanıtları¦Exercises and answers»
+«**Orta.** Bir kart her dakika sıcaklığı ölçüp 2 baytlık bir sayı olarak RAM'e koyuyor. Program değişkenleri için 214 bayt tutuyor; yığın (geçici değişkenlerin yeri) için de 500 bayt boş bırakmak istiyorsun. Kaç saat sonra yer kalmaz? Elektrik kesilirse ne olur?¦**Middle.** A board measures the temperature every minute and puts it into RAM as a number of 2 bytes. The program takes 214 bytes for its variables, and you want to leave 500 bytes free for the stack (the place of short-lived variables). After how many hours is there no room left? And what happens in a power cut?»
+
+:::math
+«(2048 − 214 − 500) / 2 = 667 ölçüm = 667 dakika ≈ 11,1 saat¦(2048 − 214 − 500) / 2 = 667 readings = 667 minutes ≈ 11.1 hours»
+:::
+
+«Elektrik kesilince hepsi silinir, çünkü RAM'dedir. Çözüm: daha seyrek kaydetmek ya da [kalıcı belleğe](lesson:06-10-storage) yazmak.¦In a power cut all of it is lost, because it is in RAM. The cure: store less often, or write to a [lasting memory](lesson:06-10-storage).»
+
+«**Zor.** 10 000 baytlık bir programı bir kez 115200, bir kez 57600 baud ile yüklüyorsun. Süreleri hesapla. Hız yarıya inince süre neden tam iki katına çıkmıyor?¦**Hard.** You upload a program of 10,000 bytes, once at 115200 and once at 57600 baud. Work out both times. Why does half the speed not mean exactly twice the time?»
+
+:::math
+«10 000 / 128 = 78,1 → 79 sayfa¦10,000 / 128 = 78.1 → 79 pages»
+«115200:  79 × (24,5 + 4,5) ms = 2,3 s¦115200:  79 × (24.5 + 4.5) ms = 2.3 s»
+«57600:  79 × (49,0 + 4,5) ms = 4,2 s¦57600:  79 × (49.0 + 4.5) ms = 4.2 s»
+:::
+
+«Yalnız kablodaki süre ikiye katlanır (24,5 → 49,0 ms). Flash'ın yazılması (4,5 ms) hattın hızını bilmez. Bir işi hızlandırırken önce en uzun parçayı bulmak gerekir; burada bu parça hattır: 24,5 / 29,0 = %84.¦Only the time on the cable doubles (24.5 → 49.0 ms). Writing the Flash (4.5 ms) knows nothing of the speed of the line. Whoever wants to make a job faster looks for its longest part first; here that is the line: 24.5 / 29.0 = 84%.»
+:::end
+
+:::sources
+- Microchip, *ATmega48A/PA/88A/PA/168A/PA/328/P Data Sheet*, DS40002061B, «bölüm 7.1 (Harvard düzeni), 8.2 ve 8.3 (Flash ve ömrü, RAM), Tablo 27-6 (sayfa yazma süresi), 28.3 ve 28.5 (imza, sayfa boyu), 29.3 (saat hızı)¦sections 7.1 (Harvard layout), 8.2 and 8.3 (Flash and its endurance, RAM), Table 27-6 (time to write a page), 28.3 and 28.5 (signature, page size), 29.3 (clock speed)» <https://ww1.microchip.com/downloads/en/DeviceDoc/ATmega48A-PA-88A-PA-168A-PA-328-P-DS-DS40002061B.pdf>
+- Raspberry Pi, *RP2040 Datasheet*, «bölüm 1 ve 1.2 (çekirdek, saat, RAM, Flash)¦chapter 1 and section 1.2 (cores, clock, RAM, Flash)» <https://datasheets.raspberrypi.com/rp2040/rp2040-datasheet.pdf>
+- Arduino, *UNO-TH Rev3e Schematic*, «ATmega16U2, RN4, C5, U5B, rezonatör¦ATmega16U2, RN4, C5, U5B, resonator» <https://docs.arduino.cc/resources/schematics/A000066-schematics.pdf>
+- Arduino, *ArduinoCore-avr 1.8.8*, optiboot.c («STK_PROG_PAGE, STK_READ_PAGE¦STK_PROG_PAGE, STK_READ_PAGE»), boards.txt <https://github.com/arduino/ArduinoCore-avr/blob/master/bootloaders/optiboot/optiboot.c>
+- AVRDUDE, *User Manual* 8.0, «seçenek -F (imza denetimi)¦option -F (signature check)» <https://avrdudes.github.io/avrdude/8.0/avrdude_4.html>
+:::

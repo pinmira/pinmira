@@ -1,0 +1,378 @@
+track: control
+title: «Enkoder: ne kadar döndü, hangi yöne?¦Encoder: how far did it turn, and which way?»
+goal: «İki sinyalden konumu ve yönü bulan programı yazabilir, hızı ne zaman nasıl ölçeceğini seçebilirsin.¦You can write a program that finds position and direction from two signals and choose how to measure speed.»
+minutes: 15
+words: «Enkoder¦Encoder» = «Dönmeyi açılıp kapanan sinyale çeviren parça¦A part that turns rotation into signals that go on and off»; «Kanal¦Channel» = «Enkoderin iki sinyalinden biri: A ya da B¦One of the two signals of the encoder: A or B»; «Çözünürlük¦Resolution» = «Ayırt edebildiği en küçük dönme¦The smallest turn it can tell apart»
+---
+«Gözünü kapat ve yürü. Kaç adım attığını sayarsan nerede olduğunu bilirsin, ama yalnız **hangi yöne** yürüdüğünü de biliyorsan. Motorun ucuna takılan enkoder de bunu yapar: kenarında delikler olan bir disk döner, ışık deliklerden geçip kesilir ve program sayar.¦Close your eyes and walk. If you count your steps you know where you are, but only if you also know **which way** you walked. An encoder on the shaft of a motor does the same: a disk with slots turns, light passes and is blocked, and the program counts.»
+
+## «Neden iki göz var?¦Why two eyes?»
+«Tek göz yalnız “bir delik geçti” der; sağa mı sola mı geçtiğini bilemez. Bu yüzden iki göz konur; aralarındaki kayma, bir delikten ötekine olan uzaklığın **dörtte biridir**. Disk ileri dönerse önce A, geri dönerse önce B açılır.¦One eye can only say “a slot went by”; it cannot tell whether it went left or right. So there are two eyes, shifted by **a quarter of the distance** from one slot to the next. When the disk turns forward, A opens first; when it turns back, B opens first.»
+
+:::svg
+<svg viewBox="0 0 760 240"><text x="205" y="24" text-anchor="middle" fill="var(--ink)" font-size="15" font-weight="600">«ileri: A önce açılır¦forward: A goes first»</text><text x="78.1" y="205" text-anchor="middle" fill="var(--ink)" font-size="14">00</text><rect x="96.2" y="40" width="36.2" height="172" rx="0" fill="var(--side)"/><text x="114.4" y="205" text-anchor="middle" fill="var(--ink)" font-size="14">10</text><text x="150.6" y="205" text-anchor="middle" fill="var(--ink)" font-size="14">11</text><rect x="168.8" y="40" width="36.2" height="172" rx="0" fill="var(--side)"/><text x="186.9" y="205" text-anchor="middle" fill="var(--ink)" font-size="14">01</text><text x="223.1" y="205" text-anchor="middle" fill="var(--ink)" font-size="14">00</text><rect x="241.2" y="40" width="36.2" height="172" rx="0" fill="var(--side)"/><text x="259.4" y="205" text-anchor="middle" fill="var(--ink)" font-size="14">10</text><text x="295.6" y="205" text-anchor="middle" fill="var(--ink)" font-size="14">11</text><rect x="313.8" y="40" width="36.2" height="172" rx="0" fill="var(--side)"/><text x="331.9" y="205" text-anchor="middle" fill="var(--ink)" font-size="14">01</text><path d="M60 95 60 95 96.2 95 96.2 57 132.5 57 132.5 57 168.8 57 168.8 95 205 95 205 95 241.2 95 241.2 57 277.5 57 277.5 57 313.8 57 313.8 95 350 95" stroke="var(--accent)" stroke-width="3" fill="none" stroke-linejoin="round"/><path d="M60 165 60 165 96.2 165 96.2 165 132.5 165 132.5 127 168.8 127 168.8 127 205 127 205 165 241.2 165 241.2 165 277.5 165 277.5 127 313.8 127 313.8 127 350 127" stroke="var(--good)" stroke-width="3" fill="none" stroke-linejoin="round"/><text x="48" y="82" text-anchor="end" fill="var(--ink)" font-size="15" font-weight="600">A</text><text x="48" y="152" text-anchor="end" fill="var(--ink)" font-size="15" font-weight="600">B</text><text x="580" y="24" text-anchor="middle" fill="var(--ink)" font-size="15" font-weight="600">«geri: B önce açılır¦backward: B goes first»</text><text x="453.1" y="205" text-anchor="middle" fill="var(--ink)" font-size="14">00</text><rect x="471.2" y="40" width="36.2" height="172" rx="0" fill="var(--side)"/><text x="489.4" y="205" text-anchor="middle" fill="var(--ink)" font-size="14">01</text><text x="525.6" y="205" text-anchor="middle" fill="var(--ink)" font-size="14">11</text><rect x="543.8" y="40" width="36.2" height="172" rx="0" fill="var(--side)"/><text x="561.9" y="205" text-anchor="middle" fill="var(--ink)" font-size="14">10</text><text x="598.1" y="205" text-anchor="middle" fill="var(--ink)" font-size="14">00</text><rect x="616.2" y="40" width="36.2" height="172" rx="0" fill="var(--side)"/><text x="634.4" y="205" text-anchor="middle" fill="var(--ink)" font-size="14">01</text><text x="670.6" y="205" text-anchor="middle" fill="var(--ink)" font-size="14">11</text><rect x="688.8" y="40" width="36.2" height="172" rx="0" fill="var(--side)"/><text x="706.9" y="205" text-anchor="middle" fill="var(--ink)" font-size="14">10</text><path d="M435 95 435 95 471.2 95 471.2 95 507.5 95 507.5 57 543.8 57 543.8 57 580 57 580 95 616.2 95 616.2 95 652.5 95 652.5 57 688.8 57 688.8 57 725 57" stroke="var(--accent)" stroke-width="3" fill="none" stroke-linejoin="round"/><path d="M435 165 435 165 471.2 165 471.2 127 507.5 127 507.5 127 543.8 127 543.8 165 580 165 580 165 616.2 165 616.2 127 652.5 127 652.5 127 688.8 127 688.8 165 725 165" stroke="var(--live)" stroke-width="3" fill="none" stroke-linejoin="round"/><text x="423" y="82" text-anchor="end" fill="var(--ink)" font-size="15" font-weight="600">A</text><text x="423" y="152" text-anchor="end" fill="var(--ink)" font-size="15" font-weight="600">B</text><text x="380" y="235" text-anchor="middle" fill="var(--dim)" font-size="13">«alttaki sayılar: A ve B yan yana okununca (A solda)¦numbers below: A and B read side by side (A on the left)»</text></svg>
+:::
+
+«A ve B'yi yan yana oku: ileri dönerken sıra hep `00 → 10 → 11 → 01`'dir. Geri dönerken aynı sıra tersten gelir. Programın yapacağı tek iş, eski okuma ile yeni okumayı karşılaştırmaktır.¦Read A and B side by side: turning forward, the order is always `00 → 10 → 11 → 01`. Turning back, the same order comes in reverse. All the program has to do is to compare the old reading with the new one.»
+
+## «Dene¦Try it»
+«Elinde enkoder olmadığı için program diski de taklit eder: **D8** ve **D9** lambaları A ve B'dir. **A0** ortadayken disk durur, sağa çekince ileri, sola çekince geri döner.¦You have no encoder here, so the program also imitates the disk: the lamps **D8** and **D9** are A and B. With **A0** in the middle the disk stands still; to the right it turns forward, to the left backward.»
+
+:::run A0
+const int A = 8, B = 9;
+const int «disk¦disk»[4] = {0b00, 0b10, 0b11, 0b01};   // «ileri dönüşün sırası¦the order when turning forward»
+
+// «Satır: eski okuma, sütun: yeni okuma. Sonuç: +1, -1, 0 ya da 2 = olamaz.¦Row: old reading, column: new reading. Result: +1, -1, 0 or 2 = impossible.»
+const int8_t «tablo¦table»[4][4] = {
+  // «yeni:¦now:» 00  01  10  11
+  {  0, -1, +1,  2 },   // «eski¦old» 00
+  { +1,  0,  2, -1 },   // «eski¦old» 01
+  { -1,  2,  0, +1 },   // «eski¦old» 10
+  {  2, +1, -1,  0 },   // «eski¦old» 11
+};
+unsigned int «adim¦step» = 0;
+int «eski¦old» = 0;
+long «konum¦position» = 0;
+
+void setup() {
+  Serial.begin(9600);
+  pinMode(A, OUTPUT);
+  pinMode(B, OUTPUT);
+}
+
+void loop() {
+  // «Diskin taklidi: her turda en çok bir çeyrek ilerler.¦The imitated disk: moves by a quarter at most per turn.»
+  int «hiz¦speed» = analogRead(A0) / 100 - 5;            // «-5 ... 5¦-5 ... 5»
+  if («hiz¦speed» > 0) «adim¦step»++;
+  if («hiz¦speed» < 0) «adim¦step»--;
+  digitalWrite(A, «disk¦disk»[«adim¦step» % 4] >> 1);
+  digitalWrite(B, «disk¦disk»[«adim¦step» % 4] & 1);
+
+  // «Asıl iş: oku, karşılaştır, say.¦The real work: read, compare, count.»
+  int «yeni¦now» = digitalRead(A) << 1 | digitalRead(B);
+  int8_t «degisim¦change» = «tablo¦table»[«eski¦old»][«yeni¦now»];
+  «eski¦old» = «yeni¦now»;
+  if («degisim¦change» == 2) Serial.println("«gecis kacti!¦missed a change!»");
+  else «konum¦position» += «degisim¦change»;
+
+  Serial.print("A=");       Serial.print(digitalRead(A));
+  Serial.print(" B=");      Serial.print(digitalRead(B));
+  Serial.print("  «konum¦position» "); Serial.print(«konum¦position»);
+  Serial.println(«degisim¦change» > 0 ? "  «ileri¦forward»" : «degisim¦change» < 0 ? "  «geri¦back»" : "  «duruyor¦standing»");
+  delay(«hiz¦speed» == 0 ? 300 : 500 / abs(«hiz¦speed»));
+}
+:::
+
+«Bir delik geçerken sinyaller dört kez değişir. Yani 100 delikli bir disk turda 400 sayı verir.¦While one slot passes, the signals change four times. So a disk with 100 slots gives 400 counts per turn.»
+
+:::note
+«Mekanik döner düğmelerin içinde de aynı iki sinyal vardır, ama kontaklar metal olduğu için [sıçrar](lesson:04-02-debounce). Yukarıdaki tablo buna dayanıklıdır: ileri geri sıçrama +1 ve −1 olarak birbirini götürür.¦Rotary knobs contain the same two signals, but their metal contacts [bounce](lesson:04-02-debounce). The table above stands this well: bouncing back and forth gives +1 and −1, which cancel.»
+:::
+
+:::task
+«Diskin 20 deliği olduğunu düşün (turda 80 sayı). Programa konumu derece olarak da yazdır.¦Imagine the disk has 20 slots (80 counts per turn). Let the program print the position in degrees as well.»
+:::
+
+## «Sık yapılan hatalar¦Common mistakes»
+
+| «Ne görürsün?¦What you see» | «Neden?¦Why?» | «Çare¦Cure» |
+|---|
+| «konum artarken birden −32 768 oluyor¦the position rises and suddenly becomes −32,768» | «konum `int` ile tutuluyor; Uno'da 32 767'den sonrası yok (turda 2400 sayımla 13,7 tur)¦the position is an `int`; on the Uno it ends at 32,767 (13.7 turns with 2400 counts each)» | «`long` kullan¦use `long`» |
+| «motor ileri dönüyor, sayı azalıyor¦the motor runs forward, the number goes down» | «A ile B yer değiştirmiş¦A and B are swapped» | «iki teli değiştir ya da sayıyı eksiyle çarp¦swap the two wires or change the sign» |
+| «disk duruyor, sayı kendi kendine oynuyor¦the disk stands still, the number moves by itself» | «sinyal uçları boşta; gürültü okunuyor¦the signal wires are floating and pick up noise» | «`INPUT_PULLUP`, kısa ve bükülü kablo¦`INPUT_PULLUP`, short twisted wires» |
+| «hızlanınca konum geri kalıyor¦at speed the position falls behind» | «program geçişleri kaçırıyor; `loop` içindeki `Serial.print` ya da `delay` yeter¦the program misses changes; a `Serial.print` or `delay` in `loop` is enough» | «[kesmeyle](lesson:04-04-interrupts) say¦count in an [interrupt](lesson:04-04-interrupts)» |
+
+:::quiz «Eski okuma 00, yeni okuma 11. Bu ne demektir?¦The old reading was 00, the new one is 11. What does that mean?»
+- [ ] «İki adım ileri gitti.¦It moved two steps forward.» => «Yönü bilemezsin: iki adım ileri de iki adım geri de 00'dan 11'e götürür.¦You cannot know the direction: two steps forward and two steps back both lead from 00 to 11.»
+- [x] «Arada bir geçiş kaçtı; program yavaş kaldı.¦A change in between was missed; the program was too slow.» => «Doğru. İki sinyal aynı anda değişemez. Konum artık şüphelidir.¦Right. The two signals cannot change at the same time. The position is now in doubt.»
+- [ ] «Enkoder ters bağlanmış.¦The encoder is connected the wrong way round.» => «Ters bağlarsan yalnız yön ters sayılır, sıra yine teker teker ilerler.¦Then only the direction is counted in reverse; the order still goes one by one.»
+:::
+
+:::quiz «Elektrik gidip geldi. Artımlı enkoderli motor nerede olduğunu bilir mi?¦The power went off and came back. Does a motor with an incremental encoder know where it is?»
+- [ ] «Evet, enkoder konumu saklar.¦Yes, the encoder stores the position.» => «Artımlı enkoder yalnız değişimi bildirir; sayıyı tutan programdı ve silindi.¦An incremental encoder only reports changes; the program kept the count, and that is gone.»
+- [x] «Hayır, önce bir başlangıç noktası bulması gerekir.¦No, it must first find a starting point.» => «Evet. Uç anahtarına ya da turda bir gelen indeks sinyaline gider.¦Yes. It drives to an end switch or to the index signal that comes once per turn.»
+- [ ] «Yalnız motor dönmediyse bilir.¦Only if the motor did not turn.» => «Dönmemiş olsa bile sayı RAM'deydi ve silindi.¦Even if it did not turn, the count was in RAM and has been lost.»
+:::
+
+## «Kısaca¦In short»
+- «Tek göz sayar, iki göz yönü de bilir.¦One eye counts, two eyes also know the direction.»
+- «Eski ve yeni okumayı karşılaştır: +1, −1, 0 ya da “kaçtı”.¦Compare the old and the new reading: +1, −1, 0 or “missed”.»
+- «Artımlı enkoder yalnız değişimi söyler; açılışta sıfır noktası aranır.¦An incremental encoder only reports changes; after power-on you look for the zero point.»
+- «Sayı ne kadar döndüğünü, sayının artış hızı ne hızla döndüğünü söyler.¦The count tells how far it turned; how fast the count grows tells the speed.»
+
+:::deep «Dörtlü çözme, çözünürlük ve kaçırma sınırı¦Quadrature decoding, resolution and the limit for missing counts»
+:::svg
+<svg viewBox="0 0 760 265"><path d="M286 51 468 51" stroke="var(--good)" stroke-width="2.5" fill="none" stroke-linejoin="round"/><path d="M474 51L465 55.5L465 46.5Z" fill="var(--good)"/><path d="M474 69 292 69" stroke="var(--live)" stroke-width="2.5" fill="none" stroke-linejoin="round"/><path d="M286 69L295 64.5L295 73.5Z" fill="var(--live)"/><path d="M519 94 519 160" stroke="var(--good)" stroke-width="2.5" fill="none" stroke-linejoin="round"/><path d="M519 166L514.5 157L523.5 157Z" fill="var(--good)"/><path d="M501 166 501 100" stroke="var(--live)" stroke-width="2.5" fill="none" stroke-linejoin="round"/><path d="M501 94L505.5 103L496.5 103Z" fill="var(--live)"/><path d="M474 209 292 209" stroke="var(--good)" stroke-width="2.5" fill="none" stroke-linejoin="round"/><path d="M286 209L295 204.5L295 213.5Z" fill="var(--good)"/><path d="M286 191 468 191" stroke="var(--live)" stroke-width="2.5" fill="none" stroke-linejoin="round"/><path d="M474 191L465 195.5L465 186.5Z" fill="var(--live)"/><path d="M241 166 241 100" stroke="var(--good)" stroke-width="2.5" fill="none" stroke-linejoin="round"/><path d="M241 94L245.5 103L236.5 103Z" fill="var(--good)"/><path d="M259 94 259 160" stroke="var(--live)" stroke-width="2.5" fill="none" stroke-linejoin="round"/><path d="M259 166L254.5 157L263.5 157Z" fill="var(--live)"/><path d="M275 82 485 178" stroke="var(--bad)" stroke-width="2" fill="none" stroke-linejoin="round" stroke-dasharray="6 6"/><path d="M485 82 275 178" stroke="var(--bad)" stroke-width="2" fill="none" stroke-linejoin="round" stroke-dasharray="6 6"/><circle cx="250" cy="60" r="28" fill="var(--on)" stroke="var(--accent)" stroke-width="2"/><text x="250" y="66" text-anchor="middle" fill="var(--ink)" font-size="17" font-weight="600">00</text><circle cx="510" cy="60" r="28" fill="var(--on)" stroke="var(--accent)" stroke-width="2"/><text x="510" y="66" text-anchor="middle" fill="var(--ink)" font-size="17" font-weight="600">10</text><circle cx="510" cy="200" r="28" fill="var(--on)" stroke="var(--accent)" stroke-width="2"/><text x="510" y="206" text-anchor="middle" fill="var(--ink)" font-size="17" font-weight="600">11</text><circle cx="250" cy="200" r="28" fill="var(--on)" stroke="var(--accent)" stroke-width="2"/><text x="250" y="206" text-anchor="middle" fill="var(--ink)" font-size="17" font-weight="600">01</text><text x="565" y="66" text-anchor="start" fill="var(--good)" font-size="14">«yeşil: +1 (ileri)¦green: +1 (forward)»</text><text x="565" y="92" text-anchor="start" fill="var(--ink)" font-size="14">«sarı: −1 (geri)¦yellow: −1 (back)»</text><text x="565" y="194" text-anchor="start" fill="var(--bad)" font-size="14">«kırmızı: olamaz,¦red: impossible,»</text><text x="565" y="213" text-anchor="start" fill="var(--bad)" font-size="14">«bir geçiş kaçtı¦a change was missed»</text><text x="195" y="250" text-anchor="middle" fill="var(--dim)" font-size="13">«çemberde AB durumu¦AB state in the circles»</text></svg>
+:::
+
+«A ve B birlikte iki bitlik bir **Gray kodu** oluşturur: komşu durumlar arasında hep tek bit değişir. Bu yüzden okuma tam geçiş anına denk gelse bile hata en çok bir sayımdır.¦Together A and B form a two-bit **Gray code**: between neighbouring states only one bit changes. So even if the reading falls right on a change, the error is one count at most.»
+
+:::math
+«çözünürlük = 360° / (4 · N)          N = 600 çizgi  →  2400 sayım/tur  →  0,15°¦resolution = 360° / (4 · N)          N = 600 lines  →  2400 counts/turn  →  0.15°»
+«çevresi 204 mm olan tekerlekte:   204 / 2400 = 0,085 mm¦on a wheel of 204 mm circumference:   204 / 2400 = 0.085 mm»
+«geçiş hızı = 4 · N · n/60         3000 dev/dk  →  120 000 geçiş/s  →  16 MHz'te geçiş başına 133 saat¦rate of changes = 4 · N · n/60     3000 rpm  →  120,000 changes/s  →  133 clocks per change at 16 MHz»
+:::
+
+«ATmega328P'de kesmeye giriş en az 4, vektörden atlama 3, dönüş 4 saattir; yazmaçları saklamak ve tabloyu okumak bunun üstüne eklenir. Yani 120 000 geçiş/s çipin bütün zamanını yer, o bile yetmez: aşağıdaki programda geçiş başına benzeticide 148 saat (9,3 µs) ölçtük. Hızlı enkoder için donanım sayıcısı olan bir çip seçilir (STM32F103 zamanlayıcılarının enkoder girişi, ESP32'nin PCNT darbe sayıcısı).¦On the ATmega328P, entering an interrupt takes at least 4 clocks, the jump from the vector 3 and the return 4; saving registers and reading the table come on top. So 120,000 changes/s would eat all the time of the chip and more: with the program below we measured 148 clocks (9.3 µs) per change in the simulator. For a fast encoder you choose a chip with a hardware counter (encoder input of the STM32F103 timers, the PCNT pulse counter of the ESP32).»
+
+«**Sıfırı bulmak.** Artımlı enkoder açılışta yerini bilmez; makine bir uç anahtarına gider. Hızlı gidip durmak kaba bir sıfır verir, bu yüzden üç adımda yapılır: hızlı yaklaş, biraz geri çekil, **yavaşça** yeniden değ. Hata, hız ile bakma aralığının çarpımıdır:¦**Finding zero.** After power-on an incremental encoder does not know its place; the machine drives to an end switch. Driving fast and stopping gives a rough zero, so it is done in three steps: approach fast, back off a little, touch again **slowly**. The error is the speed times the interval between two looks:»
+
+:::math
+«100 mm/s, 10 ms'de bir bakış:   100 · 0,01 = 1 mm¦100 mm/s, a look every 10 ms:   100 · 0.01 = 1 mm»
+«2 mm/s, 10 ms'de bir bakış:       2 · 0,01 = 0,02 mm¦2 mm/s, a look every 10 ms:       2 · 0.01 = 0.02 mm»
+:::
+
+«Daha ince sıfır için enkoderin turda bir kez gelen üçüncü sinyali (indeks, Z) kullanılır: önce anahtar bulunur, sonra ondan sonraki ilk indeks sıfır sayılır. Anahtarın küçük oynaması artık sonucu değiştirmez.¦For a finer zero the third signal of the encoder is used, which comes once per turn (index, Z): first find the switch, then take the first index after it as zero. Small shifts of the switch no longer change the result.»
+
+«Aşağıdaki program konumu **kesmede** sayar. Uno'da D2 ve D3 çıkış yapılınca da kendi kesmelerini tetikler; bu özellik burada kablosuz sınama için kullanılıyor.¦The program below counts in an **interrupt**. On the Uno, D2 and D3 trigger their own interrupts even when they are outputs; here this is used to test without wires.»
+
+:::run
+volatile long «konum¦position» = 0;
+volatile unsigned int «kacan¦missed» = 0;
+volatile uint8_t «eski¦old» = 0;
+
+void «say¦count»() {
+  uint8_t «yeni¦now» = PIND >> 2 & 3;                 // «D2 = bit 0, D3 = bit 1: tek okumada ikisi¦D2 = bit 0, D3 = bit 1: both in one read»
+  uint8_t x = «eski¦old» ^ «yeni¦now»;
+  if (x == 3) «kacan¦missed»++;
+  else if (x) «konum¦position» += ((«eski¦old» >> 1 ^ «yeni¦now») & 1) ? 1 : -1;
+  «eski¦old» = «yeni¦now»;
+}
+
+void setup() {
+  Serial.begin(9600);
+  pinMode(2, OUTPUT);
+  pinMode(3, OUTPUT);
+  attachInterrupt(digitalPinToInterrupt(2), «say¦count», CHANGE);
+  attachInterrupt(digitalPinToInterrupt(3), «say¦count», CHANGE);
+}
+
+void loop() {
+  static const uint8_t «sira¦order»[4] = {0b00, 0b01, 0b11, 0b10};
+  for (int i = 1; i <= 1000; i++) {             // «1000 geçiş ileri¦1000 changes forward»
+    PORTD = (PORTD & 0b11110011) | «sira¦order»[i % 4] << 2;
+    delayMicroseconds(100);
+  }
+  noInterrupts();                               // «2 ve 4 baytlık sayılar yarım okunmasın¦do not read half of a 2- or 4-byte number»
+  long «kopya¦copy» = «konum¦position»;
+  unsigned int «kacanKopya¦missedCopy» = «kacan¦missed»;
+  interrupts();
+  Serial.print("«konum¦position» ");   Serial.print(«kopya¦copy»);
+  Serial.print("  «kacan¦missed» "); Serial.println(«kacanKopya¦missedCopy»);
+  delay(300);
+}
+:::
+:::end
+
+:::deep «Donanım saysın: başka kartlar ve 16 bitlik taşma¦Let the hardware count: other boards and the 16-bit overflow»
+| «Çip¦Chip» | «Kim sayar?¦What counts?» | «İşlemciye yükü¦Load on the processor» |
+|---|
+| ATmega328P (Uno) | «her geçişte bir kesme¦an interrupt per change» | «geçiş başına 148 saat (ölçüldü)¦148 clocks per change (measured)» |
+| STM32F103 | «zamanlayıcının enkoder kipi (`SMS = 011`)¦encoder mode of a timer (`SMS = 011`)» | «sıfır; yalnız okursun¦none; you only read» |
+| ESP32 | «PCNT darbe sayıcısı¦the PCNT pulse counter» | «yalnız sınıra varınca bir kesme¦one interrupt only at the limit» |
+| RP2040 | «[PIO](lesson:11-04-pico) içinde küçük bir program¦a small program in the [PIO](lesson:11-04-pico)» | «yalnız okursun¦you only read» |
+| FPGA | «kendi yazdığın [devre](lesson:11-13-verilog-interfaces)¦a [circuit](lesson:11-13-verilog-interfaces) you write yourself» | «yalnız okursun¦you only read» |
+
+«Donanım sayacı çoğu zaman 16 bittir: 65 535'ten sonra 0 gelir. Konumu ondan güvenle çıkarmanın yolu, **farkı** 16 bitlik işaretli sayı olarak almaktır. Taşma o zaman kendiliğinden doğru çıkar:¦A hardware counter usually has 16 bits: after 65,535 comes 0. The safe way to get the position from it is to take the **difference** as a signed 16-bit number. The overflow then comes out right by itself:»
+
+:::math
+«fark = (int16_t)(yeni − eski)          konum += fark¦change = (int16_t)(now − old)          position += change»
+«örnek:   eski = 65 530, yeni = 4          4 − 65 530 = −65 526   →   16 bitte +10  ✓¦example:   old = 65,530, now = 4          4 − 65,530 = −65,526   →   +10 in 16 bits  ✓»
+«şart:   iki okuma arasında en çok 32 767 geçiş¦condition:   at most 32,767 changes between two readings»
+:::
+
+```
+// ESP32 (Arduino-ESP32 4.0.0)
+#include <driver/pulse_cnt.h>
+const int A = 18, B = 19;
+pcnt_unit_handle_t «birim¦unit»;
+
+void setup() {
+  Serial.begin(115200);
+  pcnt_unit_config_t u = {};
+  u.low_limit = -30000;                        // «donanım sayacı yalnız 16 bittir¦the hardware counter has only 16 bits»
+  u.high_limit = 30000;
+  u.flags.accum_count = 1;                     // «taşmaları sürücü toplar¦the driver adds up the overflows»
+  pcnt_new_unit(&u, &«birim¦unit»);
+  pcnt_glitch_filter_config_t f = {};
+  f.max_glitch_ns = 1000;                      // «1 µs'den kısa darbeyi yok say¦ignore pulses shorter than 1 us»
+  pcnt_unit_set_glitch_filter(«birim¦unit», &f);
+
+  pcnt_chan_config_t c = {};
+  pcnt_channel_handle_t «kanalA¦onA», «kanalB¦onB»;                // «her kanalın kenarı, öteki kanalın düzeyiyle yorumlanır¦the edge of each channel is judged by the level of the other»
+  c.edge_gpio_num = A; c.level_gpio_num = B; pcnt_new_channel(«birim¦unit», &c, &«kanalA¦onA»);
+  c.edge_gpio_num = B; c.level_gpio_num = A; pcnt_new_channel(«birim¦unit», &c, &«kanalB¦onB»);
+  pcnt_channel_set_edge_action(«kanalA¦onA», PCNT_CHANNEL_EDGE_ACTION_INCREASE, PCNT_CHANNEL_EDGE_ACTION_DECREASE);
+  pcnt_channel_set_level_action(«kanalA¦onA», PCNT_CHANNEL_LEVEL_ACTION_INVERSE, PCNT_CHANNEL_LEVEL_ACTION_KEEP);
+  pcnt_channel_set_edge_action(«kanalB¦onB», PCNT_CHANNEL_EDGE_ACTION_INCREASE, PCNT_CHANNEL_EDGE_ACTION_DECREASE);
+  pcnt_channel_set_level_action(«kanalB¦onB», PCNT_CHANNEL_LEVEL_ACTION_KEEP, PCNT_CHANNEL_LEVEL_ACTION_INVERSE);
+
+  pcnt_unit_add_watch_point(«birim¦unit», 30000);      // «sınırlarda haber ver: toplama için gerekli¦report at the limits: needed for adding up»
+  pcnt_unit_add_watch_point(«birim¦unit», -30000);
+  pcnt_unit_enable(«birim¦unit»);
+  pcnt_unit_clear_count(«birim¦unit»);
+  pcnt_unit_start(«birim¦unit»);
+}
+
+void loop() {
+  int «konum¦position» = 0;
+  pcnt_unit_get_count(«birim¦unit», &«konum¦position»);
+  Serial.println(«konum¦position»);
+  delay(100);
+}
+```
+
+«Bu kod ESP32 derleyicisinden hatasız ve uyarısız geçti; elimizde enkoderli bir kart olmadığından çalışırken denenmedi. ESP32'ye giden enkoder sinyali 3,3 V'u geçmemelidir; 5 V'luk enkoderde [gerilim bölücü](lesson:03-05-voltage-divider) kullan.¦This code passed the ESP32 compiler without errors or warnings; no board with an encoder was at hand, so it has not been tried while running. The encoder signal for an ESP32 must not exceed 3.3 V; with a 5 V encoder use a [voltage divider](lesson:03-05-voltage-divider).»
+:::end
+
+:::deep «Hız kestirimi: saymak mı, süre ölçmek mi?¦Estimating speed: count, or measure time?»
+:::svg
+<svg viewBox="0 0 760 275"><text x="30" y="28" text-anchor="start" fill="var(--ink)" font-size="15" font-weight="600">«M yöntemi: sabit sürede kaç geçiş?¦M method: how many changes in a fixed time?»</text><path d="M60 90 700 90" stroke="var(--dim)" stroke-width="1.5" fill="none" stroke-linejoin="round"/><path d="M72 90 72 64" stroke="var(--accent)" stroke-width="2.5" fill="none" stroke-linejoin="round"/><path d="M102 90 102 64" stroke="var(--accent)" stroke-width="2.5" fill="none" stroke-linejoin="round"/><path d="M132 90 132 64" stroke="var(--accent)" stroke-width="2.5" fill="none" stroke-linejoin="round"/><path d="M162 90 162 64" stroke="var(--accent)" stroke-width="2.5" fill="none" stroke-linejoin="round"/><path d="M192 90 192 64" stroke="var(--accent)" stroke-width="2.5" fill="none" stroke-linejoin="round"/><path d="M222 90 222 64" stroke="var(--accent)" stroke-width="2.5" fill="none" stroke-linejoin="round"/><path d="M252 90 252 64" stroke="var(--accent)" stroke-width="2.5" fill="none" stroke-linejoin="round"/><path d="M282 90 282 64" stroke="var(--accent)" stroke-width="2.5" fill="none" stroke-linejoin="round"/><path d="M312 90 312 64" stroke="var(--accent)" stroke-width="2.5" fill="none" stroke-linejoin="round"/><path d="M342 90 342 64" stroke="var(--accent)" stroke-width="2.5" fill="none" stroke-linejoin="round"/><path d="M372 90 372 64" stroke="var(--accent)" stroke-width="2.5" fill="none" stroke-linejoin="round"/><path d="M402 90 402 64" stroke="var(--accent)" stroke-width="2.5" fill="none" stroke-linejoin="round"/><path d="M432 90 432 64" stroke="var(--accent)" stroke-width="2.5" fill="none" stroke-linejoin="round"/><path d="M462 90 462 64" stroke="var(--accent)" stroke-width="2.5" fill="none" stroke-linejoin="round"/><path d="M492 90 492 64" stroke="var(--accent)" stroke-width="2.5" fill="none" stroke-linejoin="round"/><path d="M522 90 522 64" stroke="var(--accent)" stroke-width="2.5" fill="none" stroke-linejoin="round"/><path d="M552 90 552 64" stroke="var(--accent)" stroke-width="2.5" fill="none" stroke-linejoin="round"/><path d="M582 90 582 64" stroke="var(--accent)" stroke-width="2.5" fill="none" stroke-linejoin="round"/><path d="M612 90 612 64" stroke="var(--accent)" stroke-width="2.5" fill="none" stroke-linejoin="round"/><path d="M642 90 642 64" stroke="var(--accent)" stroke-width="2.5" fill="none" stroke-linejoin="round"/><path d="M672 90 672 64" stroke="var(--accent)" stroke-width="2.5" fill="none" stroke-linejoin="round"/><rect x="150" y="50" width="300" height="48" rx="4" fill="none" stroke="var(--good)" stroke-width="2.5" stroke-dasharray="7 5"/><text x="300" y="120" text-anchor="middle" fill="var(--good)" font-size="14">«T süresi: 10 geçiş¦time T: 10 changes»</text><text x="30" y="165" text-anchor="start" fill="var(--ink)" font-size="15" font-weight="600">«T yöntemi: iki geçiş arası kaç saat vuruşu?¦T method: how many clock ticks between two changes?»</text><path d="M60 225 700 225" stroke="var(--dim)" stroke-width="1.5" fill="none" stroke-linejoin="round"/><path d="M150 225 150 199" stroke="var(--accent)" stroke-width="2.5" fill="none" stroke-linejoin="round"/><path d="M470 225 470 199" stroke="var(--accent)" stroke-width="2.5" fill="none" stroke-linejoin="round"/><path d="M160 225 160 217" stroke="var(--live)" stroke-width="1.5" fill="none" stroke-linejoin="round"/><path d="M170 225 170 217" stroke="var(--live)" stroke-width="1.5" fill="none" stroke-linejoin="round"/><path d="M180 225 180 217" stroke="var(--live)" stroke-width="1.5" fill="none" stroke-linejoin="round"/><path d="M190 225 190 217" stroke="var(--live)" stroke-width="1.5" fill="none" stroke-linejoin="round"/><path d="M200 225 200 217" stroke="var(--live)" stroke-width="1.5" fill="none" stroke-linejoin="round"/><path d="M210 225 210 217" stroke="var(--live)" stroke-width="1.5" fill="none" stroke-linejoin="round"/><path d="M220 225 220 217" stroke="var(--live)" stroke-width="1.5" fill="none" stroke-linejoin="round"/><path d="M230 225 230 217" stroke="var(--live)" stroke-width="1.5" fill="none" stroke-linejoin="round"/><path d="M240 225 240 217" stroke="var(--live)" stroke-width="1.5" fill="none" stroke-linejoin="round"/><path d="M250 225 250 217" stroke="var(--live)" stroke-width="1.5" fill="none" stroke-linejoin="round"/><path d="M260 225 260 217" stroke="var(--live)" stroke-width="1.5" fill="none" stroke-linejoin="round"/><path d="M270 225 270 217" stroke="var(--live)" stroke-width="1.5" fill="none" stroke-linejoin="round"/><path d="M280 225 280 217" stroke="var(--live)" stroke-width="1.5" fill="none" stroke-linejoin="round"/><path d="M290 225 290 217" stroke="var(--live)" stroke-width="1.5" fill="none" stroke-linejoin="round"/><path d="M300 225 300 217" stroke="var(--live)" stroke-width="1.5" fill="none" stroke-linejoin="round"/><path d="M310 225 310 217" stroke="var(--live)" stroke-width="1.5" fill="none" stroke-linejoin="round"/><path d="M320 225 320 217" stroke="var(--live)" stroke-width="1.5" fill="none" stroke-linejoin="round"/><path d="M330 225 330 217" stroke="var(--live)" stroke-width="1.5" fill="none" stroke-linejoin="round"/><path d="M340 225 340 217" stroke="var(--live)" stroke-width="1.5" fill="none" stroke-linejoin="round"/><path d="M350 225 350 217" stroke="var(--live)" stroke-width="1.5" fill="none" stroke-linejoin="round"/><path d="M360 225 360 217" stroke="var(--live)" stroke-width="1.5" fill="none" stroke-linejoin="round"/><path d="M370 225 370 217" stroke="var(--live)" stroke-width="1.5" fill="none" stroke-linejoin="round"/><path d="M380 225 380 217" stroke="var(--live)" stroke-width="1.5" fill="none" stroke-linejoin="round"/><path d="M390 225 390 217" stroke="var(--live)" stroke-width="1.5" fill="none" stroke-linejoin="round"/><path d="M400 225 400 217" stroke="var(--live)" stroke-width="1.5" fill="none" stroke-linejoin="round"/><path d="M410 225 410 217" stroke="var(--live)" stroke-width="1.5" fill="none" stroke-linejoin="round"/><path d="M420 225 420 217" stroke="var(--live)" stroke-width="1.5" fill="none" stroke-linejoin="round"/><path d="M430 225 430 217" stroke="var(--live)" stroke-width="1.5" fill="none" stroke-linejoin="round"/><path d="M440 225 440 217" stroke="var(--live)" stroke-width="1.5" fill="none" stroke-linejoin="round"/><path d="M450 225 450 217" stroke="var(--live)" stroke-width="1.5" fill="none" stroke-linejoin="round"/><path d="M460 225 460 217" stroke="var(--live)" stroke-width="1.5" fill="none" stroke-linejoin="round"/><path d="M150 240 464 240" stroke="var(--good)" stroke-width="2" fill="none" stroke-linejoin="round"/><path d="M470 240L461 244.5L461 235.5Z" fill="var(--good)"/><path d="M150 240L159 235.5L159 244.5Z" fill="var(--good)"/><text x="310" y="262" text-anchor="middle" fill="var(--good)" font-size="14">«Δt: 32 vuruş¦Δt: 32 ticks»</text></svg>
+:::
+
+:::math
+«M yöntemi:   v = Δx / T            bağıl hata ≈ 1 / (f·T)¦M method:   v = Δx / T            relative error ≈ 1 / (f·T)»
+«T yöntemi:   v = X / Δt            bağıl hata ≈ f / f_saat¦T method:   v = X / Δt            relative error ≈ f / f_clock»
+«eşit oldukları geçiş hızı:   f = √(f_saat / T)¦equal at the rate:   f = √(f_clock / T)»
+
+«T = 10 ms, f_saat = 250 kHz (Uno'da micros() 4 µs'lik adımlarla ilerler):¦T = 10 ms, f_clock = 250 kHz (micros() on the Uno moves in steps of 4 µs):»
+«f = √(250 000 / 0,01) = 5000 geçiş/s   →   ikisinde de hata %2¦f = √(250,000 / 0.01) = 5000 changes/s   →   an error of 2 % for both»
+«2400 sayımlı enkoderde bu 125 dev/dk'dır¦with 2400 counts per turn this is 125 rpm»
+:::
+
+- «**M (sayma)** hızlıyken iyidir, yavaşken kördür. Bir üretici belgesindeki örnek: 500 çizgi ve saniyede 400 hız hesabı, 12 dev/dk'lık basamak demektir; bunun altında sonuç çoğu zaman sıfır çıkar.¦**M (counting)** is good at high speed and blind at low speed. An example from a manufacturer: 500 lines and 400 speed calculations per second give steps of 12 rpm; below that the result is zero most of the time.»
+- «**T (süre ölçme)** yavaşken iyidir. Motor durursa yeni geçiş gelmez ve sonuç eski hızda kalır; bu yüzden bir zaman aşımı gerekir.¦**T (timing)** is good at low speed. If the motor stops, no new change comes and the result stays at the old speed; so a timeout is needed.»
+- «Geniş hız aralığında yavaşken T, hızlanınca M kullanılır; geçiş noktası yukarıdaki f'dir.¦For a wide range of speeds, T is used when slow and M when fast; the switching point is the f above.»
+- «Hız çevriminde ham M sonucu basamaklıdır ve D terimini çıldırtır. Süzgeç gürültüyü azaltır ama gecikme ekler; bu ödünleşme [gecikme dersinin](lesson:08-08-delay) konusudur.¦In a speed loop the raw M result moves in steps and drives the D term crazy. A filter reduces the noise but adds delay; this trade-off is the subject of [the lesson on delay](lesson:08-08-delay).»
+
+«Aşağıdaki program hızı M yöntemiyle ölçüp bir PI denetleyiciyle tutar. Enkoder bilerek kaba seçildi: turda 80 sayım ve 20 ms'lik ölçümde bir sayım 50 sayım/s eder. **A0** hedef hız, **D2** mile bastıran eldir.¦The program below measures the speed with the M method and holds it with a PI controller. The encoder is coarse on purpose: with 80 counts per turn and a measuring time of 20 ms, one count means 50 counts/s. **A0** is the target speed, **D2** a hand that brakes the shaft.»
+
+:::run A0 D2
+const float «TAM¦FULL» = 800.0;               // «yüksüz motorda %100 gücün hızı (sayım/s)¦speed at 100 % power without load (counts/s)»
+const int «ARA¦STEP_MS» = 20;                    // «ölçüm süresi, ms¦measuring time, ms»
+float «gercekHiz¦realSpeed» = 0, «donus¦turned» = 0;        // «taklit edilen motor¦the imitated motor»
+long «sonKonum¦lastPosition» = 0;
+float «duzgun¦smooth» = 0, «toplam¦sum» = 0;
+int «satir¦lineNo» = 0;
+
+void setup() {
+  Serial.begin(9600);
+  pinMode(2, INPUT_PULLUP);
+  pinMode(9, OUTPUT);
+}
+
+void loop() {
+  float «hedef¦target» = analogRead(A0) * 0.6;                     // «0 ... 614 sayım/s¦0 ... 614 counts/s»
+  bool «yuk¦load» = digitalRead(2) == LOW;
+
+  long «konum¦position» = «donus¦turned»;                                     // «enkoder yalnız tam sayım verir¦the encoder gives whole counts only»
+  float «ham¦raw» = («konum¦position» - «sonKonum¦lastPosition») * 1000.0 / «ARA¦STEP_MS»;          // «M yöntemi¦M method»
+  «sonKonum¦lastPosition» = «konum¦position»;
+  «duzgun¦smooth» += 0.25 * («ham¦raw» - «duzgun¦smooth»);                        // «50'lik basamakları yumuşat¦calm the steps of 50»
+
+  float «hata¦error» = «hedef¦target» - «duzgun¦smooth»;
+  float «istenen¦wanted» = 0.0015 * «hata¦error» + «toplam¦sum»;
+  float «guc¦power» = constrain(«istenen¦wanted», 0.0, 1.0);
+  if («istenen¦wanted» == «guc¦power») «toplam¦sum» += 0.008 * «hata¦error» * «ARA¦STEP_MS» / 1000.0;
+  analogWrite(9, «guc¦power» * 255);
+
+  «gercekHiz¦realSpeed» += («TAM¦FULL» * «guc¦power» - («yuk¦load» ? 250 : 0) - «gercekHiz¦realSpeed») * «ARA¦STEP_MS» / 1000.0 / 0.25;
+  if («gercekHiz¦realSpeed» < 0) «gercekHiz¦realSpeed» = 0;
+  «donus¦turned» += «gercekHiz¦realSpeed» * «ARA¦STEP_MS» / 1000.0;
+
+  if (++«satir¦lineNo» % 8 == 0) {
+    Serial.print(«yuk¦load» ? "«yuk ¦load» " : "«bos ¦free» ");
+    for (int i = 0; i <= 32; i++) Serial.print(i == (int)(«hedef¦target» / 20) ? '|' : i < «duzgun¦smooth» / 20 ? '#' : ' ');
+    Serial.print("«ham ¦raw »");          Serial.print(«ham¦raw», 0);
+    Serial.print("«  duzgun ¦  smooth »"); Serial.print(«duzgun¦smooth», 0);
+    Serial.print("«  guc % ¦  power % »"); Serial.println(«guc¦power» * 100, 0);
+  }
+  delay(«ARA¦STEP_MS»);
+}
+:::
+
+«Ham değer 250, 300, 350 diye atlar; süzgeç bunu denetleyicinin kullanabileceği hâle getirir. El bastırınca hız 40-50 sayım/s düşer, sonra I gücü %38'den %70'e çıkarıp açığı kapatır.¦The raw value jumps between 250, 300 and 350; the filter turns it into something the controller can use. When the hand brakes, the speed drops by 40 to 50 counts/s, then I raises the power from 38 % to 70 % and closes the gap.»
+:::end
+
+:::deep «Mutlak enkoder: Gray kodu neden var?¦The absolute encoder: why Gray code?»
+«Mutlak enkoder “kaç adım döndü” değil **“neredeyim”** der; elektrik gelince bir tur içindeki yerini hemen bilir. Diskinde birden çok halka vardır, her halkayı ayrı bir göz okur. Üç göz 8 yer, 12 göz 4096 yer (0,088°) ayırt eder.¦An absolute encoder does not say “how many steps”, it says **“where am I”**; it knows its place within the turn as soon as the power is on. Its disk has several rings, each read by an eye of its own. Three eyes tell 8 places apart, 12 eyes 4096 places (0.088°).»
+
+:::svg
+<svg viewBox="0 0 760 232"><text x="208" y="24" text-anchor="middle" fill="var(--ink)" font-size="15" font-weight="600">«sıradan ikili sayı¦plain binary»</text><text x="50" y="64" text-anchor="end" fill="var(--dim)" font-size="13">2</text><rect x="60" y="44" width="37" height="30" rx="0" fill="var(--side)" stroke="var(--line)" stroke-width="1"/><rect x="97" y="44" width="37" height="30" rx="0" fill="var(--side)" stroke="var(--line)" stroke-width="1"/><rect x="134" y="44" width="37" height="30" rx="0" fill="var(--side)" stroke="var(--line)" stroke-width="1"/><rect x="171" y="44" width="37" height="30" rx="0" fill="var(--side)" stroke="var(--line)" stroke-width="1"/><rect x="208" y="44" width="37" height="30" rx="0" fill="var(--live)" stroke="var(--line)" stroke-width="1"/><rect x="245" y="44" width="37" height="30" rx="0" fill="var(--live)" stroke="var(--line)" stroke-width="1"/><rect x="282" y="44" width="37" height="30" rx="0" fill="var(--live)" stroke="var(--line)" stroke-width="1"/><rect x="319" y="44" width="37" height="30" rx="0" fill="var(--live)" stroke="var(--line)" stroke-width="1"/><text x="50" y="98" text-anchor="end" fill="var(--dim)" font-size="13">1</text><rect x="60" y="78" width="37" height="30" rx="0" fill="var(--side)" stroke="var(--line)" stroke-width="1"/><rect x="97" y="78" width="37" height="30" rx="0" fill="var(--side)" stroke="var(--line)" stroke-width="1"/><rect x="134" y="78" width="37" height="30" rx="0" fill="var(--live)" stroke="var(--line)" stroke-width="1"/><rect x="171" y="78" width="37" height="30" rx="0" fill="var(--live)" stroke="var(--line)" stroke-width="1"/><rect x="208" y="78" width="37" height="30" rx="0" fill="var(--side)" stroke="var(--line)" stroke-width="1"/><rect x="245" y="78" width="37" height="30" rx="0" fill="var(--side)" stroke="var(--line)" stroke-width="1"/><rect x="282" y="78" width="37" height="30" rx="0" fill="var(--live)" stroke="var(--line)" stroke-width="1"/><rect x="319" y="78" width="37" height="30" rx="0" fill="var(--live)" stroke="var(--line)" stroke-width="1"/><text x="50" y="132" text-anchor="end" fill="var(--dim)" font-size="13">0</text><rect x="60" y="112" width="37" height="30" rx="0" fill="var(--side)" stroke="var(--line)" stroke-width="1"/><rect x="97" y="112" width="37" height="30" rx="0" fill="var(--live)" stroke="var(--line)" stroke-width="1"/><rect x="134" y="112" width="37" height="30" rx="0" fill="var(--side)" stroke="var(--line)" stroke-width="1"/><rect x="171" y="112" width="37" height="30" rx="0" fill="var(--live)" stroke="var(--line)" stroke-width="1"/><rect x="208" y="112" width="37" height="30" rx="0" fill="var(--side)" stroke="var(--line)" stroke-width="1"/><rect x="245" y="112" width="37" height="30" rx="0" fill="var(--live)" stroke="var(--line)" stroke-width="1"/><rect x="282" y="112" width="37" height="30" rx="0" fill="var(--side)" stroke="var(--line)" stroke-width="1"/><rect x="319" y="112" width="37" height="30" rx="0" fill="var(--live)" stroke="var(--line)" stroke-width="1"/><text x="78.5" y="164" text-anchor="middle" fill="var(--dim)" font-size="13">0</text><text x="115.5" y="164" text-anchor="middle" fill="var(--dim)" font-size="13">1</text><text x="152.5" y="164" text-anchor="middle" fill="var(--dim)" font-size="13">2</text><text x="189.5" y="164" text-anchor="middle" fill="var(--dim)" font-size="13">3</text><text x="226.5" y="164" text-anchor="middle" fill="var(--dim)" font-size="13">4</text><text x="263.5" y="164" text-anchor="middle" fill="var(--dim)" font-size="13">5</text><text x="300.5" y="164" text-anchor="middle" fill="var(--dim)" font-size="13">6</text><text x="337.5" y="164" text-anchor="middle" fill="var(--dim)" font-size="13">7</text><path d="M208 38 208 150" stroke="var(--bad)" stroke-width="3" fill="none" stroke-linejoin="round"/><text x="208" y="192" text-anchor="middle" fill="var(--bad)" font-size="14">«3 ile 4 arasında üç göz birden değişir¦between 3 and 4 all three eyes change»</text><text x="580" y="24" text-anchor="middle" fill="var(--ink)" font-size="15" font-weight="600">«Gray kodu¦Gray code»</text><text x="422" y="64" text-anchor="end" fill="var(--dim)" font-size="13">2</text><rect x="432" y="44" width="37" height="30" rx="0" fill="var(--side)" stroke="var(--line)" stroke-width="1"/><rect x="469" y="44" width="37" height="30" rx="0" fill="var(--side)" stroke="var(--line)" stroke-width="1"/><rect x="506" y="44" width="37" height="30" rx="0" fill="var(--side)" stroke="var(--line)" stroke-width="1"/><rect x="543" y="44" width="37" height="30" rx="0" fill="var(--side)" stroke="var(--line)" stroke-width="1"/><rect x="580" y="44" width="37" height="30" rx="0" fill="var(--live)" stroke="var(--line)" stroke-width="1"/><rect x="617" y="44" width="37" height="30" rx="0" fill="var(--live)" stroke="var(--line)" stroke-width="1"/><rect x="654" y="44" width="37" height="30" rx="0" fill="var(--live)" stroke="var(--line)" stroke-width="1"/><rect x="691" y="44" width="37" height="30" rx="0" fill="var(--live)" stroke="var(--line)" stroke-width="1"/><text x="422" y="98" text-anchor="end" fill="var(--dim)" font-size="13">1</text><rect x="432" y="78" width="37" height="30" rx="0" fill="var(--side)" stroke="var(--line)" stroke-width="1"/><rect x="469" y="78" width="37" height="30" rx="0" fill="var(--side)" stroke="var(--line)" stroke-width="1"/><rect x="506" y="78" width="37" height="30" rx="0" fill="var(--live)" stroke="var(--line)" stroke-width="1"/><rect x="543" y="78" width="37" height="30" rx="0" fill="var(--live)" stroke="var(--line)" stroke-width="1"/><rect x="580" y="78" width="37" height="30" rx="0" fill="var(--live)" stroke="var(--line)" stroke-width="1"/><rect x="617" y="78" width="37" height="30" rx="0" fill="var(--live)" stroke="var(--line)" stroke-width="1"/><rect x="654" y="78" width="37" height="30" rx="0" fill="var(--side)" stroke="var(--line)" stroke-width="1"/><rect x="691" y="78" width="37" height="30" rx="0" fill="var(--side)" stroke="var(--line)" stroke-width="1"/><text x="422" y="132" text-anchor="end" fill="var(--dim)" font-size="13">0</text><rect x="432" y="112" width="37" height="30" rx="0" fill="var(--side)" stroke="var(--line)" stroke-width="1"/><rect x="469" y="112" width="37" height="30" rx="0" fill="var(--live)" stroke="var(--line)" stroke-width="1"/><rect x="506" y="112" width="37" height="30" rx="0" fill="var(--live)" stroke="var(--line)" stroke-width="1"/><rect x="543" y="112" width="37" height="30" rx="0" fill="var(--side)" stroke="var(--line)" stroke-width="1"/><rect x="580" y="112" width="37" height="30" rx="0" fill="var(--side)" stroke="var(--line)" stroke-width="1"/><rect x="617" y="112" width="37" height="30" rx="0" fill="var(--live)" stroke="var(--line)" stroke-width="1"/><rect x="654" y="112" width="37" height="30" rx="0" fill="var(--live)" stroke="var(--line)" stroke-width="1"/><rect x="691" y="112" width="37" height="30" rx="0" fill="var(--side)" stroke="var(--line)" stroke-width="1"/><text x="450.5" y="164" text-anchor="middle" fill="var(--dim)" font-size="13">0</text><text x="487.5" y="164" text-anchor="middle" fill="var(--dim)" font-size="13">1</text><text x="524.5" y="164" text-anchor="middle" fill="var(--dim)" font-size="13">2</text><text x="561.5" y="164" text-anchor="middle" fill="var(--dim)" font-size="13">3</text><text x="598.5" y="164" text-anchor="middle" fill="var(--dim)" font-size="13">4</text><text x="635.5" y="164" text-anchor="middle" fill="var(--dim)" font-size="13">5</text><text x="672.5" y="164" text-anchor="middle" fill="var(--dim)" font-size="13">6</text><text x="709.5" y="164" text-anchor="middle" fill="var(--dim)" font-size="13">7</text><path d="M580 38 580 150" stroke="var(--good)" stroke-width="3" fill="none" stroke-linejoin="round"/><text x="580" y="192" text-anchor="middle" fill="var(--good)" font-size="14">«3 ile 4 arasında tek göz değişir¦between 3 and 4 only one eye changes»</text><text x="380" y="220" text-anchor="middle" fill="var(--dim)" font-size="13">«sütun: diskin yeri, satır: bir göz (2, 1, 0 numaralı bit)¦column: position of the disk, row: one eye (bit 2, 1, 0)»</text></svg>
+:::
+
+«Sıradan ikili sayıda 3'ten 4'e geçerken (`011` → `100`) üç göz birden değişir. Gözler hiçbir zaman tam aynı anda değişmez; o kısacık arada `111`, yani 7 okuyabilirsin. Gray kodunda her adımda **tek** göz değişir; en kötü okuma, komşu yerdir. Çevirmesi üç satırdır:¦In plain binary, going from 3 to 4 (`011` → `100`) changes three eyes at once. They never change at exactly the same moment; in that short time you may read `111`, which is 7. In Gray code only **one** eye changes per step; the worst reading is the place next door. Converting it takes three lines:»
+
+:::run
+byte «grayden¦fromGray»(byte g) {                    // «en üst bit aynı kalır, her bit üsttekiyle YA DA'lanır¦the top bit stays, every bit is XORed with the one above»
+  byte b = g;
+  while (g >>= 1) b ^= g;
+  return b;
+}
+
+void setup() {
+  Serial.begin(9600);
+  for (byte i = 0; i < 3; i++) pinMode(8 + i, OUTPUT);
+}
+
+void loop() {
+  static byte «yer¦place» = 0;
+  byte «kod¦code» = «yer¦place» ^ («yer¦place» >> 1);            // «diskin üstündeki desen¦the pattern on the disk»
+  Serial.print("«yer ¦place »");
+  Serial.print(«yer¦place»);
+  Serial.print("  gray ");
+  for (int i = 2; i >= 0; i--) { Serial.print(«kod¦code» >> i & 1); digitalWrite(8 + i, «kod¦code» >> i & 1); }
+  Serial.print("  -> ");
+  Serial.println(«grayden¦fromGray»(«kod¦code»));
+  «yer¦place» = («yer¦place» + 1) % 8;
+  delay(400);
+}
+:::
+
+«7'den 0'a dönerken de tek bit değişir (`100` → `000`); disk bu yüzden kesintisiz dönebilir. Bu formülle yalnız yer sayısı 2'nin kuvvetiyse böyle olur.¦From 7 back to 0 also only one bit changes (`100` → `000`); so the disk can turn round without a break. With this formula it holds only if the number of places is a power of 2.»
+:::end
+
+:::deep «Baştan sona örnek ve alıştırmalar: robot nerede?¦A worked example and exercises: where is the robot?»
+«**Örnek: iki tekerlekten yer bulmak** (odometri). Tekerleklerin çevresi 204 mm, enkoder turda 2400 sayım, iki tekerlek arası b = 150 mm. Son ölçümden beri sol 2400, sağ 2600 saydı.¦**Example: finding the position from two wheels** (odometry). The wheels have a circumference of 204 mm, the encoder gives 2400 counts per turn, and the wheels are b = 150 mm apart. Since the last reading the left one counted 2400, the right one 2600.»
+
+:::svg
+<svg viewBox="0 0 760 232"><path d="M254.7 154.9 257.5 154.8 260.4 154.6 263.2 154.4 266 154.1 268.8 153.7 271.6 153.3 274.4 152.8 277.1 152.2 279.9 151.6 282.7 151 285.4 150.3 288.1 149.5 290.8 148.7 293.5 147.8 296.2 146.9 298.8 145.9 301.4 144.8 304 143.7 306.6 142.5 309.2 141.3 311.7 140.1 314.2 138.8 316.7 137.4 319.1 136 321.5 134.5 323.9 133 326.3 131.4 328.6 129.8 330.9 128.1 333.1 126.4 335.3 124.6 337.5 122.8 339.6 121 341.7 119.1 343.8 117.1 345.8 115.1 347.8 113.1 349.7 111 351.6 108.9 353.4 106.8" stroke="var(--live)" stroke-width="3" fill="none" stroke-linejoin="round"/><path d="M256.8 214.9 260.9 214.7 265 214.4 269 214.1 273.1 213.6 277.1 213.1 281.2 212.5 285.2 211.8 289.2 211 293.2 210.2 297.2 209.2 301.1 208.2 305.1 207.1 309 205.9 312.8 204.6 316.7 203.2 320.5 201.8 324.3 200.3 328.1 198.7 331.8 197 335.5 195.3 339.1 193.4 342.7 191.5 346.3 189.6 349.8 187.5 353.3 185.4 356.8 183.2 360.2 180.9 363.5 178.6 366.8 176.1 370.1 173.7 373.2 171.1 376.4 168.5 379.5 165.8 382.5 163.1 385.5 160.3 388.4 157.4 391.2 154.5 394 151.5 396.7 148.4 399.4 145.3" stroke="var(--accent)" stroke-width="3" fill="none" stroke-linejoin="round"/><path d="M255.8 184.9 259.2 184.7 262.7 184.5 266.1 184.2 269.5 183.8 273 183.4 276.4 182.9 279.8 182.3 283.2 181.6 286.6 180.9 289.9 180.1 293.3 179.2 296.6 178.3 299.9 177.3 303.2 176.2 306.4 175 309.7 173.8 312.9 172.6 316.1 171.2 319.2 169.8 322.3 168.3 325.4 166.8 328.5 165.1 331.5 163.5 334.5 161.7 337.4 159.9 340.3 158.1 343.2 156.1 346.1 154.2 348.8 152.1 351.6 150 354.3 147.9 356.9 145.7 359.5 143.4 362.1 141.1 364.6 138.7 367.1 136.3 369.5 133.8 371.8 131.3 374.1 128.7 376.4 126.1" stroke="var(--dim)" stroke-width="2" fill="none" stroke-linejoin="round" stroke-dasharray="6 5"/><path d="M254.7 154.9 256.8 214.9" stroke="var(--ink)" stroke-width="3" fill="none" stroke-linejoin="round"/><circle cx="255.8" cy="184.9" r="6" fill="var(--good)"/><path d="M353.4 106.8 399.4 145.3" stroke="var(--ink)" stroke-width="3" fill="none" stroke-linejoin="round"/><circle cx="376.4" cy="126.1" r="6" fill="var(--good)"/><path d="M250 20 254.7 154.9" stroke="var(--line)" stroke-width="1.5" fill="none" stroke-linejoin="round" stroke-dasharray="4 4"/><path d="M250 20 353.4 106.8" stroke="var(--line)" stroke-width="1.5" fill="none" stroke-linejoin="round" stroke-dasharray="4 4"/><text x="284" y="82" text-anchor="middle" fill="var(--dim)" font-size="15">Δθ</text><text x="238" y="152.9" text-anchor="end" fill="var(--live)" font-size="14">«sol 204 mm¦left 204 mm»</text><text x="238" y="219.9" text-anchor="end" fill="var(--accent)" font-size="14">«sağ 221 mm¦right 221 mm»</text><text x="238" y="189.9" text-anchor="end" fill="var(--ink)" font-size="14">«b = 150 mm¦b = 150 mm»</text><text x="470" y="72" text-anchor="start" fill="var(--ink)" font-size="15">«yol = (sol + sağ) / 2¦way = (left + right) / 2»</text><text x="470" y="96" text-anchor="start" fill="var(--dim)" font-size="14">«= 212,5 mm¦= 212.5 mm»</text><text x="470" y="134" text-anchor="start" fill="var(--ink)" font-size="15">«Δθ = (sağ − sol) / b¦Δθ = (right − left) / b»</text><text x="470" y="158" text-anchor="start" fill="var(--dim)" font-size="14">«= 0,113 rad = 6,5°¦= 0.113 rad = 6.5°»</text><text x="470" y="200" text-anchor="start" fill="var(--dim)" font-size="13">«(çizimde dönüş abartıldı)¦(the turn is exaggerated here)»</text></svg>
+:::
+
+:::math
+«sol = 2400 · 0,085 = 204 mm          sağ = 2600 · 0,085 = 221 mm¦left = 2400 · 0.085 = 204 mm          right = 2600 · 0.085 = 221 mm»
+«yol = 212,5 mm          Δθ = (221 − 204) / 150 = 0,113 rad¦way = 212.5 mm          Δθ = (221 − 204) / 150 = 0.113 rad»
+«x += yol · cos(θ + Δθ/2) = 212,2 mm          y += yol · sin(θ + Δθ/2) = 12,0 mm          θ += Δθ¦x += way · cos(θ + Δθ/2) = 212.2 mm          y += way · sin(θ + Δθ/2) = 12.0 mm          θ += Δθ»
+:::
+
+«Bu hesap saniyede onlarca kez yinelenir ve hatalar **birikir**. Sağ tekerlek yalnız %1 büyük olsun: sayımlar eşitken robot 5 metre sonra 83 cm sola kayar ve 19° dönmüş olur (benzetim). Tekerlek patinaj yaparsa enkoder bunu hiç görmez. Bu yüzden gerçek robotlar ara sıra dışarıdan bir işarete bakar.¦This sum is repeated dozens of times a second, and the errors **add up**. Let the right wheel be only 1 % larger: with equal counts the robot is 83 cm to the left after 5 metres and has turned by 19° (simulation). If a wheel slips, the encoder does not see it at all. That is why real robots look at a mark outside from time to time.»
+
+«**Orta.** 360 çizgili enkoder 1500 dev/dk ile dönüyor. Saniyede kaç geçiş olur? Uno bunu kesmeyle sayabilir mi?¦**Medium.** An encoder with 360 lines turns at 1500 rpm. How many changes per second is that? Can the Uno count them in an interrupt?»
+
+:::math
+«4 · 360 · 1500/60 = 36 000 geçiş/s   →   geçiş başına 444 saat¦4 · 360 · 1500/60 = 36,000 changes/s   →   444 clocks per change»
+«kesmenin payı = 148/444 = %33¦share of the interrupt = 148/444 = 33 %»
+:::
+
+«*Yanıt:* Evet, ama işlemcinin üçte biri gider. Ayrıca hiçbir kesme ya da kritik bölge 444 saatten (28 µs) uzun sürmemelidir; yoksa geçiş kaçar.¦*Answer:* Yes, but a third of the processor is gone. Besides, no interrupt or critical section may last longer than 444 clocks (28 µs), or a change is missed.»
+
+«**Zor.** Robotun 5 metre düz gitmesini istedin, 40 cm solda durdu. Enkoderler eşit saymış. Tekerleklerden hangisi ne kadar büyük?¦**Hard.** You told the robot to go straight for 5 metres and it stopped 40 cm to the left. Both encoders counted the same. Which wheel is larger, and by how much?»
+
+:::math
+«küçük sapmada yay:   y ≈ s²/(2ρ)   →   ρ = 5000² / (2 · 400) = 31 250 mm¦an arc with a small deviation:   y ≈ s²/(2ρ)   →   ρ = 5000² / (2 · 400) = 31,250 mm»
+«tekerlek farkı = b/ρ = 150 / 31 250 = %0,48¦difference of the wheels = b/ρ = 150 / 31,250 = 0.48 %»
+:::
+
+«*Yanıt:* Sağ tekerlek %0,48 büyüktür; 65 mm çapta bu 0,3 mm eder. Cetvelle ölçemezsin, ama robotu yürütüp ölçebilirsin. Programda sağ sayımı 1,0048 ile çarpınca yol düzelir. Benzetimde bu fark 5 metrede tam 400 mm sapma verdi.¦*Answer:* The right wheel is 0.48 % larger; on a diameter of 65 mm that is 0.3 mm. You cannot measure it with a ruler, but you can by letting the robot drive. Multiply the right count by 1.0048 in the program and the path gets straight. In the simulation this difference gave a deviation of exactly 400 mm over 5 metres.»
+:::end
+
+:::sources
+- Texas Instruments, *TMS320x2833x Technical Reference Manual*, SPRUI07, «bölüm 6.1 "Introduction" (enkoder, denklem 1 ve 2) ve 6.6 "eQEP Edge Capture Unit"¦chapter 6.1 "Introduction" (encoder, equations 1 and 2) and 6.6 "eQEP Edge Capture Unit"» <https://www.ti.com/lit/ug/sprui07/sprui07.pdf>
+- Microchip, *ATmega48A/PA/88A/PA/168A/PA/328/P Data Sheet*, DS40002061B, «bölüm 7.7.1 "Interrupt Response Time" ve "External Interrupts"¦section 7.7.1 "Interrupt Response Time" and "External Interrupts"» <https://ww1.microchip.com/downloads/en/DeviceDoc/ATmega48A-PA-88A-PA-168A-PA-328-P-DS-DS40002061B.pdf>
+- STMicroelectronics, *STM32F103x8/xB Datasheet*, DS5319, «bölüm "General-purpose timers (TIMx)"¦section "General-purpose timers (TIMx)"» <https://www.st.com/resource/en/datasheet/stm32f103c8.pdf>
+- Espressif, *ESP32 Series Datasheet*, «sürüm 5.3, bölüm 4.8.7 "Pulse Counter Controller (PCNT)"¦version 5.3, section 4.8.7 "Pulse Counter Controller (PCNT)"» <https://www.espressif.com/sites/default/files/documentation/esp32_datasheet_en.pdf>
+- Raspberry Pi, *pico-examples*, pio/quadrature_encoder/quadrature_encoder.pio <https://github.com/raspberrypi/pico-examples/blob/master/pio/quadrature_encoder/quadrature_encoder.pio>
+- Arduino, *ArduinoCore-avr*, wiring.c («micros() ve Timer0 bölücüsü¦micros() and the Timer0 prescaler») <https://github.com/arduino/ArduinoCore-avr/blob/master/cores/arduino/wiring.c>
+- STMicroelectronics, *RM0008 Reference manual STM32F10xxx*, Rev 21, «bölüm 14.3.16 ve 15.3.12 "Encoder interface mode"¦sections 14.3.16 and 15.3.12 "Encoder interface mode"» <https://www.st.com/resource/en/reference_manual/rm0008-stm32f101xx-stm32f102xx-stm32f103xx-stm32f105xx-and-stm32f107xx-advanced-armbased-32bit-mcus-stmicroelectronics.pdf>
+- Espressif, *ESP-IDF Programming Guide*, "Pulse Counter (PCNT)" («accum_count, glitch filter¦accum_count, glitch filter») <https://docs.espressif.com/projects/esp-idf/en/stable/esp32/api-reference/peripherals/pcnt.html>
+:::

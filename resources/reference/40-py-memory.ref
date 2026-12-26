@@ -1,0 +1,137 @@
+group: «MicroPython: bellek ve hız¦MicroPython: memory and speed»
+lang: python
+---
+# gc.collect
+«Artık kullanılmayan belleği toplar ve boşaltır.¦Collects memory that is no longer used and frees it.»
+use: gc.collect()
+code:
+import gc
+big = [0] * 10000
+before = gc.mem_free()
+big = None  # nobody needs the list any more
+gc.collect()
+print("freed:", gc.mem_free() - before > 30000)  # freed: True
+:end
+trap: «MicroPython bunu gerektiğinde kendisi yapar; o anda program birkaç milisaniye durur. Zamanın önemli olduğu işten hemen önce sen çağırırsan duraklama o ana denk gelmez.¦MicroPython does this by itself when needed, and the program stops for a few milliseconds. Call it yourself right before work that depends on time, and the pause does not fall into it.»
+trap: «Hâlâ bir değişkende duran şeyi toplamaz. Önce değişkene `None` yaz ya da `del` ile sil.¦It does not collect what a variable still holds. Set the variable to `None` or use `del` first.»
+see: gc.mem_free micropython.mem_info
+lesson: 14-11-memory-speed
+# gc.mem_free
+«Boş belleğin bayt sayısını verir.¦Gives the number of free bytes of memory.»
+use: gc.mem_free()
+use: gc.mem_alloc()
+gives: «Boş bayt; `mem_alloc` dolu olanı verir¦Free bytes; `mem_alloc` gives those in use»
+code:
+import gc
+gc.collect()
+print("free:", gc.mem_free(), "bytes")
+print("used:", gc.mem_alloc(), "bytes")
+:end
+trap: «Toplanmamış çöp de dolu sayılır; önce `gc.collect()` çağır, yoksa sayı sürekli azalıyor gibi görünür.¦Garbage that has not been collected counts as used. Call `gc.collect()` first, or the number seems to shrink all the time.»
+trap: «Yeterince boş yer olsa da büyük bir dizi için yer bulunamayabilir: boşluk parçalıdır. Büyük `bytearray`'leri programın başında aç.¦Even with enough free memory there may be no room for one big array, because the space is in pieces. Make big `bytearray`s at the start of the program.»
+see: gc.collect micropython.mem_info bytearray
+lesson: 14-11-memory-speed
+# micropython.const
+«Değişmeyecek bir sayıyı derleme sırasında yerine koyar; program hızlanır ve küçülür.¦Puts a fixed number in place while compiling; the program gets faster and smaller.»
+use: NAME = const(value)
+use: _NAME = const(value)
+param: value = «derlerken bilinen sayı ya da yazı¦number or text that is known when compiling»
+gives: «Değerin kendisi¦The value itself»
+code:
+from micropython import const
+_ADDRESS = const(0x3C)
+_WIDTH = const(128)
+_SIZE = const(_WIDTH * 64 // 8)
+def show():
+    print(hex(_ADDRESS), _SIZE)
+show()  # prints 0x3c 1024
+:end
+trap: «İçinde işlev çağrısı ya da değişken olamaz: `const(len(x))` SyntaxError verir.¦It cannot hold a function call or a variable: `const(len(x))` is a SyntaxError.»
+trap: «Alt çizgiyle başlayan ad bellekte yer tutmaz ama başka dosyadan da görülmez.¦A name that starts with an underscore takes no memory, but other files cannot see it either.»
+see: micropython.native gc.mem_free
+lesson: 14-11-memory-speed
+# micropython.native
+«Altındaki işlevi makine koduna çevirtir; çoğu işlev değişmeden yaklaşık iki kat hızlanır.¦Turns the function below into machine code; most functions run about twice as fast without any change.»
+use: @micropython.native
+code:
+import micropython, time
+def plain(n):
+    s = 0
+    for i in range(n):
+        s += i & 7
+    return s
+@micropython.native
+def fast(n):
+    s = 0
+    for i in range(n):
+        s += i & 7
+    return s
+for f in (plain, fast):
+    t = time.ticks_us()
+    print(f(20000), time.ticks_diff(time.ticks_us(), t), "us")
+:end
+trap: «Kod daha çok bellek tutar; yalnız ölçerek yavaş bulduğun işleve ekle.¦The code takes more memory; add it only to functions you have measured to be slow.»
+trap: «Çalışırken zamanlanmış kesme işleri bekler. Uzun döngülerde arada `time.sleep(0)` çağır.¦Scheduled interrupt work has to wait while it runs. Call `time.sleep(0)` now and then in long loops.»
+see: micropython.viper micropython.const time.ticks_us
+lesson: 14-11-memory-speed
+# micropython.viper
+«Altındaki işlevi tam sayı ve bellek işleri için çok hızlı makine koduna çevirtir.¦Turns the function below into very fast machine code for whole numbers and memory.»
+use: @micropython.viper
+use: def name(data: ptr8, n: int) -> int:
+param: ptr8 = «belleğe bayt bayt erişim; `ptr16` ve `ptr32` de vardır¦access to memory byte by byte; `ptr16` and `ptr32` exist too»
+param: int = «32 bitlik tam sayı¦whole number of 32 bits»
+code:
+import micropython
+import time
+@micropython.viper
+def checksum(data: ptr8, n: int) -> int:
+    s = 0
+    for i in range(n):
+        s = (s + data[i]) & 0xFF
+    return s
+data = bytes(range(256)) * 16
+t = time.ticks_us()
+print(checksum(data, len(data)), len(data))  # 0 4096
+print(time.ticks_diff(time.ticks_us(), t), "us")
+:end
+trap: «Sınır denetimi yoktur: dizinin dışını okur ya da yazarsan başka veriyi bozarsın ve kart çökebilir.¦Nothing checks the limits: reading or writing outside the array damages other data, and the board may crash.»
+trap: «Tam sayılar 32 bitte taşar; sıradan Python'da taşmaz.¦Whole numbers overflow at 32 bits, unlike in ordinary Python.»
+see: micropython.native rp2.asm_pio
+lesson: 14-11-memory-speed
+# micropython.schedule
+«Bir işlevi “birazdan” çağrılmak üzere sıraya koyar; kesmeden ana programa iş aktarmanın yoludur.¦Puts a function in line to be called “very soon”; the way to hand work from an interrupt to the main program.»
+use: micropython.schedule(function, value)
+param: function = «çağrılacak işlev¦function to call»
+param: value = «işleve verilecek tek değer¦the one value to pass to it»
+code:
+import micropython
+import time
+from machine import Pin
+def report(value):
+    print("in the main program:", value)
+def edge(pin):  # hard interrupt: no print, no new lists here
+    micropython.schedule(report, 7)
+out = Pin(15, Pin.OUT, value=0)
+out.irq(edge, Pin.IRQ_RISING, hard=True)
+out.on()
+time.sleep_ms(10)
+print("end")
+:end
+trap: «Sıra küçüktür; dolunca RuntimeError gelir. Hızlı kesmelerde her seferinde sıraya koyma, bir sayaç artır.¦The queue is short, and when it is full you get a RuntimeError. With fast interrupts count up a variable instead of scheduling every time.»
+trap: «Olağan `Pin.irq` ve `Timer` işlevleri Pico'da zaten böyle çağrılır; orada gerekmez.¦Ordinary `Pin.irq` and `Timer` functions on a Pico are called this way already; you do not need it there.»
+see: Pin.irq Timer
+lesson: 14-06-ticks-irq
+# micropython.mem_info
+«Belleğin durumunu seri monitöre yazar.¦Prints the state of the memory to the serial monitor.»
+use: micropython.mem_info()
+use: micropython.mem_info(1)
+code:
+import gc
+import micropython
+gc.collect()
+micropython.mem_info()
+:end
+trap: «“max free sz” en büyük boş parçadır ve 16 baytlık bloklarla sayılır. Bu sayı küçükse bellek parçalanmıştır: toplam yer olsa bile büyük dizi açılamaz.¦“max free sz” is the largest free piece, counted in blocks of 16 bytes. If it is small, the memory is in pieces, and a big array may not fit although enough is free in total.»
+trap: «`mem_info(1)` bütün belleğin haritasını yazar, her kilobayt için bir satır; bellek doluyken Pico'da iki yüzü geçer.¦`mem_info(1)` prints a map of the whole memory with a line for each kilobyte, more than two hundred on a Pico when the memory is full.»
+see: gc.mem_free gc.collect
+lesson: 14-11-memory-speed

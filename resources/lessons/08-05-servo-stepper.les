@@ -1,0 +1,337 @@
+track: control
+title: «Servo ve step motor: açıyı söyle, adımı say¦Servo and stepper motor: tell the angle, count the steps»
+goal: «Bir servoyu istediğin açıya getirebilir, bir step motoru adım adım döndürebilir ve neden adım kaçırdığını anlatabilirsin.¦You can bring a servo to an angle, turn a stepper motor step by step and explain why it loses steps.»
+minutes: 16
+words: «Servo¦Servo» = «Açısını kendi kendine tutan motor¦A motor that holds its own angle»; «Step motor¦Stepper motor» = «Her emirde küçük ve eşit bir adım dönen motor¦A motor that turns one small, equal step per command»; «Bobin¦Coil» = «Akım geçince mıknatıs olan tel sarımı¦A winding of wire that becomes a magnet when current flows»; «Tork¦Torque» = «Döndürme kuvveti¦Turning force»
+---
+«Bir oyuncak robotun kolu ile bir yazıcının kâğıdı aynı şeyi ister: **tam istenen yere** gitmek. Bunun iki yolu vardır. Servo motora “90 dereceye git” dersin, gerisini kendi yapar. Step motora ise “200 adım at” dersin; sayan sensin.¦The arm of a toy robot and the paper in a printer need the same thing: to go to **exactly the right place**. There are two ways. You tell a servo “go to 90 degrees” and it does the rest. You tell a stepper motor “take 200 steps”, and the one who counts is you.»
+
+## «Servo: darbenin genişliği açıdır¦Servo: the width of the pulse is the angle»
+«Servonun üç kablosu vardır: artı, eksi ve sinyal. Sinyal kablosundan saniyede 50 kez kısa bir darbe gönderirsin. Darbe 1 milisaniyeyse kol bir uca, 2 milisaniyeyse öteki uca gider. İçinde bir motor, bir açı ölçer ve küçük bir denetleyici vardır; yani geçen derslerdeki geri besleme kutunun içindedir. Kırmızı tel artıdır; siyah ya da kahverengi eksi, kalan (sarı, turuncu ya da beyaz) sinyaldir. Emin değilsen belgesine bak.¦A servo has three wires: plus, minus and signal. Through the signal wire you send a short pulse 50 times a second. With 1 millisecond the arm goes to one end, with 2 milliseconds to the other. Inside are a motor, an angle sensor and a small controller: the feedback of the last lessons is already in the box. The red wire is plus; black or brown is minus, and the remaining one (yellow, orange or white) is the signal. If in doubt, look into its documents.»
+
+:::svg
+<svg viewBox="0 0 760 275"><path d="M30 96 44 96 44 46 80 46 80 96 230 96" stroke="var(--accent)" stroke-width="3" fill="none" stroke-linejoin="round"/><path d="M44 32 74 32" stroke="var(--good)" stroke-width="1.5" fill="none" stroke-linejoin="round"/><path d="M80 32L71 36.5L71 27.5Z" fill="var(--good)"/><path d="M44 32L53 27.5L53 36.5Z" fill="var(--good)"/><text x="90" y="37" text-anchor="start" fill="var(--good)" font-size="15" font-weight="600">«1,0 ms¦1.0 ms»</text><path d="M63 190A62 62 0 0 1 187 190" fill="none" stroke="var(--line)" stroke-width="2"/><rect x="95" y="178" width="60" height="40" rx="5" fill="var(--side)" stroke="var(--dim)" stroke-width="1.5"/><path d="M125 190 73 190" stroke="var(--live)" stroke-width="7" fill="none" stroke-linejoin="round"/><circle cx="125" cy="190" r="7" fill="var(--ink)"/><text x="125" y="240" text-anchor="middle" fill="var(--ink)" font-size="15" font-weight="600">0°</text><path d="M275 96 289 96 289 46 343 46 343 96 475 96" stroke="var(--accent)" stroke-width="3" fill="none" stroke-linejoin="round"/><path d="M289 32 337 32" stroke="var(--good)" stroke-width="1.5" fill="none" stroke-linejoin="round"/><path d="M343 32L334 36.5L334 27.5Z" fill="var(--good)"/><path d="M289 32L298 27.5L298 36.5Z" fill="var(--good)"/><text x="353" y="37" text-anchor="start" fill="var(--good)" font-size="15" font-weight="600">«1,5 ms¦1.5 ms»</text><path d="M308 190A62 62 0 0 1 432 190" fill="none" stroke="var(--line)" stroke-width="2"/><rect x="340" y="178" width="60" height="40" rx="5" fill="var(--side)" stroke="var(--dim)" stroke-width="1.5"/><path d="M370 190 370 138" stroke="var(--live)" stroke-width="7" fill="none" stroke-linejoin="round"/><circle cx="370" cy="190" r="7" fill="var(--ink)"/><text x="370" y="240" text-anchor="middle" fill="var(--ink)" font-size="15" font-weight="600">90°</text><path d="M520 96 534 96 534 46 606 46 606 96 720 96" stroke="var(--accent)" stroke-width="3" fill="none" stroke-linejoin="round"/><path d="M534 32 600 32" stroke="var(--good)" stroke-width="1.5" fill="none" stroke-linejoin="round"/><path d="M606 32L597 36.5L597 27.5Z" fill="var(--good)"/><path d="M534 32L543 27.5L543 36.5Z" fill="var(--good)"/><text x="616" y="37" text-anchor="start" fill="var(--good)" font-size="15" font-weight="600">«2,0 ms¦2.0 ms»</text><path d="M553 190A62 62 0 0 1 677 190" fill="none" stroke="var(--line)" stroke-width="2"/><rect x="585" y="178" width="60" height="40" rx="5" fill="var(--side)" stroke="var(--dim)" stroke-width="1.5"/><path d="M615 190 667 190" stroke="var(--live)" stroke-width="7" fill="none" stroke-linejoin="round"/><circle cx="615" cy="190" r="7" fill="var(--ink)"/><text x="615" y="240" text-anchor="middle" fill="var(--ink)" font-size="15" font-weight="600">180°</text><text x="380" y="268" text-anchor="middle" fill="var(--dim)" font-size="13">«darbe her 20 milisaniyede bir yinelenir; açıyı genişliği söyler¦the pulse comes every 20 milliseconds; its width tells the angle»</text></svg>
+:::
+
+«**A0** ile açıyı seç. Ekrandaki her `#` işareti 0,1 milisaniyedir.¦Choose the angle with **A0**. Every `#` on the screen is 0.1 millisecond.»
+
+:::run A0
+const int «SERVO¦SERVO» = 9;
+int «sayac¦counter» = 0;
+
+void setup() {
+  Serial.begin(9600);
+  pinMode(«SERVO¦SERVO», OUTPUT);
+}
+
+void loop() {
+  int «aci¦angle» = map(analogRead(A0), 0, 1023, 0, 180);
+  int «genislik¦width» = map(«aci¦angle», 0, 180, 1000, 2000);   // «mikrosaniye: 1000 = 1 ms¦microseconds: 1000 = 1 ms»
+
+  digitalWrite(«SERVO¦SERVO», HIGH);
+  delayMicroseconds(«genislik¦width»);
+  digitalWrite(«SERVO¦SERVO», LOW);
+
+  if (++«sayac¦counter» % 8 == 0) {
+    for (int i = 0; i < «genislik¦width» / 100; i++) Serial.print('#');
+    Serial.print("  ");
+    Serial.print(«genislik¦width»);
+    Serial.print(" us = ");
+    Serial.print(«aci¦angle»);
+    Serial.println("«  derece¦  degrees»");
+  }
+  delay(18);                                     // «darbeler arası toplam 20 ms¦20 ms from pulse to pulse»
+}
+:::
+
+:::warn
+«Servoyu karttan besleme. Sıradan bir servo boşta dönerken bile 150 mA çekebilir, zorlanınca çok daha fazlasını; kart kapanıp açılır. Servoya ayrı bir 5 V kaynak ver, iki **eksi** ucu birbirine bağla. Sinyal pinden, güç kaynaktan gelir.¦Do not power the servo from the board. Even an ordinary servo can draw 150 mA while turning freely and much more under load; the board would reset. Give the servo its own 5 V supply and connect the two **minus** sides. The signal comes from the pin, the power from the supply.»
+:::
+
+## «Step motor: mıknatısı sırayla yak¦Stepper motor: switch the magnets in turn»
+«Step motorun ortasında bir mıknatıs, çevresinde bobinler vardır. Hangi bobinden akım geçerse mıknatıs ona döner. Bobinleri sırayla yakarsan mıknatıs adım adım peşinden gider.¦A stepper motor has a magnet in the middle and coils around it. The magnet turns to the coil that carries current. If you switch the coils one after another, the magnet follows step by step.»
+
+:::svg
+<svg viewBox="0 0 760 225"><circle cx="100" cy="118" r="34" fill="var(--side)" stroke="var(--line)" stroke-width="1.5"/><rect x="83" y="52" width="34" height="20" rx="4" fill="var(--live)" stroke="var(--ink)" stroke-width="1.5"/><rect x="146" y="101" width="20" height="34" rx="4" fill="var(--line)"/><rect x="83" y="164" width="34" height="20" rx="4" fill="var(--line)"/><rect x="34" y="101" width="20" height="34" rx="4" fill="var(--line)"/><path d="M100 143 100 93" stroke="var(--accent)" stroke-width="5" fill="none" stroke-linejoin="round"/><path d="M100 87L104.5 96L95.5 96Z" fill="var(--accent)"/><text x="100" y="210" text-anchor="middle" fill="var(--ink)" font-size="14" font-weight="600">1. «A bobini¦coil A»</text><text x="100" y="28" text-anchor="middle" fill="var(--dim)" font-size="14">«0°¦0°»</text><path d="M180 118 201 118" stroke="var(--dim)" stroke-width="2" fill="none" stroke-linejoin="round"/><path d="M207 118L198 122.5L198 113.5Z" fill="var(--dim)"/><circle cx="287" cy="118" r="34" fill="var(--side)" stroke="var(--line)" stroke-width="1.5"/><rect x="270" y="52" width="34" height="20" rx="4" fill="var(--line)"/><rect x="333" y="101" width="20" height="34" rx="4" fill="var(--live)" stroke="var(--ink)" stroke-width="1.5"/><rect x="270" y="164" width="34" height="20" rx="4" fill="var(--line)"/><rect x="221" y="101" width="20" height="34" rx="4" fill="var(--line)"/><path d="M262 118 312 118" stroke="var(--accent)" stroke-width="5" fill="none" stroke-linejoin="round"/><path d="M318 118L309 122.5L309 113.5Z" fill="var(--accent)"/><text x="287" y="210" text-anchor="middle" fill="var(--ink)" font-size="14" font-weight="600">2. «B bobini¦coil B»</text><text x="287" y="28" text-anchor="middle" fill="var(--dim)" font-size="14">«90°¦90°»</text><path d="M367 118 388 118" stroke="var(--dim)" stroke-width="2" fill="none" stroke-linejoin="round"/><path d="M394 118L385 122.5L385 113.5Z" fill="var(--dim)"/><circle cx="474" cy="118" r="34" fill="var(--side)" stroke="var(--line)" stroke-width="1.5"/><rect x="457" y="52" width="34" height="20" rx="4" fill="var(--line)"/><rect x="520" y="101" width="20" height="34" rx="4" fill="var(--line)"/><rect x="457" y="164" width="34" height="20" rx="4" fill="var(--live)" stroke="var(--ink)" stroke-width="1.5"/><rect x="408" y="101" width="20" height="34" rx="4" fill="var(--line)"/><path d="M474 93 474 143" stroke="var(--accent)" stroke-width="5" fill="none" stroke-linejoin="round"/><path d="M474 149L469.5 140L478.5 140Z" fill="var(--accent)"/><text x="474" y="210" text-anchor="middle" fill="var(--ink)" font-size="14" font-weight="600">3. «A, ters akım¦A, reversed»</text><text x="474" y="28" text-anchor="middle" fill="var(--dim)" font-size="14">«180°¦180°»</text><path d="M554 118 575 118" stroke="var(--dim)" stroke-width="2" fill="none" stroke-linejoin="round"/><path d="M581 118L572 122.5L572 113.5Z" fill="var(--dim)"/><circle cx="661" cy="118" r="34" fill="var(--side)" stroke="var(--line)" stroke-width="1.5"/><rect x="644" y="52" width="34" height="20" rx="4" fill="var(--line)"/><rect x="707" y="101" width="20" height="34" rx="4" fill="var(--line)"/><rect x="644" y="164" width="34" height="20" rx="4" fill="var(--line)"/><rect x="595" y="101" width="20" height="34" rx="4" fill="var(--live)" stroke="var(--ink)" stroke-width="1.5"/><path d="M686 118 636 118" stroke="var(--accent)" stroke-width="5" fill="none" stroke-linejoin="round"/><path d="M630 118L639 113.5L639 122.5Z" fill="var(--accent)"/><text x="661" y="210" text-anchor="middle" fill="var(--ink)" font-size="14" font-weight="600">4. «B, ters akım¦B, reversed»</text><text x="661" y="28" text-anchor="middle" fill="var(--dim)" font-size="14">«270°¦270°»</text></svg>
+:::
+
+«Çizimdeki motorun adımı 90 derecedir. Gerçek motorlarda onlarca diş vardır; çok kullanılan bir türün adımı 1,8 derecedir. Yani 200 adım bir tam turdur.¦The motor in the drawing has steps of 90 degrees. Real motors have dozens of teeth; a very common kind has steps of 1.8 degrees. So 200 steps make one full turn.»
+
+«**A0** hızı değiştirir. **D8-D11** dört bobini gösterir; ışığın dönüşünü izle.¦**A0** changes the speed. **D8-D11** show the four coils; watch the light go round.»
+
+:::run A0
+const int «bobin¦coil»[4] = {8, 9, 10, 11};
+const char «ok¦arrow»[4] = {'^', '>', 'v', '<'};
+long «adim¦step» = 0;
+
+void setup() {
+  Serial.begin(9600);
+  for (int i = 0; i < 4; i++) pinMode(«bobin¦coil»[i], OUTPUT);
+}
+
+void loop() {
+  int «bekle¦wait» = map(analogRead(A0), 0, 1023, 500, 40);   // «iki adım arası, milisaniye¦time between two steps, milliseconds»
+
+  for (int i = 0; i < 4; i++) digitalWrite(«bobin¦coil»[i], i == «adim¦step» % 4);   // «yalnız sırası gelen bobin¦only the coil whose turn it is»
+  Serial.print("«adim¦step» ");
+  Serial.print(«adim¦step»);
+  Serial.print("  ");
+  Serial.print(«ok¦arrow»[«adim¦step» % 4]);
+  Serial.print("  ");
+  Serial.print(«adim¦step» * 1.8, 1);
+  Serial.println("«  derece¦  degrees»");
+  «adim¦step»++;
+  delay(«bekle¦wait»);
+}
+:::
+
+:::note
+«Pinler bobin süremez: bir pinden sürekli 20 mA'den çok çekilmez (40 mA mutlak sınırdır), bobin ise yüzlerce miliamper, çoğu zaman amper ister. Araya **sürücü** denen bir çip konur. Çoğu sürücü yalnız iki sinyal ister: her darbede bir adım (`STEP`) ve yön (`DIR`).¦Pins cannot drive coils: do not draw more than 20 mA from a pin for long (40 mA is the absolute limit), while a coil wants hundreds of milliamperes, often amperes. A chip called a **driver** goes in between. Most drivers need only two signals: one step per pulse (`STEP`) and the direction (`DIR`).»
+:::
+
+:::task
+«Step motoru ters döndür: sırayı geriye doğru yürüt. Sonra 90 derece dönüp duracak hâle getir (1,8 derecelik adımla kaç adım eder?). İpucu: `adim` artmaya devam etsin, bobini `3 - adim % 4` ile seç. `adim--` yazarsan sayı eksiye iner. Eksi sayının kalanı da eksidir; çoğu adımda hiçbir bobin yanmaz.¦Make the stepper turn the other way by running the sequence backwards. Then let it turn 90 degrees and stop (how many steps of 1.8 degrees is that?). Hint: let `step` keep counting up and choose the coil with `3 - step % 4`. With `step--` the number goes below zero. The remainder of a negative number is negative too, and in most steps no coil is on.»
+:::
+
+## «Sık yapılan hatalar¦Common mistakes»
+
+| «Ne görürsün?¦What you see» | «Neden?¦Why?» | «Çare¦Cure» |
+|---|
+| «servo kıpırdayınca kart baştan başlıyor¦the board restarts when the servo moves» | «servo, kartla aynı 5 V'tan besleniyor; gerilim bir an çöküyor¦the servo shares the 5 V of the board; the voltage drops for a moment» | «ayrı kaynak, ortak eksi¦a separate supply, minus sides connected» |
+| «servo uçta vınlıyor ve ısınıyor¦the servo hums at its end and gets hot» | «emir, kolun gidebildiği yerin ötesinde¦the command points beyond where the arm can go» | «darbe aralığını daralt (veri sayfası)¦narrow the range of pulses (data sheet)» |
+| «step motor dönmüyor, yerinde titriyor¦the stepper does not turn, it trembles» | «iki tel yer değiştirmiş: sıra 8, 10, 9, 11 olmuş¦two wires are swapped: the order became 8, 10, 9, 11» | «bobinleri ölçü aletiyle bul (aşağıda)¦find the coils with a meter (see below)» |
+| «step motor dönerken düğme çalışmıyor¦the button is dead while the stepper turns» | «`Stepper` kütüphanesinin `step(200)` komutu bütün adımlar bitmeden geri dönmez. 200 adımlık bir motorda, dakikada 60 turda bu 1 saniyedir.¦`step(200)` of the `Stepper` library returns only when all steps are done. For a motor with 200 steps at 60 turns per minute that is 1 second.» | «her `loop` turunda `step(1)` yaz ya da adımları [millis](lesson:04-01-millis) ile zamanla¦write `step(1)` in every round of `loop`, or time the steps with [millis](lesson:04-01-millis)» |
+| «step motor dururken de ısınıyor¦the stepper gets hot even while standing» | «dururken de akım akar; tutma kuvveti budur¦current flows while it stands; that is its holding force» | «beklerken sürücüden akımı azalt¦reduce the current in the driver while waiting» |
+
+:::quiz «Step motoru çalışırken elinle tutup durdurdun, sonra bıraktın. Program ne bilir?¦You held a running stepper motor with your hand and then let go. What does the program know?»
+- [ ] «Motorun kaldığı yeri bilir ve düzeltir.¦It knows where the motor stopped and corrects it.» => «Step motorda açı ölçer yoktur. Program yalnız gönderdiği adımları sayar.¦A stepper has no angle sensor. The program only counts the steps it sent.»
+- [x] «Hiçbir şey; sayıya göre motor doğru yerdedir ama gerçekte değildir.¦Nothing; by its count the motor is in the right place, but in reality it is not.» => «Doğru. Buna adım kaçırmak denir. Bu yüzden makineler açılışta bir uç anahtarına gidip sıfırı yeniden bulur.¦Right. This is called losing steps. That is why machines first drive to an end switch and find zero again.»
+- [ ] «Hata verip durur.¦It reports an error and stops.» => «Böyle bir denetim kendiliğinden yoktur; gerekirse konum ölçer eklenir.¦There is no such check by itself; if needed, a position sensor is added.»
+:::
+
+:::quiz «Servoya 1,5 ms yerine 1,6 ms'lik darbe gönderirsen ne olur?¦What happens if you send a servo a pulse of 1.6 ms instead of 1.5 ms?»
+- [ ] «Biraz daha hızlı döner.¦It turns a little faster.» => «Bu, konum tutan servoda böyle değildir; genişlik hızı değil açıyı söyler.¦Not with a positional servo; the width tells the angle, not the speed.»
+- [x] «Ortadan biraz ileride durur.¦It stops a little way past the middle.» => «Evet. 1 ms genişlik farkı bütün aralıksa, 0,1 ms onun onda biridir: 180 derecede 18 derece.¦Yes. If a difference of 1 ms is the whole range, 0.1 ms is a tenth of it: 18 of 180 degrees.»
+- [ ] «Darbe geçersiz olur, servo durur.¦The pulse is invalid and the servo stops.» => «1 ile 2 ms arasındaki her genişlik geçerlidir.¦Every width between 1 and 2 ms is valid.»
+:::
+
+## «Kısaca¦In short»
+- «Servoya açı söylersin, darbenin genişliği o açıdır; ölçmeyi ve düzeltmeyi kendisi yapar.¦You tell a servo the angle; the width of the pulse is that angle, and it measures and corrects by itself.»
+- «Step motora adım sayarsın; adım kaçarsa program bilmez.¦You count steps for a stepper; if one is lost, the program does not know.»
+- «İkisi de gücünü pinden değil, kendi kaynağından alır; eksiler birleşir.¦Both take their power from their own supply, not from a pin; the minus sides are connected.»
+- «Step motoru birden değil, hızlanarak çalıştır.¦Do not start a stepper at full speed; speed it up.»
+
+«Python mu yazıyorsun? Aynı konu MicroPython ile: [Gerilim oku, ışığı kıs, servo çevir](lesson:14-05-adc-pwm).¦Do you write Python? The same subject in MicroPython: [Read a voltage, dim a light, turn a servo](lesson:14-05-adc-pwm).»
+
+:::deep «Servo sinyali: çözünürlük ve kütüphanenin yaptığı¦The servo signal: resolution and what the library does»
+«1 ms - 2 ms bir gelenektir, standart değildir; her servonun veri sayfasına bakılır. Örneğin HS-422'nin ortası 1500 µs'dir ve 1500'den 1900 µs'ye gitmek 45° döndürür, yani 1° yaklaşık 8,9 µs'dir. Ölü bandı 8 µs olduğundan bir dereceden ince emirlerin çoğunu görmezden gelir.¦The range of 1 ms to 2 ms is a habit, not a standard; look in the data sheet of each servo. The HS-422, for example, has its middle at 1500 µs, and going from 1500 to 1900 µs turns it by 45°, so 1° is about 8.9 µs. Its dead band is 8 µs, so it ignores most commands finer than one degree.»
+
+:::math
+«400 µs / 45° = 8,9 µs/°        ölü bant: 8 µs ≈ 0,9°¦400 µs / 45° = 8.9 µs/°        dead band: 8 µs ≈ 0.9°»
+:::
+
+- «`Servo` kütüphanesi varsayılan olarak 0-180°'yi 544-2400 µs'ye eşler ve darbeyi 20 000 µs'de bir yineler. Servonun mekanik aralığı daha darsa uçlarda dayanır, vınlar ve ısınır; `attach(pin, min, max)` ile daralt. Uno'da alt sınır en çok 1056, üst sınır en az 1892 olabilir: kütüphane bunları 4 µs'lik basamaklarla birer bayta yazar, ötesi **taşar**. `attach(9, 1100, 1900)` denememizde (benzeticide) `write(0)` 76 µs'lik bir darbeye dönüştü. Daha dar bir aralık için `writeMicroseconds` kullan ve sayıyı kendin sınırla.¦The `Servo` library maps 0-180° to 544-2400 µs by default and repeats the pulse every 20,000 µs. If the mechanical range of your servo is smaller, it presses against its stop, hums and gets hot; narrow it with `attach(pin, min, max)`. On the Uno the lower limit can be 1056 at most and the upper one 1892 at least: the library stores each in one byte, in steps of 4 µs, and anything beyond **overflows**. In our test with `attach(9, 1100, 1900)` (in the simulator), `write(0)` turned into a pulse of 76 µs. For a narrower range use `writeMicroseconds` and limit the number yourself.»
+- «Uno'da kütüphane Timer1'i kullanır; bu sırada 9 ve 10 numaralı pinlerde `analogWrite` çalışmaz, çünkü o iki pinin PWM'i Timer1'dendir.¦On the Uno the library uses Timer1; meanwhile `analogWrite` does not work on pins 9 and 10, because the PWM of these two pins comes from Timer1.»
+- «Yukarıdaki program darbeyi `delayMicroseconds` ile üretir. Bir kesme araya girerse darbe birkaç mikrosaniye uzar ve kol titrer; zamanlayıcı ile üretilen darbede bu en az düzeydedir.¦The program above makes the pulse with `delayMicroseconds`. If an interrupt comes in between, the pulse gets a few microseconds longer and the arm jitters; a pulse made with a timer has this much less.»
+- «`analogWrite` servo sürmez: D9'da saniyede 490 darbe üretir, servo 50 bekler. `analogWrite(9, 90)`, 2,04 ms'de bir gelen 0,72 ms'lik darbedir.¦`analogWrite` does not drive a servo: on D9 it makes 490 pulses per second, while the servo expects 50. `analogWrite(9, 90)` is a pulse of 0.72 ms every 2.04 ms.»
+
+| «Kart¦Board» | «Darbeyi kim üretir?¦What makes the pulse?» | «En küçük basamak¦Smallest step» | «HS-422'de¦On the HS-422» |
+|---|
+| Uno, `Servo` | «Timer1, 16 bit, bölücü 8¦Timer1, 16 bits, prescaler 8» | «0,5 µs¦0.5 µs» | «0,06°¦0.06°» |
+| ESP32 | «LEDC, 50 Hz'te 16 bit¦LEDC, 16 bits at 50 Hz» | «0,31 µs¦0.31 µs» | «0,03°¦0.03°» |
+| RP2040 | «PWM, 16 bit, 125 MHz / 64¦PWM, 16 bits, 125 MHz / 64» | «0,51 µs¦0.51 µs» | «0,06°¦0.06°» |
+
+«Üçü de servonun 8 µs'lik ölü bandından çok daha incedir. Sınırı kart değil, servo koyar.¦All three are much finer than the servo's dead band of 8 µs. The limit is set by the servo, not by the board.»
+
+```
+// ESP32 (Arduino-ESP32 4.0.0)
+const int SERVO = 18;
+
+// «ESP32-S2, S3 ve C3 en çok 14 bit yapar: orada 16 yerine 14, 65536 yerine 16384 yaz¦ESP32-S2, S3 and C3 manage 14 bits at most: write 14 for 16 and 16384 for 65536 there»
+void setup() { ledcAttach(SERVO, 50, 16); }      // «50 Hz, 16 bit: 20 ms = 65536 basamak¦50 Hz, 16 bits: 20 ms = 65536 steps»
+
+void «mikrosaniye¦writeMicros»(int us) { ledcWrite(SERVO, (uint32_t)us * 65536 / 20000); }
+
+void loop() {
+  «mikrosaniye¦writeMicros»(1100); delay(1000);          // «HS-422: bir uç¦HS-422: one end»
+  «mikrosaniye¦writeMicros»(1900); delay(1000);          // «öteki uç¦the other end»
+}
+```
+
+«**Kaynak ne kadar güçlü olmalı?** Veri sayfası HS-422 için dururken 8 mA, boşta dönerken 150 mA verir; zorlandığında çektiği akımı ise yazmaz. Bir satıcı, 9 gramlık küçük FS90'ı 6 V'ta kendisi ölçmüş: boşta 200 mA, sıkışınca 600 mA. Dört servoluk bir kol için hesap şöyledir (zorlanma akımı **varsayım**; kendininkini ölç ya da satıcıya sor):¦**How strong must the supply be?** The data sheet gives 8 mA for a resting and 150 mA for a freely turning HS-422, but does not say what it draws when it is held. A shop measured the small FS90 (9 grams) at 6 V: 200 mA turning freely, 600 mA stalled. For an arm with four servos (the current under load is **assumed**; measure yours or ask the seller):»
+
+:::math
+«dördü boşta dönüyor:        4 · 0,15 A = 0,6 A¦all four turning freely:        4 · 0.15 A = 0.6 A»
+«ikisi zorlanıyor (1 A varsayım):   2 · 1 A + 2 · 0,15 A = 2,3 A   →   5 V, 3 A'lik kaynak¦two under load (1 A assumed):   2 · 1 A + 2 · 0.15 A = 2.3 A   →   a 5 V supply for 3 A»
+:::
+
+«Ani çekişi karşılamak için servoların yanına bir [kondansatör](lesson:03-06-capacitor-supply) konur. Uçları ters bağlama: kutuplu kondansatör ters gerilimde bozulur, patlayabilir.¦A [capacitor](lesson:03-06-capacitor-supply) next to the servos covers sudden pulls. Mind its direction: a polarized capacitor is destroyed by reversed voltage and can burst.»
+:::end
+
+:::deep «İvme eğrisi: step motoru nasıl hızlandırmalı?¦The speed ramp: how to accelerate a stepper»
+:::svg
+<svg viewBox="0 0 760 250"><path d="M70 40 70 190 360 190" stroke="var(--dim)" stroke-width="1.5" fill="none" stroke-linejoin="round"/><text x="360" y="228" text-anchor="end" fill="var(--dim)" font-size="13">«zaman¦time»</text><text x="70" y="31" text-anchor="start" fill="var(--dim)" font-size="13">«hız¦speed»</text><path d="M70 190 157 65 273 65 360 190" stroke="var(--accent)" stroke-width="3" fill="none" stroke-linejoin="round"/><text x="215" y="55" text-anchor="middle" fill="var(--ink)" font-size="14">«sabit hız¦constant speed»</text><text x="215" y="146.2" text-anchor="middle" fill="var(--dim)" font-size="13">«yamuk hız eğrisi¦trapezoidal profile»</text><path d="M480.2 190 480.2 195" stroke="var(--dim)" stroke-width="1.5" fill="none" stroke-linejoin="round"/><text x="480.2" y="210" text-anchor="middle" fill="var(--dim)" font-size="13">187</text><path d="M568 190 568 195" stroke="var(--dim)" stroke-width="1.5" fill="none" stroke-linejoin="round"/><text x="568" y="210" text-anchor="middle" fill="var(--dim)" font-size="13">1000</text><path d="M676 190 676 195" stroke="var(--dim)" stroke-width="1.5" fill="none" stroke-linejoin="round"/><text x="676" y="210" text-anchor="middle" fill="var(--dim)" font-size="13">2000</text><path d="M460 40 460 190 730 190" stroke="var(--dim)" stroke-width="1.5" fill="none" stroke-linejoin="round"/><text x="730" y="228" text-anchor="end" fill="var(--dim)" font-size="13">«adım/s¦steps/s»</text><text x="460" y="31" text-anchor="start" fill="var(--dim)" font-size="13">«döndürme kuvveti (tork)¦torque»</text><path d="M460 57 465.4 57.4 467.6 58.7 469.7 62.6 470.8 66.2 473 78.4 478.4 125 479.4 129.7 480.5 130.6 481.6 127.5 482.7 121 487 83.3 489.2 70.5 491.3 64.2 493.5 62 495.6 61.8 509.7 66.2 528 74.1 544.2 82.5 599.3 112.5 618.8 122 637.1 130 658.7 138.2 681.4 145.5 705.2 151.9 730 157.4" stroke="var(--accent)" stroke-width="3" fill="none" stroke-linejoin="round"/><path d="M516.2 158.7 487.1 138.6" stroke="var(--bad)" stroke-width="2" fill="none" stroke-linejoin="round"/><path d="M482.1 135.2L492.1 136.6L487 144Z" fill="var(--bad)"/><text x="518.3" y="163.9" text-anchor="start" fill="var(--bad)" font-size="14">«rezonans: tork düşer¦resonance: torque drops»</text><text x="730" y="24" text-anchor="end" fill="var(--dim)" font-size="13">«taslak, ölçeksiz¦sketch, not to scale»</text><text x="727.8" y="109.1" text-anchor="end" fill="var(--dim)" font-size="13">«hızlandıkça zayıflar¦weaker when faster»</text></svg>
+:::
+
+«Motora birden 1000 adım/s emri verirsen büyük olasılıkla dönmez, yalnız vınlar: rotorun kütlesi o hıza bir adımda çıkamaz. Yük altında **duruştan, sabit adım hızıyla** adım kaçırmadan kalkabildiği torka *pull-in*, dönerken taşıyabildiğine *pull-out* tork denir. Aradaki bölgeye yalnız hızlanarak girilir.¦If you ask for 1000 steps/s at once, the motor will most likely not turn but only hum: the mass of the rotor cannot reach that speed within one step. The torque against which it can start **from standstill at a constant step rate** without losing steps is called *pull-in* torque; what it can carry while running is *pull-out* torque. The region between the two can only be entered by accelerating.»
+
+«Sabit ivme için n'inci adımın beklemesi şöyledir (α adım açısı, a ivme, f sayaç frekansı):¦For constant acceleration the waiting time before step n is (α step angle, a acceleration, f counter frequency):»
+
+:::math
+c₀ = f · √(2α/a)          cₙ = c₀ · (√(n+1) − √n)
+«karekök almadan:  cₙ = cₙ₋₁ − 2·cₙ₋₁ / (4n + 1),   c₀ yerine 0,676·c₀¦without square roots:  cₙ = cₙ₋₁ − 2·cₙ₋₁ / (4n + 1),   with 0.676·c₀ instead of c₀»
+«ω hızına çıkmak için adım:  n = ω² / (2·α·a)¦steps needed to reach the speed ω:  n = ω² / (2·α·a)»
+
+«200 adım/tur, a = 50 rad/s², hedef 5 tur/s = 1000 adım/s, f = 1 MHz:¦200 steps/turn, a = 50 rad/s², target 5 turns/s = 1000 steps/s, f = 1 MHz:»
+«c₀ ≈ 35 449 µs      n = 31,4² / (2 · 0,0314 · 50) ≈ 314 adım      süre = 31,4/50 ≈ 0,63 s¦c₀ ≈ 35,449 µs      n = 31.4² / (2 · 0.0314 · 50) ≈ 314 steps      time = 31.4/50 ≈ 0.63 s»
+:::
+
+«Aşağıdaki program iki hesabı yan yana yazar. Yaklaşık formül adım başına yalnız bir bölme ister; bu yüzden kesme içinde bile hesaplanabilir.¦The program below prints both calculations side by side. The approximation needs only one division per step, so it can be done even inside an interrupt.»
+
+:::run
+float «ilk¦first» = 1e6 * sqrt(2 * 0.0314159 / 50.0);   // «c0, mikrosaniye¦c0 in microseconds»
+float «yaklasik¦approx» = «ilk¦first» * 0.676;
+int n = 0;
+
+void setup() {
+  Serial.begin(9600);
+  Serial.println("n\t«tam¦exact» us\t«yaklasik¦approx» us\t«adim/s¦steps/s»");
+}
+
+void loop() {
+  if (n > 314) return;
+  if (n > 0) «yaklasik¦approx» -= 2 * «yaklasik¦approx» / (4.0 * n + 1);
+  float «tam¦exact» = «ilk¦first» * (sqrt(n + 1.0) - sqrt((float)n));
+  if (n < 6 || n % 50 == 0 || n == 314) {
+    Serial.print(n);            Serial.print('\t');
+    Serial.print(«tam¦exact», 0);       Serial.print('\t');
+    Serial.print(«yaklasik¦approx», 0);  Serial.print("\t\t");
+    Serial.println(1e6 / «yaklasik¦approx», 0);
+  }
+  n++;
+}
+:::
+:::end
+
+:::deep «Rezonans, akım ve mikro adım¦Resonance, current and microstepping»
+«Rotor her adımda hedefin çevresinde bir yay gibi salınır. Tutma torku T_H olan motorda tork, açıyla sinüs biçiminde değişir; küçük sapmada yay sabiti k = T_H·π/(2S) olur (S adım açısı). Bir uygulama notundaki örnek motorla (1,8°, 16 kg·cm, rotor eylemsizliği 570 g·cm²):¦At every step the rotor swings around its target like a spring. With the holding torque T_H, the torque follows a sine of the angle; for small angles the spring constant is k = T_H·π/(2S) (S is the step angle). With the example motor of an application note (1.8°, 16 kg·cm, rotor inertia 570 g·cm²):»
+
+:::math
+«T_H = 16 kg·cm = 1,57 N·m      S = 0,0314 rad      J = 5,7·10⁻⁵ kg·m²¦T_H = 16 kg·cm = 1.57 N·m      S = 0.0314 rad      J = 5.7·10⁻⁵ kg·m²»
+«k = 1,57 · π / (2 · 0,0314) ≈ 78 N·m/rad¦k = 1.57 · π / (2 · 0.0314) ≈ 78 N·m/rad»
+f₀ = √(k/J) / 2π ≈ 187 Hz
+:::
+
+«Adımlar tam bu sıklıkta gelirse salınım büyür, tork düşer ve motor adım kaçırır. Yük eklemek J'yi artırır ve frekansı düşürür. Çareler: rezonans hızından hızla geçmek, mikro adım kullanmak, sönüm eklemek.¦If the steps come at just this rate, the swing builds up, the torque drops and the motor loses steps. A load raises J and lowers the frequency. Cures: pass through the resonance quickly, use microsteps, add damping.»
+
+«**Akım neden sürücüyle sınırlanır?** Aynı motorun sargısı 0,4 Ω ve 0,96 mH'dir, anma akımı 4,5 A'dir; yani “1,8 V'luk” motordur. 1,8 V ile akım L/R = 2,4 ms zaman sabitiyle yükselir ve hızlı adımlarda yetişemez. 24 V verip akımı 4,5 A'de kesen sürücü ise oraya 0,19 ms'de çıkar:¦**Why does the driver limit the current?** The winding of the same motor has 0.4 Ω and 0.96 mH and is rated for 4.5 A; it is a “1.8 V” motor. At 1.8 V the current rises with the time constant L/R = 2.4 ms and cannot keep up with fast steps. A driver that applies 24 V and chops at 4.5 A gets there in 0.19 ms:»
+
+:::math
+t = −(L/R) · ln(1 − I·R/V) = «−2,4 ms · ln(1 − 1,8/24) ≈ 0,19 ms¦−2.4 ms · ln(1 − 1.8/24) ≈ 0.19 ms»
+«DRV8825'te sınır:  I = V_REF / (5 · R_SENSE)      ör. 2,5 V / (5 · 0,25 Ω) = 2 A¦limit of the DRV8825:  I = V_REF / (5 · R_SENSE)      e.g. 2.5 V / (5 · 0.25 Ω) = 2 A»
+:::
+
+- «**Mikro adım** iki bobinin akımını sinüs ve kosinüsle paylaştırır. Hareketi yumuşatır, ama doğruluğu aynı oranda artırmaz: sürtünme küçük adımları yutar. Aynı uygulama notu, bir adımı 32'den fazlaya bölmenin nadiren işe yaradığını yazar.¦**Microstepping** shares the current between the two coils as sine and cosine. It smooths the motion, but does not raise the accuracy by the same factor: friction swallows small steps. The same application note says that dividing a step into more than 32 is rarely worthwhile.»
+- «**Darbe sınırı:** DRV8825'in `STEP` ucu en çok 250 kHz kabul eder ve darbenin iki yarısı da en az 1,9 µs olmalıdır.¦**Pulse limit:** the `STEP` input of the DRV8825 accepts 250 kHz at most, and both halves of the pulse must last at least 1.9 µs.»
+- «**Bobini motor çalışırken sökme.** Kesilen akım yüksek gerilim üretir ve sürücüyü bozabilir.¦**Never unplug a coil while it is powered.** The interrupted current makes a high voltage and can destroy the driver.»
+:::end
+
+:::deep «İki sarım türü ve üç sürme sırası¦Two kinds of winding and three sequences»
+«Step motorun içinde iki sargı vardır. Dışarı çıkan tel sayısı türünü söyler.¦A stepper motor has two windings inside. The number of wires that come out tells its kind.»
+
+| | «Tek kutuplu (unipolar)¦Unipolar» | «Çift kutuplu (bipolar)¦Bipolar» |
+|---|
+| «Tel¦Wires» | «5 ya da 6: her sargının ortasından da uç çıkar¦5 or 6: a tap from the middle of each winding» | «4: yalnız sargı uçları¦4: the ends of the windings only» |
+| «Sürücü¦Driver» | «orta uç artıda, dört transistör sırayla eksiye çeker¦the tap at plus, four transistors pull to minus in turn» | «sargı başına bir [H köprüsü](lesson:08-06-motors), akım iki yöne¦one [H-bridge](lesson:08-06-motors) per winding, current in both directions» |
+| «Tork (aynı boyda)¦Torque (same size)» | «her an sargının yarısı çalışır¦only half of a winding works at a time» | «yaklaşık %30 fazla¦about 30 % more» |
+
+«**Bobinleri bulmak:** Motor bağlı değilken iki tel arasını ölç. Aynı sargının uçları arasında birkaç ohm görürsün, ayrı sargılar arasında hiç bağlantı yoktur. Altı telli motorda orta uçtan bir uca olan direnç, uçtan uca olanın yarısıdır. İkinci yol: iki teli birbirine değdir ve mili elle çevir; mil birden zorlaşıyorsa o iki tel aynı sargıdandır.¦**Finding the coils:** With the motor disconnected, measure between two wires. Between the ends of the same winding you see a few ohms, between different windings there is no connection. On a motor with six wires, the resistance from the tap to an end is half of that from end to end. A second way: touch two wires together and turn the shaft by hand; if it suddenly gets harder, the two belong to the same winding.»
+
+:::svg
+<svg viewBox="0 0 760 236"><text x="154" y="24" text-anchor="middle" fill="var(--ink)" font-size="15" font-weight="600">«tek bobin¦one coil»</text><text x="52" y="59" text-anchor="end" fill="var(--dim)" font-size="13">1a</text><rect x="62" y="42" width="184" height="24" rx="3" fill="var(--side)" stroke="var(--line)" stroke-width="1.5"/><rect x="63.5" y="44" width="20" height="20" rx="2" fill="var(--live)"/><rect x="155.5" y="44" width="20" height="20" rx="2" fill="var(--live)"/><text x="52" y="87" text-anchor="end" fill="var(--dim)" font-size="13">2a</text><rect x="62" y="70" width="184" height="24" rx="3" fill="var(--side)" stroke="var(--line)" stroke-width="1.5"/><rect x="86.5" y="72" width="20" height="20" rx="2" fill="var(--live)"/><rect x="178.5" y="72" width="20" height="20" rx="2" fill="var(--live)"/><text x="52" y="115" text-anchor="end" fill="var(--dim)" font-size="13">1b</text><rect x="62" y="98" width="184" height="24" rx="3" fill="var(--side)" stroke="var(--line)" stroke-width="1.5"/><rect x="109.5" y="100" width="20" height="20" rx="2" fill="var(--live)"/><rect x="201.5" y="100" width="20" height="20" rx="2" fill="var(--live)"/><text x="52" y="143" text-anchor="end" fill="var(--dim)" font-size="13">2b</text><rect x="62" y="126" width="184" height="24" rx="3" fill="var(--side)" stroke="var(--line)" stroke-width="1.5"/><rect x="132.5" y="128" width="20" height="20" rx="2" fill="var(--live)"/><rect x="224.5" y="128" width="20" height="20" rx="2" fill="var(--live)"/><text x="73.5" y="172" text-anchor="middle" fill="var(--ink)" font-size="13">0</text><text x="119.5" y="172" text-anchor="middle" fill="var(--ink)" font-size="13">2</text><text x="165.5" y="172" text-anchor="middle" fill="var(--ink)" font-size="13">4</text><text x="211.5" y="172" text-anchor="middle" fill="var(--ink)" font-size="13">6</text><text x="154" y="196" text-anchor="middle" fill="var(--dim)" font-size="13">«tam adım, az akım¦full step, little current»</text><text x="394" y="24" text-anchor="middle" fill="var(--ink)" font-size="15" font-weight="600">«iki bobin¦two coils»</text><text x="292" y="59" text-anchor="end" fill="var(--dim)" font-size="13">1a</text><rect x="302" y="42" width="184" height="24" rx="3" fill="var(--side)" stroke="var(--line)" stroke-width="1.5"/><rect x="303.5" y="44" width="20" height="20" rx="2" fill="var(--live)"/><rect x="372.5" y="44" width="20" height="20" rx="2" fill="var(--live)"/><rect x="395.5" y="44" width="20" height="20" rx="2" fill="var(--live)"/><rect x="464.5" y="44" width="20" height="20" rx="2" fill="var(--live)"/><text x="292" y="87" text-anchor="end" fill="var(--dim)" font-size="13">2a</text><rect x="302" y="70" width="184" height="24" rx="3" fill="var(--side)" stroke="var(--line)" stroke-width="1.5"/><rect x="303.5" y="72" width="20" height="20" rx="2" fill="var(--live)"/><rect x="326.5" y="72" width="20" height="20" rx="2" fill="var(--live)"/><rect x="395.5" y="72" width="20" height="20" rx="2" fill="var(--live)"/><rect x="418.5" y="72" width="20" height="20" rx="2" fill="var(--live)"/><text x="292" y="115" text-anchor="end" fill="var(--dim)" font-size="13">1b</text><rect x="302" y="98" width="184" height="24" rx="3" fill="var(--side)" stroke="var(--line)" stroke-width="1.5"/><rect x="326.5" y="100" width="20" height="20" rx="2" fill="var(--live)"/><rect x="349.5" y="100" width="20" height="20" rx="2" fill="var(--live)"/><rect x="418.5" y="100" width="20" height="20" rx="2" fill="var(--live)"/><rect x="441.5" y="100" width="20" height="20" rx="2" fill="var(--live)"/><text x="292" y="143" text-anchor="end" fill="var(--dim)" font-size="13">2b</text><rect x="302" y="126" width="184" height="24" rx="3" fill="var(--side)" stroke="var(--line)" stroke-width="1.5"/><rect x="349.5" y="128" width="20" height="20" rx="2" fill="var(--live)"/><rect x="372.5" y="128" width="20" height="20" rx="2" fill="var(--live)"/><rect x="441.5" y="128" width="20" height="20" rx="2" fill="var(--live)"/><rect x="464.5" y="128" width="20" height="20" rx="2" fill="var(--live)"/><text x="313.5" y="172" text-anchor="middle" fill="var(--ink)" font-size="13">«0,5¦0.5»</text><text x="359.5" y="172" text-anchor="middle" fill="var(--ink)" font-size="13">«2,5¦2.5»</text><text x="405.5" y="172" text-anchor="middle" fill="var(--ink)" font-size="13">«4,5¦4.5»</text><text x="451.5" y="172" text-anchor="middle" fill="var(--ink)" font-size="13">«6,5¦6.5»</text><text x="394" y="196" text-anchor="middle" fill="var(--dim)" font-size="13">«tam adım, çok tork¦full step, more torque»</text><text x="634" y="24" text-anchor="middle" fill="var(--ink)" font-size="15" font-weight="600">«dönüşümlü¦alternating»</text><text x="532" y="59" text-anchor="end" fill="var(--dim)" font-size="13">1a</text><rect x="542" y="42" width="184" height="24" rx="3" fill="var(--side)" stroke="var(--line)" stroke-width="1.5"/><rect x="543.5" y="44" width="20" height="20" rx="2" fill="var(--live)"/><rect x="566.5" y="44" width="20" height="20" rx="2" fill="var(--live)"/><rect x="704.5" y="44" width="20" height="20" rx="2" fill="var(--live)"/><text x="532" y="87" text-anchor="end" fill="var(--dim)" font-size="13">2a</text><rect x="542" y="70" width="184" height="24" rx="3" fill="var(--side)" stroke="var(--line)" stroke-width="1.5"/><rect x="566.5" y="72" width="20" height="20" rx="2" fill="var(--live)"/><rect x="589.5" y="72" width="20" height="20" rx="2" fill="var(--live)"/><rect x="612.5" y="72" width="20" height="20" rx="2" fill="var(--live)"/><text x="532" y="115" text-anchor="end" fill="var(--dim)" font-size="13">1b</text><rect x="542" y="98" width="184" height="24" rx="3" fill="var(--side)" stroke="var(--line)" stroke-width="1.5"/><rect x="612.5" y="100" width="20" height="20" rx="2" fill="var(--live)"/><rect x="635.5" y="100" width="20" height="20" rx="2" fill="var(--live)"/><rect x="658.5" y="100" width="20" height="20" rx="2" fill="var(--live)"/><text x="532" y="143" text-anchor="end" fill="var(--dim)" font-size="13">2b</text><rect x="542" y="126" width="184" height="24" rx="3" fill="var(--side)" stroke="var(--line)" stroke-width="1.5"/><rect x="658.5" y="128" width="20" height="20" rx="2" fill="var(--live)"/><rect x="681.5" y="128" width="20" height="20" rx="2" fill="var(--live)"/><rect x="704.5" y="128" width="20" height="20" rx="2" fill="var(--live)"/><text x="553.5" y="172" text-anchor="middle" fill="var(--ink)" font-size="13">0</text><text x="599.5" y="172" text-anchor="middle" fill="var(--ink)" font-size="13">1</text><text x="645.5" y="172" text-anchor="middle" fill="var(--ink)" font-size="13">2</text><text x="691.5" y="172" text-anchor="middle" fill="var(--ink)" font-size="13">3</text><text x="634" y="196" text-anchor="middle" fill="var(--dim)" font-size="13">«yarım adım¦half step»</text><text x="380" y="224" text-anchor="middle" fill="var(--dim)" font-size="13">«alt sayılar: rotorun yeri, tam adım olarak¦numbers below: position of the rotor in full steps»</text></svg>
+:::
+
+- «**Tek bobin:** az akım, az tork.¦**One coil:** little current, little torque.»
+- «**İki bobin:** rotor iki mıknatısın ortasında durur. Akım iki kat, tork √2 ≈ 1,4 kat olur; iki çekim dik açıyla toplanır.¦**Two coils:** the rotor stops midway between two magnets. The current doubles, the torque grows by √2 ≈ 1.4, because the two pulls add at a right angle.»
+- «**Dönüşümlü:** duraklar iki kat sıktır, 1,8 derecelik motor 0,9 derece döner. Bedeli, torkun adımdan adıma değişmesidir.¦**Alternating:** twice as many stops; a 1.8 degree motor turns by 0.9. The price is a torque that changes from step to step.»
+
+«**A0** sırayı seçer: solda tek bobin, ortada iki bobin, sağda dönüşümlü. Üçü de aynı sekiz duraklı listeden çıkar: tek bobin çift durakları, iki bobin tek durakları kullanır.¦**A0** chooses the sequence: one coil on the left, two coils in the middle, alternating on the right. All three come from the same list of eight stops: one coil uses the even ones, two coils the odd ones.»
+
+:::run A0
+const byte «bobin¦coil»[4] = {8, 9, 10, 11};                 // 1a 2a 1b 2b
+const byte «sira¦sequence»[8] = {                            // «sekiz durak; her bit bir yarım sargı¦eight stops; each bit is half a winding»
+  0b0001, 0b0011, 0b0010, 0b0110, 0b0100, 0b1100, 0b1000, 0b1001
+};
+const char *const «adi¦label»[3] = {"«tek bobin ¦one coil   »", "«iki bobin ¦two coils  »", "«donusumlu ¦alternating»"};
+unsigned int «yarim¦halfSteps» = 0;                          // «yarım adım olarak yer¦position in half steps»
+
+void setup() {
+  Serial.begin(9600);
+  for (byte i = 0; i < 4; i++) pinMode(«bobin¦coil»[i], OUTPUT);
+}
+
+void loop() {
+  byte «tur¦mode» = analogRead(A0) / 342;                    // «0, 1 ya da 2¦0, 1 or 2»
+  if («tur¦mode» < 2 && «yarim¦halfSteps» % 2 != «tur¦mode») «yarim¦halfSteps»++;   // «tek bobin: çift durak, iki bobin: tek durak¦one coil: even stop, two coils: odd stop»
+  byte «desen¦pattern» = «sira¦sequence»[«yarim¦halfSteps» % 8];
+  for (byte i = 0; i < 4; i++) {
+    digitalWrite(«bobin¦coil»[i], «desen¦pattern» >> i & 1);
+    Serial.print(«desen¦pattern» >> i & 1 ? '#' : '.');
+  }
+  Serial.print("  ");
+  Serial.print(«adi¦label»[«tur¦mode»]);
+  Serial.print("  ");
+  Serial.print(«yarim¦halfSteps» * 0.9, 1);
+  Serial.println("«  derece¦  degrees»");
+  «yarim¦halfSteps»++;                                       // «bir sonraki durağa¦on to the next stop»
+  delay(250);
+}
+:::
+
+«Akım kesilince bile mil biraz direnir: kalıcı mıknatıs dişlere tutunur. Buna *detent* torku denir; akımlı **tutma torkundan** çok küçüktür. Dikey bir ekseni yalnız buna güvenerek bırakma.¦Even without current the shaft resists a little: the permanent magnet clings to the teeth. This is called *detent* torque; it is much smaller than the **holding torque** with current. Do not rely on it to hold a vertical axis.»
+:::end
+
+:::deep «Baştan sona örnek ve alıştırmalar¦A worked example and exercises»
+«**Örnek: kayışla giden bir araba.** Motor 200 adım/tur, sürücü 16 mikro adıma ayarlı, dişli 20 diş ve diş aralığı 2 mm. Arabayı 60 mm götüreceksin; en yüksek hız 100 mm/s, ivme 1000 mm/s².¦**Example: a carriage on a belt.** The motor has 200 steps per turn, the driver is set to 16 microsteps, the pulley has 20 teeth with a pitch of 2 mm. The carriage is to move 60 mm, at 100 mm/s at most, with an acceleration of 1000 mm/s².»
+
+:::math
+«bir tur = 20 · 2 mm = 40 mm          adım/mm = 200 · 16 / 40 = 80          bir darbe = 0,0125 mm¦one turn = 20 · 2 mm = 40 mm          steps/mm = 200 · 16 / 40 = 80          one pulse = 0.0125 mm»
+«100 mm/s · 80 = 8000 darbe/s   →   iki darbe arası 125 µs = 16 MHz'te 2000 saat¦100 mm/s · 80 = 8000 pulses/s   →   125 µs between pulses = 2000 clocks at 16 MHz»
+«hızlanma yolu = v²/(2a) = 100²/2000 = 5 mm = 400 darbe,   süresi v/a = 0,1 s¦distance to speed up = v²/(2a) = 100²/2000 = 5 mm = 400 pulses,   time v/a = 0.1 s»
+«toplam süre = 0,1 + (60 − 10)/100 + 0,1 = 0,7 s¦total time = 0.1 + (60 − 10)/100 + 0.1 = 0.7 s»
+:::
+
+«2000 saat, bir kesmeye rahat yeter; aynı anda üç eksen ve bir ekran sürmek ise [zaman bütçesi](lesson:04-07-time-budget) ister. **Yuvarlama tuzağı:** 30 dişli kasnakta adım/mm 53,33 olur. Her milimetrede 53 darbe atarsan 100 mm sonunda 0,6 mm geride kalırsın. Hedefi hep baştan hesapla (`round(mm * 53.333)`) ve yalnız **farkı** gönder; hata o zaman birikmez.¦2000 clocks are plenty for an interrupt; driving three axes and a display at the same time needs a [time budget](lesson:04-07-time-budget). **The rounding trap:** a pulley with 30 teeth gives 53.33 steps/mm. If you send 53 pulses for each millimetre, you are 0.6 mm short after 100 mm. Always calculate the target from the start (`round(mm * 53.333)`) and send only the **difference**; then the error does not add up.»
+
+«**Orta.** HS-422, 45° için 400 µs ister. Kolu ortadan 30° ileri almak için kaç µs gerekir? `Servo` kütüphanesinde `attach(9, 1000, 2000)` yazdıysan `write` işlevine kaç vermelisin?¦**Medium.** The HS-422 needs 400 µs for 45°. How many µs move the arm 30° forward from the middle? If you wrote `attach(9, 1000, 2000)` with the `Servo` library, which number do you give to `write`?»
+
+:::math
+«darbe = 1500 + 30 · 400/45 = 1767 µs¦pulse = 1500 + 30 · 400/45 = 1767 µs»
+«write = (1767 − 1000) / (2000 − 1000) · 180 = 138¦write = (1767 − 1000) / (2000 − 1000) · 180 = 138»
+:::
+
+«*Yanıt:* 1767 µs ve `write(138)`, 120 değil. Kütüphane verdiğin iki ucu 0 ve 180 sayar; kolun gerçekten kaç derece döndüğünü bilemez. Bu servoda `write` sayısındaki 1,6 birim 1 derecedir. En kısası `writeMicroseconds(1767)` yazmaktır.¦*Answer:* 1767 µs and `write(138)`, not 120. The library calls your two ends 0 and 180; it cannot know how far the arm really turns. On this servo, 1.6 units in `write` are 1 degree. The shortest way is `writeMicroseconds(1767)`.»
+
+«**Zor.** İvme eğrisi bölümündeki motor (200 adım/tur, a = 50 rad/s², en çok 5 tur/s) 90° dönüp duracak. Kaç saniye sürer? Tam hıza ulaşır mı?¦**Hard.** The motor from the part on the ramp (200 steps per turn, a = 50 rad/s², 5 turns/s at most) is to turn 90° and stop. How long does it take? Does it reach full speed?»
+
+:::math
+«90° = 50 adım,   ama tam hız için 314 adım gerekir   →   yarısına kadar hızlan, sonra yavaşla¦90° = 50 steps,   but full speed needs 314 steps   →   speed up to the middle, then slow down»
+«25 adım = 0,785 rad:     t = √(2 · 0,785 / 50) = 0,177 s,     toplam 0,354 s¦25 steps = 0.785 rad:     t = √(2 · 0.785 / 50) = 0.177 s,     total 0.354 s»
+«tepe hız = 50 · 0,177 = 8,9 rad/s = 282 adım/s¦top speed = 50 · 0.177 = 8.9 rad/s = 282 steps/s»
+:::
+
+«*Yanıt:* 0,35 saniye; tepe hız istenenin üçte birine bile varmaz. Kısa hareketlerde süreyi hız sınırı değil **ivme** belirler: ivmeyi 4 katına çıkarırsan süre yarıya iner, hız sınırını artırmak hiçbir şey değiştirmez. Adım adım benzetim de 0,3545 s verdi.¦*Answer:* 0.35 seconds; the top speed is less than a third of the allowed one. In short moves the time is set by the **acceleration**, not by the speed limit: four times the acceleration halves the time, a higher speed limit changes nothing. A step-by-step simulation gave 0.3545 s as well.»
+:::end
+
+:::sources
+- Microchip, *AN907 Stepping Motors Fundamentals*, DS00907A, «"Unipolar Motors", "Bipolar Motors", "Torque", "Microstepping", "Current Limiting" ve tablo 1¦"Unipolar Motors", "Bipolar Motors", "Torque", "Microstepping", "Current Limiting" and table 1» <https://ww1.microchip.com/downloads/en/AppNotes/00907a.pdf>
+- Atmel (Microchip), *AVR446: Linear speed control of stepper motor*, 8017A, «bölüm 2.1.3 ve 2.3¦sections 2.1.3 and 2.3» <https://ww1.microchip.com/downloads/en/AppNotes/doc8017.pdf>
+- Texas Instruments, *DRV8825 Stepper Motor Controller IC*, SLVSA73F, «"Timing Requirements" ve denklem 1 (I_CHOP)¦"Timing Requirements" and equation 1 (I_CHOP)» <https://www.ti.com/lit/ds/symlink/drv8825.pdf>
+- Hitec, *HS-422 Standard Servo*, «"Technical Values"¦"Technical Values"» <https://cdn.sparkfun.com/datasheets/Robotics/hs422-31422S.pdf>
+- Pololu, *FEETECH FS90 Analog Micro Servo*, «ölçülen akımlar¦measured currents» <https://www.pololu.com/product/2818/specs>
+- Arduino, *Stepper*, src/Stepper.cpp, «`step` bitene kadar döner¦`step` loops until it is done» <https://github.com/arduino-libraries/Stepper/blob/master/src/Stepper.cpp>
+- Arduino, *Servo*, src/Servo.h, src/avr/Servo.cpp <https://github.com/arduino-libraries/Servo/blob/master/src/Servo.h>
+- Raspberry Pi, *RP2040 Datasheet*, «bölüm 4.5 "PWM"¦section 4.5 "PWM"» <https://datasheets.raspberrypi.com/rp2040/rp2040-datasheet.pdf>
+- Espressif, *ESP32 Series Datasheet*, «sürüm 5.3, bölüm 4.8.8 "LED PWM Controller"¦version 5.3, section 4.8.8 "LED PWM Controller"» <https://www.espressif.com/sites/default/files/documentation/esp32_datasheet_en.pdf>
+- Espressif, *ESP-IDF*, components/soc/esp32s3/include/soc/soc_caps.h («SOC_LEDC_TIMER_BIT_WIDTH; S2, C3 ve ESP32 için aynı dosya¦SOC_LEDC_TIMER_BIT_WIDTH; the same file for S2, C3 and ESP32») <https://github.com/espressif/esp-idf/blob/master/components/soc/esp32s3/include/soc/soc_caps.h>
+:::

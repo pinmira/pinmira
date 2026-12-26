@@ -1,0 +1,408 @@
+track: language
+title: «Sınıf: verisi ve işi bir arada¦Classes: data and jobs together»
+goal: «Kendi türünü yazabilir, ondan birçok nesne yapabilir ve iç parçalarını dışarıdan koruyabilirsin.¦You can write a type of your own, make many objects from it, and protect its inner parts.»
+minutes: 16
+words: «Sınıf¦Class» = «Bir şeyin kalıbı: hem kutuları hem yapabildiği işler¦The pattern of a thing: its boxes and the jobs it can do»; «Nesne¦Object» = «O kalıptan yapılmış tek bir şey¦One thing made from that pattern»; «Kurucu¦Constructor» = «Nesne yapılırken bir kez çalışan fonksiyon¦The function that runs once while an object is being made»; private = «Yalnız sınıfın kendi içinden kullanılabilir¦Can be used only from inside the class»
+---
+«Kurabiye kalıbı bir tanedir, ama ondan yüz kurabiye çıkar. Kalıp kurabiyenin **biçimini** söyler; her kurabiyenin süsü kendine aittir. Programda kalıba **sınıf**, kurabiyeye **nesne** denir.¦There is one cookie cutter, but a hundred cookies come out of it. The cutter fixes the **shape**; the decoration of each cookie is its own. In a program the cutter is a **class**, and a cookie is an **object**.»
+
+«[struct](lesson:02-07-struct-enum) yalnız kutuları bir araya getiriyordu. Sınıf, o kutularla yapılan **işleri** de yanına koyar.¦A [struct](lesson:02-07-struct-enum) only brought boxes together. A class adds the **jobs** that are done with those boxes.»
+
+:::svg
+<svg viewBox="0 0 760 250">
+<rect x="30" y="40" width="240" height="176" rx="14" fill="none" stroke="var(--accent)" stroke-width="3" stroke-dasharray="9 6"/><text x="150" y="28" text-anchor="middle" fill="var(--accent)" font-size="16" font-weight="600">«sınıf: Lamba¦class: Lamp»</text>
+<g font-family="Consolas, monospace" font-size="16" fill="var(--ink)"><text x="54" y="98">pin</text><text x="54" y="124">«acik¦on»</text><text x="54" y="170">begin()</text><text x="54" y="196">«cevir()¦toggle()»</text></g>
+<g font-size="13" fill="var(--dim)"><text x="54" y="72">«kutuları¦its boxes»</text><text x="54" y="148">«işleri¦its jobs»</text></g>
+<g stroke="var(--dim)" stroke-width="2.5" fill="none"><path d="M280 100L452 72M443 66l9 6-7 8"/><path d="M280 156L452 184M445 176l7 8-9 6"/></g>
+<g fill="var(--on)" stroke="var(--good)" stroke-width="2.5"><rect x="464" y="30" width="200" height="84" rx="12"/><rect x="464" y="142" width="200" height="84" rx="12"/></g>
+<g font-family="Consolas, monospace" font-size="16" fill="var(--ink)"><text x="484" y="66">pin = 13</text><text x="484" y="94">«acik¦on» = true</text><text x="484" y="178">pin = 12</text><text x="484" y="206">«acik¦on» = false</text></g>
+<g font-size="16" fill="var(--good)" font-weight="600"><text x="682" y="78">«sol¦left»</text><text x="682" y="190">«sag¦right»</text></g>
+<text x="366" y="72" text-anchor="middle" fill="var(--dim)" font-size="14">«yap¦make»</text>
+</svg>
+:::
+
+## «Dene: iki lamba, tek kalıp¦Try it: two lamps, one pattern»
+
+:::run
+class «Lamba¦Lamp» {
+ public:                                  // «herkes kullanabilir¦everybody may use this»
+  «Lamba¦Lamp»(int p) { pin = p; }               // «kurucu: nesne yapılırken¦constructor: while being made»
+  void begin() { pinMode(pin, OUTPUT); }
+  void «cevir¦toggle»() {
+    «acik¦on» = !«acik¦on»;
+    digitalWrite(pin, «acik¦on»);
+  }
+ private:                                 // «yalnız sınıfın içi¦only the class itself»
+  int pin;
+  bool «acik¦on» = false;
+};
+
+«Lamba¦Lamp» «sol¦left»(13);                          // «iki nesne, iki ayrı durum¦two objects, two states»
+«Lamba¦Lamp» «sag¦right»(12);
+
+void setup() {
+  «sol¦left».begin();
+  «sag¦right».begin();
+}
+
+void loop() {
+  «sol¦left».«cevir¦toggle»();
+  delay(200);
+  «sol¦left».«cevir¦toggle»();
+  «sag¦right».«cevir¦toggle»();
+  delay(200);
+}
+:::
+
+- «`sol.cevir()` “sol, kendini çevir” demektir. `cevir` hangi pini kullanacağını nesnenin **kendi** kutusundan bilir.¦`left.toggle()` means “left, toggle yourself”. `toggle` knows which pin to use from the object's **own** box.»
+- «`Lamba(int p)` **kurucudur**: adı sınıfla aynıdır, sonuç türü yoktur, `Lamba sol(13);` satırında kendiliğinden çalışır.¦`Lamp(int p)` is the **constructor**: it has the name of the class and no result type, and it runs by itself in the line `Lamp left(13);`.»
+- «Bunu zaten kullanıyordun: `Serial` da bir nesnedir, `Serial.println()` onun işidir.¦You have used this before: `Serial` is an object too, and `Serial.println()` is one of its jobs.»
+
+## «Neden içini saklarız?¦Why hide the inside?»
+«Radyonun dışında düğmeler, içinde teller vardır. Kullanan yalnız düğmelere dokunur; telleri değiştirmek radyoyu yapanın işidir. `private` bu kapaktır. Dışarıdan kimse `acik` kutusunu lambadan habersiz değiştiremez; böylece kutu ile gerçek lamba hep aynı şeyi söyler.¦A radio has knobs outside and wires inside. The user touches only the knobs; changing the wires is the job of the maker. `private` is that cover. Nobody outside can change the box `on` behind the lamp's back, so the box and the real lamp always agree.»
+
+«Kumbarayı düşün. İçine para atarsın, ama elini sokup alamazsın. Aşağıdaki sınıf da böyledir: parayı değiştirmenin tek yolu `koy` kapısıdır ve kapıda bir **nöbetçi** durur. Eksi para olmaz; nöbetçi onu geri çevirir.¦Think of a money box. You drop coins in, but you cannot reach in and take them. The class below is like that: the only way to change the money is the door `put`, and at the door stands a **guard**. There is no negative money; the guard sends it away.»
+
+:::svg
+<svg viewBox="0 0 760 232">
+<rect x="340" y="24" width="390" height="184" rx="14" fill="var(--side)" stroke="var(--accent)" stroke-width="3"/><text x="535" y="50" text-anchor="middle" fill="var(--accent)" font-size="16" font-weight="600">«Kumbara¦MoneyBox»</text>
+<rect x="590" y="100" width="116" height="70" rx="8" fill="var(--on)" stroke="var(--good)" stroke-width="2.5"/><text x="648" y="144" text-anchor="middle" fill="var(--ink)" font-size="24" font-weight="600">15</text><text x="648" y="90" text-anchor="middle" fill="var(--dim)" font-size="14">«private: para¦private: coins»</text>
+<rect x="326" y="78" width="28" height="50" rx="5" fill="var(--good)" stroke="var(--good)"/><text x="368" y="98" fill="var(--ink)" font-size="16" font-family="Consolas, monospace">«koy(n)¦put(n)»</text><text x="368" y="120" fill="var(--dim)" font-size="14">«n &gt; 0 mı?¦is n &gt; 0?»</text>
+<path d="M478 108H580M572 101l8 7-8 7" stroke="var(--good)" stroke-width="3" fill="none"/>
+<g font-size="17" text-anchor="end" font-family="Consolas, monospace"><text x="230" y="92" fill="var(--good)">«koy(10)¦put(10)»</text><text x="230" y="124" fill="var(--bad)">«koy(-100)¦put(-100)»</text><text x="230" y="180" fill="var(--bad)">«para = 1000¦coins = 1000»</text></g>
+<g stroke-width="3" fill="none"><path d="M240 86H318M310 79l8 7-8 7" stroke="var(--good)"/><path d="M240 118H300" stroke="var(--bad)"/><path d="M240 174H322" stroke="var(--bad)"/></g><path d="M300 108l18 20M318 108l-18 20M314 164l18 20M332 164l-18 20" stroke="var(--bad)" stroke-width="3.5"/>
+<text x="230" y="206" text-anchor="end" fill="var(--dim)" font-size="14">«derleyici durdurur¦stopped by the compiler»</text>
+</svg>
+:::
+
+:::run
+class «Kumbara¦MoneyBox» {
+ public:
+  void «koy¦put»(int n) {
+    if (n > 0) «para¦coins» += n;             // «nöbetçi: eksi para olmaz¦the guard: no negative money»
+  }
+  int «toplam¦total»() const { return «para¦coins»; }   // «const: yalnız bakar¦const: only looks»
+ private:
+  int «para¦coins» = 0;
+};
+
+«Kumbara¦MoneyBox» «benim¦mine»;
+
+void setup() {
+  Serial.begin(9600);
+  «benim¦mine».«koy¦put»(10);
+  «benim¦mine».«koy¦put»(-100);                    // «geri çevrilir¦sent away»
+  «benim¦mine».«koy¦put»(5);
+  Serial.println(«benim¦mine».«toplam¦total»());      // 15
+}
+
+void loop() {
+}
+:::
+
+:::task
+«`Lamba`'ya `void kirp(int kez)` işini ekle: lamba o kadar kez yanıp sönsün. Sonra D11 için üçüncü bir lamba yap. `Lamba`'nın öbür satırlarına dokunman gerekti mi?¦Add the job `void blink(int times)` to `Lamp`: it flashes that many times. Then make a third lamp for D11. Did you have to touch the other lines of `Lamp`?»
+:::
+
+## «Sık yapılan hatalar¦Common mistakes»
+| «Belirti¦What you see» | «Neden¦Cause» | «Çare¦Cure» |
+|---|
+| request for member 'begin' in '«sol¦left»', which is of non-class type '«Lamba¦Lamp»()' | «`Lamba sol();` nesne yapmaz; derleyici bunu fonksiyon bildirimi sayar¦`Lamp left();` makes no object; the compiler takes it for the declaration of a function» | «pini ver: `Lamba sol(13);` Girdi istemeyen sınıfta parantezi sil.¦give the pin: `Lamp left(13);` For a class that wants no input, leave the brackets out.» |
+| 'void «Lamba¦Lamp»::begin()' is private within this context | «`public:` unutulmuş; sınıfta başta her şey gizlidir¦`public:` is missing; in a class everything is hidden at first» | «işlerin önüne `public:`¦`public:` in front of the jobs» |
+| no matching function for call to '«Lamba::Lamba¦Lamp::Lamp»()' | «kurucu pin istiyor, verilmemiş: `Lamba sira[2];`¦the constructor wants a pin and got none: `Lamp row[2];`» | «`Lamba sira[2] = {12, 13};`¦`Lamp row[2] = {12, 13};`» |
+| «Pin çalışmıyor¦The pin does not work» | «`setup`'ta `begin()` çağrılmamış¦`begin()` was not called in `setup`» | «her nesne için bir kez çağır¦call it once for every object» |
+
+:::quiz «sol.cevir() çağırdın. sag lambasına ne olur?¦You called left.toggle(). What happens to the lamp right?»
+- [ ] «O da döner; ikisi aynı sınıftan.¦It toggles too; both are of the same class.» => «Sınıf ortaktır, kutular değil. Her nesnenin kendi `pin`'i ve `acik`'ı vardır.¦The class is shared, the boxes are not. Every object has its own `pin` and `on`.»
+- [x] «Hiçbir şey.¦Nothing.» => «Doğru. İş yalnız noktanın solundaki nesneyle yapılır.¦Right. The job is done only with the object to the left of the dot.»
+- [ ] «Hata verir; önce sag'ı kapatmak gerekir.¦An error; you must switch right off first.» => «Nesneler birbirinden bağımsızdır.¦The objects are independent of each other.»
+:::
+
+:::quiz «loop içinde sol.pin = 5; yazdın. Ne olur?¦Inside loop you write left.pin = 5; What happens?»
+- [ ] «Lamba 5. pine geçer.¦The lamp moves to pin 5.» => «Geçseydi bile pin 5 çıkış yapılmamış olurdu; lamba bozuk çalışırdı. `private` tam bunu önler.¦Even if it did, pin 5 would not be set as an output and the lamp would fail. That is exactly what `private` prevents.»
+- [x] «Derleyici durdurur: pin private.¦The compiler stops you: pin is private.» => «Evet. Hatayı kartta aramak yerine derlerken görürsün.¦Yes. You see the mistake while building instead of hunting for it on the board.»
+- [ ] «Program çalışırken kart yeniden başlar.¦The board restarts while running.» => «Bu bir çalışma hatası değildir; program hiç oluşmaz.¦This is not a run-time error; the program is never made.»
+:::
+
+## «Kısaca¦In short»
+- «Sınıf kalıptır, nesne o kalıptan çıkan tek şeydir.¦A class is the pattern, an object is one thing made from it.»
+- «Her nesnenin kendi kutuları vardır; işler ortaktır.¦Every object has its own boxes; the jobs are shared.»
+- «`private` içini korur; dışarısı yalnız kapıları kullanır.¦`private` protects the inside; the outside uses only the doors.»
+- «Kurucu, nesne yapılırken bir kez kendiliğinden çalışır.¦The constructor runs once, by itself, while the object is being made.»
+
+:::deep «RAII: aldığını geri vermeyi unutmayan nesne¦RAII: the object that never forgets to give back»
+«Kurucunun karşılığı **yıkıcıdır** (`~Ad()`): nesnenin ömrü bitince kendiliğinden çalışır. Yerel nesneler yapılışlarının **ters sırasıyla** yıkılır ([stmt.jump], [class.dtor]); `return` ile erken çıkılsa bile.¦The counterpart of the constructor is the **destructor** (`~Name()`): it runs by itself when the life of the object ends. Local objects are destroyed in the **reverse order** of their construction ([stmt.jump], [class.dtor]), even when you leave early with `return`.»
+
+:::run
+class Tool {
+ public:
+  explicit Tool(const char *n) : name(n) { say(" taken"); }
+  ~Tool() { say(" given back"); }
+ private:
+  void say(const char *what) {
+    Serial.print(name);
+    Serial.println(what);
+  }
+  const char *name;
+};
+
+void work(bool stopEarly) {
+  Tool a("key");
+  Tool b("lamp");
+  if (stopEarly) return;           // «yine de ikisi geri verilir¦both are given back anyway»
+  Serial.println("working");
+}
+
+void setup() {
+  Serial.begin(9600);
+  work(false);
+  Serial.println("---");
+  work(true);
+}
+
+void loop() {
+}
+:::
+
+«Bu düzene **RAII** denir: kaynağı kurucuda al, yıkıcıda ver. Gömülü yazılımda en iyi örneği [kesmeleri](lesson:04-04-interrupts) kısa süre kapatmaktır:¦This pattern is called **RAII**: take a resource in the constructor and give it back in the destructor. Its best example in embedded software is switching [interrupts](lesson:04-04-interrupts) off for a moment:»
+
+```
+class NoInterrupts {
+ public:
+  NoInterrupts() : old(SREG) { cli(); }
+  ~NoInterrupts() { SREG = old; }        // the state before, not simply "on"
+ private:
+  uint8_t old;
+};
+
+uint16_t readTicks() {
+  NoInterrupts guard;
+  return ticks;                          // guard ends after the value was read
+}
+```
+
+«**Bedeli sıfırdır.** avr-gcc 7.3 (`-Os`) bu fonksiyonu ve elle yazılmış karşılığını birebir aynı altı komuta çevirdi: `in, cli, lds, lds, out, ret`. Kazanç: unutulan `sei()` diye bir hata artık yazılamaz.¦**The price is zero.** avr-gcc 7.3 (`-Os`) turned this function and its hand-written twin into exactly the same six instructions: `in, cli, lds, lds, out, ret`. The gain: the forgotten `sei()` can no longer be written.»
+
+- «**Kopyaya dikkat:** kaynağı olan nesne kopyalanırsa kaynak iki kez geri verilir. `NoInterrupts(const NoInterrupts &) = delete;` yazıp kopyayı yasakla (C.21).¦**Mind the copy:** if an object that owns something is copied, the thing is given back twice. Forbid the copy with `NoInterrupts(const NoInterrupts &) = delete;` (C.21).»
+- «**`explicit`:** tek parametreli kurucuda yaz (C.46). Yoksa `Lamba x = 13;` ya da lamba bekleyen fonksiyona 13 vermek sessizce derlenir. Yazınca dizi de açık ister: `Lamba sira[2] = {Lamba(12), Lamba(13)};`¦**`explicit`:** write it on constructors with one parameter (C.46). Otherwise `Lamp x = 13;`, or handing 13 to a function that wants a lamp, compiles silently. With it an array has to be explicit too: `Lamp row[2] = {Lamp(12), Lamp(13)};`»
+- «**Genel nesnenin kurucusunda donanıma dokunma:** o sırada `main` başlamamış, `init()` zamanlayıcıları kurmamıştır. Bu yüzden kitaplıklarda `begin()` vardır.¦**Do not touch hardware in the constructor of a global object:** `main` has not started yet, and `init()` has not set up the timers. That is why libraries have a `begin()`.»
+:::end
+
+:::deep «Sanal fonksiyonun bedeli¦The cost of a virtual function»
+«Birçok algılayıcıyı tek biçimde kullanmak istersen ortak bir **arayüz** yazarsın. Hangi `read`'in çalışacağı ancak çalışırken bellidir; derleyici bunu bir adres tablosuyla (vtable) çözer:¦To use many sensors in the same way you write a common **interface**. Which `read` runs is known only at run time; the compiler solves this with a table of addresses (vtable):»
+
+```
+struct Sensor { virtual int read() = 0; };            // what every sensor can do
+struct Heat  final : Sensor { int read() override; };
+struct Light final : Sensor { int read() override; };
+```
+
+:::svg
+<svg viewBox="0 0 760 176">
+<g fill="var(--side)" stroke-width="2.5"><rect x="30" y="50" width="170" height="80" rx="10" stroke="var(--good)"/><rect x="295" y="50" width="170" height="80" rx="10" stroke="var(--accent)"/><rect x="560" y="50" width="170" height="80" rx="10" stroke="var(--line)"/></g>
+<g fill="var(--ink)" font-size="15" text-anchor="middle"><text x="115" y="80">«vtable adresi¦address of vtable»</text><text x="115" y="110" fill="var(--dim)">«kendi verisi¦its own data»</text><text x="380" y="95">«read'in adresi¦address of read»</text><text x="645" y="95" font-family="Consolas, monospace">Heat::read()</text></g>
+<g fill="var(--dim)" font-size="14" text-anchor="middle"><text x="115" y="38">«nesne (RAM)¦object (RAM)»</text><text x="380" y="38">«vtable (AVR'de RAM)¦vtable (RAM on the AVR)»</text><text x="645" y="38">«kod (Flash)¦code (Flash)»</text></g>
+<g stroke="var(--dim)" stroke-width="2.5" fill="none"><path d="M204 90H287M279 83l8 7-8 7"/><path d="M469 90H552M544 83l8 7-8 7"/></g>
+<text x="380" y="162" text-anchor="middle" fill="var(--ink)" font-size="14">«iki kez “git, bak”, sonra çağrı¦two times “go and look”, then the call»</text>
+</svg>
+:::
+
+| | «ATmega328P'de ölçülen¦Measured on the ATmega328P» |
+|---|
+| «Her nesne¦Every object» | «+2 bayt RAM¦+2 bytes of RAM» |
+| «Her sınıf, tek sanal işlevle¦Every class with one virtual function» | «6 bayt vtable, RAM'de¦6 bytes of vtable, in RAM» |
+| «Her çağrı¦Every call» | «`CALL` 4 darbe yerine 13 darbe¦13 cycles instead of 4 for `CALL`» |
+| «Eniyileme¦Optimisation» | «gövde çağrının yerine konamaz¦the body cannot be put in place of the call» |
+
+:::math
+«movw 1 + ld 2 + ld 2 + ld 2 + ld 2 + mov 1 + icall 3 = 13 darbe = 0,81 µs¦movw 1 + ld 2 + ld 2 + ld 2 + ld 2 + mov 1 + icall 3 = 13 cycles = 0.81 µs»
+:::
+
+- «Saniyede birkaç kez okunan algılayıcıda bu önemsizdir; kesme içinde ya da her örnekte çağrılan süzgeçte önemlidir. Orada tür derleme sırasında bellidir: [şablon](lesson:02-11-template-lambda) kullan.¦For a sensor read a few times per second this does not matter; in an interrupt or in a filter called for every sample it does. There the type is known during the build: use a [template](lesson:02-11-template-lambda).»
+- «`override` yaz: imza tutmazsa derleyici söyler, yoksa sessizce yeni bir fonksiyon doğar (C.128).¦Write `override`: if the signature does not match, the compiler tells you; without it a new function appears silently (C.128).»
+- «Nesneyi taban türünün işaretçisiyle silecek olan kod, tabanda sanal yıkıcı ister (C.35). Gömülü programda nesneleri baştan, sabit sayıda yapmak bu soruyu ortadan kaldırır.¦Code that deletes an object through a pointer to its base needs a virtual destructor in the base (C.35). Making a fixed number of objects at the start, as embedded programs usually do, removes the question.»
+:::end
+
+:::deep «Sınıfın makinedeki hâli: this, boy, const, static¦What a class is in the machine: this, size, const, static»
+«Nesnenin içinde kod yoktur, yalnız verisi vardır. `left.toggle()` çağrısı, gizli bir ilk parametreyle nesnenin **adresini** gönderir; işin içinde bu adresin adı `this`'tir. `int next() { return pin + 1; }` üyesiyle `int freeNext(Lamp *l)` fonksiyonu AVR'de de Cortex-M0+'ta da aynı komutlara derlendi. Sınıf yazmanın kendisi bedelsizdir.¦There is no code inside an object, only its data. The call `left.toggle()` sends the **address** of the object as a hidden first parameter; inside the job this address is called `this`. The member `int next() { return pin + 1; }` and the function `int freeNext(Lamp *l)` were compiled to the same instructions, on the AVR and on the Cortex-M0+. Writing a class costs nothing by itself.»
+
+| «Sınıfta yazılan¦Written in the class» | «Nesnede kaç bayt? (Uno)¦Bytes in the object (Uno)» |
+|---|
+| `int pin; bool on;` | 3 |
+| «istediğin kadar işlev¦any number of functions» | 0 |
+| `static int made;` | «0; bütün sınıf için tek kutu¦0; one box for the whole class» |
+| «en az bir `virtual`¦at least one `virtual`» | +2 |
+
+- «**`const` işlev** nesneyi değiştirmeyeceğine söz verir. `const MoneyBox &` alan bir fonksiyon yalnız bunları çağırabilir; unutursan derleyici “passing 'const Box' as 'this' argument discards qualifiers” der. Yalnız bakan her işleve `const` yaz (Con.2).¦**A `const` function** promises not to change the object. A function that gets a `const MoneyBox &` may call only these; if you forget it, the compiler says “passing 'const Box' as 'this' argument discards qualifiers”. Write `const` on every function that only looks (Con.2).»
+- «**Üyeler yazıldıkları sırayla kurulur**, kurucudaki listenin sırasıyla değil ([class.base.init]). `T(int n) : size(n), half(size / 2) {}` yazıp sınıfta `half`'ı önce bildirince `T(8)` için 4 yerine 0 çıktı; `size` henüz boştu (genel nesnede 0'dır, yereldeyse içinde ne kaldıysa o). Uyarı `-Wreorder`'dır.¦**Members are set up in the order in which they are declared**, not in the order of the list in the constructor ([class.base.init]). With `T(int n) : size(n), half(size / 2) {}` and `half` declared first in the class, `T(8)` gave 0 instead of 4; `size` was still empty (0 in a global object, whatever was left there in a local one). The warning is `-Wreorder`.»
+- «**`struct` ile `class`** arasındaki tek dil farkı başlangıçtır: `struct`'ta her şey açık, `class`'ta gizli başlar. Alışkanlık: düz veri `struct`, korunacak kuralı olan `class` (C.2).¦**`struct` and `class`** differ in the language only in how they begin: in a `struct` everything is open, in a `class` hidden. The habit: plain data is a `struct`, something with a rule to protect is a `class` (C.2).»
+- «**32 bitlik kartta sanal tablo Flash'tadır.** RP2040 derleyicisi vtable'ı `.rodata`'ya koydu; RAM bedeli yalnız nesne başına 4 baytlık adrestir. Çağrı iki `ldr` ve bir `blx` olur.¦**On a 32-bit board the virtual table is in Flash.** The compiler for the RP2040 put the vtable into `.rodata`; the only cost in RAM is an address of 4 bytes per object. The call becomes two `ldr` and one `blx`.»
+:::end
+
+:::deep «Baştan sona bir örnek: parçalardan bir alet¦An example from start to end: a device made of parts»
+«İstek: D2'deki düğmeye her basışta D13'teki lamba dönsün. Tek dosyaya düz yazmak yerine üç küçük sınıf yazıyoruz. `NightLight` bir düğme **değildir**; içinde bir düğme ve bir lamba **vardır**. Buna içerme (composition) denir. Türetmeyi (`class A : public B`) yalnız “A bir B'dir” cümlesi gerçekten doğruysa kullan (C.120).¦The wish: every press of the button on D2 toggles the lamp on D13. Instead of writing it flat, we write three small classes. A `NightLight` **is not** a button; it **has** a button and a lamp inside. This is called composition. Use derivation (`class A : public B`) only where the sentence “A is a B” is really true (C.120).»
+
+:::run D2
+class Lamp {
+ public:
+  explicit Lamp(byte p) : pin(p) {}
+  void begin() { pinMode(pin, OUTPUT); }
+  void toggle() { on = !on; digitalWrite(pin, on); }
+ private:
+  byte pin;
+  bool on = false;
+};
+
+class Button {
+ public:
+  explicit Button(byte p) : pin(p) {}
+  void begin() { pinMode(pin, INPUT_PULLUP); before = digitalRead(pin); }
+  bool pressed() {                          // «yalnız basıldığı anda true¦true only at the moment of the press»
+    bool now = digitalRead(pin);
+    bool edge = before == HIGH && now == LOW;
+    before = now;
+    return edge;
+  }
+ private:
+  byte pin;
+  bool before = HIGH;
+};
+
+class NightLight {
+ public:
+  NightLight(byte buttonPin, byte lampPin) : button(buttonPin), lamp(lampPin) {}
+  void begin() { button.begin(); lamp.begin(); Serial.println("ready"); }
+  void update() { if (button.pressed()) { lamp.toggle(); Serial.println("toggled"); } }
+ private:
+  Button button;                            // «içinde vardır¦has one inside»
+  Lamp lamp;
+};
+
+NightLight light(2, 13);
+
+void setup() {
+  Serial.begin(9600);
+  light.begin();
+}
+
+void loop() {
+  light.update();
+}
+:::
+
+- «**Her sınıf tek başına sınanabilir** ve başka işte yeniden kullanılır. İkinci bir gece lambası için yeni kod yazılmaz: `NightLight hall(3, 12);`, sonra onun da `begin()` ve `update()` çağrısı.¦**Every class can be tested by itself** and used again elsewhere. A second night light needs no new code: `NightLight hall(3, 12);`, then a call of its `begin()` and `update()` too.»
+- «**`update()` beklemez.** İçinde `delay` olsaydı ikinci lamba geç kalırdı ([millis](lesson:04-01-millis)).¦**`update()` does not wait.** With a `delay` inside, a second lamp would be late ([millis](lesson:04-01-millis)).»
+- «**Eksik olan:** gerçek düğme sıçrar ve bir basış birkaç dönüş sayılabilir. Süzgeç yalnız `Button`'ın içine girer, öbür iki sınıf hiç değişmez ([düğme sıçraması](lesson:04-02-debounce)).¦**What is missing:** a real button bounces, and one press may count as several toggles. The filter goes only into `Button`; the other two classes do not change at all ([button bounce](lesson:04-02-debounce)).»
+:::end
+
+:::deep «Kesmeyi sınıfa bağlamak: this nereden gelecek?¦Giving a class an interrupt: where does this come from?»
+«`attachInterrupt` girdisi olmayan sıradan bir fonksiyon ister. Üye işlev ise gizli `this`'i bekler; kesme geldiğinde onu verecek kimse yoktur. `attachInterrupt(…, onEdge, FALLING)` bu yüzden derlenmez: “invalid use of non-static member function”. Çözüm, nesnenin adresini sınıfın ortak (`static`) bir kutusunda saklamaktır. Aşağıdaki `[] { … }`, yerinde yazılmış adsız bir fonksiyondur ([lambda](lesson:02-11-template-lambda)):¦`attachInterrupt` wants an ordinary function that takes nothing. A member function expects the hidden `this`, and when the interrupt comes, nobody is there to hand it over. That is why `attachInterrupt(…, onEdge, FALLING)` does not compile: “invalid use of non-static member function”. The answer is to keep the address of the object in a box shared by the class (`static`). The `[] { … }` below is a function without a name, written on the spot ([lambda](lesson:02-11-template-lambda)):»
+
+:::run D2
+class Counter {
+ public:
+  explicit Counter(byte p) : pin(p) {}
+  void begin() {
+    self = this;                                  // «kesme kimi arayacak?¦whom shall the interrupt look for?»
+    pinMode(pin, INPUT_PULLUP);
+    attachInterrupt(digitalPinToInterrupt(pin), [] { self->onEdge(); }, FALLING);
+  }
+  unsigned int value() const {                    // «iki baytı kesintisiz oku¦read both bytes undisturbed»
+    byte old = SREG;                              // «kesmeler zaten kapalı olabilir¦interrupts may be off already»
+    noInterrupts();
+    unsigned int copy = n;
+    SREG = old;                                   // «önceki hâline dön¦back to the state before»
+    return copy;
+  }
+ private:
+  void onEdge() { n++; }
+  static Counter *self;
+  byte pin;
+  volatile unsigned int n = 0;
+};
+Counter *Counter::self = nullptr;                 // «ortak kutu bir kez yapılır¦the shared box is made once»
+
+Counter pulses(2);
+
+void setup() {
+  Serial.begin(9600);
+  pulses.begin();
+  Serial.println("ready");
+}
+
+void loop() {
+  static unsigned int before = 0;
+  unsigned int now = pulses.value();
+  if (now != before) {
+    before = now;
+    Serial.println(now);
+  }
+}
+:::
+
+- «**`volatile` yetmez.** `n`'yi kesme değiştirdiği için `volatile`'dır: her okuma gerçekten bellekten yapılır. Ama Uno iki baytı ayrı ayrı okur; arada kesme gelirse yarısı eski, yarısı yeni bir sayı çıkar. Bunu `value()` içindeki kısa koruma önler ([kesmeler](lesson:04-04-interrupts)).¦**`volatile` is not enough.** `n` is `volatile` because the interrupt changes it: every read really goes to memory. But an Uno reads the two bytes one after the other; if the interrupt comes in between, you get a number that is half old and half new. The short protection in `value()` prevents that ([interrupts](lesson:04-04-interrupts)).»
+- «**Sınırı:** tek kutu vardır, ikinci sayaç birincinin adresini ezer. İki sayaç için kesme başına bir kutu (`static Counter *self[2]`) ve iki küçük lambda gerekir.¦**Its limit:** there is one box; a second counter overwrites the address of the first. Two counters need one box per interrupt (`static Counter *self[2]`) and two small lambdas.»
+- «**ESP32'de** bunun için `attachInterruptArg(pin, function, this, mode)` hazırdır; nesnenin adresini kesmeye çekirdek kendisi verir.¦**On an ESP32** `attachInterruptArg(pin, function, this, mode)` is ready for this; the core itself hands the address of the object to the interrupt.»
+:::end
+
+:::deep «Alıştırmalar ve yanıtları¦Exercises and answers»
+«**Orta.** `Stopwatch` sınıfını yaz: `start()` başlatır, `elapsed()` geçen milisaniyeyi verir. Aynı anda iki kronometre çalışabilmeli. Hangi üye gizli, hangi işlev `const` olmalı?¦**Middle.** Write the class `Stopwatch`: `start()` starts it, `elapsed()` gives the milliseconds since then. Two of them must be able to run at once. Which member should be hidden, which function `const`?»
+
+```
+class Stopwatch {
+ public:
+  void start() { begun = millis(); }
+  unsigned long elapsed() const { return millis() - begun; }
+ private:
+  unsigned long begun = 0;
+};
+```
+
+«Fonksiyon içindeki `static` ile bu [yapılamazdı](lesson:02-06-scope): orada tek kutu vardır, burada nesne başına bir tane.¦With a `static` inside a function this [could not be done](lesson:02-06-scope): there is one box there, and one per object here.»
+
+«**Zor.** Son N ölçümün ortalamasını tutan sınıfı yaz. Her ekleme aynı sürede bitsin; yani toplamı her seferinde baştan hesaplama. N derlenirken bilinsin.¦**Hard.** Write a class that keeps the average of the last N readings. Every insertion must take the same time, so do not add everything up again. Let N be known during the build.»
+
+:::run
+template <byte N>
+class Average {
+ public:
+  void add(int x) {
+    sum += (long)x - list[place];         // «yeniyi ekle, en eskiyi çıkar¦add the new one, take off the oldest»
+    list[place] = x;
+    place = (place + 1) % N;
+    if (count < N) count++;               // «başta liste dolu değildir¦at first the list is not full»
+  }
+  int value() const { return count ? sum / count : 0; }
+ private:
+  int list[N] = {};
+  long sum = 0;
+  byte place = 0, count = 0;
+};
+
+Average<4> average;
+
+void setup() {
+  Serial.begin(9600);
+  int readings[] = {10, 20, 30, 40, 100};
+  for (int x : readings) {
+    average.add(x);
+    Serial.println(average.value());
+  }
+}
+
+void loop() {
+}
+:::
+
+«Çıktı 10, 15, 20, 25, 47: beşinci sayı gelince ilk 10 düşer, (20 + 30 + 40 + 100) / 4 = 47. Nesne 14 bayttır: 8 liste, 4 toplam, 2 sayaç. `sum` `long` olmalıdır; 33 tane 1000'lik okuma `int`'i taşırır. `(long)x` da aynı nedenledir: 30 000 − (−30 000), `int` içinde −5536 çıkar. Kural sınıfın içinde saklıdır: `sum` ile `list` hiçbir zaman ayrı düşemez, çünkü ikisine de dışarıdan dokunulamaz. ([Kayan ortalama](lesson:07-04-average-median))¦It prints 10, 15, 20, 25, 47: when the fifth number arrives, the first 10 drops out, and (20 + 30 + 40 + 100) / 4 = 47. The object has 14 bytes: 8 for the list, 4 for the sum, 2 for the counters. `sum` has to be a `long`; 33 readings of 1000 overflow an `int`. `(long)x` has the same reason: 30,000 − (−30,000) comes out as −5536 in an `int`. The rule is kept inside the class: `sum` and `list` can never disagree, because nobody outside can touch either. ([Moving average](lesson:07-04-average-median))»
+:::end
+
+:::sources
+- ISO C++, *Working Draft*, [class.dtor], [stmt.jump], «yıkılma sırası¦order of destruction» <https://eel.is/c++draft/class.dtor>
+- ISO C++, *Working Draft*, [class.virtual], «sanal işlev¦virtual functions» <https://eel.is/c++draft/class.virtual>
+- ISO C++, *Working Draft*, [class.base.init], «üyelerin kurulma sırası¦order in which members are set up» <https://eel.is/c++draft/class.base.init>
+- B. Stroustrup, H. Sutter (ed.), *C++ Core Guidelines*, R.1 (RAII), C.2, C.21, C.35, C.46, C.120, C.128, Con.2 <https://isocpp.github.io/CppCoreGuidelines/CppCoreGuidelines>
+- Microchip, *AVR Instruction Set Manual*, DS40002198B, «bölüm 4 (LD, ICALL, CALL)¦section 4 (LD, ICALL, CALL)» <https://ww1.microchip.com/downloads/en/DeviceDoc/AVR-InstructionSet-Manual-DS40002198.pdf>
+- Arduino, *ArduinoCore-avr*, main.cpp, «init ve setup sırası¦order of init and setup» <https://github.com/arduino/ArduinoCore-avr/blob/master/cores/arduino/main.cpp>
+- Espressif, *arduino-esp32 4.0.0*, esp32-hal-gpio.h, attachInterruptArg <https://github.com/espressif/arduino-esp32/blob/master/cores/esp32/esp32-hal-gpio.h>
+:::

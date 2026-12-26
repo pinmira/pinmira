@@ -1,0 +1,330 @@
+track: inside
+title: «İşlemci nasıl çalışır?¦How does a processor work?»
+goal: «Bir satır programın çipin içinde hangi küçük adımlara bölündüğünü gösterebilirsin.¦You can show into which small steps one line of a program is split inside the chip.»
+minutes: 15
+words: «Komut¦Instruction» = «İşlemcinin tek seferde yaptığı en küçük iş¦The smallest piece of work a processor does in one go»; «Yazmaç¦Register» = «İşlemcinin elinin altındaki küçük kutu; sayılar burada işlenir¦A small box right at the processor's hand; numbers are worked on here»; «Program sayacı (PC)¦Program counter (PC)» = «Sıradaki komutun adresini tutan yazmaç¦The register that holds the address of the next instruction»; «Saat darbesi¦Clock cycle» = «İşlemcinin adım atma temposu; Uno'da saniyede 16 milyon¦The beat the processor steps to; 16 million per second on an Uno»
+---
+«Tarif defteriyle yemek yapan bir aşçı düşün. Parmağı sıradaki satırdadır. Satırı **okur**, ne istediğini **anlar**, işi **yapar**, parmağını bir alt satıra indirir. İşlemci de yalnız bunu yapar. Akıllı değildir; ama saniyede milyonlarca satır okur ve hiç satır atlamaz.¦Think of a cook with a recipe book. One finger is on the current line. The cook **reads** the line, **understands** what it wants, **does** it, and moves the finger one line down. That is all a processor does. It is not clever; but it reads millions of lines per second and never skips one.»
+
+:::svg
+<svg viewBox="0 0 760 280"><rect x="45" y="70" width="170" height="80" rx="12" fill="var(--side)" stroke="var(--accent)" stroke-width="3"/><text x="130" y="105" text-anchor="middle" fill="var(--ink)" font-size="17" font-weight="600">«1. getir¦1. fetch»</text><text x="130" y="130" text-anchor="middle" fill="var(--dim)" font-size="14">«satırı oku¦read the line»</text><rect x="295" y="70" width="170" height="80" rx="12" fill="var(--side)" stroke="var(--live)" stroke-width="3"/><text x="380" y="105" text-anchor="middle" fill="var(--ink)" font-size="17" font-weight="600">«2. çöz¦2. decode»</text><text x="380" y="130" text-anchor="middle" fill="var(--dim)" font-size="14">«ne istiyor?¦what does it want?»</text><rect x="545" y="70" width="170" height="80" rx="12" fill="var(--side)" stroke="var(--good)" stroke-width="3"/><text x="630" y="105" text-anchor="middle" fill="var(--ink)" font-size="17" font-weight="600">«3. yürüt¦3. execute»</text><text x="630" y="130" text-anchor="middle" fill="var(--dim)" font-size="14">«işi yap¦do it»</text><path d="M220 110L288 110" stroke="var(--ink)" stroke-width="2.5" fill="none" stroke-linejoin="round" stroke-linecap="round"/><path d="M280.98 113.84L288 110L280.98 106.16" stroke="var(--ink)" stroke-width="2.5" fill="none" stroke-linejoin="round" stroke-linecap="round"/><path d="M470 110L538 110" stroke="var(--ink)" stroke-width="2.5" fill="none" stroke-linejoin="round" stroke-linecap="round"/><path d="M530.98 113.84L538 110L530.98 106.16" stroke="var(--ink)" stroke-width="2.5" fill="none" stroke-linejoin="round" stroke-linecap="round"/><path d="M630 156V200Q630 214 616 214H144Q130 214 130 200V166" stroke="var(--ink)" stroke-width="2.5" fill="none"/><path d="M130 176L130 158" stroke="var(--ink)" stroke-width="2.5" fill="none" stroke-linejoin="round" stroke-linecap="round"/><path d="M133.84 165.02L130 158L126.16 165.02" stroke="var(--ink)" stroke-width="2.5" fill="none" stroke-linejoin="round" stroke-linecap="round"/><text x="380" y="204" text-anchor="middle" fill="var(--ink)" font-size="14" font-weight="600">«parmağı ilerlet: program sayacı + 1¦move the finger: program counter + 1»</text><text x="380" y="40" text-anchor="middle" fill="var(--dim)" font-size="14">«Uno’da bu halka saniyede 16 milyon kez dönebilir¦on an Uno this circle can turn 16 million times per second»</text><text x="380" y="258" text-anchor="middle" fill="var(--dim)" font-size="14">«hepsi bu: üç adım, durmadan¦that is all: three steps, for ever»</text></svg>
+:::
+
+## «Bir satır, dört küçük iş¦One line, four small jobs»
+«`c = a + b;` senin için tek satırdır. İşlemci ise bellekteki sayılarla doğrudan toplama yapamaz. Önce onları eline, yani **yazmaçlara** alır.¦For you `c = a + b;` is one line. But the processor cannot add numbers while they sit in memory. First it takes them into its hands, the **registers**.»
+
+:::svg
+<svg viewBox="0 0 760 320"><text x="100" y="28" text-anchor="middle" fill="var(--ink)" font-size="15" font-weight="600">«1. a’yı al¦1. take a»</text><text x="100" y="50" text-anchor="middle" fill="var(--dim)" font-size="14" font-family="Consolas, monospace">lds r24, a</text><text x="100" y="82" text-anchor="middle" fill="var(--dim)" font-size="14">«yazmaçlar¦registers»</text><rect x="32" y="92" width="64" height="46" rx="5" fill="var(--on)" stroke="var(--live)" stroke-width="3"/><text x="64" y="122" text-anchor="middle" fill="var(--ink)" font-size="18" font-weight="600">5</text><text x="64" y="156" text-anchor="middle" fill="var(--dim)" font-size="13">r24</text><rect x="104" y="92" width="64" height="46" rx="5" fill="var(--side)" stroke="var(--line)" stroke-width="1.5"/><text x="136" y="156" text-anchor="middle" fill="var(--dim)" font-size="13">r25</text><rect x="28" y="230" width="44" height="42" rx="3" fill="var(--side)" stroke="var(--line)" stroke-width="1.5"/><text x="50" y="257" text-anchor="middle" fill="var(--ink)" font-size="16" font-weight="600">5</text><text x="50" y="290" text-anchor="middle" fill="var(--dim)" font-size="14">a</text><rect x="78" y="230" width="44" height="42" rx="3" fill="var(--side)" stroke="var(--line)" stroke-width="1.5"/><text x="100" y="257" text-anchor="middle" fill="var(--ink)" font-size="16" font-weight="600">7</text><text x="100" y="290" text-anchor="middle" fill="var(--dim)" font-size="14">b</text><rect x="128" y="230" width="44" height="42" rx="3" fill="var(--side)" stroke="var(--line)" stroke-width="1.5"/><text x="150" y="290" text-anchor="middle" fill="var(--dim)" font-size="14">c</text><path d="M50 226L62 166" stroke="var(--live)" stroke-width="3" fill="none" stroke-linejoin="round" stroke-linecap="round"/><path d="M64.38 173.64L62 166L56.86 172.13" stroke="var(--live)" stroke-width="3" fill="none" stroke-linejoin="round" stroke-linecap="round"/><text x="286" y="28" text-anchor="middle" fill="var(--ink)" font-size="15" font-weight="600">«2. b’yi al¦2. take b»</text><text x="286" y="50" text-anchor="middle" fill="var(--dim)" font-size="14" font-family="Consolas, monospace">lds r25, b</text><text x="286" y="82" text-anchor="middle" fill="var(--dim)" font-size="14">«yazmaçlar¦registers»</text><rect x="218" y="92" width="64" height="46" rx="5" fill="var(--on)" stroke="var(--line)" stroke-width="1.5"/><text x="250" y="122" text-anchor="middle" fill="var(--ink)" font-size="18" font-weight="600">5</text><text x="250" y="156" text-anchor="middle" fill="var(--dim)" font-size="13">r24</text><rect x="290" y="92" width="64" height="46" rx="5" fill="var(--on)" stroke="var(--live)" stroke-width="3"/><text x="322" y="122" text-anchor="middle" fill="var(--ink)" font-size="18" font-weight="600">7</text><text x="322" y="156" text-anchor="middle" fill="var(--dim)" font-size="13">r25</text><rect x="214" y="230" width="44" height="42" rx="3" fill="var(--side)" stroke="var(--line)" stroke-width="1.5"/><text x="236" y="257" text-anchor="middle" fill="var(--ink)" font-size="16" font-weight="600">5</text><text x="236" y="290" text-anchor="middle" fill="var(--dim)" font-size="14">a</text><rect x="264" y="230" width="44" height="42" rx="3" fill="var(--side)" stroke="var(--line)" stroke-width="1.5"/><text x="286" y="257" text-anchor="middle" fill="var(--ink)" font-size="16" font-weight="600">7</text><text x="286" y="290" text-anchor="middle" fill="var(--dim)" font-size="14">b</text><rect x="314" y="230" width="44" height="42" rx="3" fill="var(--side)" stroke="var(--line)" stroke-width="1.5"/><text x="336" y="290" text-anchor="middle" fill="var(--dim)" font-size="14">c</text><path d="M286 226L320 166" stroke="var(--live)" stroke-width="3" fill="none" stroke-linejoin="round" stroke-linecap="round"/><path d="M319.88 174L320 166L313.2 170.22" stroke="var(--live)" stroke-width="3" fill="none" stroke-linejoin="round" stroke-linecap="round"/><text x="472" y="28" text-anchor="middle" fill="var(--ink)" font-size="15" font-weight="600">«3. topla¦3. add»</text><text x="472" y="50" text-anchor="middle" fill="var(--dim)" font-size="14" font-family="Consolas, monospace">add r24, r25</text><text x="472" y="82" text-anchor="middle" fill="var(--dim)" font-size="14">«yazmaçlar¦registers»</text><rect x="404" y="92" width="64" height="46" rx="5" fill="var(--on)" stroke="var(--good)" stroke-width="3"/><text x="436" y="122" text-anchor="middle" fill="var(--ink)" font-size="18" font-weight="600">12</text><text x="436" y="156" text-anchor="middle" fill="var(--dim)" font-size="13">r24</text><rect x="476" y="92" width="64" height="46" rx="5" fill="var(--on)" stroke="var(--line)" stroke-width="1.5"/><text x="508" y="122" text-anchor="middle" fill="var(--ink)" font-size="18" font-weight="600">7</text><text x="508" y="156" text-anchor="middle" fill="var(--dim)" font-size="13">r25</text><rect x="400" y="230" width="44" height="42" rx="3" fill="var(--side)" stroke="var(--line)" stroke-width="1.5"/><text x="422" y="257" text-anchor="middle" fill="var(--ink)" font-size="16" font-weight="600">5</text><text x="422" y="290" text-anchor="middle" fill="var(--dim)" font-size="14">a</text><rect x="450" y="230" width="44" height="42" rx="3" fill="var(--side)" stroke="var(--line)" stroke-width="1.5"/><text x="472" y="257" text-anchor="middle" fill="var(--ink)" font-size="16" font-weight="600">7</text><text x="472" y="290" text-anchor="middle" fill="var(--dim)" font-size="14">b</text><rect x="500" y="230" width="44" height="42" rx="3" fill="var(--side)" stroke="var(--line)" stroke-width="1.5"/><text x="522" y="290" text-anchor="middle" fill="var(--dim)" font-size="14">c</text><path d="M492 176L452 176" stroke="var(--good)" stroke-width="3" fill="none" stroke-linejoin="round" stroke-linecap="round"/><path d="M459.02 172.16L452 176L459.02 179.84" stroke="var(--good)" stroke-width="3" fill="none" stroke-linejoin="round" stroke-linecap="round"/><text x="658" y="28" text-anchor="middle" fill="var(--ink)" font-size="15" font-weight="600">«4. c’ye koy¦4. put into c»</text><text x="658" y="50" text-anchor="middle" fill="var(--dim)" font-size="14" font-family="Consolas, monospace">sts c, r24</text><text x="658" y="82" text-anchor="middle" fill="var(--dim)" font-size="14">«yazmaçlar¦registers»</text><rect x="590" y="92" width="64" height="46" rx="5" fill="var(--on)" stroke="var(--line)" stroke-width="1.5"/><text x="622" y="122" text-anchor="middle" fill="var(--ink)" font-size="18" font-weight="600">12</text><text x="622" y="156" text-anchor="middle" fill="var(--dim)" font-size="13">r24</text><rect x="662" y="92" width="64" height="46" rx="5" fill="var(--on)" stroke="var(--line)" stroke-width="1.5"/><text x="694" y="122" text-anchor="middle" fill="var(--ink)" font-size="18" font-weight="600">7</text><text x="694" y="156" text-anchor="middle" fill="var(--dim)" font-size="13">r25</text><rect x="586" y="230" width="44" height="42" rx="3" fill="var(--side)" stroke="var(--line)" stroke-width="1.5"/><text x="608" y="257" text-anchor="middle" fill="var(--ink)" font-size="16" font-weight="600">5</text><text x="608" y="290" text-anchor="middle" fill="var(--dim)" font-size="14">a</text><rect x="636" y="230" width="44" height="42" rx="3" fill="var(--side)" stroke="var(--line)" stroke-width="1.5"/><text x="658" y="257" text-anchor="middle" fill="var(--ink)" font-size="16" font-weight="600">7</text><text x="658" y="290" text-anchor="middle" fill="var(--dim)" font-size="14">b</text><rect x="686" y="230" width="44" height="42" rx="3" fill="var(--side)" stroke="var(--accent)" stroke-width="3"/><text x="708" y="257" text-anchor="middle" fill="var(--ink)" font-size="16" font-weight="600">12</text><text x="708" y="290" text-anchor="middle" fill="var(--dim)" font-size="14">c</text><path d="M624 166L706 226" stroke="var(--accent)" stroke-width="3" fill="none" stroke-linejoin="round" stroke-linecap="round"/><path d="M698.07 224.95L706 226L702.6 218.76" stroke="var(--accent)" stroke-width="3" fill="none" stroke-linejoin="round" stroke-linecap="round"/><text x="380" y="312" text-anchor="middle" fill="var(--dim)" font-size="14">«alttaki kutular: RAM¦lower boxes: RAM»</text></svg>
+:::
+
+## «Dene: kendi işlemcini çalıştır¦Try it: run your own processor»
+«Aşağıda beş satırda bir işlemci var. Üç komut bilir: al, topla, dön. Tarif `program` dizisidir. Her adımda parmağın yerini ve elindeki sayıyı yazar.¦Below is a processor in five lines. It knows three instructions: load, add, jump. The recipe is the array `program`. At every step it prints where the finger is and which number it holds.»
+
+:::run
+enum { LOAD, ADD, JUMP };                       // «komut numaraları¦numbers of the instructions»
+const int program[] = {LOAD, 5,  ADD, 7,  ADD, 1,  JUMP, 2};
+
+int pc = 0;                                     // «parmak: sıradaki satır¦the finger: next line»
+int hand = 0;                                   // «tek yazmaç¦the only register»
+
+void setup() {
+  Serial.begin(9600);
+}
+
+void loop() {
+  int instruction = program[pc];                // «1. getir¦1. fetch»
+  int number = program[pc + 1];
+  Serial.print("pc ");
+  Serial.print(pc);
+  pc += 2;                                      // «parmağı ilerlet¦move the finger»
+
+  switch (instruction) {                        // «2. çöz, 3. yürüt¦2. decode, 3. execute»
+    case LOAD: hand = number;  Serial.print("  LOAD "); break;
+    case ADD:  hand += number; Serial.print("  ADD  "); break;
+    case JUMP: pc = number;    Serial.print("  JUMP "); break;
+  }
+  Serial.print(number);
+  Serial.print("   hand = ");
+  Serial.println(hand);
+  delay(500);
+}
+:::
+
+«`JUMP` parmağı geri götürür. Bütün döngüler, `if`'ler ve `loop`'un kendisi budur: sayaca başka bir sayı yazmak.¦`JUMP` moves the finger back. That is all that loops, `if`s and `loop` itself are: writing another number into the counter.»
+
+:::task
+«Bu işlemciye `SUB` (çıkar) komutunu ekle: `enum`'a bir ad, `switch`'e bir satır. Sonra 10'dan geriye sayan bir tarif yaz. Sayı 0'a gelince durması için hangi yeni komut gerekirdi?¦Give this processor a `SUB` (subtract) instruction: one name in the `enum`, one line in the `switch`. Then write a recipe that counts down from 10. Which new instruction would it need to stop at 0?»
+:::
+
+## «Sık yapılan yanılgılar¦Common misunderstandings»
+| «Sanılan¦What people think» | «Doğrusu¦What is true» |
+|---|
+| «Bir satır C++ bir komuttur.¦One line of C++ is one instruction.» | «`c = a + b` küçük kutularla 4 komuttur; bir `println` yüzlerce komuttur.¦`c = a + b` with small boxes is 4 instructions; one `println` is hundreds.» |
+| «`delay(1000)` sırasında işlemci dinlenir.¦During `delay(1000)` the processor rests.» | «Hiç durmaz. Saate bakıp “doldu mu?” diye sorarak 16 milyon darbe boyunca döner.¦It never stops. For 16 million cycles it goes round, looking at the clock and asking “is it time?”.» |
+| «İşlemci hatalı satırı fark eder.¦The processor notices a wrong line.» | «Ne yazıyorsa onu yapar. Hata olduğunu yalnız sen bilirsin.¦It does whatever is written. Only you know that it is wrong.» |
+| «Program karta C++ olarak gider.¦The program travels to the board as C++.» | «Karta yalnız komut numaraları gider; derleyici C++'ı bilgisayarda çevirir.¦Only the numbers of the instructions go to the board; the compiler translates the C++ on the computer.» |
+
+:::quiz «İşlemci “if” cümlesini nasıl uygular?¦How does a processor carry out an “if”?»
+- [ ] «Bütün seçenekleri dener, doğru olanı seçer.¦It tries every option and picks the right one.» => «İşlemci düşünüp seçmez. Bir koşula bakar ve parmağı ilerletir ya da atlatır.¦A processor does not consider and choose. It looks at a condition and moves the finger on or makes it jump.»
+- [x] «Koşula göre program sayacına başka bir adres yazar.¦Depending on the condition it writes another address into the program counter.» => «Doğru. Buna dallanma denir.¦Right. This is called a branch.»
+- [ ] «Cümleyi derleyiciye sorar.¦It asks the compiler.» => «Derleyici bilgisayarda kalmıştır; karta yalnız komutlar gider.¦The compiler stayed on the computer; only the instructions go to the board.»
+:::
+
+:::quiz «c = a + b neden dört komut tutar?¦Why does c = a + b take four instructions?»
+- [x] «Toplama yalnız yazmaçlarla yapılabildiği için sayılar önce alınır, sonra geri yazılır.¦Adding works only on registers, so the numbers are first fetched and the result is written back.» => «Evet: al, al, topla, koy.¦Yes: load, load, add, store.»
+- [ ] «İşlemci güvenlik için iki kez hesaplar.¦The processor calculates twice to be safe.» => «Bir kez hesaplar. Öbür üç komut taşıma işidir.¦It calculates once. The other three instructions move numbers.»
+:::
+
+:::quiz «16 MHz ne demektir?¦What does 16 MHz mean?»
+- [ ] «Saniyede 16 milyon satır C++.¦16 million lines of C++ per second.» => «Bir C++ satırı bir komut da olabilir yüzlerce komut da.¦One line of C++ may be a single instruction or hundreds.»
+- [x] «Saniyede 16 milyon saat darbesi; bir komut bir ya da birkaç darbe sürer.¦16 million clock cycles per second; an instruction takes one or a few of them.» => «Doğru.¦Right.»
+:::
+
+## «Kısaca¦In short»
+- «İşlemci üç şeyi yineler: getir, çöz, yürüt.¦A processor repeats three things: fetch, decode, execute.»
+- «Sayılar yazmaçlarda işlenir; bellekten alınır, geri konur.¦Numbers are worked on in registers; they are taken from memory and put back.»
+- «Program sayacı sıradaki komutun yerini tutar.¦The program counter holds the place of the next instruction.»
+- «`if` ve döngü, o sayaca başka bir yer yazmaktır.¦An `if` and a loop write another place into that counter.»
+
+:::deep «Gerçek komutlar: getir, çöz, yürüt¦Real instructions: fetch, decode, execute»
+«Yukarıdaki dört adımın makine kodu, `avr-objdump` çıktısından:¦The machine code of the four steps above, from the output of `avr-objdump`:»
+
+```
+1c4:  80 91 01 01   lds  r24, 0x0101     ; a
+1c8:  90 91 00 01   lds  r25, 0x0100     ; b
+1cc:  89 0f         add  r24, r25
+1ce:  80 93 02 01   sts  0x0102, r24     ; c
+```
+
+«`add` iki bayttır. Bellekte küçük uçlu durur, kelime 0x0F89'dur. Kod çözücü bitleri böyle ayırır:¦`add` is two bytes. They are stored little-endian; the word is 0x0F89. The decoder splits its bits like this:»
+
+:::math
+ADD Rd, Rr :   0000 11rd dddd rrrr
+0x0F89     :   0000 1111 1000 1001   →   d = 11000 = 24,   r = 11001 = 25
+:::
+
+| «Komut¦Instruction» | «Boy¦Size» | «Darbe¦Cycles» | «Neden¦Why» |
+|---|
+| `lds` | «2 kelime¦2 words» | 2 | «ikinci kelime adrestir, onu da getirmek gerekir¦the second word is the address and has to be fetched too» |
+| `add` | «1 kelime¦1 word» | 1 | «iki yazmaç okunur, ALU, sonuç yazılır: tek darbe¦two registers are read, ALU, result written: one cycle» |
+| `sts` | «2 kelime¦2 words» | 2 | «aynı neden¦same reason» |
+
+:::math
+«2 + 2 + 1 + 2 = 7 darbe = 7 / 16 MHz = 437,5 ns¦2 + 2 + 1 + 2 = 7 cycles = 7 / 16 MHz = 437.5 ns»
+:::
+
+«`add` yalnız sonucu üretmez; **durum yazmacındaki** (SREG) bayrakları da kurar: Z (sıfır çıktı), C (elde), N (eksi), V (işaretli taşma). Bir sonraki `breq` ya da `brlt` bu bitlere bakıp dallanır. `if (a == b)` böylece bir karşılaştırma ve bir dallanma olur.¦`add` does not only produce the sum; it also sets flags in the **status register** (SREG): Z (zero), C (carry), N (negative), V (signed overflow). The next `breq` or `brlt` looks at these bits and branches. `if (a == b)` thus becomes one comparison and one branch.»
+
+«PC, ATmega328P'de 14 bittir ve **kelime** sayar: 2¹⁴ = 16 384 kelime = 32 KB. `avr-objdump`'ın yazdığı adresler ise bayttır, yani PC'nin iki katıdır; hata ayıklarken bu iki sayı sık karıştırılır.¦On the ATmega328P the PC has 14 bits and counts **words**: 2¹⁴ = 16,384 words = 32 KB. The addresses printed by `avr-objdump` are bytes, twice the PC; the two are easily mixed up while debugging.»
+:::end
+
+:::deep «Boru hattı: neden darbe başına bir komut?¦The pipeline: why one instruction per cycle?»
+«Aşçı bir satırı yaparken yamağı sıradakini okursa kimse beklemez. AVR'nin **iki basamaklı boru hattı** budur: bir komut yürürken sonraki Flash'tan getirilir. Bu, program ile verinin ayrı yollardan aktığı Harvard düzeni sayesinde çakışmadan olur.¦If a helper reads the next line while the cook works on this one, nobody waits. That is the **two-stage pipeline** of the AVR: while one instruction executes, the next is fetched from Flash. It works without collisions because program and data travel on separate paths (Harvard layout).»
+
+:::svg
+<svg viewBox="0 0 760 270"><path d="M150 36L150 206" stroke="var(--dim)" stroke-width="1" fill="none" stroke-dasharray="3 6" stroke-linejoin="round" stroke-linecap="round"/><text x="191" y="28" text-anchor="middle" fill="var(--dim)" font-size="14">T1</text><path d="M232 36L232 206" stroke="var(--dim)" stroke-width="1" fill="none" stroke-dasharray="3 6" stroke-linejoin="round" stroke-linecap="round"/><text x="273" y="28" text-anchor="middle" fill="var(--dim)" font-size="14">T2</text><path d="M314 36L314 206" stroke="var(--dim)" stroke-width="1" fill="none" stroke-dasharray="3 6" stroke-linejoin="round" stroke-linecap="round"/><text x="355" y="28" text-anchor="middle" fill="var(--dim)" font-size="14">T3</text><path d="M396 36L396 206" stroke="var(--dim)" stroke-width="1" fill="none" stroke-dasharray="3 6" stroke-linejoin="round" stroke-linecap="round"/><text x="437" y="28" text-anchor="middle" fill="var(--dim)" font-size="14">T4</text><path d="M478 36L478 206" stroke="var(--dim)" stroke-width="1" fill="none" stroke-dasharray="3 6" stroke-linejoin="round" stroke-linecap="round"/><text x="519" y="28" text-anchor="middle" fill="var(--dim)" font-size="14">T5</text><path d="M560 36L560 206" stroke="var(--dim)" stroke-width="1" fill="none" stroke-dasharray="3 6" stroke-linejoin="round" stroke-linecap="round"/><text x="601" y="28" text-anchor="middle" fill="var(--dim)" font-size="14">T6</text><path d="M642 36L642 206" stroke="var(--dim)" stroke-width="1" fill="none" stroke-dasharray="3 6" stroke-linejoin="round" stroke-linecap="round"/><text x="140" y="64" text-anchor="end" fill="var(--ink)" font-size="14" font-weight="600">add</text><rect x="152" y="44" width="78" height="26" rx="3" fill="var(--accent)" stroke="var(--accent)" stroke-width="1.5" fill-opacity="0.35"/><text x="191" y="62" text-anchor="middle" fill="var(--ink)" font-size="14">«getir¦fetch»</text><rect x="234" y="44" width="78" height="26" rx="3" fill="var(--good)" stroke="var(--good)" stroke-width="1.5" fill-opacity="0.35"/><text x="273" y="62" text-anchor="middle" fill="var(--ink)" font-size="14">«yürüt¦execute»</text><text x="140" y="96" text-anchor="end" fill="var(--ink)" font-size="14" font-weight="600">sub</text><rect x="234" y="76" width="78" height="26" rx="3" fill="var(--accent)" stroke="var(--accent)" stroke-width="1.5" fill-opacity="0.35"/><text x="273" y="94" text-anchor="middle" fill="var(--ink)" font-size="14">«getir¦fetch»</text><rect x="316" y="76" width="78" height="26" rx="3" fill="var(--good)" stroke="var(--good)" stroke-width="1.5" fill-opacity="0.35"/><text x="355" y="94" text-anchor="middle" fill="var(--ink)" font-size="14">«yürüt¦execute»</text><text x="140" y="128" text-anchor="end" fill="var(--ink)" font-size="14" font-weight="600">rjmp</text><rect x="316" y="108" width="78" height="26" rx="3" fill="var(--accent)" stroke="var(--accent)" stroke-width="1.5" fill-opacity="0.35"/><text x="355" y="126" text-anchor="middle" fill="var(--ink)" font-size="14">«getir¦fetch»</text><rect x="398" y="108" width="78" height="26" rx="3" fill="var(--good)" stroke="var(--good)" stroke-width="1.5" fill-opacity="0.35"/><text x="437" y="126" text-anchor="middle" fill="var(--ink)" font-size="14">«yürüt¦execute»</text><text x="140" y="160" text-anchor="end" fill="var(--bad)" font-size="14" font-weight="600">«sonraki¦next»</text><rect x="398" y="140" width="78" height="26" rx="3" fill="var(--bad)" stroke="var(--bad)" stroke-width="1.5" fill-opacity="0.35"/><text x="437" y="158" text-anchor="middle" fill="var(--ink)" font-size="14">«getir¦fetch»</text><text x="490" y="158" fill="var(--bad)" font-size="14" font-weight="600">«atıldı¦wasted»</text><text x="140" y="192" text-anchor="end" fill="var(--ink)" font-size="14" font-weight="600">«hedef¦target»</text><rect x="480" y="172" width="78" height="26" rx="3" fill="var(--accent)" stroke="var(--accent)" stroke-width="1.5" fill-opacity="0.35"/><text x="519" y="190" text-anchor="middle" fill="var(--ink)" font-size="14">«getir¦fetch»</text><rect x="562" y="172" width="78" height="26" rx="3" fill="var(--good)" stroke="var(--good)" stroke-width="1.5" fill-opacity="0.35"/><text x="601" y="190" text-anchor="middle" fill="var(--ink)" font-size="14">«yürüt¦execute»</text><text x="380" y="232" text-anchor="middle" fill="var(--dim)" font-size="14">«dallanma, önceden getirilen komutu boşa çıkarır: 1 darbe kayıp¦a jump wastes the instruction fetched in advance: 1 cycle lost»</text><text x="380" y="256" text-anchor="middle" fill="var(--dim)" font-size="14">«T: saat darbesi¦T: clock cycle»</text></svg>
+:::
+
+«`rjmp` bu yüzden 2 darbe, `breq` dallanırsa 2, dallanmazsa 1 darbe sürer. Ortalama hız, komut karışımından çıkar (buradaki oranlar varsayımdır):¦That is why `rjmp` takes 2 cycles and `breq` 2 if taken, 1 if not. The average speed follows from the mix of instructions (the shares here are assumed):»
+
+:::math
+CPI = Σ («oran¦share» × «darbe¦cycles»)
+«%60 × 1 + %25 × 2 (bellek) + %15 × 2 (dallanma) = 1,4   →   16 MHz / 1,4 = 11,4 milyon komut/s¦60 % × 1 + 25 % × 2 (memory) + 15 % × 2 (branches) = 1.4   →   16 MHz / 1.4 = 11.4 million instructions/s»
+:::
+
+| | «Boru hattı¦Pipeline» | «Komut ve veri yolu¦Instruction and data paths» | «Flash'ı beklemek¦Waiting for Flash» |
+|---|
+| ATmega328P | «2 basamak¦2 stages» | «ayrı (Harvard)¦separate (Harvard)» | «yok: 20 MHz'e kadar tek darbe¦none: single cycle up to 20 MHz» |
+| RP2040 (Cortex-M0+) | «2 basamak¦2 stages» | «ortak (von Neumann)¦shared (von Neumann)» | «dış Flash, 16 KB önbellek¦external Flash, 16 KB cache» |
+| STM32F103 (Cortex-M3) | «3 basamak¦3 stages» | «ayrı (Ibus, Dbus)¦separate (Ibus, Dbus)» | «72 MHz'te 2 bekleme, önden getirme tamponu¦2 wait states at 72 MHz, prefetch buffer» |
+| ESP32 (Xtensa LX6) | «7 basamak¦7 stages» | «ayrı¦separate» | «dış Flash, çekirdek başına 32 KB önbellek¦external Flash, 32 KB cache per core» |
+
+- «**MHz karşılaştırmak yanıltır.** 32 bitlik bir toplama AVR'de sayılar yazmaçtayken 4 komut, Cortex'te 1 komuttur.¦**Comparing MHz is misleading.** With the numbers already in registers a 32-bit addition takes 4 instructions on the AVR and 1 on a Cortex.»
+- «**Daha derin boru hattı** daha yüksek saat, ama daha pahalı dallanma ve kesme demektir. M0+'nın iki basamakta kalması dallanmayı 2 darbede tutar.¦**A deeper pipeline** means a higher clock but costlier branches and interrupts. By staying at two stages the M0+ keeps a taken branch at 2 cycles.»
+- «**Önbellek ve bekleme durumları** süreyi değişken yapar; zaman bütçesinde en kötü hâl olan “önbellekte yok” sayılır. ([Zaman bütçesi](lesson:04-07-time-budget))¦**Caches and wait states** make the time variable; a time budget counts the worst case, “not in the cache”. ([Time budget](lesson:04-07-time-budget))»
+:::end
+
+:::deep «“+” nasıl çalışır? Kapılardan bir toplayıcı¦How does “+” work? An adder made of gates»
+«`add` komutunu yürüten devre (ALU) toplamayı ezbere bilmez. Kâğıtta yaptığın gibi, en sağdan başlayıp basamak basamak toplar ve **eldeyi** yana geçirir. İkilik sistemde her basamakta yalnız üç bit vardır: x, y ve sağdan gelen elde. Kural iki cümledir (burada · “ve”, + “veya” demektir):¦The circuit that carries out `add` (the ALU) does not know sums by heart. It adds as you do on paper: digit by digit from the right, passing the **carry** on. In binary there are only three bits per place: x, y and the carry from the right. The rule is two sentences long (here · means “and”, + means “or”):»
+
+:::math
+«toplam = x ⊕ y ⊕ elde          (1'lerin sayısı tekse 1)¦sum = x ⊕ y ⊕ carry          (1 if the number of 1s is odd)»
+«yeni elde = x·y + x·elde + y·elde          (en az iki 1 varsa 1)¦new carry = x·y + x·carry + y·carry          (1 if there are at least two 1s)»
+:::
+
+:::svg
+<svg viewBox="0 0 760 236">
+<g fill="var(--side)" stroke="var(--accent)" stroke-width="2.5"><rect x="72" y="88" width="110" height="60" rx="9"/><rect x="240" y="88" width="110" height="60" rx="9"/><rect x="408" y="88" width="110" height="60" rx="9"/><rect x="576" y="88" width="110" height="60" rx="9"/></g>
+<g fill="var(--ink)" font-size="15" text-anchor="middle"><text x="127" y="123">«topla¦add»</text><text x="295" y="123">«topla¦add»</text><text x="463" y="123">«topla¦add»</text><text x="631" y="123">«topla¦add»</text></g>
+<g fill="var(--ink)" font-size="19" font-weight="600" text-anchor="middle"><text x="104" y="54">0</text><text x="150" y="54">0</text><text x="272" y="54">1</text><text x="318" y="54">1</text><text x="440" y="54">0</text><text x="486" y="54">1</text><text x="608" y="54">1</text><text x="654" y="54">1</text></g>
+<path d="M104 60V84M150 60V84M272 60V84M318 60V84M440 60V84M486 60V84M608 60V84M654 60V84" stroke="var(--dim)" stroke-width="2"/>
+<g stroke="var(--live)" stroke-width="3" fill="none"><path d="M572 118H524M532 111l-8 7 8 7"/><path d="M404 118H356M364 111l-8 7 8 7"/><path d="M236 118H188M196 111l-8 7 8 7"/><path d="M68 118H28M36 111l-8 7 8 7"/></g>
+<g fill="var(--ink)" font-size="17" font-weight="600" text-anchor="middle"><text x="548" y="102">1</text><text x="380" y="102">1</text><text x="212" y="102">1</text><text x="46" y="102">0</text></g>
+<g stroke="var(--good)" stroke-width="3" fill="none"><path d="M127 152V180M120 172l7 8 7-8"/><path d="M295 152V180M288 172l7 8 7-8"/><path d="M463 152V180M456 172l7 8 7-8"/><path d="M631 152V180M624 172l7 8 7-8"/></g>
+<g fill="var(--good)" font-size="21" font-weight="600" text-anchor="middle"><text x="127" y="204">1</text><text x="295" y="204">1</text><text x="463" y="204">0</text><text x="631" y="204">0</text></g>
+<g fill="var(--dim)" font-size="14" text-anchor="middle"><text x="127" y="28">«bit¦bit» 3</text><text x="295" y="28">«bit¦bit» 2</text><text x="463" y="28">«bit¦bit» 1</text><text x="631" y="28">«bit¦bit» 0</text></g>
+<text x="380" y="228" text-anchor="middle" fill="var(--dim)" font-size="14">«0101 + 0111 = 1100, yani 5 + 7 = 12; sarı oklar elde¦0101 + 0111 = 1100, that is 5 + 7 = 12; the yellow arrows are the carry»</text>
+</svg>
+:::
+
+:::run
+byte addWithGates(byte a, byte b) {
+  byte sum = 0;
+  bool carry = 0;
+  for (byte i = 0; i < 4; i++) {
+    bool x = (a >> i) & 1, y = (b >> i) & 1;       // «basamağın iki biti¦the two bits of this place»
+    bool s = x ^ y ^ carry;                        // «tek sayıda 1¦an odd number of 1s»
+    bool next = (x & y) | (x & carry) | (y & carry);  // «en az iki 1¦at least two 1s»
+    Serial.print("bit "); Serial.print(i);
+    Serial.print(": "); Serial.print(x); Serial.print('+'); Serial.print(y);
+    Serial.print(" carry "); Serial.print(carry);
+    Serial.print(" -> "); Serial.print(s);
+    Serial.print(" carry "); Serial.println(next);
+    sum |= s << i;
+    carry = next;
+  }
+  return sum;
+}
+
+void setup() {
+  Serial.begin(9600);
+  byte result = addWithGates(5, 7);
+  Serial.print("5 + 7 = ");
+  Serial.println(result);
+}
+
+void loop() {
+}
+:::
+
+- «**Son elde C bayrağıdır.** `add` 8 bitin sonunda artan eldeyi SREG'deki C'ye koyar; 16 bitlik toplamanın ikinci komutu `adc` onu alıp devam eder. Uzun sayılar böyle zincirlenir.¦**The last carry is the flag C.** After 8 bits `add` puts the leftover carry into C in SREG; `adc`, the second instruction of a 16-bit addition, picks it up and goes on. Long numbers are chained like this.»
+- «**Çıkarma için ayrı devre gerekmez:** y'nin bitleri çevrilir ve ilk eldeye 1 verilir; bu [ikiye tümleyendir](lesson:02-01-types).¦**Subtraction needs no circuit of its own:** the bits of y are flipped and the first carry is set to 1; that is [two's complement](lesson:02-01-types).»
+- «**Elde zincirinin bedeli zamandır.** −1 + 1 hesabında elde en sağdan en sola kadar yürür; saat, bu en uzun yolu beklemek zorundadır. Hızlı işlemciler eldeyi önceden hesaplayan (carry-lookahead) devre kullanır: gecikme bit sayısıyla değil, onun logaritmasıyla büyür.¦**The price of the carry chain is time.** In −1 + 1 the carry walks from the far right to the far left, and the clock has to wait for this longest path. Fast processors use a circuit that works the carry out in advance (carry-lookahead): the delay grows not with the number of bits but with its logarithm.»
+:::end
+
+:::deep «Baştan sona: bir döngünün darbelerini elle say, sonra ölç¦From start to end: count the cycles of a loop by hand, then measure»
+«Bu işlev D8'i on kez çevirir. Makine kodu `avr-objdump`'tan, darbeler komut kılavuzundan:¦This function flips D8 ten times. The machine code comes from `avr-objdump`, the cycles from the instruction set manual:»
+
+```
+void pulses() { byte n = 10; do { PINB = 1; } while (--n); }
+
+  ldi  r24, 10       1
+  ldi  r25, 1        1
+  out  PINB, r25     1   <-- ten times
+  subi r24, 1        1   <-- ten times
+  brne back          2   <-- nine times taken, the last time 1
+  ret                4
+```
+
+:::math
+«işlevin içi = 1 + 1 + 10 × (1 + 1 + 2) − 1 = 41 darbe        call 4 + ret 4 ile 49 darbe = 3,06 µs¦inside the function = 1 + 1 + 10 × (1 + 1 + 2) − 1 = 41 cycles        with call 4 + ret 4: 49 cycles = 3.06 µs»
+:::
+
+:::run
+__attribute__((noinline)) void pulses() {
+  byte n = 10;
+  do { PINB = 1; } while (--n);
+}
+
+__attribute__((noinline)) void nothing() {
+  asm volatile("");
+}
+
+unsigned int cost(void (*job)()) {          // «işin darbe sayısı¦cycles of the job»
+  noInterrupts();
+  TCCR1A = 0;
+  TCCR1B = _BV(CS10);                       // «Timer1 her darbeyi sayar¦Timer1 counts every cycle»
+  unsigned int start = TCNT1;
+  job();
+  unsigned int end = TCNT1;
+  interrupts();
+  return end - start;
+}
+
+void setup() {
+  Serial.begin(9600);
+  DDRB |= _BV(0);
+  Serial.print("by hand  41,  measured ");
+  Serial.println(cost(pulses) - cost(nothing));   // «çağrı ve ölçüm payı düşer¦removes the call and the measuring»
+}
+
+void loop() {
+}
+:::
+
+«Aynı yöntemle `c = a + b` satırının neden kutu büyüdükçe uzadığını da hesaplarsın. n baytlık sayıda 2n okuma, n toplama ve n yazma vardır:¦The same method explains why the line `c = a + b` takes longer with bigger boxes. A number of n bytes needs 2n loads, n additions and n stores:»
+
+:::math
+«darbe = 2n × 2 + n × 1 + n × 2 = 7n¦cycles = 2n × 2 + n × 1 + n × 2 = 7n»
+«byte 7,   int 14,   long 28          (üçü de simülatörde ölçüldü)¦byte 7,   int 14,   long 28          (all three measured in the simulator)»
+:::
+
+«Elle sayım yalnız kesme gelmeyen, önbelleği olmayan bir çipte böyle tam tutar. ESP32'de aynı döngü ilk turda Flash'tan, sonrakilerde önbellekten okunur; orada sayılmaz, ölçülür.¦Counting by hand fits this exactly only without interrupts and on a chip without a cache. On an ESP32 the same loop is read from Flash in the first round and from the cache afterwards; there you do not count, you measure.»
+:::end
+
+:::deep «Aynı satır, dört işlemci¦One line, four processors»
+«`c = a + b;` satırını, sayılar RAM'deyken, dört derleyiciyle çevirdik (`-Os`, fonksiyonun giriş ve dönüş komutları hariç):¦We translated the line `c = a + b;`, with the numbers in RAM, with four compilers (`-Os`, without the entry and return of the function):»
+
+| | «`byte`: komut¦`byte`: instructions» | «`long`: komut¦`long`: instructions» | «`long`: bayt¦`long`: bytes» |
+|---|
+| AVR (Uno) | 4 | 16 | 56 |
+| Cortex-M0+ (RP2040) | 7 | 7 | «14 + 12 adres¦14 + 12 for addresses» |
+| Xtensa (ESP32) | 7 | 7 | «17 + 12 adres¦17 + 12 for addresses» |
+| RISC-V (ESP32-C3) | 7 | 7 | 26 |
+
+- «**Neden 7?** Üç 32 bitlik adres tek bir komuta sığmaz; önce yazmaca getirilir: üç adres, iki okuma, bir toplama, bir yazma. AVR'nin `lds`'i 16 bitlik adresi komutun içinde taşır, bu yüzden `byte` işinde öndedir.¦**Why 7?** A 32-bit address does not fit into one instruction, so it is first brought into a register: three addresses, two loads, one addition, one store. The `lds` of the AVR carries its 16-bit address inside the instruction, which puts it ahead with a `byte`.»
+- «**32 bitlik çipte `byte` hız kazandırmaz.** Komut sayısı aynıdır; kazanç yalnız çok sayıda saklarken RAM'dedir. Uno'da ise `long`'u `byte` yapmak aynı satırı dörtte birine indirir.¦**On a 32-bit chip a `byte` brings no speed.** The number of instructions is the same; you gain only RAM, when you store many. On an Uno turning a `long` into a `byte` cuts the same line to a quarter.»
+- «**Adresi bir kez getir.** Aynı `struct`'ın üyeleri tek adresten küçük uzaklıklarla okunur; Cortex-M'de birbirine ait değişkenleri `struct`'ta toplamak kodu bu yüzden küçültebilir.¦**Fetch the address once.** The members of one `struct` are read from a single address with small offsets; on a Cortex-M putting variables that belong together into a `struct` can therefore make the code smaller.»
+:::end
+
+:::deep «Alıştırmalar ve yanıtları¦Exercises and answers»
+«**Orta.** `if (a == b) c = 1;` satırını, birinci kattaki dört adım gibi küçük işlere böl. Hangisi program sayacına dokunur?¦**Middle.** Split the line `if (a == b) c = 1;` into small jobs, like the four steps on the first floor. Which one touches the program counter?»
+
+«**Yanıt.** a'yı al, b'yi al, karşılaştır (`cp`: çıkarır, sonucu atar, yalnız bayrakları kurar), eşit **değilse** atla (`brne`), 1'i yazmaca koy, c'ye yaz. Sayaca yalnız `brne` dokunur. Atlama koşulunun ters çevrildiğine dikkat et: işlemci “eşitse yap” demez, “eşit değilse geç” der.¦**Answer.** Load a, load b, compare (`cp`: it subtracts, drops the result and only sets the flags), jump if **not** equal (`brne`), put 1 into a register, store it in c. Only `brne` touches the counter. Note that the condition is turned round: the processor does not say “do it if equal” but “skip it if not equal”.»
+
+«**Zor.** Birinci kattaki oyuncak işlemciye iki komut ekle: `JNZ` (eldeki sıfır **değilse** atla) ve `HALT` (dur). Sonra 3'ten geriye sayıp duran tarifi yaz.¦**Hard.** Add two instructions to the toy processor of the first floor: `JNZ` (jump if the number in hand is **not** zero) and `HALT`. Then write the recipe that counts down from 3 and stops.»
+
+:::run
+enum { LOAD, SUB, JNZ, HALT };
+const int program[] = {LOAD, 3,  SUB, 1,  JNZ, 2,  HALT, 0};
+int pc = 0;
+int hand = 0;
+bool running = true;
+
+void setup() {
+  Serial.begin(9600);
+}
+
+void loop() {
+  if (!running) return;
+  int instruction = program[pc], number = program[pc + 1];
+  pc += 2;
+  switch (instruction) {
+    case LOAD: hand = number; break;
+    case SUB:  hand -= number; break;
+    case JNZ:  if (hand != 0) pc = number; break;     // «dallanma: sayaca yaz ya da yazma¦a branch: write the counter or not»
+    case HALT: running = false; break;
+  }
+  Serial.print("next pc ");
+  Serial.print(pc);
+  Serial.print("   hand = ");
+  Serial.println(hand);
+  delay(300);
+}
+:::
+
+«Dört komutla sayma, yineleme ve durma elde ettin. Bu işlemcide hâlâ eksik olan bellektir: elindekini RAM'e koyan ve geri alan iki komut. Onlar da eklenince, gerçek bir komut kümesindeki yüzü aşkın komutun çoğu yeni bir güç değil **hız** getirir: aynı iş daha az adımda biter.¦With four instructions you can count, repeat and stop. What this processor still lacks is memory: two instructions that put the number in hand into RAM and fetch it back. Once it has them, most of the hundred and more instructions of a real set bring no new power but **speed**: the same job in fewer steps.»
+:::end
+
+:::sources
+- Microchip, *ATmega48A/PA/88A/PA/168A/PA/328/P Data Sheet*, DS40002061B, «bölüm 7.3 (SREG), 7.6 (boru hattı, Şekil 7-4), 8.2 (PC genişliği), 37 (komut özeti)¦sections 7.3 (SREG), 7.6 (pipelining, Figure 7-4), 8.2 (width of the PC), 37 (instruction summary)» <https://ww1.microchip.com/downloads/en/DeviceDoc/ATmega48A-PA-88A-PA-168A-PA-328-P-DS-DS40002061B.pdf>
+- Microchip, *AVR Instruction Set Manual*, DS40002198, «ADD, LDS, STS, RJMP, BREQ¦ADD, LDS, STS, RJMP, BREQ» <https://ww1.microchip.com/downloads/en/DeviceDoc/AVR-InstructionSet-Manual-DS40002198.pdf>
+- Arm, *Cortex-M0+ Devices Generic User Guide*, DUI 0662B, «bölüm 1.1 (2 basamak, von Neumann)¦section 1.1 (2 stages, von Neumann)» <https://documentation-service.arm.com/static/5f04abc8dbdee951c1cdc9f7>
+- Arm, *Cortex-M0+ Technical Reference Manual*, DDI 0484C, «komut süreleri (dallanma)¦instruction timing (branches)» <https://documentation-service.arm.com/static/60411750ee937942ba301773>
+- STMicroelectronics, *STM32F103x8/xB*, DS5319, «Şekil 1 (Ibus, Dbus), bölüm 5.3.5 (Flash bekleme durumu)¦Figure 1 (Ibus, Dbus), section 5.3.5 (Flash wait states)» <https://www.st.com/resource/en/datasheet/stm32f103c8.pdf>
+- STMicroelectronics, *STM32F10xxx Cortex-M3 programming manual*, PM0056 Rev 7, «bölüm 1.3 (3 basamak, Harvard)¦section 1.3 (3 stages, Harvard)» <https://www.st.com/resource/en/programming_manual/pm0056-stm32f10xxx20xxx21xxxl1xxxx-cortexm3-programming-manual-stmicroelectronics.pdf>
+- Raspberry Pi, *RP2040 Datasheet*, «bölüm 2.6.3 (XIP önbelleği)¦section 2.6.3 (XIP cache)» <https://datasheets.raspberrypi.com/rp2040/rp2040-datasheet.pdf>
+- Espressif, *ESP32 Series Datasheet*, «bölüm 4.1.1 (7 basamak), 4.1.5 (önbellek)¦sections 4.1.1 (7 stages), 4.1.5 (cache)» <https://www.espressif.com/sites/default/files/documentation/esp32_datasheet_en.pdf>
+- Espressif, *ESP32 Technical Reference Manual*, «bölüm 3.1 (Harvard düzeni)¦section 3.1 (Harvard architecture)» <https://www.espressif.com/sites/default/files/documentation/esp32_technical_reference_manual_en.pdf>
+- MIT OpenCourseWare, *6.004 Computation Structures*, L08 “Design Tradeoffs”, «elde zinciri, carry-lookahead¦ripple carry, carry-lookahead» <https://ocw.mit.edu/courses/6-004-computation-structures-spring-2017/pages/c8/c8s1/>
+:::

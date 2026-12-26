@@ -1,0 +1,321 @@
+track: time
+title: «Durum makinesi¦State machines»
+goal: «Karışan `if`'ler yerine durumları ve geçişleri çizip doğrudan programa çevirebilirsin.¦Instead of tangled `if`s you can draw states and transitions and turn them straight into a program.»
+minutes: 15
+words: «Durum¦State» = «Sistemin o anda içinde olduğu hâl; aynı anda yalnız biri geçerlidir¦The condition the system is in right now; only one at a time»; «Olay¦Event» = «Durumu değiştirebilen şey: düğme, süre doldu¦Something that may change the state: a button, a time that ran out»; «Geçiş¦Transition» = «Bir durumdan öbürüne, belli bir olayla gitmek¦Going from one state to another because of an event»
+---
+«Yaya geçidini düşün. Işık ya **araçlara yeşil**, ya **sarı**, ya da **yayaya yeşil**dir. Aynı anda ikisi olamaz. Düğmeye basmak yalnız araçlara yeşilken bir şey değiştirir. Böyle bir sistemi “şu anda hangi hâldeyim, ne olursa nereye giderim?” diye anlatmaya **durum makinesi** denir.¦Think of a pedestrian crossing. The light is either **green for cars**, or **yellow**, or **green for people**. Never two at once. Pressing the button changes something only while it is green for cars. Describing a system by “which state am I in, and what takes me where?” is called a **state machine**.»
+
+:::svg
+<svg viewBox="0 0 760 290"><circle cx="130" cy="130" r="62" fill="var(--side)" stroke="var(--good)" stroke-width="4"/><text x="130" y="128" text-anchor="middle" fill="var(--ink)" font-size="17" font-weight="600">CARS</text><text x="130" y="150" text-anchor="middle" fill="var(--dim)" font-size="14">«araçlar geçer¦cars go»</text><circle cx="380" cy="130" r="62" fill="var(--side)" stroke="var(--live)" stroke-width="4"/><text x="380" y="128" text-anchor="middle" fill="var(--ink)" font-size="17" font-weight="600">YELLOW</text><text x="380" y="150" text-anchor="middle" fill="var(--dim)" font-size="14">«araçlar dursun¦cars, stop»</text><circle cx="630" cy="130" r="62" fill="var(--side)" stroke="var(--accent)" stroke-width="4"/><text x="630" y="128" text-anchor="middle" fill="var(--ink)" font-size="17" font-weight="600">WALK</text><text x="630" y="150" text-anchor="middle" fill="var(--dim)" font-size="14">«yayalar geçer¦people go»</text><path d="M196 130L310 130" stroke="var(--ink)" stroke-width="2.5" fill="none" stroke-linejoin="round" stroke-linecap="round"/><path d="M302.98 133.84L310 130L302.98 126.16" stroke="var(--ink)" stroke-width="2.5" fill="none" stroke-linejoin="round" stroke-linecap="round"/><text x="253" y="102" text-anchor="middle" fill="var(--ink)" font-size="15" font-weight="600">«düğme¦button»</text><text x="253" y="120" text-anchor="middle" fill="var(--dim)" font-size="14">«ve en az 5 s¦and at least 5 s»</text><path d="M446 130L560 130" stroke="var(--ink)" stroke-width="2.5" fill="none" stroke-linejoin="round" stroke-linecap="round"/><path d="M552.98 133.84L560 130L552.98 126.16" stroke="var(--ink)" stroke-width="2.5" fill="none" stroke-linejoin="round" stroke-linecap="round"/><text x="503" y="116" text-anchor="middle" fill="var(--ink)" font-size="15" font-weight="600">«2 s doldu¦2 s are over»</text><path d="M600 188C540 268 220 268 162 188" stroke="var(--ink)" stroke-width="2.5" fill="none"/><path d="M170 199L162 188" stroke="var(--ink)" stroke-width="2.5" fill="none" stroke-linejoin="round" stroke-linecap="round"/><path d="M169.23 191.42L162 188L163.03 195.93" stroke="var(--ink)" stroke-width="2.5" fill="none" stroke-linejoin="round" stroke-linecap="round"/><text x="380" y="240" text-anchor="middle" fill="var(--ink)" font-size="15" font-weight="600">«4 s doldu¦4 s are over»</text><path d="M40 60L82 88" stroke="var(--dim)" stroke-width="2.5" fill="none" stroke-linejoin="round" stroke-linecap="round"/><path d="M74.03 87.3L82 88L78.29 80.91" stroke="var(--dim)" stroke-width="2.5" fill="none" stroke-linejoin="round" stroke-linecap="round"/><text x="36" y="50" fill="var(--dim)" font-size="14">«başlangıç¦start»</text><text x="380" y="280" text-anchor="middle" fill="var(--dim)" font-size="14">«yuvarlak: durum · ok: geçiş · okun üstü: olay¦circle: state · arrow: transition · on the arrow: event»</text></svg>
+:::
+
+## «Neden daha kolay?¦Why is it easier?»
+«Aynı şeyi `carsGreen`, `yellow`, `walkGreen` gibi üç evet/hayır değişkeniyle yazarsan 8 karışım oluşur. Yalnız biri yanmalıdır, yani 5 karışım saçmadır; örneğin hem araca hem yayaya yeşil. **Tek** bir durum değişkeni saçma karışımları baştan imkânsız yapar.¦Written with three yes/no variables such as `carsGreen`, `yellow`, `walkGreen`, there are 8 combinations. Only one lamp may be on, so 5 of them are nonsense, for example green for cars and people at once. A **single** state variable makes the nonsense impossible from the start.»
+
+## «Çizimden programa¦From the drawing to the program»
+«Her yuvarlak bir `case`, her ok bir `if` olur. **Bas: D2** yayanın düğmesidir.¦Each circle becomes a `case`, each arrow an `if`. **Press D2** is the button of the pedestrian.»
+
+:::run D2
+enum State { CARS, YELLOW, WALK };
+State state = CARS;
+unsigned long entered = 0;                // «bu duruma ne zaman girildi¦when this state was entered»
+
+void go(State next, const char *name) {   // «her geçiş buradan olur¦every transition goes through here»
+  state = next;
+  entered = millis();
+  digitalWrite(9,  state == CARS);        // «yeşil, araç¦green, cars»
+  digitalWrite(10, state == YELLOW);      // «sarı¦yellow»
+  digitalWrite(11, state == WALK);        // «yeşil, yaya¦green, people»
+  Serial.println(name);
+}
+
+void setup() {
+  Serial.begin(9600);
+  pinMode(2, INPUT_PULLUP);
+  for (int pin = 9; pin <= 11; pin++) pinMode(pin, OUTPUT);
+  go(CARS, "CARS");
+}
+
+void loop() {
+  bool button = digitalRead(2) == LOW;
+  unsigned long time = millis() - entered; // «bu durumda geçen süre¦time spent in this state»
+
+  switch (state) {
+    case CARS:   if (button && time >= 1000) go(YELLOW, "YELLOW"); break;
+    case YELLOW: if (time >= 700) go(WALK, "WALK"); break;
+    case WALK:   if (time >= 1500) go(CARS, "CARS"); break;
+  }
+}
+:::
+
+- «Program hiç beklemez; `loop` her turda yalnız “şimdi geçiş var mı?” diye bakar.¦The program never waits; every round of `loop` only asks “is there a transition now?”»
+- «Işıklar yalnız `go` içinde değişir. Yeni bir durum eklemek için bir `case` ve bir satır yeter.¦The lights change only inside `go`. A new state needs one `case` and one line.»
+- «Süreler burada kısaltıldı ki hemen göresin; gerçek geçitte çizimdeki gibi daha uzundur.¦The times are shortened here so that you see something quickly; at a real crossing they are longer, as in the drawing.»
+
+:::task
+«Gece kipini ekle: seri hatta `n` gelirse sarı yanıp sönsün, yeniden `n` gelirse CARS'a dönsün. Önce çizime yeni yuvarlağı ve iki oku ekle, sonra kodu yaz. Hangi durumlardan geceye geçilebilsin? Bunu çizmeden karar veremezsin.¦Add a night mode: when `n` arrives on the serial line, yellow should blink; another `n` leads back to CARS. First add the new circle and its two arrows to the drawing, then write the code. From which states may you enter the night? You cannot decide that without drawing.»
+:::
+
+## «Sık yapılan hatalar¦Common mistakes»
+| «Ne görürsün?¦What do you see?» | «Neden¦Cause» | «Çare¦Cure» |
+|---|---|---|
+| «Makine iki durumu bir anda geçiyor¦The machine runs through two states at once» | «Bir `case`'in sonunda `break` unutulmuş; derleyici “may fall through” diye uyarır¦A `break` is missing at the end of a `case`; the compiler warns “may fall through”» | «Her `case`'i `break` ile bitir¦End every `case` with `break`» |
+| «Hep aynı durumda kalıyor¦It always sits in the same state» | «`if (state = WALK)`: tek `=` karşılaştırmaz, **atar**¦`if (state = WALK)`: a single `=` does not compare, it **assigns**» | `if (state == WALK)` |
+| «Yeni durum hemen bitiyor¦The new state ends at once» | «`state` doğrudan değiştirilmiş, giriş zamanı yazılmamış¦`state` was changed directly and the time of entry was not written down» | «Yalnız `go(...)` ile geç¦Change only through `go(...)`» |
+| «Bip sesi durmadan yineleniyor¦The beep repeats without end» | «Bir kez yapılacak iş `case`'in içine konmuş; orası her turda çalışır¦A job that should happen once was put into the `case`, which runs in every round» | «O işi geçişe, `go`'nun içine koy¦Put it into the transition, inside `go`» |
+
+:::quiz «WALK durumundayken düğmeye basılırsa bu makinede ne olur?¦What does this machine do if the button is pressed in the state WALK?»
+- [x] «Hiçbir şey; o durumdan çıkan düğme oku yok.¦Nothing; no button arrow leaves that state.» => «Doğru. Çizimde ok yoksa olay yok sayılır.¦Right. If the drawing has no arrow, the event is ignored.»
+- [ ] «Sarıya geçer.¦It goes to YELLOW.» => «Düğme oku yalnız CARS'tan çıkar.¦The button arrow leaves only CARS.»
+- [ ] «Program şaşırır.¦The program gets confused.» => «Şaşıracak bir şey yoktur; `case WALK` düğmeye hiç bakmaz.¦There is nothing to be confused about; `case WALK` does not look at the button.»
+:::
+
+:::quiz «Durumu tek değişkende tutmak yerine üç bool kullanmanın en büyük sakıncası nedir?¦What is the main drawback of three bools instead of one state variable?»
+- [ ] «Daha çok bellek harcar.¦They need more memory.» => «Bir iki baytlık fark önemsizdir.¦A difference of a byte or two does not matter.»
+- [x] «Olmaması gereken karışımlar mümkün olur.¦Combinations that must not exist become possible.» => «Evet. Hem araca hem yayaya yeşil gibi.¦Yes. Such as green for cars and people at once.»
+- [ ] «Program yavaşlar.¦The program becomes slower.» => «Hız aynıdır; sorun doğruluktur.¦The speed is the same; the problem is correctness.»
+:::
+
+:::quiz «Süre dolduğunda geçiş yapan bir durumda “entered” neden her geçişte yeniden yazılır?¦Why is “entered” written again at every transition?»
+- [x] «Süre, o duruma **girildiği** andan sayılsın diye.¦So that the time counts from the moment the state was **entered**.» => «Doğru. Yoksa yeni durum hemen biterdi.¦Right. Otherwise the new state would end at once.»
+- [ ] «millis sıfırlansın diye.¦To set millis back to zero.» => «`millis` hiç sıfırlanmaz; yalnız not aldığın an değişir.¦`millis` is never reset; only the moment you wrote down changes.»
+:::
+
+## «Kısaca¦In short»
+- «Durum: şu anda ne oluyor? Aynı anda yalnız bir tane.¦State: what is going on now? Only one at a time.»
+- «Olay: bir şey oldu. Geçiş: olay yüzünden başka duruma gitmek.¦Event: something happened. Transition: going to another state because of it.»
+- «Önce çiz, sonra yaz: yuvarlak `case` olur, ok `if` olur.¦Draw first, then write: a circle becomes a `case`, an arrow an `if`.»
+- «Çizimde ok yoksa o olay o durumda hiçbir şey yapmaz.¦Where the drawing has no arrow, the event does nothing in that state.»
+
+:::deep «Biçimsel tanım, geçiş tablosu ve eksik geçişi bulmak¦Formal definition, transition table and finding the missing one»
+«Sonlu durum makinesi beş parçadan oluşur: **(Durumlar, Girişler, Çıkışlar, update, ilk durum)**. `update`, durum ve girişten yeni durum ve çıkışı veren bir fonksiyondur:¦A finite state machine has five parts: **(States, Inputs, Outputs, update, initial state)**. `update` is a function that gives the new state and the output from the state and the input:»
+
+:::math
+(s(n+1), y(n)) = update(s(n), x(n)),    s(0) = «ilk durum¦initial state»
+:::
+
+«`update` bir **fonksiyon** olduğundan her durum–olay çifti için tam bir sonuç vardır. Çizimde bu iki koşul demektir: çıkan okların koşulları çakışmamalı (**belirlilik**) ve hiçbir olay yanıtsız kalmamalı (**alıcılık**; ok yoksa “durumda kal” denmiş olur). Tablo bunu gözle denetletir:¦Because `update` is a **function**, there is exactly one result for each pair of state and event. For the drawing this means two things: the conditions of outgoing arrows must not overlap (**determinism**), and no event may be left without an answer (**receptiveness**; no arrow means “stay”). A table lets you check it at a glance:»
+
+| | «düğme¦button» | «süre doldu¦time over» | «arıza¦fault» |
+|---|
+| CARS | YELLOW | «kal¦stay» | FAULT |
+| YELLOW | «kal¦stay» | WALK | FAULT |
+| WALK | «**kal? yoksa hatırla mı?**¦**stay? or remember?**» | CARS | FAULT |
+
+«Boş kalan ya da duraksadığın kare, isteklerde bir boşluktur. Buradaki soru gerçektir: yaya yeşilken basılan düğme unutulsun mu? Koda bakarak bu soruyu fark etmek zordur, tabloda kaçınılmazdır.¦A cell you leave empty or hesitate over is a gap in the requirements. The question here is a real one: should a press during green for people be forgotten? It is hard to notice in code and unavoidable in a table.»
+
+«**Durum patlaması.** Sayaç, süre gibi değerler durum yapılmaz; değişken olarak tutulur (genişletilmiş durum makinesi). “Her durumdan arızaya” gibi ortak oklar için **üst durum** kurulur (hiyerarşik makine): N durum için N ok yerine tek ok. Bağımsız iki iş tek makineye çarpılmaz, iki ayrı makine olarak yan yana koşar; 4 ve 5 durumlu iki iş çarpılırsa 20 durum olur.¦**State explosion.** Values such as counters and times are not made into states but kept in variables (extended state machine). For shared arrows such as “from every state to fault” you build a **superstate** (hierarchical machine): one arrow instead of N. Two independent jobs are not multiplied into one machine but run side by side as two; 4 states times 5 states would make 20.»
+:::end
+
+:::deep «Mealy ve Moore; tabloyla sürülen kod ve sınanması¦Mealy and Moore; table-driven code and how to test it»
+«**Moore** makinesinde çıkış yalnız duruma bağlıdır (ışıklar). **Mealy** makinesinde çıkış geçişe bağlıdır (bip sesi, sayaç artırma). Moore'un çıkışı, girişteki değişimi bir adım sonra gösterir; Mealy aynı adımda gösterir ve çoğu zaman daha az durum ister.¦In a **Moore** machine the output depends only on the state (the lights). In a **Mealy** machine it belongs to the transition (a beep, a counter going up). The output of a Moore machine shows a change of the input one step later; a Mealy machine shows it in the same step and usually needs fewer states.»
+
+:::svg
+<svg viewBox="0 0 760 290"><path d="M190 67L190 75" stroke="var(--dim)" stroke-width="1.5" fill="none" stroke-linejoin="round" stroke-linecap="round"/><path d="M190 137L190 145" stroke="var(--dim)" stroke-width="1.5" fill="none" stroke-linejoin="round" stroke-linecap="round"/><path d="M252 67L252 75" stroke="var(--dim)" stroke-width="1.5" fill="none" stroke-linejoin="round" stroke-linecap="round"/><path d="M252 137L252 145" stroke="var(--dim)" stroke-width="1.5" fill="none" stroke-linejoin="round" stroke-linecap="round"/><path d="M314 67L314 75" stroke="var(--dim)" stroke-width="1.5" fill="none" stroke-linejoin="round" stroke-linecap="round"/><path d="M314 137L314 145" stroke="var(--dim)" stroke-width="1.5" fill="none" stroke-linejoin="round" stroke-linecap="round"/><path d="M376 67L376 75" stroke="var(--dim)" stroke-width="1.5" fill="none" stroke-linejoin="round" stroke-linecap="round"/><path d="M376 137L376 145" stroke="var(--dim)" stroke-width="1.5" fill="none" stroke-linejoin="round" stroke-linecap="round"/><path d="M438 67L438 75" stroke="var(--dim)" stroke-width="1.5" fill="none" stroke-linejoin="round" stroke-linecap="round"/><path d="M438 137L438 145" stroke="var(--dim)" stroke-width="1.5" fill="none" stroke-linejoin="round" stroke-linecap="round"/><path d="M500 67L500 75" stroke="var(--dim)" stroke-width="1.5" fill="none" stroke-linejoin="round" stroke-linecap="round"/><path d="M500 137L500 145" stroke="var(--dim)" stroke-width="1.5" fill="none" stroke-linejoin="round" stroke-linecap="round"/><path d="M562 67L562 75" stroke="var(--dim)" stroke-width="1.5" fill="none" stroke-linejoin="round" stroke-linecap="round"/><path d="M562 137L562 145" stroke="var(--dim)" stroke-width="1.5" fill="none" stroke-linejoin="round" stroke-linecap="round"/><path d="M624 67L624 75" stroke="var(--dim)" stroke-width="1.5" fill="none" stroke-linejoin="round" stroke-linecap="round"/><path d="M624 137L624 145" stroke="var(--dim)" stroke-width="1.5" fill="none" stroke-linejoin="round" stroke-linecap="round"/><path d="M686 67L686 75" stroke="var(--dim)" stroke-width="1.5" fill="none" stroke-linejoin="round" stroke-linecap="round"/><text x="20" y="56" fill="var(--ink)" font-size="14" font-weight="600">«giriş (düğme)¦input (button)»</text><text x="20" y="116" fill="var(--accent)" font-size="15" font-weight="600">Mealy</text><text x="20" y="136" fill="var(--dim)" font-size="14">«2 durum¦2 states»</text><text x="20" y="186" fill="var(--good)" font-size="15" font-weight="600">Moore</text><text x="20" y="206" fill="var(--dim)" font-size="14">«3 durum¦3 states»</text><path d="M190 64L335.7 64L335.7 38L524.8 38L524.8 64L686 64" stroke="var(--ink)" stroke-width="2.5" fill="none" stroke-linejoin="round" stroke-linecap="round"/><path d="M190 134L376 134L376 108L387.16 108L387.16 134L686 134" stroke="var(--accent)" stroke-width="3" fill="none" stroke-linejoin="round" stroke-linecap="round"/><path d="M190 204L438 204L438 178L500 178L500 204L686 204" stroke="var(--good)" stroke-width="3" fill="none" stroke-linejoin="round" stroke-linecap="round"/><text x="392" y="104" fill="var(--accent)" font-size="14">«geçiş anında tek darbe¦one pulse at the transition»</text><text x="512" y="190" fill="var(--good)" font-size="14">«bir adım sonra, durum boyunca¦one step later, for the whole state»</text><text x="20" y="244" fill="var(--dim)" font-size="14">«adım¦step»</text><text x="380" y="280" text-anchor="middle" fill="var(--dim)" font-size="14">«iş: düğmeye basılma anını bildirmek¦the job: report the moment of the press»</text></svg>
+:::
+
+«Gerçek programlar karışıktır: ışık Moore, sayaç Mealy. Kural şudur: **bir kez** olması gereken iş geçişe, **sürdüğü sürece** geçerli olan iş duruma yazılır. Yanlış yere yazılan bip sesi her `loop` turunda çalar.¦Real programs mix both: lights are Moore, counters are Mealy. The rule: what must happen **once** belongs to the transition, what holds **as long as** it lasts belongs to the state. A beep in the wrong place sounds in every round of `loop`.»
+
+«Tablo doğrudan veri olabilir. O zaman makineyi pin ve saat olmadan sınarsın; aşağıdaki program her satırı kendi kendine dener:¦The table can be data. Then you can test the machine without pins and clocks; the program below tries its rows by itself:»
+
+:::run
+enum State : byte { CARS, YELLOW, WALK, FAULT };
+enum Event : byte { BUTTON, TIMEOUT, ERROR };
+const char *const NAME[] = {"CARS", "YELLOW", "WALK", "FAULT"};
+
+// «satır: durum, sütun: olay¦row: state, column: event»
+const State NEXT[4][3] = {
+  {YELLOW, CARS,  FAULT},   // CARS
+  {YELLOW, WALK,  FAULT},   // YELLOW
+  {WALK,   CARS,  FAULT},   // WALK
+  {FAULT,  FAULT, FAULT},   // «FAULT: yalnız reset ile çıkılır¦FAULT: left only by a reset»
+};
+
+struct Test { State from; Event event; State want; };
+const Test TESTS[] = {
+  {CARS, BUTTON, YELLOW}, {YELLOW, TIMEOUT, WALK}, {WALK, TIMEOUT, CARS},
+  {WALK, BUTTON, WALK},   {CARS, ERROR, FAULT},    {FAULT, BUTTON, FAULT},
+};
+
+void setup() {
+  Serial.begin(9600);
+  int failed = 0;
+  for (const Test &t : TESTS) {
+    State got = NEXT[t.from][t.event];
+    Serial.print(NAME[t.from]);
+    Serial.print(" -> ");
+    Serial.print(NAME[got]);
+    Serial.println(got == t.want ? "   ok" : "   WRONG");
+    if (got != t.want) failed++;
+  }
+  Serial.print(failed);
+  Serial.println(" failed");
+}
+
+void loop() {}
+:::
+
+- «**Kapsama ölçütü:** en az her satırdan bir kez geçmek (geçiş kapsaması); kritik sistemde art arda gelen geçiş çiftleri de denenir.¦**Coverage:** take every transition at least once; in a critical system try pairs of successive transitions as well.»
+- «**Geçersiz durum:** RAM bozulursa `state` tabloda olmayan bir değer alabilir. `switch` için `default`, tablo için sınır denetimi koy ve **güvenli duruma** git: burada bütün yönlere kırmızı.¦**Invalid state:** if RAM is corrupted, `state` may hold a value that is not in the table. Give the `switch` a `default` and the table a range check, and go to a **safe state**: here, red for everybody.»
+- «**Kayıt:** `go` tek geçiş noktası olduğu için oraya yazılan bir satır bütün geçmişi verir. Sahadaki hatayı bulmanın en ucuz yolu budur.¦**Logging:** because `go` is the only place of transition, one line there records the whole history. It is the cheapest way to find a fault in the field.»
+:::end
+
+:::deep «Baştan sona örnek: garaj kapısı¦Worked example: a garage door»
+«**1. İstekler, düz cümleyle.** Tek düğme kapıyı açar ve kapatır. Kapanırken önüne bir şey girerse kapı geri açılır. Kapanırken düğmeye basılırsa da geri açılır. Kapı 3 saniyede yolunu bitiremezse (normali 2 saniye) bir şey takılmıştır ya da yolun sonunu bildiren anahtar bozuktur: motor durur ve biri gelip bakana kadar öyle kalır.¦**1. The wishes in plain sentences.** One button opens and closes the door. If something gets in the way while it closes, the door opens again. A press while closing opens it again too. If the door has not finished its way after 3 seconds (2 are normal), something is stuck or the switch at the end of the way is broken: the motor stops and stays off until somebody has looked.»
+
+«**2. Olaylar:** düğmeye basıldı · engel var · yolun sonuna geldi · süre doldu.¦**2. The events:** button pressed · something in the way · end of the way reached · time over.»
+
+«**3. Çizim:**¦**3. The drawing:**»
+
+:::svg
+<svg viewBox="0 0 760 340"><path d="M150 64Q300 14 446 62" fill="none" stroke="var(--accent)" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/><path d="M439.5 55.8L446 62L437.1 63.2" fill="none" stroke="var(--accent)" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/><text x="300" y="28" text-anchor="middle" fill="var(--ink)" font-size="14">«düğme¦button»</text><path d="M528 118Q564 166 528 213" fill="none" stroke="var(--accent)" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/><path d="M536 208.9L528 213L529.8 204.2" fill="none" stroke="var(--accent)" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/><text x="556" y="170" fill="var(--ink)" font-size="14">«yol bitti¦way done»</text><path d="M446 268Q300 300 152 264" fill="none" stroke="var(--accent)" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/><path d="M158.9 269.7L152 264L160.8 262.1" fill="none" stroke="var(--accent)" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/><text x="300" y="307" text-anchor="middle" fill="var(--ink)" font-size="14">«düğme, engel yoksa¦button, if nothing in the way»</text><path d="M72 213Q36 166 72 118" fill="none" stroke="var(--accent)" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/><path d="M64 122.1L72 118L70.3 126.8" fill="none" stroke="var(--accent)" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/><text x="44" y="162" text-anchor="end" fill="var(--ink)" font-size="13">«yol¦way»</text><text x="44" y="180" text-anchor="end" fill="var(--ink)" font-size="13">«bitti¦done»</text><path d="M150 232Q300 205 452 110" fill="none" stroke="var(--bad)" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/><path d="M443.1 111L452 110L447.2 117.6" fill="none" stroke="var(--bad)" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/><text x="222" y="178" text-anchor="middle" fill="var(--bad)" font-size="14">«engel ya da düğme¦in the way, or button»</text><path d="M544 84L648 108" fill="none" stroke="var(--dim)" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/><path d="M641.8 103L648 108L640.2 109.8" fill="none" stroke="var(--dim)" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/><text x="604" y="80" text-anchor="middle" fill="var(--dim)" font-size="14">3 s</text><path d="M106 296L106 324L690 324L690 180" fill="none" stroke="var(--dim)" stroke-width="2" stroke-dasharray="5 5" stroke-linejoin="round" stroke-linecap="round"/><path d="M683 186L690 177L697 186" fill="none" stroke="var(--dim)" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/><text x="620" y="314" text-anchor="middle" fill="var(--dim)" font-size="14">3 s</text><circle cx="106" cy="84" r="46" fill="var(--side)" stroke="var(--line)" stroke-width="2.5"/><text x="106" y="89" text-anchor="middle" fill="var(--ink)" font-size="14" font-weight="600">«KAPALI¦CLOSED»</text><circle cx="494" cy="84" r="46" fill="var(--side)" stroke="var(--accent)" stroke-width="2.5"/><text x="494" y="89" text-anchor="middle" fill="var(--ink)" font-size="14" font-weight="600">«AÇILIYOR¦OPENING»</text><circle cx="494" cy="248" r="46" fill="var(--side)" stroke="var(--line)" stroke-width="2.5"/><text x="494" y="253" text-anchor="middle" fill="var(--ink)" font-size="14" font-weight="600">«AÇIK¦OPEN»</text><circle cx="106" cy="248" r="46" fill="var(--side)" stroke="var(--accent)" stroke-width="2.5"/><text x="106" y="253" text-anchor="middle" fill="var(--ink)" font-size="14" font-weight="600">«KAPANIYOR¦CLOSING»</text><circle cx="692" cy="128" r="46" fill="var(--side)" stroke="var(--bad)" stroke-width="2.5"/><text x="692" y="133" text-anchor="middle" fill="var(--ink)" font-size="14" font-weight="600">«ARIZA¦FAULT»</text></svg>
+:::
+
+«**4. Tablo.** Çizimde unutulanı tablo gösterir. Her hücreye karar verilir; “–” bilerek “hiçbir şey yapma” demektir:¦**4. The table.** What the drawing forgets, the table shows. Every cell gets a decision; “–” means “do nothing”, on purpose:»
+
+| | «düğme¦button» | «engel¦in the way» | «yol bitti¦way done» | 3 s |
+|---|---|---|---|---|
+| «KAPALI¦CLOSED» | «AÇILIYOR¦OPENING» | – | – | – |
+| «AÇILIYOR¦OPENING» | – | – | «AÇIK¦OPEN» | «ARIZA¦FAULT» |
+| «AÇIK¦OPEN» | «KAPANIYOR, engel yoksa¦CLOSING, if nothing in the way» | – | – | – |
+| «KAPANIYOR¦CLOSING» | «AÇILIYOR¦OPENING» | «**AÇILIYOR**¦**OPENING**» | «KAPALI¦CLOSED» | «ARIZA¦FAULT» |
+| «ARIZA¦FAULT» | – | – | – | – |
+
+«**5. Program.** `D2` düğme, `D3` engel algılayıcısıdır (basılı = engel var). Kapının kendisi de küçük bir model olarak içeridedir. Kapıyı aç, kapanırken `D3`'e bas.¦**5. The program.** `D2` is the button, `D3` the sensor for things in the way (pressed = something is there). The door itself is a small model inside. Open the door, then press `D3` while it closes.»
+
+:::run D2 D3
+enum State : byte { CLOSED, OPENING, OPEN, CLOSING, FAULT };
+const char *const NAME[] = {"CLOSED", "OPENING", "OPEN", "CLOSING", "FAULT"};
+State state = CLOSED;
+unsigned long entered = 0;
+int place = 0;                            // «kapının modeli: 0 kapalı, 100 açık¦model of the door: 0 closed, 100 open»
+
+void go(State next) {
+  state = next;
+  entered = millis();
+  digitalWrite(9, LOW);                   // «önce ikisi de kapanır¦first both go off»
+  digitalWrite(10, LOW);
+  if (state == OPENING) digitalWrite(9, HIGH);    // «motor yukarı¦motor up»
+  if (state == CLOSING) digitalWrite(10, HIGH);   // «motor aşağı¦motor down»
+  Serial.println(NAME[state]);
+}
+
+void moveDoor() {                         // «bütün yol 2 saniye¦2 seconds for the whole way»
+  static unsigned long last = 0;
+  if (millis() - last < 20) return;
+  last += 20;
+  if (state == OPENING && place < 100) place++;
+  if (state == CLOSING && place > 0) place--;
+}
+
+bool pressed() {                          // «olay: şimdi basıldı¦event: went down just now»
+  static unsigned long last = 0;
+  static bool before = false;
+  if (millis() - last < 20) return false;
+  last = millis();
+  bool now = digitalRead(2) == LOW, edge = now && !before;
+  before = now;
+  return edge;
+}
+
+void setup() {
+  Serial.begin(9600);
+  pinMode(2, INPUT_PULLUP);
+  pinMode(3, INPUT_PULLUP);
+  pinMode(9, OUTPUT);
+  pinMode(10, OUTPUT);
+  go(CLOSED);
+}
+
+void loop() {
+  moveDoor();
+  bool press = pressed();
+  bool blocked = digitalRead(3) == LOW;
+  bool late = millis() - entered >= 3000;
+
+  switch (state) {
+    case CLOSED:
+      if (press) go(OPENING);
+      break;
+    case OPENING:
+      if (place == 100) go(OPEN);
+      else if (late) go(FAULT);
+      break;
+    case OPEN:
+      if (press && !blocked) go(CLOSING);
+      break;
+    case CLOSING:
+      if (blocked || press) go(OPENING);  // «önce güvenlik sorusu¦the question of safety comes first»
+      else if (place == 0) go(CLOSED);
+      else if (late) go(FAULT);
+      break;
+    case FAULT:                           // «sıfırlanana kadar iki motor da kapalı¦both motors off until a reset»
+      break;
+  }
+}
+:::
+
+- «**Sıra, önceliktir.** KAPANIYOR durumunda engel ile “yol bitti” aynı turda görülebilir. `if … else if` hangisinin kazanacağını belirler; bu yüzden güvenlik en üsttedir.¦**Order is priority.** While CLOSING, “in the way” and “way done” may be seen in the same round. `if … else if` decides which one wins; that is why safety stands at the top.»
+- «**İki motor çıkışı** aynı anda HIGH olmaz: ikisi de tek değişkenden hesaplanır ve `go`, birini açmadan önce ikisini de kapatır. Kapatma satırları olmasaydı, kapanırken açılmaya geçişte D9 açılır, D10 ise ancak 6 µs sonra kapanırdı (benzetimde sayıldı). Gerçek motor yön değiştirmeden önce kısa bir duruş da ister.¦**The two motor outputs** are never HIGH together: both are worked out from one variable, and `go` switches both off before it switches one on. Without those lines, on the way from CLOSING to OPENING D9 would go on and D10 would go off only 6 µs later (counted in the simulator). A real motor also wants a short pause before it changes direction.»
+- «**Bir hücreye yeniden bak:** AÇILIYOR satırında düğme “–” olduğu için, kapı açılırken onu kimse durduramaz. Gerçek bir kapıda orada DUR istersin; bu da yeni bir durum demektir.¦**Look at one cell again:** in the row OPENING the button is “–”, so nobody can stop the door while it goes up. On a real door you would want STOP there, and that means a new state.»
+
+:::warn
+«Bu bir modeldir. Kapı, algılayıcının görmediği bir şeye dayanırsa süre dolana kadar iter, sonra da olduğu yerde durur ve sıkışanı bırakmaz. İnsana çarpabilecek gerçek bir kapıda yalnız programa güvenilmez: engel algılayıcısı **kablosu kopunca da “engel var” diyecek** biçimde bağlanır, itme kuvveti sınırlanır, motor akımı ayrı bir koruma ile kesilir ve kapı kendi güvenlik kurallarına göre denetlenir.¦This is a model. If the door meets something the sensor does not see, it pushes until the time is over, then stops where it is and does not let go. A real door that can hit a person must not rely on the program alone: the sensor is wired so that a **broken cable also says “in the way”**, the pushing force is limited, a separate protection cuts the motor current, and the door is inspected by the safety rules made for it.»
+:::
+:::end
+
+:::deep «Aynı makinenin üç yazılışı: boyut ve hız¦Three ways to write the same machine: size and speed»
+«Yaya geçidi makinesini üç biçimde yazdık, Uno için derledik ve benzetimde saydık. Çıkarılan taban: boş bir `loop`. Süre, geçiş olmayan bir turun süresidir.¦We wrote the crossing machine in three ways, compiled them for the Uno and counted in the simulator. An empty `loop` is subtracted. The time is that of a round without a transition.»
+
+| «Yazılış¦Way of writing» | «Flash¦Flash» | RAM | «Darbe¦Cycles» | «Ne zaman?¦When?» |
+|---|---|---|---|---|
+| `switch` | «172 bayt¦172 bytes» | «5 bayt¦5 bytes» | 42 | «az durum, her birinin koşulu başka¦few states, each with conditions of its own» |
+| «RAM'de tablo¦table in RAM» | «204 bayt¦204 bytes» | «17 bayt¦17 bytes» | 61 | «çok durum, koşullar aynı kalıpta¦many states, conditions of one kind» |
+| «Flash'ta tablo (`PROGMEM`)¦table in flash (`PROGMEM`)» | «218 bayt¦218 bytes» | «5 bayt¦5 bytes» | 132 | «aynısı, RAM darsa¦the same when RAM is short» |
+| «Her duruma bir fonksiyon¦one function per state» | «306 bayt¦306 bytes» | «6 bayt¦6 bytes» | 19 | «uzun durumlar; her biri ayrı dosyada durabilir¦long states; each can live in its own file» |
+
+«Üç durumda fark önemsizdir: en yavaşı 132 darbe, yani 8 µs. Karar boyuta göre değil, **okunurluğa** göre verilir. Tablo ile fonksiyonun asıl kazancı şudur: yeni bir durum eklerken var olan satırlara dokunmazsın.¦With three states the difference does not matter: the slowest takes 132 cycles, 8 µs. Decide by **how well it reads**, not by size. The real gain of a table or of functions: you add a new state without touching the lines that exist.»
+
+«Her duruma bir fonksiyon böyle yazılır. `state` bir [fonksiyon işaretçisidir](lesson:02-08-reference-pointer): sıradaki işi yapacak fonksiyonu gösterir.¦One function per state looks like this. `state` is a [pointer](lesson:02-08-reference-pointer) to a function: it points at the one that does the next piece of work.»
+
+```
+void cars()   { if (button() && time() >= 1000) go(yellow); }
+void yellow() { if (time() >= 700)  go(walk); }
+void walk()   { if (time() >= 1500) go(cars); }
+
+void (*state)() = cars;                    // «şimdiki durum¦the present state»
+void loop() { state(); }
+```
+:::end
+
+:::deep «Alıştırmalar ve yanıtları¦Exercises and answers»
+«**Orta.** Yaya geçidinde yayalar geçerken düğmeye basan biri unutulmasın: arabalara yeşil yandıktan 1 saniye sonra ışık yeniden değişsin. Yeni bir durum eklemeden yap.¦**Middle.** At the crossing, somebody who presses while people are walking shall not be forgotten: one second after green for cars the light changes again. Do it without a new state.»
+
+«*Yanıt.* Basış bir **istek**tir ve değişkende saklanır (genişletilmiş durum makinesi). Tabloda WALK satırının “düğme” hücresi “kal, isteği yaz” olur:¦*Answer.* The press is a **wish** and is kept in a variable (an extended state machine). In the table the cell “button” of WALK becomes “stay, note the wish”:»
+
+```
+if (button) wish = true;                                    // «her durumda¦in every state»
+switch (state) {
+  case CARS:   if (wish && time >= 1000) { wish = false; go(YELLOW, "YELLOW"); } break;
+  case YELLOW: if (time >= 700) go(WALK, "WALK"); break;
+  case WALK:   if (time >= 1500) go(CARS, "CARS"); break;
+}
+```
+
+«Dikkat: YELLOW sırasında basılı tutulan düğme de yeni bir istek yazar. İstenmiyorsa isteği yalnız CARS ve WALK'ta kabul et. Bu soruyu tablo sana sordurur.¦Mind: a button still held during YELLOW notes a new wish as well. If you do not want that, accept wishes only in CARS and WALK. It is the table that makes you ask this.»
+
+«**Zor.** Garaj kapısını sınayacaksın. (a) Kaç geçiş var? (b) Bütün **ardışık geçiş çiftlerini** denemek için kaç çift gerekir?¦**Hard.** You are to test the garage door. (a) How many transitions are there? (b) How many pairs do you need to try every **pair of successive transitions**?»
+
+«*Yanıt.* (a) Tablodaki dolu hücreleri say: 1 + 2 + 1 + 4 = 8. (b) Bir çift, bir duruma **giren** bir okla ondan **çıkan** bir oktan oluşur; her durum için giren × çıkan toplanır:¦*Answer.* (a) Count the filled cells of the table: 1 + 2 + 1 + 4 = 8. (b) A pair is an arrow **into** a state followed by one **out** of it; add up in × out over the states:»
+
+:::math
+«KAPALI 1·1 + AÇILIYOR 3·2 + AÇIK 1·1 + KAPANIYOR 1·4 + ARIZA 2·0 = 12¦CLOSED 1·1 + OPENING 3·2 + OPEN 1·1 + CLOSING 1·4 + FAULT 2·0 = 12»
+:::
+
+«Sekiz tek geçiş, 12 çift ve 12 “hiçbir şey olmamalı” hücresi: hepsi 32 deneme. Elle sıkıcıdır; yukarıdaki tablo sınaması gibi bir programla bir saniyeden kısa sürer.¦Eight single transitions, 12 pairs and 12 cells in which nothing may happen: 32 trials. Boring by hand; with a program like the table test above it takes less than a second.»
+:::end
+
+:::sources
+- E. A. Lee, S. A. Seshia, *Introduction to Embedded Systems: A Cyber-Physical Systems Approach*, «2. baskı, sürüm 2.2, bölüm 3.3 (tanım, belirlilik, alıcılık, Mealy ve Moore), 3.4 ve 5.2 (hiyerarşik makine)¦2nd edition, version 2.2, sections 3.3 (definition, determinacy, receptiveness, Mealy and Moore), 3.4 and 5.2 (hierarchical machines)» <https://ptolemy.berkeley.edu/books/leeseshia/releases/LeeSeshia_DigitalV2_2.pdf>
+:::

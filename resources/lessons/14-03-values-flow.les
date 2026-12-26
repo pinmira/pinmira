@@ -1,0 +1,332 @@
+track: python
+title: «Değer, karar, döngü, işlev¦Values, decisions, loops, functions»
+goal: «Python'da değerlere ad verir, karar verdirir, yineletir ve kendi işlevini yazarsın.¦In Python you can name values, make decisions, repeat things and write a function of your own.»
+minutes: 16
+words: «Değişken¦Variable» = «Bir değere bağlanan ad¦A name tied to a value»; if / elif / else = «Eğer / değilse eğer / hiçbiri değilse¦If / otherwise if / if none of them»; for / while = «Sayılı yineleme / koşul doğru oldukça yineleme¦Repeat a number of times / repeat while something is true»; def = «Bir işlevin başladığı satır; adını ve ne istediğini söyler¦The line where a function starts; it gives the name and what the function wants»; return = «İşlevin geri verdiği cevap¦The answer a function gives back»
+---
+«Her programlama dilinde aynı dört iş vardır: bir değere **ad ver**, **karar ver**, **yinele** ve bir işe **isim tak**. C++ derslerini okuduysan hepsini tanıyorsun; burada yazılışı ve üç küçük tuzağı öğreneceksin. Okumadıysan da sorun değil, sıfırdan başlıyoruz.¦Every programming language has the same four jobs: give a value a **name**, make a **decision**, **repeat**, and give a whole job a **name of its own**. If you have read the C++ lessons you know them all; here you learn how they are written and three small traps. If you have not, no problem: we start from zero.»
+
+## «Ad bir etikettir¦A name is a label»
+«C++'ta değişken bir **kutudur**: boyu bellidir, içine değer konur. Python'da ad bir **etikettir**. Değer orada durur, etiket ona iple bağlanır. `a = 7` yazınca kutunun içi değişmez; etiket başka bir değere bağlanır.¦In C++ a variable is a **box** of a fixed size, and a value is put into it. In Python a name is a **label**. The value lies there, and the label is tied to it with a string. When you write `a = 7`, no box gets new contents; the label is tied to another value.»
+
+:::svg
+<svg viewBox="0 0 760 210"><rect x="10" y="40" width="230" height="156" rx="10" fill="none" stroke="var(--line)" stroke-width="2"/><text x="125" y="26" text-anchor="middle" fill="var(--ink)" font-size="15" font-weight="600">a = 5</text><path d="M30 100H82L96 115L82 130H30Z" fill="var(--on)" stroke="var(--accent)" stroke-width="2"/><text x="57" y="121" text-anchor="middle" fill="var(--ink)" font-size="16" font-weight="600">a</text><circle cx="190" cy="115" r="21" fill="var(--side)" stroke="var(--good)" stroke-width="2.5"/><text x="190" y="121" text-anchor="middle" fill="var(--ink)" font-size="17" font-weight="600">5</text><path d="M100 115L164 115M157.2 110.8L164 115L157.2 119.2" fill="none" stroke="var(--accent)" stroke-width="2.5"/><rect x="265" y="40" width="230" height="156" rx="10" fill="none" stroke="var(--line)" stroke-width="2"/><text x="380" y="26" text-anchor="middle" fill="var(--ink)" font-size="15" font-weight="600">b = a</text><path d="M285 66H337L351 81L337 96H285Z" fill="var(--on)" stroke="var(--accent)" stroke-width="2"/><text x="312" y="87" text-anchor="middle" fill="var(--ink)" font-size="16" font-weight="600">a</text><path d="M285 134H337L351 149L337 164H285Z" fill="var(--on)" stroke="var(--live)" stroke-width="2"/><text x="312" y="155" text-anchor="middle" fill="var(--ink)" font-size="16" font-weight="600">b</text><circle cx="445" cy="115" r="21" fill="var(--side)" stroke="var(--good)" stroke-width="2.5"/><text x="445" y="121" text-anchor="middle" fill="var(--ink)" font-size="17" font-weight="600">5</text><path d="M355 81L421 106M416.1 99.7L421 106L413.1 107.5" fill="none" stroke="var(--accent)" stroke-width="2.5"/><path d="M355 149L421 124M413.1 122.5L421 124L416.1 130.3" fill="none" stroke="var(--live)" stroke-width="2.5"/><rect x="520" y="40" width="230" height="156" rx="10" fill="none" stroke="var(--line)" stroke-width="2"/><text x="635" y="26" text-anchor="middle" fill="var(--ink)" font-size="15" font-weight="600">a = 7</text><path d="M540 66H592L606 81L592 96H540Z" fill="var(--on)" stroke="var(--accent)" stroke-width="2"/><text x="567" y="87" text-anchor="middle" fill="var(--ink)" font-size="16" font-weight="600">a</text><path d="M540 134H592L606 149L592 164H540Z" fill="var(--on)" stroke="var(--live)" stroke-width="2"/><text x="567" y="155" text-anchor="middle" fill="var(--ink)" font-size="16" font-weight="600">b</text><circle cx="700" cy="81" r="21" fill="var(--side)" stroke="var(--good)" stroke-width="2.5"/><text x="700" y="87" text-anchor="middle" fill="var(--ink)" font-size="17" font-weight="600">7</text><circle cx="700" cy="149" r="21" fill="var(--side)" stroke="var(--good)" stroke-width="2.5"/><text x="700" y="155" text-anchor="middle" fill="var(--ink)" font-size="17" font-weight="600">5</text><path d="M610 81L674 81M667.2 76.8L674 81L667.2 85.2" fill="none" stroke="var(--accent)" stroke-width="2.5"/><path d="M610 149L674 149M667.2 144.8L674 149L667.2 153.2" fill="none" stroke="var(--live)" stroke-width="2.5"/></svg>
+:::
+
+«Bu yüzden türü baştan söylemezsin. Bir ad önce sayıya, sonra yazıya bağlanabilir: `a = 7`, sonra `a = "yedi"`.¦That is why you never say the type at the start. A name can be tied to a number first and to a text later: `a = 7`, then `a = "seven"`.»
+
+## «Karar ve yineleme¦Decide and repeat»
+«Bir oyunun puanını sayalım. Önce oku ve ne yazacağını **söyle**, sonra çalıştır.¦Let us count the points of a game. Read it first and **say** what it will print, then run it.»
+
+:::py
+import time
+
+score = 0
+name = "Deniz"
+
+while score < 5:                  # «puan 5'ten küçük oldukça yinele¦repeat while the score is below 5»
+    score += 1                    # «score = score + 1¦score = score + 1»
+    if score == 5:                # «eşit mi? iki tane =¦is it equal? two = signs»
+        print(name, "«kazandi!¦wins!»")
+    elif score >= 3:              # «değilse, 3 ya da çok mu?¦if not: is it 3 or more?»
+        print(score, "«iyi gidiyor¦going well»")
+    else:                         # «hiçbiri değilse¦if none of them»
+        print(score)
+    time.sleep(0.4)
+
+print("«bitti¦the end»")
+:::
+
+:::svg
+<svg viewBox="0 0 760 270"><rect x="20" y="46" width="440" height="176" rx="8" fill="none" stroke="var(--accent)" stroke-width="2.5"/><rect x="66" y="82" width="380" height="98" rx="8" fill="var(--side)" stroke="var(--good)" stroke-width="2.5"/><text x="34" y="34" fill="var(--ink)" font-size="15" font-family="Consolas, monospace" xml:space="preserve">while score &lt; 5:</text><text x="78" y="72" fill="var(--ink)" font-size="15" font-family="Consolas, monospace" xml:space="preserve">score += 1</text><text x="78" y="106" fill="var(--ink)" font-size="15" font-family="Consolas, monospace" xml:space="preserve">if score &gt;= 3:</text><rect x="112" y="118" width="320" height="32" rx="6" fill="var(--on)" stroke="var(--live)" stroke-width="2.5"/><text x="124" y="139" fill="var(--ink)" font-size="15" font-family="Consolas, monospace" xml:space="preserve">print("«iyi¦good»")</text><text x="34" y="210" fill="var(--ink)" font-size="15" font-family="Consolas, monospace" xml:space="preserve"></text><text x="78" y="206" fill="var(--ink)" font-size="15" font-family="Consolas, monospace" xml:space="preserve">time.sleep(0.4)</text><text x="34" y="248" fill="var(--ink)" font-size="15" font-family="Consolas, monospace" xml:space="preserve">print("«bitti¦the end»")</text><path d="M500 56L466 70M472.9 71.1L466 70L470.1 64.3" fill="none" stroke="var(--accent)" stroke-width="2"/><text x="508" y="58" fill="var(--accent)" font-size="14">«4 boşluk: döngünün içinde,¦4 spaces: inside the loop,»</text><text x="508" y="78" fill="var(--accent)" font-size="14">«her turda yapılır¦done in every round»</text><path d="M500 134L438 134M444 137.7L438 134L444 130.3" fill="none" stroke="var(--live)" stroke-width="2"/><text x="508" y="130" fill="var(--ink)" font-size="14">«8 boşluk: yalnız koşul¦8 spaces: only when the»</text><text x="508" y="150" fill="var(--ink)" font-size="14">«doğruysa¦condition is true»</text><path d="M500 243L262 243M268 246.7L262 243L268 239.3" fill="none" stroke="var(--dim)" stroke-width="2"/><text x="508" y="240" fill="var(--dim)" font-size="14">«boşluk yok: döngü bitince,¦no space: after the loop,»</text><text x="508" y="258" fill="var(--dim)" font-size="14">«bir kez¦once»</text></svg>
+:::
+
+- «`:` ile biten satır bir **bölüm** açar. Bölümün satırları dört boşluk içeriden başlar; boşluk bitince bölüm biter. C++'ın `{ }` işareti burada boşluktur.¦A line that ends with `:` opens a **block**. The lines of the block start four spaces further in; where the space ends, the block ends. The `{ }` of C++ is space here.»
+- «`if … elif … else` yukarıdan aşağıya bakar ve **ilk** doğru olanı yapar; ötekilere bakmaz.¦`if … elif … else` looks from top to bottom and does the **first** one that is true; it does not look at the others.»
+- «Kaç kez olacağını biliyorsan `for` kullan: `for i in range(5):` beş tur döner ve `i` sırayla **0, 1, 2, 3, 4** olur. 5 yoktur.¦If you know how many times, use `for`: `for i in range(5):` makes five rounds, and `i` is **0, 1, 2, 3, 4** in turn. There is no 5.»
+
+## «Soruları birleştir¦Join questions»
+| «Yaz¦Write» | «Ne sorar?¦What it asks» |
+|---|
+| `18 <= t < 25` | «t en az 18 ve 25'ten küçük mü? (C++'ta iki soruya bölmek gerekir)¦is t at least 18 and below 25? (in C++ you need two questions)» |
+| `a > 5 and b > 5` | «ikisi de mi?¦both?» |
+| `a > 5 or b > 5` | «en az biri mi?¦at least one?» |
+| `not ready` | «tersi mi?¦the opposite?» |
+
+«`if x:` de yazabilirsin. Python **boş** olan her şeyi yanlış sayar: `0`, `0.0`, boş yazı `""`, boş liste `[]` ve `None`. Gerisi doğrudur; `"0"` bile, çünkü içinde bir harf vardır.¦You may also write just `if x:`. Python takes everything **empty** as false: `0`, `0.0`, the empty text `""`, the empty list `[]` and `None`. Everything else is true, even `"0"`, because there is a character in it.»
+
+## «Bir işe isim tak: def¦Give a job a name: def»
+«Aynı işi üç yerde yapacaksan onu bir kez yaz, ad ver ve adıyla çağır. Parantezdeki adlar işlevin istediği değerlerdir. `ms=150` “bir şey söylenmezse 150” demektir.¦If you need the same job in three places, write it once, name it and call it by its name. The names in the brackets are the values the function wants. `ms=150` means “150 if nothing else is said”.»
+
+:::py
+from machine import Pin
+import time
+
+led = Pin("LED", Pin.OUT)
+
+def blink(times, ms=150):          # «kaç kez, ne kadar uzun¦how many times, how long»
+    for i in range(times):
+        led.on()
+        time.sleep_ms(ms)
+        led.off()
+        time.sleep_ms(ms)
+    return times * 2 * ms          # «cevap: toplam süre¦the answer: the total time»
+
+while True:
+    print("«uc kisa¦three short»:", blink(3), "ms")
+    print("«iki uzun¦two long»:", blink(2, ms=400), "ms")
+    time.sleep(1)
+:::
+
+:::task
+«Üçüncü bir satır ekle: on hızlı yanıp sönme, `blink(10, ms=30)`. Sonra `return` satırını sil ve çalıştır. Süre yerine ne yazıyor? `None`, “cevap yok” demektir.¦Add a third line: ten fast flashes, `blink(10, ms=30)`. Then delete the line with `return` and run it. What is printed instead of the time? `None` means “there is no answer”.»
+:::
+
+## «Sayılar taşmaz, ama bölme iki türlüdür¦Numbers do not overflow, but there are two kinds of division»
+| «Yaz¦Write» | «Sonuç¦Result» | «Ne yapar?¦What it does» |
+|---|
+| `7 / 2` | `3.5` | «böler, sonuç hep küsurludur: `6 / 2` de `3.0` verir¦divides; the result always has a point: `6 / 2` gives `3.0`» |
+| `7 // 2` | `3` | «tam sayılı bölme, küsurat atılır¦whole-number division, the rest is dropped» |
+| `7 % 2` | `1` | «bölmeden kalan¦what is left over» |
+| `2 ** 10` | `1024` | «üs: on tane 2'nin çarpımı¦power: ten twos multiplied» |
+
+«C++'ta 16 bitlik bir kutu [taşar](lesson:02-01-types). Python'da tam sayı istediği kadar büyür. Eski bir masal: satranç tahtasının ilk karesine 1 pirinç, her sonrakine bir öncekinin iki katı konur. 64. karede kaç pirinç vardır?¦In C++ a box of 16 bits [overflows](lesson:02-01-types). In Python a whole number grows as far as it needs to. An old tale: put 1 grain of rice on the first square of a chessboard and twice as many on every next one. How many grains lie on the 64th square?»
+
+:::py
+grains = 1                              # «bu karedeki pirinç¦grains on this square»
+total = 0
+
+for square in range(1, 65):
+    total += grains
+    if square % 8 == 0:                 # «her sekizinci karede yaz¦print at every eighth square»
+        box = grains & 0xFFFF           # «16 bitlik bir kutuda ne kalırdı?¦what would be left in a 16-bit box?»
+        print("«kare¦square»", square, ":", grains, "   «16 bitlik kutuda¦in a 16-bit box»:", box)
+    grains *= 2
+
+print("«hepsi¦all of it»:", total)
+:::
+
+«Toplam yirmi basamaklıdır ve tek rakam kaybolmaz. 16 bitlik kutuda ise 17. kareden başlayarak hep 0 kalırdı.¦The total has twenty digits, and not one is lost. In a 16-bit box only 0 would be left from the 17th square on.»
+
+:::quiz «a = 5, sonra b = a, sonra a = 7. b kaçtır?¦a = 5, then b = a, then a = 7. What is b?»
+- [ ] «7, çünkü b ile a aynı şeydir.¦7, because b and a are the same.» => «Yalnız o anda aynı değere bağlıydılar. Üçüncü satır a'nın etiketini başka yere bağladı.¦They were tied to the same value only at that moment. The third line tied the label a to something else.»
+- [x] «5.¦5.» => «Doğru. b hâlâ 5'e bağlı; yalnız a yer değiştirdi.¦Right. b is still tied to 5; only a has moved.»
+- [ ] «Hata: b'nin türü söylenmedi.¦An error: the type of b was never given.» => «Python'da tür adın değil, değerindir.¦In Python the type belongs to the value, not to the name.»
+:::
+
+:::quiz «for i in range(10): print(i) en son ne yazar?¦What does for i in range(10): print(i) print last?»
+- [ ] «10¦10» => «`range(10)` 10 sayı verir, ama 0'dan başlar.¦`range(10)` gives 10 numbers, but starts at 0.»
+- [x] «9¦9» => «Doğru. 0'dan 9'a kadar on tane.¦Right. Ten of them, from 0 to 9.»
+- [ ] «Hiç durmaz.¦It never stops.» => «Bitişi belli olmayan döngü `while True:` olurdu.¦A loop without an end would be `while True:`.»
+:::
+
+:::quiz «print(7 // 2 * 2) ne yazar?¦What does print(7 // 2 * 2) print?»
+- [ ] «7, çünkü iki ile bölüp iki ile çarpınca aynı sayı çıkar.¦7, because dividing by two and multiplying by two gives the same number.» => «Kâğıtta öyle; ama `//` yarımı attı bile.¦On paper, yes; but `//` has already thrown the half away.»
+- [x] «6¦6» => «Evet. 7 // 2 = 3, 3 * 2 = 6. Kaybolan 1'i `7 % 2` verir.¦Yes. 7 // 2 = 3, 3 * 2 = 6. The missing 1 is what `7 % 2` gives.»
+- [ ] «7.0¦7.0» => «Bu `7 / 2 * 2` olurdu.¦That would be `7 / 2 * 2`.»
+:::
+
+## «Sık yapılan hatalar¦Common mistakes»
+| «Ne görüyorsun?¦What do you see?» | «Neden?¦Why?» | «Çare¦Cure» |
+|---|
+| «`if x = 5:` satırında `SyntaxError`¦`SyntaxError` at `if x = 5:`» | «Tek `=` ad verir, sormaz.¦A single `=` gives a name; it does not ask.» | `if x == 5:` |
+| `TypeError: unsupported types for __add__: 'str', 'int'` | «`"puan: " + 5`: yazı ile sayı toplanmaz.¦`"score: " + 5`: a text and a number cannot be added.» | «`print("puan:", 5)`¦`print("score:", 5)`» |
+| «Program susuyor, hata da yok¦The program is silent, and there is no error» | «`while` koşulu hiç değişmiyor; sayacı artıran satır yok ya da girintisi yanlış.¦The condition of `while` never changes; the line that counts is missing or has the wrong indentation.» | «Döngünün içinde değişen bir şey olsun.¦Something must change inside the loop.» |
+| «İşlev `None` veriyor¦The function gives `None`» | «`return` unutulmuş.¦`return` was forgotten.» | «Cevabı `return` ile ver; `print` yalnız ekrana yazar.¦Give the answer with `return`; `print` only writes to the screen.» |
+| «Döngü bir tur eksik¦The loop is one round short» | «`range(1, 10)` 9'da biter.¦`range(1, 10)` ends at 9.» | `range(1, 11)` |
+
+## «Kısaca¦In short»
+- «Ad bir etikettir; `=` onu bir değere bağlar.¦A name is a label; `=` ties it to a value.»
+- «`:` bölüm açar, dört boşluk “içindeyim” der.¦`:` opens a block, four spaces say “I am inside”.»
+- «`range(5)` 0'dan başlar, 4'te biter.¦`range(5)` starts at 0 and ends at 4.»
+- «`def` ad verir, `return` cevap verir.¦`def` gives a name, `return` gives an answer.»
+- «`/` küsurlu, `//` tam böler, `%` kalanı verir.¦`/` divides with a fraction, `//` whole, `%` gives what is left.»
+
+:::deep «Etiketin ucunda ne var? 31 bitlik küçük sayı ve öbekteki nesne¦What hangs on the label? The 31-bit small number and the object on the heap»
+«Bir ad bellekte 32 bitlik tek bir sözcüktür. MicroPython o sözcüğü iki türlü kullanır. Son bit 1 ise kalan 31 bit **sayının kendisidir**. Son iki bit 00 ise sözcük bir **adrestir** ve değer öbekte (heap) durur. Nesneler 4'ün katı olan adreslerde başladığı için bu iki bit zaten boştur; işaret olarak kullanılır.¦In memory a name is a single word of 32 bits. MicroPython uses the word in two ways. If the last bit is 1, the other 31 bits **are the number itself**. If the last two bits are 00, the word is an **address**, and the value lies on the heap. Objects start at addresses that are multiples of 4, so these two bits would be empty anyway; they serve as a mark.»
+
+:::svg
+<svg viewBox="0 0 760 236"><text x="20" y="24" fill="var(--ink)" font-size="14" font-weight="600">«küçük tam sayı: adın içine sığar¦small whole number: fits into the name»</text><rect x="20" y="34" width="372" height="34" rx="3" fill="var(--side)" stroke="var(--good)" stroke-width="2"/><text x="206" y="56" text-anchor="middle" fill="var(--ink)" font-size="14">«31 bit: sayının kendisi (−2³⁰ … 2³⁰ − 1)¦31 bits: the number itself (−2³⁰ … 2³⁰ − 1)»</text><rect x="392" y="34" width="28" height="34" rx="3" fill="var(--on)" stroke="var(--accent)" stroke-width="2"/><text x="406" y="56" text-anchor="middle" fill="var(--ink)" font-size="14">1</text><text x="434" y="56" fill="var(--dim)" font-size="14">«öbekte 0 bayt¦0 bytes on the heap»</text><text x="20" y="112" fill="var(--ink)" font-size="14" font-weight="600">«büyük tam sayı ya da küsurlu sayı: ad yalnız yerini bilir¦big whole number or fraction: the name only knows the place»</text><rect x="20" y="122" width="344" height="34" rx="3" fill="var(--side)" stroke="var(--live)" stroke-width="2"/><text x="192" y="144" text-anchor="middle" fill="var(--ink)" font-size="14">«30 bit: adres¦30 bits: an address»</text><rect x="364" y="122" width="56" height="34" rx="3" fill="var(--on)" stroke="var(--accent)" stroke-width="2"/><text x="392" y="144" text-anchor="middle" fill="var(--ink)" font-size="14">0 0</text><path d="M192 158V200H440" fill="none" stroke="var(--live)" stroke-width="3"/><path d="M430 200L448 200M441.2 195.8L448 200L441.2 204.2" fill="none" stroke="var(--live)" stroke-width="3"/><rect x="454" y="172" width="286" height="54" rx="6" fill="var(--side)" stroke="var(--live)" stroke-width="2"/><text x="597" y="194" text-anchor="middle" fill="var(--ink)" font-size="14">«öbekte bir nesne¦an object on the heap»</text><text x="597" y="214" text-anchor="middle" fill="var(--dim)" font-size="13">«float 16 bayt, 2³⁰ 32 bayt¦float 16 bytes, 2³⁰ 32 bytes»</text></svg>
+:::
+
+:::py
+import gc, time
+
+def bytes_for(job):                      # «bir iş öbekten ne kadar aldı?¦how much of the heap did a job take?»
+    gc.collect()
+    before = gc.mem_alloc()
+    job()
+    return gc.mem_alloc() - before
+
+def time_for(value):                     # «value + 1, tur başına µs¦value + 1, µs per round»
+    start = time.ticks_us()
+    for i in range(1000): value + 1
+    full = time.ticks_diff(time.ticks_us(), start)
+    start = time.ticks_us()
+    for i in range(1000): pass
+    return (full - time.ticks_diff(time.ticks_us(), start)) / 1000
+
+small, edge, huge, half = 2**30 - 2, 2**30 - 1, 2**1000, 0.5
+print("2**30 - 1  :", bytes_for(lambda: small + 1), "B", time_for(small - 1000), "us")
+print("2**30      :", bytes_for(lambda: edge + 1), "B", time_for(edge), "us")
+print("2**1000 + 1:", bytes_for(lambda: huge + 1), "B", time_for(huge), "us")
+print("0.5 + 1    :", bytes_for(lambda: half + 1), "B", time_for(half), "us")
+:::
+
+- «Sınır 2³⁰ − 1 = 1 073 741 823'tür. Bir fazlası artık bir nesnedir: 32 bayt, yaklaşık altı kat süre. Program bunu fark etmez, yalnız yavaşlar ve çöp üretir.¦The limit is 2³⁰ − 1 = 1,073,741,823. One more is an object: 32 bytes and about six times the time. The program does not notice; it only gets slower and makes garbage.»
+- «Küsurlu sayı **her zaman** nesnedir: her toplama 16 baytlık yeni bir sayı bırakır. Sert bir kesmenin içinde küsurlu hesap bu yüzden yasaktır ([kesme kuralları](lesson:14-06-ticks-irq)).¦A fraction is **always** an object: every addition leaves a new number of 16 bytes. That is why a hard interrupt must not calculate with fractions ([rules for interrupts](lesson:14-06-ticks-irq)).»
+- «ESP8266'da küsurlu sayılar başka bir düzenle sözcüğün içine sığar (nesne gösterimi C); orada küsurlu toplama öbekten yer almaz.¦On the ESP8266 fractions fit into the word by another scheme (object representation C); there an addition with fractions takes nothing from the heap.»
+:::end
+
+:::deep «32 bitlik küsurlu sayı nerede susar?¦Where does a 32-bit fraction fall silent?»
+«Bilgisayardaki Python küsurlu sayıyı 64 bitte tutar. Pico, ESP32 ve ESP8266 kurulumları 32 bit kullanır ([içi nasıldır?](lesson:02-02-arithmetic)). Bunun 24 biti rakamlara kalır: yaklaşık 7 basamak. (ESP8266'da 22 bit kalır; ikisi işaret olarak harcanır.) Büyük sayılarda iki komşu değerin arası açılır:¦Python on a computer keeps a fraction in 64 bits. The versions for the Pico, ESP32 and ESP8266 use 32 bits ([what is inside?](lesson:02-02-arithmetic)). Of these, 24 bits are left for the digits: about 7 decimal places. (On the ESP8266 22 are left; two serve as a mark.) For large numbers the gap between two neighbours widens:»
+
+:::math
+«aralık = 2^(e − 23),     2^e ≤ x < 2^(e+1)¦gap = 2^(e − 23),     2^e ≤ x < 2^(e+1)»
+«x = 16 777 216 = 2²⁴:              aralık 2          →  x + 1 == x¦x = 16,777,216 = 2²⁴:              gap 2          →  x + 1 == x»
+«x = 1 766 600 064 (saniye, 2025):  aralık 2⁷ = 128  →  bir dakika kaybolur¦x = 1,766,600,064 (seconds, 2025):  gap 2⁷ = 128  →  a minute disappears»
+:::
+
+:::py
+x = 0.0
+for i in range(10): x += 0.1
+print("0.1 x 10  =", x, "  == 1.0?", x == 1.0, "  «yakin mi?¦close?»", abs(x - 1.0) < 1e-5)
+
+x = 16777216.0
+print("x + 1 == x?", x + 1 == x)
+
+now = 1766600064                          # «saniye olarak bir an¦a moment in seconds»
+print("«bir dakika sonra ayni mi?¦same one minute later?»", float(now) == float(now + 60))
+print("«tam sayi ile fark¦difference in whole numbers»:", (now + 60) - now, "s")
+
+ms = 5 * 3600 * 1000 + 1                  # «beş saat ve bir ms¦five hours and one ms»
+print("ms / 1000 =", ms / 1000, "   ms // 1000 =", ms // 1000, "«kalan¦rest»", ms % 1000)
+:::
+
+- «**Küsurlu sayıları `==` ile karşılaştırma.** Farkın küçük olup olmadığına bak.¦**Do not compare fractions with `==`.** Look whether the difference is small.»
+- «**Zamanı ve parayı tam sayıyla tut**: saniye, milisaniye, kuruş. Yalnız ekrana yazarken böl.¦**Keep time and money in whole numbers**: seconds, milliseconds, cents. Divide only when you print.»
+- «`print` 7 basamak yazar; `100 / 3` için `33.333332` görmek arıza değildir. İki basamak yeter: `print(f"{x:.2f}")`.¦`print` writes 7 places; seeing `33.333332` for `100 / 3` is no fault. Two are enough: `print(f"{x:.2f}")`.»
+:::end
+
+:::deep «Sıfırın altında bölme: aşağı yuvarla ya da sıfıra doğru¦Division below zero: round down or towards zero»
+«`//` küsuratı atmaz, **aşağı yuvarlar**. Artı sayılarda aynı şeydir, eksilerde değil. C++ ise sıfıra doğru yuvarlar. Kalan da buna göre değişir, çünkü ikisi hep şu eşitliği tutar:¦`//` does not drop the fraction, it **rounds down**. For positive numbers that is the same, for negative ones it is not. C++ rounds towards zero. The rest changes accordingly, because the two always satisfy this equation:»
+
+:::math
+a = b · (a // b) + (a % b)
+«−7 = 2 · (−4) + 1¦−7 = 2 · (−4) + 1»
+:::
+
+| a, b | Python `a // b` | Python `a % b` | C++ `a / b` | C++ `a % b` |
+|---|
+| 7, 2 | 3 | 1 | 3 | 1 |
+| −7, 2 | −4 | 1 | −3 | −1 |
+| 7, −2 | −4 | −1 | −3 | 1 |
+| −7, −2 | 3 | −1 | 3 | −1 |
+
+«Python'un kalanı bölenin işaretini taşır; bölen artıysa sonuç hiç eksi olmaz. Çember üzerinde dönen her şeyde bu bir hediyedir:¦The rest in Python has the sign of the divisor; with a positive divisor it is never negative. For everything that goes round in a circle this is a present:»
+
+:::py
+hour = 3
+print("«5 saat once¦5 hours ago»:", (hour - 5) % 24)              # «22, eksi 2 değil¦22, not minus 2»
+
+heading = 10                                      # «derece¦degrees»
+print("«30 derece sola¦30 degrees to the left»:", (heading - 30) % 360)
+
+def shortest(a, b):                               # «a'dan b'ye en kısa dönüş, −180…179¦shortest turn from a to b, −180…179»
+    return (b - a + 180) % 360 - 180
+print("350 -> 10:", shortest(350, 10), "   10 -> 350:", shortest(10, 350))
+
+print("-5 >> 1 =", -5 >> 1, "   -5 // 2 =", -5 // 2, "   int(-5 / 2) =", int(-5 / 2))
+:::
+
+«C++'tan bir formül aktarırken eksi sayı gelebilecek her `/` ve `%` işaretine bak. C++'ın davranışını istiyorsan `int(a / b)` yaz; ama o, 32 bitlik küsurlu sayıdan geçer ve 2²⁴'ten büyük sayılarda yanılır.¦When you carry a formula over from C++, check every `/` and `%` that may meet a negative number. If you want the behaviour of C++, write `int(a / b)`; but that passes through a 32-bit fraction and is wrong for numbers above 2²⁴.»
+:::end
+
+:::deep «Adlar nerede aranır? İşlevin adları, dosyanın adları¦Where are names looked up? Names of the function, names of the file»
+«Bir işlevde değer verilen ad **işlevin kendi adıdır** ve işlev bitince kaybolur. Yalnız okunan adlar ise dışarıda, dosyanın adlarında aranır. Bu kural, derleyicinin bütün işleve bakmasıyla uygulanır, satır satır değil:¦A name that gets a value inside a function is a **name of that function** and disappears when it ends. Names that are only read are looked up outside, among the names of the file. The compiler applies this rule by looking at the whole function, not line by line:»
+
+```
+count = 0
+
+def wrong():
+    print(count)      # «NameError: aşağıda değer verildiği için count burada işlevin adıdır¦NameError: count gets a value below, so here it is a name of the function»
+    count = 1
+
+def right():
+    global count      # «dosyanın adını kullan¦use the name of the file»
+    count = 1
+```
+
+«Aramanın bir bedeli vardır. 1000'e kadar sayan aynı `while` döngüsü (simülatörde):¦Looking up has a price. The same `while` loop that counts to 1000 (in the simulator):»
+
+| «Döngü¦Loop» | «tur başına¦per round» |
+|---|
+| `while i < 1000: i += 1`, `global i` | «7,2 µs¦7.2 µs» |
+| `while i < 1000: i += 1`, «işlevin kendi `i`'si¦`i` of the function» | «3,7 µs¦3.7 µs» |
+| `for i in range(1000): pass` | «3,4 µs¦3.4 µs» |
+
+- «Hız isteyen döngüyü bir işlevin içine koy. Dosya düzeyinde yazılan her ad “global”dir.¦Put a loop that must be fast into a function. Every name written at file level is “global”.»
+- «**Varsayılan değer bir kez kurulur.** `def add(x, items=[]):` yazarsan bütün çağrılar **aynı** listeyi paylaşır: `add(1)`, sonra `add(2)` ikincide `[1, 2]` verir. Doğrusu `items=None` yazıp içeride yeni liste açmaktır.¦**A default value is made once.** With `def add(x, items=[]):` all calls share **the same** list: `add(1)` and then `add(2)` give `[1, 2]` the second time. The right way is `items=None` and a new list made inside.»
+- «**Kendini çağıran işlev derine inemez.** Pico'nun yığını 8 KB'dir; bizim denememizde 27. iç içe çağrıda `RuntimeError: maximum recursion depth exceeded` geldi. Döngü yaz.¦**A function that calls itself cannot go deep.** The stack of the Pico has 8 KB; in our test `RuntimeError: maximum recursion depth exceeded` came at the 27th nested call. Write a loop.»
+:::end
+
+:::deep «Alıştırmalar ve yanıtları¦Exercises and answers»
+«**Orta.** Kartın kaç saniyedir çalıştığını biliyorsun: 98 765 s. Bunu gün, saat, dakika ve saniye olarak yaz. Yalnız `//` ve `%` kullan.¦**Middle.** You know how many seconds a board has been running: 98,765 s. Print it as days, hours, minutes and seconds. Use only `//` and `%`.»
+
+:::py
+def pieces(seconds):
+    minutes, s = divmod(seconds, 60)      # «ikisi birden: // ve %¦both at once: // and %»
+    hours, m = divmod(minutes, 60)
+    days, h = divmod(hours, 24)
+    return days, h, m, s
+
+for t in (59, 3600, 98765):
+    d, h, m, s = pieces(t)
+    print(f"{t:6d} s = {d} d {h:02d}:{m:02d}:{s:02d}")
+:::
+
+:::math
+«98 765 = 1646 · 60 + 5      1646 = 27 · 60 + 26      27 = 1 · 24 + 3      →   1 gün 03:26:05¦98,765 = 1646 · 60 + 5      1646 = 27 · 60 + 26      27 = 1 · 24 + 3      →   1 day 03:26:05»
+:::
+
+«**Zor.** Aklından 1 ile 100 arasında bir sayı tut; kart en çok 7 soruda bulsun. Her soruda “sayın ondan büyükse `h`, küçükse `l`, bulduysa `=`” yaz. Neden 7 yeter? 1000 için kaç soru gerekir?¦**Hard.** Think of a number from 1 to 100; the board shall find it with at most 7 questions. Answer each with `h` if your number is higher, `l` if it is lower, `=` if it is right. Why are 7 enough? How many does it take for 1000?»
+
+:::py
+def play(low, high):
+    asked = 0
+    while low <= high:
+        middle = (low + high) // 2        # «ortayı sor¦ask for the middle»
+        asked += 1
+        answer = input(f"{asked}. {middle}?  (h, l, =) ")
+        if answer == "=":
+            print("«buldum, soru sayisi¦found it, questions»:", asked)
+            return
+        elif answer == "h":
+            low = middle + 1              # «alt yarıyı at¦drop the lower half»
+        elif answer == "l":
+            high = middle - 1             # «üst yarıyı at¦drop the upper half»
+        else:
+            asked -= 1                    # «anlamadım, yeniden sor¦not understood, ask again»
+    print("«bir cevap yanlisti¦one answer was wrong»")
+
+while True:
+    print("«1 ile 100 arasinda bir sayi tut¦think of a number from 1 to 100»")
+    play(1, 100)
+:::
+
+:::math
+«k soru en çok 2^k − 1 sayı ayırır:   2⁷ − 1 = 127 ≥ 100   →  7¦k questions tell apart at most 2^k − 1 numbers:   2⁷ − 1 = 127 ≥ 100   →  7»
+«1000 için:   2⁹ − 1 = 511 < 1000 ≤ 2¹⁰ − 1 = 1023   →  10¦for 1000:   2⁹ − 1 = 511 < 1000 ≤ 2¹⁰ − 1 = 1023   →  10»
+:::
+
+«*Yanıt.* Her soru kalan sayıların yarısını atar. Bu yola **ikili arama** denir; [ADC](lesson:06-06-adc) bir gerilimi aynı oyunla ölçer. Üçüncü dal (`else`) önemlidir: yanlış bir tuş oyunu bozmamalıdır.¦*Answer.* Every question drops half of the numbers that are left. This is called **binary search**; the [ADC](lesson:06-06-adc) measures a voltage with the same game. The last branch (`else`) matters: a wrong key must not spoil the game.»
+:::end
+
+:::sources
+- MicroPython, *Documentation* v1.29.0, “MicroPython Internals”, “Memory Management”, «nesne modeli, işaret bitleri, 16 baytlık bloklar¦object model, tag bits, blocks of 16 bytes» <https://docs.micropython.org/en/v1.29.0/develop/memorymgt.html>
+- MicroPython, *Documentation* v1.29.0, “Writing interrupt handlers”, «2³⁰ sınırı, küsurlu sayılar nesnedir¦the limit of 2³⁰, fractions are objects» <https://docs.micropython.org/en/v1.29.0/reference/isr_rules.html>
+- MicroPython, *Documentation* v1.29.0, “Maximising MicroPython speed”, «adları önbelleğe almak¦caching object references» <https://docs.micropython.org/en/v1.29.0/reference/speed_python.html>
+- MicroPython, *micropython* v1.29.0, ports/rp2/mpconfigport.h, ports/esp32/mpconfigport.h, ports/esp8266/mpconfigport.h, «32 bitlik küsurlu sayı, nesne gösterimi A ve C¦32-bit fractions, object representations A and C» <https://github.com/micropython/micropython/blob/v1.29.0/ports/rp2/mpconfigport.h>
+- Python Software Foundation, *The Python Language Reference* 3.11, 6.7, «`//` ve `%`: aşağı yuvarlama, kalanın işareti¦`//` and `%`: rounding down, the sign of the rest» <https://docs.python.org/3.11/reference/expressions.html>
+- Python Software Foundation, *The Python Tutorial* 3.11, 4.8.1, «varsayılan değer bir kez hesaplanır¦default values are evaluated once» <https://docs.python.org/3.11/tutorial/controlflow.html>
+:::

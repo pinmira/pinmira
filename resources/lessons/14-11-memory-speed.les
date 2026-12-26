@@ -1,0 +1,391 @@
+track: python
+title: «Bellek ve hız: çöpçü, boşluklar ve üç vites¦Memory and speed: the dustman, the gaps and three gears»
+goal: «Programının RAM'i neye harcadığını ölçebilir, beklenmedik duraklamayı önleyebilir ve yavaş bir işlevi gerekirse yüz kat hızlandırabilirsin.¦You can measure what your program spends its RAM on, avoid unexpected pauses, and make a slow function a hundred times faster if you need to.»
+minutes: 17
+words: «Öbek¦Heap» = «Python nesnelerinin durduğu RAM parçası¦The part of RAM where Python objects live»; «Çöp toplayıcı¦Garbage collector» = «Artık kullanılmayan nesnelerin yerini geri kazanan iş (gc)¦The job that takes back the room of objects nobody uses any more (gc)»; «Bayt kodu¦Bytecode» = «MicroPython'un programını çevirdiği küçük komutlar¦The small commands into which MicroPython translates your program»; viper = «İşlevi doğrudan işlemci komutlarına çeviren kip¦A mode that turns a function straight into commands of the processor»
+---
+«Masanda resim yapıyorsun. Her denemede yeni bir kâğıt alıyor, beğenmediğini masada bırakıyorsun. Bir süre sonra masa dolar; durup işe yaramayanları çöpe atman gerekir. Python da böyle çalışır: her yeni yazı, liste ya da küsuratlı sayı masadan yer alır. Masanın adı **öbek**, temizlikçinin adı **çöp toplayıcıdır** (`gc`).¦You are drawing at your desk. For every try you take a new sheet, and the bad ones stay lying there. After a while the desk is full, and you have to stop and throw the useless ones away. Python works the same way: every new text, list or number with a fraction takes room on the desk. The desk is called the **heap**, the cleaner the **garbage collector** (`gc`).»
+
+:::svg
+<svg viewBox="0 0 760 226">
+<text x="16" y="28" fill="var(--ink)" font-size="15" font-weight="600">«önce: masa dolu¦before: the desk is full»</text><text x="16" y="136" fill="var(--ink)" font-size="15" font-weight="600">gc.collect()</text>
+<g stroke="var(--line)" stroke-width="1.5"><g fill="var(--accent)"><rect x="16" y="42" width="58" height="44" rx="5"/><rect x="202" y="42" width="58" height="44" rx="5"/><rect x="450" y="42" width="58" height="44" rx="5"/><rect x="16" y="150" width="58" height="44" rx="5"/><rect x="202" y="150" width="58" height="44" rx="5"/><rect x="450" y="150" width="58" height="44" rx="5"/></g><g fill="var(--bad)" fill-opacity="0.35"><rect x="78" y="42" width="58" height="44" rx="5"/><rect x="140" y="42" width="58" height="44" rx="5"/><rect x="264" y="42" width="58" height="44" rx="5"/><rect x="326" y="42" width="58" height="44" rx="5"/><rect x="388" y="42" width="58" height="44" rx="5"/><rect x="512" y="42" width="58" height="44" rx="5"/><rect x="574" y="42" width="58" height="44" rx="5"/><rect x="636" y="42" width="58" height="44" rx="5"/></g><g fill="var(--side)"><rect x="698" y="42" width="46" height="44" rx="5"/><rect x="78" y="150" width="58" height="44" rx="5"/><rect x="140" y="150" width="58" height="44" rx="5"/><rect x="264" y="150" width="58" height="44" rx="5"/><rect x="326" y="150" width="58" height="44" rx="5"/><rect x="388" y="150" width="58" height="44" rx="5"/><rect x="512" y="150" width="58" height="44" rx="5"/><rect x="574" y="150" width="58" height="44" rx="5"/><rect x="636" y="150" width="58" height="44" rx="5"/><rect x="698" y="150" width="46" height="44" rx="5"/></g></g>
+<rect x="130" y="206" width="14" height="14" rx="3" fill="var(--accent)"/><rect x="330" y="206" width="14" height="14" rx="3" fill="var(--bad)" fill-opacity="0.35"/><rect x="560" y="206" width="14" height="14" rx="3" fill="var(--side)" stroke="var(--dim)"/>
+<g fill="var(--ink)" font-size="14"><text x="152" y="218">«kullanılıyor¦in use»</text><text x="352" y="218">«çöp: adı kalmamış¦garbage: no name left»</text><text x="582" y="218">«boş¦free»</text></g>
+</svg>
+:::
+
+«Temizlik kendiliğinden yapılır: yer kalmayınca program **durur**, çöpler toplanır, program sürer. Benzetilen Pico'da bu 1 ile 25 milisaniye sürdü. Çoğu işte fark edilmez; bir motoru sürerken edilir.¦The cleaning happens by itself: when there is no room left, the program **stops**, the garbage is collected and the program goes on. On the simulated Pico this took 1 to 25 milliseconds. For most jobs you will not notice; when driving a motor you will.»
+
+## «Dene: masayı izle¦Try it: watch the desk»
+«Program her turda 10 000 harflik bir yazı üretip unutuyor. Çubuk boş yerdir. Kısalır, kısalır, sonra birden uzar: çöpçü geçti. **GP14**'e basarsan onu sen çağırırsın.¦In every round the program makes a text of 10,000 letters and forgets it. The bar is the free room. It gets shorter and shorter and then suddenly long again: the dustman has been. Press **GP14** and you call him yourself.»
+
+:::py GP14
+import gc, time
+from machine import Pin
+
+button = Pin(14, Pin.IN, Pin.PULL_UP)
+before = gc.mem_free()
+
+while True:
+    text = 'x' * 10000                      # «eski yazının adı kalmaz: çöp olur¦the old text loses its name: garbage»
+    if button.value() == 0:
+        gc.collect()                        # «şimdi temizle¦clean up now»
+    free = gc.mem_free()
+    note = '«  <- temizlendi¦  <- cleaned up»' if free > before else ''
+    print('#' * (free // 6000), free, note)
+    before = free
+    time.sleep_ms(120)
+:::
+
+## «Neyin yeri büyük?¦What takes much room?»
+«Pico'nun 264 KB RAM'inden programına yaklaşık **228 000 bayt** kalır. Aynı 1000 ölçüm çok farklı yer tutabilir (benzetilen Pico'da ölçüldü):¦Of the 264 KB of RAM in a Pico about **228,000 bytes** are left for your program. The same 1000 readings can take very different amounts of room (measured on the simulated Pico):»
+
+| «1000 ölçüm¦1000 readings» | «Bayt¦Bytes» | «Ne zaman?¦When?» |
+|---|
+| `bytearray(1000)` | 1024 | «0 ile 255 arası tam sayılar¦whole numbers from 0 to 255» |
+| `array('h', ...)` | 2016 | «−32768 ile 32767 arası¦from −32768 to 32767» |
+| «tam sayı listesi¦list of whole numbers» | 4112 | «türler karışıksa¦if the types are mixed» |
+| «küsuratlı sayı listesi¦list of numbers with fractions» | 20112 | «kaçın: 21.5 yerine onda bir derece, 215 sakla¦avoid: store tenths of a degree, 215 instead of 21.5» |
+
+## «Üç vites¦Three gears»
+«MicroPython programını **bayt koduna** çevirir ve küçük bir program bunu adım adım okur. Rahat ama yavaştır. Tek bir satır eklersen işlev doğrudan **işlemcinin diline** çevrilir: `native` ikinci, `viper` üçüncü vitestir.¦MicroPython translates your program into **bytecode**, and a small program reads it step by step. That is comfortable but slow. Add one single line, and the function is translated straight into **the language of the processor**: `native` is second gear, `viper` third.»
+
+:::py
+import gc, micropython, time
+
+data = bytearray(10000)                     # «toplanacak 10 000 bayt¦10,000 bytes to add up»
+for i in range(10000):
+    data[i] = i % 251
+
+def add_1(d, n):                            # «1. vites: her zamanki Python¦1st gear: the usual Python»
+    s = 0
+    for i in range(n):
+        s += d[i]
+    return s
+
+@micropython.native                         # «2. vites¦2nd gear»
+def add_2(d, n):
+    s = 0
+    for i in range(n):
+        s += d[i]
+    return s
+
+@micropython.viper                          # «3. vites: türleri sen söylersin¦3rd gear: you tell it the types»
+def add_3(d, n: int) -> int:
+    p = ptr8(d)                             # «baytlara doğrudan bak¦look at the bytes directly»
+    s = 0
+    for i in range(n):
+        s += p[i]
+    return s
+
+first = 0
+for name, f in (('bytecode', add_1), ('native  ', add_2), ('viper   ', add_3)):
+    gc.collect()
+    start = time.ticks_us()
+    result = f(data, 10000)
+    us = time.ticks_diff(time.ticks_us(), start)
+    first = first or us
+    print('%s %d  %6d us   %.1f x' % (name, result, us, first / us))
+:::
+
+:::task
+«Dördüncü bir yarışmacı ekle: hazır `sum(data)` işlevi. Hangi vitesin arasına giriyor? Sonra `data`'yı `list(data)` yapıp yalnız ilk iki vitesi yeniden ölç; `ptr8` listeyle neden çalışmaz?¦Add a fourth runner: the ready-made function `sum(data)`. Between which gears does it come in? Then turn `data` into `list(data)` and measure the first two gears again; why can `ptr8` not work with a list?»
+:::
+
+:::warn
+«Önce ölç, sonra hızlandır. Birçok program zamanının çoğunu bekleyerek geçirir; orada hız işe yaramaz. `viper` sınırları denetlemez: 4 baytlık bir dizinin 40. elemanını okursan hata değil, rastgele bir sayı alırsın; yazarsan başka bir şeyi bozarsın.¦Measure first, then speed up. Many programs spend most of their time waiting; speed does not help there. `viper` does not check limits: read element 40 of an array of 4 bytes and you get no error but some random number; write there, and you break something else.»
+:::
+
+:::quiz «`gc.mem_free()` 135 000 diyor, ama `bytearray(60000)` `MemoryError` veriyor. Nasıl olur?¦`gc.mem_free()` says 135,000, but `bytearray(60000)` raises a `MemoryError`. How can that be?»
+- [ ] «`mem_free` yanlış sayıyor.¦`mem_free` counts wrongly.» => «Doğru sayar: toplam boş yer gerçekten bu kadardır.¦It counts correctly: that much room really is free in total.»
+- [x] «Boş yer küçük parçalar hâlinde; 60 000 baytlık bitişik bir yer yok.¦The free room is in small pieces; there is no gap of 60,000 bytes in a row.» => «Evet. Sinemada 100 boş koltuk vardır ama yan yana on koltuk bulamazsın. Büyük tamponu program başında ayır.¦Yes. The cinema has 100 free seats but not ten side by side. Reserve large buffers at the start of the program.»
+- [ ] «Bir dizi 32 768 bayttan büyük olamaz.¦An array cannot be larger than 32,768 bytes.» => «Olur; yeni açılmış kartta 200 000 baytlık bir dizi kurulabilir.¦It can; on a freshly started board an array of 200,000 bytes is possible.»
+:::
+
+:::quiz «Döngün her 10 ms'de bir ölçüm yapıyor ve arada bir 15 ms gecikiyor. İlk ne denersin?¦Your loop measures every 10 ms and is late by 15 ms now and then. What do you try first?»
+- [ ] «Bütün programı `viper` yaparım.¦I turn the whole program into `viper`.» => «Yavaş olan hesap değil, ara sıra gelen temizlik.¦It is not the calculation that is slow but the cleaning that comes now and then.»
+- [x] «Döngüde yeni nesne kurmamaya çalışırım ve boş anda `gc.collect()` çağırırım.¦I try not to make new objects in the loop, and call `gc.collect()` at a quiet moment.» => «Doğru. Çöp yoksa çöpçü de gelmez; gelecekse sen seç ne zaman.¦Right. Without garbage no dustman comes; and if he must, you choose when.»
+- [ ] «Çöp toplayıcıyı `gc.disable()` ile kapatırım.¦I switch the collector off with `gc.disable()`.» => «O zaman bellek dolunca program `MemoryError` ile durur.¦Then the program stops with a `MemoryError` when the memory is full.»
+:::
+
+:::quiz «2000'e kadar asalları sayan işlevi `native` yapmak süreyi 129 ms'den 72 ms'ye indirdi. Aynı Python ile 35 ms'ye inmenin yolu ne olabilir?¦Making the function that counts primes up to 2000 `native` cut the time from 129 to 72 ms. What could bring it down to 35 ms in plain Python?»
+- [x] «Başka bir yöntem: her sayıyı bölmek yerine katları işaretlemek.¦Another method: cross out the multiples instead of dividing every number.» => «Evet, ölçtük: 34,7 ms. İyi bir yöntem çoğu zaman bir vitesten daha çok kazandırır.¦Yes, we measured it: 34.7 ms. A good method often gains more than a gear.»
+- [ ] «Değişken adlarını kısaltmak.¦Shorter names for the variables.» => «Yerel adlar bayt kodunda zaten numaradır; uzunlukları hızı değiştirmez.¦Local names are numbers in the bytecode anyway; their length does not change the speed.»
+- [ ] «Yorumları silmek.¦Removing the comments.» => «Yorumlar çevrilirken atılır; ne RAM ne de zaman harcarlar.¦Comments are dropped in the translation; they cost neither RAM nor time.»
+:::
+
+## «Sık yapılan hatalar¦Common mistakes»
+«Hata yazıları benzetilen Pico'dan alındı.¦The error texts were taken from the simulated Pico.»
+
+| «Ne görürsün?¦What you see» | «Neden?¦Why?» | «Çare¦Cure» |
+|---|
+| `MemoryError: memory allocation failed, allocating 60000 bytes` | «Bitişik yer yok ya da liste büyüdü.¦No gap that large, or a list has grown.» | «Tamponu başta ayır, sonra hep onu kullan (`readinto`).¦Reserve the buffer at the start and reuse it (`readinto`).» |
+| «Program saatler sonra duruyor.¦The program stops after hours.» | «Bir liste her turda uzuyor, hiç kısalmıyor.¦A list grows in every round and never shrinks.» | «Boyunu sınırla; `gc.mem_free()`'yi günlüğe yaz.¦Limit its length; write `gc.mem_free()` to the log.» |
+| «`viper` işlevi eksi sayı döndürüyor.¦A `viper` function returns a negative number.» | «32 bite sığmadı: 2 000 000 000 + 2 000 000 000 = −294 967 296.¦It did not fit into 32 bits: 2,000,000,000 + 2,000,000,000 = −294,967,296.» | «Ara sonuçları küçük tut.¦Keep the intermediate results small.» |
+| `RuntimeError: maximum recursion depth exceeded` | «Kendini çağıran işlev; Pico'da yaklaşık 30 basamakta yığın doldu.¦A function that calls itself; on the Pico the stack was full after about 30 levels.» | «Döngü yaz.¦Write a loop.» |
+| `ViperTypeError: can't do binary op between 'int' and 'object'` | «`viper`'da bir sayının türü söylenmemiş.¦In `viper` the type of a number is missing.» | «`limit: int` yaz ya da `int(x)` ile çevir.¦Write `limit: int`, or convert with `int(x)`.» |
+
+## «Kısaca¦In short»
+- «Her yeni nesne yer alır; adı kalmayan çöptür.¦Every new object takes room; one without a name is garbage.»
+- «Temizlik birkaç milisaniye durdurur; zamanını sen seç.¦Cleaning stops everything for some milliseconds; choose the moment.»
+- «Çok sayı için `bytearray` ya da `array`, liste değil.¦For many numbers use `bytearray` or `array`, not a list.»
+- «Önce yöntem, sonra vites: bayt kodu, `native`, `viper`.¦First the method, then the gear: bytecode, `native`, `viper`.»
+
+:::deep «Bir nesne kaç bayt? On altılık kutular¦How many bytes does an object take? Boxes of sixteen»
+«Öbek 16 baytlık bloklardan oluşur; her nesne tam sayıda blok alır. Küçük tam sayılar bunun dışındadır: değer, adresin durduğu 4 baytın **içine** yazılır ve hiç yer almaz. Ölçüm (temizlikten sonra `gc.mem_alloc()` farkı):¦The heap consists of blocks of 16 bytes, and every object takes whole blocks. Small whole numbers are the exception: the value is written **into** the 4 bytes where an address would stand and takes no room at all. Measured (difference of `gc.mem_alloc()` after a cleaning):»
+
+| «Nesne¦Object» | «Bayt¦Bytes» | «Nesne¦Object» | «Bayt¦Bytes» |
+|---|
+| «tam sayı, ±2³⁰'un altında¦whole number below ±2³⁰» | 0 | «boş liste¦empty list» | 32 |
+| «2³⁰ ve üstü¦2³⁰ and above» | 32 | «boş sözlük¦empty dictionary» | 16 |
+| «küsuratlı sayı¦number with a fraction» | 16 | «4 çiftli sözlük¦dictionary of 4 pairs» | 48 |
+| «5 harflik yazı¦text of 5 letters» | 32 | «alansız nesne¦object without fields» | 16 |
+| «40 harflik yazı¦text of 40 letters» | 64 | «2 alanlı nesne¦object with 2 fields» | 32 |
+
+:::math
+«1000 küsuratlı sayı:   liste 1000 × 4   +   sayılar 1000 × 16   +   başlık   ≈ 20 100 bayt¦1000 numbers with fractions:   list 1000 × 4   +   numbers 1000 × 16   +   header   ≈ 20,100 bytes»
+«bir gün, dakikada bir sıcaklık:   liste 31 248 bayt   →   array('h'), onda bir derece 2896 bayt¦one day, a temperature a minute:   list 31,248 bytes   →   array('h') in tenths 2896 bytes»
+:::
+
+- «**Adlar da yer tutar.** 100 modül değişkeni 2560 bayt istedi. `from micropython import const` ve `_LIMIT = const(30)` yazınca 1744'e indi: derleyici sayıyı doğrudan koda koyar, alt çizgi de adı modülün sözlüğünden çıkarır (ad başına 8 bayt). Alt çizgisiz `const` RAM kazandırmadı (2544).¦**Names take room too.** 100 variables of a module took 2560 bytes. With `from micropython import const` and `_LIMIT = const(30)` it was 1744: the compiler puts the number straight into the code, and the underscore keeps the name out of the dictionary of the module (8 bytes each). `const` without the underscore saved no RAM (2544).»
+- «**İki ayrı alan.** İşlev çağrıları öbekte değil, 8 KB'lik yığında yer tutar; kendini çağıran bir işlev onu yaklaşık 30 basamakta doldurdu. Uno'daki karşılığı [yığın ve öbek](lesson:06-09-stack-heap) dersinde.¦**Two areas.** Function calls take room not on the heap but on the stack of 8 KB; a function that calls itself filled it after about 30 levels. The same on an Uno is in [stack and heap](lesson:06-09-stack-heap).»
+- «**Tam harita:** `micropython.mem_info(1)` her bloğu bir harfle yazar: `L` liste, `S` yazı, `A` bytearray, `.` boş.¦**The full map:** `micropython.mem_info(1)` prints a letter for every block: `L` list, `S` text, `A` bytearray, `.` free.»
+:::end
+
+:::deep «Çöpçü nasıl çalışır, ne kadar sürer, nasıl çağrılmaz?¦How does the dustman work, how long does it take, how do you do without?»
+«**İşaretle ve süpür.** Toplayıcı köklerden (yığın, modül sözlükleri) başlar; her nesnenin içindeki her 4 bayta bakar, öbekte bir adrese benziyorsa oradaki nesneyi işaretler. Sonra bütün blokları gezer ve işaretsizleri boş sayar. Sayılarla adresleri ayıramadığı için büyük bir `bytearray`'in içini de okur:¦**Mark and sweep.** The collector starts at the roots (the stack, the dictionaries of the modules); it looks at every 4 bytes inside every object, and if they look like an address on the heap, it marks the object there. Then it walks over all blocks and calls the unmarked ones free. It cannot tell numbers from addresses, so it reads the inside of a large `bytearray` as well:»
+
+| «Yaşayan veri¦Living data» | `gc.collect()` |
+|---|
+| «neredeyse boş¦almost nothing» | 1,0 ms |
+| «60 000 baytlık bir tampon¦a buffer of 60,000 bytes» | 5,1 ms |
+| «120 000 baytlık bir tampon¦a buffer of 120,000 bytes» | 9,2 ms |
+| «2000 küçük liste (72 KB)¦2000 small lists (72 KB)» | 14,3 ms |
+| «4000 küçük liste (144 KB)¦4000 small lists (144 KB)» | 24,7 ms |
+
+«Süreyi çöp değil, **yaşayan** nesneler belirler. Sık temizlemek de bu yüzden zararsızdır: her turun sonundaki `gc.collect()` duraklamayı bilinen bir ana taşır. `gc.threshold(20000)` ise her 20 000 baytlık ayırmadan sonra temizlik ister.¦The time depends not on the garbage but on the **living** objects. So cleaning often does no harm: a `gc.collect()` at the end of every round moves the pause to a known moment. `gc.threshold(20000)` asks for a cleaning after every 20,000 allocated bytes.»
+
+«En iyisi hiç çöp üretmemektir. `heap_lock()` öbeği kilitler; o sırada yer isteyen satır `MemoryError` verir. Böylece hangi satırın çöpçüyü çağırdığını **kanıtlarsın**; donanım [kesmesinin](lesson:14-06-ticks-irq) içinde (`hard=True`) yalnız “hayır” yazanlar çalışır:¦The best way is to make no garbage at all. `heap_lock()` locks the heap; a line that asks for room then raises a `MemoryError`. That lets you **prove** which line calls the dustman; inside a hard [interrupt](lesson:14-06-ticks-irq) (`hard=True`) only those with “no” work:»
+
+:::py
+import micropython, time
+from machine import ADC, Pin
+
+n, a, numbers = 5, 1.5, [1, 2, 3]
+sensor, pin = ADC(26), Pin(15, Pin.OUT)
+
+def loop():
+    for i in range(3):
+        pass
+
+LINES = (
+    ('n + 1', lambda: n + 1),
+    ('n // 2', lambda: n // 2),
+    ('n / 2', lambda: n / 2),               # «küsurat: yeni nesne¦a fraction: a new object»
+    ('a * 1.1', lambda: a * 1.1),
+    ('numbers[1]', lambda: numbers[1]),
+    ('numbers[0:2]', lambda: numbers[0:2]),  # «dilim: kopya¦a slice: a copy»
+    ('for i in range(3)', loop),
+    ('sensor.read_u16()', lambda: sensor.read_u16()),
+    ('pin.value(1)', lambda: pin.value(1)),
+    ('time.ticks_ms()', lambda: time.ticks_ms()),
+    ('[n, 2]', lambda: [n, 2]),
+    ("f'{n} C'", lambda: f'{n} C'),
+)
+
+print('«yer ister mi?¦does it ask for room?»')
+for text, line in LINES:
+    micropython.heap_lock()
+    try:
+        line()
+        asks = '«hayir¦no»'
+    except MemoryError:
+        asks = '«EVET¦YES»'
+    micropython.heap_unlock()
+    print('%-20s' % text, asks)
+:::
+:::end
+
+:::deep «Parçalanma: boş koltuk çok, yan yana yok¦Fragmentation: many free seats, none side by side»
+
+:::svg
+<svg viewBox="0 0 760 146">
+<g fill="var(--accent)"><rect x="16" y="40" width="42" height="40" rx="6"/><rect x="108" y="40" width="42" height="40" rx="6"/><rect x="200" y="40" width="42" height="40" rx="6"/><rect x="292" y="40" width="42" height="40" rx="6"/><rect x="384" y="40" width="42" height="40" rx="6"/><rect x="476" y="40" width="42" height="40" rx="6"/></g>
+<g fill="var(--side)" stroke="var(--dim)" stroke-width="1.5"><rect x="62" y="40" width="42" height="40" rx="6"/><rect x="154" y="40" width="42" height="40" rx="6"/><rect x="246" y="40" width="42" height="40" rx="6"/><rect x="338" y="40" width="42" height="40" rx="6"/><rect x="430" y="40" width="42" height="40" rx="6"/><rect x="522" y="40" width="222" height="40" rx="6"/></g>
+<text x="267" y="26" text-anchor="middle" fill="var(--ink)" font-size="14">«90 × 1 KB boş, aralarında dolu olanlar¦90 × 1 KB free, with full ones in between»</text><text x="633" y="66" text-anchor="middle" fill="var(--ink)" font-size="14">«sondaki yer: 41 KB¦room at the end: 41 KB»</text>
+<rect x="16" y="98" width="330" height="34" rx="6" fill="none" stroke="var(--bad)" stroke-width="2.5" stroke-dasharray="7 5"/><text x="181" y="120" text-anchor="middle" fill="var(--bad)" font-size="14">«60 KB isteyen hiçbir yere sığmaz¦a request for 60 KB fits nowhere»</text>
+</svg>
+:::
+
+«MicroPython'un toplayıcısı nesneleri **taşımaz**: programındaki adres hep aynı kalmalıdır. Aralarda açılan boşluklar bu yüzden birleşmez. Program 180 tane 1000 baytlık dizi kurar, sonra her ikinciyi siler:¦The collector of MicroPython does **not move** objects: an address in your program has to stay the same. The gaps in between therefore never join up. The program makes 180 arrays of 1000 bytes and then deletes every second one:»
+
+:::py
+import gc
+
+def biggest():                              # «bitişik en büyük yeri dene-yanıl bul¦find the largest gap by trying»
+    low, high = 0, 240000
+    while high - low > 100:
+        middle = (low + high) // 2
+        try:
+            bytearray(middle)
+            low = middle
+        except MemoryError:
+            high = middle
+        gc.collect()
+    return low
+
+def show(text):
+    gc.collect()
+    print(text, '«  bos¦  free»', gc.mem_free(), '«  en buyuk parca¦  largest gap»', biggest())
+
+show('«basta         ¦at the start»')
+keep = [bytearray(1000) for _ in range(180)]
+show('«180 dizi      ¦180 arrays  »')
+for i in range(0, 180, 2):
+    keep[i] = None                          # «her ikincisi çöp¦every second one is garbage»
+show('«yarisi silindi¦half deleted»')
+try:
+    bytearray(60000)
+except MemoryError as e:
+    print(e)
+:::
+
+- «**Dört önlem.** Büyük tamponları program başında ayır. Aynı tamponu yeniden kullan (`spi.readinto(buf)`, `f.readinto(buf)`). Dilim yerine `memoryview` ver: kopya değil, pencere açar. Uzun yazıyı birleştirme, parça parça yolla.¦**Four precautions.** Reserve large buffers at the start of the program. Use the same buffer again (`spi.readinto(buf)`, `f.readinto(buf)`). Pass a `memoryview` instead of a slice: it opens a window, not a copy. Do not join long texts, send them piece by piece.»
+- «**Kaçış yolu.** Yumuşak yeniden başlatma (Ctrl+D) öbeği baştan kurar. Haftalarca çalışacak bir kart, en büyük parça bir sınırın altına inince kendini sakin bir anda yeniden başlatabilir.¦**The way out.** A soft reset (Ctrl+D) builds the heap afresh. A board that runs for weeks can restart itself at a quiet moment when the largest gap falls below a limit.»
+:::end
+
+:::deep «Hız merdiveni: ölçülen süreler ve C++ ile karşılaştırma¦The speed ladder: measured times, and a comparison with C++»
+«İş: 2'den 2000'e kadar asal sayıları saymak (303 tane), her sayıyı kareköküne kadar bölerek. C++ satırları aynı yöntemin Arduino çekirdekleriyle derlenmiş hâlidir. Hepsi benzeticide ölçüldü. Benzetici Pico'nun Flash önbelleğini hesaba katmaz: gerçek kartta kod 16 KB'lik önbellekte değilse Flash'tan okunur ve süre biraz uzar.¦The job: counting the prime numbers from 2 to 2000 (303 of them) by dividing every number up to its square root. The C++ rows are the same method built with the Arduino cores. All of it was measured in the simulator. The simulator does not model the Flash cache of the Pico: on a real board code that is not in the cache of 16 KB is read from Flash, and it takes a little longer.»
+
+:::svg
+<svg viewBox="0 0 760 256">
+<path d="M270 26V240" stroke="var(--dim)" stroke-width="1.5"/>
+<g fill="var(--ink)" font-size="14" text-anchor="end"><text x="258" y="46">C++, Uno (16 MHz)</text><text x="258" y="78">MicroPython, Pico</text><text x="258" y="110">native</text><text x="258" y="142">«başka yöntem, bayt kodu¦another method, bytecode»</text><text x="258" y="174">viper</text><text x="258" y="206">C++, Pico (125 MHz)</text><text x="258" y="238">«başka yöntem, viper¦another method, viper»</text></g>
+<g fill-opacity="0.8"><rect x="270" y="32" width="403" height="18" rx="3" fill="var(--dim)"/><rect x="270" y="64" width="257" height="18" rx="3" fill="var(--accent)"/><rect x="270" y="96" width="143" height="18" rx="3" fill="var(--accent)"/><rect x="270" y="128" width="69" height="18" rx="3" fill="var(--good)"/><rect x="270" y="160" width="18" height="18" rx="3" fill="var(--accent)"/><rect x="270" y="192" width="5" height="18" fill="var(--dim)"/><rect x="270" y="224" width="3" height="18" fill="var(--good)"/></g>
+<g fill="var(--ink)" font-size="14"><text x="681" y="46">«201,5 ms¦201.5 ms»</text><text x="535" y="78">«128,7¦128.7»</text><text x="421" y="110">«71,6¦71.6»</text><text x="347" y="142">«34,7¦34.7»</text><text x="296" y="174">«9,1¦9.1»</text><text x="283" y="206">«2,2¦2.2»</text><text x="281" y="238">«1,4¦1.4»</text></g>
+</svg>
+:::
+
+| «10 240 baytı toplamak¦Adding up 10,240 bytes» | «Süre¦Time» | «1 baytta¦Per byte» |
+|---|
+| «`for i in range(n): s += d[i]`¦`for i in range(n): s += d[i]`» | «68,3 ms¦68.3 ms» | «6,7 µs¦6.7 µs» |
+| `for x in d: s += x` | «37,5 ms¦37.5 ms» | «3,7 µs¦3.7 µs» |
+| `sum(d)` | «22,8 ms¦22.8 ms» | «2,2 µs¦2.2 µs» |
+| `viper` | «3,8 ms¦3.8 ms» | «0,37 µs¦0.37 µs» |
+| `asm_thumb` | «0,63 ms¦0.63 ms» | «0,06 µs¦0.06 µs» |
+| «C++, Pico¦C++, Pico» | «0,46 ms¦0.46 ms» | «0,05 µs¦0.05 µs» |
+
+- «**Neden bu kadar fark?** `n + 1` için bile bayt kodu komutu okur, türüne bakar, sayıyı açar, toplar, kapatır: ölçülen 1,4 µs, yani 180 saat darbesi. `viper`'da tür bellidir, geriye toplama kalır.¦**Why such a difference?** Even for `n + 1` the bytecode has to be fetched, the type checked, the number unpacked, added and packed again: 1.4 µs measured, or 180 clock pulses. In `viper` the type is known, and only the addition is left.»
+- «**Bedava kazanç, 1. viteste.** Modül değişkeni (2,5 µs) yerelden (1,4 µs) pahalıdır; `const` bir işlem derlerken yapılır (0 µs); yöntem çağrısı 11,5 µs'dir. Sık kullandığını döngüden önce bir yerel ada al: `v = pin.value`, sonra `v(1)`.¦**Free gains in 1st gear.** A variable of the module (2.5 µs) costs more than a local one (1.4 µs); a calculation with a `const` is done by the compiler (0 µs); calling a method costs 11.5 µs. Take what you use often into a local name before the loop: `v = pin.value`, then `v(1)`.»
+- «**Bedeli.** Aynı işlev bayt kodu olarak 112, `native` 240, `viper` 272 bayt RAM tuttu.¦**The price.** The same function took 112 bytes of RAM as bytecode, 240 as `native` and 272 as `viper`.»
+- «**Kurallar ve tehlikeler.** `native` ve `viper` çalışırken MicroPython araya giremez: ne zamanlayıcı işlevi ne Ctrl+C. 4,6 saniyelik bir `native` döngü denendi, Ctrl+C ancak bitince geldi. Uzun döngüde ara ara `time.sleep(0)` çağır. `viper`'da sayılar 32 bitlik ve işaretlidir, varsayılan parametre değeri belgeye göre yasaktır. `ptr8` ile `ptr32`'ye tampon yerine **sayı** verirsen onu bellek adresi sayar: yazmaçlara böyle ulaşırsın, yanlışlıkla verilen bir sayı da çipin rastgele bir yerine yazar.¦**Rules and dangers.** While `native` or `viper` runs, MicroPython cannot step in: no timer function, no Ctrl+C. We tried a `native` loop of 4.6 seconds, and Ctrl+C arrived only at its end. In a long loop call `time.sleep(0)` now and then. In `viper` numbers have 32 bits with a sign, and default values for parameters are not permitted according to the documentation. Give `ptr8` or `ptr32` a **number** instead of a buffer, and it is taken as an address in memory: that is how you reach registers, and how a number passed by mistake writes to some random place in the chip.»
+
+«**Dördüncü vites: çevirici.** `asm_thumb` ile komutları kendin yazarsın. Bağımsız değişkenler r0 – r3'te gelir, sonuç r0'da döner. RP2040'ın Cortex-M0+ çekirdeği az komut bilir: `movwt` denedik, `unsupported Thumb instruction` dedi. ([Çevirici okumak](lesson:06-07-assembly))¦**Fourth gear: assembler.** With `asm_thumb` you write the instructions yourself. Arguments arrive in r0 to r3, the result goes back in r0. The Cortex-M0+ core of the RP2040 knows few instructions: we tried `movwt` and got `unsupported Thumb instruction`. ([Reading assembly](lesson:06-07-assembly))»
+
+```
+@micropython.asm_thumb
+def add_4(r0, r1):          # «r0: tamponun adresi, r1: kaç bayt¦r0: address of the buffer, r1: how many bytes»
+    mov(r3, 0)
+    label(LOOP)
+    ldrb(r2, [r0, 0])       # «bir bayt oku¦read one byte»
+    add(r3, r3, r2)
+    add(r0, r0, 1)
+    sub(r1, r1, 1)
+    bne(LOOP)               # «r1 sıfır değilse başa¦back if r1 is not zero»
+    mov(r0, r3)
+```
+:::end
+
+:::deep «PIO: işi işlemcinin elinden al¦PIO: take the job out of the processor's hands»
+«Bir pini ne kadar hızlı açıp kapatabilirsin? Benzeticide ölçülen kare dalga:¦How fast can you switch a pin on and off? Square waves measured in the simulator:»
+
+| «Yol¦Way» | «Bir açma + kapama¦One on + off» | «Sıklık¦Frequency» |
+|---|
+| `pin.value(1); pin.value(0)` | «15,5 µs¦15.5 µs» | 64 kHz |
+| «`v = pin.value` önceden alınmış¦`v = pin.value` taken beforehand» | «11,5 µs¦11.5 µs» | 87 kHz |
+| `native` | «8,5 µs¦8.5 µs» | 118 kHz |
+| «`viper`, yazmaca doğrudan¦`viper`, straight to the register» | «0,28 µs¦0.28 µs» | «3,5 MHz¦3.5 MHz» |
+| «`asm_thumb`, yazmaca doğrudan¦`asm_thumb`, straight to the register» | «0,041 µs¦0.041 µs» | 24 MHz |
+| «PIO, en hızlısı (hesap, ölçülmedi)¦PIO at its fastest (calculated, not measured)» | «0,016 µs¦0.016 µs» | «62,5 MHz¦62.5 MHz» |
+
+«Hızdan önemlisi düzendir: yazılımla üretilen her dalga bir kesme gelince ya da çöpçü geçince bozulur. **PIO** ayrı bir küçük makinedir; onun programı işlemciden bağımsız akar ([nasıl çalışır?](lesson:11-04-pico)). MicroPython onu Python içinde yazdırır. **GP15** saniyede 1000 kez yanıp söner (göze yarı parlak görünür), sayan kesmedir, işlemci ise uyur. Program bitince lambaya bak:¦More important than speed is regularity: every wave made by software is disturbed when an interrupt comes or the dustman passes. **PIO** is a small machine of its own, and its program flows independently of the processor ([how does it work?](lesson:11-04-pico)). MicroPython lets you write it inside Python. **GP15** blinks 1000 times a second (to the eye it is half bright), an interrupt does the counting, and the processor sleeps. Look at the lamp when the program has ended:»
+
+:::py
+import rp2, time
+from machine import Pin
+
+@rp2.asm_pio(set_init=rp2.PIO.OUT_LOW)
+def square():
+    set(pins, 1) [31]       # «1 saat + 31 saat bekle¦1 cycle + wait 31 cycles»
+    set(pins, 0) [31]
+
+waves = 0
+def edge(pin):              # «her dalganın başında bir kez¦once at the start of every wave»
+    global waves
+    waves += 1
+
+wave = rp2.StateMachine(0, square, freq=64000, set_base=Pin(15))
+Pin(15).irq(edge, Pin.IRQ_RISING, hard=True)
+wave.active(1)              # «dalga sürer; işlemci artık boş¦the wave goes on; the processor is free»
+
+for second in range(3):
+    waves = 0
+    time.sleep(1)
+    print(waves, '«dalga, 1 saniyede¦waves in 1 second»')
+print([hex(word) for word in square[0]])
+print('«program bitti, dalga bitmedi¦the program has ended, the wave has not»')
+:::
+
+:::math
+«bir dalga = 2 × 32 = 64 PIO saati   →   64 000 Hz / 64 = 1000 Hz¦one wave = 2 × 32 = 64 PIO cycles   →   64,000 Hz / 64 = 1000 Hz»
+«en hızlı:  beklemesiz iki komut,  125 MHz / 2 = 62,5 MHz        en yavaş saat:  125 MHz / 65 536 = 1907,3 Hz¦fastest:  two instructions without waiting,  125 MHz / 2 = 62.5 MHz        slowest clock:  125 MHz / 65,536 = 1907.3 Hz»
+:::
+
+«**Ölçüm hesapla aynı:** benzeticide saniyede 1000 dalga sayıldı; işlemci bu sırada durmadan `gc.collect()` çağırınca da 1000. Yazılan `0xff01` ve `0xff00` komutların kendisidir; veri sayfasıyla denetle: `111` SET komutu, `11111` 31 bekleme, `000` pinler, `00001` değer 1. `freq=1907` yazarsan saat bölücü yetmez ve `ValueError: freq out of range` gelir; 1908 çalışır, daha yavaşı için komut ekleyip bekletirsin. Tablodaki 62,5 MHz ölçülmedi (benzetici bu kadar hızlı kenarları sayamaz), dalga gerçek kartta da denenmedi.¦**The measurement agrees with the calculation:** the simulator counted 1000 waves a second, and still 1000 while the processor called `gc.collect()` without a break. The printed `0xff01` and `0xff00` are the instructions themselves; check them with the data sheet: `111` is SET, `11111` waits 31, `000` means the pins, `00001` the value 1. With `freq=1907` the clock divider is not enough and you get `ValueError: freq out of range`; 1908 works, and for anything slower you add instructions that wait. The 62.5 MHz in the table was not measured (the simulator cannot count edges that fast), and the wave was not tried on a real board.»
+:::end
+
+:::deep «Alıştırmalar ve yanıtları¦Exercises and answers»
+«**Orta: görevin yanıtı.** `sum(data)` yaklaşık 22 ms sürer: 1. vitesten üç kat hızlı, `viper`'dan altı kat yavaş. Hazır işlevler C ile yazılmıştır, ama her elemanı yine bir Python nesnesi olarak alır. `list(data)`'nın içinde baytlar değil, 4 baytlık nesne adresleri durur; `ptr8` bitişik ham bayt ister, bu yüzden listede işe yaramaz.¦**Medium: the answer to the task.** `sum(data)` takes about 22 ms: three times faster than 1st gear, six times slower than `viper`. Ready-made functions are written in C, but they still take every element as a Python object. A `list(data)` holds not bytes but addresses of objects, 4 bytes each; `ptr8` needs raw bytes in a row, so it is no use with a list.»
+
+«**Zor.** Son 8 ölçümün ortalamasını tutan bir sınıf yaz; `add` çağrılınca hiç yer istemesin. Kanıtla.¦**Hard.** Write a class that keeps the mean of the last 8 readings and asks for no room when `add` is called. Prove it.»
+
+```
+from array import array
+import micropython
+
+class Mean:
+    def __init__(self, n):
+        self.ring, self.n = array('h', [0] * n), n   # «yer bir kez, burada ayrılır¦room is taken once, here»
+        self.at = self.total = self.used = 0
+
+    def add(self, x):
+        self.total += x - self.ring[self.at]         # «eskiyi çıkar, yeniyi ekle¦take the old one out, add the new»
+        self.ring[self.at] = x
+        self.at = (self.at + 1) % self.n
+        if self.used < self.n:
+            self.used += 1
+        return self.total // self.used               # «// : küsurat, yani yeni nesne yok¦// : no fraction, so no new object»
+
+def prove(m):
+    micropython.heap_lock()
+    for i in range(1000):
+        m.add(i)                                     # «yer isteseydi MemoryError gelirdi¦a request for room would raise MemoryError»
+    micropython.heap_unlock()
+
+prove(Mean(8))
+print('no room asked')
+```
+
+«*Yanıt:* Denendi: 1000 çağrı kilitli öbekte hatasız geçti, bir çağrı 45 µs. Aynı işi listeyle yapan alışılmış biçim (`v.append(x); v = v[-8:]; sum(v) / len(v)`) 93 µs sürdü ve 1000 çağrıda 111 760 bayt çöp üretti: Pico'da yaklaşık her 2000 çağrıda bir temizlik. Bedeli: sonuç tam sayıdır. Daha ince istiyorsan ölçümü önce 10 ile çarp. Döngü neden bir işlevin içinde? Dışarıda `i`, modülün sözlüğüne yeni bir ad ekler ve o da yer ister; ilk denememiz tam bu yüzden `MemoryError` verdi.¦*Answer:* We tried it: 1000 calls went through with a locked heap, one call taking 45 µs. The usual form with a list (`v.append(x); v = v[-8:]; sum(v) / len(v)`) took 93 µs and made 111,760 bytes of garbage in 1000 calls: on a Pico one cleaning about every 2000 calls. The price: the result is a whole number. If you want it finer, multiply the reading by 10 first. Why is the loop inside a function? Outside, `i` adds a new name to the dictionary of the module, and that asks for room too; our first try failed with a `MemoryError` for exactly this reason.»
+:::end
+
+:::sources
+- MicroPython, *Documentation 1.29*, “MicroPython on microcontrollers”, «öbek, parçalanma, const¦heap, fragmentation, const» <https://docs.micropython.org/en/v1.29.0/reference/constrained.html>
+- MicroPython, *Documentation 1.29*, “Maximising MicroPython speed”, «native, viper, önceden alınan adlar¦native, viper, cached references» <https://docs.micropython.org/en/v1.29.0/reference/speed_python.html>
+- MicroPython, *Documentation 1.29*, “Memory Management”, «16 baytlık bloklar, küçük tam sayılar, işaretle ve süpür¦blocks of 16 bytes, small integers, mark and sweep» <https://docs.micropython.org/en/v1.29.0/develop/memorymgt.html>
+- MicroPython, *Documentation 1.29*, “gc”, “micropython”, «threshold, heap_lock, mem_info, const¦threshold, heap_lock, mem_info, const» <https://docs.micropython.org/en/v1.29.0/library/micropython.html>
+- MicroPython, *Source 1.29*, py/gc.c, «her sözcüğe bakan işaretleme¦marking that looks at every word» <https://github.com/micropython/micropython/blob/v1.29.0/py/gc.c>
+- MicroPython, *Documentation 1.29*, “Programmable IO”, rp2.StateMachine <https://docs.micropython.org/en/v1.29.0/rp2/tutorial/pio.html>
+- Raspberry Pi, *RP2040 Datasheet*, «bölüm 2.3.1.2 (GPIO yazmaçları), 2.6.3.1 (XIP önbelleği), 3.4.10 (SET), 3.5.5 (saat bölücü)¦sections 2.3.1.2 (GPIO registers), 2.6.3.1 (XIP cache), 3.4.10 (SET), 3.5.5 (clock dividers)» <https://datasheets.raspberrypi.com/rp2040/rp2040-datasheet.pdf>
+:::

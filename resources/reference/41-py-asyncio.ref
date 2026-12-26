@@ -1,0 +1,181 @@
+group: «MicroPython: aynı anda çok iş (asyncio)¦MicroPython: many jobs at once (asyncio)»
+lang: python
+---
+# asyncio.run
+«Görevlerle çalışan programı başlatır ve ana görev bitene kadar yürütür.¦Starts a program made of tasks and runs it until the main task ends.»
+use: asyncio.run(main())
+param: main() = «`async def` ile yazılmış işlev, parantezleriyle¦a function written with `async def`, with its brackets»
+gives: «Ana görevin sonucu¦The result of the main task»
+code:
+import asyncio
+async def blink(name, ms):
+    while True:
+        print(name)
+        await asyncio.sleep_ms(ms)
+async def main():
+    asyncio.create_task(blink("fast", 200))
+    asyncio.create_task(blink("slow", 500))
+    await asyncio.sleep(1)
+    return "main has ended"
+print(asyncio.run(main()))  # main has ended
+:end
+trap: «Ana görev bitince öteki görevler de biter. Sürekli çalışacak programda ana görevi `while True:` ile açık tut.¦When the main task ends, all others end with it. Keep it alive with `while True:` in a program that should run on.»
+trap: «`asyncio.run(main)` parantezsiz çalışmaz; işlevin kendisini değil, çağrısını ister.¦`asyncio.run(main)` without brackets does not work; it wants the call, not the function itself.»
+see: asyncio.create_task asyncio.sleep_ms
+lesson: 14-09-asyncio
+# asyncio.create_task
+«Bir görevi ötekilerle birlikte çalışmak üzere başlatır.¦Starts a task that runs along with the others.»
+use: task = asyncio.create_task(function())
+gives: «Görev nesnesi: `await task` bitmesini bekler, `task.cancel()` durdurur¦The task: `await task` waits for its end, `task.cancel()` stops it»
+code:
+import asyncio
+async def count(name, n):
+    for i in range(n):
+        print(name, i)
+        await asyncio.sleep_ms(100)
+    return n
+async def main():
+    task = asyncio.create_task(count("A", 5))
+    await count("B", 2)
+    print("B is done, A goes on")
+    print("A gave", await task)  # A gave 5
+asyncio.run(main())
+:end
+trap: «`await sayac()` işi bitene kadar bekler, `create_task(sayac())` beklemeden başlatır. İkisini karıştırırsan işler sırayla yapılır.¦`await count()` waits until the work is done, `create_task(count())` starts it without waiting. Mix them up and the jobs run one after the other.»
+trap: «Yalnız `sayac()` yazmak hiçbir şey yapmaz ve hata da vermez.¦Writing just `count()` does nothing and gives no error either.»
+see: asyncio.run asyncio.gather
+lesson: 14-09-asyncio
+# asyncio.sleep_ms
+«Görevi bekletir; bu sırada öteki görevler çalışır.¦Makes a task wait while the others run.»
+use: await asyncio.sleep_ms(ms)
+use: await asyncio.sleep(seconds)
+param: ms = «milisaniye; 0 yalnız sırayı bırakır¦milliseconds; 0 just lets the others have a turn»
+code:
+import asyncio
+from machine import Pin
+led = Pin("LED", Pin.OUT)
+async def blink():
+    while True:
+        led.toggle()
+        await asyncio.sleep_ms(100)
+async def main():
+    asyncio.create_task(blink())
+    for i in range(3):
+        print("other work", i)
+        await asyncio.sleep(1)
+asyncio.run(main())
+:end
+trap: «`await` unutulursa hiç beklenmez ve hata da gelmez. Döngü durmadan döner, öteki görevler çalışamaz.¦Without `await` it does not wait at all, and there is no error. The loop spins and no other task gets a turn.»
+trap: «Görev içinde `time.sleep_ms` kullanma; bütün programı durdurur.¦Do not use `time.sleep_ms` in a task; it stops the whole program.»
+see: time.sleep_ms asyncio.create_task
+lesson: 14-09-asyncio
+# asyncio.gather
+«Birçok görevi birlikte çalıştırır ve hepsinin bitmesini bekler.¦Runs several tasks together and waits until all have ended.»
+use: await asyncio.gather(a(), b())
+use: await asyncio.gather(a(), b(), return_exceptions=True)
+param: return_exceptions = «`True`: bir görevin hatası ötekileri kesmez, sonuç listesinde gelir¦`True`: an error in one task does not break off the others but appears in the results»
+gives: «Sonuçların listesi, yazıldıkları sırayla¦A list of results in the order you wrote them»
+code:
+import asyncio
+async def measure(name, ms, value):
+    await asyncio.sleep_ms(ms)
+    print(name, "ready")
+    return value
+async def main():
+    results = await asyncio.gather(measure("slow", 300, 21.5), measure("fast", 100, 43))
+    print(results)  # [21.5, 43]
+asyncio.run(main())
+:end
+trap: «Bir görev hata verirse `gather` da o hatayı verir. Hepsinin sonucunu istiyorsan `return_exceptions=True` yaz.¦If one task fails, `gather` raises that error. Write `return_exceptions=True` when you want the results of all.»
+see: asyncio.create_task asyncio.wait_for
+# asyncio.wait_for
+«Bir görevi en çok verilen süre kadar bekler; süre dolarsa onu keser.¦Waits for a task for a limited time and breaks it off when the time is up.»
+use: await asyncio.wait_for(function(), seconds)
+use: await asyncio.wait_for_ms(function(), ms)
+param: seconds = «en uzun bekleme, saniye¦longest wait in seconds»
+gives: «Görevin sonucu¦The result of the task»
+code:
+import asyncio
+async def answer():
+    await asyncio.sleep(10)
+    return "too late"
+async def main():
+    try:
+        print(await asyncio.wait_for(answer(), 1))
+    except asyncio.TimeoutError:
+        print("no answer within a second")  # no answer within a second
+asyncio.run(main())
+:end
+trap: «Süre dolunca `asyncio.TimeoutError` gelir; yakalamazsan program durur.¦When the time is up it raises an `asyncio.TimeoutError`; the program stops unless you catch it.»
+trap: «Yalnız `await` olan yerde kesebilir. `time.sleep` ya da `requests.get` içinde duran bir görevi kesemez.¦It can break off a task only at an `await`. It cannot stop one that hangs in `time.sleep` or `requests.get`.»
+see: asyncio.gather asyncio.sleep_ms
+lesson: 14-09-asyncio
+# Event
+«Görevlerin birbirine “oldu” diye haber vermesini sağlar.¦Lets one task tell others that something has happened.»
+use: event = asyncio.Event()
+use: event.set()
+use: event.clear()
+use: event.is_set()
+gives: «Olay nesnesi; başta kapalıdır¦The event object; it starts out cleared»
+code:
+import asyncio
+async def worker(event):
+    while True:
+        await event.wait()
+        event.clear()
+        print("doing the work")
+async def main():
+    event = asyncio.Event()
+    asyncio.create_task(worker(event))
+    for i in range(2):
+        await asyncio.sleep_ms(300)
+        event.set()
+    await asyncio.sleep_ms(50)
+asyncio.run(main())
+:end
+trap: «Olay kendiliğinden kapanmaz. `clear()` çağırmazsan `wait()` bir sonraki sefer beklemeden geçer.¦An event does not clear itself. Without `clear()` the next `wait()` passes at once.»
+trap: «Kesmeden (`Pin.irq`, `Timer`) `event.set()` çağırma. Orada `asyncio.ThreadSafeFlag()` kullan; onu bir tek görev bekleyebilir.¦Do not call `event.set()` from an interrupt (`Pin.irq`, `Timer`). Use `asyncio.ThreadSafeFlag()` there; only one task may wait for it.»
+see: Event.wait asyncio.create_task Pin.irq
+lesson: 14-09-asyncio
+# Event.wait
+«Olay açılana kadar görevi bekletir.¦Makes a task wait until the event is set.»
+use: await event.wait()
+code:
+import asyncio
+async def lamp(event, name):
+    await event.wait()
+    print(name, "on")
+async def main():
+    power = asyncio.Event()
+    for name in ("A", "B", "C"):
+        asyncio.create_task(lamp(power, name))
+    await asyncio.sleep_ms(200)
+    print("switch!")
+    power.set()
+    await asyncio.sleep_ms(50)
+asyncio.run(main())
+:end
+trap: «Olay zaten açıksa hiç beklemez, hemen geçer.¦If the event is set already it does not wait at all.»
+see: Event
+lesson: 14-09-asyncio
+# Lock
+«Ortak bir şeyi (I2C hattı, ekran, dosya) aynı anda yalnız bir görevin kullanmasını sağlar.¦Makes sure that only one task at a time uses something shared (I2C bus, display, file).»
+use: lock = asyncio.Lock()
+use: async with lock:
+gives: «Kilit nesnesi¦The lock object»
+code:
+import asyncio
+async def use_bus(lock, name):
+    async with lock:
+        print(name, "has the bus")
+        await asyncio.sleep_ms(100)
+        print(name, "is done")
+async def main():
+    lock = asyncio.Lock()
+    await asyncio.gather(use_bus(lock, "sensor"), use_bus(lock, "display"))
+asyncio.run(main())
+:end
+trap: «Aynı görev kilidi iki kez alırsa sonsuza kadar kendini bekler.¦A task that takes the same lock twice waits for itself for ever.»
+trap: «Yalnız içinde `await` olan bölümler için gerekir: görevler başka yerde birbirinin arasına giremez.¦You need it only around parts that contain an `await`: tasks cannot come in between anywhere else.»
+see: asyncio.gather Event
+lesson: 14-09-asyncio

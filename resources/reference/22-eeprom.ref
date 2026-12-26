@@ -1,0 +1,236 @@
+group: «Kalıcı bellek¦Permanent memory»
+---
+# EEPROM
+«Elektrik kesilse de silinmeyen küçük bellek; ayarlar burada saklanır.¦A small memory that keeps its content without power; the place for settings.»
+use: #include <EEPROM.h>
+use: EEPROM[address]
+param: address = «yer, 0'dan başlar¦place, counted from 0»
+code:
+#include <EEPROM.h>
+
+void setup() {
+  Serial.begin(9600);
+  EEPROM[5] = 33;
+  EEPROM[5] += 1;
+  Serial.println(EEPROM[5]);  // 34
+}
+
+void loop() {
+}
+:end
+trap: «`EEPROM[5] = x` her seferinde yazar ve belleği aşındırır. Aynı değer gelebiliyorsa `EEPROM.update` kullan.¦`EEPROM[5] = x` writes every time and wears the memory out. Use `EEPROM.update` when the value may be the same.»
+trap: «Yeni program yüklemek Uno'da bu belleği silmez; eski programın değerleri durur.¦Uploading a new program does not clear this memory on the Uno; the values of the old program stay.»
+see: EEPROM.read EEPROM.update EEPROM.put Preferences
+lesson: 06-10-storage
+# EEPROM.read
+«Elektrik kesilse de silinmeyen bellekten bir bayt okur.¦Reads a byte from the memory that survives a power cut.»
+use: EEPROM.read(address)
+param: address = «yer, 0'dan başlar; Uno'da 0-1023¦place, counted from 0; 0-1023 on the Uno»
+gives: «Bayt, 0-255; hiç yazılmamış yerde 255¦The byte, 0-255; 255 where nothing was written yet»
+code:
+#include <EEPROM.h>
+
+void setup() {
+  Serial.begin(9600);
+  byte starts = EEPROM.read(0);
+  starts++;
+  EEPROM.write(0, starts);
+  Serial.println(starts);
+}
+
+void loop() {
+}
+:end
+trap: «İlk açılışta 255 gelir, 0 değil. Yazılmış olduğunu anlamak için ayrı bir yere bir işaret sayısı koy.¦At the first start you get 255, not 0. Keep a mark in another place to know that something was written.»
+trap: «Yalnız bir bayt okur. `int` ve `float` için `EEPROM.get` kullan.¦It reads only one byte. Use `EEPROM.get` for `int` and `float`.»
+boards: «Uno, Nano: 1024 bayt, Mega: 4096. ESP32 ve ESP8266'da önce `EEPROM.begin(size)` gerekir.¦Uno, Nano: 1024 bytes, Mega: 4096. ESP32 and ESP8266 need `EEPROM.begin(size)` first.»
+see: EEPROM.write EEPROM.get EEPROM.begin
+# EEPROM.write
+«Kalıcı belleğe bir bayt yazar.¦Writes a byte into the permanent memory.»
+use: EEPROM.write(address, value)
+param: address = «yer, 0'dan başlar¦place, counted from 0»
+param: value = «0-255¦0-255»
+code:
+#include <EEPROM.h>
+
+void setup() {
+  Serial.begin(9600);
+  EEPROM.write(10, 77);
+  Serial.println(EEPROM.read(10));  // 77
+}
+
+void loop() {
+}
+:end
+trap: «Her yer yaklaşık 100000 yazmaya dayanır. `loop` içinde saniyede 100 kez yazarsan 17 dakikada bozulabilir. Yalnız değer değişince yaz; `EEPROM.update` bunu kendisi yapar.¦Every place lasts about 100000 writes. Writing 100 times per second in `loop` can wear it out in 17 minutes. Write only when the value changes; `EEPROM.update` does this for you.»
+trap: «Uno'da bir yazma 3,3 ms sürer; kesme fonksiyonunda kullanma.¦One write takes 3.3 ms on the Uno; do not use it in an interrupt function.»
+trap: «300 yazarsan 44 kalır, çünkü yer bir bayttır.¦If you write 300, 44 remains, because the place holds one byte.»
+see: EEPROM.update EEPROM.put EEPROM.read
+# EEPROM.update
+«Bir baytı yalnız eskisinden farklıysa yazar; belleği korur.¦Writes a byte only when it differs from the old one, which saves the memory.»
+use: EEPROM.update(address, value)
+param: address = «yer, 0'dan başlar¦place, counted from 0»
+param: value = «0-255¦0-255»
+code:
+#include <EEPROM.h>
+
+void setup() {
+  Serial.begin(9600);
+  EEPROM.update(3, 200);
+  EEPROM.update(3, 200);
+  Serial.println(EEPROM.read(3));  // 200
+}
+
+void loop() {
+}
+:end
+trap: «Durmadan değişen bir ölçümde işe yaramaz: her değer farklıdır ve yine yazılır. Dakikada bir ya da kapanırken kaydet.¦It does not help with a reading that changes all the time: every value differs and is written. Save once a minute or before switching off.»
+boards: «AVR'de vardır. ESP32 ve ESP8266'da yoktur; orada `write` zaten önce RAM'e yazar.¦On AVR. ESP32 and ESP8266 do not have it; their `write` goes to RAM first anyway.»
+see: EEPROM.write EEPROM.put
+# EEPROM.put
+«Herhangi bir türdeki değeri (`int`, `float`, `struct`) kalıcı belleğe yazar.¦Writes a value of any type (`int`, `float`, `struct`) into the permanent memory.»
+use: EEPROM.put(address, value)
+param: address = «ilk baytın yeri¦place of the first byte»
+param: value = «değişken¦variable»
+gives: «Yazılan değer¦The value written»
+code:
+#include <EEPROM.h>
+struct Settings { float target; int speed; };
+
+void setup() {
+  Serial.begin(9600);
+  Settings a = {21.5, 180}, b;
+  EEPROM.put(0, a);
+  EEPROM.get(0, b);
+  Serial.println(b.target);  // 21.50
+  Serial.println(b.speed);  // 180
+}
+
+void loop() {
+}
+:end
+trap: «Bir değer birden fazla yer tutar: `float` 4 bayt. Sonrakini `address + sizeof(value)` yerine yaz, yoksa üst üste binerler.¦One value takes several places: a `float` 4 bytes. Write the next one at `address + sizeof(value)`, or they overlap.»
+trap: «`String` yazma: yazının kendisi değil, bellekteki adresi kaydedilir. `char` dizisi kullan.¦Do not store a `String`: its address in memory is saved, not the text. Use a `char` array.»
+see: EEPROM.get EEPROM.update sizeof struct
+lesson: 06-10-storage
+# EEPROM.get
+«`EEPROM.put` ile yazılan değeri geri okur.¦Reads back a value written with `EEPROM.put`.»
+use: EEPROM.get(address, variable)
+param: address = «ilk baytın yeri¦place of the first byte»
+param: variable = «değerin konacağı değişken¦variable that receives the value»
+gives: «Okunan değer¦The value read»
+code:
+#include <EEPROM.h>
+
+void setup() {
+  Serial.begin(9600);
+  float factor;
+  EEPROM.get(100, factor);
+  if (isnan(factor)) factor = 1.0;
+  Serial.println(factor);  // 1.00
+}
+
+void loop() {
+}
+:end
+trap: «Türü yazarkenkiyle aynı olmalıdır. `int` yazıp `long` okursan yanındaki baytlar da karışır.¦The type must be the same as when writing. If you write an `int` and read a `long`, the bytes next to it are mixed in.»
+trap: «Hiç yazılmamış yerden `int` -1, `float` ise `nan` çıkar. Kullanmadan önce sına.¦From a place never written, an `int` is -1 and a `float` is `nan`. Check before use.»
+see: EEPROM.put isnan
+lesson: 06-10-storage
+# EEPROM.length
+«Kalıcı belleğin kaç bayt olduğunu verir.¦Gives the size of the permanent memory in bytes.»
+use: EEPROM.length()
+gives: «Bayt sayısı; Uno'da 1024¦The number of bytes; 1024 on the Uno»
+code:
+#include <EEPROM.h>
+
+void setup() {
+  Serial.begin(9600);
+  int used = 0;
+  for (unsigned int i = 0; i < EEPROM.length(); i++) {
+    if (EEPROM.read(i) != 255) used++;
+  }
+  Serial.println(used);  // 0
+}
+
+void loop() {
+}
+:end
+trap: «ESP32 ve ESP8266'da `EEPROM.begin` çağrılmadan 0 verir.¦On ESP32 and ESP8266 it gives 0 before `EEPROM.begin`.»
+see: EEPROM.read EEPROM.begin
+# EEPROM.begin
+«ESP32 ve ESP8266'da kalıcı bellekten verilen kadar yer açar ve RAM'e kopyalar.¦On ESP32 and ESP8266, opens a part of the permanent memory and copies it to RAM.»
+use: EEPROM.begin(size)
+param: size = «bayt sayısı; ESP8266'da en çok 4096¦number of bytes; 4096 at most on ESP8266»
+gives: «ESP32: başarılıysa `true`¦ESP32: `true` when it worked»
+code:
+#include <EEPROM.h>
+
+void setup() {
+  Serial.begin(115200);
+  EEPROM.begin(64);
+  int starts;
+  EEPROM.get(0, starts);
+  starts++;
+  EEPROM.put(0, starts);
+  EEPROM.commit();
+  Serial.println(starts);
+}
+
+void loop() {
+}
+:end
+trap: «Yazdıklarının kalması için `EEPROM.commit()` şarttır; unutursan elektrik gidince kaybolur.¦`EEPROM.commit()` is required to keep what you wrote; without it everything is lost when power goes.»
+boards: «Uno, Nano ve Mega'da yoktur ve gerekmez.¦Uno, Nano and Mega do not have or need it.»
+see: EEPROM.commit EEPROM.read Preferences
+# EEPROM.commit
+«ESP32 ve ESP8266'da RAM'deki değişiklikleri kalıcı belleğe yazar.¦On ESP32 and ESP8266, writes the changes in RAM to the permanent memory.»
+use: EEPROM.commit()
+gives: «Başarılıysa `true`¦`true` when it worked»
+code:
+#include <EEPROM.h>
+
+void setup() {
+  Serial.begin(115200);
+  EEPROM.begin(16);
+  EEPROM.write(0, 42);
+  Serial.println(EEPROM.commit() ? "saved" : "failed");
+}
+
+void loop() {
+}
+:end
+trap: «Her `write`'tan sonra değil, bütün değişikliklerin sonunda **bir kez** çağır; flash bellek yazdıkça aşınır.¦Call it **once** after all changes, not after every `write`; flash memory wears out with writing.»
+boards: «ESP32, ESP8266 ve Pico.¦ESP32, ESP8266 and Pico.»
+see: EEPROM.begin EEPROM.write
+# Preferences
+«ESP32'de ayarları adlarıyla saklar; `EEPROM`'dan daha kolaydır.¦On ESP32, stores settings by name; easier than `EEPROM`.»
+use: preferences.begin(area, readOnly)
+use: preferences.putInt(key, value)
+use: preferences.getInt(key, fallback)
+use: preferences.end()
+param: area = «ayar grubunun adı, en çok 15 karakter¦name of the group of settings, 15 characters at most»
+param: readOnly = «`true`: yalnız oku¦`true`: read only»
+param: key = «ayarın adı, en çok 15 karakter¦name of the setting, 15 characters at most»
+param: fallback = «ayar hiç yazılmamışsa dönecek değer¦value to return when the setting was never written»
+code:
+#include <Preferences.h>
+Preferences prefs;
+
+void setup() {
+  Serial.begin(115200);
+  prefs.begin("app", false);
+  int starts = prefs.getInt("starts", 0) + 1;
+  prefs.putInt("starts", starts);
+  prefs.end();
+  Serial.println(starts);
+}
+
+void loop() {
+}
+:end
+trap: «15 karakterden uzun ad kaydedilmez ve program bunu fark etmez. `putInt` 0 döndürürse kayıt olmamıştır.¦A name longer than 15 characters is not saved, and the program does not notice. When `putInt` returns 0, nothing was stored.»
+trap: «Okuduğun türle yazdığın tür aynı olmalıdır: `putInt` ile yazılanı `getFloat` okuyamaz.¦Read with the type you wrote: `getFloat` cannot read what `putInt` stored.»
+boards: «Yalnız ESP32 ailesi.¦ESP32 family only.»
+see: EEPROM.begin EEPROM.put
+lesson: 06-10-storage

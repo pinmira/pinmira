@@ -1,0 +1,259 @@
+track: control
+title: «Geri besleme: sonuca bakıp düzeltmek¦Feedback: look at the result and correct it»
+goal: «Açık ve kapalı çevrimi ayırt eder, geri beslemenin bozucu etkiyi neden küçülttüğünü anlatabilirsin.¦You can tell an open loop from a closed loop and explain why feedback makes a disturbance smaller.»
+minutes: 12
+words: «Geri besleme¦Feedback» = «Sonucu ölçüp karara geri vermek¦Measuring the result and giving it back to the decision»; «Hata¦Error» = «Hedef ile ölçülen değer arasındaki fark¦The difference between the target and the measured value»; «Bozucu¦Disturbance» = «Sistemi dışarıdan iten şey: açık pencere, rüzgâr, yokuş¦Something that pushes the system from outside: an open window, wind, a hill»; «Kazanç¦Gain» = «Hatayı düzeltmeye çeviren çarpan¦The factor that turns the error into a correction»
+---
+«Duşa girerken ne yaparsın? Suyu elinle yoklar, soğuksa sıcağı biraz açarsın, sonra yine yoklarsın. Bakıyorsun, karşılaştırıyorsun, düzeltiyorsun, yine bakıyorsun. Bu döngünün adı **geri beslemedir**.¦What do you do before you step into the shower? You feel the water with your hand, open the hot tap a little if it is cold, and feel again. You look, compare, correct and look again. This circle is called **feedback**.»
+
+«Ekmek kızartma makinesi böyle yapmaz. Üç dakika çalışır ve durur; ekmeğin yanıp yanmadığına bakmaz.¦A toaster does not work like that. It runs for three minutes and stops; it does not check whether the bread is burnt.»
+
+:::svg
+<svg viewBox="0 0 760 305"><text x="20" y="28" text-anchor="start" fill="var(--ink)" font-size="15" font-weight="600">«Açık çevrim: sonuca bakmaz¦Open loop: does not look at the result»</text><rect x="150" y="45" width="140" height="56" rx="8" fill="var(--side)" stroke="var(--line)" stroke-width="1.5"/><text x="220" y="70" text-anchor="middle" fill="var(--ink)" font-size="15" font-weight="600">«Ayar¦Setting»</text><text x="220" y="89" text-anchor="middle" fill="var(--dim)" font-size="13">«“3 dakika”¦“3 minutes”»</text><rect x="350" y="45" width="140" height="56" rx="8" fill="var(--side)" stroke="var(--line)" stroke-width="1.5"/><text x="420" y="70" text-anchor="middle" fill="var(--ink)" font-size="15" font-weight="600">«Alet¦Machine»</text><text x="420" y="89" text-anchor="middle" fill="var(--dim)" font-size="13">«ekmek kızartır¦toasts bread»</text><rect x="550" y="45" width="140" height="56" rx="8" fill="var(--side)" stroke="var(--line)" stroke-width="1.5"/><text x="620" y="70" text-anchor="middle" fill="var(--ink)" font-size="15" font-weight="600">«Sonuç¦Result»</text><text x="620" y="89" text-anchor="middle" fill="var(--dim)" font-size="13">«? yandı mı¦? is it burnt»</text><path d="M292 73 340 73" stroke="var(--dim)" stroke-width="2" fill="none" stroke-linejoin="round"/><path d="M346 73L337 77.5L337 68.5Z" fill="var(--dim)"/><path d="M492 73 540 73" stroke="var(--dim)" stroke-width="2" fill="none" stroke-linejoin="round"/><path d="M546 73L537 77.5L537 68.5Z" fill="var(--dim)"/><text x="20" y="152" text-anchor="start" fill="var(--ink)" font-size="15" font-weight="600">«Kapalı çevrim: sonuç geri döner¦Closed loop: the result comes back»</text><rect x="20" y="170" width="140" height="56" rx="8" fill="var(--side)" stroke="var(--line)" stroke-width="1.5"/><text x="90" y="195" text-anchor="middle" fill="var(--ink)" font-size="15" font-weight="600">«Hedef¦Target»</text><text x="90" y="214" text-anchor="middle" fill="var(--dim)" font-size="13">38 °C</text><rect x="205" y="170" width="140" height="56" rx="8" fill="var(--on)" stroke="var(--accent)" stroke-width="1.5"/><text x="275" y="195" text-anchor="middle" fill="var(--ink)" font-size="15" font-weight="600">«Karşılaştır¦Compare»</text><text x="275" y="214" text-anchor="middle" fill="var(--dim)" font-size="13">«fark ne kadar?¦how far off?»</text><rect x="390" y="170" width="140" height="56" rx="8" fill="var(--on)" stroke="var(--accent)" stroke-width="1.5"/><text x="460" y="195" text-anchor="middle" fill="var(--ink)" font-size="15" font-weight="600">«Düzelt¦Correct»</text><text x="460" y="214" text-anchor="middle" fill="var(--dim)" font-size="13">«musluğu çevir¦turn the tap»</text><rect x="575" y="170" width="140" height="56" rx="8" fill="var(--on)" stroke="var(--live)" stroke-width="1.5"/><text x="645" y="195" text-anchor="middle" fill="var(--ink)" font-size="15" font-weight="600">«Su¦Water»</text><text x="645" y="214" text-anchor="middle" fill="var(--dim)" font-size="13">34 °C</text><path d="M162 198 195 198" stroke="var(--dim)" stroke-width="2" fill="none" stroke-linejoin="round"/><path d="M201 198L192 202.5L192 193.5Z" fill="var(--dim)"/><path d="M347 198 380 198" stroke="var(--accent)" stroke-width="2.5" fill="none" stroke-linejoin="round"/><path d="M386 198L377 202.5L377 193.5Z" fill="var(--accent)"/><path d="M532 198 565 198" stroke="var(--accent)" stroke-width="2.5" fill="none" stroke-linejoin="round"/><path d="M571 198L562 202.5L562 193.5Z" fill="var(--accent)"/><path d="M645 228 645 268 275 268 275 236" stroke="var(--good)" stroke-width="3" fill="none" stroke-linejoin="round"/><path d="M275 230L279.5 239L270.5 239Z" fill="var(--good)"/><text x="460" y="292" text-anchor="middle" fill="var(--good)" font-size="14">«ölç ve geri bildir: elin sıcaklığı hisseder¦measure and report back: your hand feels the heat»</text></svg>
+:::
+
+- «**Açık çevrim:** karar önceden verilir, sonuca bakılmaz. Ucuzdur ama bir şey değişirse yanılır.¦**Open loop:** the decision is made in advance, and nobody looks at the result. It is cheap, but wrong as soon as something changes.»
+- «**Kapalı çevrim:** sonuç ölçülür ve karara geri döner. Beklenmeyen bir şey olsa da düzeltir.¦**Closed loop:** the result is measured and comes back to the decision. It corrects even what nobody expected.»
+
+## «Pencere açılınca ne olur?¦What happens when a window opens?»
+«İki aynı oda düşün. İkisi de 50 °C'de tutulan birer kurutma odası. Birincinin ısıtıcısı hep yarım güçte çalışır. İkincinin ısıtıcısı sıcaklığa bakar ve **ne kadar uzaksa o kadar çok** düzeltir. Sonra ikisinin de penceresini açıyoruz.¦Think of two equal rooms, both used for drying at 50 °C. The heater of the first one always runs at half power. The heater of the second looks at the temperature and corrects **more, the further off it is**. Then we open the window in both.»
+
+:::svg
+<svg viewBox="0 0 760 275"><rect x="156.7" y="30" width="230" height="190" rx="0" fill="var(--side)"/><path d="M80 180.4 540 180.4" stroke="var(--line)" stroke-width="1" fill="none" stroke-linejoin="round"/><text x="72" y="185.4" text-anchor="end" fill="var(--dim)" font-size="13">35 °C</text><path d="M80 61.7 540 61.7" stroke="var(--line)" stroke-width="1" fill="none" stroke-linejoin="round"/><text x="72" y="66.7" text-anchor="end" fill="var(--dim)" font-size="13">50 °C</text><path d="M80 220 80 225" stroke="var(--dim)" stroke-width="1.5" fill="none" stroke-linejoin="round"/><text x="80" y="240" text-anchor="middle" fill="var(--dim)" font-size="13">0</text><path d="M156.7 220 156.7 225" stroke="var(--dim)" stroke-width="1.5" fill="none" stroke-linejoin="round"/><text x="156.7" y="240" text-anchor="middle" fill="var(--dim)" font-size="13">10</text><path d="M386.7 220 386.7 225" stroke="var(--dim)" stroke-width="1.5" fill="none" stroke-linejoin="round"/><text x="386.7" y="240" text-anchor="middle" fill="var(--dim)" font-size="13">40</text><path d="M540 220 540 225" stroke="var(--dim)" stroke-width="1.5" fill="none" stroke-linejoin="round"/><text x="540" y="240" text-anchor="middle" fill="var(--dim)" font-size="13">60 s</text><path d="M80 30 80 220 540 220" stroke="var(--dim)" stroke-width="1.5" fill="none" stroke-linejoin="round"/><path d="M80 61.7 156.7 61.7 165.1 81.6 173.9 98.9 183.5 114.3 193.5 127.2 204.6 138.7 216.5 148.2 229.5 156.2 244.1 162.8 256 166.8 268.6 170.1 282.4 172.8 298.1 175 335.7 178 387 179.6 392.8 165.7 398.9 152.7 405.4 140.6 412.3 129.6 419.6 119.6 427.3 110.7 435.3 102.8 443.8 95.9 452.6 89.9 462.2 84.5 472.5 79.9 483.6 76 495.5 72.7 508.9 69.9 540 65.9" stroke="var(--bad)" stroke-width="3" fill="none" stroke-linejoin="round"/><path d="M80 61.7 156.7 61.7 160.5 69.3 165.1 74.1 171.2 76.9 180.4 78.2 337.2 78.6 387 78.6 390.5 71.5 395.1 66.5 400.8 63.6 409.3 62.2 428.4 61.7 540 61.7" stroke="var(--good)" stroke-width="3" fill="none" stroke-linejoin="round"/><text x="271.7" y="22" text-anchor="middle" fill="var(--dim)" font-size="14">«pencere açık¦window open»</text><text x="552" y="71" text-anchor="start" fill="var(--good)" font-size="14">«kapalı çevrim: 47,9 °C¦closed loop: 47.9 °C»</text><text x="552" y="148.8" text-anchor="start" fill="var(--bad)" font-size="14">«açık çevrim: 35 °C¦open loop: 35 °C»</text><text x="552" y="167.8" text-anchor="start" fill="var(--dim)" font-size="13">«(pencere açıkken)¦(with the window open)»</text></svg>
+:::
+
+«Birinci oda 15 derece soğur. İkinci oda yaklaşık 2 derece soğur, çünkü ısıtıcı farkı görüp gücü artırır. İkincide küçük bir fark kalır; onu nasıl sileceğimizi bir sonraki derste göreceğiz.¦The first room gets 15 degrees colder. The second loses only about 2 degrees, because its heater sees the difference and gives more power. A small difference stays; the next lesson shows how to remove it.»
+
+## «Dene¦Try it»
+«Çalıştır ve **D2** düğmesini iki saniye basılı tut: pencere açılır. `K` kapalı çevrimin, `A` açık çevrimin sıcaklığıdır, `|` hedeftir.¦Run it and hold **D2** down for two seconds: the window opens. `C` is the temperature of the closed loop, `O` that of the open loop, `|` is the target.»
+
+:::run D2
+const float «hedef¦target» = 50.0;
+const float «KAZANC¦GAIN» = 0.10;      // «her 1 derece hata için güce eklenen pay¦power added for every degree of error»
+float «acikC¦openLoop» = 50.0, «kapaliC¦closedLoop» = 50.0;
+
+// «Odanın taklidi: sıcaklık, gücün ve pencerenin belirlediği değere yavaşça yaklaşır.¦The imitated room: the temperature slowly follows power and window.»
+float «ekle¦follow»(float «deger¦value», float «guc¦power», bool «pencere¦window») {
+  float «sonDeger¦endValue» = 20.0 + 60.0 * «guc¦power» - («pencere¦window» ? 15.0 : 0.0);
+  return «deger¦value» + («sonDeger¦endValue» - «deger¦value») * 0.05;
+}
+
+void setup() {
+  Serial.begin(9600);
+  pinMode(2, INPUT_PULLUP);
+  pinMode(9, OUTPUT);
+}
+
+void loop() {
+  bool «pencere¦window» = digitalRead(2) == LOW;
+
+  «acikC¦openLoop» = «ekle¦follow»(«acikC¦openLoop», 0.5, «pencere¦window»);          // «hep yarım güç, sonuca bakmaz¦always half power, never looks»
+
+  float «hata¦error» = «hedef¦target» - «kapaliC¦closedLoop»;               // «karşılaştır¦compare»
+  float «guc¦power» = constrain(0.5 + «KAZANC¦GAIN» * «hata¦error», 0.0, 1.0);   // «düzelt¦correct»
+  «kapaliC¦closedLoop» = «ekle¦follow»(«kapaliC¦closedLoop», «guc¦power», «pencere¦window»);
+  analogWrite(9, «guc¦power» * 255);
+
+  for (int «sut¦column» = 30; «sut¦column» <= 60; «sut¦column»++) {
+    Serial.print(«sut¦column» == (int)round(«kapaliC¦closedLoop») ? '«K¦C»' : «sut¦column» == (int)round(«acikC¦openLoop») ? '«A¦O»' : «sut¦column» == (int)«hedef¦target» ? '|' : '.');
+  }
+  Serial.print(«pencere¦window» ? "  «pencere acik¦window open»  " : "  ");
+  Serial.println(«kapaliC¦closedLoop», 1);
+  delay(100);
+}
+:::
+
+«**D9** ikinci odanın ısıtıcı gücüdür. Pencere açılınca parladığını göreceksin: denetleyici çalışıyor.¦**D9** is the heater power of the second room. You will see it get brighter when the window opens: the controller is at work.»
+
+:::task
+«`KAZANC` değerini 0,02 yap ve pencereyi yeniden aç. Sonra 0,30 dene. Kazanç büyüdükçe ikinci oda hedefe daha yakın kalır mı? Isıtıcının parlaklığı nasıl değişir?¦Set `GAIN` to 0.02 and open the window again. Then try 0.30. Does the second room stay closer to the target with a larger gain? How does the brightness of the heater change?»
+:::
+
+## «Sık yapılan hatalar¦Common mistakes»
+
+| «Ne görürsün?¦What you see» | «Neden?¦Why?» | «Çare¦Cure» |
+|---|
+| «pencere açılınca sıcaklık düşer, düştükçe daha hızlı düşer; pencere kapanınca da dönmez¦the window opens, the temperature falls faster and faster, and it does not come back when the window closes» | «işaret ters: `kapaliC - hedef`; denetleyici bozucuya yardım ediyor¦the sign is wrong: `closedLoop - target`; the controller helps the disturbance» | «hep `hedef - ölçülen` yaz¦always write `target - measured`» |
+| «ikinci oda da birinci gibi soğuyor¦the second room gets as cold as the first» | «kazanç `1 / 10` yazılmış; tam sayı bölmesi 0 verir¦the gain is written `1 / 10`; dividing whole numbers gives 0» | «`0.10` ya da `1.0 / 10` yaz¦write `0.10` or `1.0 / 10`» |
+| «ikinci oda beklenenden çok soğuyor: 47,9 yerine 47,1 °C¦the second room gets colder than it should: 47.1 °C instead of 47.9» | «`hata`, `int` olarak tanımlı; 2,9 derece 2 sayılır¦`error` is an `int`; 2.9 degrees count as 2» | «`float` kullan¦use `float`» |
+
+:::quiz «Hangisi kapalı çevrimdir?¦Which one is a closed loop?»
+- [ ] «Bahçeyi her sabah on dakika sulayan zamanlayıcı¦A timer that waters the garden for ten minutes every morning» => «Yağmur yağsa da sular; toprağın ıslaklığına bakmaz. Açık çevrimdir.¦It waters even when it rains; it does not look at the soil. That is an open loop.»
+- [x] «Toprağın nemini ölçüp yeterince ıslanınca suyu kesen sistem¦A system that measures how wet the soil is and stops when it is wet enough» => «Doğru. Sonuç ölçülüyor ve karara geri dönüyor.¦Right. The result is measured and comes back to the decision.»
+- [ ] «Uzaktan açılıp kapatılan bir lamba¦A lamp switched on and off by remote control» => «Kumanda yalnız emir verir; lamba gerçekten yandı mı diye bakan yok.¦The remote control only gives an order; nobody checks whether the lamp is really on.»
+:::
+
+:::quiz «Kapalı çevrimde algılayıcının kablosu koparsa ne olabilir?¦What can happen in a closed loop if the wire of the sensor breaks?»
+- [x] «Denetleyici yanlış değere inanır ve ısıtıcıyı sonuna kadar açabilir.¦The controller believes a wrong value and may turn the heater fully on.» => «Evet. Geri besleme ölçüme güvenir; bu yüzden ölçümün akla yatkın olup olmadığı ayrıca denetlenir.¦Yes. Feedback trusts the measurement; that is why programs also check whether the reading makes sense.»
+- [ ] «Hiçbir şey olmaz, sistem son değerde kalır.¦Nothing, the system stays at the last value.» => «Program kopmayı kendiliğinden bilemez; okuduğu her sayıyı sıcaklık sanır.¦The program cannot know about the broken wire; it takes every number it reads for a temperature.»
+- [ ] «Sistem açık çevrime kendiliğinden döner.¦The system switches to an open loop by itself.» => «Bunu yapan kodu senin yazman gerekir.¦You would have to write the code that does this.»
+:::
+
+## «Kısaca¦In short»
+- «Açık çevrim emir verir, bakmaz. Kapalı çevrim bakar ve düzeltir.¦An open loop gives orders and does not look. A closed loop looks and corrects.»
+- «Döngü hep aynıdır: ölç, karşılaştır, düzelt, yine ölç.¦The circle is always the same: measure, compare, correct, measure again.»
+- «Kazanç büyüdükçe kalan fark küçülür, ama çok büyük kazanç sallar.¦A larger gain leaves a smaller error, but too large a gain makes it swing.»
+- «Geri besleme ölçüme inanır; ölçüm yanlışsa sonuç da yanlış olur.¦Feedback believes the measurement; if that is wrong, so is the result.»
+
+:::deep «Aktarım fonksiyonu: bozucu neden 7 kat küçüldü?¦Transfer function: why did the disturbance shrink by a factor of 7?»
+«Odanın sıcaklığı birinci dereceden bir diferansiyel denklemle anlatılır. Laplace dönüşümünde türev `s` ile çarpma olur; böylece denklem bir kesre dönüşür. Bu kesre **aktarım fonksiyonu** denir: girişten çıkışa, bütün hızlardaki davranışı tek ifadede toplar.¦The temperature of the room follows a first-order differential equation. In the Laplace transform a derivative becomes a multiplication by `s`, so the equation turns into a fraction. This fraction is the **transfer function**: one expression for the behaviour from input to output at all speeds.»
+
+:::math
+τ · dy/dt + y = K · u        →        P(s) = Y(s)/U(s) = K / (τ·s + 1)
+:::
+
+:::svg
+<svg viewBox="0 0 760 215"><path d="M30 90 90 90" stroke="var(--dim)" stroke-width="2" fill="none" stroke-linejoin="round"/><path d="M96 90L87 94.5L87 85.5Z" fill="var(--dim)"/><text x="36" y="78" text-anchor="start" fill="var(--ink)" font-size="16" font-weight="600">r</text><circle cx="112" cy="90" r="14" fill="none" stroke="var(--ink)" stroke-width="2"/><text x="112" y="95" text-anchor="middle" fill="var(--ink)" font-size="16">+</text><text x="94" y="122" text-anchor="middle" fill="var(--ink)" font-size="16">−</text><path d="M126 90 200 90" stroke="var(--accent)" stroke-width="2" fill="none" stroke-linejoin="round"/><path d="M206 90L197 94.5L197 85.5Z" fill="var(--accent)"/><text x="166" y="78" text-anchor="middle" fill="var(--ink)" font-size="14">e = r − y</text><rect x="208" y="60" width="130" height="60" rx="8" fill="var(--on)" stroke="var(--accent)" stroke-width="1.5"/><text x="273" y="87" text-anchor="middle" fill="var(--ink)" font-size="15" font-weight="600">C(s) = k</text><text x="273" y="106" text-anchor="middle" fill="var(--dim)" font-size="13">«denetleyici¦controller»</text><path d="M340 90 394 90" stroke="var(--accent)" stroke-width="2" fill="none" stroke-linejoin="round"/><path d="M400 90L391 94.5L391 85.5Z" fill="var(--accent)"/><text x="370" y="78" text-anchor="middle" fill="var(--ink)" font-size="16" font-weight="600">u</text><rect x="402" y="60" width="150" height="60" rx="8" fill="var(--on)" stroke="var(--accent)" stroke-width="1.5"/><text x="477" y="87" text-anchor="middle" fill="var(--ink)" font-size="14" font-weight="600">P(s) = K / (τs+1)</text><text x="477" y="106" text-anchor="middle" fill="var(--dim)" font-size="13">«süreç¦process»</text><path d="M554 90 608 90" stroke="var(--dim)" stroke-width="2" fill="none" stroke-linejoin="round"/><path d="M614 90L605 94.5L605 85.5Z" fill="var(--dim)"/><circle cx="630" cy="90" r="14" fill="none" stroke="var(--ink)" stroke-width="2"/><text x="630" y="95" text-anchor="middle" fill="var(--ink)" font-size="16">+</text><path d="M630 22 630 68" stroke="var(--bad)" stroke-width="2" fill="none" stroke-linejoin="round"/><path d="M630 74L625.5 65L634.5 65Z" fill="var(--bad)"/><text x="642" y="36" text-anchor="start" fill="var(--bad)" font-size="14">«d (bozucu)¦d (disturbance)»</text><path d="M644 90 729 90" stroke="var(--dim)" stroke-width="2" fill="none" stroke-linejoin="round"/><path d="M735 90L726 94.5L726 85.5Z" fill="var(--dim)"/><text x="722" y="78" text-anchor="middle" fill="var(--ink)" font-size="16" font-weight="600">y</text><circle cx="690" cy="90" r="3.5" fill="var(--good)"/><path d="M690 90 690 180 112 180 112 112" stroke="var(--good)" stroke-width="2.5" fill="none" stroke-linejoin="round"/><path d="M112 106L116.5 115L107.5 115Z" fill="var(--good)"/><text x="400" y="204" text-anchor="middle" fill="var(--good)" font-size="14">«geri besleme¦feedback»</text></svg>
+:::
+
+«Oransal denetimde u = k·e'dir. Halkayı bir kez dolaşıp y'yi yalnız bırakınca kapalı çevrim çıkar:¦With proportional control, u = k·e. Going once round the loop and solving for y gives the closed loop:»
+
+:::math
+y = P·C/(1 + P·C) · r  +  1/(1 + P·C) · d
+
+«C = k = 0,1 /°C,   K = 60 °C,   çevrim kazancı L = k·K = 6¦C = k = 0.1 /°C,   K = 60 °C,   loop gain L = k·K = 6»
+«bozucunun kalan etkisi = 15 °C / (1 + 6) ≈ 2,1 °C       (açık çevrimde 15 °C)¦remaining effect of the disturbance = 15 °C / (1 + 6) ≈ 2.1 °C       (15 °C in the open loop)»
+«yeni zaman sabiti = τ / (1 + L) = τ / 7¦new time constant = τ / (1 + L) = τ / 7»
+:::
+
+«Yani geri besleme aynı anda üç şey yapar: bozucuyu, süreçteki değişimin etkisini ve zaman sabitini (1 + L) kat küçültür. Kapalı çevrimin kutbu s = −(1 + L)/τ olur; ne kadar soldaysa sistem o kadar çabuk durulur.¦So feedback does three things at once: it divides the disturbance, the effect of changes in the process, and the time constant by (1 + L). The pole of the closed loop is s = −(1 + L)/τ; the further left it lies, the faster the system settles.»
+
+«**L'yi kendi sisteminde ölç** (yalnız oransal denetimde). Aynı bozucuyu bir kez denetleyici kapalıyken (güç sabit), bir kez açıkken uygula. İki düşüşün oranı 1 + L'dir. Bu odada 15 / 2,14 = 7, demek ki L = 6. Formülü hiç kurmadan geri beslemenin ne kadar işe yaradığını öğrenmiş olursun.¦**Measure L on your own system** (with proportional control only). Apply the same disturbance once with the controller off (constant power) and once with it on. The ratio of the two drops is 1 + L. In this room 15 / 2.14 = 7, so L = 6. Without writing down any formula you know how much the feedback is worth.»
+
+«**Aynı fikrin en ünlü kullanımı** yükselteçtir. Harold Black 1927'de, kazancı kararsız lambalardan kazancı sabit bir yükselteç yaptı: çok büyük bir kazancın büyük bölümünü geri besleme için harcadı. Bugünkü işlemsel yükselteçler de böyledir. Örnek: ham kazanç A = 100 000 olsun, çıkışın onda biri girişe geri verilsin.¦**The most famous use of the same idea** is the amplifier. In 1927 Harold Black made an amplifier with a steady gain out of vacuum tubes with an unsteady one: he spent most of a very large gain on feedback. Operational amplifiers still work this way. Example: let the raw gain be A = 100,000 and give one tenth of the output back to the input.»
+
+:::math
+A / (1 + A/10):        «A = 100 000  →  9,9990            A = 50 000  →  9,9980¦A = 100,000  →  9.9990            A = 50,000  →  9.9980»
+«ham kazanç yarıya düştü (%50), sonuç yalnız %0,01 değişti¦the raw gain fell to half (50 %), the result changed by only 0.01 %»
+:::
+
+«Kartının içinde ve çevresinde de geri besleme vardır: besleme düzenleyicisi çıkış gerilimini ([besleme bacakları](lesson:03-12-supply-pins)), hızlı çiplerdeki PLL saatin fazını ([saat](lesson:06-05-clock)), servo kolun açısını ([servo](lesson:08-05-servo-stepper)) sürekli karşılaştırıp düzeltir.¦There is feedback in and around your board as well: the voltage regulator keeps comparing and correcting its output voltage ([supply pins](lesson:03-12-supply-pins)), the PLL of a fast chip the phase of the clock ([clock](lesson:06-05-clock)), the servo the angle of its arm ([servo](lesson:08-05-servo-stepper)).»
+:::end
+
+:::deep «Baştan sona örnek: kalan farkı kâğıtta bulmak¦A worked example: finding the remaining error on paper»
+«Program pencere açıkken 47,9 °C'de durur. Bu sayı tahmin edilebilir. Sıcaklık değişmiyorsa odanın gittiği değer ile bulunduğu değer aynıdır. T'yi bilmeyen olarak yazalım:¦With the window open, the program settles at 47.9 °C. This number can be predicted. If the temperature no longer changes, the value the room is heading for and the value it has are the same. Let T be the unknown:»
+
+:::math
+«güç = 0,5 + 0,1 · (50 − T)¦power = 0.5 + 0.1 · (50 − T)»
+«T = 20 + 60 · güç − 15¦T = 20 + 60 · power − 15»
+«T = 20 + 30 + 6 · (50 − T) − 15 = 335 − 6T¦T = 20 + 30 + 6 · (50 − T) − 15 = 335 − 6T»
+«7T = 335   →   T = 47,86 °C,   güç = 0,714¦7T = 335   →   T = 47.86 °C,   power = 0.714»
+:::
+
+«Isıtıcı %50 yerine %71 ile çalışır; pencerenin çaldığı 15 derecenin yaklaşık 13'ünü geri verir. Kalan 2 derece, ısıtıcıyı orada **tutan** şeydir: fark sıfır olsaydı güç yeniden %50'ye inerdi. Aynı hesap üç ayrı kötülük için de yapılabilir:¦The heater works at 71 % instead of 50 % and gives back about 13 of the 15 degrees the window steals. The last 2 degrees are what **holds** the heater there: with no error, the power would go back to 50 %. The same calculation works for three kinds of trouble:»
+
+| «Ne değişti?¦What changed» | «Açık çevrim¦Open loop» | «Kapalı çevrim (L = 6)¦Closed loop (L = 6)» | «Kaç kat küçüldü?¦Smaller by» |
+|---|
+| «pencere açık: −15 °C¦window open: −15 °C» | «35,0 °C¦35.0 °C» | «47,9 °C¦47.9 °C» | 7 |
+| «ısıtıcı %20 zayıfladı (K = 48)¦heater 20 % weaker (K = 48)» | «44,0 °C¦44.0 °C» | «49,0 °C¦49.0 °C» | «5,8¦5.8» |
+| «algılayıcı 2 °C fazla gösteriyor¦sensor reads 2 °C too high» | «50,0 °C¦50.0 °C» | «48,3 °C¦48.3 °C» | «küçülmedi: hata geri beslemeyle **girdi**¦not at all: feedback **brought it in**» |
+
+«Üçüncü satır en önemlisidir. Algılayıcı hatası n, çıkışa L/(1 + L) ile geçer; kazanç büyüdükçe bu oran 1'e yaklaşır. Yani oda, sıcaklığa değil **algılayıcıya** uyar. Geri besleme ucuz ısıtıcıyı affeder, kötü algılayıcıyı affetmez. Paranı algılayıcıya harca.¦The third row is the most important one. A sensor error n reaches the output with L/(1 + L); the larger the gain, the closer this is to 1. So the room does not obey the temperature, it obeys the **sensor**. Feedback forgives a cheap heater but not a bad sensor. Spend your money on the sensor.»
+
+:::math
+y = L/(1 + L) · (r − n)  +  1/(1 + L) · d
+«algılayıcı:   2 °C · 6/7 = 1,7 °C  →  oda 48,3 °C¦sensor:   2 °C · 6/7 = 1.7 °C  →  room 48.3 °C»
+:::
+:::end
+
+:::deep «Bedava değil: duyarlılık fonksiyonu ve su yatağı etkisi¦Not for free: the sensitivity function and the waterbed effect»
+«S(s) = 1/(1 + P·C) ifadesine **duyarlılık fonksiyonu** denir. |S| < 1 olan frekanslarda geri besleme bozucuyu küçültür, |S| > 1 olanlarda **büyütür**. Bode'nin integral formülü, bunun kaçınılmaz olduğunu söyler:¦The expression S(s) = 1/(1 + P·C) is called the **sensitivity function**. At frequencies with |S| < 1 feedback makes a disturbance smaller, at those with |S| > 1 it makes it **larger**. Bode's integral formula says that this cannot be avoided:»
+
+:::math
+∫₀^∞ ln|S(iω)| dω = 0      «(açık çevrimi kararlı, L(s) yeterince hızlı azalan sistemlerde)¦(open loop stable, L(s) falling off fast enough)»
+:::
+
+«Bir yerde bastırdığın su yatağı başka yerde kabarır. Düşük frekansta kazancı artırmak, gürültünün ve titreşimin olduğu yüksek frekanslarda bedel ister. Birinci dereceden oda modeli bu koşulu sağlamaz (L yalnız 1/s hızında azalır); bu yüzden kazancı istediğin kadar artırabilirmişsin gibi görünür. Gerçek odada algılayıcı gecikmesi vardır ve sınır oradan gelir.¦Push a waterbed down in one place and it rises in another. More gain at low frequency has its price at high frequency, where noise and vibration live. The first-order room model does not meet the condition (L falls only like 1/s), so it looks as if you could raise the gain without end. A real room has a sensor delay, and that sets the limit.»
+
+| | «Geri besleme¦Feedback» | «İleri besleme¦Feedforward» |
+|---|
+| «Neye göre davranır?¦Acts on» | «oluşmuş hataya¦an error that already exists» | «ölçülen bozucuya, plana¦a measured disturbance, a plan» |
+| «Model yanlışsa¦If the model is wrong» | «dayanıklıdır¦robust» | «duyarlıdır¦sensitive» |
+| «Kararsızlık tehlikesi¦Risk of instability» | «var¦yes» | «yok¦no» |
+
+«İyi tasarım ikisini birlikte kullanır. Yukarıdaki programda `0.5` ileri beslemedir (50 °C için gereken güç önceden hesaplanmıştır), `KAZANC * hata` geri beslemedir.¦A good design uses both. In the program above, `0.5` is feedforward (the power needed for 50 °C, calculated in advance) and `GAIN * error` is feedback.»
+:::end
+
+:::deep «İleri besleme: hatayı beklemeden davranmak¦Feedforward: acting before there is an error»
+«Geri besleme hep geç kalır: düzeltmek için önce hatanın oluşması gerekir. Pencerenin açıldığını bir anahtarla **ölçebiliyorsan**, beklemene gerek yoktur; gücü hemen artırırsın.¦Feedback is always late: before it can correct, there has to be an error. If you can **measure** that the window opens, with a switch for example, you need not wait; you raise the power at once.»
+
+:::svg
+<svg viewBox="0 0 760 256"><text x="28" y="172" text-anchor="start" fill="var(--ink)" font-size="14">«hedef¦target»</text><path d="M76 167 110 167" stroke="var(--ink)" stroke-width="2" fill="none" stroke-linejoin="round"/><path d="M116 167L107 171.5L107 162.5Z" fill="var(--ink)"/><circle cx="130" cy="167" r="13" fill="var(--side)" stroke="var(--ink)" stroke-width="2"/><text x="130" y="172" text-anchor="middle" fill="var(--ink)" font-size="16">−</text><path d="M144 167 180 167" stroke="var(--ink)" stroke-width="2" fill="none" stroke-linejoin="round"/><path d="M186 167L177 171.5L177 162.5Z" fill="var(--ink)"/><text x="164" y="157" text-anchor="middle" fill="var(--dim)" font-size="13">«hata¦error»</text><rect x="188" y="143" width="120" height="48" rx="8" fill="var(--on)" stroke="var(--accent)" stroke-width="1.5"/><text x="248" y="164" text-anchor="middle" fill="var(--ink)" font-size="15" font-weight="600">«KAZANÇ¦GAIN»</text><text x="248" y="183" text-anchor="middle" fill="var(--dim)" font-size="13">«geri besleme¦feedback»</text><path d="M308 167 360 167" stroke="var(--ink)" stroke-width="2" fill="none" stroke-linejoin="round"/><path d="M366 167L357 171.5L357 162.5Z" fill="var(--ink)"/><circle cx="380" cy="167" r="13" fill="var(--side)" stroke="var(--ink)" stroke-width="2"/><text x="380" y="172" text-anchor="middle" fill="var(--ink)" font-size="16">+</text><path d="M394 167 454 167" stroke="var(--ink)" stroke-width="2" fill="none" stroke-linejoin="round"/><path d="M460 167L451 171.5L451 162.5Z" fill="var(--ink)"/><text x="427" y="157" text-anchor="middle" fill="var(--dim)" font-size="13">«güç¦power»</text><rect x="462" y="143" width="110" height="48" rx="8" fill="var(--side)" stroke="var(--line)" stroke-width="1.5"/><text x="517" y="172" text-anchor="middle" fill="var(--ink)" font-size="15" font-weight="600">«oda¦room»</text><path d="M572 167 694 167" stroke="var(--ink)" stroke-width="2" fill="none" stroke-linejoin="round"/><path d="M700 167L691 171.5L691 162.5Z" fill="var(--ink)"/><text x="706" y="172" text-anchor="start" fill="var(--ink)" font-size="14">«sıcaklık¦temp.»</text><path d="M636 167 636 238 130 238" stroke="var(--accent)" stroke-width="2" fill="none" stroke-linejoin="round"/><path d="M130 238 130 188" stroke="var(--accent)" stroke-width="2" fill="none" stroke-linejoin="round"/><path d="M130 182L134.5 191L125.5 191Z" fill="var(--accent)"/><text x="383" y="229" text-anchor="middle" fill="var(--accent)" font-size="14">«ölçülen sıcaklık geri döner¦the measured temperature comes back»</text><text x="560" y="27" text-anchor="start" fill="var(--bad)" font-size="14">«pencere (bozucu)¦window (disturbance)»</text><path d="M517 60 517 22 552 22" stroke="var(--bad)" stroke-width="2" fill="none" stroke-linejoin="round"/><path d="M517 60 517 135" stroke="var(--bad)" stroke-width="2" fill="none" stroke-linejoin="round"/><path d="M517 141L512.5 132L521.5 132Z" fill="var(--bad)"/><rect x="300" y="40" width="160" height="48" rx="8" fill="var(--side)" stroke="var(--good)" stroke-width="1.5"/><text x="380" y="61" text-anchor="middle" fill="var(--ink)" font-size="15" font-weight="600">«ÖN TAHMİN¦FORECAST»</text><text x="380" y="80" text-anchor="middle" fill="var(--dim)" font-size="13">«ileri besleme¦feedforward»</text><path d="M517 64 468 64" stroke="var(--good)" stroke-width="2" fill="none" stroke-linejoin="round"/><path d="M462 64L471 59.5L471 68.5Z" fill="var(--good)"/><path d="M380 88 380 146" stroke="var(--good)" stroke-width="2" fill="none" stroke-linejoin="round"/><path d="M380 152L375.5 143L384.5 143Z" fill="var(--good)"/></svg>
+:::
+
+«Programda pencere kendiliğinden açılıp kapanır. Birinci oda yalnız geri besleme kullanır. İkinci oda ayrıca pencerenin 12 derece çaldığını “bilir”. Bu bilgi bilerek yanlıştır; doğrusu 15 derecedir.¦In the program the window opens and closes by itself. The first room uses feedback only. The second one also “knows” that the window steals 12 degrees. This knowledge is wrong on purpose; the truth is 15 degrees.»
+
+:::run
+const float «HEDEF¦TARGET» = 50.0, «KAZANC¦GAIN» = 0.10;
+const float «SANILAN¦BELIEVED» = 12.0 / 60.0;      // «programın sandığı: pencere 12 derece çalar (doğrusu 15)¦what the program believes: the window costs 12 degrees (true: 15)»
+float «yalniz¦feedbackOnly» = 50.0, «birlikte¦both» = 50.0;
+int «adim¦stepNo» = 0;
+
+float «ekle¦follow»(float «deger¦value», float «guc¦power», bool «pencere¦window») {
+  float «sonDeger¦endValue» = 20.0 + 60.0 * constrain(«guc¦power», 0.0, 1.0) - («pencere¦window» ? 15.0 : 0.0);
+  return «deger¦value» + («sonDeger¦endValue» - «deger¦value») * 0.05;
+}
+
+void setup() {
+  Serial.begin(9600);
+  pinMode(9, OUTPUT);
+}
+
+void loop() {
+  bool «pencere¦window» = «adim¦stepNo» % 60 >= 15;       // «1,5 s kapalı, 4,5 s açık¦1.5 s closed, 4.5 s open»
+  «yalniz¦feedbackOnly» = «ekle¦follow»(«yalniz¦feedbackOnly», 0.5 + «KAZANC¦GAIN» * («HEDEF¦TARGET» - «yalniz¦feedbackOnly»), «pencere¦window»);
+
+  float «guc¦power» = 0.5 + «KAZANC¦GAIN» * («HEDEF¦TARGET» - «birlikte¦both»);
+  if («pencere¦window») «guc¦power» += «SANILAN¦BELIEVED»;          // «hatayı bekleme, şimdiden it¦do not wait for the error, push now»
+  «birlikte¦both» = «ekle¦follow»(«birlikte¦both», «guc¦power», «pencere¦window»);
+  analogWrite(9, constrain(«guc¦power», 0.0, 1.0) * 255);
+
+  if (++«adim¦stepNo» % 5 == 0) {
+    Serial.print(«pencere¦window» ? "«pencere acik  ¦window open  »" : "«pencere kapali¦window closed»");
+    Serial.print("«  yalniz geri besleme ¦  feedback only »");
+    Serial.print(«yalniz¦feedbackOnly», 1);
+    Serial.print("«   ileri beslemeyle ¦   with feedforward »");
+    Serial.println(«birlikte¦both», 1);
+  }
+  delay(100);
+}
+:::
+
+:::math
+«yalnız geri besleme:                    15 / 7 = 2,1 °C kalır¦feedback only:                        15 / 7 = 2.1 °C remain»
+«yalnız ileri besleme:                    15 − 12 = 3,0 °C kalır¦feedforward only:                    15 − 12 = 3.0 °C remain»
+«ikisi birlikte:                  (15 − 12) / 7 = 0,4 °C kalır¦both together:                (15 − 12) / 7 = 0.4 °C remain»
+:::
+
+«Kaba bir tahmin bile işi büyük ölçüde bitirir; geri besleme yalnız tahminin hatasını düzeltir. Ama ölçemediğin bozucuya ileri besleme yapılamaz, yanlış işaretli tahmin de zarar verir. Bu yüzden önce geri besleme kurulur, ileri besleme sonra eklenir.¦Even a rough forecast does most of the work; feedback only corrects the error of the forecast. But you cannot feed forward what you cannot measure, and a forecast with the wrong sign does harm. So build the feedback first and add the feedforward later.»
+:::end
+
+:::deep «Alıştırmalar ve yanıtları¦Exercises and answers»
+«**Orta.** Pencere açıkken oda en çok 1 °C soğusun. `KAZANC` en az kaç olmalı? Isıtıcının gücü buna yeter mi?¦**Medium.** With the window open, the room may lose 1 °C at most. How large must `GAIN` be? Is the heater strong enough?»
+
+:::math
+15 / (1 + 60k) ≤ 1   →   60k ≥ 14   →   «k ≥ 0,2333…¦k ≥ 0.2333…»
+«güç = 0,5 + 0,234 · 1 = 0,734 ≤ 1  ✓¦power = 0.5 + 0.234 · 1 = 0.734 ≤ 1  ✓»
+:::
+
+«*Yanıt:* 0,234 (bir alt sınır yukarı yuvarlanır). Güç de denetlenmelidir: ısıtıcı %100'e dayanırsa kazancın bir anlamı kalmaz. Bu oda 30 dereceden büyük bir bozucuyu hiçbir kazançla karşılayamaz, çünkü 30 derecede gereken güç zaten 1,0'dır.¦*Answer:* 0.234 (a lower limit is rounded up). The power has to be checked as well: once the heater is at 100 %, the gain means nothing any more. This room cannot make up for a disturbance of more than 30 degrees with any gain, because at 30 the power needed is already 1.0.»
+
+«**Zor.** `KAZANC` 0,30 iken oda neredeyse anında toparlanır. 0,70 iken sıcaklık her satırda bir aşağı bir yukarı atlar ve sönmez. Sınır kaçtadır ve neden vardır?¦**Hard.** With `GAIN` at 0.30 the room recovers almost at once. At 0.70 the temperature jumps up and down on every line and does not calm down. Where is the limit, and why is there one?»
+
+:::svg
+<svg viewBox="0 0 760 262"><path d="M90 216.7 560 216.7" stroke="var(--line)" stroke-width="1" fill="none" stroke-linejoin="round"/><text x="82" y="221.7" text-anchor="end" fill="var(--dim)" font-size="13">46</text><path d="M90 180.2 560 180.2" stroke="var(--line)" stroke-width="1" fill="none" stroke-linejoin="round"/><text x="82" y="185.2" text-anchor="end" fill="var(--dim)" font-size="13">47</text><path d="M90 143.6 560 143.6" stroke="var(--line)" stroke-width="1" fill="none" stroke-linejoin="round"/><text x="82" y="148.6" text-anchor="end" fill="var(--dim)" font-size="13">48</text><path d="M90 107.1 560 107.1" stroke="var(--line)" stroke-width="1" fill="none" stroke-linejoin="round"/><text x="82" y="112.1" text-anchor="end" fill="var(--dim)" font-size="13">49</text><path d="M90 70.5 560 70.5" stroke="var(--line)" stroke-width="1" fill="none" stroke-linejoin="round"/><text x="82" y="75.5" text-anchor="end" fill="var(--dim)" font-size="13">50 °C</text><path d="M90 224 90 229" stroke="var(--dim)" stroke-width="1.5" fill="none" stroke-linejoin="round"/><text x="90" y="244" text-anchor="middle" fill="var(--dim)" font-size="13">0</text><path d="M207.5 224 207.5 229" stroke="var(--dim)" stroke-width="1.5" fill="none" stroke-linejoin="round"/><text x="207.5" y="244" text-anchor="middle" fill="var(--dim)" font-size="13">1</text><path d="M325 224 325 229" stroke="var(--dim)" stroke-width="1.5" fill="none" stroke-linejoin="round"/><text x="325" y="244" text-anchor="middle" fill="var(--dim)" font-size="13">2</text><path d="M442.5 224 442.5 229" stroke="var(--dim)" stroke-width="1.5" fill="none" stroke-linejoin="round"/><text x="442.5" y="244" text-anchor="middle" fill="var(--dim)" font-size="13">3</text><path d="M560 224 560 229" stroke="var(--dim)" stroke-width="1.5" fill="none" stroke-linejoin="round"/><text x="560" y="244" text-anchor="middle" fill="var(--dim)" font-size="13">4 s</text><path d="M90 34 90 224 560 224" stroke="var(--dim)" stroke-width="1.5" fill="none" stroke-linejoin="round"/><text x="90" y="25" text-anchor="start" fill="var(--dim)" font-size="13">«sıcaklık¦temperature»</text><path d="M90 70.5 148.8 70.5 160.5 97.9 172.2 119.9 184 137.4 195.8 151.4 207.5 162.7 219.2 171.6 231 178.8 242.8 184.6 254.5 189.2 266.2 192.8 278 195.8 301.5 200 325 202.7 360.3 205.1 430.8 206.9 560 207.5" stroke="var(--dim)" stroke-width="3" fill="none" stroke-linejoin="round"/><path d="M90 70.5 148.8 70.5 160.5 97.9 172.2 115.8 184 127.3 195.8 134.9 207.5 139.8 219.2 142.9 231 145 254.5 147.2 301.5 148.5 560 148.8" stroke="var(--accent)" stroke-width="3" fill="none" stroke-linejoin="round"/><path d="M90 70.5 148.8 70.5 160.5 97.9 172.2 99.3 560 99.4" stroke="var(--good)" stroke-width="3" fill="none" stroke-linejoin="round"/><path d="M90 70.5 148.8 70.5 160.5 97.9 172.2 69.2 184 99.5 195.8 70.7 207.5 97.8 219.2 69 231 99.7 242.8 70.8 254.5 97.6 266.2 68.9 278 99.9 289.8 71 301.5 97.4 313.2 68.7 325 100.1 336.8 71.2 348.5 97.2 360.3 68.4 372 100.4 383.8 71.5 395.5 96.9 407.2 68.2 419 100.7 430.8 71.8 442.5 96.5 454.2 68.1 466 100.8 477.8 71.9 489.5 96.4 501.2 68.2 513 100.6 524.8 71.7 536.5 96.6 548.2 68 560 100.8" stroke="var(--bad)" stroke-width="2" fill="none" stroke-linejoin="round"/><text x="572" y="75.4" text-anchor="start" fill="var(--bad)" font-size="14">«0,70: sallanır¦0.70: swings»</text><text x="572" y="107.4" text-anchor="start" fill="var(--good)" font-size="14">«0,30: çabuk ve yakın¦0.30: fast and close»</text><text x="572" y="153.8" text-anchor="start" fill="var(--accent)" font-size="14">«0,10: 2 derece kalır¦0.10: 2 degrees remain»</text><text x="572" y="212.6" text-anchor="start" fill="var(--dim)" font-size="14">«0,05: 4 derece kalır¦0.05: 4 degrees remain»</text><text x="154.8" y="50.4" text-anchor="start" fill="var(--dim)" font-size="13">«pencere açıldı¦the window opens»</text><path d="M148.8 34 148.8 224" stroke="var(--dim)" stroke-width="1.5" fill="none" stroke-linejoin="round" stroke-dasharray="4 4"/></svg>
+:::
+
+:::math
+«her turda:   T ← T + 0,05 · (son değer − T)¦every turn:   T ← T + 0.05 · (end value − T)»
+«dengeye uzaklık e her turda şu kadar olur:   e ← e · (1 − 0,05 · (1 + 60k))¦the distance e from the balance becomes:   e ← e · (1 − 0.05 · (1 + 60k))»
+«k = 0,10:   çarpan 0,65        k = 0,30:   0,05        k = 0,70:   −1,15¦k = 0.10:   factor 0.65        k = 0.30:   0.05        k = 0.70:   −1.15»
+«söner, eğer |çarpan| < 1   →   0,05 · (1 + 60k) < 2   →   k < 0,65¦dies out if |factor| < 1   →   0.05 · (1 + 60k) < 2   →   k < 0.65»
+:::
+
+«*Yanıt:* 0,65. Eksi çarpan, uzaklığın her turda **taraf değiştirmesi** demektir; mutlak değeri 1'i geçince uzaklık büyür. Kâğıttaki sürekli oda bu sınırı bilmez; sınırı getiren, programın sıcaklığa yalnız adım adım bakmasıdır. Ayrıntısı [gecikme dersinde](lesson:08-08-delay). 0,70'te sallantı sonsuza kadar büyümez, çünkü ısıtıcı %0 ile %100 arasında kalır; sınırlı bir gidip gelmeye dönüşür.¦*Answer:* 0.65. A negative factor means that the distance **changes sides** on every turn; once its size passes 1, the distance grows. The continuous room on paper knows no such limit; it comes from the program, which looks at the temperature only step by step. The details are in [the lesson on delay](lesson:08-08-delay). At 0.70 the swing does not grow for ever, because the heater stays between 0 and 100 %; it turns into a steady back and forth.»
+:::end
+
+:::sources
+- K. J. Åström, R. M. Murray, *Feedback Systems*, «2. baskı (24 Temmuz 2020), bölüm 1.1, 1.2 (tablo 1.1), 1.4, 2.3, 2.5 ve 14.2 (teorem 14.3)¦2nd edition (24 July 2020), sections 1.1, 1.2 (table 1.1), 1.4, 2.3, 2.5 and 14.2 (theorem 14.3)»; «sayılar ve eğriler bu dersin kendi hesabı ve benzetimidir¦numbers and curves are this lesson's own calculation and simulation» <https://www.cds.caltech.edu/~murray/books/AM08/pdf/fbs-public_24Jul2020.pdf>
+:::

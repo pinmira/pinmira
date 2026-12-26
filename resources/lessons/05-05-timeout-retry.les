@@ -1,0 +1,354 @@
+track: talk
+title: «Cevap gelmezse: zaman aşımı ve yeniden deneme¦No answer: timeouts and retries»
+goal: «Cevap gelmeyince donup kalmayan ve aynı işi iki kez yaptırmayan bir program yazabilirsin.¦You can write a program that does not freeze without an answer and does not make the other side do the same job twice.»
+minutes: 17
+words: «Zaman aşımı¦Timeout» = «“Bu kadar bekledim, yeter” sınırı¦The limit “I have waited long enough”»; «Yeniden deneme¦Retry» = «Aynı isteği bir daha göndermek¦Sending the same request again»; «Sıra numarası¦Sequence number» = «Her isteğe verilen numara; aynı numara aynı iş demektir¦The number of a request; the same number means the same job»
+---
+«Arkadaşının kapısını çalıyorsun. Ses yok. Sonsuza kadar kapıda beklemezsin, saniyede yüz kez de çalmazsın. Biraz bekler, bir daha çalar, üçüncüden sonra not bırakıp gidersin. Kartın da böyle bir plana ihtiyacı vardır: kablo çıkabilir, karşı taraf kapanabilir, [paket bozulabilir](lesson:05-04-packet-crc).¦You ring at a friend's door. Silence. You do not wait there for ever, nor do you ring a hundred times a second. You wait a little, ring again, and after the third time you leave a note and go. Your board needs such a plan too: a cable can come off, the other side can be switched off, a [packet can be damaged](lesson:05-04-packet-crc).»
+
+- «**Zaman aşımı:** Ne kadar bekleyeceğim?¦**Timeout:** how long do I wait?»
+- «**Yeniden deneme:** Kaç kez soracağım?¦**Retry:** how many times do I ask?»
+- «**Vazgeçme:** Olmazsa ne yapacağım?¦**Giving up:** what do I do if it fails?»
+
+## «Karşı kart sensin¦You are the other board»
+«Program soruyor; cevabı sen vereceksin. Çalıştır, ilk soruya bir harf yazıp gönder. İkinci soruda hiçbir şey yapma ve ne olduğunu izle. Beklerken LED (D13) yanıp sönmeye devam ediyor: kart donmuyor, çünkü [millis](lesson:04-01-millis) ile bekliyor.¦The program asks and you answer. Run it, and answer the first question by sending any letter. Do nothing at the second question and watch what happens. The LED (D13) keeps blinking while the board waits: it does not freeze, because it waits with [millis](lesson:04-01-millis).»
+
+:::run
+const unsigned long LIMIT = 3000;        // «en çok 3 saniye bekle¦wait 3 seconds at most»
+
+bool answered() {                        // «cevap ya da zaman aşımı¦answer or timeout»
+  while (Serial.available()) Serial.read();       // «eski harfleri at¦drop old letters»
+  unsigned long start = millis();
+  while (millis() - start < LIMIT) {
+    digitalWrite(13, millis() / 250 % 2);         // «başka iş de sürüyor¦other work goes on»
+    if (Serial.read() > ' ') return true;         // «satır sonu cevap sayılmaz¦a line end is not an answer»
+  }
+  return false;
+}
+
+void setup() {
+  Serial.begin(9600);
+  pinMode(13, OUTPUT);
+}
+
+void loop() {
+  for (int attempt = 1; attempt <= 3; attempt++) {
+    Serial.print("«Orada misin? deneme¦Are you there? attempt» ");
+    Serial.println(attempt);
+    if (answered()) {
+      Serial.println("  «Cevap geldi, tesekkurler!¦Got an answer, thank you!»");
+      return;                            // «loop baştan başlar¦loop starts again»
+    }
+  }
+  Serial.println("«VAZGECTIM: guvenli duruma geciyorum¦GIVING UP: going to a safe state»");
+  delay(2000);
+}
+:::
+
+## «Tehlikeli an: iş yapıldı ama cevap kayboldu¦The dangerous moment: job done, answer lost»
+«Kart, kedinin mama kabına “bir ölçek mama ver” diyor. Üç şey olabilir:¦The board tells the cat's feeder “give one scoop”. Three things can happen:»
+
+:::svg
+<svg viewBox="0 0 740 304"><text x="120" y="22" text-anchor="middle" fill="var(--good)" font-size="15" font-weight="600">«yolunda¦all is well»</text><text x="40" y="46" text-anchor="middle" fill="var(--dim)" font-size="13">«kart¦board»</text><text x="200" y="46" text-anchor="middle" fill="var(--dim)" font-size="13">«mama kabı¦feeder»</text><path d="M40 54L40 262" fill="none" stroke="var(--line)" stroke-width="2"/><path d="M200 54L200 262" fill="none" stroke="var(--line)" stroke-width="2"/><path d="M43 70L197 88" fill="none" stroke="var(--accent)" stroke-width="2.5"/><path d="M190.2 83.7L197 88L189.4 90.6" fill="none" stroke="var(--accent)" stroke-width="2.5"/><rect x="192" y="92" width="16" height="20" rx="3" fill="var(--live)"/><path d="M197 118L43 136" fill="none" stroke="var(--good)" stroke-width="2.5"/><path d="M50.6 138.6L43 136L49.8 131.7" fill="none" stroke="var(--good)" stroke-width="2.5"/><text x="120" y="290" text-anchor="middle" fill="var(--good)" font-size="14" font-weight="600">«1 ölçek¦1 scoop»</text><text x="370" y="22" text-anchor="middle" fill="var(--good)" font-size="15" font-weight="600">«istek kayboldu¦request lost»</text><text x="290" y="46" text-anchor="middle" fill="var(--dim)" font-size="13">«kart¦board»</text><text x="450" y="46" text-anchor="middle" fill="var(--dim)" font-size="13">«mama kabı¦feeder»</text><path d="M290 54L290 262" fill="none" stroke="var(--line)" stroke-width="2"/><path d="M450 54L450 262" fill="none" stroke="var(--line)" stroke-width="2"/><path d="M293 70L372 79" fill="none" stroke="var(--accent)" stroke-width="2.5"/><path d="M368 72l14 14M382 72l-14 14" fill="none" stroke="var(--bad)" stroke-width="3"/><path d="M278 70L278 160" fill="none" stroke="var(--dim)" stroke-width="3"/><text x="296" y="154" fill="var(--dim)" font-size="13">«cevap yok…¦no answer…»</text><path d="M293 172L447 190" fill="none" stroke="var(--accent)" stroke-width="2.5"/><path d="M440.2 185.7L447 190L439.4 192.6" fill="none" stroke="var(--accent)" stroke-width="2.5"/><rect x="442" y="194" width="16" height="20" rx="3" fill="var(--live)"/><path d="M447 222L293 240" fill="none" stroke="var(--good)" stroke-width="2.5"/><path d="M300.6 242.6L293 240L299.8 235.7" fill="none" stroke="var(--good)" stroke-width="2.5"/><text x="370" y="290" text-anchor="middle" fill="var(--good)" font-size="14" font-weight="600">«yine 1 ölçek¦still 1 scoop»</text><text x="620" y="22" text-anchor="middle" fill="var(--bad)" font-size="15" font-weight="600">«cevap kayboldu¦answer lost»</text><text x="540" y="46" text-anchor="middle" fill="var(--dim)" font-size="13">«kart¦board»</text><text x="700" y="46" text-anchor="middle" fill="var(--dim)" font-size="13">«mama kabı¦feeder»</text><path d="M540 54L540 262" fill="none" stroke="var(--line)" stroke-width="2"/><path d="M700 54L700 262" fill="none" stroke="var(--line)" stroke-width="2"/><path d="M543 70L697 88" fill="none" stroke="var(--accent)" stroke-width="2.5"/><path d="M690.2 83.7L697 88L689.4 90.6" fill="none" stroke="var(--accent)" stroke-width="2.5"/><rect x="692" y="92" width="16" height="20" rx="3" fill="var(--live)"/><path d="M697 118L618 127" fill="none" stroke="var(--good)" stroke-width="2.5"/><path d="M608 120l14 14M622 120l-14 14" fill="none" stroke="var(--bad)" stroke-width="3"/><path d="M528 78L528 162" fill="none" stroke="var(--dim)" stroke-width="3"/><text x="546" y="156" fill="var(--dim)" font-size="13">«cevap yok…¦no answer…»</text><path d="M543 172L697 190" fill="none" stroke="var(--accent)" stroke-width="2.5"/><path d="M690.2 185.7L697 190L689.4 192.6" fill="none" stroke="var(--accent)" stroke-width="2.5"/><rect x="692" y="194" width="16" height="20" rx="3" fill="var(--live)"/><path d="M697 222L543 240" fill="none" stroke="var(--good)" stroke-width="2.5"/><path d="M550.6 242.6L543 240L549.8 235.7" fill="none" stroke="var(--good)" stroke-width="2.5"/><text x="620" y="290" text-anchor="middle" fill="var(--bad)" font-size="14" font-weight="600">«2 ölçek!¦2 scoops!»</text></svg>
+:::
+
+«Karta göre ortadaki ve sağdaki **aynı görünür**: cevap yok. Ama sağda mama çoktan verilmişti. Yeniden isteyince kedi iki ölçek yer.¦For the board the middle and the right case **look the same**: no answer. But on the right the food had already been given. After the retry the cat gets two scoops.»
+
+«Çözüm: her isteğe **numara** ver. Mama kabı son yaptığı işin numarasını hatırlar. Aynı numara bir daha gelirse “bunu yapmıştım” der, mama vermeden cevabı tekrarlar.¦The cure: give every request a **number**. The feeder remembers the number of its last job. If the same number arrives again, it says “I have done that” and repeats the answer without giving food.»
+
+:::run
+const bool NUMBERED = false;             // «true yap ve karşılaştır¦set to true and compare»
+const int LOSS = 20;                     // «her yönde kayıp, %¦loss in each direction, %»
+int given = 0;
+byte last = 0;
+
+bool feeder(byte number) {               // «karşı taraf; true = cevap karta ulaştı¦the other side; true = the answer reached the board»
+  if (random(100) < LOSS) return false;            // «istek kayboldu¦request lost»
+  if (!NUMBERED || number != last) given++;        // «mama ver¦give a scoop»
+  last = number;
+  return random(100) >= LOSS;                      // «cevap kaybolabilir¦the answer may get lost»
+}
+
+void setup() {
+  Serial.begin(9600);
+  int asked = 0;
+  for (byte order = 1; order <= 40; order++) {
+    do asked++; while (!feeder(order));            // «cevap gelene kadar¦until an answer comes»
+  }
+  Serial.print("«istenen olcek¦scoops wanted»: 40   «gonderilen istek¦requests sent»: ");
+  Serial.println(asked);
+  Serial.print("«verilen olcek¦scoops given»:  ");
+  Serial.println(given);
+}
+
+void loop() {}
+:::
+
+:::task
+«`NUMBERED` değerini `true` yap: istek sayısı aynı kalır, verilen ölçek kaç olur? Sonra `NUMBERED`'ı yeniden `false`, kaybı `LOSS = 50` yap. Fazla mama ne kadar artıyor?¦Set `NUMBERED` to `true`: the number of requests stays the same, but how many scoops are given? Then set `LOSS = 50` with `false`. How much extra food is given?»
+:::
+
+:::note
+«Bir başka çözüm emri değiştirmektir. “Lambayı değiştir” yerine “lambayı **yak**” de. İkinci kez gelse de lamba yanık kalır; zararı yoktur.¦Another cure is to change the order. Do not say “flip the switch”, say “switch the lamp **on**”. If it arrives twice the lamp is still on and no harm is done.»
+:::
+
+## «Sık yapılan hatalar¦Common mistakes»
+| «Ne görürsün?¦What do you see?» | «Neden¦Cause» | «Çare¦Cure» |
+|---|---|---|
+| «Kablo çıkınca bütün kart donuyor¦The whole board freezes when the cable comes off» | «`while (!Serial.available()) {}`: süresi olmayan bir bekleyiş¦`while (!Serial.available()) {}`: waiting without a limit» | «Her bekleyişe bir süre koy¦Give every wait a limit» |
+| «Cevap geliyor ama bir önceki sorununki¦An answer comes, but it belongs to the question before» | «Geç kalan cevap, yeni sorunun cevabı sanılmış¦A late answer was taken for the answer to the new question» | «Numarayı cevaba da koy, uymayanı at¦Put the number into the answer too and drop those that do not match» |
+| «Hat bozulunca daha da yoğunlaşıyor¦When the line gets bad, it also gets busier» | «Herkes beklemeden yeniden soruyor¦Everybody asks again at once» | «Beklemeyi her seferinde ikiye katla¦Double the waiting time each time» |
+| «Cihaz çalışıyor görünüyor, sayılar saatlerdir aynı¦The device seems to work, but the numbers have been the same for hours» | «Vazgeçilince eski değer ekranda kalmış¦After giving up, the old value stayed on the display» | «Değerle birlikte yaşını da göster¦Show the age of the value with it» |
+
+:::quiz «Cevap gelmedi. İstek yerine ulaştı mı?¦No answer came. Did the request arrive?»
+- [ ] «Hayır, ulaşsaydı cevap gelirdi.¦No, otherwise there would be an answer.» => «Cevabın kendisi de yolda kaybolabilir.¦The answer itself can get lost on the way.»
+- [ ] «Evet, istekler kaybolmaz.¦Yes, requests do not get lost.» => «İki yönde de kayıp olabilir.¦Both directions can lose messages.»
+- [x] «Bilinemez.¦Nobody knows.» => «Doğru. Program bu belirsizliğe göre yazılır: tekrarın zararsız olması gerekir.¦Right. The program has to be written for this doubt: a repetition must do no harm.»
+:::
+
+:::quiz «Hangi emir numarasız da güvenle tekrarlanabilir?¦Which order can be repeated safely without a number?»
+- [ ] «“Sesi bir artır”¦“Turn the volume up by one”» => «İki kez gelirse ses iki artar.¦If it arrives twice, the volume goes up by two.»
+- [x] «“Sesi 5 yap”¦“Set the volume to 5”» => «Evet. Bir kez de on kez de gelse sonuç 5'tir.¦Yes. Once or ten times, the result is 5.»
+- [ ] «“Sesi aç / kapat arasında değiştir”¦“Toggle mute”» => «İkinci gelişi birincisini geri alır; en kötüsü budur.¦The second one undoes the first; this is the worst kind.»
+:::
+
+:::quiz «Neden hep yeniden denemeyelim, vazgeçmek niye?¦Why not retry for ever? Why give up?»
+- [x] «Karşı taraf bozuksa kartın bunu bilmesi ve güvenli davranması gerekir.¦If the other side is broken, the board has to notice it and behave safely.» => «Evet. Örneğin ısıtıcı kapatılır, ekrana hata yazılır.¦Yes. For example, switch the heater off and show an error.»
+- [ ] «Çünkü kablo yorulur.¦Because the cable wears out.» => «Kabloya zararı olmaz; sorun, programın gerçeği gizlemesidir.¦The cable does not mind; the problem is that the program hides the truth.»
+:::
+
+## «Kısaca¦In short»
+- «Cevap hiç gelmeyebilir: beklemeye her zaman bir sınır koy.¦An answer may never come: always put a limit on waiting.»
+- «Birkaç kez yeniden sor, sonra vazgeç ve güvenli duruma geç.¦Ask again a few times, then give up and go to a safe state.»
+- «Cevap yoksa iş yapıldı mı, bilemezsin. İsteklere numara ver.¦Without an answer you cannot know whether the job was done. Give your requests numbers.»
+- «“Değiştir” deme, “şu olsun” de; yinelenmesi zarar vermez.¦Do not say “change it”, say “make it so”; repeating that does no harm.»
+
+:::deep «Tekrarı zararsız yapmak: idempotentlik¦Making repetition harmless: idempotence»
+«Bir işlem birden çok kez uygulandığında sonucu bir kez uygulanmasıyla aynıysa **idempotenttir**: f(f(x)) = f(x). İnternetin HTTP kuralları da tekrar iznini buna bağlar: PUT ve DELETE kendiliğinden tekrarlanabilir, etkisi bilinmeyen bir istek tekrarlanmamalıdır.¦An operation is **idempotent** if doing it several times has the same effect as doing it once: f(f(x)) = f(x). The HTTP rules of the internet tie permission to retry to this: PUT and DELETE may be repeated automatically, a request with unknown effect should not.»
+
+| «İşlem¦Operation» | «Tekrar güvenli mi?¦Safe to repeat?» | «Güvenli hâli¦Safe form» |
+|---|
+| «Röleyi 1 yap¦Set relay to 1» | «evet¦yes» | — |
+| «Röleyi değiştir¦Toggle relay» | «hayır¦no» | «hedef durumu gönder¦send the target state» |
+| «10 adım ilerle¦Move 10 steps» | «hayır¦no» | «“4210. adıma git”¦“go to step 4210”» |
+| «Sayacı oku ve sıfırla¦Read and clear a counter» | «hayır: cevap kaybolursa sayı da kaybolur¦no: if the answer is lost, so is the count» | «hiç sıfırlama, farkı alıcı hesaplasın¦never clear, let the receiver take the difference» |
+
+«**Sıra numarasının kuralları:**¦**Rules for the sequence number:**»
+
+- «Alıcı yalnız numarayı değil **son cevabı** da saklar ve tekrar gelirse aynısını yollar.¦The receiver keeps not only the number but also its **last answer** and sends the same one again.»
+- «Aynı anda tek istek yoldaysa 1 bit bile yeter; bayt kullanmak kaydı okumayı kolaylaştırır.¦If only one request is on its way at a time, even 1 bit is enough; a byte makes logs easier to read.»
+- «Gönderici reset yerse yeniden 1'den başlar ve alıcı onu “eski” sanabilir. Açılışta rastgele bir oturum numarası ekle ya da ilk mesajla sayacı eşitle.¦After a reset the sender starts from 1 again and the receiver may take it for an old one. Add a random session number at the start, or let the first message set the counter.»
+
+«Kayıp oranı p ise bir deneme (1 − p)² olasılıkla başarılıdır, çünkü iki yol da açık olmalıdır. İstek (1 − p) olasılıkla ulaşır ve iş yapılır. Numarasız düzende:¦With loss p an attempt succeeds with probability (1 − p)², since both ways must work. The request arrives, and the job is done, with probability (1 − p). Without numbers:»
+
+:::math
+«beklenen istek¦expected requests» = 1 / (1 − p)² = 1 / «0,64¦0.64» = «1,56¦1.56»          (p = «0,2¦0.2»)
+«beklenen iş¦expected jobs» = (1 − p) / (1 − p)² = 1 / (1 − p) = «1,25¦1.25»
+«n denemede başarı¦success within n attempts» = 1 − (1 − «0,64¦0.64»)ⁿ:   n = 3: «%95,3¦95.3 %»    n = 5: «%99,4¦99.4 %»
+:::
+
+«40 istekte ortalama 50 ölçek: üstteki program rastgele olduğu için bu sayının biraz çevresinde dolaşır. Numara, kanalı düzeltmez (istek sayısı aynı kalır); yalnız **sonucu** düzeltir.¦For 40 orders that is 50 scoops on average; the program above is random and lands somewhere near it. The number does not repair the line (the count of requests stays the same); it only repairs the **result**.»
+
+«**Tam emin olmak mümkün mü?** Hayır. “Cevabını aldım” mesajı da kaybolabilir, onun onayı da. Kayıplı bir hatta sonlu sayıda onayla iki tarafın ortak kesinliğe varamayacağı ispatlanmıştır (iki general problemi). Bu yüzden önemli bilgi **durum olarak ve düzenli** gönderilir: her saniye “ısıtıcı kapalı olmalı” demek, bir kez “kapat” deyip onay beklemekten sağlamdır. Alıcı da birkaç saniye ses duymazsa kendini güvenli duruma alır.¦**Can you ever be completely sure?** No. The message “I got your answer” can be lost too, and so can its confirmation. It has been proved that on a line with losses no finite number of confirmations gives both sides common certainty (the two generals problem). Important information is therefore sent **as a state and regularly**: saying “the heater should be off” every second is safer than saying “switch off” once and waiting for a confirmation. And a receiver that hears nothing for a few seconds puts itself into a safe state.»
+:::end
+
+:::deep «Ne kadar beklemeli? Ölçerek öğren¦How long should you wait? Learn by measuring»
+«Önce en kısa süreyi hesapla. 9600 baud'da 5 baytlık istek ve 5 baytlık cevap için, karşı taraf 20 ms çalışıyorsa:¦First calculate the shortest time. For a request and an answer of 5 bytes each at 9600 baud, with 20 ms of work on the other side:»
+
+:::math
+t = 5 · 10 / 9600 + 20 ms + 5 · 10 / 9600 = «5,2¦5.2» + 20 + «5,2¦5.2» = «30,4¦30.4» ms
+:::
+
+«Sınır bundan kısa olursa sağlam cevapları kaçırır, gereksiz tekrar üretirsin. Çok uzun olursa kopan kabloyu geç fark edersin. Süre değişkense **ölç**. TCP'nin yöntemi (RFC 6298) ortalamayı (SRTT) ve dalgalanmayı (RTTVAR) izler:¦A shorter limit misses good answers and causes needless retries. A much longer one notices a broken cable late. If the time varies, **measure** it. The method of TCP (RFC 6298) follows the average (SRTT) and the variation (RTTVAR):»
+
+:::math
+RTTVAR ← ¾·RTTVAR + ¼·|SRTT − R|          SRTT ← ⅞·SRTT + ⅛·R
+RTO = SRTT + 4·RTTVAR
+«ilk ölçüm¦first measurement» R = 30:   SRTT = 30,  RTTVAR = 15,  RTO = 90 ms
+«ikinci¦second» R = 38:   RTTVAR = «11,25¦11.25» + 2 = «13,25¦13.25»,  SRTT = 31,  RTO = 84 ms
+:::
+
+:::run
+const int R[] = {30, 38, 31, 33, 30, 32, 31, 90, 31, 33, 30, 32};   // «ölçülen cevap süreleri, ms¦measured answer times, ms»
+
+float srtt, var;
+
+void setup() {
+  Serial.begin(9600);
+  Serial.println("«olculen  ortalama  sonraki sinir¦measured  average  next limit»");
+  for (int i = 0; i < 12; i++) {
+    int r = R[i];
+    if (i == 0) { srtt = r; var = r / 2.0; }        // «ilk ölçüm¦first measurement»
+    else {
+      var  = 0.75 * var + 0.25 * fabs(srtt - r);    // «önce dalgalanma¦variation first»
+      srtt = 0.875 * srtt + 0.125 * r;
+    }
+    Serial.print(r);
+    Serial.print("\t");
+    Serial.print(srtt, 1);
+    Serial.print("\t");
+    Serial.println(srtt + 4 * var, 1);
+  }
+}
+
+void loop() {}
+:::
+
+«90 ms'lik gecikmeye bak: o anki sınırı aşar ve bir kez boşuna tekrar edilir; sınır sonra kendiliğinden genişler, işler düzelince yavaş yavaş daralır. İki kural daha:¦Look at the delay of 90 ms: it exceeds the limit of that moment and causes one needless retry; then the limit widens by itself and slowly narrows again. Two more rules:»
+
+- «Tekrarlanan bir isteğin süresini **ölçüme katma**: cevabın hangi denemeye ait olduğunu bilemezsin (Karn kuralı). Yukarıdaki program 90 ms'yi katıyor; bu, ancak cevap kaçıncı denemeye ait olduğunu numarasıyla söylüyorsa doğrudur.¦Do **not** use the time of a repeated request: you cannot tell which attempt was answered (Karn's rule). The program above does count the 90 ms; that is right only if the answer carries the number of its attempt.»
+- «Bu süreler TCP içindir ve RFC 6298 en az 1 s beklenmesini ister; kendi kablonda kendi ölçtüğün değeri kullan.¦These times are for TCP, and RFC 6298 asks it to wait at least 1 s; on your own cable use the values you have measured.»
+
+«**Geri çekilme.** Hat doluysa hemen tekrar sormak onu daha da doldurur. Her başarısızlıkta bekleme iki katına çıkarılır:¦**Backing off.** If the line is busy, asking again at once makes it busier. The waiting time is doubled after every failure:»
+
+:::svg
+<svg viewBox="0 0 740 148"><path d="M30 70L720 70" fill="none" stroke="var(--dim)" stroke-width="2"/><path d="M40 52L40 88" fill="none" stroke="var(--accent)" stroke-width="3"/><text x="40" y="40" text-anchor="middle" fill="var(--accent)" font-size="14" font-weight="600">1.</text><text x="61" y="106" text-anchor="middle" fill="var(--dim)" font-size="13">100 ms</text><path d="M82 52L82 88" fill="none" stroke="var(--accent)" stroke-width="3"/><text x="82" y="40" text-anchor="middle" fill="var(--accent)" font-size="14" font-weight="600">2.</text><text x="124" y="106" text-anchor="middle" fill="var(--dim)" font-size="13">200 ms</text><path d="M166 52L166 88" fill="none" stroke="var(--accent)" stroke-width="3"/><text x="166" y="40" text-anchor="middle" fill="var(--accent)" font-size="14" font-weight="600">3.</text><text x="250" y="106" text-anchor="middle" fill="var(--dim)" font-size="13">400 ms</text><path d="M334 52L334 88" fill="none" stroke="var(--accent)" stroke-width="3"/><text x="334" y="40" text-anchor="middle" fill="var(--accent)" font-size="14" font-weight="600">4.</text><text x="502" y="106" text-anchor="middle" fill="var(--dim)" font-size="13">800 ms</text><path d="M670 52L670 88" fill="none" stroke="var(--bad)" stroke-width="3"/><text x="670" y="40" text-anchor="middle" fill="var(--bad)" font-size="14" font-weight="600">«vazgeç¦give up»</text><text x="370" y="134" text-anchor="middle" fill="var(--dim)" font-size="14">«her denemede bekleme iki katına çıkar¦the waiting time doubles with every attempt»</text></svg>
+:::
+
+:::math
+t_n = min(t_max, t₀ · 2ⁿ) · rand(«0,5¦0.5» … 1)          100 + 200 + 400 + 800 = 1500 ms
+:::
+
+- «**Rastgelelik** şart: aynı anda çarpışan iki kart aynı süre beklerse yine aynı anda konuşur.¦**Randomness** is needed: two boards that collide and wait equally long will talk at the same moment again.»
+- «**Tek katta** tekrarla. Üç katmanın her biri üç kez yeniden denerse (4 deneme) alttaki cihaza 4³ = 64 istek gider.¦Retry **at one level only**. If each of three layers retries three times (4 attempts), the device at the bottom gets 4³ = 64 requests.»
+- «Bütün denemelerin toplam süresi, üstteki işin sabrından kısa olmalı. Kapı 1 saniyede kapanmalıysa 1,5 saniyelik bir tekrar planı işe yaramaz.¦All attempts together must take less than the job above can wait. If a door has to close within 1 second, a retry plan of 1.5 seconds is useless.»
+:::end
+
+:::deep «Beklemeden bekleyen istek: baştan sona örnek¦A request that waits without waiting: a worked example»
+«Dersteki `answered()` LED'i yakıp söndürse de programı içinde tutar. Gerçek bir cihazda soru sormak, öbür işlerin **arasında** yürümelidir. Bir ısıtıcı kartı düşün: 0,6 saniyede bir uzaktaki termometreye sorar; cevap 100 ms içinde gelmezse 100, 200 ve 400 ms ara verip üç kez daha dener; olmazsa ısıtıcıyı kapatır ve ağır ağır sormayı sürdürür.¦The `answered()` of the lesson blinks the LED but keeps the program inside. In a real device asking has to run **between** the other jobs. Think of a heater board: every 0.6 seconds it asks a distant thermometer; if no answer comes within 100 ms it tries three more times, with pauses of 100, 200 and 400 ms; if that fails it switches the heater off and goes on asking slowly.»
+
+:::svg
+<svg viewBox="0 0 760 246"><rect x="20" y="40" width="140" height="52" rx="6" fill="var(--side)" stroke="var(--line)" stroke-width="1.5"/><text x="90" y="63" text-anchor="middle" fill="var(--ink)" font-size="14" font-weight="600">REST</text><text x="90" y="82" text-anchor="middle" fill="var(--dim)" font-size="12">«öbür işler¦other jobs»</text><rect x="300" y="40" width="140" height="52" rx="6" fill="var(--side)" stroke="var(--accent)" stroke-width="1.5"/><text x="370" y="63" text-anchor="middle" fill="var(--ink)" font-size="14" font-weight="600">WAITING</text><text x="370" y="82" text-anchor="middle" fill="var(--dim)" font-size="12">«cevap geldi mi?¦is there an answer?»</text><rect x="580" y="40" width="140" height="52" rx="6" fill="var(--side)" stroke="var(--accent)" stroke-width="1.5"/><text x="650" y="63" text-anchor="middle" fill="var(--ink)" font-size="14" font-weight="600">PAUSE</text><text x="650" y="82" text-anchor="middle" fill="var(--dim)" font-size="12">100, 200, 400 ms</text><rect x="300" y="170" width="140" height="52" rx="6" fill="var(--side)" stroke="var(--bad)" stroke-width="1.5"/><text x="370" y="193" text-anchor="middle" fill="var(--ink)" font-size="14" font-weight="600">SAFE</text><text x="370" y="212" text-anchor="middle" fill="var(--dim)" font-size="12">«ısıtıcı kapalı¦heater off»</text><path d="M164 54L296 54" fill="none" stroke="var(--accent)" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/><path d="M288.8 50.5L296 54L288.8 57.5" fill="none" stroke="var(--accent)" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/><text x="230" y="42" text-anchor="middle" fill="var(--ink)" font-size="13">«0,6 s doldu: sor¦0.6 s over: ask»</text><path d="M296 80L164 80" fill="none" stroke="var(--good)" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/><path d="M171.2 83.5L164 80L171.2 76.5" fill="none" stroke="var(--good)" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/><text x="230" y="102" text-anchor="middle" fill="var(--good)" font-size="13">«cevap¦answer»</text><path d="M444 54L576 54" fill="none" stroke="var(--accent)" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/><path d="M568.8 50.5L576 54L568.8 57.5" fill="none" stroke="var(--accent)" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/><text x="510" y="42" text-anchor="middle" fill="var(--ink)" font-size="13">«100 ms doldu¦100 ms over»</text><path d="M576 80L444 80" fill="none" stroke="var(--accent)" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/><path d="M451.2 83.5L444 80L451.2 76.5" fill="none" stroke="var(--accent)" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/><text x="510" y="102" text-anchor="middle" fill="var(--ink)" font-size="13">«yeniden sor¦ask again»</text><path d="M350 96L350 166" fill="none" stroke="var(--bad)" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/><path d="M353.5 158.8L350 166L346.5 158.8" fill="none" stroke="var(--bad)" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/><text x="340" y="136" text-anchor="end" fill="var(--bad)" font-size="13">«4. deneme de boş¦4th try failed too»</text><path d="M392 166L392 96" fill="none" stroke="var(--dim)" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/><path d="M388.5 103.2L392 96L395.5 103.2" fill="none" stroke="var(--dim)" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/><text x="402" y="136" fill="var(--dim)" font-size="13">«saniyede bir sor¦ask once a second»</text></svg>
+:::
+
+«**D2 basılıyken kablo çıkıktır.** Bas ve en az 2 saniye tut, sonra bırak. D13'ün yanıp sönmesi hiç bozulmaz.¦**While D2 is pressed the cable is off.** Press and hold it for at least 2 seconds, then let go. The blinking of D13 never stumbles.»
+
+:::run D2
+enum State : byte { REST, WAITING, PAUSE, SAFE };
+State state = REST;
+unsigned long entered = 0;
+byte number = 0, attempt = 0;
+const unsigned long LIMIT = 100, EVERY = 600;           // ms
+
+bool onTheWay = false;                                  // «öbür kartın modeli: 30 ms sonra cevap verir¦model of the other board: it answers after 30 ms»
+unsigned long askedAt = 0;
+
+void go(State next) { state = next; entered = millis(); }
+
+void ask() {
+  attempt++;
+  Serial.print("request ");
+  Serial.print(number);
+  Serial.print(" attempt ");
+  Serial.println(attempt);
+  onTheWay = digitalRead(2) == HIGH;                    // «D2 basılı: kablo çıkık¦D2 pressed: the cable is off»
+  askedAt = millis();
+  go(WAITING);
+}
+
+bool answered() {
+  if (!onTheWay || millis() - askedAt < 30) return false;
+  onTheWay = false;
+  return true;
+}
+
+void talk() {                                           // «hiç beklemez¦never waits»
+  unsigned long time = millis() - entered;
+  switch (state) {
+    case REST:
+      if (time >= EVERY) { number++; attempt = 0; ask(); }
+      break;
+    case WAITING:
+      if (answered()) { Serial.println("  answer"); digitalWrite(9, HIGH); go(REST); }
+      else if (time >= LIMIT) go(attempt < 4 ? PAUSE : SAFE);
+      break;
+    case PAUSE:
+      if (time >= 100UL << (attempt - 1)) ask();        // 100, 200, 400 ms
+      break;
+    case SAFE:
+      if (digitalRead(9)) { Serial.println("SAFE STATE: heater off"); digitalWrite(9, LOW); }
+      if (time >= 1000) { number++; attempt = 3; ask(); }   // «tek deneme hakkı: dördüncü¦one try only: the fourth»
+      break;
+  }
+}
+
+void setup() {
+  Serial.begin(9600);
+  pinMode(2, INPUT_PULLUP);
+  pinMode(9, OUTPUT);                                   // «ısıtıcı¦the heater»
+  pinMode(13, OUTPUT);                                  // «öbür iş: yanıp sönme¦other work: blinking»
+}
+
+void loop() {
+  talk();
+  digitalWrite(13, millis() / 100 % 2);
+}
+:::
+
+:::math
+«kablo çıkınca en geç kapanma: 0,6 s + 4 · 100 ms + (100 + 200 + 400) ms = 1,7 s¦heater off at the latest after the cable fails: 0.6 s + 4 · 100 ms + (100 + 200 + 400) ms = 1.7 s»
+:::
+
+«Bu sayı tasarımın asıl sonucudur: “ısıtıcı 1,7 saniye denetimsiz kalabilir, bu kabul edilir mi?” Kabul edilmiyorsa sınırları küçült ya da deneme sayısını azalt.¦This number is the real result of the design: “the heater may run without control for 1.7 seconds; is that acceptable?” If not, make the limits shorter or the attempts fewer.»
+:::end
+
+:::deep «Kalp atışı: öbür taraf hâlâ orada mı?¦Heartbeat: is the other side still there?»
+«Bazen soran yoktur; biri düzenli olarak “ısıtıcı açık kalsın” der, öbürü yalnız dinler. Dinleyen, sözün **kesildiğini** kendisi fark etmelidir. Her mesajda saatini baştan kurar; saat dolarsa güvenli duruma geçer.¦Sometimes nobody asks; one side says regularly “keep the heater on” and the other only listens. The listener has to notice by itself that the talk has **stopped**. It restarts its clock at every message; if the clock runs out, it goes to a safe state.»
+
+:::svg
+<svg viewBox="0 0 760 214"><text x="20" y="50" fill="var(--dim)" font-size="14">«gelen¦arriving»</text><text x="20" y="112" fill="var(--dim)" font-size="14">«saat¦clock»</text><text x="20" y="176" fill="var(--dim)" font-size="14">«ısıtıcı¦heater»</text><path d="M130 28L130 58" fill="none" stroke="var(--good)" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/><path d="M133.5 50.8L130 58L126.5 50.8" fill="none" stroke="var(--good)" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/><path d="M188 28L188 58" fill="none" stroke="var(--good)" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/><path d="M191.5 50.8L188 58L184.5 50.8" fill="none" stroke="var(--good)" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/><text x="246" y="50" text-anchor="middle" fill="var(--bad)" font-size="18" font-weight="600">×</text><path d="M304 28L304 58" fill="none" stroke="var(--good)" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/><path d="M307.5 50.8L304 58L300.5 50.8" fill="none" stroke="var(--good)" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/><path d="M362 28L362 58" fill="none" stroke="var(--good)" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/><path d="M365.5 50.8L362 58L358.5 50.8" fill="none" stroke="var(--good)" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/><path d="M130 130L188 115.5L188 130L304 101L304 130L362 115.5L362 130L594 72" fill="none" stroke="var(--live)" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/><path d="M130 72L730 72" fill="none" stroke="var(--bad)" stroke-width="1.5" stroke-dasharray="5 5" stroke-linejoin="round" stroke-linecap="round"/><text x="726" y="64" text-anchor="end" fill="var(--bad)" font-size="13">«sınır: 2 s¦limit: 2 s»</text><path d="M130 130L730 130" fill="none" stroke="var(--line)" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round"/><path d="M594 76L594 188" fill="none" stroke="var(--bad)" stroke-width="1.5" stroke-dasharray="3 5" stroke-linejoin="round" stroke-linecap="round"/><path d="M130 160H594V188H730" fill="none" stroke="var(--good)" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/><text x="602" y="152" fill="var(--bad)" font-size="13">«sessizlik: kapat¦silence: switch off»</text><text x="246" y="19" text-anchor="middle" fill="var(--dim)" font-size="13">«biri kayboldu, sorun değil¦one is lost, no harm»</text><text x="560" y="50" text-anchor="middle" fill="var(--bad)" font-size="13">«kablo koptu¦the cable broke»</text></svg>
+:::
+
+«Sınırı nasıl seçersin? **Kısa** olursa birkaç kayıp mesaj ısıtıcıyı boşuna kapatır. **Uzun** olursa gerçek bir kopma geç fark edilir. Mesaj kaybı p, birbirinden bağımsız olsun; art arda n kayba kadar ortalama kaç mesaj geçer:¦How do you choose the limit? If it is **short**, a few lost messages switch the heater off for nothing. If it is **long**, a real break is noticed late. Let messages be lost with probability p, independent of each other; the average number of messages until n are lost in a row is:»
+
+:::math
+M = (1 − pⁿ) / ((1 − p)·pⁿ)
+«p = %5, saniyede 2 mesaj:   n = 4 (2 s):  168 000 mesaj = 23 saat     n = 6 (3 s):  390 gün¦p = 5%, 2 messages per second:   n = 4 (2 s):  168,000 messages = 23 hours     n = 6 (3 s):  390 days»
+:::
+
+- «n, sınır dolana kadar gelmesi gereken mesaj sayısıdır: 2 s içinde 0,5; 1; 1,5 ve 2. saniyede dört mesaj. Sonuncusu tam sınırda gelir; bu yüzden gerçek sınırı biraz uzun tut (örneğin 2,1 s). Yoksa üç kayıp yeter ve 23 saat 1,2 saate iner.¦n is the number of messages due before the limit: within 2 s there are four, at 0.5, 1, 1.5 and 2 seconds. The last one arrives exactly at the limit, so make the real limit a little longer (say 2.1 s). Otherwise three losses are enough, and 23 hours shrink to 1.2.»
+- «Bir saniyelik ek gecikme, boş yere kapanmayı günde birden yılda bire indirir. Bu tür hesap, sınırı “göz kararı” seçmekten kurtarır.¦One extra second of delay lowers the needless shutdowns from one a day to one a year. A sum like this saves you from choosing the limit by feel.»
+- «Kayıplar gerçekte **öbek öbek** gelir (motor çalışırken arka arkaya). O zaman gerçek süre bu hesaptan kısadır; payı ona göre bırak ve sahada say.¦In reality losses come in **clusters** (one after the other while a motor runs). The true time is then shorter than this sum; leave a margin and count in the field.»
+- «Çipin içindeki [bekçi zamanlayıcı](lesson:12-07-watchdog) aynı fikrin programın kendisine uygulanmış hâlidir.¦The [watchdog](lesson:12-07-watchdog) inside the chip is the same idea applied to the program itself.»
+:::end
+
+:::deep «Sor-bekle neden yavaştır, pencere ne kazandırır?¦Why is ask-and-wait slow, and what does a window gain?»
+«Her istekten sonra cevabı beklersen hat çoğu zaman boş durur. 5'er baytlık istek ve cevapta, 20 ms işlem süresiyle (yukarıdaki örnek):¦If you wait for the answer after every request, the line is idle most of the time. With 5 bytes each for request and answer and 20 ms of work (the example above):»
+
+:::math
+«9600 baud:     5,2 / 30,4 = %17 dolu   →   saniyede 33 istek¦9600 baud:     5.2 / 30.4 = 17% busy   →   33 requests per second»
+«115 200 baud:  0,43 / 20,9 = %2 dolu   →   saniyede 48 istek¦115,200 baud:  0.43 / 20.9 = 2% busy   →   48 requests per second»
+:::
+
+- «On iki kat hızlı hat yalnız yarı kat fazla iş yaptı, çünkü süreyi hat değil **bekleme** belirliyor. Önce neyin beklettiğine bak.¦A line twelve times as fast did only half as much work again, because the time is set by the **waiting**, not by the line. Look first at what makes you wait.»
+- «**Pencere:** cevabı beklemeden W isteği art arda yolla. Hattı doldurmak için W ≈ tur süresi / bir isteğin süresi: 9600'de 30,4 / 5,2 ≈ 6. Tabii öbür tarafın altı isteği birden tutacak [kuyruğu](lesson:04-06-event-queue) olmalı. Pencere yalnız 20 ms **bekleme** ise işe yarar (yolda geçen süre, ölçüm yapan bir algılayıcı). Öbür taraf her istek için gerçekten 20 ms çalışıyorsa saniyede en çok 50 istek yapar; pencere bunu değiştirmez.¦**A window:** send W requests in a row without waiting. To fill the line, W ≈ round trip / time of one request: at 9600 that is 30.4 / 5.2 ≈ 6. Of course the other side needs a [queue](lesson:04-06-event-queue) that holds six requests. A window helps only if the 20 ms are **waiting** (time on the way, a sensor that is measuring). If the other side really works for 20 ms on every request, it does at most 50 per second, and no window changes that.»
+- «Pencereyle numara artık süs değildir: hangi cevabın hangi isteğe ait olduğunu yalnız o söyler. Numara W'den çok fazla değer almalıdır; 1 baytlık numara (256) altı istek için bol bol yeter.¦With a window the number is no luxury any more: only it tells which answer belongs to which request. It must have many more values than W; a number of 1 byte (256) is plenty for six requests.»
+- «Çoğu küçük proje için sor-bekle yeterlidir ve hatası en az olandır. Pencereye ancak ölçüm, darboğazın bu olduğunu gösterince geç.¦For most small projects ask-and-wait is enough and leaves the least room for mistakes. Move to a window only when a measurement shows that this is the bottleneck.»
+:::end
+
+:::deep «Alıştırmalar ve yanıtları¦Exercises and answers»
+«**Orta.** Cevap olağan olarak 30 ms'de geliyor, sınırın 90 ms. İki yeniden deneme hakkın var; aralarında 100 ve 200 ms bekleniyor. İşin bütünü en geç ne zaman biter? 500 ms içinde karar vermen gerekiyorsa ne değiştirirsin?¦**Middle.** The answer normally comes after 30 ms, and your limit is 90 ms. You may retry twice, with waits of 100 and 200 ms. When is the whole job over at the latest? What do you change if you have to decide within 500 ms?»
+
+:::math
+«3 · 90 + 100 + 200 = 570 ms > 500 ms¦3 · 90 + 100 + 200 = 570 ms > 500 ms»
+«bekleme 50 ve 100 ms olursa: 3 · 90 + 150 = 420 ms¦with waits of 50 and 100 ms: 3 · 90 + 150 = 420 ms»
+:::
+
+«*Yanıt.* Beklemeleri kısaltmak, sınırı kısaltmaktan iyidir: 90 ms ölçülmüş bir değerdir ve altına inmek sağlam cevapları da kaçırır.¦*Answer.* Shortening the waits is better than shortening the limit: the 90 ms were measured, and going below would miss good answers too.»
+
+«**Zor.** Kablosuz bir düğme saniyede 5 kez “hâlâ basılı” diyor; mesajların %10'u kayboluyor. Vinç, mesaj kesilince duracak. En geç 1,1 saniyede durması isteniyor. Boş yere durma ne sıklıkta olur? 1,5 saniyeye izin verilse?¦**Hard.** A wireless button says “still pressed” 5 times per second; 10% of the messages are lost. The crane has to stop when the messages stop, at the latest after 1.1 seconds. How often does it stop for nothing? And if 1.5 seconds were allowed?»
+
+:::math
+«1,1 s: n = 5   →   M = (1 − 0,1⁵) / (0,9 · 0,1⁵) = 111 000 mesaj · 0,2 s = 6,2 saat¦1.1 s: n = 5   →   M = (1 − 0.1⁵) / (0.9 · 0.1⁵) = 111,000 messages · 0.2 s = 6.2 hours»
+«1,5 s: n = 7   →   26 gün¦1.5 s: n = 7   →   26 days»
+:::
+
+«*Yanıt.* Süreyi uzatmak güvenliği azaltır. Daha iyisi mesajı sıklaştırmaktır: saniyede 10 mesajla aynı 1,1 saniyeye n = 10 sığar ve boş yere durma (bağımsız kayıpta) 35 yılda bire iner. Yine de bu yalnız rahatlık hesabıdır. İnsan güvenliği taşıyan bir durdurma, bu iş için onaylanmış bir düzen ister.¦*Answer.* Making the time longer lowers the safety. It is better to send more often: with 10 messages per second n = 10 fits into the same 1.1 seconds, and needless stops (with independent losses) fall to one in 35 years. Still, this sum is only about comfort. A stop that protects people needs a system approved for that purpose.»
+:::end
+
+:::sources
+- V. Paxson, M. Allman, J. Chu, M. Sargent, *Computing TCP's Retransmission Timer*, RFC 6298, 2011, «bölüm 2, 3 ve 5¦sections 2, 3 and 5» <https://www.rfc-editor.org/rfc/rfc6298>
+- R. Fielding, M. Nottingham, J. Reschke, *HTTP Semantics*, RFC 9110, 2022, «bölüm 9.2.2¦section 9.2.2» <https://www.rfc-editor.org/rfc/rfc9110#section-9.2.2>
+- J. Halpern, Y. Moses, *Knowledge and Common Knowledge in a Distributed Environment*, Journal of the ACM 37(3), 1990, «bölüm 4¦section 4» <https://arxiv.org/abs/cs/0006009>
+- B. Beyer, C. Jones, J. Petoff, N. R. Murphy, *Site Reliability Engineering*, «bölüm 22, “Retries”¦chapter 22, “Retries”» <https://sre.google/sre-book/addressing-cascading-failures/>
+:::

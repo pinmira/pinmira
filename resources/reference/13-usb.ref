@@ -1,0 +1,244 @@
+group: «USB klavye ve fare¦USB keyboard and mouse»
+---
+# Keyboard
+«Kartın bilgisayara klavye gibi davranmasını sağlayan nesne.¦The object that lets the board act as a keyboard for the computer.»
+use: #include <Keyboard.h>
+use: Keyboard.begin()
+trap: «Uno, Nano ya da Mega seçiliyse “'Keyboard' was not declared in this scope” hatası gelir: bu kartların çipinde USB yoktur.¦With Uno, Nano or Mega selected you get the error “'Keyboard' was not declared in this scope”: their chips have no USB.»
+see: Keyboard.begin Keyboard.print Keyboard.press Mouse
+lesson: 05-09-usb
+# Mouse
+«Kartın bilgisayara fare gibi davranmasını sağlayan nesne.¦The object that lets the board act as a mouse for the computer.»
+use: #include <Mouse.h>
+use: Mouse.begin()
+see: Mouse.begin Mouse.move Mouse.click Keyboard
+lesson: 05-09-usb
+# Keyboard.begin
+«Kartı bilgisayara klavye olarak tanıtır.¦Lets the board act as a keyboard for the computer.»
+use: Keyboard.begin()
+use: Keyboard.begin(layout)
+param: layout = «bilgisayardaki klavye düzeni, `KeyboardLayout_de_DE` gibi; olağan `KeyboardLayout_en_US`¦keyboard layout set on the computer, such as `KeyboardLayout_de_DE`; default `KeyboardLayout_en_US`»
+code:
+#include <Keyboard.h>
+
+void setup() {
+  pinMode(2, INPUT_PULLUP);
+  Keyboard.begin();
+}
+
+void loop() {
+  if (digitalRead(2) == LOW) {
+    Keyboard.print("Hello");
+    delay(500);
+  }
+}
+:end
+trap: «Kart her yere yazar, kod düzenleyicine de. Yazmayı bir butona bağla; yoksa programı değiştirmek bile zorlaşır.¦The board types everywhere, even into your code editor. Type only when a button is pressed; otherwise it gets hard even to change the program.»
+trap: «Kütüphanede Türkçe düzen yoktur. Bilgisayar Türkçe klavyedeyse `i`, `:` ve `/` gibi tuşlar başka karakter yazar; bilgisayarın düzenini geçici olarak İngilizce (ABD) yap.¦The layout must match the setting of the computer; otherwise keys such as `y`, `z` or `/` type other characters. Not every language has a layout in the library.»
+boards: «Çipinde USB olan kartlar: Leonardo, Micro, Zero, UNO R4... Uno, Nano ve Mega yapamaz. ESP32-S2 ve S3'te `USBHIDKeyboard` kullanılır.¦Boards with USB in the chip: Leonardo, Micro, Zero, UNO R4... Uno, Nano and Mega cannot do it. ESP32-S2 and S3 use `USBHIDKeyboard`.»
+see: Keyboard.print Keyboard.press Keyboard.end
+# Keyboard.end
+«Klavye olmayı bitirir.¦Ends acting as a keyboard.»
+use: Keyboard.end()
+trap: «Tuşları bırakmaz. Önce `Keyboard.releaseAll()` çağır; yoksa bilgisayar tuşu basılı sanır.¦It does not release keys. Call `Keyboard.releaseAll()` first; otherwise the computer thinks a key is still down.»
+see: Keyboard.begin Keyboard.releaseAll
+# Keyboard.print
+«Bir yazıyı klavyeden yazılmış gibi bilgisayara gönderir.¦Types a text on the computer.»
+use: Keyboard.print(value)
+param: value = «yazı, karakter ya da sayı¦text, character or number»
+gives: «Yazılan karakter sayısı¦The number of characters typed»
+code:
+#include <Keyboard.h>
+
+void setup() {
+  pinMode(2, INPUT_PULLUP);
+  Keyboard.begin();
+}
+
+void loop() {
+  if (digitalRead(2) == HIGH) return;
+  Keyboard.print("A0 = ");
+  Keyboard.println(analogRead(A0));
+  while (digitalRead(2) == LOW) delay(10);
+}
+:end
+trap: «Yalnız seçilen klavye düzenindeki karakterler yazılır; ş ve ğ gibi harfler çıkmaz.¦Only characters of the chosen layout are typed; others are left out.»
+see: Keyboard.println Keyboard.write
+# Keyboard.println
+«Bir yazıyı yazar ve Enter'a basar.¦Types a text and presses Enter.»
+use: Keyboard.println(value)
+param: value = «yazı, karakter ya da sayı¦text, character or number»
+gives: «Gönderilen karakter sayısı¦The number of characters sent»
+trap: «Enter bir pencerede satır açar, başka bir pencerede formu gönderir ya da komutu çalıştırır.¦Enter starts a new line in one window, but sends a form or runs a command in another.»
+see: Keyboard.print
+# Keyboard.write
+«Bir tuşa basar ve hemen bırakır.¦Presses one key and releases it at once.»
+use: Keyboard.write(key)
+param: key = «karakter ya da `KEY_RETURN` gibi özel tuş¦character or a special key such as `KEY_RETURN`»
+gives: «Tuş gönderildiyse 1, yoksa 0¦1 when the key was sent, otherwise 0»
+code:
+#include <Keyboard.h>
+
+void setup() {
+  pinMode(2, INPUT_PULLUP);
+  Keyboard.begin();
+}
+
+void loop() {
+  if (digitalRead(2) == LOW) {
+    Keyboard.write(KEY_PAGE_DOWN);
+    delay(300);
+  }
+}
+:end
+trap: «`Keyboard.write(97)` `a` yazar, `Keyboard.print(97)` ise `9` ve `7` tuşlarına basar.¦`Keyboard.write(97)` types `a`; `Keyboard.print(97)` presses the keys `9` and `7`.»
+see: Keyboard.press KEY_LEFT_CTRL
+# Keyboard.press
+«Bir tuşa basar ve basılı tutar.¦Presses a key and keeps it down.»
+use: Keyboard.press(key)
+param: key = «karakter ya da özel tuş¦character or special key»
+gives: «Tuş gönderildiyse 1; altıdan fazla tuş basılıysa 0¦1 when the key was sent; 0 when more than six keys are down»
+code:
+#include <Keyboard.h>
+
+void setup() {
+  pinMode(2, INPUT_PULLUP);
+  Keyboard.begin();
+}
+void loop() {
+  if (digitalRead(2) == HIGH) return;
+  Keyboard.press(KEY_LEFT_CTRL);
+  Keyboard.press('c');
+  delay(50);
+  Keyboard.releaseAll();
+  delay(500);
+}
+:end
+trap: «Tuşu sen bırakana kadar basılı kalır ve bilgisayar harfi tekrarlar. Her `press` için `release` ya da `releaseAll` yaz.¦The key stays down until you release it, and the computer repeats the letter. Write a `release` or `releaseAll` for every `press`.»
+trap: «Kısayollarda küçük harf kullan: `'C'` Shift tuşunu da basar.¦Use small letters in shortcuts: `'C'` presses Shift as well.»
+see: Keyboard.release Keyboard.releaseAll KEY_LEFT_CTRL
+# Keyboard.release
+«Basılı tutulan bir tuşu bırakır.¦Releases a key that is held down.»
+use: Keyboard.release(key)
+param: key = «`Keyboard.press`'e verilen tuş¦the key given to `Keyboard.press`»
+gives: «Bırakıldıysa 1¦1 when it was released»
+see: Keyboard.press Keyboard.releaseAll
+# Keyboard.releaseAll
+«Basılı bütün tuşları bırakır.¦Releases all keys that are held down.»
+use: Keyboard.releaseAll()
+trap: «Program bir tuş basılıyken takılırsa bilgisayar kullanılamaz hâle gelir. Kısayoldan hemen sonra bu satırı yaz.¦If the program hangs with a key down, the computer cannot be used. Put this line right after a shortcut.»
+see: Keyboard.press Keyboard.release
+# KEY_LEFT_CTRL
+«Harf olmayan tuşların adları: Ctrl, Shift, oklar, F1-F24...¦The names of keys that are not letters: Ctrl, Shift, arrows, F1-F24...»
+use: Keyboard.press(KEY_LEFT_CTRL)
+param: KEY_LEFT_... = «`CTRL`, `SHIFT`, `ALT`, `GUI` (Windows ya da Cmd tuşu); sağdakiler `KEY_RIGHT_...`¦`CTRL`, `SHIFT`, `ALT`, `GUI` (Windows or Cmd key); right side: `KEY_RIGHT_...`»
+param: KEY_..._ARROW = «`KEY_UP_ARROW`, `KEY_DOWN_ARROW`, `KEY_LEFT_ARROW`, `KEY_RIGHT_ARROW`¦`KEY_UP_ARROW`, `KEY_DOWN_ARROW`, `KEY_LEFT_ARROW`, `KEY_RIGHT_ARROW`»
+param: «öbürleri¦others» = `KEY_RETURN`, `KEY_ESC`, `KEY_TAB`, `KEY_BACKSPACE`, `KEY_DELETE`, `KEY_HOME`, `KEY_END`, `KEY_PAGE_UP`, `KEY_PAGE_DOWN`, `KEY_F1`...
+code:
+#include <Keyboard.h>
+
+void setup() {
+  pinMode(2, INPUT_PULLUP);
+  Keyboard.begin();
+}
+void loop() {
+  if (digitalRead(2) == HIGH) return;
+  Keyboard.press(KEY_LEFT_GUI);
+  Keyboard.press('l');
+  delay(50);
+  Keyboard.releaseAll();
+  delay(1000);
+}
+:end
+trap: «Ctrl, Shift ve Alt tek başına `write` ile işe yaramaz: hemen bırakılır. `press` ile basılı tut, öbür tuşa bas, sonra bırak.¦Ctrl, Shift and Alt are useless with `write`, which releases them at once. Hold them with `press`, press the other key, then release.»
+see: Keyboard.press Keyboard.write
+# Mouse.begin
+«Kartı bilgisayara fare olarak tanıtır.¦Lets the board act as a mouse for the computer.»
+use: Mouse.begin()
+code:
+#include <Mouse.h>
+
+void setup() {
+  pinMode(2, INPUT_PULLUP);
+  Mouse.begin();
+}
+
+void loop() {
+  if (digitalRead(2) == LOW) Mouse.move(2, 0);
+  delay(10);
+}
+:end
+trap: «İmleci sürekli oynatan bir program bilgisayarı kullanılmaz yapar. Hareketi bir butona ya da anahtara bağla.¦A program that moves the pointer all the time makes the computer unusable. Move only while a button or switch is on.»
+boards: «Çipinde USB olan kartlar: Leonardo, Micro, Zero... Uno, Nano ve Mega yapamaz.¦Boards with USB in the chip: Leonardo, Micro, Zero... Uno, Nano and Mega cannot do it.»
+see: Mouse.move Mouse.click Mouse.end
+# Mouse.end
+«Fare olmayı bitirir.¦Ends acting as a mouse.»
+use: Mouse.end()
+see: Mouse.begin
+# Mouse.move
+«İmleci bulunduğu yerden verilen kadar kaydırır; tekerleği de çevirir.¦Moves the pointer from where it is, and turns the wheel.»
+use: Mouse.move(x, y)
+use: Mouse.move(x, y, wheel)
+param: x = «sağa, -127 ile 127 arası; eksi sola¦to the right, -127 to 127; negative is left»
+param: y = «aşağıya, -127 ile 127 arası; eksi yukarı¦down, -127 to 127; negative is up»
+param: wheel = «tekerlek, -127 ile 127 arası; artı yukarı¦wheel, -127 to 127; positive is up»
+code:
+#include <Mouse.h>
+
+void setup() {
+  pinMode(2, INPUT_PULLUP);
+  Mouse.begin();
+}
+
+void loop() {
+  if (digitalRead(2) == LOW) Mouse.move(0, 0, -1);
+  delay(100);
+}
+:end
+trap: «Konum değil **fark** verilir: `Mouse.move(100, 100)` ekranın 100,100 noktasına gitmez, 100 adım sağa ve aşağı kayar.¦You give a **difference**, not a position: `Mouse.move(100, 100)` does not go to the point 100,100 but 100 steps right and down.»
+trap: «200 yazarsan sayı bir bayta sığmaz ve imleç ters yöne gider. Uzun hareketi parçalara böl.¦200 does not fit into one signed byte, and the pointer goes the wrong way. Split long moves into parts.»
+see: Mouse.begin Mouse.click
+# Mouse.click
+«Fare düğmesine basar ve hemen bırakır.¦Presses a mouse button and releases it at once.»
+use: Mouse.click()
+use: Mouse.click(button)
+param: button = «`MOUSE_LEFT` (olağan), `MOUSE_RIGHT` ya da `MOUSE_MIDDLE`¦`MOUSE_LEFT` (default), `MOUSE_RIGHT` or `MOUSE_MIDDLE`»
+code:
+#include <Mouse.h>
+
+void setup() {
+  pinMode(2, INPUT_PULLUP);
+  Mouse.begin();
+}
+
+void loop() {
+  if (digitalRead(2) == LOW) {
+    Mouse.click(MOUSE_RIGHT);
+    while (digitalRead(2) == LOW) delay(10);
+  }
+}
+:end
+trap: «`Mouse.press` ile basılı tuttuğun öbür düğmeler de bırakılır.¦Other buttons that you hold with `Mouse.press` are released as well.»
+see: Mouse.press Mouse.move
+# Mouse.press
+«Fare düğmesine basar ve basılı tutar; sürüklemek için kullanılır.¦Presses a mouse button and keeps it down; used for dragging.»
+use: Mouse.press()
+use: Mouse.press(button)
+param: button = «`MOUSE_LEFT` (olağan), `MOUSE_RIGHT` ya da `MOUSE_MIDDLE`¦`MOUSE_LEFT` (default), `MOUSE_RIGHT` or `MOUSE_MIDDLE`»
+trap: «`Mouse.release()` gelene kadar basılı kalır ve bilgisayarın kendi faresi de sürükler gibi davranır.¦It stays down until `Mouse.release()`, and the computer's own mouse drags as well.»
+see: Mouse.release Mouse.isPressed Mouse.click
+# Mouse.release
+«Basılı tutulan fare düğmesini bırakır.¦Releases a mouse button that is held down.»
+use: Mouse.release()
+use: Mouse.release(button)
+param: button = «`MOUSE_LEFT` (olağan), `MOUSE_RIGHT` ya da `MOUSE_MIDDLE`¦`MOUSE_LEFT` (default), `MOUSE_RIGHT` or `MOUSE_MIDDLE`»
+trap: «Sağ düğmeyi bastıysan `Mouse.release(MOUSE_RIGHT)` yaz; boş parantez yalnız sol düğmeyi bırakır.¦If you pressed the right button, write `Mouse.release(MOUSE_RIGHT)`; empty brackets release only the left one.»
+see: Mouse.press
+# Mouse.isPressed
+«Kartın bir fare düğmesini basılı tutup tutmadığını söyler.¦Tells whether the board is holding a mouse button down.»
+use: Mouse.isPressed()
+use: Mouse.isPressed(button)
+param: button = «`MOUSE_LEFT` (olağan), `MOUSE_RIGHT` ya da `MOUSE_MIDDLE`¦`MOUSE_LEFT` (default), `MOUSE_RIGHT` or `MOUSE_MIDDLE`»
+gives: «Basılıysa `true`¦`true` when it is down»
+trap: «Yalnız kartın kendi bastığı düğmeyi bilir; bilgisayara bağlı gerçek farenin düğmesini göremez.¦It knows only the buttons pressed by the board, not those of the real mouse on the computer.»
+see: Mouse.press Mouse.release

@@ -1,0 +1,48 @@
+{
+  "name": "pinmira",
+  "productName": "Pinmira",
+  "version": "0.1.0",
+  "description": "Open-source IDE for microcontroller boards, built on the arduino-cli engine.",
+  "author": "Pinmira contributors",
+  "license": "AGPL-3.0-or-later",
+  "repository": "https://github.com/pinmira/pinmira",
+  "private": true,
+  "type": "module",
+  "main": "out/main/index.js",
+  "scripts": {
+    "dev": "electron-vite dev",
+    "build": "electron-vite build",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "tools": "node scripts/fetch-tools.mjs",
+    "notices": "node scripts/notices.mjs",
+    "dist": "npm run tools && npm run build && npm run notices && electron-builder"
+  },
+  "dependencies": {
+    "@grpc/grpc-js": "^1.14.7",
+    "@grpc/proto-loader": "^0.8.1",
+    "serialport": "^13.0.0",
+    "yaml": "^2.9.1"
+  },
+  "devDependencies": {
+    "@electron/fuses": "^1.8.0",
+    "@types/node": "^26.6.12",
+    "@types/react": "^19.3.4",
+    "@types/react-dom": "^19.3.0",
+    "@vitejs/plugin-react": "^6.4.0",
+    "avr8js": "^0.21.1",
+    "electron": "^45.8.2",
+    "electron-builder": "^26.18.0",
+    "electron-vite": "^6.0.0",
+    "monaco-editor": "^0.58.0",
+    "playwright-core": "^1.66.1",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "rp2040js": "^1.4.4",
+    "typescript": "^7.1.2",
+    "uplot": "^1.6.32",
+    "vite": "^8.4.6",
+    "vitest": "^5.1.2",
+    "zustand": "^5.1.1"
+  }
+}

@@ -1,0 +1,272 @@
+track: start
+title: «İlk programın: LED yak¦Your first program: light an LED»
+goal: «setup ve loop bölümlerinin ne zaman çalıştığını bilir, bir pini açıp kapatabilirsin.¦You know when setup and loop run, and you can switch a pin on and off.»
+minutes: 10
+words: setup = «Kart açılınca bir kez çalışan bölüm¦Part that runs once at the start»; loop = «Durmadan yeniden çalışan bölüm¦Part that runs again and again»; HIGH / LOW = «Pinde gerilim var / yok¦Voltage on the pin / none»
+---
+«Her programın iki bölümü vardır. `setup` hazırlıktır, kart açılınca **bir kez** çalışır. `loop` asıl iştir; sonuna gelince başa döner ve bu hiç bitmez.¦Every program has two parts. `setup` is the preparation and runs **once** when the board starts. `loop` is the real work; at its end it goes back to the top, for ever.»
+
+:::svg
+<svg viewBox="0 0 700 190"><rect x="20" y="60" width="150" height="64" rx="10" fill="var(--side)" stroke="var(--line)"/><text x="95" y="98" text-anchor="middle" fill="var(--ink)" font-size="15">«Kart açılır¦Board starts»</text><rect x="240" y="60" width="150" height="64" rx="10" fill="var(--on)" stroke="var(--accent)"/><text x="315" y="88" text-anchor="middle" fill="var(--ink)" font-size="16" font-weight="600">setup()</text><text x="315" y="109" text-anchor="middle" fill="var(--dim)" font-size="13">«bir kez¦once»</text><rect x="460" y="60" width="170" height="64" rx="10" fill="var(--on)" stroke="var(--live)"/><text x="545" y="88" text-anchor="middle" fill="var(--ink)" font-size="16" font-weight="600">loop()</text><text x="545" y="109" text-anchor="middle" fill="var(--dim)" font-size="13">«durmadan¦again and again»</text><g stroke="var(--accent)" stroke-width="3" fill="none"><path d="M172 92H232"/><path d="M226 86l7 6-7 6"/><path d="M392 92H452"/><path d="M446 86l7 6-7 6"/></g><path d="M600 126C600 172 490 172 490 130" stroke="var(--live)" stroke-width="3" fill="none"/><path d="M484 137l6-8 7 7" stroke="var(--live)" stroke-width="3" fill="none"/></svg>
+:::
+
+## «Satır satır oku¦Read it line by line»
+«Aşağıdaki kodda `Çalıştır` düğmesine bas. Kart gerekmez; program, bilgisayarının taklit ettiği bir Uno'da çalışır (buna **simülatör** denir). **D13** karttaki LED'in bağlı olduğu pindir.¦Press `Run` below. You need no board; the program runs on an Uno that your computer imitates (a **simulator**). **D13** is the pin the LED on the board is connected to.»
+
+«**Gerilim**, elektriği iten “basınç”tır; musluğun arkasındaki su basıncı gibi. **Volt** ile ölçülür. Uno'nun pini açıkken 5 volt, kapalıyken 0 volt verir. LED'i yakan bu 5 volttur.¦**Voltage** is the push behind electricity, like the water pressure behind a tap. It is measured in **volts**. A pin of the Uno gives 5 volts when it is on and 0 volts when it is off. Those 5 volts light the LED.»
+
+:::run
+void setup() {
+  pinMode(13, OUTPUT);     // «13 numaralı pin çıkış olacak¦pin 13 will be an output»
+}
+
+void loop() {
+  digitalWrite(13, HIGH);  // «gerilim ver: LED yanar¦voltage on: the LED lights up»
+  delay(500);              // «500 milisaniye bekle¦wait 500 milliseconds»
+  digitalWrite(13, LOW);   // «gerilimi kes: LED söner¦voltage off: the LED goes out»
+  delay(500);
+}
+:::
+
+- «`pinMode(13, OUTPUT)` pinin **çıkış** olduğunu söyler. Bir kez yeter, bu yüzden `setup` içindedir.¦`pinMode(13, OUTPUT)` says that the pin is an **output**. Once is enough, so it is in `setup`.»
+- «`digitalWrite` pini açar (`HIGH`) ya da kapatır (`LOW`).¦`digitalWrite` switches the pin on (`HIGH`) or off (`LOW`).»
+- «`delay(500)` yarım saniye bekler; 1000 milisaniye bir saniyedir.¦`delay(500)` waits half a second; 1000 milliseconds are one second.»
+- «`{` ile `}` bir bölümün başını ve sonunu gösterir. `//` işaretinden sonrası sana yazılmış nottur; kart onu okumaz.¦`{` and `}` mark the beginning and the end of a part. What follows `//` is a note for you; the board does not read it.»
+
+:::note
+«Satır sonundaki `;` cümlenin noktası gibidir. Yazdığını kartın diline çeviren programa **derleyici** denir. `;` işaretini unutursan derleyici çoğu zaman bir **sonraki** satırı gösterir.¦The `;` at the end is like the full stop of a sentence. The program that turns your text into the language of the board is called the **compiler**. If you forget the `;`, it usually points to the **next** line.»
+:::
+
+:::task
+«LED'i “kalp atışı” yap: kısa kısa iki kez yansın, sonra uzun beklesin. İki kez 100 ms yak, arada 100 ms söndür, sonra 700 ms bekle.¦Turn it into a “heartbeat”: two short flashes of 100 ms with 100 ms between them, then 700 ms of waiting.»
+:::
+
+## «Üç lamba: trafik ışığı¦Three lamps: a traffic light»
+«Bir program birden çok pini yönetebilir. Burada D10 kırmızı, D9 sarı, D8 yeşil lambadır. Her satırı oku ve sıradaki lambayı **önceden söyle**, sonra bak.¦One program can control several pins. Here D10 is the red lamp, D9 the yellow and D8 the green one. Read each line, **say which lamp comes next**, then look.»
+
+:::run
+void setup() {
+  pinMode(10, OUTPUT);     // «kırmızı¦red»
+  pinMode(9, OUTPUT);      // «sarı¦yellow»
+  pinMode(8, OUTPUT);      // «yeşil¦green»
+}
+
+void loop() {
+  digitalWrite(10, HIGH);  // «kırmızı: dur¦red: stop»
+  delay(1000);
+  digitalWrite(9, HIGH);   // «sarı da yanar: hazırlan¦yellow joins: get ready»
+  delay(500);
+  digitalWrite(10, LOW);
+  digitalWrite(9, LOW);
+  digitalWrite(8, HIGH);   // «yeşil: geç¦green: go»
+  delay(1000);
+  digitalWrite(8, LOW);
+  digitalWrite(9, HIGH);   // «sarı: yavaşla¦yellow: slow down»
+  delay(500);
+  digitalWrite(9, LOW);
+}
+:::
+
+«Dikkat et: bir lamba, sen söndürene kadar **yanık kalır**. `digitalWrite` bir kez söylenir, pin onu aklında tutar.¦Notice: a lamp **stays on** until you switch it off. You say `digitalWrite` once, and the pin remembers it.»
+
+:::note
+«Gerçek kartta her LED'e kendi **direnci** gerekir: elektriğin azını geçiren küçük bir parça. Yoksa LED ya da pin zarar görebilir. Hangisinin uyduğunu [LED ve direnci](lesson:03-02-led-resistor) dersi anlatır.¦On a real board every LED needs a **resistor** of its own: a small part that lets only a little electricity through. Without it the LED or the pin can be damaged. Which one fits is in the lesson [an LED and its resistor](lesson:03-02-led-resistor).»
+:::
+
+:::quiz «İkinci delay(500) satırını silersen ne görürsün?¦What do you see if you delete the second delay(500)?»
+- [ ] «LED hep sönük kalır.¦The LED stays off.» => «Sönüyor ama loop hemen başa dönüp yeniden yakıyor.¦It goes off, but loop starts again at once and lights it.»
+- [x] «LED hep yanıyor gibi görünür.¦The LED seems to be on all the time.» => «Doğru. Sönük kaldığı süre saniyenin milyonda birkaçı kadardır, göz göremez.¦Right. It is off for only some millionths of a second, too short to see.»
+- [ ] «Program hata verir.¦The program reports an error.» => «Kod geçerlidir; yalnız bekleme kalkmıştır.¦The code is valid; only the waiting is gone.»
+:::
+
+:::quiz «pinMode satırını loop içine koymak neden gereksizdir?¦Why is there no need to put pinMode into loop?»
+- [x] «Ayar kalıcıdır; bir kez yapılması yeter.¦The setting stays; doing it once is enough.» => «Evet. loop içinde de çalışır ama her turda boşuna yapılır.¦Yes. It would work in loop, but be repeated for nothing.»
+- [ ] «loop içinde pinMode yasaktır.¦pinMode is not allowed in loop.» => «Yasak değildir; bazı programlar pini çalışırken giriş ve çıkış arasında değiştirir.¦It is allowed; some programs change a pin between input and output while running.»
+:::
+
+:::quiz «LED setup içinde yakılıyor, loop bomboş. LED ne yapar?¦The LED is switched on in setup, and loop is empty. What does the LED do?»
+- [ ] «setup bitince söner.¦It goes out when setup ends.» => «Bölümün bitmesi pini değiştirmez. Pin, son söylenen değerde kalır.¦The end of a part does not change the pin. The pin stays at the last value it was told.»
+- [ ] «Yanıp söner, çünkü loop döner.¦It blinks, because loop goes round.» => «loop döner ama içinde söndüren bir satır yok.¦loop does go round, but no line in it switches the LED off.»
+- [x] «Hep yanık kalır.¦It stays on.» => «Doğru. Onu ancak yeni bir digitalWrite ya da yeniden başlatma değiştirir.¦Right. Only another digitalWrite or a restart changes it.»
+:::
+
+## «Sık yapılan hatalar¦Common mistakes»
+«Derleyici İngilizce konuşur, ama hep aynı birkaç cümleyi söyler. Bu sayfadaki kutular cümleyi senin için açıklar; kendi projende özgün cümleyi de görürsün. Büyük olasılıkla önce bunlarla karşılaşırsın:¦The compiler says the same few sentences again and again. The boxes on this page explain them to you; in your own project you also see the original words. You will probably meet these first:»
+
+| «Ne görüyorsun?¦What do you see?» | «Neden?¦Why?» | «Çare¦Cure» |
+|---|
+| `expected ';' before …` | «Bir önceki satırın sonunda `;` yok.¦The line before has no `;` at its end.» | «Gösterilen satırın **üstüne** bak.¦Look at the line **above** the one shown.» |
+| `'pinmode' was not declared` | «Harf büyüklüğü yanlış.¦A capital letter is wrong.» | «`pinMode`, `digitalWrite`, `HIGH` tam böyle yazılır.¦Write `pinMode`, `digitalWrite`, `HIGH` exactly like this.» |
+| `expected '}' at end of input` | «Açılan bir `{` kapanmamış.¦A `{` was opened and never closed.» | «Her `{` için bir `}` say.¦Count one `}` for every `{`.» |
+| «Hata yok ama LED hiç sönmüyor.¦No error, but the LED never goes out.» | «`delay(0.5)` yazılmış: delay küsuratı atar, 0 bekler.¦It says `delay(0.5)`: delay drops the fraction and waits 0.» | «Yarım saniye 500'dür: `delay(500)`.¦Half a second is 500: `delay(500)`.» |
+
+## «Uygulamada dene¦Try it in the app»
+«Pinin adını ve hazırlık satırını elle yazmak zorunda değilsin:¦You do not have to type the name and the set-up line of a pin:»
+
+- «Solda **Pin haritası**'nı aç, D13'ün yanındaki **+** düğmesine bas.¦Open the **Pin map** on the left and press **+** beside D13.»
+- «“LED ya da çıkış”ı seç, **Koda ekle**'ye bas.¦Choose “LED or output” and press **Add to the code**.»
+- «Program `const int LED_PIN = 13;` satırını üste, `pinMode(LED_PIN, OUTPUT);` satırını `setup()` içine yazar. Ctrl + Z geri alır.¦The app writes `const int LED_PIN = 13;` at the top and `pinMode(LED_PIN, OUTPUT);` into `setup()`. Ctrl + Z takes it back.»
+
+## «Kısaca¦In short»
+- «`setup` bir kez, `loop` durmadan çalışır.¦`setup` runs once, `loop` again and again.»
+- «`pinMode` pinin işini seçer, `digitalWrite` açıp kapatır.¦`pinMode` picks the job of the pin, `digitalWrite` switches it.»
+- «Pin, son söylenen değeri korur.¦A pin keeps the last value it was told.»
+- «`delay(1000)` bir saniye bekler.¦`delay(1000)` waits one second.»
+
+«Python mu yazıyorsun? Aynı konu MicroPython ile: [MicroPython: kartla doğrudan konuş](lesson:14-01-first-program).¦Do you write Python? The same subject in MicroPython: [MicroPython: talk to the board directly](lesson:14-01-first-program).»
+
+:::deep «digitalWrite çipte ne yapar?¦What does digitalWrite do in the chip?»
+«Her pin üç yazmacın birer bitiyle yönetilir. `pinMode(13, OUTPUT)` DDRB'nin 5. bitini, `digitalWrite(13, HIGH)` PORTB'nin 5. bitini 1 yapar; çünkü Uno'da 13 numara çipin PB5 ucudur.¦Every pin is controlled by one bit in each of three registers. `pinMode(13, OUTPUT)` sets bit 5 of DDRB and `digitalWrite(13, HIGH)` sets bit 5 of PORTB, because number 13 of the Uno is contact PB5 of the chip.»
+
+| «Yazmaç¦Register» | «Görevi¦Job» |
+|---|
+| DDRx | «yön: 0 giriş, 1 çıkış¦direction: 0 input, 1 output» |
+| PORTx | «çıkışta değer, girişte iç direnç¦value of an output, pull-up of an input» |
+| PINx | «pinin o anki değeri¦value on the pin right now» |
+
+«`digitalWrite` önce pin numarasını tablodan yazmaca çevirir ve pini kullanan PWM varsa kapatır. Bu yüzden onlarca saat darbesi sürer (simülatörde D13 için 58, PWM'li D9 için 67 ölçüldü); yazmaca doğrudan yazmak (`PORTB |= _BV(5)`) ise tek komuttur (`SBI`, 2 darbe, 16 MHz'te 125 ns).¦`digitalWrite` first looks up the register for the pin number and switches off a PWM on that pin. That takes dozens of clock cycles (measured in the simulator: 58 for D13, 67 for D9 with its PWM), while writing to the register (`PORTB |= _BV(5)`) is one instruction (`SBI`, 2 cycles, 125 ns at 16 MHz).»
+
+:::math
+t = N / f = 2 / (16 × 10⁶ Hz) = 125 ns
+:::
+
+:::warn
+«Bir pinden çekilen akımın mutlak sınırı 40 mA'dir; sürekli kullanımda 20 mA'i geçme. LED'e bu yüzden seri direnç gerekir.¦The absolute limit for one pin is 40 mA; stay below 20 mA in normal use. That is why an LED needs a resistor in series.»
+:::
+:::end
+
+:::deep «setup ve loop'u kim çağırır? En hızlı yanıp sönme¦Who calls setup and loop? The fastest blinking»
+«Her C++ programı `main` adlı bir işlevle başlar. Onu sen yazmazsın; kart çekirdeği hazır verir. Sadeleştirilmiş hâli şudur:¦Every C++ program starts with a function called `main`. You do not write it; the board core brings it along. In simplified form:»
+
+```
+int main() {
+  init();                     // timers, ADC, interrupts
+  setup();
+  for (;;) {                  // for ever
+    loop();
+    if (serialEventRun) serialEventRun();
+  }
+}
+```
+
+- «`init()` zamanlayıcıları kurar; `delay` ve `millis` onlarsız sayamaz. setup'tan önceki bütün adımlar [açılış](lesson:06-04-boot) dersindedir.¦`init()` sets up the timers; without them `delay` and `millis` cannot count. All the steps before setup are in the lesson on [start-up](lesson:06-04-boot).»
+- «`loop` sıradan bir işlevdir; bitince çağıran döngüye döner. İçindeki değişkenler bu yüzden her turda yok olur ([değişken](lesson:01-05-variables) dersi).¦`loop` is an ordinary function; at its end it returns to the loop that called it. That is why the variables inside it vanish after every round (lesson on [variables](lesson:01-05-variables)).»
+
+«**Ne kadar hızlı?** `loop` içinde yalnız `digitalWrite(13, HIGH);` ve `digitalWrite(13, LOW);` bırakıp pinin değiştiği anları simülatörde darbe darbe ölçtük:¦**How fast?** We left only `digitalWrite(13, HIGH);` and `digitalWrite(13, LOW);` in `loop` and measured the edges of the pin in the simulator, cycle by cycle:»
+
+:::math
+«açık 51 + kapalı 57 = 108 darbe   →   16 MHz / 108 = 148 kHz¦on 51 + off 57 = 108 cycles   →   16 MHz / 108 = 148 kHz»
+«PINB = _BV(5) ile (yaz, pin tersine döner):   5 + 5 = 10 darbe   →   1,6 MHz¦with PINB = _BV(5) (write it and the pin toggles):   5 + 5 = 10 cycles   →   1.6 MHz»
+:::
+
+«Arada sırada bir süre 96 saat darbesi uzadı. Nedeni, `millis` için saniyede 976 kez çalışan [kesmedir](lesson:04-04-interrupts): yazılımla üretilen işaretin süresi hiçbir zaman tam eşit değildir. Eşit süre gerekirse işi [zamanlayıcıya](lesson:04-05-timers) bırakmak gerekir.¦Now and then a pulse was 96 cycles longer. The reason is the [interrupt](lesson:04-04-interrupts) that runs 976 times a second for `millis`: a signal made by software never has perfectly equal times. Where they must be equal, the job goes to a [timer](lesson:04-05-timers).»
+
+«Bu ölçü ilk sorunun yanıtını da sayıya çevirir. İkinci `delay` silinince LED yalnız 57 darbe sönük kalır: 57 / 16 MHz = 3,6 µs. 500 ms'nin yanında bu, 140 000'de birdir.¦The measurement also puts a number on the first question. Without the second `delay` the LED is dark for only 57 cycles: 57 / 16 MHz = 3.6 µs. Next to 500 ms that is one part in 140,000.»
+:::end
+
+:::deep «Başka kartta LED hangi pinde?¦Which pin has the LED on another board?»
+«13 sayısı yalnız Uno ve benzerleri içindir. Kart çekirdekleri bu yüzden `LED_BUILTIN` adını verir; programı karta göre değiştirmezsin:¦The number 13 holds only for the Uno and its relatives. That is why board cores offer the name `LED_BUILTIN`; you need not change the program for each board:»
+
+| «Kart¦Board» | `LED_BUILTIN` | «Dikkat¦Watch out» |
+|---|
+| Uno | 13 | «aynı pin SPI'nin saat hattıdır¦the same pin is the clock line of SPI» |
+| Raspberry Pi Pico | 25 | «pin kenarda yoktur, yalnız LED'e gider¦the pin is not on the edge; it leads only to the LED» |
+| «STM32F103 “Blue Pill”¦STM32F103 “Blue Pill”» | PC13 | «ters bağlıdır: `LOW` yakar ([neden](lesson:11-05-stm32))¦wired the other way round: `LOW` lights it ([why](lesson:11-05-stm32))» |
+| «ESP32, genel kart tanımı¦ESP32, generic board definition» | – | «ad tanımlı değildir; numara kartın belgesinden alınır¦the name is not defined; the number comes from the document of the board» |
+
+- «“Ters bağlı” demek, LED'in 5 V ya da 3,3 V ile pin arasında durması demektir: pin akımı verir gibi değil, **çeker**. Aşağıdaki çizimin sağ yarısı budur. Uno için yazılmış bir yanıp sönme programı orada da çalışır, yalnız açık ve kapalı süreler yer değiştirir.¦“The other way round” means that the LED sits between the supply and the pin: the pin does not give the current but **takes** it. That is the right half of the drawing below. A blink program written for the Uno runs there too; only the times for on and off change places.»
+- «Kendi LED'ini bağlayacaksan pini bir ada yaz: `const int LAMP = 8;`. Pin değişince tek satır değişir.¦If you connect an LED of your own, give the pin a name: `const int LAMP = 8;`. When the pin changes, only one line changes.»
+:::end
+
+:::deep «Pinin içi: iki anahtar ve akımın sınırı¦Inside the pin: two switches and the limit of the current»
+«Çıkış pininin arkasında iki transistör vardır: biri pini beslemeye, öbürü GND'ye bağlar. Çip ikisini birden açık tutmaz. LED'i iki türlü bağlayabilirsin: pin akımı **verir** ya da **çeker**.¦Behind an output pin there are two transistors: one connects the pin to the supply, the other to GND. The chip never keeps both on at once. An LED can be connected in two ways: the pin **gives** the current or **takes** it.»
+
+:::svg
+<svg viewBox="0 0 760 300">
+<text x="185" y="24" text-anchor="middle" fill="var(--ink)" font-size="16" font-weight="600">«HIGH akım verir¦HIGH gives current»</text><text x="565" y="24" text-anchor="middle" fill="var(--ink)" font-size="16" font-weight="600">«LOW akım çeker¦LOW takes current»</text>
+<g fill="var(--side)" stroke="var(--line)" stroke-width="2"><rect x="20" y="44" width="130" height="236" rx="12"/><rect x="400" y="44" width="130" height="236" rx="12"/></g>
+<g fill="var(--dim)" font-size="14" text-anchor="middle"><text x="85" y="66">5 V</text><text x="465" y="66">5 V</text><text x="85" y="272">GND</text><text x="465" y="272">GND</text></g>
+<g stroke="var(--dim)" stroke-width="3" fill="none"><path d="M85 212V254M85 188V162"/><path d="M465 74V100M465 124V162"/></g>
+<g stroke="var(--live)" stroke-width="4" fill="none"><path d="M85 74V162H222"/><path d="M465 254V162H602"/></g>
+<g stroke="var(--dim)" stroke-width="4"><path d="M85 212L104 190"/><path d="M465 124L484 102"/></g>
+<g fill="var(--accent)"><rect x="142" y="153" width="18" height="18" rx="3"/><rect x="522" y="153" width="18" height="18" rx="3"/></g>
+<g fill="var(--ink)" font-size="13"><text x="92" y="116">«üst açık¦upper on»</text><text x="472" y="222">«alt açık¦lower on»</text></g>
+<g fill="var(--dim)" font-size="13"><text x="28" y="204" >«kapalı¦off»</text><text x="410" y="117">«kapalı¦off»</text></g>
+<g fill="var(--on)" stroke="var(--accent)" stroke-width="2"><rect x="222" y="150" width="50" height="24" rx="4"/><rect x="602" y="150" width="50" height="24" rx="4"/></g>
+<g stroke="var(--live)" stroke-width="4" fill="none"><path d="M272 162H310V196M310 220V254"/><path d="M652 162H690V128M690 104V74"/></g>
+<g fill="var(--good)"><path d="M298 196H322L310 218Z"/><path d="M678 104H702L690 126Z"/></g><g stroke="var(--good)" stroke-width="3"><path d="M298 220H322"/><path d="M678 128H702"/></g>
+<g fill="var(--ink)" font-size="14"><text x="247" y="142" text-anchor="middle">«direnç¦resistor»</text><text x="627" y="142" text-anchor="middle">«direnç¦resistor»</text><text x="290" y="212" text-anchor="end">LED</text><text x="670" y="120" text-anchor="end">LED</text><text x="310" y="272" text-anchor="middle" fill="var(--dim)">GND</text><text x="690" y="66" text-anchor="middle" fill="var(--dim)">5 V</text></g>
+</svg>
+:::
+
+«Açık transistör kusursuz bir anahtar değildir, küçük bir direnç gibi davranır. Veri sayfası 5 V'ta ve 20 mA altında `HIGH` için en az 4,2 V, `LOW` için en çok 0,9 V sözü verir (85 °C'ye kadar). Buradan en büyük iç direnç çıkar:¦A transistor that is on is not a perfect switch; it acts like a small resistor. At 5 V and 20 mA the data sheet promises at least 4.2 V for `HIGH` and at most 0.9 V for `LOW` (up to 85 °C). This gives the largest resistance inside:»
+
+:::math
+«R_üst ≤ (5 − 4,2) V / 20 mA = 40 Ω        R_alt ≤ 0,9 V / 20 mA = 45 Ω¦R_upper ≤ (5 − 4.2) V / 20 mA = 40 Ω        R_lower ≤ 0.9 V / 20 mA = 45 Ω»
+«kısa devre:  5 V / 40 Ω = 125 mA, mutlak sınırın (40 mA) üç katı¦short circuit:  5 V / 40 Ω = 125 mA, three times the absolute limit (40 mA)»
+:::
+
+«Bu kaba hesap, pini doğrudan GND'ye bağlayıp `HIGH` yazmanın neden zararlı olduğunu gösterir. Sınırlar kartta karta çok değişir:¦This rough sum shows why it is harmful to connect a pin straight to GND and write `HIGH`. The limits differ a lot from board to board:»
+
+| | ATmega328P (5 V) | «ESP32 (3,3 V)¦ESP32 (3.3 V)» | «RP2040 (3,3 V)¦RP2040 (3.3 V)» | «STM32F103 (3,3 V)¦STM32F103 (3.3 V)» |
+|---|
+| «Pin başına, çalışırken¦Per pin, in use» | 20 mA | «20 mA ayarı; en güçlüsü tipik 40 verir, 28 çeker¦20 mA setting; the strongest typically gives 40, takes 28» | «4 mA ayarı (2–12)¦4 mA setting (2–12)» | «8 mA (20 mA'de 1,3 V kayıp)¦8 mA (at 20 mA 1.3 V are lost)» |
+| «Pin başına mutlak sınır¦Absolute limit per pin» | 40 mA | – | – | 25 mA |
+| «Bütün pinler birlikte¦All pins together» | «200 mA (mutlak)¦200 mA (absolute)» | – | 50 mA | «150 mA (mutlak)¦150 mA (absolute)» |
+
+«“–”: veri sayfasının açtığımız tablolarında böyle bir sayı yok. RP2040'ın “4 mA”si sınır değil, o akımda gerilimin söz verilen düzeyde kaldığını söyler. STM32F103'ün PC13, PC14 ve PC15 pinleri ayrıdır: en çok 3 mA.¦“–”: the tables we opened give no such number. The “4 mA” of the RP2040 is not a limit; it means that at this current the voltage stays at the promised level. PC13, PC14 and PC15 of the STM32F103 are special: 3 mA at most.»
+:::end
+
+:::deep «Alıştırmalar ve yanıtları¦Exercises and answers»
+«**Orta.** Her LED 10 mA çekiyor. Uno'nun 20 pinine birer LED bağlayıp hepsini birden yaksan ne olur? 15 mA'lik kaç LED'i birden yakabilirsin?¦**Middle.** Each LED draws 10 mA. What happens if you connect one to each of the 20 pins of an Uno and light them all? And how many LEDs of 15 mA can be on at once?»
+
+:::math
+«20 × 10 mA = 200 mA:   mutlak sınırın ta kendisi, pay yok¦20 × 10 mA = 200 mA:   exactly at the absolute limit, no margin»
+«200 / 15 = 13,3:   kâğıt üzerinde 13; yarı payla tasarla → 6 LED (90 mA)¦200 / 15 = 13.3:   13 on paper; design for half of it → 6 LEDs (90 mA)»
+:::
+
+«Pin başına sınır tutsa bile toplam sınır aşılabilir. Veri sayfası ayrıca pinleri öbeklere ayırır: A0 – A5 ile D0 – D4 birlikte en çok 150 mA **verir**, D5 – D13 de öyle. 15 mA'lik on LED bir öbeği doldurur; 13 LED ancak iki öbeğe dağılırsa olur. Akım **çeken** pinlerde sınır üç öbeğin (A0 – A5, D0 – D4, D5 – D13) her biri için 100 mA'dir. 6 LED her durumda sığar. Yarı pay bizim seçimimizdir, veri sayfasının değil. Daha çok LED için pin yalnız “aç” der, akımı bir [transistör](lesson:03-07-transistor-motor) taşır.¦The limit per pin may hold while the total is exceeded. The data sheet also puts the pins into groups: A0 to A5 and D0 to D4 together may **give** at most 150 mA, and so may D5 to D13. Ten LEDs of 15 mA fill one group; 13 work only when spread over both. For pins that **take** current the limit is 100 mA for each of three groups (A0 to A5, D0 to D4, D5 to D13). Six LEDs fit in every case. The factor of one half is our choice, not that of the data sheet. For more LEDs the pin only says “on”, and a [transistor](lesson:03-07-transistor-motor) carries the current.»
+
+«**Zor.** D13 200 ms açık, 200 ms kapalı; D12 ise 300 ms açık, 300 ms kapalı yansın. Yalnız bildiğin komutları kullan. İpucu: önce bir zaman çizelgesi çiz ve hangi anda hangi pinin değiştiğini işaretle.¦**Hard.** D13 shall be on for 200 ms and off for 200 ms, D12 on for 300 ms and off for 300 ms. Use only the commands you know. Hint: draw a timeline first and mark which pin changes at which moment.»
+
+:::svg
+<svg viewBox="0 0 760 176">
+<g stroke="var(--line)" stroke-width="1.5" stroke-dasharray="4 4"><path d="M80 30V140M180 30V140M230 30V140M280 30V140M380 30V140M480 30V140M530 30V140M580 30V140M680 30V140"/></g>
+<path d="M80 40H180V70H280V40H380V70H480V40H580V70H680V40H720" stroke="var(--accent)" stroke-width="3" fill="none"/><path d="M80 100H230V130H380V100H530V130H680V100H720" stroke="var(--good)" stroke-width="3" fill="none"/>
+<g fill="var(--ink)" font-size="15" text-anchor="end"><text x="68" y="60">D13</text><text x="68" y="120">D12</text></g>
+<g fill="var(--dim)" font-size="13" text-anchor="middle"><text x="80" y="160">0</text><text x="180" y="160">200</text><text x="230" y="160">300</text><text x="280" y="160">400</text><text x="380" y="160">600</text><text x="480" y="160">800</text><text x="530" y="160">900</text><text x="580" y="160">1000</text><text x="680" y="160">1200 ms</text></g>
+</svg>
+:::
+
+«1200 ms'de iki pin de başladığı yere döner; bir tur budur. Arada sekiz değişim anı vardır:¦After 1200 ms both pins are back where they started; that is one round. In between there are eight moments of change:»
+
+:::run
+void setup() {
+  pinMode(13, OUTPUT);
+  pinMode(12, OUTPUT);
+}
+
+void loop() {
+  digitalWrite(13, HIGH); digitalWrite(12, HIGH); delay(200);  //    0
+  digitalWrite(13, LOW);                          delay(100);  //  200
+  digitalWrite(12, LOW);                          delay(100);  //  300
+  digitalWrite(13, HIGH);                         delay(200);  //  400
+  digitalWrite(13, LOW);  digitalWrite(12, HIGH); delay(200);  //  600
+  digitalWrite(13, HIGH);                         delay(100);  //  800
+  digitalWrite(12, LOW);                          delay(100);  //  900
+  digitalWrite(13, LOW);                          delay(200);  // 1000
+}
+:::
+
+«Üçüncü bir LED eklersen çizelge patlar: 200, 300 ve 500 ms için bir tur 6000 ms olur. “Beklemeden” çalışan yol [millis](lesson:04-01-millis) dersindedir ve her LED'i ayrı ayrı düşünmene izin verir.¦Add a third LED and the timeline explodes: for 200, 300 and 500 ms one round is 6000 ms. The way that does not wait is in the lesson [millis](lesson:04-01-millis); it lets you think about each LED on its own.»
+:::end
+
+:::sources
+- Microchip, *ATmega48A/PA/88A/PA/168A/PA/328/P Data Sheet*, DS40002061B, «bölüm "I/O-Ports" (14.2.2: PINx ile tersine çevirme) ve "Electrical Characteristics" (30.1, 30.2: akım sınırları, Tablo 30-1 not 3 ve 4: pin öbekleri, V_OL, V_OH)¦chapters "I/O-Ports" (14.2.2: toggling with PINx) and "Electrical Characteristics" (30.1, 30.2: current limits, Table 30-1 notes 3 and 4: groups of pins, V_OL, V_OH)» <https://ww1.microchip.com/downloads/en/DeviceDoc/ATmega48A-PA-88A-PA-168A-PA-328-P-DS-DS40002061B.pdf>
+- Arduino, *ArduinoCore-avr*, wiring_digital.c <https://github.com/arduino/ArduinoCore-avr/blob/master/cores/arduino/wiring_digital.c>
+- Arduino, *ArduinoCore-avr*, main.cpp <https://github.com/arduino/ArduinoCore-avr/blob/master/cores/arduino/main.cpp>
+- Espressif, *ESP32 Series Datasheet* v5.3, «Tablo 5-3 ve IO_MUX (sürme gücü)¦Table 5-3 and IO_MUX (drive strength)» <https://www.espressif.com/sites/default/files/documentation/esp32_datasheet_en.pdf>
+- Raspberry Pi, *RP2040 Datasheet*, «bölüm 2.19.6.3 (DRIVE), 5.5.3.4 ve 5.5.3.5, Tablo 646¦sections 2.19.6.3 (DRIVE), 5.5.3.4 and 5.5.3.5, Table 646» <https://datasheets.raspberrypi.com/rp2040/rp2040-datasheet.pdf>
+- STMicroelectronics, *STM32F103x8/xB Datasheet*, DS5319 Rev 20, «Tablo 7, 36 ve 37¦Tables 7, 36 and 37» <https://www.st.com/resource/en/datasheet/stm32f103c8.pdf>
+- Raspberry Pi, *Raspberry Pi Pico Datasheet*, «bölüm 2.1 (GPIO25: kart LED'i)¦section 2.1 (GPIO25: the LED of the board)» <https://datasheets.raspberrypi.com/pico/pico-datasheet.pdf>
+:::

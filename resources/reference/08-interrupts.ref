@@ -1,0 +1,350 @@
+group: «Kesmeler ve bekçi zamanlayıcı¦Interrupts and watchdog»
+---
+# attachInterrupt
+«Bir pindeki değişiklikte `loop` işini yarıda kesip senin fonksiyonunu çalıştırır.¦Interrupts `loop` when a pin changes and runs your function.»
+use: attachInterrupt(digitalPinToInterrupt(pin), function, mode)
+param: pin = «kesme pini. Uno, Nano: 2 ve 3¦interrupt pin. Uno, Nano: 2 and 3»
+param: function = «çalışacak fonksiyonun adı, parantezsiz; değer almaz ve vermez¦name of the function without brackets; it takes and returns nothing»
+param: mode = «`RISING`, `FALLING`, `CHANGE` ya da `LOW`¦`RISING`, `FALLING`, `CHANGE` or `LOW`»
+code:
+volatile unsigned int count = 0;
+void pulse() { count++; }
+
+void setup() {
+  Serial.begin(9600);
+  pinMode(2, INPUT_PULLUP);
+  attachInterrupt(digitalPinToInterrupt(2), pulse, FALLING);
+}
+void loop() {
+  noInterrupts();
+  unsigned int n = count;
+  interrupts();
+  Serial.println(n);
+  delay(500);
+}
+:end
+trap: «Kesme fonksiyonunda değişen değişken `volatile` olmalıdır; yoksa `loop` eski değeri görmeyi sürdürebilir.¦A variable that changes in the interrupt function must be `volatile`; otherwise `loop` may keep seeing the old value.»
+trap: «Fonksiyon kısa olsun: içinde `delay` ve `Serial.print` kullanma. Bir işaret koy ve işi `loop` içinde yap.¦Keep the function short: no `delay` and no `Serial.print`. Set a flag and do the work in `loop`.»
+trap: «İkinci değer `pulse` olmalı, `pulse()` değil. Parantez fonksiyonu orada çağırır.¦The second value is `pulse`, not `pulse()`. The brackets would call the function right there.»
+trap: «Butonun teması titrer: bir basış birkaç kesme üretir. Süreye de bak.¦A button bounces: one press makes several interrupts. Check the time as well.»
+boards: «Mega: 2, 3, 18-21. Leonardo: 0, 1, 2, 3, 7. ESP32, ESP8266 (pin 16 dışında) ve Pico: bütün pinler. ESP32'de `LOW` çalışmaz, `ONLOW` yazılır; ESP8266'da fonksiyon `IRAM_ATTR` ister.¦Mega: 2, 3, 18-21. Leonardo: 0, 1, 2, 3, 7. ESP32, ESP8266 (except pin 16) and Pico: all pins. On ESP32 `LOW` does not work, write `ONLOW`; on ESP8266 the function needs `IRAM_ATTR`.»
+see: digitalPinToInterrupt detachInterrupt volatile noInterrupts IRAM_ATTR RISING
+lesson: 04-04-interrupts
+# detachInterrupt
+«Bir pinin kesmesini kapatır.¦Switches the interrupt of a pin off.»
+use: detachInterrupt(digitalPinToInterrupt(pin))
+param: pin = «kesme pini¦interrupt pin»
+code:
+volatile bool hit = false;
+void stop() {
+  hit = true;
+}
+void setup() {
+  Serial.begin(9600);
+  pinMode(2, INPUT_PULLUP);
+  attachInterrupt(digitalPinToInterrupt(2), stop, FALLING);
+}
+void loop() {
+  if (!hit) return;
+  detachInterrupt(digitalPinToInterrupt(2));
+  hit = false;
+  Serial.println("first pulse, now off");
+}
+:end
+trap: «Yalnız o pinin kesmesini kapatır. Bütün kesmeleri kısa süre durdurmak için `noInterrupts()` kullanılır.¦It switches off this pin only. Use `noInterrupts()` to stop all interrupts for a moment.»
+see: attachInterrupt noInterrupts
+# digitalPinToInterrupt
+«Pin numarasını `attachInterrupt`'ın istediği kesme numarasına çevirir.¦Turns a pin number into the interrupt number that `attachInterrupt` wants.»
+use: digitalPinToInterrupt(pin)
+param: pin = «pin numarası¦number of the pin»
+gives: «Kesme numarası; pinin kesmesi yoksa -1¦The interrupt number; -1 when the pin has none»
+code:
+void setup() {
+  Serial.begin(9600);
+  Serial.println(digitalPinToInterrupt(2));  // 0
+  Serial.println(digitalPinToInterrupt(3));  // 1
+  Serial.println(digitalPinToInterrupt(4));  // -1
+}
+
+void loop() {
+}
+:end
+trap: «`attachInterrupt(2, ...)` Uno'da 2 numaralı pin demek değildir ve hiçbir şey yapmaz: pin 2'nin kesme numarası 0'dır. Hep bu çevirmeyi kullan.¦`attachInterrupt(2, ...)` does not mean pin 2 on the Uno and does nothing: the interrupt number of pin 2 is 0. Always use this conversion.»
+trap: «Kesmesi olmayan pinde hata mesajı gelmez, kesme de hiç çalışmaz.¦For a pin without an interrupt there is no error message; the interrupt simply never comes.»
+see: attachInterrupt
+# RISING
+«Kesme, pin `LOW`'dan `HIGH`'a geçtiği anda çalışsın demektir.¦Says that the interrupt runs at the moment the pin goes from `LOW` to `HIGH`.»
+use: attachInterrupt(digitalPinToInterrupt(2), function, RISING)
+trap: «`INPUT_PULLUP` ile bağlı bir butonda `RISING` basınca değil **bırakınca** çalışır.¦For a button with `INPUT_PULLUP`, `RISING` runs when you **release** it, not when you press it.»
+see: FALLING CHANGE attachInterrupt
+# FALLING
+«Kesme, pin `HIGH`'dan `LOW`'a geçtiği anda çalışsın demektir.¦Says that the interrupt runs at the moment the pin goes from `HIGH` to `LOW`.»
+use: attachInterrupt(digitalPinToInterrupt(2), function, FALLING)
+trap: «`INPUT_PULLUP` ile bağlı bir butona basıldığı an budur.¦This is the moment when a button with `INPUT_PULLUP` is pressed.»
+see: RISING CHANGE attachInterrupt
+# CHANGE
+«Kesme, pinin değeri her değiştiğinde çalışsın demektir.¦Says that the interrupt runs every time the level of the pin changes.»
+use: attachInterrupt(digitalPinToInterrupt(2), function, CHANGE)
+trap: «Bir darbe iki kesme üretir: başında ve sonunda. Darbe sayıyorsan sonuç iki katı çıkar.¦One pulse makes two interrupts, at its start and at its end. When you count pulses, the result is doubled.»
+see: RISING FALLING attachInterrupt
+# noInterrupts
+«Bütün kesmeleri durdurur; kritik birkaç satır bölünmeden çalışır.¦Stops all interrupts, so that a few critical lines run undisturbed.»
+use: noInterrupts()
+code:
+volatile unsigned long total = 0;
+void add() { total += 7; }
+
+void setup() {
+  Serial.begin(9600);
+  pinMode(2, INPUT_PULLUP);
+  attachInterrupt(digitalPinToInterrupt(2), add, CHANGE);
+}
+void loop() {
+  noInterrupts();
+  unsigned long copy = total;
+  interrupts();
+  Serial.println(copy);
+  delay(400);
+}
+:end
+trap: «AVR `int` ve `long` değerleri bayt bayt okur. Kesme iki baytın arasına girerse karışık bir sayı okursun; bu yüzden değeri kesmeler kapalıyken kopyala.¦An AVR reads `int` and `long` values byte by byte. If an interrupt comes between two bytes, you read a mixed-up number; so copy the value while interrupts are off.»
+trap: «`interrupts()` ile hemen geri aç. Birkaç milisaniye kapalı kalırsa `millis()` geri kalır ve seri porttan gelen harfler kaybolur.¦Switch them on again at once with `interrupts()`. After some milliseconds `millis()` falls behind and characters from the serial port are lost.»
+boards: «ESP32'de yalnız bu satırı çalıştıran çekirdeğin kesmelerini kapatır ve uzun sürerse kart yeniden başlar.¦On ESP32 it affects only the core that runs the line, and the board restarts when it takes long.»
+see: interrupts ATOMIC_BLOCK volatile
+lesson: 04-04-interrupts
+# interrupts
+«`noInterrupts()` ile durdurulan kesmeleri yeniden açar.¦Switches interrupts on again after `noInterrupts()`.»
+use: interrupts()
+code:
+void setup() {
+  Serial.begin(9600);
+  noInterrupts();
+  TCNT1 = 0;
+  unsigned int ticks = TCNT1;
+  interrupts();
+  Serial.println(ticks < 10 ? "ok" : "late");  // ok
+}
+
+void loop() {
+}
+:end
+trap: «Kesme fonksiyonunun içinde çağırma: fonksiyon bitmeden yenisi başlayabilir ve bellek taşabilir.¦Do not call it inside an interrupt function: a new interrupt can start before the function has ended, and memory can overflow.»
+trap: «Kesmeler zaten kapalıyken çağrılan bir fonksiyonda onları istemeden açar. Kütüphanelerde `ATOMIC_BLOCK(ATOMIC_RESTORESTATE)` daha doğrudur.¦In a function that was called with interrupts off it switches them on by accident. `ATOMIC_BLOCK(ATOMIC_RESTORESTATE)` is better in libraries.»
+see: noInterrupts ATOMIC_BLOCK
+lesson: 04-04-interrupts
+# ISR
+«AVR'de çipin kendi kesmelerinden birine (zamanlayıcı, ADC, seri port...) fonksiyon yazar.¦On AVR, writes the function for one of the interrupts of the chip (timer, ADC, serial port...).»
+use: ISR(vector) { ... }
+param: vector = «kesmenin adı: `TIMER1_COMPA_vect`, `ADC_vect`, `PCINT0_vect`...¦name of the interrupt: `TIMER1_COMPA_vect`, `ADC_vect`, `PCINT0_vect`...»
+code:
+ISR(TIMER1_COMPA_vect) {
+  PINB = _BV(PINB5);
+}
+
+void setup() {
+  pinMode(13, OUTPUT);
+  TCCR1A = 0;
+  TCCR1B = _BV(WGM12) | _BV(CS12) | _BV(CS10);
+  OCR1A = 7812;
+  TCNT1 = 0;
+  TIMSK1 = _BV(OCIE1A);
+}
+
+void loop() {
+}
+:end
+trap: «İçinde `delay` ve `Serial.print` kullanma: kesmeler kapalıdır, `millis()` ilerlemez, bekleme süresi yanlış çıkar.¦Do not use `delay` or `Serial.print` inside: interrupts are off, `millis()` does not go on, and the wait has the wrong length.»
+trap: «`loop` ile paylaştığın değişken `volatile` olsun; bir bayttan büyükse `loop` içinde kesmeleri kapatarak oku.¦Variables shared with `loop` must be `volatile`; when they are larger than one byte, read them in `loop` with interrupts off.»
+trap: «Adı yanlış yazarsan derleyici yalnız uyarır (“misspelled signal handler”). O kesme gelince kart baştan başlar.¦If you misspell the name, the compiler only warns (“misspelled signal handler”). When that interrupt comes, the board starts again.»
+trap: «Çekirdeğin kullandığı vektörler yeniden yazılamaz: `TIMER0_OVF_vect` ve `Serial` kullanıyorsan `USART_RX_vect` (Uno).¦Vectors used by the core cannot be written again: `TIMER0_OVF_vect` and, when you use `Serial`, `USART_RX_vect` (Uno).»
+boards: «Yalnız AVR. ESP32'de `timerBegin` ve `timerAttachInterrupt` vardır.¦AVR only. ESP32 has `timerBegin` and `timerAttachInterrupt`.»
+see: attachInterrupt volatile ATOMIC_BLOCK timerBegin
+lesson: 11-02-avr
+# IRAM_ATTR
+«ESP kartlarında bir fonksiyonu hızlı iç belleğe koyar; ESP8266'nın kesme fonksiyonlarında şarttır.¦On ESP boards, puts a function into fast internal memory; required for interrupt functions on ESP8266.»
+use: void IRAM_ATTR name() { ... }
+code:
+volatile uint32_t count = 0;
+
+void IRAM_ATTR pulse() { count = count + 1; }
+
+void setup() {
+  Serial.begin(115200);
+  pinMode(4, INPUT_PULLUP);
+  attachInterrupt(digitalPinToInterrupt(4), pulse, FALLING);
+}
+
+void loop() {
+  Serial.println(count);
+  delay(1000);
+}
+:end
+trap: «ESP8266'da bu ad olmadan kart `ISR not in IRAM!` yazıp yeniden başlar. ESP32'nin olağan ayarında `attachInterrupt` onsuz da çalışır, yalnız kesme flash belleğe yazılırken bekler.¦Without it an ESP8266 prints `ISR not in IRAM!` and restarts. On ESP32, `attachInterrupt` also works without it by default, but the interrupt waits while flash memory is being written.»
+trap: «Kesme fonksiyonunun çağırdığı fonksiyonlar da bu bellekte olmalıdır.¦Functions called from the interrupt function must be in this memory as well.»
+boards: «ESP32 ve ESP8266. AVR'de yoktur ve gerekmez.¦ESP32 and ESP8266. AVR does not have or need it.»
+see: attachInterrupt volatile
+lesson: 11-03-esp32
+# ATOMIC_BLOCK
+«AVR'de bir bloğu kesmeler kapalıyken çalıştırır ve sonunda eski durumu geri getirir.¦On AVR, runs a block with interrupts off and restores the earlier state at its end.»
+use: ATOMIC_BLOCK(ATOMIC_RESTORESTATE) { ... }
+code:
+#include <util/atomic.h>
+volatile unsigned int ticks = 0;
+
+void setup() {
+  Serial.begin(9600);
+}
+
+void loop() {
+  unsigned int copy;
+  ATOMIC_BLOCK(ATOMIC_RESTORESTATE) {
+    copy = ticks++;
+  }
+  Serial.println(copy);
+  delay(300);
+}
+:end
+trap: «`#include <util/atomic.h>` ister. Blok kısa kalsın; içinde bekleme olmasın.¦It needs `#include <util/atomic.h>`. Keep the block short, without any waiting in it.»
+boards: «Yalnız AVR.¦AVR only.»
+see: noInterrupts interrupts volatile
+lesson: 09-06-race
+# timerBegin
+«ESP32'de belirli aralıklarla fonksiyon çalıştıran bir donanım zamanlayıcısı açar.¦On ESP32, opens a hardware timer that runs a function at fixed intervals.»
+use: hw_timer_t *timer = timerBegin(frequency)
+use: timerAttachInterrupt(timer, function)
+use: timerAlarm(timer, ticks, repeat, count)
+param: frequency = «sayacın hızı, hertz; 1000000 = her adım 1 µs¦speed of the counter in hertz; 1000000 = 1 µs per step»
+param: ticks = «kaç adımda bir çalışacağı¦number of steps between two calls»
+param: repeat = «`true`: tekrar tekrar, `false`: bir kez¦`true`: again and again, `false`: once»
+param: count = «tekrar sayısı; 0 = sınırsız¦number of repeats; 0 = no limit»
+gives: «`timerBegin`: zamanlayıcının göstericisi; boş yoksa `NULL`¦`timerBegin`: a pointer to the timer; `NULL` when none is free»
+code:
+volatile bool tick = false;
+void IRAM_ATTR onTimer() {
+  tick = true;
+}
+void setup() {
+  Serial.begin(115200);
+  hw_timer_t *timer = timerBegin(1000000);
+  timerAttachInterrupt(timer, onTimer);
+  timerAlarm(timer, 500000, true, 0);
+}
+void loop() {
+  if (!tick) return;
+  tick = false;
+  Serial.println("half a second");
+}
+:end
+trap: «Eski örneklerdeki `timerBegin(0, 80, true)` artık derlenmez. Bugünkü çekirdekte tek değer verilir: sayacın hızı.¦`timerBegin(0, 80, true)` from older examples no longer compiles. The present core takes one value: the speed of the counter.»
+boards: «Yalnız ESP32 ailesi.¦ESP32 family only.»
+see: ISR IRAM_ATTR millis()-start
+# wdt_enable
+«AVR'de bekçi zamanlayıcıyı açar: program takılırsa kart kendini yeniden başlatır.¦On AVR, starts the watchdog: when the program hangs, the board restarts itself.»
+use: wdt_enable(time)
+param: time = «`WDTO_15MS`, `WDTO_250MS`, `WDTO_1S`, `WDTO_2S`... Uno'da en çok `WDTO_8S`¦`WDTO_15MS`, `WDTO_250MS`, `WDTO_1S`, `WDTO_2S`... up to `WDTO_8S` on the Uno»
+code:
+#include <avr/wdt.h>
+
+void setup() {
+  MCUSR = 0;
+  wdt_disable();
+  Serial.begin(9600);
+  Serial.println("start");
+  wdt_enable(WDTO_2S);
+}
+
+void loop() {
+  wdt_reset();
+  delay(500);
+}
+:end
+trap: «Süreden uzun bir `delay` kartı yeniden başlatır. `WDTO_2S` ile `delay(3000)` kullanma.¦A `delay` longer than the time restarts the board. Do not use `delay(3000)` with `WDTO_2S`.»
+trap: «Bekçi yeniden başlamadan sonra da 15 ms ile açık kalır. Eski önyükleyicili (57600 baud) Nano bunu kapatmaz ve hiç açılamayabilir.¦The watchdog stays on after the restart, with 15 ms. A Nano with the old bootloader (57600 baud) does not switch it off and may never start again.»
+boards: «AVR: `#include <avr/wdt.h>`. ESP32'de `enableLoopWDT`, ESP8266'da `ESP.wdtEnable`, Pico'da `rp2040.wdt_begin` vardır.¦AVR: `#include <avr/wdt.h>`. ESP32 has `enableLoopWDT`, ESP8266 `ESP.wdtEnable`, Pico `rp2040.wdt_begin`.»
+see: wdt_reset wdt_disable enableLoopWDT ESP.wdtFeed
+lesson: 12-07-watchdog
+# wdt_reset
+«AVR'de bekçi zamanlayıcının süresini baştan başlatır: “program hâlâ çalışıyor”.¦On AVR, starts the time of the watchdog again: “the program is still alive”.»
+use: wdt_reset()
+code:
+#include <avr/wdt.h>
+
+void setup() {
+  Serial.begin(9600);
+  wdt_enable(WDTO_1S);
+}
+
+void loop() {
+  wdt_reset();
+  Serial.println("alive");
+  delay(300);
+}
+:end
+trap: «Kesme fonksiyonuna koyma: `loop` takılsa bile kesme çalışır ve bekçi hatayı fark etmez. Yeri `loop` içinde tek bir satırdır.¦Do not put it into an interrupt function: the interrupt goes on even when `loop` hangs, and the watchdog never notices. Its place is one line in `loop`.»
+see: wdt_enable wdt_disable
+lesson: 12-07-watchdog
+# wdt_disable
+«AVR'de bekçi zamanlayıcıyı kapatır.¦On AVR, switches the watchdog off.»
+use: wdt_disable()
+code:
+#include <avr/wdt.h>
+
+void setup() {
+  Serial.begin(9600);
+  wdt_enable(WDTO_250MS);
+  delay(100);
+  wdt_disable();
+  delay(1000);
+  Serial.println("no restart");  // no restart
+}
+
+void loop() {
+}
+:end
+trap: «Bekçi yüzünden yeniden başlayan bir çipte önce `MCUSR = 0;` yaz; yoksa bekçi kapanmaz ve kart durmadan yeniden başlar. Uno'nun önyükleyicisi bunu senin yerine yapar, başka kartlarda güvenme.¦On a chip that was restarted by the watchdog, write `MCUSR = 0;` first; otherwise it stays on and the board restarts again and again. The bootloader of the Uno does this for you, but do not rely on it on other boards.»
+trap: «Bekçiyle yeniden başlayan kartta `setup`'ın ilk satırı olsun; yoksa 15 ms sonra kart yine başa döner.¦Make it the first line of `setup` when a watchdog may have restarted the board; otherwise it starts again after 15 ms.»
+see: wdt_enable wdt_reset
+# enableLoopWDT
+«ESP32'de `loop` 5 saniyeden uzun takılırsa kartın yeniden başlamasını sağlar.¦On ESP32, makes the board restart when `loop` hangs for more than 5 seconds.»
+use: enableLoopWDT()
+use: feedLoopWDT()
+use: disableLoopWDT()
+code:
+void setup() {
+  Serial.begin(115200);
+  enableLoopWDT();
+}
+
+void loop() {
+  Serial.println("alive");
+  for (int i = 0; i < 8; i++) {
+    delay(1000);
+    feedLoopWDT();
+  }
+}
+:end
+trap: «Açılmazsa `loop` izlenmez: sonsuz döngüye giren program öylece durur.¦Without it nobody watches `loop`: a program in an endless loop just stands still.»
+trap: «Süre her `loop` turunda kendiliğinden yenilenir. Tek bir tur 5 saniyeyi geçiyorsa arada `feedLoopWDT()` çağır.¦The time starts again with every turn of `loop`. If one turn takes more than 5 seconds, call `feedLoopWDT()` in between.»
+boards: «Yalnız ESP32 ailesi.¦ESP32 family only.»
+see: wdt_enable ESP.wdtFeed ESP.restart
+# ESP.wdtFeed
+«ESP8266'da bekçi zamanlayıcının süresini baştan başlatır.¦On ESP8266, starts the time of the watchdog again.»
+use: ESP.wdtFeed()
+code:
+void setup() {
+  Serial.begin(115200);
+  float sum = 0;
+  for (long i = 1; i < 300000; i++) {
+    sum += 1.0 / i;
+    if (i % 1000 == 0) ESP.wdtFeed();
+  }
+  Serial.println(sum);
+}
+
+void loop() {
+}
+:end
+trap: «Yalnız bekçiyi susturur, WiFi'ye zaman vermez. Uzun döngüde `yield()` ya da `delay(0)` daha iyidir; ikisini de yapar.¦It only calms the watchdog and gives no time to the WiFi. `yield()` or `delay(0)` is better in a long loop; it does both.»
+trap: «ESP8266'da bekçi hep açıktır: `while (!ready) {}` gibi boş bir döngü kartı yeniden başlatır.¦The watchdog of an ESP8266 is always on: an empty loop such as `while (!ready) {}` restarts the board.»
+boards: «Yalnız ESP8266.¦ESP8266 only.»
+see: yield wdt_enable enableLoopWDT

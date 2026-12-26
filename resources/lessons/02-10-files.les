@@ -1,0 +1,266 @@
+track: language
+title: «Programı dosyalara bölmek¦Splitting a program into files»
+goal: «Büyüyen bir programı .h ve .cpp dosyalarına ayırabilir ve bağlayıcı hatalarının ne dediğini anlayabilirsin.¦You can divide a growing program into .h and .cpp files and understand what linker errors say.»
+minutes: 15
+words: «Bildirim¦Declaration» = «“Böyle bir fonksiyon var” demek: içi yazılmaz¦Saying “there is such a function”, without its inside»; «Tanım¦Definition» = «Fonksiyonun içini yazmak¦Writing the inside of the function»; «.h dosyası¦.h file» = «Bildirimlerin listesi: menü gibi¦The list of declarations, like a menu»; #include = «O dosyanın yazısını buraya yapıştır¦Paste the text of that file here»
+---
+«Defterin tek sayfası dolunca ne yaparsın? Her derse ayrı bölüm açarsın. Program da büyür: 50 satır tek dosyada rahattır, 2000 satır değil. O zaman her işi kendi dosyasına koyarsın.¦What do you do when one page of your notebook is full? You open a section for every subject. Programs grow too: 50 lines are comfortable in one file, 2000 are not. Then every job gets a file of its own.»
+
+«Bir lokanta düşün. **Menüde** yemeklerin adı yazar, tarifi değil. Tarif **mutfaktadır**. Masadaki müşteri yalnız menüye bakar ve ısmarlar.¦Think of a restaurant. The **menu** lists the names of the dishes, not the recipes. The recipes are in the **kitchen**. The guest at the table looks only at the menu and orders.»
+
+:::svg
+<svg viewBox="0 0 760 226">
+<g fill="var(--side)" stroke-width="2.5"><rect x="20" y="48" width="200" height="120" rx="12" stroke="var(--live)"/><rect x="280" y="48" width="200" height="120" rx="12" stroke="var(--good)"/><rect x="540" y="48" width="200" height="120" rx="12" stroke="var(--accent)"/></g>
+<g font-size="16" font-weight="600" text-anchor="middle" fill="var(--ink)"><text x="120" y="34">«masa¦table»: «proje¦project».ino</text><text x="380" y="34">«menü¦menu»: «lamba¦lamp».h</text><text x="640" y="34">«mutfak¦kitchen»: «lamba¦lamp».cpp</text></g>
+<g font-family="Consolas, monospace" font-size="14" fill="var(--ink)"><text x="36" y="88">#include "«lamba¦lamp».h"</text><text x="36" y="126">«kirp(3);¦blink(3);»</text><text x="296" y="106">void «kirp¦blink»(int);</text><text x="556" y="82">#include "«lamba¦lamp».h"</text><text x="556" y="112">void «kirp¦blink»(int n) {</text><text x="572" y="132">...</text><text x="556" y="152">}</text></g>
+<g stroke="var(--dim)" stroke-width="2.5" fill="none"><path d="M224 90H272M264 83l8 7-8 7"/><path d="M536 90H488M496 83l-8 7 8 7"/></g>
+<g font-size="14" fill="var(--dim)" text-anchor="middle"><text x="120" y="194">«ısmarlar¦orders»</text><text x="380" y="194">«ne var?¦what is there?»</text><text x="640" y="194">«nasıl yapılır?¦how is it made?»</text></g>
+</svg>
+:::
+
+- «**lamba.h** (menü): yalnız **bildirimler**. Fonksiyonun adı, girenleri, sonu `;`¦**lamp.h** (menu): only **declarations**. The name of the function, what goes in, and a `;`»
+- «**lamba.cpp** (mutfak): **tanımlar**. İşin nasıl yapıldığı.¦**lamp.cpp** (kitchen): **definitions**. How the job is done.»
+- «**proje.ino** (masa): `setup` ve `loop`. Yalnız menüyü tanır.¦**project.ino** (table): `setup` and `loop`. It knows only the menu.»
+
+## «Bildirim yeter mi? Dene¦Is a declaration enough? Try it»
+«Derleyici dosyayı yukarıdan aşağı okur ve hiç duymadığı bir adı kabul etmez. Bildirim ona “bu ad var, gerisini sonra bulursun” der. Aşağıda üç dosya, görebilesin diye alt alta duruyor.¦The compiler reads a file from top to bottom and does not accept a name it has never heard of. A declaration tells it “this name exists, you will find the rest later”. Below, the three files stand one under the other so that you can see them.»
+
+:::run
+// ---- «lamba¦lamp».h ----
+void «kirp¦blink»(int «kez¦times»);              // «bildirim: yalnız ad¦declaration: only the name»
+
+// ---- «proje¦project».ino ----
+void setup() {
+  pinMode(13, OUTPUT);
+}
+
+void loop() {
+  «kirp¦blink»(3);                        // «içini henüz görmedi, ama tanıyor¦has not seen the inside, but knows it»
+  delay(800);
+}
+
+// ---- «lamba¦lamp».cpp ----
+void «kirp¦blink»(int «kez¦times») {             // «tanım: işin kendisi¦definition: the job itself»
+  for (int i = 0; i < «kez¦times»; i++) {
+    digitalWrite(13, HIGH);
+    delay(120);
+    digitalWrite(13, LOW);
+    delay(120);
+  }
+}
+:::
+
+## «Gerçek projede¦In a real project»
+«Dosya listesindeki **Yeni dosya** düğmesiyle projene `lamp.h` ve `lamp.cpp` dosyalarını ekle. Dosyaların içi şöyle olur:¦Add the files `lamp.h` and `lamp.cpp` to your project with the **New file** button of the file list. They look like this:»
+
+```
+// lamp.h
+#pragma once              // paste me only once per file
+#include <Arduino.h>
+void blink(int times);
+
+// lamp.cpp
+#include "lamp.h"
+void blink(int times) {
+  // ...
+}
+
+// project.ino
+#include "lamp.h"
+void setup() { pinMode(13, OUTPUT); }
+void loop()  { blink(3); delay(800); }
+```
+
+- «`#include "lamp.h"`: tırnak “benim dosyam”, `<Arduino.h>`: sivri parantez “kitaplığın dosyası” demektir.¦`#include "lamp.h"`: quotation marks mean “my own file”; `<Arduino.h>`: angle brackets mean “a file of a library”.»
+- «`#pragma once`: menü aynı masaya iki kez konmasın diye.¦`#pragma once`: so that the menu is not put on the same table twice.»
+- «`.cpp` dosyasında `digitalWrite` kullanmak için `Arduino.h` gerekir; `.ino` dosyasına bu satır kendiliğinden eklenir.¦A `.cpp` file needs `Arduino.h` to use `digitalWrite`; in an `.ino` file that line is added for you.»
+
+## «Nereden bölmeli? Dört adım¦Where to cut? Four steps»
+1. «Tek bir işi olan fonksiyonları bul: lambayla ilgili her şey, düğmeyle ilgili her şey.¦Find the functions that share one job: everything about the lamp, everything about the button.»
+2. «O işin adıyla iki dosya aç: `lamp.h` ve `lamp.cpp`.¦Open two files named after that job: `lamp.h` and `lamp.cpp`.»
+3. «Fonksiyonların **içini** `lamp.cpp`'ye taşı, ilk satırlarını sonuna `;` koyarak `lamp.h`'a yaz.¦Move the **insides** of the functions into `lamp.cpp`; write their first lines, each ending with `;`, into `lamp.h`.»
+4. «İki yere de `#include "lamp.h"` yaz: kullanan dosyaya ve `lamp.cpp`'nin kendisine.¦Write `#include "lamp.h"` in both places: in the file that uses it and in `lamp.cpp` itself.»
+
+«Her adımdan sonra derle. Hata çıkarsa son yaptığın adımdadır.¦Build after every step. If an error appears, it is in the step you have just done.»
+
+:::task
+«Üstteki programda bildirim satırını sil ve çalıştır. Burada **yine** çalışır, çünkü `.ino` dosyaları için bildirimleri araç kendi ekler. Sonra “Proje olarak aç” ile kodu gerçekten üç dosyaya böl. Çalışınca `proje.ino`'daki `#include` satırını sil: derleyici şimdi ne diyor?¦Delete the declaration line in the program above and run it. It **still** works here, because for `.ino` files the tool adds the declarations itself. Then choose “Open as a project” and really split the code into three files. When it works, delete the `#include` line in `project.ino`: what does the compiler say now?»
+:::
+
+## «Sık yapılan hatalar¦Common mistakes»
+| «Derleyici ne diyor?¦What does the compiler say?» | «Neden¦Cause» | «Çare¦Cure» |
+|---|
+| lampp.h: No such file or directory | «adı yanlış yazılmış ya da dosya projede değil¦the name is misspelt, or the file is not in the project» | «dosya listesindeki adı aynen yaz¦write the name exactly as in the file list» |
+| 'digitalWrite' was not declared in this scope | «`.cpp` dosyasında `Arduino.h` yok¦there is no `Arduino.h` in the `.cpp` file» | `#include <Arduino.h>` |
+| multiple definition of `blink(int)' | «`#include "lamp.cpp"` yazılmış; tarif iki mutfağa birden girmiş¦`#include "lamp.cpp"` was written; the recipe got into two kitchens» | «yalnız `.h` dosyasını içer¦include only the `.h` file» |
+| undefined reference to `blink(int)' | «`.cpp`'deki ad `.h`'dakiyle aynı değil: `blonk`¦the name in the `.cpp` is not the one in the `.h`: `blonk`» | «ikisini yan yana koy, harf harf karşılaştır¦put both side by side and compare letter by letter» |
+
+:::quiz «“undefined reference to blink(int)” hatası ne demektir?¦What does the error “undefined reference to blink(int)” mean?»
+- [ ] «Menüde (.h) o yemek yok.¦The dish is not on the menu (.h).» => «O zaman derleyici daha önce “was not declared in this scope” derdi.¦Then the compiler would have said earlier “was not declared in this scope”.»
+- [x] «Menüde var, ama hiçbir mutfakta tarifi yok.¦It is on the menu, but no kitchen has the recipe.» => «Evet. Bildirim var, tanım bulunamadı: .cpp dosyası projede değil ya da adı, parametreleri tutmuyor.¦Yes. There is a declaration but no definition: the .cpp file is not in the project, or its name or parameters do not match.»
+- [ ] «İki mutfakta birden tarifi var.¦Two kitchens have the recipe.» => «O hata “multiple definition” diye yazılır.¦That error reads “multiple definition”.»
+:::
+
+:::quiz «Değişkeni lamp.h içine int sayac = 0; diye yazdın ve iki .cpp dosyası lamp.h'ı kullanıyor. Ne olur?¦You wrote int count = 0; into lamp.h, and two .cpp files include lamp.h. What happens?»
+- [ ] «İkisi aynı kutuyu paylaşır.¦Both share the same box.» => «`#include` yazıyı kopyalar; her .cpp kendi kutusunu yapmaya kalkar.¦`#include` copies the text; each .cpp tries to make its own box.»
+- [x] «Bağlayıcı “multiple definition” der.¦The linker says “multiple definition”.» => «Doğru. .h dosyasına `extern int sayac;`, tek bir .cpp dosyasına `int sayac = 0;` yazılır.¦Right. Write `extern int count;` in the .h file and `int count = 0;` in exactly one .cpp file.»
+- [ ] «#pragma once bunu önler.¦#pragma once prevents it.» => «O yalnız **aynı** dosyaya iki kez yapıştırmayı önler. Burada iki ayrı .cpp var.¦That only prevents pasting twice into the **same** file. Here there are two separate .cpp files.»
+:::
+
+## «Kısaca¦In short»
+- «`.h` menüdür: ne var? `.cpp` mutfaktır: nasıl yapılır?¦The `.h` is the menu: what is there? The `.cpp` is the kitchen: how is it made?»
+- «`#include`, o dosyanın yazısını tam buraya yapıştırır.¦`#include` pastes the text of that file right here.»
+- «Her tarif tek bir mutfakta durur.¦Every recipe stays in exactly one kitchen.»
+- «İşe göre böl, satır sayısına göre değil.¦Cut by job, not by number of lines.»
+
+:::deep «Derleme birimi, bağlayıcı ve tek tanım kuralı (ODR)¦Translation unit, linker and the one-definition rule (ODR)»
+«Her `.cpp`, içine yapıştırılan bütün `.h` dosyalarıyla birlikte bir **derleme birimidir**. Derleyici birimleri tek tek, birbirinden habersiz çevirir; adları **bağlayıcı** eşler.¦Every `.cpp`, together with all the `.h` files pasted into it, is one **translation unit**. The compiler translates the units one by one, and none knows of the others; the **linker** matches the names.»
+
+:::svg
+<svg viewBox="0 0 760 214">
+<g fill="var(--side)" stroke="var(--line)" stroke-width="2"><rect x="15" y="30" width="150" height="48" rx="8"/><rect x="15" y="126" width="150" height="48" rx="8"/><rect x="272" y="30" width="110" height="48" rx="8"/><rect x="272" y="126" width="110" height="48" rx="8"/></g><rect x="478" y="78" width="120" height="48" rx="8" fill="var(--on)" stroke="var(--accent)" stroke-width="2.5"/><rect x="668" y="78" width="78" height="48" rx="8" fill="var(--side)" stroke="var(--good)" stroke-width="2.5"/>
+<g fill="var(--ink)" font-size="14" text-anchor="middle"><text x="90" y="59">project + lamp.h</text><text x="90" y="155">lamp.cpp + lamp.h</text><text x="327" y="59">project.o</text><text x="327" y="155">lamp.o</text><text x="538" y="107">«bağlayıcı¦linker»</text><text x="707" y="107">.elf</text></g>
+<g stroke="var(--dim)" stroke-width="2.5" fill="none"><path d="M169 54H264M256 47l8 7-8 7"/><path d="M169 150H264M256 143l8 7-8 7"/><path d="M386 54L470 94M459 93l11 1-5-10"/><path d="M386 150L470 110M465 120l5-10-11 1"/><path d="M602 102H660M652 95l8 7-8 7"/></g>
+<g fill="var(--dim)" font-size="13" text-anchor="middle"><text x="216" y="44">«derle¦compile»</text><text x="216" y="140">«derle¦compile»</text><text x="327" y="98">«blink: eksik¦blink: missing»</text><text x="327" y="194">«blink: burada¦blink: here»</text></g>
+</svg>
+:::
+
+«`.ino` dosyaları için önce bir hazırlık yapılır: hepsi (önce klasörle aynı adı taşıyan, sonra abece sırasıyla) uç uca eklenir, `#include <Arduino.h>` konur, eksik bildirimler üretilir. Yani bütün `.ino` sekmeleri **tek** derleme birimidir; `.cpp` dosyaları ayrıdır.¦`.ino` files are prepared first: they are joined end to end (the one named like the folder first, then in alphabetical order), `#include <Arduino.h>` is added, and missing declarations are generated. So all `.ino` tabs form **one** translation unit, while `.cpp` files are separate.»
+
+| «İleti¦Message» | «Kim söyler?¦Who says it?» | «Neden¦Cause» |
+|---|
+| was not declared in this scope | «derleyici¦compiler» | «bildirim yok¦no declaration» |
+| redefinition of … | «derleyici¦compiler» | «aynı birimde iki tanım: koruma (`#pragma once`) unutulmuş¦two definitions in one unit: the guard (`#pragma once`) is missing» |
+| undefined reference to … | «bağlayıcı¦linker» | «tanım hiçbir birimde yok¦no unit has the definition» |
+| multiple definition of … | «bağlayıcı¦linker» | «iki birimde de tanım var¦two units have the definition» |
+
+«**Tek tanım kuralı** ([basic.def.odr]): sıradan bir fonksiyonun ve değişkenin bütün programda tek tanımı olur. Sınıf, şablon ve `inline` fonksiyon her birimde bulunabilir, ama hepsinde **aynı** olmak zorundadır. Bozulursa standart derleyicinin haber vermesini istemez (“no diagnostic required”). Denenmiş örnek:¦The **one-definition rule** ([basic.def.odr]): an ordinary function or variable has exactly one definition in the whole program. Classes, templates and `inline` functions may appear in every unit but must be **identical** everywhere. If they are not, the standard does not require the compiler to tell you (“no diagnostic required”). A tested example:»
+
+```
+// packet.h                       unit 1 has  #define BIG  before the include, unit 2 has not
+struct Packet {
+  char id;
+#ifdef BIG
+  long value;                     // unit 1: sizeof(Packet) is 5 on an Uno
+#else
+  int value;                      // unit 2: sizeof(Packet) is 3
+#endif
+};
+inline int size() { return sizeof(Packet); }
+```
+
+«Program oluştu ve 2. birim de `size()` için 5 aldı: bağlayıcı iki kopyadan birini seçmişti. Uyarı (`-Wodr`) yalnız AVR paketinin de kullandığı `-flto` sayesinde çıktı. Ders: bir başlığın anlamını değiştiren `#define`'ı dosyaya değil, **bütün projenin** derleme bayraklarına yaz.¦The program was built, and unit 2 got 5 from `size()` too: the linker had picked one of the two copies. The warning (`-Wodr`) appeared only thanks to `-flto`, which the AVR package uses. The lesson: a `#define` that changes the meaning of a header belongs into the build flags of the **whole project**, not into one file.»
+:::end
+
+:::deep «Önişlemci: metin makası¦The preprocessor: scissors and glue for text»
+«`#` ile başlayan satırlar deyim değil, **önişlemciye** verilen emirlerdir. Önişlemci asıl çeviriden **önce** metni keser, yapıştırır, değiştirir. Tür ve kapsam bilmez:¦Lines that start with `#` are not statements but orders to the **preprocessor**. It cuts, pastes and replaces text **before** the real translation, and knows nothing of types or scopes:»
+
+```
+#define SQUARE(x) x * x
+SQUARE(1 + 2)              // becomes 1 + 2 * 1 + 2 = 5, not 9
+#define SQUARE2(x) ((x) * (x))
+SQUARE2(i++)               // i++ stands there twice: undefined behaviour
+
+constexpr int square(int x) { return x * x; }   // no trap at all
+```
+
+«Önişlemcinin yerinde olduğu üç iş: başlık koruması, karta göre kod seçmek ve derleme bayrağıyla açılan hata ayıklama satırları.¦Three jobs where the preprocessor is right: header guards, choosing code for a board, and debugging lines switched on by a build flag.»
+
+```
+#if defined(__AVR_ATmega328P__)
+  // code for the Uno
+#elif defined(ARDUINO_ARCH_ESP32)
+  // code for the ESP32
+#else
+  #error "This board is not supported"
+#endif
+```
+
+- «**Başlık kendi başına yeterli olsun** (SF.11): ihtiyacı olanı kendi içersin; yoksa `#include` sırası önem kazanır. Sınaması kolaydır: `.cpp` dosyasının **ilk** satırına kendi başlığını yaz.¦**A header should be self-contained** (SF.11): it includes what it needs, or else the order of the `#include` lines starts to matter. It is easy to test: put its own header in the **first** line of the `.cpp` file.»
+- «**Başlığa sıradan fonksiyon tanımı koyma** (SF.2); kısa olması gerekiyorsa `inline` yap.¦**Put no ordinary function definitions into a header** (SF.2); if it must be there because it is short, make it `inline`.»
+- «**Halka oluşturma** (SF.9): a.h b.h'ı, b.h a.h'ı içerirse koruma birini boş bırakır. Çözüm ileri bildirimdir: `class Motor;` yalnız işaretçi ya da referans gerekiyorsa yeter.¦**Make no circles** (SF.9): if a.h includes b.h and b.h includes a.h, the guard leaves one of them empty. The cure is a forward declaration: `class Motor;` is enough where only a pointer or reference is needed.»
+- «**Bölme ölçütü** satır sayısı değil, değişme nedenidir: algılayıcı değişince yalnız `sensor.cpp` değişmelidir.¦**What to split by** is not the number of lines but the reason for change: when the sensor changes, only `sensor.cpp` should change.»
+:::end
+
+:::deep «Baştan sona: dört satırdan .hex dosyasına¦From start to end: from four lines to a .hex file»
+«Yukarıdaki üç dosyalı projeyi adım adım elle derledik (avr-gcc 7.3; parçalar ayrı görünsün diye bağlama eniyilemesi `-flto` kapalı):¦We built the project of three files above by hand, step by step (avr-gcc 7.3; link-time optimisation `-flto` is off so that the parts stay visible):»
+
+:::svg
+<svg viewBox="0 0 760 292">
+<g stroke-width="2"><g fill="var(--side)" stroke="var(--line)"><rect x="16" y="30" width="136" height="58" rx="8"/><rect x="214" y="30" width="136" height="58" rx="8"/><rect x="412" y="30" width="136" height="58" rx="8"/><rect x="16" y="124" width="136" height="58" rx="8"/><rect x="412" y="124" width="136" height="58" rx="8"/><rect x="412" y="218" width="136" height="58" rx="8"/></g><rect x="610" y="124" width="136" height="58" rx="8" fill="var(--on)" stroke="var(--accent)" stroke-width="2.5"/><rect x="610" y="218" width="136" height="58" rx="8" fill="var(--on)" stroke="var(--good)" stroke-width="2.5"/></g>
+<g fill="var(--ink)" font-size="14" font-weight="600" text-anchor="middle"><text x="84" y="55">project.cpp</text><text x="282" y="55">«yapıştırılmış¦pasted»</text><text x="480" y="55">project.o</text><text x="84" y="149">lamp.cpp</text><text x="480" y="149">lamp.o</text><text x="480" y="243">core.a</text><text x="678" y="149">.elf</text><text x="678" y="243">.hex</text></g>
+<g fill="var(--dim)" font-size="13" text-anchor="middle"><text x="84" y="75">«4 satır¦4 lines»</text><text x="282" y="75">«2139 satır¦2139 lines»</text><text x="480" y="75">«28 bayt kod¦28 bytes of code»</text><text x="84" y="169">«9 satır¦9 lines»</text><text x="480" y="169">«74 bayt kod¦74 bytes of code»</text><text x="480" y="263">«13 732 bayt¦13,732 bytes»</text><text x="678" y="169">«1112 bayt kod¦1112 bytes of code»</text><text x="678" y="263">«karta giden metin¦text for the board»</text></g>
+<g stroke="var(--dim)" stroke-width="2.5" fill="none"><path d="M158 59H206M198 52l8 7-8 7"/><path d="M356 59H404M396 52l8 7-8 7"/><path d="M158 153H404M396 146l8 7-8 7"/><path d="M554 66L624 116M621 105l3 11-11-1"/><path d="M554 153H602M594 146l8 7-8 7"/><path d="M554 240L624 190M613 191l11-1-3 11"/><path d="M678 186V210M671 203l7 7 7-7"/></g>
+<g fill="var(--accent)" font-size="13" text-anchor="middle"><text x="182" y="24">«önişlemci¦preprocessor»</text><text x="380" y="24">«derleyici¦compiler»</text><text x="281" y="144">«önişlemci + derleyici¦preprocessor + compiler»</text><text x="648" y="76">«bağlayıcı¦linker»</text></g>
+</svg>
+:::
+
+- «**Yapıştırma büyüktür:** `Arduino.h` ve onun içerdikleri 4 satırı 2139 satıra (76 KB) çıkarır. Derleyici her birimde hepsini baştan okur; makine koduna yalnız 28 bayt kalır.¦**Pasting is big:** `Arduino.h` and what it includes turn 4 lines into 2139 (76 KB). The compiler reads all of it again for every unit; only 28 bytes of machine code remain.»
+- «**`.o` dosyası eksik bir listedir.** `avr-nm project.o` şunu yazar: `T setup`, `T loop` (burada) ve `U blink(int)`, `U pinMode`, `U delay` (eksik). Bağlayıcının işi her `U`'ya bir `T` bulmaktır.¦**An `.o` file is an incomplete list.** `avr-nm project.o` prints `T setup`, `T loop` (here) and `U blink(int)`, `U pinMode`, `U delay` (missing). The job of the linker is to find a `T` for every `U`.»
+- «**Kitaplıktan yalnız gereken alınır.** core.a'da 13 732 bayt kod vardır; programa giren, başlangıç kodu ve iki lamba fonksiyonuyla birlikte toplam 1112 bayttır.¦**Only what is needed is taken from the library.** core.a holds 13,732 bytes of code; the finished program, with the start-up code and both lamp parts, has 1112 bytes in total.»
+- «**Yalnız değişen yeniden derlenir.** Derleyici her birim için kullandığı başlıkları bir `.d` dosyasına yazar (`-MMD`). Aynı projeyi hiç dokunmadan ikinci kez derlettik: 0 dosya derlendi. `lamp.cpp` değişince 1, `lamp.h` değişince onu içeren 2 dosya derlenir. Çok değişen şeyi çok içerilen başlığa koymamanın nedeni budur.¦**Only what changed is built again.** For every unit the compiler writes the headers it used into a `.d` file (`-MMD`). We built the same project a second time without touching it: 0 files were compiled. A change in `lamp.cpp` compiles 1 file, a change in `lamp.h` the 2 files that include it. That is the reason not to put things that change often into a header that many files include.»
+:::end
+
+:::deep «Kapalı kutu: kendi durumunu saklayan modül¦A closed box: a module that keeps its own state»
+«Bir kapı sayacı yazalım. Dışarısı üç şey bilsin: başlat, güncelle, kaç kez açıldı? Pin numarası ve son durum **mutfağın sırrıdır**; başlığa hiç yazılmaz.¦Let us write a door counter. The outside knows three things: start, update, how often was it opened? The pin number and the last state are **secrets of the kitchen** and never appear in the header.»
+
+```
+// door.h
+#pragma once
+void doorBegin(int pin);
+void doorUpdate();
+int  doorOpenings();
+
+// door.cpp
+#include "door.h"
+#include <Arduino.h>
+static int pin;                    // static at file level: this file only
+static int openings = 0;
+static bool before = HIGH;
+
+void doorBegin(int p) { pin = p; pinMode(pin, INPUT_PULLUP); before = digitalRead(pin); }
+int  doorOpenings()   { return openings; }
+void doorUpdate() {
+  bool now = digitalRead(pin);
+  if (before == LOW && now == HIGH) openings++;     // the contact has just opened
+  before = now;
+}
+```
+
+- «**Neden `openings`'i `extern` yapmadık?** O zaman her dosya onu değiştirebilirdi. `doorOpenings()` yalnız okutur. İki dosyada da `before` adında gizli bir kutu olabilir; `static` oldukları için çakışmazlar ([bağlama](lesson:02-06-scope)).¦**Why is `openings` not `extern`?** Then every file could change it. `doorOpenings()` only lets others read. Another file may have a hidden box called `before` too; because they are `static`, they do not collide ([linkage](lesson:02-06-scope)).»
+- «**Modül mü, sınıf mı?** Kartta tek kapı varsa bu biçim yeter. İkinci kapı gelirse gizli kutulardan ikişer tane gerekir; o zaman [sınıf](lesson:02-09-class) yaz.¦**A module or a class?** If the board has one door, this is enough. With a second door every hidden box is needed twice; then write a [class](lesson:02-09-class).»
+- «**`#pragma once` mı, `#ifndef` mi?** `#pragma once` standartta yoktur, ama GCC ve Clang tanır. Standart yol, başlığı `#ifndef LAMP_H`, `#define LAMP_H`, `#endif` arasına almaktır; orada da aynı adı iki başlıkta kullanmamaya dikkat edilir.¦**`#pragma once` or `#ifndef`?** `#pragma once` is not in the standard, but GCC and Clang know it. The standard way wraps the header in `#ifndef LAMP_H`, `#define LAMP_H`, `#endif`; there you must take care not to use the same name in two headers.»
+:::end
+
+:::deep «Alıştırmalar ve yanıtları¦Exercises and answers»
+«**Orta.** `a.cpp` ile `b.cpp` `ortak.h`'ı, `ortak.h` da `tipler.h`'ı içeriyor. `c.cpp` hiçbirini içermiyor. (1) `tipler.h`, (2) `b.cpp`, (3) `ortak.h` değişirse hangi dosyalar yeniden derlenir? Bağlayıcı kaç kez çalışır?¦**Middle.** `a.cpp` and `b.cpp` include `common.h`, and `common.h` includes `types.h`. `c.cpp` includes neither. Which files are compiled again after a change in (1) `types.h`, (2) `b.cpp`, (3) `common.h`? How often does the linker run?»
+
+«**Yanıt.** (1) a ve b, çünkü yapıştırma zincirleme gider. (2) yalnız b. (3) a ve b. c hiç derlenmez. Bağlayıcı her durumda bir kez çalışır; bir `.o` değişse de sonuç dosyası yeniden kurulur.¦**Answer.** (1) a and b, because pasting goes along the chain. (2) only b. (3) a and b. c is never compiled. The linker runs once in every case; even if only one `.o` changed, the result is put together again.»
+
+«**Zor.** Bir arkadaşın “multiple definition” hatasını şöyle “düzeltti”: `count.h` içindeki `int count = 0;` satırını `static int count = 0;` yaptı. Hata gitti. `count.cpp`'deki `step()` sayacı artırıyor, ama `project.ino` onu yazdırınca hep 0 görüyor. Neden? Doğrusu nedir?¦**Hard.** A friend “repaired” the error “multiple definition” like this: in `count.h` he turned `int count = 0;` into `static int count = 0;`. The error is gone. `step()` in `count.cpp` increases the counter, but when `project.ino` prints it, it always sees 0. Why? What is right?»
+
+«**Yanıt.** `static`, “bu dosyaya özel” demektir; başlık iki dosyaya yapıştırılınca **iki ayrı** `count` oluşur. `step()` kendi kopyasını artırır, `project.ino` öbürünü yazdırır. Denendi: iki `step()` sonrası çıktı 0. Bu, hatadan kötüdür, çünkü artık kimse uyarmaz. Doğrusu:¦**Answer.** `static` means “private to this file”; pasted into two files, the header makes **two separate** `count`s. `step()` increases its own copy, and `project.ino` prints the other. Tried: after two `step()` the output was 0. That is worse than the error, because now nobody warns you. The right way:»
+
+```
+// count.h
+extern int count;            // the box exists somewhere
+// count.cpp
+int count = 0;               // here it is, exactly once
+
+// C++17 and newer (ESP32, RP2040, STM32 packages), in count.h alone:
+inline int count = 0;        // one box, although many files paste it
+```
+
+«Uno paketi C++11 kullanır ve `inline` değişken için uyarı verir (“only available with -std=c++1z”). Daha iyisi, sayacı hiç paylaşmamaktır: yukarıdaki kapı modülü gibi bir fonksiyonla okut.¦The Uno package uses C++11 and warns about an `inline` variable (“only available with -std=c++1z”). Better still, do not share the counter at all: let others read it through a function, like the door module above.»
+:::end
+
+:::sources
+- ISO C++, *Working Draft*, [lex.phases], [lex.separate], «çeviri evreleri, derleme birimi¦phases of translation, translation units» <https://eel.is/c++draft/lex.phases>
+- ISO C++, *Working Draft*, [basic.def.odr], «tek tanım kuralı¦one-definition rule» <https://eel.is/c++draft/basic.def.odr>
+- ISO C++, *Working Draft*, [cpp.include] <https://eel.is/c++draft/cpp.include>
+- Arduino, *Arduino CLI*, “Sketch build process”, «.ino dosyalarının hazırlanması¦preparation of .ino files» <https://arduino.github.io/arduino-cli/1.6/sketch-build-process/>
+- GCC, *The C Preprocessor 7.3*, 2.4 “Once-Only Headers” <https://gcc.gnu.org/onlinedocs/gcc-7.3.0/cpp/Once-Only-Headers.html>
+- GCC, *The C Preprocessor 7.3*, 2.5 “Alternatives to Wrapper #ifndef”, #pragma once <https://gcc.gnu.org/onlinedocs/gcc-7.3.0/cpp/Alternatives-to-Wrapper-_0023ifndef.html>
+- Arduino, *ArduinoCore-avr 1.8.8*, platform.txt, -std=gnu++11, -MMD <https://github.com/arduino/ArduinoCore-avr/blob/master/platform.txt>
+- B. Stroustrup, H. Sutter (ed.), *C++ Core Guidelines*, SF.2, SF.8, SF.9, SF.11 <https://isocpp.github.io/CppCoreGuidelines/CppCoreGuidelines>
+:::

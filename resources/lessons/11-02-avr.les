@@ -1,0 +1,286 @@
+track: families
+title: «AVR ailesi: küçük ve öngörülebilir¦The AVR family: small and predictable»
+goal: «8 bitlik bir çipin büyük sayılarla nasıl çalıştığını ve AVR'nin hangi işte güçlü olduğunu anlatırsın.¦You can explain how an 8-bit chip handles big numbers and where an AVR is strong.»
+minutes: 12
+words: «8 bit¦8-bit» = «Çipin bir adımda işleyebildiği sayı boyu: 0–255¦The size of number the chip handles in one step: 0–255»; «Saat darbesi¦Clock cycle» = «Çipin kalp atışı; Uno'da saniyede 16 milyon¦The heartbeat of the chip; 16 million a second on an Uno»; «Elde¦Carry» = «Toplamada bir sonraki basamağa taşınan 1¦The 1 that moves on to the next digit of a sum»
+---
+«Uno, Nano ve Mega'nın çipi **AVR** ailesindendir. Bu ailede her çip aynı dili konuşur; farkları bellek, pin sayısı ve boydur. Kardeşler gibi: aynı soyad, farklı ayakkabı numarası.¦The chips of the Uno, Nano and Mega belong to the **AVR** family. All of them speak the same language; they differ in memory, number of pins and size. Like sisters and brothers: one family name, different shoe sizes.»
+
+## «Küçük eller, büyük sayı¦Small hands, big numbers»
+«AVR bir adımda yalnız 8 bit, yani en çok 255 tutabilir. Daha büyük sayıyı kâğıt üstünde topladığın gibi toplar: önce sağdaki parça, sonra **elde** ile bir sonraki.¦An AVR holds only 8 bits in one step, that is, numbers up to 255. It adds bigger ones the way you do on paper: first the rightmost part, then the next one with the **carry**.»
+
+:::svg
+<svg viewBox="0 0 760 270"><g font-size="15" fill="var(--ink)"><text x="20" y="28" font-weight="600">«8 bitlik çip: dört adım¦8-bit chip: four steps»</text><text x="20" y="196" font-weight="600">«32 bitlik çip: tek adım¦32-bit chip: one step»</text></g><g fill="var(--on)" stroke="var(--accent)"><rect x="60" y="66" width="110" height="56" rx="8"/><rect x="236" y="66" width="110" height="56" rx="8"/><rect x="412" y="66" width="110" height="56" rx="8"/><rect x="588" y="66" width="110" height="56" rx="8"/></g><rect x="60" y="210" width="638" height="46" rx="8" fill="var(--side)" stroke="var(--good)" stroke-width="2"/><g font-size="15" fill="var(--ink)" text-anchor="middle"><text x="643" y="99">«bayt 1¦byte 1»</text><text x="467" y="99">«bayt 2¦byte 2»</text><text x="291" y="99">«bayt 3¦byte 3»</text><text x="115" y="99">«bayt 4¦byte 4»</text><text x="379" y="238">«dört bayt birlikte¦all four bytes together»</text></g><g stroke="var(--accent)" stroke-width="2.5" fill="none"><path d="M643 62C643 40 467 40 467 58M461 51l6 8 7-7"/><path d="M467 62C467 40 291 40 291 58M285 51l6 8 7-7"/><path d="M291 62C291 40 115 40 115 58M109 51l6 8 7-7"/></g><g font-size="13" fill="var(--accent)" text-anchor="middle"><text x="555" y="36">«elde¦carry»</text><text x="379" y="36">«elde¦carry»</text><text x="205" y="36">«elde¦carry»</text></g><g font-size="13" fill="var(--dim)" text-anchor="middle"><text x="643" y="142">«1. adım: ADD¦step 1: ADD»</text><text x="467" y="142">«2. adım: ADC¦step 2: ADC»</text><text x="291" y="142">«3. adım: ADC¦step 3: ADC»</text><text x="115" y="142">«4. adım: ADC¦step 4: ADC»</text></g></svg>
+:::
+
+«Bu yüzden AVR'de küçük [tür](lesson:02-01-types) kullanmak yalnız bellek değil, zaman da kazandırır. Aşağıdaki program her işlemin kaç saat darbesi sürdüğünü **ölçer**.¦That is why a small [type](lesson:02-01-types) saves not only memory on an AVR but also time. The program below **measures** how many clock cycles each operation takes.»
+
+:::run
+// «Timer1 her saat darbesinde bir artar: elimizdeki en ince kronometre.¦Timer1 counts every clock cycle: the finest stopwatch we have.»
+volatile byte a8 = 200, b8 = 50;
+volatile int a16 = 20000, b16 = 123;
+volatile long a32 = 2000000, b32 = 123;
+volatile float af = 1.5, bf = 2.25;
+
+void nothing() {}
+void add8()  { a8 = a8 + b8; }
+void add16() { a16 = a16 + b16; }
+void add32() { a32 = a32 + b32; }
+void addF()  { af = af + bf; }
+void div32() { a32 = a32 / b32; }
+
+// «noinline, noclone: derleyici ölçülen çağrıyı yok etmesin¦noinline, noclone: the compiler must keep the call that is measured»
+__attribute__((noinline, noclone)) unsigned int cycles(void (*work)()) {
+  noInterrupts();                      // «ölçümü kesme bozmasın¦no interrupt may disturb the measurement»
+  TCNT1 = 0;
+  work();
+  unsigned int n = TCNT1;
+  interrupts();
+  return n;
+}
+
+void show(const __FlashStringHelper *name, void (*work)()) {
+  unsigned int n = cycles(work) - cycles(nothing);   // «çağırma süresini çıkar¦take away the time of the call»
+  Serial.print(name);
+  Serial.print(n);
+  Serial.print(F(" «darbe¦cycles» = "));
+  Serial.print(n / 16.0, 2);
+  Serial.println(F(" us"));
+}
+
+void setup() {
+  Serial.begin(9600);
+  TCCR1A = 0;                          // «sıradan sayıcı¦plain counter»
+  TCCR1B = _BV(CS10);                  // «bölme yok: 16 MHz¦no divider: 16 MHz»
+  show(F("byte  + : "), add8);
+  show(F("int   + : "), add16);
+  show(F("long  + : "), add32);
+  show(F("float + : "), addF);
+  show(F("long  / : "), div32);
+}
+
+void loop() {}
+:::
+
+:::note
+«Bölmenin toplamadan ne kadar uzun sürdüğüne dikkat et. AVR'de bölme komutu yoktur; derleyici onu kaydırma ve çıkarmayla yapan bir alt program ekler.¦Note how much longer a division takes than an addition. The AVR has no divide instruction; the compiler adds a small routine that does it by shifting and subtracting.»
+:::
+
+## «AVR'nin güçlü ve zayıf yanı¦Strong and weak sides»
+- «**Güçlü:** 5 V ile çalışır, bir pini küçük bir LED'i (direnciyle birlikte) yakacak akımı verebilir, içinde elektriksiz de unutmayan EEPROM vardır. Aynı kod aynı sayılarla hep aynı sürede biter.¦**Strong:** runs on 5 V, a pin can drive a small LED (with its resistor), has EEPROM that remembers without power. The same code with the same numbers always takes the same time.»
+- «**Zayıf:** belleği küçüktür, küsuratlı hesapta ve büyük sayılarda yavaştır, kablosuz ağı yoktur.¦**Weak:** little memory, slow with fractions and big numbers, no radio.»
+
+:::task
+«Programa `long` çarpmayı ekle: `void mul32() { a32 = a32 * b32; }` ve ölç. Sonra `a32 / b32` yerine `a32 >> 7` (128'e bölme) yaz. Fark kaç kat?¦Add a `long` multiplication: `void mul32() { a32 = a32 * b32; }` and measure it. Then write `a32 >> 7` (divide by 128) instead of `a32 / b32`. How many times faster is it?»
+:::
+
+## «Sık yapılan hatalar¦Common mistakes»
+| «Belirti¦Symptom» | «Neden¦Cause» | «Çare¦Cure» |
+|---|
+| «`for (byte i = 0; i < 300; i++)` hiç bitmiyor.¦`for (byte i = 0; i < 300; i++)` never ends.» | «`byte` 255'ten sonra 0'a döner; 300'e hiç ulaşmaz.¦After 255 a `byte` goes back to 0; it never reaches 300.» | «`int i` yaz. Derleyicinin “comparison is always true” uyarısını okumadan geçme.¦Write `int i`. Do not skip the compiler warning “comparison is always true”.» |
+| «Bir hesabın süresini ölçtün: 1 darbe!¦You measured a calculation: 1 cycle!» | «Sayılar baştan belliydi; hesabı derleyici önceden yaptı.¦The numbers were known, so the compiler did the sum beforehand.» | «Sayıları, yukarıdaki programdaki gibi `volatile` yap.¦Make the numbers `volatile`, as in the program above.» |
+| «`bitSet(PORTB, 5);` Uno'da D13'ü yakıyor, Mega'da yakmıyor.¦`bitSet(PORTB, 5);` lights D13 on an Uno but not on a Mega.» | «Mega'da D13 başka bir uçtadır: PB7. PB5 orada D11'dir.¦On a Mega D13 is another contact, PB7. PB5 is D11 there.» | «`digitalWrite(LED_BUILTIN, HIGH);` yaz.¦Write `digitalWrite(LED_BUILTIN, HIGH);`.» |
+| «I2C'li parça Mega'da görünmüyor.¦An I2C part is not found on the Mega.» | «Kablolar Uno'daki gibi A4 ile A5'te kaldı.¦The wires are still on A4 and A5, as on the Uno.» | «Mega'da SDA 20, SCL 21'dir.¦On a Mega SDA is 20 and SCL is 21.» |
+
+:::quiz «0 ile 200 arasında kalan bir sayaç için AVR'de en uygun tür hangisi?¦Which type suits a counter from 0 to 200 best on an AVR?»
+- [x] `byte` => «Evet. Bir baytta tutulur ve tek adımda toplanır.¦Yes. It takes one byte and is added in one step.»
+- [ ] «`long`, çünkü daha güvenlidir¦`long`, because it is safer» => «Sığan bir sayı için `long` dört kat yer ve daha uzun süre demektir; güvenliği artırmaz.¦For a number that fits, `long` means four times the space and more time, and no more safety.»
+- [ ] «`float`, çünkü her sayıyı tutar¦`float`, because it holds any number» => «Küsurat gerekmiyor; `float` toplama ölçümde en pahalılardandı.¦No fraction is needed, and the measurement showed how costly `float` is.»
+:::
+
+:::quiz «Uno'da çalışan bir programı Mega'ya yüklemek için neyi değiştirmen gerekir?¦What do you change to run an Uno program on a Mega?»
+- [ ] «Hepsini yeniden yazarsın.¦You write it all again.» => «Aynı ailedendir; program derleyicide Mega seçilerek yeniden derlenir.¦It is the same family; you build it again with Mega selected.»
+- [x] «Çoğu zaman yalnız kart seçimini; özel pinleri de denetlersin.¦Usually only the selected board; and you check special pins.» => «Doğru. Örneğin I2C pinleri Uno'da A4 ve A5, Mega'da 20 ve 21'dir.¦Right. The I2C pins, for example, are A4 and A5 on the Uno but 20 and 21 on the Mega.»
+- [ ] «Hiçbir şey; aynı dosya iki karta da yüklenir.¦Nothing; the same file goes onto both.» => «Çipler farklıdır; makine kodu her çip için ayrı üretilir.¦The chips differ; the machine code is made for each of them.»
+:::
+
+## «Kısaca¦In short»
+- «AVR bir adımda 8 bit işler; büyük sayı birkaç adım ister.¦An AVR handles 8 bits in one step; a big number takes several.»
+- «Sayının sığdığı en küçük türü seç: hem yer hem zaman kazanırsın.¦Choose the smallest type the number fits into: you save space and time.»
+- «Aynı kod, aynı sayılarla hep aynı sürede biter.¦The same code with the same numbers always takes the same time.»
+- «Kart değiştirince pinleri yeniden denetle.¦When you change the board, check the pins again.»
+
+:::deep «Süre neden önceden hesaplanabilir?¦Why can the time be calculated in advance?»
+«AVR'de önbellek, tahmin ya da sıra değiştirme yoktur. Bir komut yürürken sonraki getirilir; yazmaçlar arası toplama ve mantık komutlarının hepsi **1**, RAM'den okuma ve yazma **2**, çarpma **2**, dallanma alınırsa 2, alınmazsa **1** darbedir. Bu yüzden bir kod parçasının süresi, komut tablosundaki sayılar toplanarak bulunur.¦The AVR has no cache, no prediction and no reordering. While one instruction runs, the next is fetched. Additions and logic between registers take **1** cycle, reading or writing RAM **2**, a multiplication **2**, a branch 2 if taken and **1** if not. So the time of a piece of code is the sum of the numbers in the instruction table.»
+
+:::math
+a32 = a32 + b32 :  8 × LDS + (ADD + 3 × ADC) + 4 × STS
+= 8×2 + 4×1 + 4×2 = 28 «darbe¦cycles» = 28 / 16 MHz = «1,75¦1.75» µs
+:::
+
+«Gerçek Uno'da programın ölçeceği sayı da budur; bu dersteki simülatörün sayacı bazen bir darbe eksik gösterir (27). Aynı toplama 32 bitlik bir çekirdekte, adresler yazmaçlarda hazırsa, iki yükleme, bir toplama ve bir yazma komutudur.¦This is also what the program measures on a real Uno; the counter of the simulator in this lesson sometimes shows one cycle less (27). On a 32-bit core, with the addresses ready in registers, the same sum is two loads, one add and one store.»
+
+«Kesmeye yanıt en az **4 darbedir** (dönüş adresi yığına yazılır); vektördeki `JMP` 3 darbe daha ekler. Çok darbeli bir komut yürüyorsa önce o biter. Yani boş bir çipte yanıt 7 ile 10 darbe arasındadır; 16 MHz'te yaklaşık 0,5 µs. Uygulamadaki gecikmeyi asıl büyüten, kesmeleri kapatan kod ve o an çalışan başka bir kesmedir.¦The response to an interrupt takes at least **4 cycles** (the return address goes onto the stack), and the `JMP` in the vector 3 more. A multi-cycle instruction is finished first. On an idle chip that gives 7 to 10 cycles, about 0.5 µs at 16 MHz. What really adds delay in practice is code that switches interrupts off, and another interrupt that is running.»
+
+:::warn
+«Öngörülebilirlik, **ölçmeden** bilinir demek değildir. `float` ve bölme alt programlarının süresi sayının değerine göre değişir. Zamanı önemli bir yerde en kötü sayılarla ölç.¦Predictable does not mean known **without measuring**. The routines for `float` and division take a time that depends on the numbers. Where time matters, measure with the worst numbers.»
+:::
+:::end
+
+:::deep «Baştan sona bir örnek: saniyede 10 000 ses ölçümü sığar mı?¦An example from start to end: do 10,000 sound readings a second fit?»
+«İstek: Saniyede 10 000 kez ses düzeyini oku, sessizlikteki orta değeri kendin izle ve sapma büyükse haber ver. Önce **bütçe** yazılır:¦The wish: read the level of a sound 10,000 times a second, follow its resting value and report a large swing. First write down the **budget**:»
+
+:::math
+16 000 000 / 10 000 = 1600 «darbe her ölçüm için¦cycles for each reading»
+:::
+
+«Sonra iş ölçülür. Program aynı hesabı tam sayıyla ve küsuratla yapar, 0–1023 arasından 34 giriş dener ve **en kötüsünü** yazar:¦Then measure the job. The program does the same calculation with whole numbers and with fractions, tries 34 inputs between 0 and 1023 and prints the **worst**:»
+
+:::run
+volatile int raw;                      // «son ölçüm, 0-1023¦the last reading, 0-1023»
+volatile bool loud;
+int meanI = 512;                       // «sessizlikteki orta değer¦the resting value»
+float meanF = 512;
+
+void nothing() {}
+
+void withInt() {
+  int away = raw - meanI;
+  meanI += away >> 4;                  // «16'ya bölmek yerine kaydırma¦a shift instead of dividing by 16»
+  long power = (long)away * away;
+  loud = power > 10000;
+}
+
+void withFloat() {
+  float away = raw - meanF;
+  meanF += away / 16;
+  loud = away * away > 10000;
+}
+
+__attribute__((noinline, noclone)) unsigned int cycles(void (*work)()) {
+  noInterrupts();
+  TCNT1 = 0;
+  work();
+  unsigned int n = TCNT1;
+  interrupts();
+  return n;
+}
+
+void show(const __FlashStringHelper *name, void (*work)()) {
+  unsigned int worst = 0, empty = cycles(nothing);
+  for (raw = 0; raw < 1024; raw += 31) {
+    unsigned int n = cycles(work) - empty;
+    if (n > worst) worst = n;
+  }
+  Serial.print(name);
+  Serial.print(worst);
+  Serial.print(F(" «darbe¦cycles»"));
+  for (long hz = 10000; hz <= 40000; hz *= 2) {      // «bütçenin yüzde kaçı¦share of the budget»
+    Serial.print(F(" | "));
+    Serial.print(hz / 1000);
+    Serial.print(F(" kHz: "));
+    Serial.print(worst * 100L / (F_CPU / hz));
+    Serial.print(F(" %"));
+  }
+  Serial.println();
+}
+
+void setup() {
+  Serial.begin(9600);
+  TCCR1A = 0;
+  TCCR1B = _BV(CS10);
+  show(F("int   : "), withInt);
+  show(F("float : "), withFloat);
+}
+
+void loop() {}
+:::
+
+| | «Darbe¦Cycles» | 10 kHz | 20 kHz | 40 kHz |
+|---|
+| «tam sayı¦whole numbers» | 92 | «%5¦5 %» | «%11¦11 %» | «%23¦23 %» |
+| `float` | 786 | «%49¦49 %» | «%98¦98 %» | «%196¦196 %» |
+
+- «**Küsurat 10 kHz'te sığar ama yer bırakmaz.** 20 kHz'te kalan %2, kesmeye girip çıkmaya bile yetmez. Tam sayı aynı kararı yaklaşık 8 kat ucuza verir (değerler bir iki darbe oynayabilir).¦**Fractions fit at 10 kHz but leave no room.** The 2 % left at 20 kHz are not enough even to enter and leave an interrupt. Whole numbers reach the same decision about 8 times cheaper (the numbers may move by a cycle or two).»
+- «**Asıl engel hesap değil, okumadır.** `analogRead` bir ölçüm için 13 ADC darbesi bekler. Arduino çekirdeğinin ayarında ADC saati 125 kHz'tir: 13 / 125 kHz = 104 µs. Bu, 100 µs'lik aralıktan uzundur; bekleyerek okuyan program 10 kHz'e **hiç** çıkamaz.¦**The real obstacle is not the sum but the reading.** `analogRead` waits 13 ADC cycles for one result. The Arduino core sets the ADC clock to 125 kHz: 13 / 125 kHz = 104 µs. That is longer than the interval of 100 µs, so a program that waits for the ADC can **never** reach 10 kHz.»
+- «**Çözüm:** ADC'yi kendi kendine çalıştır, saatini 250 kHz yap (13 / 250 kHz = 52 µs) ve sonucu kesmede al. Bedeli: veri sayfası 10 bitlik tam çözünürlüğü yalnız 200 kHz'e kadar verir (bkz. [ADC'nin içi](lesson:06-06-adc)).¦**The way out:** let the ADC run by itself, set its clock to 250 kHz (13 / 250 kHz = 52 µs) and fetch the result in an interrupt. The price: the data sheet promises the full 10 bits only up to 200 kHz (see [inside the ADC](lesson:06-06-adc)).»
+:::end
+
+:::deep «Başka çekirdeklerde aynı hesap neden tutmaz?¦Why does the sum fail on other cores?»
+«Uno'nun Flash'ı işlemciyle aynı hızdadır; bu yüzden komutları saymak yeter. Hızlı çiplerde bellek işlemciye yetişemez. Çip bunu hazırda tutulan bir parçayla (**önbellek**) örter; aranan komut orada yoksa bekler:¦The Flash of an Uno is as fast as its processor, so counting instructions is enough. On fast chips the memory cannot keep up. The chip hides this with a stock of recently used pieces (a **cache**); if an instruction is not in it, the chip waits:»
+
+:::svg
+<svg viewBox="0 0 760 176"><g fill="var(--on)" stroke="var(--accent)" stroke-width="1.5"><rect x="180" y="34" width="86" height="34" rx="5"/><rect x="272" y="34" width="86" height="34" rx="5"/><rect x="364" y="34" width="86" height="34" rx="5"/><rect x="456" y="34" width="86" height="34" rx="5"/><rect x="548" y="34" width="86" height="34" rx="5"/><rect x="640" y="34" width="86" height="34" rx="5"/></g><g fill="var(--on)" stroke="var(--good)" stroke-width="1.5"><rect x="180" y="104" width="26" height="34" rx="4"/><rect x="211" y="104" width="26" height="34" rx="4"/><rect x="242" y="104" width="26" height="34" rx="4"/><rect x="273" y="104" width="26" height="34" rx="4"/><rect x="494" y="104" width="26" height="34" rx="4"/><rect x="525" y="104" width="26" height="34" rx="4"/><rect x="556" y="104" width="26" height="34" rx="4"/><rect x="587" y="104" width="26" height="34" rx="4"/><rect x="618" y="104" width="26" height="34" rx="4"/><rect x="649" y="104" width="26" height="34" rx="4"/></g><rect x="304" y="104" width="185" height="34" rx="4" fill="var(--side)" stroke="var(--bad)" stroke-width="2"/><g font-size="15" fill="var(--ink)"><text x="20" y="56">«Uno: hep aynı¦Uno: all alike»</text><text x="20" y="126">«önbellekli çip¦chip with a cache»</text></g><g font-size="14" fill="var(--ink)" text-anchor="middle"><text x="223" y="56">28</text><text x="315" y="56">28</text><text x="407" y="56">28</text><text x="499" y="56">28</text><text x="591" y="56">28</text><text x="683" y="56">28</text><text x="396" y="126">«Flash bekleniyor¦waiting for the Flash»</text></g><text x="452" y="164" text-anchor="middle" font-size="13" fill="var(--dim)">«Kutu genişliği = aynı kodun bir turunun süresi (ölçekli değil)¦Width of a box = time of one round of the same code (not to scale)»</text></svg>
+:::
+
+| | ATmega328P | STM32F103 | RP2040 |
+|---|
+| «Çekirdek, en yüksek saat¦Core, highest clock» | «AVR, Uno'da 16 MHz¦AVR, 16 MHz on an Uno» | Cortex-M3, 72 MHz | «Cortex-M0+, 133 MHz (çekirdek gerilimi 1,15 V ise 200)¦Cortex-M0+, 133 MHz (200 with a core supply of 1.15 V)» |
+| «Program nereden gelir?¦Where the program comes from» | «çipteki Flash, beklemesiz¦Flash on the chip, no waiting» | «çipteki Flash; 48 MHz üstünde 2 bekleme, önden getirme tamponu¦Flash on the chip; 2 wait states above 48 MHz, prefetch buffer» | «ayrı çip (QSPI), 16 KB önbellek¦separate chip (QSPI), 16 KB cache» |
+| «32 bit bölme¦32-bit division» | «alt program; bu derste 642 darbe¦routine; 642 cycles in this lesson» | «komut, 2–12 darbe¦instruction, 2–12 cycles» | «yan birim, 8 darbe¦unit beside the core, 8 cycles» |
+| «Kesmeye yanıt¦Interrupt response» | «4 + 3 darbe (+ süren komut)¦4 + 3 cycles (+ the running instruction)» | «en çok 12 darbe¦at most 12 cycles» | «en kötü 15 darbe¦15 cycles worst case» |
+
+«Son satırdaki iki Arm sayısı, belleğin **hiç bekletmediği** durum içindir. RP2040'ta kesme yordamı önbellekte değilse önce Flash'tan gelir. Yalnız 4 baytlık bir sözcüğün dört telden geçmesi 8 hat darbesidir; hat, veri sayfasındaki örnekte olduğu gibi sistem saatinin dörtte biriyle çalışıyorsa bu 32 sistem darbesi eder, adresi göndermek de üstüne eklenir. Yani 133 MHz'lik çip çoğu zaman çok daha hızlıdır, ama **en kötü** anı elle toplanamaz. Orada kritik yordam RAM'e konur ve ölçülür.¦The two Arm numbers in the last row hold when the memory **never** makes the core wait. If the interrupt routine of an RP2040 is not in the cache, it has to come from the Flash first. Moving a single word of 4 bytes over four wires takes 8 clocks of that line; with the line at a quarter of the system clock, as in the example of the data sheet, that is 32 system clocks, and sending the address comes on top. So a chip with 133 MHz is much faster most of the time, but its **worst** moment cannot be added up by hand. There a critical routine is placed in RAM and measured.»
+:::end
+
+:::deep «Aile içinde yön bulmak: adlar, kuşaklar, taşıma¦Finding your way: names, generations, porting»
+:::svg
+<svg viewBox="0 0 760 150"><g font-size="34" font-weight="600" fill="var(--ink)" font-family="Consolas, monospace"><text x="190" y="56">ATmega</text><text x="318" y="56" fill="var(--accent)">32</text><text x="362" y="56" fill="var(--good)">8</text><text x="386" y="56" fill="var(--live)">P</text></g><g stroke-width="2" fill="none"><path d="M336 66V104H300" stroke="var(--accent)"/><path d="M371 66V130H420" stroke="var(--good)"/><path d="M396 66V94H440" stroke="var(--live)"/></g><g font-size="15" fill="var(--ink)"><text x="292" y="109" text-anchor="end">«Flash: 32 KB¦Flash: 32 KB»</text><text x="428" y="135">«alt aile (pin sayısı, çevre birimleri)¦sub-family (pins, peripherals)»</text><text x="448" y="99">«düşük güç sürümü (picoPower)¦low-power version (picoPower)»</text></g></svg>
+:::
+
+| | ATmega328P | ATmega2560 | ATmega4809 |
+|---|
+| Flash / RAM / EEPROM | 32 / 2 / 1 KB | 256 / 8 / 4 KB | 48 / 6 / «0,25¦0.25» KB |
+| «Pin, çok işlevli¦I/O pins» | 23 | 86 | 41 (48 «bacaklı kılıf¦-pin package») |
+| «Seri port (USART)¦Serial ports (USART)» | 1 | 4 | 4 |
+| «En yüksek saat¦Highest clock» | 20 MHz | 16 MHz | 20 MHz |
+| «Programlama¦Programming» | ISP (SPI), debugWIRE | ISP, JTAG | «UPDI, tek tel¦UPDI, one wire» |
+| «Yenilik¦New» | – | «çok pin, çok zamanlayıcı¦many pins and timers» | «olay sistemi, mantık birimi (CCL), pencereli bekçi¦event system, logic unit (CCL), window watchdog» |
+
+- «**Yazmaç düzeyinde kod taşınmaz.** Mega'da `PORTB` başka pinlere gider. 0-serisinde (ATmega4809) portlar `PORTA.OUTSET` gibi yapılardır; `PORTB |= …` orada derlenmez, yalnız Arduino'nun “Registers emulation” seçeneği eski adları taklit eder. Taşınabilir kalmak istiyorsan yazmaca dokunan satırları tek dosyada topla.¦**Code at register level does not travel.** On a Mega, `PORTB` leads to other pins. In the 0-series (ATmega4809) ports are structures such as `PORTA.OUTSET`; `PORTB |= …` does not build there, only the Arduino option “Registers emulation” imitates the old names. To stay portable, keep every line that touches a register in one file.»
+- «**Saat gerilime bağlıdır.** ATmega328P 20 MHz'e ancak 4,5 V üstünde çıkar; 2,7 V'ta sınır 10 MHz'tir. 3,3 V ile 16 MHz çalıştırmak çoğu zaman “çalışır” ama veri sayfasının dışındadır.¦**The clock depends on the voltage.** An ATmega328P reaches 20 MHz only above 4.5 V; at 2.7 V the limit is 10 MHz. Running 16 MHz from 3.3 V often “works” but is outside the data sheet.»
+- «**Yazma ömrü.** Flash en az 10 000, EEPROM en az 100 000 kez yazılıp silinebilir. Saniyede bir yazılan bir EEPROM gözü 100 000 s ≈ 28 saatte garanti sınırına gelir.¦**Write endurance.** Flash stands at least 10,000 and EEPROM at least 100,000 write and erase cycles. An EEPROM cell written every second reaches its guaranteed limit after 100,000 s ≈ 28 hours.»
+
+- «**Daha küçüğü de var.** ATtiny85'in 8 bacağı, 8 KB Flash'ı ve 512 bayt RAM'i vardır; bir LED'i ya da bir düğmeyi yöneten iş için yeter. Dil aynıdır ama eksikler çoktur: seri port (UART) yoktur, `MUL` çarpma komutu yoktur (derleyici alt program ekler), 16 bitlik zamanlayıcı yoktur; altı pinden biri de RESET'tir.¦**There are smaller ones.** The ATtiny85 has 8 legs, 8 KB of Flash and 512 bytes of RAM, enough for a job with one LED or button. The language is the same, but much is missing: no serial port (UART), no `MUL` instruction (the compiler adds a routine), no 16-bit timer, and one of its six pins is RESET.»
+
+```
+#define F_CPU 1000000UL       // «iki çip de fabrikadan 1 MHz ayarıyla çıkar¦both chips leave the factory set to 1 MHz»
+#include <avr/io.h>
+#include <util/delay.h>
+
+int main(void) {
+  DDRB |= _BV(PB1);
+  for (;;) {
+    PINB = _BV(PB1);          // «PINB'ye 1 yazmak pini çevirir¦writing 1 to PINB toggles the pin»
+    _delay_ms(500);
+  }
+}
+```
+
+«Aynı satırlar iki çip için derlendi (avr-gcc 7.3, `-Os`): ATtiny85'te 78, ATmega328P'de 158 bayt. Farkın çoğu programda değil, başındaki kesme tablosundadır: 15 × 2 = 30 bayta karşı 26 × 4 = 104 bayt.¦The same lines were built for both chips (avr-gcc 7.3, `-Os`): 78 bytes on the ATtiny85, 158 on the ATmega328P. Most of the difference is not in the program but in the table of interrupts in front of it: 15 × 2 = 30 bytes against 26 × 4 = 104 bytes.»
+
+«16 MHz için gereken en düşük gerilim, eğrinin 2,7–4,5 V arasındaki doğrusundan bulunur:¦The lowest voltage for 16 MHz follows from the straight line between 2.7 V and 4.5 V:»
+
+:::math
+V = «2,7¦2.7» + (16 − 10) × («4,5¦4.5» − «2,7¦2.7») / (20 − 10) = «3,78¦3.78» V
+:::
+:::end
+
+:::deep «Alıştırmalar ve yanıtları¦Exercises and answers»
+«**Orta.** `a16 = a16 + b16;` satırının kaç darbe süreceğini komut sayarak bul ve ilk programın sonucuyla karşılaştır. Sonra `long` sayıda `>> 7` ile `>> 8`'i ölç: hangisi hızlı, neden?¦**Middle.** Find by counting instructions how many cycles `a16 = a16 + b16;` takes, and compare with the first program. Then measure `>> 7` and `>> 8` on a `long`: which is faster, and why?»
+
+:::math
+4 × LDS + ADD + ADC + 2 × STS = 8 + 2 + 4 = 14
+:::
+
+«**Yanıt.** Hesap 14 verir, program da 14 yazar. Kaydırmada `>> 8` **22**, `>> 7` ise **65** darbe sürer; daha çok kaydırmak daha ucuzdur! 8 bit kaydırmak, her baytı bir yandaki yere **taşımaktır**. 7 bit kaydırmak için çipin dört baytı tek tek bitlerle döndürmesi gerekir; AVR'nin kaydırma komutu bir seferde yalnız bir bit gider.¦**Answer.** The sum gives 14, and the program prints 14. Among the shifts, `>> 8` takes **22** and `>> 7` takes **65** cycles; shifting further is cheaper! Shifting by 8 bits just **moves** every byte to its neighbour's place. For 7 bits the chip has to turn the four bytes bit by bit; a shift instruction of the AVR goes only one bit at a time.»
+
+«**Zor.** `long long` (64 bit) toplamayı önce hesapla: 16 okuma, 8 toplama, 8 yazma. Sonra ölç. Fark nereden geliyor?¦**Hard.** Calculate the addition of two `long long` (64 bits) first: 16 reads, 8 additions, 8 writes. Then measure it. Where does the difference come from?»
+
+:::math
+«hesap¦calculated»:  16 × 2 + 8 × 1 + 8 × 2 = 56        «ölçülen¦measured»:  96
+«fark¦difference»:  CALL + RET = 4 + 4        8 × PUSH + 8 × POP = 16 + 16        56 + 8 + 32 = 96
+:::
+
+«**Yanıt.** Derleyici 64 bit toplamayı yerinde yapmaz, hazır bir alt programı (`__adddi3`) çağırır. O alt program 16 yazmaç ister; işlev de ödünç aldığı 8 yazmacı önce yığına koyup sonra geri almak zorundadır. Komut sayarak süre bulmak doğru bir yöntemdir, ama C++ satırını değil, **üretilen komutları** saymak gerekir: [assembly okumak](lesson:06-07-assembly).¦**Answer.** The compiler does not add 64 bits on the spot but calls a ready routine (`__adddi3`). That routine needs 16 registers, and the function has to save 8 borrowed ones on the stack and restore them. Counting instructions is a sound method, but you must count the **generated instructions**, not the line of C++: see [reading assembly](lesson:06-07-assembly).»
+:::end
+
+:::sources
+- Microchip, *ATmega48A/PA/88A/PA/168A/PA/328/P Data Sheet*, DS40002061B, «bölüm 7.7, 12.4, 24.4, 29.3 ve 37¦sections 7.7, 12.4, 24.4, 29.3 and 37» <https://ww1.microchip.com/downloads/en/DeviceDoc/ATmega48A-PA-88A-PA-168A-PA-328-P-DS-DS40002061B.pdf>
+- Microchip, *ATmega640/1280/1281/2560/2561 Datasheet*, 2549Q, «“Features” sayfası¦“Features” page» <https://ww1.microchip.com/downloads/en/devicedoc/atmel-2549-8-bit-avr-microcontroller-atmega640-1280-1281-2560-2561_datasheet.pdf>
+- Microchip, *ATmega4808/4809 Data Sheet*, DS40002173C, «“Memory Overview”, “Peripheral Overview”, bölüm 27 ve 30¦“Memory Overview”, “Peripheral Overview”, chapters 27 and 30» <https://ww1.microchip.com/downloads/en/DeviceDoc/ATmega4808-09-DataSheet-DS40002173C.pdf>
+- Microchip (Atmel), *ATtiny25/45/85 Datasheet*, 2586Q, «“Features”, bölüm 1, 9.1 ve 24¦“Features”, sections 1, 9.1 and 24» <https://ww1.microchip.com/downloads/en/DeviceDoc/Atmel-2586-AVR-8-bit-Microcontroller-ATtiny25-ATtiny45-ATtiny85_Datasheet.pdf>
+- Arm, *Cortex-M3 Technical Reference Manual* r2p0, DDI 0337H, «bölüm 3.3.1 ve 3.9¦sections 3.3.1 and 3.9» <https://documentation-service.arm.com/static/5e8e107f88295d1e18d34714>
+- STMicroelectronics, *RM0008 Reference manual STM32F10xxx*, Rev 21, «bölüm 3.3.3 (Flash bekleme süreleri)¦section 3.3.3 (wait states of the Flash)» <https://www.st.com/resource/en/reference_manual/rm0008-stm32f101xx-stm32f102xx-stm32f103xx-stm32f105xx-and-stm32f107xx-advanced-armbased-32bit-mcus-stmicroelectronics.pdf>
+- Raspberry Pi, *RP2040 Datasheet*, «bölüm 2.3.1.5 (bölücü), 2.4.3.6 (kesme gecikmesi), 2.6.3 (XIP önbelleği)¦sections 2.3.1.5 (divider), 2.4.3.6 (interrupt latency), 2.6.3 (XIP cache)» <https://datasheets.raspberrypi.com/rp2040/rp2040-datasheet.pdf>
+:::

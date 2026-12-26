@@ -1,0 +1,258 @@
+track: families
+title: «FPGA: yazılım değil, devre yazmak¦FPGA: writing a circuit, not a program»
+goal: «FPGA'nın işlemciden farkını anlatır, bir işi hangisine vereceğini gerekçesiyle seçersin.¦You can explain how an FPGA differs from a processor and choose with reasons which of them gets a job.»
+minutes: 16
+words: FPGA = «İçindeki binlerce küçük parçası istediğin gibi bağlanabilen çip¦A chip with thousands of small parts that can be connected as you like»; LUT = «Bütün yanıtları önceden yazılı küçük tablo: girişler bir satırı seçer¦A small table with all answers written in advance: the inputs pick the line»; «Flip-flop¦Flip-flop» = «Saat vuruşunda bir biti yakalayıp saklayan parça¦A part that catches one bit at each clock beat and keeps it»; «Saat (clock)¦Clock» = «Bütün parçaların aynı anda adım atmasını sağlayan ritim¦The beat at which all parts step together»
+---
+«Bir aşçı tarifi adım adım izler: doğra, karıştır, pişir. Hızlıdır ama aynı anda tek iş yapar. Bir fabrikada ise her tezgâhta ayrı biri durur ve **hepsi aynı anda** çalışır. İşlemci aşçıdır. **FPGA**, tezgâhlarını senin yerleştirdiğin boş bir fabrikadır.¦A cook follows a recipe step by step: chop, stir, bake. The cook is fast but does one thing at a time. In a factory somebody stands at every bench and **all of them work at once**. A processor is the cook. An **FPGA** is an empty factory in which you place the benches.»
+
+:::svg
+<svg viewBox="0 0 760 266"><g font-size="15" font-weight="600" fill="var(--ink)"><text x="20" y="26">«İşlemci: sırayla¦Processor: one after the other»</text><text x="20" y="140">«FPGA: hepsi aynı anda¦FPGA: all at once»</text></g><g fill="var(--on)" stroke="var(--accent)"><rect x="60" y="44" width="90" height="40" rx="7"/><rect x="170" y="44" width="90" height="40" rx="7"/><rect x="280" y="44" width="90" height="40" rx="7"/><rect x="390" y="44" width="90" height="40" rx="7"/></g><g stroke="var(--accent)" stroke-width="2.5" fill="none"><path d="M151 64H167M162 59l5 5-5 5"/><path d="M261 64H277M272 59l5 5-5 5"/><path d="M371 64H387M382 59l5 5-5 5"/></g><g fill="var(--side)" stroke="var(--good)" stroke-width="2"><rect x="60" y="156" width="90" height="34" rx="7"/><rect x="170" y="156" width="90" height="34" rx="7"/><rect x="280" y="156" width="90" height="34" rx="7"/><rect x="390" y="156" width="90" height="34" rx="7"/></g><g font-size="14" fill="var(--ink)" text-anchor="middle"><text x="105" y="69">«oku¦read»</text><text x="215" y="69">«topla¦add»</text><text x="325" y="69">«karşılaştır¦compare»</text><text x="435" y="69">«yaz¦write»</text><text x="105" y="178">«oku¦read»</text><text x="215" y="178">«topla¦add»</text><text x="325" y="178">«karşılaştır¦compare»</text><text x="435" y="178">«yaz¦write»</text></g><g stroke="var(--live)" stroke-width="2.5" fill="none"><path d="M60 216H480"/><path d="M105 216V194M99 201l6-8 6 8"/><path d="M215 216V194M209 201l6-8 6 8"/><path d="M325 216V194M319 201l6-8 6 8"/><path d="M435 216V194M429 201l6-8 6 8"/></g><text x="270" y="240" text-anchor="middle" font-size="14" fill="var(--dim)">«ortak saat: her vuruşta dört iş birden ilerler¦common clock: at every beat all four jobs move on»</text><g font-size="14" fill="var(--dim)"><text x="520" y="60">«1 sonuç¦1 result»</text><text x="520" y="80">«4 adımda bir¦every 4 steps»</text><text x="520" y="172">«1 sonuç¦1 result»</text><text x="520" y="192">«her vuruşta¦at every beat»</text></g></svg>
+:::
+
+## «Üç sayıdan bir devre¦A circuit made of three numbers»
+«Aşağıdaki Uno programı üç hücreli küçücük bir FPGA'yı **taklit** eder. Her hücrede bir tablo (LUT) ve bir bit saklayan flip-flop vardır. Dikkat: “say” diyen hiçbir satır yok! Davranışı yalnız üç sayı belirler. **D2**'ye bas: tablolar değişir ve aynı donanım başka bir devre olur. Işıklar D10, D11, D12.¦The Uno program below **imitates** a tiny FPGA with three cells. Each cell has a table (LUT) and a flip-flop that keeps one bit. Note: no line says “count”! Three numbers alone decide what happens. Press **D2**: the tables change, and the same hardware becomes another circuit. The lamps are D10, D11 and D12.»
+
+:::run D2
+// «Üç hücreli bir FPGA taklidi. Her hücre: 3 girişli LUT (8 bit) + flip-flop.¦A model of an FPGA with three cells. Each cell: LUT with 3 inputs (8 bits) + flip-flop.»
+struct Config { const char *name; byte lut[3]; };
+const Config bitstream[] = {
+  { "«yukari sayan ¦counts up    »", { 0x55, 0x66, 0x78 } },
+  { "«asagi sayan  ¦counts down  »", { 0x55, 0x99, 0xE1 } },
+  { "«gezen isik   ¦walking light»", { 0xF9, 0x02, 0x04 } },
+};
+const byte CONFIGS = sizeof(bitstream) / sizeof(bitstream[0]);
+byte chosen = 0;
+byte q = 0;                                   // «üç flip-flop: bit 0, 1, 2¦three flip-flops: bits 0, 1, 2»
+
+void clockBeat() {
+  const byte *lut = bitstream[chosen].lut;
+  byte next = 0;
+  for (byte cell = 0; cell < 3; cell++)       // «gerçek FPGA'da bu üç hücre AYNI ANDA çalışır¦in a real FPGA these three cells work AT ONCE»
+    next |= (lut[cell] >> q & 1) << cell;     // «q satır numarasıdır; tablodaki bit yanıttır¦q is the line number; the bit in the table is the answer»
+  q = next;                                   // «saat vuruşu: hepsi birlikte değişir¦the clock beat: all change together»
+}
+
+void setup() {
+  Serial.begin(9600);
+  pinMode(2, INPUT_PULLUP);
+  for (byte p = 10; p <= 12; p++) pinMode(p, OUTPUT);
+}
+
+void loop() {
+  static unsigned long last = 0;
+  static bool before = HIGH;
+  bool now = digitalRead(2);
+  if (before == HIGH && now == LOW) {
+    chosen = (chosen + 1) % CONFIGS;          // «“yeni yapılandırma yükle”¦“load a new configuration”»
+    q = 0;
+  }
+  before = now;
+
+  if (millis() - last >= 500) {
+    last = millis();
+    clockBeat();
+    for (byte i = 0; i < 3; i++) digitalWrite(10 + i, q >> i & 1);
+    Serial.print(bitstream[chosen].name);
+    Serial.print(' ');
+    for (int i = 2; i >= 0; i--) Serial.print(q >> i & 1);
+    Serial.print(F(" = "));
+    Serial.println(q);
+  }
+}
+:::
+
+:::task
+«Kendi devreni yaz: önce 0 → 1 → 2 → 3 → 0 dizisini üret (üçüncü bit hep 0). Her hücre için 8 satırlık tabloyu kâğıda çiz: soldaki sütun q, sağdaki bir sonraki bit. Sonra satırları 7'den 0'a doğru okuyup onaltılık sayıya çevir. (Yanıtı denetle: 0x55, 0x66, 0x00.)¦Write your own circuit: make the sequence 0 → 1 → 2 → 3 → 0 (the third bit stays 0). Draw a table of 8 lines for each cell on paper: q on the left, the next bit on the right. Read the lines from 7 down to 0 and turn them into a hexadecimal number. (Check: 0x55, 0x66, 0x00.)»
+:::
+
+## «Sık yapılan hatalar¦Common mistakes»
+| «Belirti¦What you see» | «Neden¦Reason» | «Çare¦Cure» |
+|---|
+| «LED yanıp sönmek yerine sönük yanıyor¦The LED glows dimly instead of blinking» | «Saat saniyede milyonlarca kez vuruyor; göz bunu göremez¦The clock beats millions of times a second; the eye cannot follow» | «Büyük bir sayaçla böl, en üst bitini kullan¦Divide it with a large counter and use its top bit» |
+| «Düğmeye bir kez basınca bazen iki sayıyor¦One press of a button sometimes counts twice» | «Düğme saatle uyumlu değil, üstelik titriyor¦The button does not follow the clock, and it bounces» | «İki flip-flop'tan geçir, sonra titremeyi süz¦Pass it through two flip-flops, then filter the bouncing» |
+| «Bilgisayardaki denemede çalışıyor, çipte bazen yanılıyor¦It works in the simulation and sometimes fails in the chip» | «Yol, bir vuruşa sığmayacak kadar uzun¦A path is too long for one beat» | «Aracın zamanlama raporunu oku, yolu böl¦Read the timing report of the tool and split the path» |
+| «Elektrik gidip gelince devre yok¦After a power cut the circuit is gone» | «Yapılandırma RAM'de durur, silinir¦The configuration sits in RAM and is lost» | «Yanındaki Flash çipine yaz¦Store it in the Flash chip next to it» |
+
+:::quiz «FPGA'ya “program yüklemek” gerçekte ne yapar?¦What does “loading a program” into an FPGA really do?»
+- [ ] «Komutları belleğe yazar, işlemci sırayla yürütür.¦It writes instructions into memory, and a processor runs them in order.» => «FPGA'da kendiliğinden bir işlemci yoktur; komut da yoktur.¦There is no processor in an FPGA by itself, and no instructions.»
+- [x] «Tabloları doldurur ve aralarındaki telleri bağlar.¦It fills the tables and connects the wires between them.» => «Evet. Sonuç, o işi yapan bir **devredir**.¦Yes. The result is a **circuit** that does the job.»
+- [ ] «Çipin içindeki parçaları fiziksel olarak yer değiştirir.¦It moves the parts in the chip.» => «Parçalar yerindedir; yalnız hangi yolların açık olduğu değişir.¦The parts stay; only which paths are open changes.»
+:::
+
+:::quiz «Dakikada bir sıcaklık okuyup ekrana yazan bir iş için FPGA uygun mu?¦Is an FPGA right for reading a temperature once a minute and showing it?»
+- [ ] «Evet, FPGA her zaman daha hızlıdır.¦Yes, an FPGA is always faster.» => «Bu işin hıza ihtiyacı yok; bedeli daha pahalı, daha çok akım ve daha uzun geliştirme olur.¦This job needs no speed; the price is cost, current and a longer development.»
+- [x] «Hayır; küçük bir mikrodenetleyici hem ucuz hem kolaydır.¦No; a small microcontroller is cheaper and easier.» => «Doğru. FPGA'nın yeri, aynı anda çok sayıda hızlı işin olduğu yerdir.¦Right. The place of an FPGA is where many fast things happen at once.»
+:::
+
+## «Kısaca¦In short»
+- «İşlemci sırayla yapar, FPGA hepsini aynı anda yapar.¦A processor works one after the other, an FPGA does everything at once.»
+- «Tablo (LUT) yanıtı, flip-flop belleği verir.¦The table (LUT) gives the answer, the flip-flop gives the memory.»
+- «“Program” yüklenmez; tablolar ve teller ayarlanır.¦No “program” is loaded; tables and wires are set.»
+- «Çok hızlı ve çok koşut iş varsa FPGA, yoksa mikrodenetleyici.¦Many very fast jobs at once: FPGA; otherwise a microcontroller.»
+
+:::deep «Bir mantık hücresinin içi: LUT, flip-flop, elde¦Inside a logic cell: LUT, flip-flop, carry»
+«n girişli bir LUT, 2ⁿ bitlik bir bellektir; girişler adres hatlarıdır. Bu yüzden n girişli **her** mantık işlevini, ne kadar karışık olursa olsun, aynı sürede hesaplar. Dört girişli bir LUT:¦A LUT with n inputs is a memory of 2ⁿ bits, and the inputs are its address lines. So it computes **every** logic function of n inputs in the same time, however complicated. For a LUT with four inputs:»
+
+:::math
+2⁴ = 16 bit  ⇒  2¹⁶ = 65 536 «farklı işlev¦different functions»
+:::
+
+:::svg
+<svg viewBox="0 0 760 214"><rect x="190" y="30" width="170" height="140" rx="9" fill="var(--on)" stroke="var(--accent)" stroke-width="2"/><rect x="470" y="60" width="100" height="80" rx="9" fill="var(--side)" stroke="var(--good)" stroke-width="2"/><g font-size="15" fill="var(--ink)" text-anchor="middle"><text x="275" y="58" font-weight="600">«LUT: 16 bit bellek¦LUT: 16 bits»</text><text x="520" y="106">flip-flop</text></g><g font-size="13" font-family="Consolas, monospace" fill="var(--dim)" text-anchor="middle"><text x="275" y="86">0000 → 0</text><text x="275" y="106">0001 → 1</text><text x="275" y="126">0010 → 1</text><text x="275" y="150">…</text></g><g stroke="var(--ink)" stroke-width="2.5" fill="none"><path d="M120 60H188"/><path d="M120 86H188"/><path d="M120 112H188"/><path d="M120 138H188"/><path d="M362 100H468M461 94l8 6-8 6"/><path d="M572 100H680M673 94l8 6-8 6"/></g><path d="M620 100V196H90V60H118M111 54l8 6-8 6" stroke="var(--live)" stroke-width="2" stroke-dasharray="6 4" fill="none"/><path d="M520 176V142M514 149l6-8 6 8" stroke="var(--dim)" stroke-width="2.5" fill="none"/><g font-size="14" fill="var(--ink)"><text x="106" y="91" text-anchor="end">I1</text><text x="106" y="117" text-anchor="end">I2</text><text x="106" y="143" text-anchor="end">I3</text><text x="700" y="105">Q</text></g><text x="536" y="172" font-size="14" fill="var(--dim)">«saat¦clock»</text><text x="330" y="190" font-size="13" fill="var(--dim)" text-anchor="middle">«geri besleme: sayaçlar ve durumlar böyle kurulur¦feedback: this is how counters and states are built»</text></svg>
+:::
+
+«Lattice iCE40 ailesinde bir mantık hücresi = 1 LUT4 + 1 flip-flop + elde (carry) hattı; sekiz hücre bir blok yapar. HX1K'da 1280, HX8K'da 7680 hücre ve ayrıca 4 kbit'lik RAM blokları vardır. Elde hattı ayrı ve hızlıdır, çünkü toplamada en uzun yol eldenin yoludur:¦In the Lattice iCE40 family one logic cell = 1 LUT4 + 1 flip-flop + a carry line; eight cells form a block. An HX1K has 1280 and an HX8K 7680 cells, plus RAM blocks of 4 kbit. The carry has a fast line of its own, because in an addition the way of the carry is the longest:»
+
+| «Yazmaçtan yazmaca, iCE40 HX¦Register to register, iCE40 HX» | «Tipik en yüksek saat¦Typical highest clock» |
+|---|
+| «16 bit sayaç¦16-bit counter» | 255 MHz |
+| «16 bit toplayıcı¦16-bit adder» | 220 MHz |
+| «64 bit sayaç¦64-bit counter» | 105 MHz |
+
+«Saatin sınırını en uzun yol (kritik yol) koyar:¦The longest path (the critical path) sets the limit of the clock:»
+
+:::math
+T_«saat¦clock» ≥ t_ck→q + Σ t_LUT + Σ t_«yol¦wire» + t_«kurulum¦setup»
+:::
+
+«Daha hızlı çalıştırmanın yolu, uzun bir yolu ortasından flip-flop'la bölmektir (**boru hattı**): sonuç bir vuruş geç gelir ama her vuruşta bir sonuç çıkar. İşlemcide “komutu azalt” dediğin yerde FPGA'da “yolu böl” dersin.¦To run faster, cut a long path with a flip-flop in the middle (**pipelining**): the result comes one beat later, but one result comes at every beat. Where you would say “fewer instructions” for a processor, for an FPGA you say “shorter paths”.»
+:::end
+
+:::deep «Büyük işi küçük tablolara bölmek¦Splitting a big job into small tables»
+«Gerçek işlerin dörtten çok girişi vardır. Sekiz girişli tek bir tablo 2⁸ = 256 bit isterdi. Onun yerine araç, işi küçük tablolara **böler**. Örnek: sekiz telden kaçı 1; tek mi, çift mi (eşlik)?¦Real jobs have more than four inputs. One single table with eight inputs would need 2⁸ = 256 bits. Instead the tool **splits** the job into small tables. An example: how many of eight wires are 1, an odd or an even number (parity)?»
+
+:::svg
+<svg viewBox="0 0 760 228"><text x="38" y="40" text-anchor="end" fill="var(--dim)" font-size="13">x0</text><path d="M46 36L120 36" stroke="var(--accent)" stroke-width="2" fill="none" stroke-linejoin="round" stroke-linecap="round"/><text x="38" y="60" text-anchor="end" fill="var(--dim)" font-size="13">x1</text><path d="M46 56L120 56" stroke="var(--accent)" stroke-width="2" fill="none" stroke-linejoin="round" stroke-linecap="round"/><text x="38" y="80" text-anchor="end" fill="var(--dim)" font-size="13">x2</text><path d="M46 76L120 76" stroke="var(--accent)" stroke-width="2" fill="none" stroke-linejoin="round" stroke-linecap="round"/><text x="38" y="100" text-anchor="end" fill="var(--dim)" font-size="13">x3</text><path d="M46 96L120 96" stroke="var(--accent)" stroke-width="2" fill="none" stroke-linejoin="round" stroke-linecap="round"/><text x="38" y="134" text-anchor="end" fill="var(--dim)" font-size="13">x4</text><path d="M46 130L120 130" stroke="var(--accent)" stroke-width="2" fill="none" stroke-linejoin="round" stroke-linecap="round"/><text x="38" y="154" text-anchor="end" fill="var(--dim)" font-size="13">x5</text><path d="M46 150L120 150" stroke="var(--accent)" stroke-width="2" fill="none" stroke-linejoin="round" stroke-linecap="round"/><text x="38" y="174" text-anchor="end" fill="var(--dim)" font-size="13">x6</text><path d="M46 170L120 170" stroke="var(--accent)" stroke-width="2" fill="none" stroke-linejoin="round" stroke-linecap="round"/><text x="38" y="194" text-anchor="end" fill="var(--dim)" font-size="13">x7</text><path d="M46 190L120 190" stroke="var(--accent)" stroke-width="2" fill="none" stroke-linejoin="round" stroke-linecap="round"/><rect x="122" y="26" width="130" height="80" rx="8" fill="var(--on)" stroke="var(--accent)" stroke-width="2"/><text x="187" y="62" text-anchor="middle" fill="var(--ink)" font-size="15" font-weight="600">LUT4</text><text x="187" y="82" text-anchor="middle" fill="var(--dim)" font-size="13">0x6996</text><rect x="122" y="120" width="130" height="80" rx="8" fill="var(--on)" stroke="var(--accent)" stroke-width="2"/><text x="187" y="156" text-anchor="middle" fill="var(--ink)" font-size="15" font-weight="600">LUT4</text><text x="187" y="176" text-anchor="middle" fill="var(--dim)" font-size="13">0x6996</text><path d="M252 66L330 66L330 98L388 98" stroke="var(--live)" stroke-width="2.5" fill="none" stroke-linejoin="round" stroke-linecap="round"/><path d="M252 160L330 160L330 128L388 128" stroke="var(--live)" stroke-width="2.5" fill="none" stroke-linejoin="round" stroke-linecap="round"/><rect x="390" y="73" width="130" height="80" rx="8" fill="var(--on)" stroke="var(--accent)" stroke-width="2"/><text x="455" y="109" text-anchor="middle" fill="var(--ink)" font-size="15" font-weight="600">LUT4</text><text x="455" y="129" text-anchor="middle" fill="var(--dim)" font-size="13">0x6996</text><path d="M520 113L600 113" stroke="var(--good)" stroke-width="3" fill="none" stroke-linejoin="round" stroke-linecap="round"/><path d="M592.98 116.84L600 113L592.98 109.16" stroke="var(--good)" stroke-width="3" fill="none" stroke-linejoin="round" stroke-linecap="round"/><text x="612" y="118" fill="var(--good)" font-size="15" font-weight="600">«1: tek¦1: odd»</text><text x="187" y="220" text-anchor="middle" fill="var(--dim)" font-size="13">«1. kat¦level 1»</text><text x="455" y="220" text-anchor="middle" fill="var(--dim)" font-size="13">«2. kat¦level 2»</text></svg>
+:::
+
+:::run
+bool parity(byte x)   { return __builtin_parity(x); }        // «tek sayıda 1 varsa 1¦1 if the number of ones is odd»
+bool majority(byte x) { return __builtin_popcount(x) >= 3; } // «dörtte en az üçü¦at least three of four»
+bool exactlyOne(byte x) { return __builtin_popcount(x) == 1; }
+
+// «Herhangi bir işlevden tablo yap: 16 girişi tek tek dene¦Make a table from any function: try all 16 inputs»
+word makeLut(bool (*f)(byte)) {
+  word table = 0;
+  for (byte x = 0; x < 16; x++) if (f(x)) table |= (word)1 << x;
+  return table;
+}
+
+bool lookUp(word table, byte x) { return table >> (x & 15) & 1; }   // «hücrenin yaptığı tek iş¦the only thing a cell does»
+
+void show(const char *name, word table) {
+  Serial.print(name); Serial.print(" 0x");
+  for (int k = 12; k >= 0; k -= 4) Serial.print(table >> k & 15, HEX);
+  Serial.println();
+}
+
+void setup() {
+  Serial.begin(9600);
+  word p = makeLut(parity);
+  show("«eslik       ¦parity      »", p);
+  show("«en az uc    ¦three or more»", makeLut(majority));
+  show("«tam bir     ¦exactly one »", makeLut(exactlyOne));
+
+  int wrong = 0;                                    // «8 girişli eşlik: aynı tablodan üç tane¦parity of 8 inputs: three copies of one table»
+  for (int x = 0; x < 256; x++) {
+    byte low = lookUp(p, x), high = lookUp(p, x >> 4);
+    if (lookUp(p, low | high << 1) != parity(x)) wrong++;
+  }
+  Serial.print("«256 giriste hata: ¦errors in 256 inputs: »"); Serial.println(wrong);
+}
+
+void loop() {}
+:::
+
+- «**Yer:** 8 giriş için 3 tablo, 48 bit; tek dev tablonun 256 bitinden çok daha az. Ama her işlev böyle bölünmez; rastgele bir 8 girişli işlev çok daha fazla hücre ister.¦**Area:** 3 tables with 48 bits for 8 inputs, far less than the 256 bits of one giant table. But not every function splits so well; a random function of 8 inputs takes many more cells.»
+- «**Süre:** işaret artık iki tablodan ve aradaki telden geçer. Derinlik, girişle değil logaritmasıyla büyür: 64 giriş için log₄ 64 = 3 kat. Bu yüzden FPGA'da “ağaç gibi topla”, “sırayla topla”dan iyidir.¦**Time:** the signal now passes two tables and the wire between them. The depth grows with the logarithm of the inputs, not with their number: for 64 inputs log₄ 64 = 3 levels. That is why in an FPGA adding “like a tree” beats adding “one after the other”.»
+- «**Kim böler?** [Sentez aracı](lesson:11-12-verilog). Sen “eşlik” yazarsın, o tabloları doldurur, yerleştirir, telleri seçer ve en uzun yolu raporlar. Raporu okumak, FPGA işinin yarısıdır.¦**Who does the splitting?** The [synthesis tool](lesson:11-12-verilog). You write “parity”, and it fills the tables, places them, picks the wires and reports the longest path. Reading that report is half of the work with FPGAs.»
+:::end
+
+:::deep «Saat alanları ve kararsızlık¦Clock domains and metastability»
+«Bir sinyal başka bir saatle üretildiyse (düğme, başka çip, ikinci osilatör), flip-flop'un örnekleme anında değişebilir. O zaman çıkış bir süre ne 0 ne 1 olur: **kararsız** (metastable). Aynı bit iki yere giderse biri 0, öteki 1 görebilir ve devre olanaksız bir duruma düşer.¦If a signal comes from another clock (a button, another chip, a second oscillator), it may change at the very moment a flip-flop samples it. For a while the output is neither 0 nor 1: **metastable**. If the bit goes to two places, one may see 0 and the other 1, and the circuit falls into an impossible state.»
+
+:::math
+MTBF = e^(T_met / c₂) / (2 × F_d × F_c × c₁)
+:::
+
+«T_met, sinyalin durulmak için bulduğu süre; F_d ve F_c veri ve saat frekansı; c₁ ve c₂ çipin sabitleridir. Yalnız örnek olsun diye c₂ = 50 ps, c₁ = 0,1 ns, F_d = 1 MHz, F_c = 50 MHz alalım:¦T_met is the time the signal has to settle, F_d and F_c are the data and clock frequencies, c₁ and c₂ constants of the chip. Just as an example take c₂ = 50 ps, c₁ = 0.1 ns, F_d = 1 MHz, F_c = 50 MHz:»
+
+:::math
+T_met = 1 ns :  MTBF = e²⁰ / 10⁴ ≈ «4,9¦4.9» × 10⁴ s ≈ 13 «saat¦hours»
+«her ek 1 ns bunu¦every further 1 ns multiplies this by» e²⁰ ≈ «4,9¦4.9» × 10⁸ «kat artırır¦»
+:::
+
+«Çare budur: sinyali **arka arkaya iki flip-flop'tan** geçir; ikincisi bir saat vuruşu (50 MHz'te 20 ns) boyunca bekler ve hata pratikte görülmez olur. Birden çok biti böyle geçirme: bitler farklı vuruşlarda varabilir. Onun için Gray kodu, el sıkışma ya da iki saatli FIFO kullanılır. Kodu [Verilog arayüzleri](lesson:11-13-verilog-interfaces) dersindedir.¦That is the cure: pass the signal through **two flip-flops in a row**; the second one waits a whole beat (20 ns at 50 MHz), and errors practically vanish. Do not pass several bits this way: they may arrive on different beats. For that use Gray code, a handshake or a FIFO with two clocks. The code is in the lesson on [Verilog interfaces](lesson:11-13-verilog-interfaces).»
+
+:::warn
+«Benzetim bu hatayı göstermez: Verilog benzetiminde flip-flop hiçbir zaman kararsız kalmaz. Saat alanı geçişleri tek tek listelenir ve gözden geçirilir.¦Simulation does not show this fault: in a Verilog simulation a flip-flop never becomes metastable. Clock domain crossings are listed and reviewed one by one.»
+:::
+:::end
+
+:::deep «Hangi iş hangisine? Ve kod neye benzer?¦Which job for which? And what does the code look like?»
+| | «Mikrodenetleyici¦Microcontroller» | «PIO (RP2040)¦PIO (RP2040)» | FPGA |
+|---|
+| «Ne yüklersin?¦What do you load?» | «komutlar¦instructions» | «32 komutluk küçük programlar¦small programs of 32 instructions» | «tablolar ve bağlantılar¦tables and connections» |
+| «Koşutluk¦Parallel work» | «1–2 çekirdek + çevre birimleri¦1–2 cores + peripherals» | «8 durum makinesi¦8 state machines» | «binlerce hücre¦thousands of cells» |
+| «Tepki süresi¦Response» | «kesmeyle ~µs¦~µs by interrupt» | «birkaç saat vuruşu¦a few clocks» | «1–3 saat vuruşu, her zaman aynı¦1–3 clocks, always the same» |
+| «Karmaşık kural, metin, ağ¦Complex rules, text, network» | «kolay¦easy» | «yapamaz¦no» | «zor; içine işlemci konur¦hard; one puts a processor inside» |
+| «Tipik yer¦Typical use» | «ürünlerin çoğu¦most products» | «özel sinyaller¦special signals» | «kamera, yazılım tabanlı radyo, çok kanallı ölçüm, hızlı veri yolu¦cameras, software radio, many-channel measurement, fast links» |
+
+«Devre, bir donanım tanımlama diliyle yazılır (Verilog, VHDL). Aşağıdaki Verilog, yukarıdaki “yukarı sayan” devredir; Yosys 0.72 ile iCE40 için sentezlendi (3 LUT, 5 flip-flop), çipe yüklenmedi. Dili [Verilog](lesson:11-12-verilog) dersinde adım adım kurarız:¦A circuit is written in a hardware description language (Verilog, VHDL). The Verilog below is the “counts up” circuit from above; it was synthesised for the iCE40 with Yosys 0.72 (3 LUTs, 5 flip-flops) but not loaded into a chip. The lesson on [Verilog](lesson:11-12-verilog) builds up the language step by step:»
+
+```
+module counter (input wire clk, input wire button, output reg [2:0] q);
+  reg [1:0] sync = 0;                       // two flip-flops for the foreign signal
+  always @(posedge clk) begin
+    sync <= {sync[0], button};
+    if (sync[1]) q <= 0;                    // both lines describe hardware
+    else         q <= q + 1;                // that works at the same moment
+  end
+endmodule
+```
+
+- «**`<=` sıra değil, eşzamanlılıktır.** Bütün sağ taraflar vuruştan **önceki** değerlerle hesaplanır, bütün sol taraflar birlikte değişir; programdaki `next` değişkeni bunu taklit ediyordu.¦**`<=` does not mean a sequence.** All right sides are computed from the values **before** the beat, all left sides change together; the variable `next` in our program imitated this.»
+- «**Döngü, tekrar değil kopyadır.** `for` 8 kez dönmez, 8 kopya devre üretir. Yer ve hız aynı satırdan çıkar.¦**A loop means copies, not repetition.** A `for` does not run 8 times; it makes 8 copies of a circuit. Area and speed come from the same line.»
+- «**Açılış:** iCE40 gibi SRAM tabanlı bir FPGA, elektrik gelince yapısını bir Flash'tan okur; HX1K'da tipik 53 ms sürer. O süre içinde pinler henüz senin değildir: pompa ya da motor süren çıkışa yine direnç gerekir.¦**Start:** an SRAM-based FPGA such as the iCE40 reads its configuration from a Flash when power comes; an HX1K typically needs 53 ms. During this time the pins are not yours: an output that drives a pump or motor needs its resistor here too.»
+:::end
+
+:::deep «Baştan sona örnek: 32 kanallı PWM. Alıştırmalar¦A full example: 32 channels of PWM. Exercises»
+«32 LED'in parlaklığını ayrı ayrı, 256 basamakta ayarlayacağız. FPGA'da **bir** ortak sayaç döner; her kanal kendi parlaklık sayısını onunla karşılaştırır (saat 12 MHz):¦We want to set the brightness of 32 LEDs separately, in 256 steps. In the FPGA **one** shared counter runs, and every channel compares its own brightness number with it (clock 12 MHz):»
+
+| «Parça¦Part» | «Hücre¦Cells» |
+|---|
+| «ortak 8 bitlik sayaç¦shared 8-bit counter» | 8 |
+| «kanal başına: 8 bit parlaklık belleği¦per channel: memory for 8 bits of brightness» | 8 |
+| «kanal başına: 8 bitlik karşılaştırma (elde hattıyla) + sonucu¦per channel: 8-bit comparison (with the carry line) + its result» | «8 + 1 = 9¦8 + 1 = 9» |
+| «**toplam**¦**total**» | «8 + 32 · 17 = **552**; HX1K'nın 1280 hücresinin %43'ü¦8 + 32 · 17 = **552**; 43 % of the 1280 cells of an HX1K» |
+
+«Hesabı sentezle denetledik: Yosys 0.72 bu devre için 296 LUT ve 296 flip-flop buldu; bunların 40'ı aynı hücreyi paylaşır, 256'sı parlaklık belleğidir. Parlaklıkları dışarıdan yazan hat ayrıca yer ister.¦We checked the count by synthesis: Yosys 0.72 found 296 LUTs and 296 flip-flops for this circuit; 40 of the flip-flops share a cell with a LUT, 256 are the brightness memory. The lines that write the brightness from outside take extra space.»
+
+:::math
+«FPGA:   12 MHz / 256 = 46,9 kHz, 32 kanalda da, işlemci yok¦FPGA:   12 MHz / 256 = 46.9 kHz on all 32 channels, no processor»
+«Uno, yazılımla:   kanal başına 10 komut varsayarsak 32 · 10 · 256 = 81 920 vuruş   →   16 MHz / 81 920 ≈ 195 Hz, işlemci %100 dolu¦Uno, in software:   assuming 10 instructions per channel, 32 · 10 · 256 = 81,920 cycles   →   16 MHz / 81,920 ≈ 195 Hz, processor 100 % busy»
+:::
+
+- «**Kanal eklemek** Uno'da herkesi yavaşlatır; FPGA'da yalnız yer kaplar, hız aynı kalır. İkisinin farkını en iyi bu cümle anlatır.¦**Adding a channel** makes everything slower on the Uno; in the FPGA it only takes space, and the speed stays the same. No other sentence shows the difference better.»
+- «**Bedeli:** HX1K hiçbir şey yapmazken de tipik 0,3 mA, HX8K 1,1 mA çeker; yanında bir Flash ve ayrı bir çekirdek gerilimi ister; geliştirme de uzundur. 32 LED için hazır bir PWM çipi çoğu zaman daha doğrudur. FPGA, hazır çipi **olmayan** işin aracıdır.¦**The price:** an HX1K typically draws 0.3 mA and an HX8K 1.1 mA while doing nothing; it wants a Flash next to it and a separate core voltage, and development takes longer. For 32 LEDs a ready-made PWM chip is often the better choice. An FPGA is the tool for jobs that have **no** ready-made chip.»
+
+«**Orta.** Bir ekran, boşluklarla birlikte 800 × 525 noktayı saniyede 60 kez tarıyor; görünen bölüm 640 × 480. (a) Bir noktaya kaç ns düşer, 16 MHz'lik Uno bu sürede kaç komut yürütür? (b) HX1K'nın 64 kbit'lik RAM'ine nokta başına 1 bitle tam ekran sığar mı?¦**Medium.** A display scans 800 × 525 points including the gaps, 60 times a second; the visible part is 640 × 480. (a) How many ns are there per point, and how many instructions does a 16 MHz Uno execute in that time? (b) Does a full picture with 1 bit per point fit into the 64 kbit of RAM in an HX1K?»
+
+:::math
+«(a)   800 · 525 · 60 = 25,2 MHz   →   39,7 ns          16 MHz · 39,7 ns = 0,63 komut¦(a)   800 · 525 · 60 = 25.2 MHz   →   39.7 ns          16 MHz · 39.7 ns = 0.63 instructions»
+«(b)   640 · 480 = 307 200 bit > 65 536          160 · 120 · 3 renk biti = 57 600 bit: sığar¦(b)   640 · 480 = 307,200 bits > 65,536          160 · 120 · 3 colour bits = 57,600 bits: fits»
+:::
+
+«Yanıt: Uno için olanaksız, FPGA için sıradan (16 bitlik sayaç 255 MHz'e çıkar). Bellek ise sığmaz; bu yüzden görüntü ya dört kat büyük noktalarla saklanır ya da hiç saklanmaz, o anki satır ve sütundan **hesaplanır**.¦Answer: impossible for an Uno, ordinary for an FPGA (a 16-bit counter reaches 255 MHz). The memory is too small, though; so the picture is stored with points four times as large, or not stored at all but **calculated** from the present row and column.»
+
+«**Zor.** İki bitlik iki sayı var: A (giriş 0-1) ve B (giriş 2-3). “A, B'den büyük mü?” sorusunun LUT4 tablosunu elle bul, sonra yukarıdaki programa bir işlev olarak ekleyip denetle.¦**Hard.** There are two numbers of two bits: A (inputs 0-1) and B (inputs 2-3). Find the LUT4 table for “is A greater than B?” by hand, then add it to the program above as a function and check it.»
+
+«Yanıt: tabloyu dörder bitlik gruplar hâlinde kur, her grup bir B değeridir. B = 0: A = 1, 2, 3 → `1110` = E. B = 1: A = 2, 3 → `1100` = C. B = 2: A = 3 → `1000` = 8. B = 3: hiçbiri → 0. En yüksek grup solda: **0x08CE**. İşlevi: `bool greater(byte x) { return (x & 3) > (x >> 2); }`. Program aynı sayıyı yazar.¦Answer: build the table in groups of four bits, one group per value of B. B = 0: A = 1, 2, 3 → `1110` = E. B = 1: A = 2, 3 → `1100` = C. B = 2: A = 3 → `1000` = 8. B = 3: none → 0. The highest group goes left: **0x08CE**. The function: `bool greater(byte x) { return (x & 3) > (x >> 2); }`. The program prints the same number.»
+:::end
+
+:::sources
+- Lattice Semiconductor, *iCE40 LP/HX Family Data Sheet*, FPGA-DS-02029-4.3, «bölüm 2 (hücre ve RAM sayıları), 3.1, 4.9 (duran akım), Tablo 4.21 ve 4.28¦chapter 2 (numbers of cells and RAM), sections 3.1 and 4.9 (static current), tables 4.21 and 4.28» <https://www.latticesemi.com/view_document?document_id=49312>
+- D. Chen vd., *A Comprehensive Approach to Modeling, Characterizing and Optimizing for Metastability in FPGAs*, FPGA'10, ACM, 2010, «denklem 8¦equation 8» <https://www.eecg.utoronto.ca/~vaughn/papers/fpga2010_metastability.pdf>
+- Raspberry Pi, *RP2040 Datasheet*, «bölüm 3 (PIO)¦chapter 3 (PIO)» <https://datasheets.raspberrypi.com/rp2040/rp2040-datasheet.pdf>
+:::

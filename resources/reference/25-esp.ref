@@ -1,0 +1,61 @@
+group: «ESP kartlarının kendi komutları¦Commands of the ESP boards»
+---
+# ESP.restart
+«ESP kartını yeniden başlatır.¦Restarts the ESP board.»
+use: ESP.restart()
+code:
+void setup() {
+  Serial.begin(115200);
+  Serial.println("start");
+}
+
+void loop() {
+  delay(10000);
+  Serial.println("restarting");
+  Serial.flush();
+  ESP.restart();
+}
+:end
+trap: «Değişkenlerin hepsi silinir. Kalması gerekenleri önce `Preferences` ya da `EEPROM` ile sakla.¦All variables are lost. Save what you need with `Preferences` or `EEPROM` first.»
+trap: «Bellek azaldıkça kartı yeniden başlatmak hatayı gizler; `ESP.getFreeHeap()` ile nedenini ara.¦Restarting whenever memory runs low hides the fault; look for its cause with `ESP.getFreeHeap()`.»
+boards: «ESP32 ve ESP8266. AVR'de yoktur; orada bekçi zamanlayıcı kullanılır.¦ESP32 and ESP8266. AVR does not have it; use the watchdog there.»
+see: wdt_enable Preferences ESP.getFreeHeap
+# ESP.getFreeHeap
+«Boş RAM'in kaç bayt olduğunu verir.¦Gives the free RAM in bytes.»
+use: ESP.getFreeHeap()
+gives: «Bayt sayısı (`uint32_t`)¦The number of bytes (`uint32_t`)»
+code:
+void setup() {
+  Serial.begin(115200);
+}
+
+void loop() {
+  Serial.println(ESP.getFreeHeap());
+  delay(2000);
+}
+:end
+trap: «Sayı yeterli görünse de büyük bir dizi için yer bulunamayabilir, çünkü boşluk parçalıdır. ESP32'de `ESP.getMaxAllocHeap()` en büyük parçayı verir.¦Even when the number looks fine, there may be no space for a large array, because the free memory is in pieces. On ESP32 `ESP.getMaxAllocHeap()` gives the largest piece.»
+trap: «Sayı `loop` döndükçe hep azalıyorsa bir yerde alınan bellek geri verilmiyordur.¦If the number falls with every turn of `loop`, some memory is taken and never given back.»
+boards: «ESP32 ve ESP8266.¦ESP32 and ESP8266.»
+see: new String.reserve
+# ESP.deepSleep
+«Kartı verilen süre kadar derin uykuya alır; pille çalışan cihazlarda kullanılır.¦Puts the board into deep sleep for a time; used for devices on a battery.»
+use: ESP.deepSleep(us)
+param: us = «**mikrosaniye**; 10 saniye için `10e6`¦**microseconds**; `10e6` for 10 seconds»
+code:
+RTC_DATA_ATTR int wakeups = 0;
+
+void setup() {
+  Serial.begin(115200);
+  Serial.println(++wakeups);
+  Serial.flush();
+  ESP.deepSleep(10000000);
+}
+
+void loop() {
+}
+:end
+trap: «Uyanınca kaldığı yerden devam etmez; program `setup`'tan yeniden başlar ve değişkenler silinir. ESP32'de `RTC_DATA_ATTR` yazılanlar kalır.¦It does not go on where it stopped; the program starts at `setup` again and variables are lost. On ESP32 those marked `RTC_DATA_ATTR` stay.»
+trap: «Süre milisaniye değildir: `ESP.deepSleep(10000)` 10 saniye değil 10 milisaniye uyur.¦The time is not in milliseconds: `ESP.deepSleep(10000)` sleeps for 10 milliseconds, not 10 seconds.»
+boards: «ESP8266'nın kendiliğinden uyanması için pin 16 (D0) ile RST pini birbirine bağlanmalıdır.¦For an ESP8266 to wake up by itself, pin 16 (D0) must be connected to the RST pin.»
+see: delay ESP.restart

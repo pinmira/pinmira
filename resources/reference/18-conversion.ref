@@ -1,0 +1,295 @@
+group: «Tür dönüştürme¦Conversion»
+---
+# int()
+«Bir değeri `int` yapar; kesri atar.¦Turns a value into an `int`; the fraction is dropped.»
+use: int(x)
+use: (int)x
+gives: «Tam sayı¦A whole number»
+code:
+void setup() {
+  Serial.begin(9600);
+  Serial.println(int(3.99));  // 3
+  Serial.println(int(-3.99));  // -3
+  Serial.println(int('A'));  // 65
+}
+
+void loop() {
+}
+:end
+trap: «Yuvarlamaz: 3.99, 3 olur. Yuvarlamak için `round` kullan.¦It does not round: 3.99 becomes 3. Use `round` for that.»
+trap: «Yazıyı sayıya çevirmez: `int("42")` bir adres verir. `atoi` ya da `String.toInt` gerekir.¦It does not turn text into a number: `int("42")` gives an address. Use `atoi` or `String.toInt`.»
+trap: «Uno'da 32767'den büyük kesirli sayıda sonuç belirsizdir; `long(x)` yaz.¦On the Uno the result is undefined for numbers above 32767; write `long(x)`.»
+see: round long() atoi String.toInt
+# long()
+«Bir değeri `long` yapar; büyük çarpımlardan önce kullanılır.¦Turns a value into a `long`; used before large multiplications.»
+use: long(x)
+use: (long)x
+gives: «32 bitlik tam sayı¦A whole number of 32 bits»
+code:
+void setup() {
+  Serial.begin(9600);
+  int a = 300, b = 300;
+  Serial.println(long(a) * b);  // 90000
+  Serial.println(long(a * b));  // 24464
+}
+
+void loop() {
+}
+:end
+trap: «`long(a * b)` geç kalmıştır: çarpım önce `int` ile taşar. Dönüştürme çarpımın **içinde** olmalı: `long(a) * b`.¦`long(a * b)` comes too late: the product has already overflowed in `int`. Convert **inside** the product: `long(a) * b`.»
+see: long int() *
+# float()
+«Bir değeri kesirli sayı yapar.¦Turns a value into a number with a fraction.»
+use: float(x)
+use: (float)x
+gives: «Kesirli sayı¦A number with a fraction»
+code:
+void setup() {
+  Serial.begin(9600);
+  int hits = 3, tries = 4;
+  Serial.println(float(hits) / tries);  // 0.75
+  Serial.println(float(hits / tries));  // 0.00
+}
+
+void loop() {
+}
+:end
+trap: «`float(3 / 4)` 0'dır, çünkü bölme önce tam sayıyla yapılır. `float(3) / 4` yaz.¦`float(3 / 4)` is 0, because the division runs with whole numbers first. Write `float(3) / 4`.»
+see: float / int()
+lesson: 02-02-arithmetic
+# byte()
+«Bir değerin yalnız alt 8 bitini bırakır: 0-255.¦Keeps only the lowest 8 bits of a value: 0-255.»
+use: byte(x)
+use: (byte)x
+gives: «0-255 arası sayı¦A number from 0 to 255»
+code:
+void setup() {
+  Serial.begin(9600);
+  Serial.println(byte(300));  // 44
+  Serial.println(byte(-1));  // 255
+}
+
+void loop() {
+}
+:end
+trap: «Sınırlamaz, keser: 300, 255 değil 44 olur. Sınırlamak için `constrain(x, 0, 255)` kullan.¦It cuts, it does not limit: 300 becomes 44, not 255. Use `constrain(x, 0, 255)` to limit.»
+see: byte lowByte constrain
+# char()
+«Bir kod numarasını karakter yapar.¦Turns a code number into a character.»
+use: char(x)
+use: (char)x
+gives: «Karakter¦A character»
+code:
+void setup() {
+  Serial.begin(9600);
+  Serial.println(char(65));  // A
+  Serial.println(char('a' + 2));  // c
+  int digit = 7;
+  Serial.println(char('0' + digit));  // 7
+}
+
+void loop() {
+}
+:end
+trap: «`char(7)` ekranda 7 yazmaz; kodu 7 olan görünmez karakterdir. Rakam için `char('0' + 7)` yaz.¦`char(7)` does not print a 7; it is the invisible character with code 7. Write `char('0' + 7)` for the digit.»
+see: char int() toUpperCase
+# word()
+«İki bayttan 16 bitlik bir sayı yapar.¦Makes a 16-bit number from two bytes.»
+use: word(high, low)
+use: word(x)
+param: high = «soldaki bayt¦left byte»
+param: low = «sağdaki bayt¦right byte»
+gives: «0-65535 arası sayı¦A number from 0 to 65535»
+code:
+void setup() {
+  Serial.begin(9600);
+  Serial.println(word(0x01, 0x02));  // 258
+  Serial.println(word(1, 0) == 256);  // 1
+}
+
+void loop() {
+}
+:end
+trap: «Önce büyük bayt yazılır. Bazı sensörler önce küçük baytı gönderir; o zaman yerlerini değiştir.¦The high byte comes first. Some sensors send the low byte first; swap them then.»
+see: highByte lowByte uint16_t
+# (unsigned int)
+«Bir değeri işaretsiz tam sayı yapar.¦Turns a value into an unsigned whole number.»
+use: (unsigned int)x
+gives: «Uno'da 0-65535¦0-65535 on the Uno»
+code:
+void setup() {
+  Serial.begin(9600);
+  int x = -1;
+  Serial.println((unsigned int)x);  // 65535
+}
+
+void loop() {
+}
+:end
+trap: «Eksi sayıyı artı yapmaz: -1, 1 değil 65535 olur. Bunun için `abs` kullan.¦It does not make a negative number positive: -1 becomes 65535, not 1. Use `abs` for that.»
+see: unsigned abs int()
+# (unsigned long)
+«Bir değeri 32 bitlik işaretsiz sayı yapar.¦Turns a value into an unsigned number of 32 bits.»
+use: (unsigned long)x
+gives: «0-4294967295¦0-4294967295»
+code:
+void setup() {
+  Serial.begin(9600);
+  int minutes = 90;
+  unsigned long ms = (unsigned long)minutes * 60 * 1000;
+  Serial.println(ms);  // 5400000
+}
+
+void loop() {
+}
+:end
+trap: «`unsigned long(x)` yazılmaz; iki sözcüklü türlerde parantez türün çevresine gelir.¦`unsigned long(x)` is not allowed; for types of two words the brackets go around the type.»
+see: UL uint32_t long()
+# static_cast
+«Türü açıkça ve denetimli dönüştürür; `(tür)x` yazımının güvenli biçimi.¦Converts a type openly and with checks; the safe form of `(type)x`.»
+use: static_cast<type>(x)
+gives: «Yeni türdeki değer¦The value in the new type»
+code:
+void setup() {
+  Serial.begin(9600);
+  int raw = 700;
+  float volts = static_cast<float>(raw) * 5 / 1024;
+  Serial.println(volts);  // 3.42
+}
+
+void loop() {
+}
+:end
+trap: «`(tür)x` anlamsız dönüştürmeleri de sessizce yapar; `static_cast` onlarda hata verir. Bu bir engel değil, uyarıdır.¦`(type)x` also performs senseless conversions without a word; `static_cast` reports an error for them. That is help, not an obstacle.»
+see: int() float()
+# atoi
+«Karakter dizisindeki tam sayıyı okur.¦Reads the whole number in an array of characters.»
+use: atoi(text)
+use: atol(text)
+param: text = «yazı, `"42"` gibi¦text such as `"42"`»
+gives: «Sayı; `atol` `long` verir. Sayı yoksa 0¦The number; `atol` gives a `long`. 0 without a number»
+code:
+void setup() {
+  Serial.begin(9600);
+  Serial.println(atoi("42 km"));  // 42
+  Serial.println(atoi("km 42"));  // 0
+  Serial.println(atol("100000"));  // 100000
+}
+
+void loop() {
+}
+:end
+trap: «0 dönmesi “0 yazıyor” ya da “sayı yok” demek olabilir. Ayırt etmek için `strtol` kullan.¦0 can mean “the text says 0” or “no number”. Use `strtol` to tell the difference.»
+trap: «Uno'da 32767'den büyük sayılar için `atol` gerekir.¦On the Uno you need `atol` for numbers above 32767.»
+see: strtol atof String.toInt
+# atof
+«Karakter dizisindeki kesirli sayıyı okur.¦Reads the number with a fraction in an array of characters.»
+use: atof(text)
+param: text = «yazı, `"3.14"` gibi¦text such as `"3.14"`»
+gives: «Sayı (`double`); sayı yoksa 0¦The number (`double`); 0 without a number»
+code:
+void setup() {
+  Serial.begin(9600);
+  Serial.println(atof("3.14 V"));  // 3.14
+  Serial.println(atof("3,14"));  // 3.00
+}
+
+void loop() {
+}
+:end
+trap: «Virgülü tanımaz: `"3,14"` 3 olur. Önce virgülü noktaya çevir.¦It does not know the comma: `"3,14"` becomes 3. Replace the comma with a point first.»
+see: atoi String.toFloat Serial.parseFloat
+# strtol
+«Yazıdaki tam sayıyı istediğin tabanda okur ve nerede durduğunu söyler.¦Reads a whole number in any base from a text and tells where it stopped.»
+use: strtol(text, &end, base)
+param: text = «okunacak yazı¦text to read»
+param: end = «okumanın durduğu yeri alan gösterici; gerekmiyorsa `nullptr`¦pointer that receives the place where reading stopped; `nullptr` when not needed»
+param: base = «10, 16, 2...; 0: `0x` ön ekine göre kendisi seçer¦10, 16, 2...; 0: chooses by the prefix `0x`»
+gives: «Sayı (`long`)¦The number (`long`)»
+code:
+void setup() {
+  Serial.begin(9600);
+  const char *text = "12 15";
+  char *end;
+  long a = strtol(text, &end, 10);
+  long b = strtol(end, nullptr, 10);
+  Serial.println(a * b);  // 180
+  Serial.println(strtol("xyz", &end, 10));  // 0
+  Serial.println(*end == 'x' ? "no number" : "number");  // no number
+}
+
+void loop() {
+}
+:end
+trap: «Sayının gerçekten okunduğunu anlamak için `end`'in yazının başından ilerleyip ilerlemediğine bak.¦To know whether a number was really read, check that `end` has moved from the start of the text.»
+see: atoi isHexadecimalDigit
+# itoa
+«Bir tam sayıyı karakter dizisine yazar.¦Writes a whole number into an array of characters.»
+use: itoa(value, buffer, base)
+use: ltoa(value, buffer, base)
+param: value = «sayı (`itoa`: `int`, `ltoa`: `long`)¦number (`itoa`: `int`, `ltoa`: `long`)»
+param: buffer = «yazının konacağı dizi¦array for the text»
+param: base = «10, 16 ya da 2¦10, 16 or 2»
+gives: «`buffer`¦`buffer`»
+code:
+void setup() {
+  Serial.begin(9600);
+  char text[17];
+  Serial.println(itoa(-250, text, 10));  // -250
+  Serial.println(itoa(250, text, 2));  // 11111010
+  Serial.println(ltoa(100000, text, 16));  // 186a0
+}
+
+void loop() {
+}
+:end
+trap: «Dizi en uzun sonuca yetmelidir: Uno'da 10 tabanı için 7, 2 tabanı için 17 yer. Komut boyu denetlemez.¦The array must hold the longest result: on the Uno 7 places in base 10, 17 in base 2. The command does not check the length.»
+see: snprintf dtostrf String
+# dtostrf
+«Kesirli sayıyı karakter dizisine yazar; Uno'da `%f`'in yerini tutar.¦Writes a number with a fraction into an array of characters; takes the place of `%f` on the Uno.»
+use: dtostrf(value, width, decimals, buffer)
+param: value = «sayı¦number»
+param: width = «en az kaç karakter; boşlukla doldurulur¦smallest number of characters, filled with spaces»
+param: decimals = «virgülden sonraki basamak¦number of decimals»
+param: buffer = «yazının konacağı dizi¦array for the text»
+gives: «`buffer`¦`buffer`»
+code:
+void setup() {
+  Serial.begin(9600);
+  char number[10], line[24];
+  dtostrf(21.456, 0, 1, number);
+  snprintf(line, sizeof(line), "t = %s C", number);
+  Serial.println(line);  // t = 21.5 C
+}
+
+void loop() {
+}
+:end
+trap: «Genişlik üst sınır değildir: uzun sayı diziyi taşırır. Diziyi bol tut.¦The width is not an upper limit: a long number runs over the end of the array. Make the array large enough.»
+see: snprintf Serial.print
+# snprintf
+«Birkaç değeri bir kalıba yerleştirip karakter dizisine yazar.¦Puts several values into a pattern and writes it into an array of characters.»
+use: snprintf(buffer, size, pattern, value, ...)
+param: buffer = «yazının konacağı dizi¦array for the text»
+param: size = «dizinin boyu: `sizeof(buffer)`¦size of the array: `sizeof(buffer)`»
+param: pattern = «`%d` `int`, `%u` işaretsiz, `%ld` `long`, `%lu` `unsigned long`, `%s` yazı, `%c` karakter, `%x` on altılık, `%02d` iki basamak¦`%d` `int`, `%u` unsigned, `%ld` `long`, `%lu` `unsigned long`, `%s` text, `%c` character, `%x` hexadecimal, `%02d` two digits»
+param: value = «her yer tutucu için bir değer¦one value for each placeholder»
+gives: «Sığsaydı kaç karakter olacağı; `size` ya da fazlaysa yazı kesilmiştir¦The number of characters it would need; when it is `size` or more, the text was cut»
+code:
+void setup() {
+  Serial.begin(9600);
+  char line[20];
+  snprintf(line, sizeof(line), "%02d:%02d:%02d", 7, 5, 30);
+  Serial.println(line);  // 07:05:30
+  snprintf(line, sizeof(line), "%.1f", 21.5);
+  Serial.println(line);  // ?
+}
+
+void loop() {
+}
+:end
+trap: «Uno, Nano ve Mega'da `%f` çalışmaz ve `?` yazar. Kesirli sayıyı önce `dtostrf` ile yazıya çevir.¦On Uno, Nano and Mega `%f` does not work and prints `?`. Turn the number into text with `dtostrf` first.»
+trap: «Yer tutucu türe uymalıdır: `unsigned long` için `%d` yazarsan sonraki bütün değerler kayar. `%lu` kullan.¦The placeholder must fit the type: with `%d` for an `unsigned long`, all values after it are wrong too. Use `%lu`.»
+trap: «`sprintf` boyu denetlemez ve diziyi taşırabilir; `snprintf` kullan.¦`sprintf` does not check the size and can run over the end of the array; use `snprintf`.»
+see: Serial.printf dtostrf char[]
+lesson: 02-05-text

@@ -1,0 +1,350 @@
+group: «Analog giriş ve PWM¦Analog input and PWM»
+---
+# analogRead
+«Bir analog pindeki gerilimi ölçer ve sayıya çevirir.¦Measures the voltage on an analog pin and turns it into a number.»
+use: analogRead(pin)
+param: pin = «analog pin: `A0`, `A1`...¦analog pin: `A0`, `A1`...»
+gives: «Uno'da 0-1023. 0 = 0 V, 1023 = referans gerilimi (olağan ayarda 5 V).¦0-1023 on the Uno. 0 = 0 V, 1023 = the reference voltage (5 V by default).»
+code:
+void setup() {
+  Serial.begin(9600);
+}
+
+void loop() {
+  int raw = analogRead(A0);
+  float volts = raw * 5.0 / 1024;
+  Serial.print(raw);
+  Serial.print(" = ");
+  Serial.println(volts);
+  delay(500);
+}
+:end
+trap: «Uno'da `raw * 5 / 1024` tam sayı bölmesidir ve kesri atar. `5.0` yaz.¦On the Uno, `raw * 5 / 1024` is a division of whole numbers and drops the fraction. Write `5.0`.»
+trap: «Boştaki bir analog pin 0 okumaz; komşu pinlere ve havaya göre değişen sayılar verir.¦An analog pin with nothing connected does not read 0; it gives numbers that drift with its surroundings.»
+trap: «Yüksek dirençli bir kaynak (10 kΩ'un üstü) yanlış okunur, çünkü çipin içindeki küçük kondansatör zamanında dolmaz.¦A source with a high resistance (above 10 kΩ) reads wrong, because the small capacitor inside the chip does not fill in time.»
+boards: «Uno, Mega: 10 bit, bir ölçüm yaklaşık 0,1 ms. Pico: olağan ayarda 10 bit. ESP32: 12 bit (0-4095). ESP8266: tek giriş `A0`, 10 bit. 3,3 V'luk kartlara 5 V bağlama.¦Uno, Mega: 10 bits, one reading takes about 0.1 ms. Pico: 10 bits by default. ESP32: 12 bits (0-4095). ESP8266: one input, `A0`, 10 bits. Never connect 5 V to a 3.3 V board.»
+see: analogReference analogReadResolution analogReadMilliVolts map A0
+lesson: 01-08-analog
+# analogReference
+«`analogRead` en büyük sayıyı hangi gerilimde versin, onu seçer.¦Chooses the voltage at which `analogRead` gives its largest number.»
+use: analogReference(type)
+param: type = «Uno: `DEFAULT` (5 V), `INTERNAL` (1,1 V), `EXTERNAL` (AREF pinindeki gerilim)¦Uno: `DEFAULT` (5 V), `INTERNAL` (1.1 V), `EXTERNAL` (voltage on the AREF pin)»
+code:
+void setup() {
+  Serial.begin(9600);
+  analogReference(INTERNAL);
+  analogRead(A0);
+  delay(10);
+}
+
+void loop() {
+  Serial.println(analogRead(A0) * 1.1 / 1024, 4);
+  delay(500);
+}
+:end
+trap: «AREF pinine bir gerilim bağlıyken `EXTERNAL` seçmeden `analogRead` çağırma: çip içindeki kaynakla dışarıdaki kısa devre olur.¦Do not call `analogRead` before selecting `EXTERNAL` while a voltage is connected to AREF: the source inside the chip and yours would be shorted.»
+trap: «Ayar hemen değil, bir sonraki `analogRead` ile geçerli olur ve ilk sonuç yanlış olabilir. İlk okumayı at.¦The setting takes effect with the next `analogRead`, and the first result can be wrong. Throw the first reading away.»
+trap: «`INTERNAL` tam 1,1 V değildir; çipten çipe 1,0-1,2 V arasındadır.¦`INTERNAL` is not exactly 1.1 V; it lies between 1.0 and 1.2 V from chip to chip.»
+boards: «Mega'da `INTERNAL1V1` ve `INTERNAL2V56` vardır. ESP8266 yalnız `DEFAULT` tanır. ESP32'de bu komut yoktur; `analogSetAttenuation` kullanılır.¦The Mega has `INTERNAL1V1` and `INTERNAL2V56`. ESP8266 knows only `DEFAULT`. ESP32 does not have this command; use `analogSetAttenuation`.»
+see: analogRead analogSetAttenuation
+lesson: 01-08-analog
+# analogWrite
+«Bir pini hızla açıp kapatarak LED'i kısar ya da motoru yavaşlatır (PWM).¦Dims an LED or slows a motor by switching a pin on and off very fast (PWM).»
+use: analogWrite(pin, value)
+param: pin = «PWM pini. Uno: 3, 5, 6, 9, 10, 11¦PWM pin. Uno: 3, 5, 6, 9, 10, 11»
+param: value = «0 (hep kapalı) - 255 (hep açık)¦0 (always off) to 255 (always on)»
+code:
+void setup() {
+}
+
+void loop() {
+  for (int v = 0; v < 256; v++) {
+    analogWrite(9, v);
+    delay(4);
+  }
+}
+:end
+trap: «Adına aldanma: pinden ara gerilim çıkmaz. Pin 0 V ile 5 V arasında gidip gelir; 128 değeri zamanın yarısında 5 V demektir. Gerçek gerilim gerekiyorsa direnç ve kondansatörle süz.¦Do not trust the name: no voltage in between comes out. The pin jumps between 0 V and 5 V; 128 means 5 V for half of the time. If you need a real voltage, filter it with a resistor and a capacitor.»
+trap: «Uno'da pin 5 ve 6 `millis()` ile aynı zamanlayıcıyı kullanır. PWM hızını değiştirmek için `TCCR0B` yazarsan `delay`, `millis` ve `micros` da bozulur.¦Pins 5 and 6 of the Uno share a timer with `millis()`. If you write `TCCR0B` to change the PWM speed, `delay`, `millis` and `micros` go wrong too.»
+trap: «Değeri 0-255 içinde tut: Uno'nun 3, 5, 6 ve 11 numaralı pinlerinde 256 yeniden 0 olur ve LED söner.¦Keep the value within 0-255: on pins 3, 5, 6 and 11 of the Uno, 256 becomes 0 again and the LED goes out.»
+boards: «Uno: 490 Hz, pin 5 ve 6'da 977 Hz; PWM'siz pinde 128'den küçük `LOW`, büyüğü `HIGH` olur. ESP32, ESP8266 ve Pico: hemen her çıkış pininde, 1000 Hz. Uno'da `Servo` pin 9 ve 10'un, `tone` pin 3 ve 11'in PWM'ini durdurur.¦Uno: 490 Hz, 977 Hz on pins 5 and 6; on a pin without PWM, values below 128 give `LOW`, others `HIGH`. ESP32, ESP8266 and Pico: on almost every output pin, 1000 Hz. On the Uno, `Servo` stops the PWM of pins 9 and 10 and `tone` that of pins 3 and 11.»
+see: digitalWrite analogWriteResolution analogWriteFrequency ledcWrite tone Servo
+lesson: 01-08-analog
+# A0
+«Analog girişlerin adı: `A0` birinci girişin pin numarasıdır.¦The name of an analog input: `A0` is the pin number of the first one.»
+use: analogRead(A0)
+code:
+void setup() {
+  Serial.begin(9600);
+  Serial.println(A0);  // 14
+  Serial.println(A5);  // 19
+  pinMode(A1, OUTPUT);
+  digitalWrite(A1, HIGH);
+}
+
+void loop() {
+}
+:end
+trap: «`A0` ile `0` aynı değildir. `digitalWrite(0, HIGH)` A0'a değil, seri portun pini olan 0 numaraya gider.¦`A0` is not `0`. `digitalWrite(0, HIGH)` does not go to A0 but to pin 0, which belongs to the serial port.»
+boards: «Uno: A0 = 14, Mega: A0 = 54, ESP32: A0 = GPIO 36, ESP8266: A0 = 17. Sayı yerine hep `A0` yaz.¦Uno: A0 = 14, Mega: A0 = 54, ESP32: A0 = GPIO 36, ESP8266: A0 = 17. Always write `A0` instead of the number.»
+see: analogRead pinMode
+lesson: 01-08-analog
+# analogReadResolution
+«`analogRead` sonucunun kaç bitlik olacağını ayarlar.¦Sets how many bits the result of `analogRead` has.»
+use: analogReadResolution(bits)
+param: bits = «bit sayısı; 10 bit = 0-1023, 12 bit = 0-4095¦number of bits; 10 bits = 0-1023, 12 bits = 0-4095»
+code:
+void setup() {
+  Serial.begin(115200);
+  analogReadResolution(10);
+}
+
+void loop() {
+  Serial.println(analogRead(A0));
+  delay(500);
+}
+:end
+trap: «Bit sayısını artırmak ölçümü her zaman iyileştirmez. Donanımın verdiğinden fazlası yalnız sona eklenen sıfırlardır.¦More bits do not always mean a better measurement. Beyond what the hardware delivers, zeros are simply added at the end.»
+boards: «Uno, Nano ve Mega'da **yoktur**. ESP32: 1-16, olağan 12. Pico: olağan 10, donanım 12 bit. Zero ve UNO R4: olağan 10; UNO R4 en çok 14 bit ölçer.¦**Not available** on Uno, Nano and Mega. ESP32: 1-16, default 12. Pico: default 10, hardware 12 bits. Zero and UNO R4: default 10; the UNO R4 measures up to 14 bits.»
+see: analogRead analogWriteResolution analogReadMilliVolts
+# analogWriteResolution
+«`analogWrite` değerinin kaç bitlik olacağını ayarlar.¦Sets how many bits the value of `analogWrite` has.»
+use: analogWriteResolution(bits)
+use: analogWriteResolution(pin, bits)
+param: pin = «yalnız ESP32'de: hangi pin¦ESP32 only: which pin»
+param: bits = «bit sayısı; 8 bit = 0-255, 10 bit = 0-1023¦number of bits; 8 bits = 0-255, 10 bits = 0-1023»
+code:
+void setup() {
+  analogWriteResolution(2, 10);
+}
+
+void loop() {
+  analogWrite(2, 512);
+  delay(500);
+  analogWrite(2, 20);
+  delay(500);
+}
+:end
+trap: «Çözünürlüğü 10 bit yapıp eski değerleri bırakırsan her şey dörtte bire düşer: 255 artık tam parlaklık değil, yaklaşık %25'tir.¦If you switch to 10 bits and keep your old values, everything drops to a quarter: 255 is no longer full brightness but about 25 %.»
+boards: «Uno, Nano ve Mega'da **yoktur**. ESP32'de önce pin yazılır. ESP8266: 4-16 bit, Pico: 2-16 bit.¦**Not available** on Uno, Nano and Mega. On ESP32 the pin comes first. ESP8266: 4-16 bits, Pico: 2-16 bits.»
+see: analogWrite analogWriteFrequency analogReadResolution
+# analogWriteFrequency
+«ESP32'de PWM'in saniyede kaç kez açılıp kapanacağını ayarlar.¦On ESP32, sets how many times per second the PWM switches on and off.»
+use: analogWriteFrequency(pin, frequency)
+param: pin = «PWM pini¦PWM pin»
+param: frequency = «hertz olarak hız; olağan değer 1000¦speed in hertz; the default is 1000»
+code:
+void setup() {
+  analogWriteFrequency(2, 20000);
+  analogWrite(2, 100);
+}
+
+void loop() {
+}
+:end
+trap: «Yüksek hız ile yüksek çözünürlük birlikte olmaz; ayar tutmazsa eski hız kalır. Önce `analogWriteResolution` ile bit sayısını düşür.¦A high frequency and a high resolution do not go together; if the setting fails, the old frequency stays. Lower the bits with `analogWriteResolution` first.»
+boards: «Yalnız ESP32. ESP8266 ve Pico'da adı `analogWriteFreq`'tir. AVR'de zamanlayıcının yazmaçları yazılır.¦ESP32 only. On ESP8266 and Pico the name is `analogWriteFreq`. On AVR you write the registers of the timer.»
+see: analogWrite analogWriteFreq ledcAttach
+# analogWriteFreq
+«ESP8266 ve Pico'da PWM'in hızını hertz olarak ayarlar.¦On ESP8266 and Pico, sets the speed of the PWM in hertz.»
+use: analogWriteFreq(frequency)
+param: frequency = «ESP8266: 100-60000, Pico: 100-10000000. Olağan: 1000¦ESP8266: 100-60000, Pico: 100-10000000. Default: 1000»
+code:
+void setup() {
+  analogWriteFreq(5000);
+  analogWrite(LED_BUILTIN, 128);
+}
+
+void loop() {
+}
+:end
+trap: «Tek bir pini değil, bütün PWM pinlerini etkiler.¦It affects all PWM pins, not just one.»
+boards: «ESP8266 ve Pico (arduino-pico çekirdeği). ESP32'de `analogWriteFrequency` vardır.¦ESP8266 and Pico (arduino-pico core). ESP32 has `analogWriteFrequency`.»
+see: analogWrite analogWriteFrequency analogWriteResolution
+# analogReadMilliVolts
+«ESP32'de analog pindeki gerilimi doğrudan milivolt olarak verir.¦On ESP32, gives the voltage on an analog pin directly in millivolts.»
+use: analogReadMilliVolts(pin)
+param: pin = «analog pin¦analog pin»
+gives: «Milivolt olarak gerilim; çipin fabrikada ölçülen düzeltmesi hesaba katılır.¦The voltage in millivolts, corrected with the factory calibration of the chip.»
+code:
+void setup() {
+  Serial.begin(115200);
+}
+
+void loop() {
+  int mv = analogReadMilliVolts(A0);
+  Serial.println(mv);
+  delay(500);
+}
+:end
+trap: «`analogRead(pin) * 3.3 / 4095` ESP32'de yanlış sonuç verir; dönüştürücü düz bir çizgi izlemez. Gerilim gerekiyorsa bu komutu kullan.¦`analogRead(pin) * 3.3 / 4095` gives wrong results on ESP32, because the converter does not follow a straight line. Use this command when you need a voltage.»
+boards: «Yalnız ESP32 ailesi.¦ESP32 family only.»
+see: analogRead analogSetAttenuation
+# analogSetAttenuation
+«ESP32'de analog girişlerin ölçebileceği gerilim aralığını seçer.¦On ESP32, chooses the voltage range that the analog inputs can measure.»
+use: analogSetAttenuation(attenuation)
+use: analogSetPinAttenuation(pin, attenuation)
+param: attenuation = «`ADC_0db`, `ADC_2_5db`, `ADC_6db` ya da `ADC_11db` (olağan, en geniş aralık)¦`ADC_0db`, `ADC_2_5db`, `ADC_6db` or `ADC_11db` (default, widest range)»
+param: pin = «yalnız bu pin için ayarla¦set it for this pin only»
+code:
+void setup() {
+  Serial.begin(115200);
+  analogSetAttenuation(ADC_0db);
+}
+
+void loop() {
+  Serial.println(analogReadMilliVolts(A0));
+  delay(500);
+}
+:end
+trap: «Aralığı değiştirmek pinin dayanacağı gerilimi değiştirmez. Pine 3,3 V'tan fazlası yine verilmez.¦Changing the range does not change what the pin survives. It still must not get more than 3.3 V.»
+trap: «`analogSetPinAttenuation` pin henüz analog okunmamışken hata verir. Önce bir kez `analogRead` çağır.¦`analogSetPinAttenuation` fails while the pin has not been used as an analog input yet. Call `analogRead` once first.»
+boards: «Yalnız ESP32 ailesi.¦ESP32 family only.»
+see: analogRead analogReadMilliVolts analogReference
+# ledcAttach
+«ESP32'de bir pine kendi hızı ve çözünürlüğü olan bir PWM bağlar.¦On ESP32, gives a pin a PWM with its own frequency and resolution.»
+use: ledcAttach(pin, frequency, resolution)
+param: pin = «çıkış pini¦output pin»
+param: frequency = «hertz olarak hız¦speed in hertz»
+param: resolution = «bit sayısı; klasik ESP32'de 1-20¦number of bits; 1-20 on the classic ESP32»
+gives: «Başarılıysa `true`¦`true` when it worked»
+code:
+void setup() {
+  Serial.begin(115200);
+  if (!ledcAttach(2, 5000, 12)) Serial.println("not possible");
+}
+
+void loop() {
+  ledcWrite(2, 4095);
+  delay(500);
+  ledcWrite(2, 200);
+  delay(500);
+}
+:end
+trap: «Eski programlardaki `ledcSetup` ve `ledcAttachPin` bugünkü çekirdekte yoktur. İkisinin yerine `ledcAttach` geçer ve `ledcWrite` kanal değil **pin** ister.¦`ledcSetup` and `ledcAttachPin` from older programs no longer exist in the present core. `ledcAttach` replaces both, and `ledcWrite` wants the **pin**, not a channel.»
+boards: «Yalnız ESP32 ailesi. Klasik ESP32'de aynı anda en çok 16 PWM olur.¦ESP32 family only. The classic ESP32 has at most 16 PWMs at the same time.»
+see: ledcWrite ledcDetach ledcFade analogWrite
+# ledcWrite
+«ESP32'de `ledcAttach` ile bağlanan PWM'in açık kalma süresini ayarlar.¦On ESP32, sets how long the PWM made with `ledcAttach` stays on.»
+use: ledcWrite(pin, duty)
+param: pin = «PWM pini¦PWM pin»
+param: duty = «0 - 2^bit; 8 bitte 128 zamanın yarısı demektir¦0 - 2^bits; with 8 bits, 128 means half of the time»
+gives: «Pin PWM'e bağlıysa `true`¦`true` when the pin has a PWM»
+code:
+void setup() {
+  ledcAttach(2, 1000, 8);
+}
+
+void loop() {
+  for (int v = 0; v <= 256; v += 8) {
+    ledcWrite(2, v);
+    delay(30);
+  }
+}
+:end
+trap: «Pin önce `ledcAttach` ile bağlanmamışsa hiçbir şey olmaz; yalnız `false` döner.¦Nothing happens when the pin was not attached with `ledcAttach` first; you only get `false`.»
+boards: «Yalnız ESP32 ailesi.¦ESP32 family only.»
+see: ledcAttach analogWrite
+# ledcFade
+«ESP32'de parlaklığı bir değerden öbürüne program beklemeden kaydırır.¦On ESP32, moves the brightness from one value to another while your program goes on.»
+use: ledcFade(pin, start, target, ms)
+param: pin = «PWM pini¦PWM pin»
+param: start = «başlangıç değeri¦first value»
+param: target = «son değer¦last value»
+param: ms = «geçişin süresi, milisaniye¦length of the change in milliseconds»
+gives: «Başladıysa `true`¦`true` when it started»
+code:
+void setup() {
+  ledcAttach(2, 5000, 12);
+}
+
+void loop() {
+  ledcFade(2, 0, 4095, 1000);
+  delay(1100);
+  ledcFade(2, 4095, 0, 1000);
+  delay(1100);
+}
+:end
+trap: «Komut geçişin bitmesini beklemez. Geçiş sürerken yenisini istersen klasik ESP32 bunu reddeder ve `false` döner; S2, S3 ve C3 önceki geçişi yarıda keser.¦The command does not wait for the end. If you ask for another fade meanwhile, the classic ESP32 refuses and returns `false`; S2, S3 and C3 cut the first one short.»
+boards: «Yalnız ESP32 ailesi.¦ESP32 family only.»
+see: ledcAttach ledcWrite
+# ledcWriteTone
+«ESP32'de bir PWM pininden verilen frekansta ses çıkarır.¦On ESP32, plays a sound of a given frequency on a PWM pin.»
+use: ledcWriteTone(pin, frequency)
+param: pin = «`ledcAttach` ile bağlanmış pin¦pin attached with `ledcAttach`»
+param: frequency = «hertz; 0 sesi keser¦hertz; 0 stops the sound»
+gives: «Gerçekte çıkan frekans; olmadıysa 0¦The frequency that really comes out; 0 when it failed»
+code:
+void setup() {
+  ledcAttach(4, 1000, 10);
+}
+
+void loop() {
+  ledcWriteTone(4, 440);
+  delay(300);
+  ledcWriteTone(4, 0);
+  delay(700);
+}
+:end
+trap: «Çağrıdan sonra pinin çözünürlüğü 10 bit olur. Aynı pinde `ledcWrite` kullanacaksan 0-1024'e göre yaz.¦After the call the pin has a resolution of 10 bits. If you use `ledcWrite` on it, write values for 0-1024.»
+boards: «Yalnız ESP32 ailesi.¦ESP32 family only.»
+see: ledcAttach tone
+# ledcDetach
+«ESP32'de pini PWM'den ayırır; pin yeniden normal pin olur.¦On ESP32, takes the PWM away from a pin, which becomes a normal pin again.»
+use: ledcDetach(pin)
+param: pin = «PWM pini¦PWM pin»
+gives: «Başarılıysa `true`¦`true` when it worked»
+code:
+void setup() {
+  ledcAttach(2, 1000, 8);
+  ledcWrite(2, 30);
+  delay(1000);
+  ledcDetach(2);
+  pinMode(2, OUTPUT);
+  digitalWrite(2, HIGH);
+}
+
+void loop() {
+}
+:end
+trap: «Ayırdıktan sonra `digitalWrite` kullanmadan önce `pinMode` ile pini yeniden çıkış yap.¦After detaching, make the pin an output again with `pinMode` before you use `digitalWrite`.»
+boards: «Yalnız ESP32 ailesi.¦ESP32 family only.»
+see: ledcAttach pinMode
+# dacWrite
+«ESP32'nin iki pininden gerçek bir ara gerilim verir.¦Puts out a real voltage in between on two pins of the ESP32.»
+use: dacWrite(pin, value)
+param: pin = «klasik ESP32: 25 ya da 26, ESP32-S2: 17 ya da 18¦classic ESP32: 25 or 26, ESP32-S2: 17 or 18»
+param: value = «0 (0 V) - 255 (yaklaşık 3,3 V)¦0 (0 V) to 255 (about 3.3 V)»
+gives: «Başarılıysa `true`¦`true` when it worked»
+code:
+void setup() {
+}
+
+void loop() {
+  for (int v = 0; v < 256; v++) {
+    dacWrite(25, v);
+    delay(5);
+  }
+}
+:end
+trap: «`analogWrite` ile karıştırma: o hızlı açıp kapatır, `dacWrite` sabit gerilim üretir. Bu çıkış zayıftır; LED ya da hoparlör sürmez, araya yükselteç girer.¦Do not confuse it with `analogWrite`, which switches fast; `dacWrite` makes a steady voltage. This output is weak: it does not drive an LED or a speaker without an amplifier.»
+boards: «Klasik ESP32 ve ESP32-S2. S3, C3 ve C6'da bu dönüştürücü yoktur.¦Classic ESP32 and ESP32-S2. S3, C3 and C6 do not have this converter.»
+see: analogWrite ledcWrite
+# touchRead
+«ESP32'de bir pine parmakla dokunulup dokunulmadığını ölçer.¦On ESP32, measures whether a finger touches a pin.»
+use: touchRead(pin)
+param: pin = «dokunma pini: `T0`-`T9` (`T0` = GPIO 4)¦touch pin: `T0`-`T9` (`T0` = GPIO 4)»
+gives: «Bir sayı; dokununca klasik ESP32'de düşer¦A number; on the classic ESP32 it falls when you touch»
+code:
+void setup() {
+  Serial.begin(115200);
+}
+
+void loop() {
+  Serial.println(touchRead(T0));
+  delay(200);
+}
+:end
+trap: «Sabit bir eşik (`< 40` gibi) başka kabloda ya da nemli havada tutmaz. Açılışta dokunulmamış değeri ölç ve onunla karşılaştır.¦A fixed limit such as `< 40` fails with another wire or in damp air. Measure the untouched value at the start and compare with that.»
+boards: «Klasik ESP32, S2, S3 ve P4. S2 ve S3'te sayı dokununca **yükselir**.¦Classic ESP32, S2, S3 and P4. On S2 and S3 the number **rises** when you touch.»
+see: analogRead

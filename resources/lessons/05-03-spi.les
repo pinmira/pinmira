@@ -1,0 +1,324 @@
+track: talk
+title: «SPI: hızlı bir takas¦SPI: a fast exchange»
+goal: «SPI'ın dört telini, neden hızlı olduğunu ve yanlış kipin nasıl anlaşıldığını anlatabilirsin.¦You can explain the four wires of SPI, why it is fast, and how to recognise a wrong mode.»
+minutes: 16
+words: SCK = «Vuruşu veren tel¦The wire that gives the beat»; MOSI = «Karttan parçaya giden veri¦Data from the board to the part»; MISO = «Parçadan karta gelen veri¦Data from the part to the board»; CS = «Parçayı seçen tel, 0 iken seçili¦The wire that selects a part, 0 means selected»
+---
+«İki çocuk karşılıklı oturuyor. Her birinin önünde sekiz boncuk var. Her davul vuruşunda ikisi de soldaki boncuğu ötekine uzatıyor, gelen boncuğu sağa koyuyor. Sekiz vuruş sonra boncuklar **yer değiştirmiştir**. **SPI** budur: vermek ve almak aynı anda olur.¦Two children sit opposite each other, each with eight beads. At every beat of a drum both hand over the left-most bead and put the bead they receive on the right. After eight beats the beads have **changed places**. That is **SPI**: giving and taking happen at the same time.»
+
+:::svg
+<svg viewBox="0 0 740 192"><text x="150" y="26" text-anchor="middle" fill="var(--ink)" font-size="16" font-weight="600">«Kart¦Board»</text><text x="570" y="26" text-anchor="middle" fill="var(--ink)" font-size="16" font-weight="600">«Parça¦Part»</text><rect x="30" y="60" width="27" height="34" rx="4" fill="var(--side)" stroke="var(--accent)" stroke-width="1.5"/><text x="43.5" y="83" text-anchor="middle" fill="var(--ink)" font-size="16" font-weight="600">1</text><rect x="60" y="60" width="27" height="34" rx="4" fill="var(--side)" stroke="var(--accent)" stroke-width="1.5"/><text x="73.5" y="83" text-anchor="middle" fill="var(--ink)" font-size="16" font-weight="600">0</text><rect x="90" y="60" width="27" height="34" rx="4" fill="var(--side)" stroke="var(--accent)" stroke-width="1.5"/><text x="103.5" y="83" text-anchor="middle" fill="var(--ink)" font-size="16" font-weight="600">1</text><rect x="120" y="60" width="27" height="34" rx="4" fill="var(--side)" stroke="var(--accent)" stroke-width="1.5"/><text x="133.5" y="83" text-anchor="middle" fill="var(--ink)" font-size="16" font-weight="600">1</text><rect x="150" y="60" width="27" height="34" rx="4" fill="var(--side)" stroke="var(--accent)" stroke-width="1.5"/><text x="163.5" y="83" text-anchor="middle" fill="var(--ink)" font-size="16" font-weight="600">0</text><rect x="180" y="60" width="27" height="34" rx="4" fill="var(--side)" stroke="var(--accent)" stroke-width="1.5"/><text x="193.5" y="83" text-anchor="middle" fill="var(--ink)" font-size="16" font-weight="600">0</text><rect x="210" y="60" width="27" height="34" rx="4" fill="var(--side)" stroke="var(--accent)" stroke-width="1.5"/><text x="223.5" y="83" text-anchor="middle" fill="var(--ink)" font-size="16" font-weight="600">1</text><rect x="240" y="60" width="27" height="34" rx="4" fill="var(--side)" stroke="var(--accent)" stroke-width="1.5"/><text x="253.5" y="83" text-anchor="middle" fill="var(--ink)" font-size="16" font-weight="600">0</text><rect x="450" y="60" width="27" height="34" rx="4" fill="var(--side)" stroke="var(--good)" stroke-width="1.5"/><text x="463.5" y="83" text-anchor="middle" fill="var(--ink)" font-size="16" font-weight="600">0</text><rect x="480" y="60" width="27" height="34" rx="4" fill="var(--side)" stroke="var(--good)" stroke-width="1.5"/><text x="493.5" y="83" text-anchor="middle" fill="var(--ink)" font-size="16" font-weight="600">1</text><rect x="510" y="60" width="27" height="34" rx="4" fill="var(--side)" stroke="var(--good)" stroke-width="1.5"/><text x="523.5" y="83" text-anchor="middle" fill="var(--ink)" font-size="16" font-weight="600">0</text><rect x="540" y="60" width="27" height="34" rx="4" fill="var(--side)" stroke="var(--good)" stroke-width="1.5"/><text x="553.5" y="83" text-anchor="middle" fill="var(--ink)" font-size="16" font-weight="600">0</text><rect x="570" y="60" width="27" height="34" rx="4" fill="var(--side)" stroke="var(--good)" stroke-width="1.5"/><text x="583.5" y="83" text-anchor="middle" fill="var(--ink)" font-size="16" font-weight="600">1</text><rect x="600" y="60" width="27" height="34" rx="4" fill="var(--side)" stroke="var(--good)" stroke-width="1.5"/><text x="613.5" y="83" text-anchor="middle" fill="var(--ink)" font-size="16" font-weight="600">1</text><rect x="630" y="60" width="27" height="34" rx="4" fill="var(--side)" stroke="var(--good)" stroke-width="1.5"/><text x="643.5" y="83" text-anchor="middle" fill="var(--ink)" font-size="16" font-weight="600">0</text><rect x="660" y="60" width="27" height="34" rx="4" fill="var(--side)" stroke="var(--good)" stroke-width="1.5"/><text x="673.5" y="83" text-anchor="middle" fill="var(--ink)" font-size="16" font-weight="600">1</text><path d="M43 56V42H700V77H694" fill="none" stroke="var(--live)" stroke-width="2.5"/><path d="M701 70L692 77L701 84" fill="none" stroke="var(--live)" stroke-width="2.5"/><path d="M463 98V120H284V77H278" fill="none" stroke="var(--good)" stroke-width="2.5"/><path d="M285 70L276 77L285 84" fill="none" stroke="var(--good)" stroke-width="2.5"/><text x="365" y="34" text-anchor="middle" fill="var(--ink)" font-size="14">«MOSI: karttan parçaya¦MOSI: board to part»</text><text x="365" y="140" text-anchor="middle" fill="var(--ink)" font-size="14">«MISO: parçadan karta¦MISO: part to board»</text><path d="M60 176H100V160H130V176H160V160H190V176H220V160H250V176H280V160H310V176H340V160H370V176H400V160H430V176H460V160H490V176H520V160H550V176H600" fill="none" stroke="var(--accent)" stroke-width="2.5"/><text x="620" y="174" fill="var(--ink)" font-size="14">«SCK: 8 vuruş¦SCK: 8 beats»</text></svg>
+:::
+
+«Okumak istersen de bir şey göndermen gerekir, çünkü vuruş olmadan boncuk gelmez. Bu yüzden programlarda sıkça anlamsız bir 0 gönderilir: “Bana bir bayt ver” demenin yolu budur.¦Even when you only want to read, you have to send something, because no bead arrives without a beat. That is why programs often send a meaningless 0: it is the way of saying “give me a byte”.»
+
+## «Takası izle¦Watch the exchange»
+:::run
+byte board = 0b10110010;              // «kartın sekiz boncuğu¦eight beads of the board»
+byte part  = 0b01001101;              // «parçanın sekiz boncuğu¦eight beads of the part»
+
+void show(byte b) {
+  for (int i = 7; i >= 0; i--) Serial.print(bitRead(b, i));
+}
+
+void row(int beat) {
+  Serial.print(beat);
+  Serial.print(":  ");
+  show(board);
+  Serial.print("   ");
+  show(part);
+  Serial.println();
+}
+
+void setup() {
+  Serial.begin(9600);
+  pinMode(13, OUTPUT);                // SCK
+  row(0);
+  for (int beat = 1; beat <= 8; beat++) {
+    bool mosi = bitRead(board, 7);    // «ikisi de soldakini uzatır¦both hand over the left one»
+    bool miso = bitRead(part, 7);
+    digitalWrite(13, HIGH);
+    board = board << 1 | miso;        // «gelen boncuk sağa girer¦the new bead enters on the right»
+    part  = part << 1 | mosi;
+    digitalWrite(13, LOW);
+    row(beat);
+    delay(150);
+  }
+}
+
+void loop() {}
+:::
+
+:::task
+«Kart parçaya `0x00` göndersin. Sekiz vuruş sonunda parçanın elinde ne kalır, kartın eline ne geçer? Önce tahmin et, sonra çalıştır.¦Let the board send `0x00`. What does the part hold after eight beats, and what does the board hold? Guess first, then run it.»
+:::
+
+## «Parçayı nasıl seçeriz?¦How do we select a part?»
+«[I2C'de](lesson:05-02-i2c) parçaya numarasıyla seslenilirdi. SPI'da numara yoktur; her parçanın kendi **seçme teli** (CS) vardır. Kart bir parçanın telini 0 yapar, ötekiler dinlemez.¦In [I2C](lesson:05-02-i2c) a part is called by its number. SPI has no numbers; every part has its own **select wire** (CS). The board sets the wire of one part to 0 and the others do not listen.»
+
+:::svg
+<svg viewBox="0 0 720 264"><rect x="20" y="30" width="130" height="190" rx="8" fill="var(--side)" stroke="var(--accent)" stroke-width="1.5"/><text x="85" y="56" text-anchor="middle" fill="var(--ink)" font-size="16" font-weight="600">«Kart¦Board»</text><text x="140" y="91" text-anchor="end" fill="var(--dim)" font-size="13">SCK</text><path d="M150 86L690 86" fill="none" stroke="var(--accent)" stroke-width="2.5"/><text x="140" y="115" text-anchor="end" fill="var(--dim)" font-size="13">MOSI</text><path d="M150 110L690 110" fill="none" stroke="var(--live)" stroke-width="2.5"/><text x="140" y="139" text-anchor="end" fill="var(--dim)" font-size="13">MISO</text><path d="M150 134L690 134" fill="none" stroke="var(--good)" stroke-width="2.5"/><rect x="230" y="200" width="120" height="52" rx="8" fill="var(--side)" stroke="var(--line)" stroke-width="1.5"/><text x="290" y="240" text-anchor="middle" fill="var(--ink)" font-size="15" font-weight="600">«Ekran¦Display»</text><path d="M252 86L252 200" fill="none" stroke="var(--accent)" stroke-width="2"/><circle cx="252" cy="86" r="3.5" fill="var(--accent)"/><path d="M274 110L274 200" fill="none" stroke="var(--live)" stroke-width="2"/><circle cx="274" cy="110" r="3.5" fill="var(--live)"/><path d="M296 134L296 200" fill="none" stroke="var(--good)" stroke-width="2"/><circle cx="296" cy="134" r="3.5" fill="var(--good)"/><path d="M150 160L330 160" fill="none" stroke="var(--bad)" stroke-width="2" stroke-dasharray="6 4"/><path d="M330 160L330 200" fill="none" stroke="var(--bad)" stroke-width="2" stroke-dasharray="6 4"/><text x="330" y="217" text-anchor="middle" fill="var(--bad)" font-size="12">CS1</text><rect x="400" y="200" width="120" height="52" rx="8" fill="var(--side)" stroke="var(--line)" stroke-width="1.5"/><text x="460" y="240" text-anchor="middle" fill="var(--ink)" font-size="15" font-weight="600">«Hafıza¦Memory»</text><path d="M422 86L422 200" fill="none" stroke="var(--accent)" stroke-width="2"/><circle cx="422" cy="86" r="3.5" fill="var(--accent)"/><path d="M444 110L444 200" fill="none" stroke="var(--live)" stroke-width="2"/><circle cx="444" cy="110" r="3.5" fill="var(--live)"/><path d="M466 134L466 200" fill="none" stroke="var(--good)" stroke-width="2"/><circle cx="466" cy="134" r="3.5" fill="var(--good)"/><path d="M150 174L500 174" fill="none" stroke="var(--bad)" stroke-width="2" stroke-dasharray="6 4"/><path d="M500 174L500 200" fill="none" stroke="var(--bad)" stroke-width="2" stroke-dasharray="6 4"/><text x="500" y="217" text-anchor="middle" fill="var(--bad)" font-size="12">CS2</text><rect x="570" y="200" width="120" height="52" rx="8" fill="var(--side)" stroke="var(--line)" stroke-width="1.5"/><text x="630" y="240" text-anchor="middle" fill="var(--ink)" font-size="15" font-weight="600">«Basınç¦Pressure»</text><path d="M592 86L592 200" fill="none" stroke="var(--accent)" stroke-width="2"/><circle cx="592" cy="86" r="3.5" fill="var(--accent)"/><path d="M614 110L614 200" fill="none" stroke="var(--live)" stroke-width="2"/><circle cx="614" cy="110" r="3.5" fill="var(--live)"/><path d="M636 134L636 200" fill="none" stroke="var(--good)" stroke-width="2"/><circle cx="636" cy="134" r="3.5" fill="var(--good)"/><path d="M150 188L670 188" fill="none" stroke="var(--bad)" stroke-width="2" stroke-dasharray="6 4"/><path d="M670 188L670 200" fill="none" stroke="var(--bad)" stroke-width="2" stroke-dasharray="6 4"/><text x="670" y="217" text-anchor="middle" fill="var(--bad)" font-size="12">CS3</text><text x="140" y="178" text-anchor="end" fill="var(--bad)" font-size="13">CS1–3</text><text x="420" y="30" text-anchor="middle" fill="var(--dim)" font-size="14">«üç ortak tel, her parçaya bir seçme teli¦three shared wires, one select wire per part»</text><text x="420" y="48" text-anchor="middle" fill="var(--dim)" font-size="14">«seçilen parçanın CS teli 0 olur¦the CS wire of the selected part goes to 0»</text></svg>
+:::
+
+| | «Seri hat¦Serial line» | I2C | SPI |
+|---|
+| «Tel sayısı (GND hariç)¦Wires (without GND)» | 2 | 2 | «3 + parça başına 1¦3 + 1 per part» |
+| «Kaç parça?¦How many parts?» | «2 taraf¦2 sides» | «çok, adresle¦many, by address» | «çok, seçme teliyle¦many, by select wire» |
+| «Uno'da alışılmış hız¦Usual speed on the Uno» | 115 200 bit/s | 100 000 bit/s | «8 000 000 bit/s'ye kadar¦up to 8,000,000 bit/s» |
+| «“Aldım” cevabı¦Answer “got it”» | «yok¦no» | «var (ACK)¦yes (ACK)» | «yok¦no» |
+
+«Son satıra dikkat: SPI'da kopuk teli kimse haber vermez. Kart hep 0 ya da hep 255 okuyorsa önce telleri kontrol et.¦Look at the last line: nobody reports a broken wire on SPI. If the board always reads 0 or always 255, check the wires first.»
+
+:::note
+«**Aynı tellerin başka adları.** Yeni belgelerde “master/slave” yerine denetleyici/çevre birimi (controller/peripheral) yazar. MOSI'nin karşılığı COPI ya da PICO, MISO'nunki CIPO ya da POCI'dir. Parçaların üstünde çoğu zaman SDO (veri çıkışı) ve SDI (veri girişi) görürsün; bunlar **o parçaya göre** adlandırılır: kartın MOSI'si parçanın SDI'sına gider.¦**Other names for the same wires.** Newer documents write controller/peripheral instead of “master/slave”. MOSI is then called COPI or PICO, MISO becomes CIPO or POCI. On the parts themselves you often find SDO (data out) and SDI (data in); these names are **seen from that part**: MOSI of the board goes to SDI of the part.»
+:::
+
+## «Sık yapılan hatalar¦Common mistakes»
+| «Ne görürsün?¦What do you see?» | «Neden¦Cause» | «Çare¦Cure» |
+|---|---|---|
+| «Okunan hep 255 ya da hep 0¦You always read 255 or always 0» | «MISO takılı değil, parça beslenmiyor ya da seçme teli hiç 0 olmuyor¦MISO is not connected, the part has no power, or its select wire never goes to 0» | «Üç teli ölç; CS'nin düştüğünü gör¦Measure the three wires; see that CS really falls» |
+| «Değerler iki katı ya da yarısı¦Values are doubled or halved» | «Kip (mode) yanlış; bir bit kayıyor¦The mode is wrong; one bit has slipped» | «Belgedeki zaman çizimine bak, 0 yerine 3 ya da 1'i dene¦Look at the timing drawing in the data sheet, try 3 or 1 instead of 0» |
+| «İkinci parça takılınca birincisi de bozuluyor¦Adding a second part breaks the first» | «Öbür CS bacağı boşta; o parça da kendini seçilmiş sanıyor¦The other CS pin floats, and that part thinks it is selected» | «Bütün CS bacaklarını en başta çıkış ve `HIGH` yap¦Make all CS pins outputs and `HIGH` at the very start» |
+| «D13'teki LED artık sözümü dinlemiyor¦The LED on D13 no longer obeys» | «Uno'da D13, SPI'ın ritim telidir¦On the Uno D13 is the clock wire of SPI» | «LED'i başka bacağa al¦Move the LED to another pin» |
+
+:::quiz «Karttan parçaya hiçbir şey söylemek istemiyorsun, yalnız okuyacaksın. Ne gönderirsin?¦You have nothing to tell the part, you only want to read. What do you send?»
+- [ ] «Hiçbir şey; yalnız okurum.¦Nothing; I just read.» => «Göndermezsen vuruş olmaz; vuruş yoksa parça da bit veremez.¦Without sending there is no beat, and without a beat the part cannot hand over a bit.»
+- [x] «Önemsiz bir bayt, örneğin 0.¦Any byte, for example 0.» => «Evet. Her takasta bir bayt gider, bir bayt gelir.¦Yes. In every exchange one byte goes and one byte comes.»
+- [ ] «Parçanın adresini.¦The address of the part.» => «SPI'da adres yoktur, seçimi CS teli yapar.¦There are no addresses on SPI; the CS wire selects.»
+:::
+
+:::quiz «İki parçanın CS teli aynı anda 0 olursa ne olur?¦What happens if the CS wires of two parts are 0 at the same time?»
+- [ ] «Sırayla cevap verirler.¦They answer in turn.» => «Sıra diye bir düzen yoktur; ikisi de seçildiğini sanır.¦There is no order; both think they are selected.»
+- [x] «İkisi de MISO telini sürer, veri bozulur.¦Both drive the MISO wire and the data is spoiled.» => «Evet. I2C'den farklı olarak burada teller itilir de; biri 1, öteki 0 verirse büyük akım akar.¦Yes. Unlike in I2C, the wires are also pushed up here; if one gives 1 and the other 0, a large current flows.»
+:::
+
+:::quiz «SPI'da neden seri hattaki gibi hız ayarı tutturma derdi yok?¦Why does SPI not have the problem of matching speeds as on a serial line?»
+- [x] «Vuruş ayrı bir telle gidiyor.¦The beat travels on a wire of its own.» => «Doğru. Parça, vuruş ne zaman gelirse o zaman bakar.¦Right. The part looks whenever a beat arrives.»
+- [ ] «İki tarafın saati çok hassas.¦Both clocks are very exact.» => «Parçanın saati bile olmayabilir; vuruşu karttan alır.¦The part may not even have a clock; it gets the beat from the board.»
+:::
+
+## «Kısaca¦In short»
+- «SPI'da vermek ve almak aynı anda olur; her ritimde bir bit gider, bir bit gelir.¦In SPI giving and taking happen together; with every beat one bit goes and one comes.»
+- «Yalnız okumak istesen bile bir şey yollarsın.¦Even if you only want to read, you send something.»
+- «Her parçanın kendi seçme teli vardır; aynı anda yalnız biri 0 olur.¦Every part has its own select wire; only one of them is 0 at a time.»
+- «Hızlıdır ama “aldım” demez.¦It is fast, but it never says “got it”.»
+
+«Python mu yazıyorsun? Aynı konu MicroPython ile: [Kabloyla konuşan parçalar: I2C, SPI, UART ve sürücü](lesson:14-07-wires).¦Do you write Python? The same subject in MicroPython: [Parts that talk on wires: I2C, SPI, UART and a driver](lesson:14-07-wires).»
+
+:::deep «Dört kip: ne zaman bakılır?¦Four modes: when is the bit read?»
+«Verinin **değiştiği** kenar ile **okunduğu** kenar farklı olmalıdır; yoksa değişmekte olan tele bakılır. Hangi kenarın hangisi olduğunu iki ayar belirler. CPOL, saat telinin boştayken 0 mı 1 mi durduğudur. CPHA, okumanın birinci (0) mi ikinci (1) kenarda mı yapıldığıdır. Yeşil nokta okuma anıdır, kesikli çizgide veri değişir.¦The edge at which the data **changes** and the edge at which it is **read** must differ, otherwise you look at a wire that is just changing. Two settings decide which is which. CPOL says whether the clock wire rests at 0 or 1. CPHA says whether the reading happens at the first (0) or the second (1) edge. The green dot is the moment of reading; the data changes at the dashed lines.»
+
+:::svg
+<svg viewBox="0 0 660 282"><path d="M190 34L190 268" fill="none" stroke="var(--line)" stroke-width="1" stroke-dasharray="3 4"/><text x="240" y="26" text-anchor="middle" fill="var(--dim)" font-size="13">bit 7</text><path d="M290 34L290 268" fill="none" stroke="var(--line)" stroke-width="1" stroke-dasharray="3 4"/><text x="340" y="26" text-anchor="middle" fill="var(--dim)" font-size="13">bit 6</text><path d="M390 34L390 268" fill="none" stroke="var(--line)" stroke-width="1" stroke-dasharray="3 4"/><text x="440" y="26" text-anchor="middle" fill="var(--dim)" font-size="13">bit 5</text><path d="M490 34L490 268" fill="none" stroke="var(--line)" stroke-width="1" stroke-dasharray="3 4"/><text x="540" y="26" text-anchor="middle" fill="var(--dim)" font-size="13">bit 4</text><path d="M130 80H240V50H290V80H340V50H390V80H440V50H490V80H540V50H590V80H630" fill="none" stroke="var(--accent)" stroke-width="2.5"/><circle cx="240" cy="65" r="6" fill="var(--good)"/><circle cx="340" cy="65" r="6" fill="var(--good)"/><circle cx="440" cy="65" r="6" fill="var(--good)"/><circle cx="540" cy="65" r="6" fill="var(--good)"/><text x="20" y="64" fill="var(--ink)" font-size="15" font-weight="600">«kip 0¦mode 0»</text><text x="20" y="82" fill="var(--dim)" font-size="12">CPOL 0, CPHA 0</text><path d="M130 136H190V106H240V136H290V106H340V136H390V106H440V136H490V106H540V136H630" fill="none" stroke="var(--accent)" stroke-width="2.5"/><circle cx="240" cy="121" r="6" fill="var(--good)"/><circle cx="340" cy="121" r="6" fill="var(--good)"/><circle cx="440" cy="121" r="6" fill="var(--good)"/><circle cx="540" cy="121" r="6" fill="var(--good)"/><text x="20" y="120" fill="var(--ink)" font-size="15" font-weight="600">«kip 1¦mode 1»</text><text x="20" y="138" fill="var(--dim)" font-size="12">CPOL 0, CPHA 1</text><path d="M130 162H240V192H290V162H340V192H390V162H440V192H490V162H540V192H590V162H630" fill="none" stroke="var(--accent)" stroke-width="2.5"/><circle cx="240" cy="177" r="6" fill="var(--good)"/><circle cx="340" cy="177" r="6" fill="var(--good)"/><circle cx="440" cy="177" r="6" fill="var(--good)"/><circle cx="540" cy="177" r="6" fill="var(--good)"/><text x="20" y="176" fill="var(--ink)" font-size="15" font-weight="600">«kip 2¦mode 2»</text><text x="20" y="194" fill="var(--dim)" font-size="12">CPOL 1, CPHA 0</text><path d="M130 218H190V248H240V218H290V248H340V218H390V248H440V218H490V248H540V218H630" fill="none" stroke="var(--accent)" stroke-width="2.5"/><circle cx="240" cy="233" r="6" fill="var(--good)"/><circle cx="340" cy="233" r="6" fill="var(--good)"/><circle cx="440" cy="233" r="6" fill="var(--good)"/><circle cx="540" cy="233" r="6" fill="var(--good)"/><text x="20" y="232" fill="var(--ink)" font-size="15" font-weight="600">«kip 3¦mode 3»</text><text x="20" y="250" fill="var(--dim)" font-size="12">CPOL 1, CPHA 1</text></svg>
+:::
+
+«Kip 0 ile 3 yükselen kenarda okur ve ikisini de kabul eden parçalar vardır; doğru cevabı parçanın veri sayfasındaki zamanlama çizimi verir. Yanlış kipte iletişim çoğu zaman tamamen kopmaz, **bir bit kayar**. Bu yüzden belirtisi tanıdıktır: değerler iki kat ya da yarım görünür.¦Modes 0 and 3 both read at the rising edge, and there are parts that accept either; the timing drawing in the data sheet of the part gives the answer. In a wrong mode the link usually does not fail completely, it **slips by one bit**. The symptom is easy to recognise: values look doubled or halved.»
+
+:::run
+const byte VALUES[] = {0x10, 0x21, 0x42, 0x55};
+
+byte readWith(byte sent, bool wrongMode) {   // «gönderen kip 0 kullanıyor¦the sender uses mode 0»
+  byte got = 0;
+  for (int beat = 0; beat < 8; beat++) {
+    int bit = 7 - beat;                      // «doğru kenarda teldeki bit¦bit on the wire at the right edge»
+    if (wrongMode && bit > 0) bit--;         // «geç kenarda: sıradaki bit gelmiş bile¦late edge: the next bit is already there»
+    got = got << 1 | bitRead(sent, bit);
+  }
+  return got;
+}
+
+void setup() {
+  Serial.begin(9600);
+  Serial.println("«gonderilen¦sent»  «dogru kip¦right mode»  «yanlis kip¦wrong mode»");
+  for (byte b : VALUES) {
+    Serial.print(b);
+    Serial.print("\t");
+    Serial.print(readWith(b, false));
+    Serial.print("\t");
+    Serial.println(readWith(b, true));
+  }
+}
+
+void loop() {}
+:::
+
+«Gerçek kartta kitaplık ayarı her takas için yeniden yapar; böylece farklı kipteki parçalar aynı telleri paylaşır:¦On a real board the library sets the mode anew for each exchange, so parts with different modes can share the wires:»
+
+```
+#include <SPI.h>
+const int CS_PIN = 10;
+
+byte readRegister(byte number) {
+  SPI.beginTransaction(SPISettings(1000000, MSBFIRST, SPI_MODE0));
+  digitalWrite(CS_PIN, LOW);
+  SPI.transfer(number);            // which register?
+  byte value = SPI.transfer(0);    // send 0, receive the answer
+  digitalWrite(CS_PIN, HIGH);
+  SPI.endTransaction();
+  return value;
+}
+```
+
+«(Uno için derlendi; `setup` içinde `SPI.begin()` ve `pinMode(CS_PIN, OUTPUT)` gerekir.) Uno'nun 10 numaralı ucu (SS) giriş kalır ve dışarıdan 0'a çekilirse SPI birimi kendini “parça” sanıp ana görevini bırakır. Kullanmasan da onu çıkış yap.¦(Compiled for the Uno; `setup` needs `SPI.begin()` and `pinMode(CS_PIN, OUTPUT)`.) If pin 10 (SS) of the Uno stays an input and is pulled to 0 from outside, the SPI unit takes itself for a part and gives up its leading role. Make it an output even if you do not use it.»
+:::end
+
+:::deep «Hız nerede biter? Zaman payı ve yansıma¦Where does the speed end? Timing margin and reflections»
+«Kart MISO'yu, vuruşu gönderdikten **yarım periyot** sonra okur. Bu sürede vuruş parçaya gitmeli, parça biti teline koymalı, bit geri gelmelidir:¦The board reads MISO **half a period** after it has sent the beat. In that time the beat has to reach the part, the part has to put the bit on its wire, and the bit has to come back:»
+
+:::math
+T / 2 ≥ 2·t_wire + t_out + t_setup
+8 MHz:  «62,5¦62.5» ns ≥ 2·t_wire + 15 ns + 10 ns   →   t_wire ≤ «18,7¦18.7» ns
+:::
+
+«15 ns ATmega328P'nin parça olarak çıkış gecikmesi, 10 ns ise ana taraf olarak kurulum süresidir (tipik değerler). Sinyal FR4 devre kartında 100 mm'yi yaklaşık 0,6 ns'de geçer; yani sınırı çoğu zaman yol değil, parçanın gecikmesi ve seviye çeviriciler belirler.¦15 ns is the output delay of the ATmega328P as a part, 10 ns its set-up time as the leader (typical values). A signal needs about 0.6 ns for 100 mm on an FR4 circuit board, so the limit usually comes from the delay of the part and of level shifters, not from the distance.»
+
+- «Uno'da SCK en çok f/2 = 8 MHz'tir: bir bayt 1 µs. Uno **parça** olduğunda güvenli sınır f/4 = 4 MHz'tir.¦On the Uno SCK is at most f/2 = 8 MHz: one byte takes 1 µs. When the Uno is the **part**, the safe limit is f/4 = 4 MHz.»
+- «`SPISettings(5000000, …)` yazarsan 4 MHz alırsın: bölen yalnız 2, 4, 8 … 128 olabilir ve istenen hızı aşmayan seçilir.¦If you write `SPISettings(5000000, …)` you get 4 MHz: the divider can only be 2, 4, 8 … 128, and the one that does not exceed the wish is chosen.»
+
+«İkinci sınır **yansımadır**. Hızlı bir kenar telin açık ucuna varınca geri döner, tıpkı ipin ucuna varan dalga gibi. Kenar, gidiş gelişten kısa sürüyorsa bunu görürsün:¦The second limit is **reflection**. A fast edge that reaches the open end of a wire comes back, like a wave at the end of a rope. You see it if the edge is shorter than the way there and back:»
+
+:::svg
+<svg viewBox="0 0 700 196"><path d="M60 70L640 70" fill="none" stroke="var(--line)" stroke-width="1.5" stroke-dasharray="4 4"/><path d="M60 170L640 170" fill="none" stroke="var(--line)" stroke-width="1.5" stroke-dasharray="4 4"/><text x="54" y="75" text-anchor="end" fill="var(--dim)" font-size="13">«3,3 V¦3.3 V»</text><text x="54" y="175" text-anchor="end" fill="var(--dim)" font-size="13">0 V</text><path d="M60 170H120V70H640" fill="none" stroke="var(--dim)" stroke-width="2" stroke-dasharray="7 5"/><path d="M60 170L62 170L64 170L66 170L68 170L70 170L72 170L74 170L76 170L78 170L80 170L82 170L84 170L86 170L88 170L90 170L92 170L94 170L96 170L98 170L100 170L102 170L104 170L106 170L108 170L110 170L112 170L114 170L116 170L118 170L120 170L122 164L124 156.5L126 147.7L128 138L130 127.7L132 117.1L134 106.4L136 96L138 86L140 76.5L142 67.9L144 60.1L146 53.4L148 47.6L150 42.9L152 39.3L154 36.8L156 35.2L158 34.6L160 34.9L162 35.9L164 37.6L166 39.9L168 42.6L170 45.7L172 49L174 52.5L176 56.1L178 59.6L180 63L182 66.3L184 69.3L186 72L188 74.5L190 76.6L192 78.3L194 79.7L196 80.7L198 81.4L200 81.7L202 81.8L204 81.6L206 81.1L208 80.5L210 79.6L212 78.6L214 77.6L216 76.4L218 75.2L220 74L222 72.9L224 71.8L226 70.7L228 69.8L230 68.9L232 68.1L234 67.5L236 67L238 66.6L240 66.3L242 66.1L244 66.1L246 66.1L248 66.2L250 66.4L252 66.6L254 67L256 67.3L258 67.7L260 68.1L262 68.5L264 68.8L266 69.2L268 69.6L270 69.9L272 70.2L274 70.5L276 70.7L278 70.9L280 71.1L282 71.2L284 71.3L286 71.3L288 71.3L290 71.3L292 71.2L294 71.2L296 71.1L298 71L300 70.8L302 70.7L304 70.6L306 70.4L308 70.3L310 70.2L312 70.1L314 70L316 69.9L318 69.8L320 69.7L322 69.7L324 69.6L326 69.6L328 69.6L330 69.6L332 69.6L334 69.6L336 69.6L338 69.6L340 69.7L342 69.7L344 69.7L346 69.8L348 69.8L350 69.9L352 69.9L354 70L356 70L358 70L360 70.1L362 70.1L364 70.1L366 70.1L368 70.1L370 70.1L372 70.1L374 70.1L376 70.1L378 70.1L380 70.1L382 70.1L384 70.1L386 70.1L388 70.1L390 70.1L392 70L394 70L396 70L398 70L400 70L402 70L404 70L406 70L408 70L410 70L412 70L414 70L416 70L418 70L420 70L422 70L424 70L426 70L428 70L430 70L432 70L434 70L436 70L438 70L440 70L442 70L444 70L446 70L448 70L450 70L452 70L454 70L456 70L458 70L460 70L462 70L464 70L466 70L468 70L470 70L472 70L474 70L476 70L478 70L480 70L482 70L484 70L486 70L488 70L490 70L492 70L494 70L496 70L498 70L500 70L502 70L504 70L506 70L508 70L510 70L512 70L514 70L516 70L518 70L520 70L522 70L524 70L526 70L528 70L530 70L532 70L534 70L536 70L538 70L540 70L542 70L544 70L546 70L548 70L550 70L552 70L554 70L556 70L558 70L560 70L562 70L564 70L566 70L568 70L570 70L572 70L574 70L576 70L578 70L580 70L582 70L584 70L586 70L588 70L590 70L592 70L594 70L596 70L598 70L600 70L602 70L604 70L606 70L608 70L610 70L612 70L614 70L616 70L618 70L620 70L622 70L624 70L626 70L628 70L630 70L632 70L634 70L636 70L638 70L640 70" fill="none" stroke="var(--live)" stroke-width="3"/><text x="192" y="42" fill="var(--bad)" font-size="14">«taşma: 4,4 V¦overshoot: 4.4 V»</text><text x="420" y="120" text-anchor="middle" fill="var(--ink)" font-size="14">«telin ucundaki gerçek gerilim¦real voltage at the end of the wire»</text><text x="420" y="142" text-anchor="middle" fill="var(--dim)" font-size="14">«kesikli: olması gereken¦dashed: what it should be»</text></svg>
+:::
+
+:::math
+l_critical = t_r · v / 2 = «3,6¦3.6» ns · 172 mm/ns / 2 = 310 mm
+Γ = (R − Z₀) / (R + Z₀)        «açık uç¦open end»: Γ = +1
+R_series = Z₀ − R_out = 105 Ω − 25 Ω = 80 Ω
+:::
+
+«(t_r = 3,6 ns ATmega328P'nin tipik kenar süresi, 172 mm/ns FR4 üstündeki hızdır. Z₀ hattın **dalga direncidir**: hızlı bir kenarın yolda gördüğü direnç. 105 Ω, notun örnek verdiği bir bakır yolundur.) Yani saat 100 kHz bile olsa yarım metrelik tel sorun çıkarabilir: belirleyici olan vuruş hızı değil **kenar hızıdır**. Üstteki 4,4 V, bir uygulama notundaki benzetimden alınmıştır (3,3 V kaynak, 25 Ω çıkış, açık uç). SCK'daki böyle bir çınlama ikinci bir vuruş gibi okunabilir; o zaman bütün bitler kayar. Çare, SCK ve MOSI'nin **çıktığı uca** seri bir direnç koymak, her tele yakın bir GND teli vermek ve teli kısaltmaktır.¦(t_r = 3.6 ns is the typical edge of the ATmega328P, 172 mm/ns the speed on FR4. Z₀ is the **characteristic impedance** of the line: the resistance that a fast edge meets on its way. The 105 Ω belong to a copper track that the note takes as an example.) So even at 100 kHz half a metre of wire can cause trouble: what counts is the **speed of the edge**, not the clock rate. The 4.4 V above come from a simulation in an application note (3.3 V source, 25 Ω output, open end). Such ringing on SCK can be read as a second beat, and then all bits slip. The cure is a series resistor at the **sending end** of SCK and MOSI, a GND wire close to each wire, and a shorter wire.»
+:::end
+
+:::deep «Baştan sona örnek: üç baytta bir gerilim okumak¦Worked example: reading a voltage in three bytes»
+«Uno'nun altı analog girişi yetmiyor. Sekiz girişli, 10 bitlik bir çevirici (MCP3008) SPI ile bağlanır. Belgesi üç baytlık bir alışverişi anlatır: ilkinde “başla”, ikincisinde “hangi giriş?” gider; cevap, soru **daha bitmeden** gelmeye başlar.¦The six analog inputs of the Uno are not enough. A 10-bit converter with eight inputs (MCP3008) is connected by SPI. Its data sheet describes an exchange of three bytes: the first says “start”, the second “which input?”; the answer begins to arrive **before the question has ended**.»
+
+:::svg
+<svg viewBox="0 0 760 236"><text x="14" y="62" fill="var(--accent)" font-size="14" font-family="monospace">MOSI</text><text x="14" y="132" fill="var(--good)" font-size="14" font-family="monospace">MISO</text><rect x="70" y="42" width="26" height="30" rx="3" fill="var(--side)" stroke="var(--line)" stroke-width="1.5"/><text x="83" y="62" text-anchor="middle" fill="var(--dim)" font-size="13" font-family="monospace">0</text><rect x="70" y="112" width="26" height="30" rx="3" fill="var(--side)" stroke="var(--line)" stroke-width="1.5"/><text x="83" y="132" text-anchor="middle" fill="var(--dim)" font-size="13" font-family="monospace">?</text><rect x="98" y="42" width="26" height="30" rx="3" fill="var(--side)" stroke="var(--line)" stroke-width="1.5"/><text x="111" y="62" text-anchor="middle" fill="var(--dim)" font-size="13" font-family="monospace">0</text><rect x="98" y="112" width="26" height="30" rx="3" fill="var(--side)" stroke="var(--line)" stroke-width="1.5"/><text x="111" y="132" text-anchor="middle" fill="var(--dim)" font-size="13" font-family="monospace">?</text><rect x="126" y="42" width="26" height="30" rx="3" fill="var(--side)" stroke="var(--line)" stroke-width="1.5"/><text x="139" y="62" text-anchor="middle" fill="var(--dim)" font-size="13" font-family="monospace">0</text><rect x="126" y="112" width="26" height="30" rx="3" fill="var(--side)" stroke="var(--line)" stroke-width="1.5"/><text x="139" y="132" text-anchor="middle" fill="var(--dim)" font-size="13" font-family="monospace">?</text><rect x="154" y="42" width="26" height="30" rx="3" fill="var(--side)" stroke="var(--line)" stroke-width="1.5"/><text x="167" y="62" text-anchor="middle" fill="var(--dim)" font-size="13" font-family="monospace">0</text><rect x="154" y="112" width="26" height="30" rx="3" fill="var(--side)" stroke="var(--line)" stroke-width="1.5"/><text x="167" y="132" text-anchor="middle" fill="var(--dim)" font-size="13" font-family="monospace">?</text><rect x="182" y="42" width="26" height="30" rx="3" fill="var(--side)" stroke="var(--line)" stroke-width="1.5"/><text x="195" y="62" text-anchor="middle" fill="var(--dim)" font-size="13" font-family="monospace">0</text><rect x="182" y="112" width="26" height="30" rx="3" fill="var(--side)" stroke="var(--line)" stroke-width="1.5"/><text x="195" y="132" text-anchor="middle" fill="var(--dim)" font-size="13" font-family="monospace">?</text><rect x="210" y="42" width="26" height="30" rx="3" fill="var(--side)" stroke="var(--line)" stroke-width="1.5"/><text x="223" y="62" text-anchor="middle" fill="var(--dim)" font-size="13" font-family="monospace">0</text><rect x="210" y="112" width="26" height="30" rx="3" fill="var(--side)" stroke="var(--line)" stroke-width="1.5"/><text x="223" y="132" text-anchor="middle" fill="var(--dim)" font-size="13" font-family="monospace">?</text><rect x="238" y="42" width="26" height="30" rx="3" fill="var(--side)" stroke="var(--line)" stroke-width="1.5"/><text x="251" y="62" text-anchor="middle" fill="var(--dim)" font-size="13" font-family="monospace">0</text><rect x="238" y="112" width="26" height="30" rx="3" fill="var(--side)" stroke="var(--line)" stroke-width="1.5"/><text x="251" y="132" text-anchor="middle" fill="var(--dim)" font-size="13" font-family="monospace">?</text><rect x="266" y="42" width="26" height="30" rx="3" fill="var(--side)" stroke="var(--accent)" stroke-width="1.5"/><text x="279" y="62" text-anchor="middle" fill="var(--ink)" font-size="13" font-family="monospace">1</text><rect x="266" y="112" width="26" height="30" rx="3" fill="var(--side)" stroke="var(--line)" stroke-width="1.5"/><text x="279" y="132" text-anchor="middle" fill="var(--dim)" font-size="13" font-family="monospace">?</text><rect x="300" y="42" width="26" height="30" rx="3" fill="var(--side)" stroke="var(--accent)" stroke-width="1.5"/><text x="313" y="62" text-anchor="middle" fill="var(--ink)" font-size="13" font-family="monospace">1</text><rect x="300" y="112" width="26" height="30" rx="3" fill="var(--side)" stroke="var(--line)" stroke-width="1.5"/><text x="313" y="132" text-anchor="middle" fill="var(--dim)" font-size="13" font-family="monospace">?</text><rect x="328" y="42" width="26" height="30" rx="3" fill="var(--side)" stroke="var(--accent)" stroke-width="1.5"/><text x="341" y="62" text-anchor="middle" fill="var(--ink)" font-size="13" font-family="monospace">D2</text><rect x="328" y="112" width="26" height="30" rx="3" fill="var(--side)" stroke="var(--line)" stroke-width="1.5"/><text x="341" y="132" text-anchor="middle" fill="var(--dim)" font-size="13" font-family="monospace">?</text><rect x="356" y="42" width="26" height="30" rx="3" fill="var(--side)" stroke="var(--accent)" stroke-width="1.5"/><text x="369" y="62" text-anchor="middle" fill="var(--ink)" font-size="13" font-family="monospace">D1</text><rect x="356" y="112" width="26" height="30" rx="3" fill="var(--side)" stroke="var(--line)" stroke-width="1.5"/><text x="369" y="132" text-anchor="middle" fill="var(--dim)" font-size="13" font-family="monospace">?</text><rect x="384" y="42" width="26" height="30" rx="3" fill="var(--side)" stroke="var(--accent)" stroke-width="1.5"/><text x="397" y="62" text-anchor="middle" fill="var(--ink)" font-size="13" font-family="monospace">D0</text><rect x="384" y="112" width="26" height="30" rx="3" fill="var(--side)" stroke="var(--line)" stroke-width="1.5"/><text x="397" y="132" text-anchor="middle" fill="var(--dim)" font-size="13" font-family="monospace">?</text><rect x="412" y="42" width="26" height="30" rx="3" fill="var(--side)" stroke="var(--line)" stroke-width="1.5"/><text x="425" y="62" text-anchor="middle" fill="var(--dim)" font-size="13" font-family="monospace">0</text><rect x="412" y="112" width="26" height="30" rx="3" fill="var(--side)" stroke="var(--line)" stroke-width="1.5"/><text x="425" y="132" text-anchor="middle" fill="var(--dim)" font-size="13" font-family="monospace">?</text><rect x="440" y="42" width="26" height="30" rx="3" fill="var(--side)" stroke="var(--line)" stroke-width="1.5"/><text x="453" y="62" text-anchor="middle" fill="var(--dim)" font-size="13" font-family="monospace">0</text><rect x="440" y="112" width="26" height="30" rx="3" fill="var(--side)" stroke="var(--line)" stroke-width="1.5"/><text x="453" y="132" text-anchor="middle" fill="var(--dim)" font-size="13" font-family="monospace">0</text><rect x="468" y="42" width="26" height="30" rx="3" fill="var(--side)" stroke="var(--line)" stroke-width="1.5"/><text x="481" y="62" text-anchor="middle" fill="var(--dim)" font-size="13" font-family="monospace">0</text><rect x="468" y="112" width="26" height="30" rx="3" fill="var(--side)" stroke="var(--good)" stroke-width="1.5"/><text x="481" y="132" text-anchor="middle" fill="var(--ink)" font-size="13" font-family="monospace">9</text><rect x="496" y="42" width="26" height="30" rx="3" fill="var(--side)" stroke="var(--line)" stroke-width="1.5"/><text x="509" y="62" text-anchor="middle" fill="var(--dim)" font-size="13" font-family="monospace">0</text><rect x="496" y="112" width="26" height="30" rx="3" fill="var(--side)" stroke="var(--good)" stroke-width="1.5"/><text x="509" y="132" text-anchor="middle" fill="var(--ink)" font-size="13" font-family="monospace">8</text><rect x="530" y="42" width="26" height="30" rx="3" fill="var(--side)" stroke="var(--line)" stroke-width="1.5"/><text x="543" y="62" text-anchor="middle" fill="var(--dim)" font-size="13" font-family="monospace">0</text><rect x="530" y="112" width="26" height="30" rx="3" fill="var(--side)" stroke="var(--good)" stroke-width="1.5"/><text x="543" y="132" text-anchor="middle" fill="var(--ink)" font-size="13" font-family="monospace">7</text><rect x="558" y="42" width="26" height="30" rx="3" fill="var(--side)" stroke="var(--line)" stroke-width="1.5"/><text x="571" y="62" text-anchor="middle" fill="var(--dim)" font-size="13" font-family="monospace">0</text><rect x="558" y="112" width="26" height="30" rx="3" fill="var(--side)" stroke="var(--good)" stroke-width="1.5"/><text x="571" y="132" text-anchor="middle" fill="var(--ink)" font-size="13" font-family="monospace">6</text><rect x="586" y="42" width="26" height="30" rx="3" fill="var(--side)" stroke="var(--line)" stroke-width="1.5"/><text x="599" y="62" text-anchor="middle" fill="var(--dim)" font-size="13" font-family="monospace">0</text><rect x="586" y="112" width="26" height="30" rx="3" fill="var(--side)" stroke="var(--good)" stroke-width="1.5"/><text x="599" y="132" text-anchor="middle" fill="var(--ink)" font-size="13" font-family="monospace">5</text><rect x="614" y="42" width="26" height="30" rx="3" fill="var(--side)" stroke="var(--line)" stroke-width="1.5"/><text x="627" y="62" text-anchor="middle" fill="var(--dim)" font-size="13" font-family="monospace">0</text><rect x="614" y="112" width="26" height="30" rx="3" fill="var(--side)" stroke="var(--good)" stroke-width="1.5"/><text x="627" y="132" text-anchor="middle" fill="var(--ink)" font-size="13" font-family="monospace">4</text><rect x="642" y="42" width="26" height="30" rx="3" fill="var(--side)" stroke="var(--line)" stroke-width="1.5"/><text x="655" y="62" text-anchor="middle" fill="var(--dim)" font-size="13" font-family="monospace">0</text><rect x="642" y="112" width="26" height="30" rx="3" fill="var(--side)" stroke="var(--good)" stroke-width="1.5"/><text x="655" y="132" text-anchor="middle" fill="var(--ink)" font-size="13" font-family="monospace">3</text><rect x="670" y="42" width="26" height="30" rx="3" fill="var(--side)" stroke="var(--line)" stroke-width="1.5"/><text x="683" y="62" text-anchor="middle" fill="var(--dim)" font-size="13" font-family="monospace">0</text><rect x="670" y="112" width="26" height="30" rx="3" fill="var(--side)" stroke="var(--good)" stroke-width="1.5"/><text x="683" y="132" text-anchor="middle" fill="var(--ink)" font-size="13" font-family="monospace">2</text><rect x="698" y="42" width="26" height="30" rx="3" fill="var(--side)" stroke="var(--line)" stroke-width="1.5"/><text x="711" y="62" text-anchor="middle" fill="var(--dim)" font-size="13" font-family="monospace">0</text><rect x="698" y="112" width="26" height="30" rx="3" fill="var(--side)" stroke="var(--good)" stroke-width="1.5"/><text x="711" y="132" text-anchor="middle" fill="var(--ink)" font-size="13" font-family="monospace">1</text><rect x="726" y="42" width="26" height="30" rx="3" fill="var(--side)" stroke="var(--line)" stroke-width="1.5"/><text x="739" y="62" text-anchor="middle" fill="var(--dim)" font-size="13" font-family="monospace">0</text><rect x="726" y="112" width="26" height="30" rx="3" fill="var(--side)" stroke="var(--good)" stroke-width="1.5"/><text x="739" y="132" text-anchor="middle" fill="var(--ink)" font-size="13" font-family="monospace">0</text><text x="279" y="30" text-anchor="middle" fill="var(--accent)" font-size="13">«başla¦start»</text><text x="355" y="30" fill="var(--accent)" font-size="13">«tek giriş, numarası¦single input, its number»</text><text x="453" y="164" text-anchor="middle" fill="var(--dim)" font-size="13">«boş bit¦null bit»</text><path d="M480 152V158H750V152" fill="none" stroke="var(--good)" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round"/><text x="615" y="176" text-anchor="middle" fill="var(--good)" font-size="13">«sonuç: 9. bitten 0. bite¦the result: bit 9 down to bit 0»</text><text x="70" y="210" fill="var(--dim)" font-size="13">«1. bayt: 0x01   |   2. bayt: 0x80 + 16 × giriş   |   3. bayt: önemsiz¦byte 1: 0x01   |   byte 2: 0x80 + 16 × input   |   byte 3: does not matter»</text></svg>
+:::
+
+:::run
+const float VOLTS[8] = {0.5, 1.0, 1.5, 2.5, 3.3, 4.0, 4.5, 5.0};
+byte sent[3], got[3];
+
+void chip(int steps) {                      // «uydurma çevirici: geri gelen baytlar¦a make-believe converter: the bytes that come back»
+  got[0] = 0xFF;                            // «daha cevap yok¦no answer yet»
+  got[1] = 0xF8 | highByte(steps);          // «belirsiz bitler, 0, üstteki iki bit¦unknown bits, 0, the two top bits»
+  got[2] = lowByte(steps);
+}
+
+int readChannel(byte channel) {
+  sent[0] = 0x01;                           // «başla¦start»
+  sent[1] = 0x80 | channel << 4;            // «tek giriş, numarası¦single input, its number»
+  sent[2] = 0;                              // «yalnız ritim¦only the beat»
+  chip(min(1023, VOLTS[channel] / 5 * 1024));  // «gerçek kartta üç SPI.transfer¦on a board: three times SPI.transfer»
+  return (got[1] & 0x03) << 8 | got[2];     // «belirsiz bitleri at¦throw the unknown bits away»
+}
+
+void setup() {
+  Serial.begin(9600);
+  for (byte c = 0; c < 8; c++) {
+    int steps = readChannel(c);
+    Serial.print("input ");
+    Serial.print(c);
+    Serial.print("  sent 1 ");
+    Serial.print(sent[1], HEX);
+    Serial.print(" 0   got ");
+    Serial.print(got[1], HEX);
+    Serial.print(' ');
+    Serial.print(got[2], HEX);
+    Serial.print("   ");
+    Serial.print(steps * 5.0 / 1024, 2);
+    Serial.println(" V");
+  }
+}
+
+void loop() {}
+:::
+
+«Gerçek kartta `chip` yerine üç aktarım gelir (Uno için derlendi):¦On a real board three transfers take the place of `chip` (compiled for the Uno):»
+
+```
+SPI.beginTransaction(SPISettings(1000000, MSBFIRST, SPI_MODE0));
+digitalWrite(CS_PIN, LOW);
+SPI.transfer(0x01);
+byte high = SPI.transfer(0x80 | channel << 4) & 0x03;
+byte low = SPI.transfer(0);
+digitalWrite(CS_PIN, HIGH);
+SPI.endTransaction();
+int steps = high << 8 | low;
+```
+
+- «`& 0x03` unutulursa hattın belirsiz bitleri sonuca karışır ve değer binlerce adım sıçrar.¦Forget `& 0x03` and the unknown bits of the line get into the result; the value jumps by thousands of steps.»
+- «Çok yavaş da olmaz: çevirici ölçtüğü gerilimi küçük bir kondansatörde tutar; belge 10 kHz'in altındaki ritimde doğruluğun bozulabileceğini söyler.¦Too slow is wrong as well: the converter keeps the voltage in a small capacitor; the data sheet says that a beat below 10 kHz can spoil the accuracy.»
+- «Bu okuma Uno'da 578 darbe, yani 36 µs sürdü (benzetimde sayıldı). Bunun 24 µs'si hattın kendisi, kalanı `digitalWrite` ve bekleme.¦This reading took 578 cycles, 36 µs, on the Uno (counted in the simulator). 24 µs of it are the line itself, the rest is `digitalWrite` and waiting.»
+:::end
+
+:::deep «Üç telle on altı LED: kaydırmalı yazmaç¦Sixteen LEDs on three wires: the shift register»
+«En yalın SPI parçası akıllı bile değildir: 74HC595, sekiz boncukluk bir ipten ve sekiz çıkıştan oluşur. Bitler ipe girerken LED'ler **değişmez**; `RCLK` teli 0'dan 1'e çıkınca bütün ip bir anda çıkışlara kopyalanır. Taşan boncuk `QH′` ucundan çıkar, yani parçalar uç uca eklenir.¦The simplest SPI part is not even clever: the 74HC595 is a string of eight beads and eight outputs. While bits enter the string the LEDs **do not change**; when the wire `RCLK` rises from 0 to 1, the whole string is copied to the outputs at once. The bead that falls off leaves at `QH′`, so parts can be chained.»
+
+:::svg
+<svg viewBox="0 0 760 250"><rect x="14" y="60" width="104" height="120" rx="6" fill="var(--side)" stroke="var(--line)" stroke-width="1.5"/><text x="66" y="88" text-anchor="middle" fill="var(--ink)" font-size="14" font-weight="600">«Kart¦Board»</text><text x="108" y="112" text-anchor="end" fill="var(--ink)" font-size="13" font-family="monospace">MOSI</text><text x="108" y="140" text-anchor="end" fill="var(--ink)" font-size="13" font-family="monospace">SCK</text><text x="108" y="168" text-anchor="end" fill="var(--ink)" font-size="13" font-family="monospace">CS</text><rect x="210" y="60" width="220" height="120" rx="6" fill="var(--side)" stroke="var(--line)" stroke-width="1.5"/><text x="320" y="88" text-anchor="middle" fill="var(--ink)" font-size="14" font-weight="600">74HC595 · 1</text><text x="220" y="112" fill="var(--ink)" font-size="13" font-family="monospace">SER</text><text x="220" y="140" fill="var(--ink)" font-size="13" font-family="monospace">SRCLK</text><text x="220" y="168" fill="var(--ink)" font-size="13" font-family="monospace">RCLK</text><text x="420" y="112" text-anchor="end" fill="var(--ink)" font-size="13" font-family="monospace">QH′</text><path d="M236 60L236 42" fill="none" stroke="var(--live)" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round"/><circle cx="236" cy="32" r="8" fill="var(--side)" stroke="var(--live)" stroke-width="1.5"/><path d="M260 60L260 42" fill="none" stroke="var(--live)" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round"/><circle cx="260" cy="32" r="8" fill="var(--side)" stroke="var(--live)" stroke-width="1.5"/><path d="M284 60L284 42" fill="none" stroke="var(--live)" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round"/><circle cx="284" cy="32" r="8" fill="var(--live)" stroke="var(--live)" stroke-width="1.5"/><path d="M308 60L308 42" fill="none" stroke="var(--live)" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round"/><circle cx="308" cy="32" r="8" fill="var(--side)" stroke="var(--live)" stroke-width="1.5"/><path d="M332 60L332 42" fill="none" stroke="var(--live)" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round"/><circle cx="332" cy="32" r="8" fill="var(--side)" stroke="var(--live)" stroke-width="1.5"/><path d="M356 60L356 42" fill="none" stroke="var(--live)" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round"/><circle cx="356" cy="32" r="8" fill="var(--live)" stroke="var(--live)" stroke-width="1.5"/><path d="M380 60L380 42" fill="none" stroke="var(--live)" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round"/><circle cx="380" cy="32" r="8" fill="var(--side)" stroke="var(--live)" stroke-width="1.5"/><path d="M404 60L404 42" fill="none" stroke="var(--live)" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round"/><circle cx="404" cy="32" r="8" fill="var(--side)" stroke="var(--live)" stroke-width="1.5"/><rect x="520" y="60" width="220" height="120" rx="6" fill="var(--side)" stroke="var(--line)" stroke-width="1.5"/><text x="630" y="88" text-anchor="middle" fill="var(--ink)" font-size="14" font-weight="600">74HC595 · 2</text><text x="530" y="112" fill="var(--ink)" font-size="13" font-family="monospace">SER</text><text x="530" y="140" fill="var(--ink)" font-size="13" font-family="monospace">SRCLK</text><text x="530" y="168" fill="var(--ink)" font-size="13" font-family="monospace">RCLK</text><text x="730" y="112" text-anchor="end" fill="var(--ink)" font-size="13" font-family="monospace">QH′</text><path d="M546 60L546 42" fill="none" stroke="var(--live)" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round"/><circle cx="546" cy="32" r="8" fill="var(--side)" stroke="var(--live)" stroke-width="1.5"/><path d="M570 60L570 42" fill="none" stroke="var(--live)" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round"/><circle cx="570" cy="32" r="8" fill="var(--live)" stroke="var(--live)" stroke-width="1.5"/><path d="M594 60L594 42" fill="none" stroke="var(--live)" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round"/><circle cx="594" cy="32" r="8" fill="var(--side)" stroke="var(--live)" stroke-width="1.5"/><path d="M618 60L618 42" fill="none" stroke="var(--live)" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round"/><circle cx="618" cy="32" r="8" fill="var(--side)" stroke="var(--live)" stroke-width="1.5"/><path d="M642 60L642 42" fill="none" stroke="var(--live)" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round"/><circle cx="642" cy="32" r="8" fill="var(--live)" stroke="var(--live)" stroke-width="1.5"/><path d="M666 60L666 42" fill="none" stroke="var(--live)" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round"/><circle cx="666" cy="32" r="8" fill="var(--side)" stroke="var(--live)" stroke-width="1.5"/><path d="M690 60L690 42" fill="none" stroke="var(--live)" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round"/><circle cx="690" cy="32" r="8" fill="var(--side)" stroke="var(--live)" stroke-width="1.5"/><path d="M714 60L714 42" fill="none" stroke="var(--live)" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round"/><circle cx="714" cy="32" r="8" fill="var(--live)" stroke="var(--live)" stroke-width="1.5"/><path d="M118 107L206 107" fill="none" stroke="var(--accent)" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/><path d="M198.8 103.5L206 107L198.8 110.5" fill="none" stroke="var(--accent)" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/><path d="M430 107L516 107" fill="none" stroke="var(--accent)" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/><path d="M508.8 103.5L516 107L508.8 110.5" fill="none" stroke="var(--accent)" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/><path d="M118 135H206M160 135V206H476V135H516" fill="none" stroke="var(--good)" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/><path d="M118 163H206M180 163V222H494V163H516" fill="none" stroke="var(--dim)" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/><circle cx="160" cy="135" r="4" fill="var(--good)"/><circle cx="180" cy="163" r="4" fill="var(--dim)"/><text x="330" y="200" text-anchor="middle" fill="var(--good)" font-size="13" font-family="monospace">SCK</text><text x="330" y="237" text-anchor="middle" fill="var(--dim)" font-size="13">«CS: hepsi birden göster¦CS: show all at once»</text></svg>
+:::
+
+```
+digitalWrite(CS_PIN, LOW);
+SPI.transfer(lamps2);          // «önce uzaktaki parçanın baytı¦the byte of the far part goes first»
+SPI.transfer(lamps1);
+digitalWrite(CS_PIN, HIGH);    // «yükselen kenar: çıkışlara kopyala¦rising edge: copy to the outputs»
+```
+
+- «“CS” burada seçme değil, **göster** telidir. Bu yüzden 595, MISO olmadan da öbür SPI parçalarıyla aynı MOSI ve SCK'yı paylaşabilir; başkasına giden bitler ipten geçer ama gösterilmez.¦Here “CS” does not select, it means **show**. So the 595 can share MOSI and SCK with other SPI parts; bits meant for others run through the string but are not shown.»
+- «Her LED'e kendi direnci gerekir. Parçanın besleme ucundan geçen akımın **mutlak** sınırı 70 mA'dir; sekiz LED'i 5'er mA ile yakmak 40 mA eder.¦Every LED needs its own resistor. The **absolute** limit for the current through the supply pin of the part is 70 mA; eight LEDs with 5 mA each make 40 mA.»
+- «SPI birimi yoksa `shiftOut` aynı işi programla yapar. Bir baytın süresini saydık:¦Without an SPI unit `shiftOut` does the same in software. We counted the time for one byte:»
+
+| «Yöntem (Uno, benzetimde sayıldı)¦Method (Uno, counted in the simulator)» | «Bayt başına darbe¦Cycles per byte» | «Hız¦Rate» |
+|---|---|---|
+| `shiftOut` | 1530 | «84 kbit/s¦84 kbit/s» |
+| «`SPI.transfer(b)`, 8 MHz, tek tek¦`SPI.transfer(b)`, 8 MHz, one by one» | 33 | «3,9 Mbit/s¦3.9 Mbit/s» |
+| «`SPI.transfer(dizi, 64)`; gelen baytlar dizinin üstüne yazılır¦`SPI.transfer(array, 64)`; the received bytes overwrite the array» | 23 | «5,57 Mbit/s¦5.57 Mbit/s» |
+| «hattın kendisi¦the line itself» | 16 | 8 Mbit/s |
+:::end
+
+:::deep «Bir ekranı doldurmak ne kadar sürer?¦How long does it take to fill a display?»
+«Hızı hayal etmenin en iyi yolu bir resimdir. 320 × 240 noktalı, nokta başına 16 bitlik bir renkli ekran:¦A picture is the best way to imagine the speed. A colour display with 320 × 240 dots and 16 bits per dot:»
+
+:::math
+«320 · 240 · 16 = 1 228 800 bit = 153 600 bayt¦320 · 240 · 16 = 1,228,800 bits = 153,600 bytes»
+«8 Mbit/s (kuram):  154 ms   →   saniyede 6,5 resim¦8 Mbit/s (theory):  154 ms   →   6.5 pictures per second»
+«5,57 Mbit/s (ölçülen):  221 ms   →   saniyede 4,5 resim¦5.57 Mbit/s (measured):  221 ms   →   4.5 pictures per second»
+«62,5 Mbit/s (RP2040):  20 ms   →   saniyede 51 resim¦62.5 Mbit/s (RP2040):  20 ms   →   51 pictures per second»
+:::
+
+- «Bütün resim Uno'nun 2 kB'lık RAM'ine zaten sığmaz. Bu yüzden yalnız **değişen** dikdörtgen yollanır: 100 × 20 noktalık bir sayı kutusu 4000 bayttır, 5,8 ms.¦The whole picture does not even fit into the 2 kB of RAM of the Uno. So only the rectangle that **changed** is sent: a box of 100 × 20 dots for a number is 4000 bytes, 5.8 ms.»
+- «Hızlı çiplerde bu baytları işlemci değil [DMA](lesson:06-08-dma) taşır; program o sırada bir sonraki satırı hazırlar.¦On fast chips the bytes are carried by [DMA](lesson:06-08-dma), not by the processor; meanwhile the program prepares the next line.»
+- «En yüksek hız çipe göre değişir: Uno 8, STM32F103 18, RP2040 62,5 Mbit/s. Belirleyici olan çoğu zaman öbür uçtaki parçadır; onun belgesindeki en yüksek SCK'yı aşma.¦The top speed depends on the chip: Uno 8, STM32F103 18, RP2040 62.5 Mbit/s. Usually the part at the other end decides; do not exceed the highest SCK in its data sheet.»
+- «Flash bellekler aynı ritimde dört telden dört bit yollayabilir (dörtlü SPI). RP2040 ve ESP32 programlarını böyle bir bellekten okur.¦Flash memories can send four bits per beat over four wires (quad SPI). The RP2040 and the ESP32 read their programs from such a memory.»
+:::end
+
+:::deep «Alıştırmalar ve yanıtları¦Exercises and answers»
+«**Orta.** Belge: “SCK en çok 10 MHz, veri düşen kenarda değişir, yükselen kenarda okunur, boşta SCK yüksek, önce yüksek bit.” `SPISettings` satırını yaz. Uno'da gerçek hız ne olur?¦**Middle.** The data sheet says: “SCK at most 10 MHz, data changes on the falling edge, is read on the rising edge, SCK idles high, highest bit first.” Write the `SPISettings` line. What is the real speed on the Uno?»
+
+«*Yanıt.* Boşta yüksek demek CPOL = 1. İlk kenar o zaman düşendir, okuma ikincidedir: CPHA = 1. Yani kip 3: `SPISettings(10000000, MSBFIRST, SPI_MODE3)`. Uno'nun bölücüleri 8 MHz ve 4 MHz verir; 10'u aşmayan en hızlısı 8 MHz'tir.¦*Answer.* Idle high means CPOL = 1. The first edge is then the falling one and reading happens on the second: CPHA = 1. So it is mode 3: `SPISettings(10000000, MSBFIRST, SPI_MODE3)`. The dividers of the Uno give 8 MHz and 4 MHz; the fastest that does not exceed 10 is 8 MHz.»
+
+«**Zor.** Yukarıdaki çeviriciyle sekiz girişin hepsini saniyede 1000 kez okuyacaksın. İşlemcinin ne kadarı gider? 0. ve 7. girişe **aynı** 50 Hz'lik sinüs bağlı; okumalar neden aynı çıkmaz?¦**Hard.** With the converter above you want to read all eight inputs 1000 times per second. How much of the processor does it take? Inputs 0 and 7 get the **same** 50 Hz sine; why do the readings differ?»
+
+:::math
+«yük = 8 · 36 µs / 1 ms = %29¦load = 8 · 36 µs / 1 ms = 29%»
+«7. giriş 7 · 36 = 252 µs geç ölçülür   →   360° · 50 · 252 µs = 4,54°¦input 7 is measured 7 · 36 = 252 µs later   →   360° · 50 · 252 µs = 4.54°»
+«sıfır geçişinde fark: sin 4,54° = genliğin %7,9'u¦difference at the zero crossing: sin 4.54° = 7.9% of the amplitude»
+:::
+
+«*Yanıt.* Girişler sırayla ölçülür, aynı anda değil. Gerilimle akımın çarpımı gibi hesaplarda bu, güç katsayısını bozar. Çare: birlikte gerekenleri art arda oku, bilinen gecikmeyi hesapta geri al (iki okuma arasını doğrusal say) ya da bütün girişleri aynı anda tutan bir çevirici seç.¦*Answer.* The inputs are measured one after the other, not at the same moment. In sums such as voltage times current this spoils the power factor. Cures: read those that belong together back to back, undo the known delay in the calculation (assume a straight line between two readings), or choose a converter that holds all inputs at the same moment.»
+:::end
+
+:::sources
+- Microchip, *ATmega48A/PA/88A/PA/168A/PA/328/P Data Sheet*, DS40002061B, «bölüm 19.2, 19.3.2, 19.4 (tablo 19-2), 19.5.2 ve 29.6 (tablo 29-13)¦sections 19.2, 19.3.2, 19.4 (table 19-2), 19.5.2 and 29.6 (table 29-13)» <https://ww1.microchip.com/downloads/en/DeviceDoc/ATmega48A-PA-88A-PA-168A-PA-328-P-DS-DS40002061B.pdf>
+- Texas Instruments, *High-Speed Layout Guidelines*, SCAA082A, «bölüm 1.3.1 (tablo 2) ve 1.3.2 (şekil 5)¦sections 1.3.1 (table 2) and 1.3.2 (figure 5)» <https://www.ti.com/lit/an/scaa082a/scaa082a.pdf>
+- Arduino, *ArduinoCore-avr* 1.8.8, «SPI kitaplığı: SPI.h, SPI.cpp¦SPI library: SPI.h, SPI.cpp» <https://github.com/arduino/ArduinoCore-avr/blob/master/libraries/SPI/src/SPI.h>
+- Microchip, *MCP3004/3008 10-Bit A/D Converters with SPI*, DS21295D, «bölüm 4.2 (kod = 1024 · V / V_REF), 6.1 (üç baytlık alışveriş, şekil 6-1) ve en düşük saat notu¦sections 4.2 (code = 1024 · V / V_REF), 6.1 (exchange of three bytes, figure 6-1) and the note on the lowest clock» <https://ww1.microchip.com/downloads/en/DeviceDoc/21295d.pdf>
+- Texas Instruments, *SN74HC595 8-Bit Shift Registers With 3-State Output Registers*, SCLS041J, «bölüm 6.1 (akım sınırları) ve 8.1 (RCLK, zincirleme)¦sections 6.1 (current limits) and 8.1 (RCLK, chaining)» <https://www.ti.com/lit/ds/symlink/sn74hc595.pdf>
+- Raspberry Pi, *RP2040 Datasheet*, «bölüm 4.4 (SPI, en yüksek hız) ve 2.6.3 (dış Flash)¦sections 4.4 (SPI, highest rate) and 2.6.3 (external flash)» <https://datasheets.raspberrypi.com/rp2040/rp2040-datasheet.pdf>
+- STMicroelectronics, *STM32F103x8/xB Data Sheet*, DS5319, «“SPI” (18 Mbit/s)¦“SPI” (18 Mbit/s)» <https://www.st.com/resource/en/datasheet/stm32f103c8.pdf>
+- Open Source Hardware Association, *A Resolution to Redefine SPI Signal Names*, «SDO, SDI, CS, PICO, POCI¦SDO, SDI, CS, PICO, POCI» <https://oshwa.org/resources/a-resolution-to-redefine-spi-signal-names/>
+:::

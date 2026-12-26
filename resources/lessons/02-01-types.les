@@ -1,0 +1,281 @@
+track: language
+title: «Sayı türleri ve taşma: kutu ne kadar büyük?¦Number types and overflow: how big is the box?»
+goal: «Bir sayı için doğru türü seçebilir ve kutu dolunca ne olacağını önceden söyleyebilirsin.¦You can choose the right type for a number and say in advance what happens when the box is full.»
+minutes: 14
+words: Bit = «0 ya da 1 tutan en küçük bellek hücresi¦The smallest memory cell: it holds 0 or 1»; «Bayt¦Byte» = «Yan yana 8 bit¦8 bits side by side»; «Taşma¦Overflow» = «Sonucun kutuya sığmaması¦A result that does not fit into the box»; unsigned = «İşaretsiz: eksi sayı tutmaz, artıya daha çok yer kalır¦Without a sign: no negative numbers, more room for positive ones»
+---
+«Eski arabaların kilometre sayacında beş hane vardır. 99999'dan sonra ne gösterir? 00000. Sayaç bozulmamıştır; hanesi bitmiştir. Programdaki [değişkenler](lesson:01-05-variables) de böyledir: her kutunun belli bir **boyu** vardır.¦The mileage counter of an old car has five digits. What does it show after 99999? 00000. It is not broken; it ran out of digits. The [variables](lesson:01-05-variables) of a program are the same: every box has a fixed **size**.»
+
+## «Kutunun boyu: kaç bit?¦The size of the box: how many bits?»
+«Bellek küçük hücrelerden oluşur. Her hücre yalnız 0 ya da 1 tutar; buna **bit** denir. Ne kadar çok hücre, o kadar büyük sayı.¦Memory is made of tiny cells. Each cell holds only 0 or 1 and is called a **bit**. The more cells, the bigger the number.»
+
+:::svg
+<svg viewBox="0 0 760 212">
+<g fill="var(--ink)" font-size="16" font-family="Consolas, monospace"><text x="16" y="42">byte</text><text x="16" y="102">int</text><text x="16" y="162">long</text></g>
+<g fill="var(--dim)" font-size="13"><text x="86" y="42">«8 hücre¦8 cells»</text><text x="86" y="102">«16 hücre¦16 cells»</text><text x="86" y="162">«32 hücre¦32 cells»</text></g>
+<g fill="var(--on)" stroke="var(--accent)" stroke-width="2"><rect x="170" y="22" width="112" height="28"/><rect x="170" y="82" width="224" height="28"/><rect x="170" y="142" width="448" height="28"/></g>
+<path d="M184 22V50M198 22V50M212 22V50M226 22V50M240 22V50M254 22V50M268 22V50M184 82V110M198 82V110M212 82V110M226 82V110M240 82V110M254 82V110M268 82V110M282 82V110M296 82V110M310 82V110M324 82V110M338 82V110M352 82V110M366 82V110M380 82V110M184 142V170M198 142V170M212 142V170M226 142V170M240 142V170M254 142V170M268 142V170M282 142V170M296 142V170M310 142V170M324 142V170M338 142V170M352 142V170M366 142V170M380 142V170M394 142V170M408 142V170M422 142V170M436 142V170M450 142V170M464 142V170M478 142V170M492 142V170M506 142V170M520 142V170M534 142V170M548 142V170M562 142V170M576 142V170M590 142V170M604 142V170" stroke="var(--accent)" stroke-width="1"/>
+<g fill="var(--ink)" font-size="15"><text x="298" y="42">0 … 255</text><text x="410" y="102">−32 768 … 32 767</text><text x="170" y="196">−2 147 483 648 … 2 147 483 647</text></g>
+</svg>
+:::
+
+| «Tür¦Type» | «Uno'da en küçük¦Smallest on an Uno» | «Uno'da en büyük¦Biggest on an Uno» | «Ne için?¦What for?» |
+|---|
+| `byte` | 0 | 255 | «pin numarası, parlaklık¦pin number, brightness» |
+| `int` | −32 768 | 32 767 | «sıcaklık, küçük sayaç¦temperature, small counter» |
+| `unsigned int` | 0 | 65 535 | «eksi olmayan sayaç¦a counter that is never negative» |
+| `long` | −2 147 483 648 | 2 147 483 647 | «büyük sayılar¦big numbers» |
+| `unsigned long` | 0 | 4 294 967 295 | «`millis()` gibi süreler¦times such as `millis()`» |
+
+## «Aynı hücreler, farklı okuyuş¦The same cells, read differently»
+«Hücreler ne sakladığını bilmez; içlerinde yalnız 0 ve 1 vardır. Onların nasıl **okunacağını** tür söyler. Aşağıda aynı sekiz hücre üç türle okunuyor. `int8_t`, eksi sayı da tutan sekiz hücreli kutudur.¦The cells do not know what they hold; there are only 0s and 1s inside. The type says how to **read** them. Below, the same eight cells are read with three types. `int8_t` is a box of eight cells that can also hold negative numbers.»
+
+:::svg
+<svg viewBox="0 0 760 236">
+<g fill="var(--dim)" font-size="15" text-anchor="middle"><text x="172" y="26">«bellekte duran¦what is in memory»</text><text x="432" y="26" font-family="Consolas, monospace">byte</text><text x="560" y="26" font-family="Consolas, monospace">int8_t</text><text x="688" y="26" font-family="Consolas, monospace">char</text></g>
+<g stroke="var(--accent)" stroke-width="1.5"><g fill="var(--on)"><rect x="44" y="48" width="32" height="44"/><rect x="76" y="48" width="32" height="44"/><rect x="108" y="48" width="32" height="44"/><rect x="140" y="48" width="32" height="44"/><rect x="172" y="48" width="32" height="44"/><rect x="236" y="48" width="32" height="44"/><rect x="268" y="48" width="32" height="44"/><rect x="76" y="140" width="32" height="44"/><rect x="268" y="140" width="32" height="44"/></g><g fill="var(--side)"><rect x="204" y="48" width="32" height="44"/><rect x="44" y="140" width="32" height="44"/><rect x="108" y="140" width="32" height="44"/><rect x="140" y="140" width="32" height="44"/><rect x="172" y="140" width="32" height="44"/><rect x="204" y="140" width="32" height="44"/><rect x="236" y="140" width="32" height="44"/></g></g>
+<g fill="var(--ink)" font-size="19" text-anchor="middle" font-family="Consolas, monospace"><text x="60" y="77">1</text><text x="92" y="77">1</text><text x="124" y="77">1</text><text x="156" y="77">1</text><text x="188" y="77">1</text><text x="220" y="77">0</text><text x="252" y="77">1</text><text x="284" y="77">1</text><text x="60" y="169">0</text><text x="92" y="169">1</text><text x="124" y="169">0</text><text x="156" y="169">0</text><text x="188" y="169">0</text><text x="220" y="169">0</text><text x="252" y="169">0</text><text x="284" y="169">1</text></g>
+<g stroke="var(--dim)" stroke-width="2.5" fill="none"><path d="M314 70H368M360 63l8 7-8 7"/><path d="M314 162H368M360 155l8 7-8 7"/></g>
+<g font-size="24" font-weight="600" text-anchor="middle"><g fill="var(--ink)"><text x="432" y="78">251</text><text x="432" y="170">65</text><text x="560" y="170">65</text></g><text x="560" y="78" fill="var(--bad)">−5</text><text x="688" y="170" fill="var(--good)">A</text></g><text x="688" y="76" text-anchor="middle" fill="var(--dim)" font-size="14">«harf değil¦no letter»</text>
+<text x="380" y="222" text-anchor="middle" fill="var(--dim)" font-size="14">«Hücreler aynı, okuyuş farklı.¦The cells are the same, the reading differs.»</text>
+</svg>
+:::
+
+## «Kutu dolunca başa döner¦A full box starts again»
+«Sayıları bir çizgi değil, bir **halka** gibi düşün. `byte` 255'teyken 1 eklersen 0'a gelirsin. `int` 32 767'deyken 1 eklersen halkanın öbür ucuna, −32 768'e düşersin.¦Think of the numbers not as a line but as a **ring**. Add 1 to a `byte` that is 255 and you arrive at 0. Add 1 to an `int` that is 32,767 and you fall to the other end of the ring, −32,768.»
+
+:::svg
+<svg viewBox="0 0 760 304">
+<g fill="var(--side)" stroke="var(--line)" stroke-width="10"><circle cx="190" cy="156" r="100"/><circle cx="570" cy="156" r="100"/></g>
+<g stroke="var(--bad)" stroke-width="3.5" fill="none"><path d="M140.1 49.1A118 118 0 0 1 239.9 49.1M229 50.1L239.9 49.1L233.6 40.1"/><path d="M520.1 49.1A118 118 0 0 1 619.9 49.1M609 50.1L619.9 49.1L613.6 40.1"/></g>
+<text x="190" y="24" text-anchor="middle" fill="var(--bad)" font-size="15" font-weight="600">+1</text><text x="570" y="24" text-anchor="middle" fill="var(--bad)" font-size="15" font-weight="600">+1</text>
+<g fill="var(--ink)" font-size="15" text-anchor="middle"><text x="160" y="92" font-weight="600">255</text><text x="220" y="92" font-weight="600">0</text><text x="126" y="122">254</text><text x="254" y="122">1</text><text x="172" y="236">128</text><text x="208" y="236">127</text></g>
+<g fill="var(--ink)" font-size="15" text-anchor="middle"><text x="538" y="104" font-weight="600">32767</text><text x="604" y="104" font-weight="600">−32768</text><text x="544" y="232">1</text><text x="570" y="238">0</text><text x="598" y="232">−1</text></g>
+<text x="190" y="164" text-anchor="middle" fill="var(--accent)" font-size="19" font-family="Consolas, monospace">byte</text><text x="570" y="164" text-anchor="middle" fill="var(--accent)" font-size="19" font-family="Consolas, monospace">int</text>
+<text x="190" y="292" text-anchor="middle" fill="var(--ink)" font-size="16">255 + 1 = 0</text><text x="570" y="292" text-anchor="middle" fill="var(--ink)" font-size="16">32 767 + 1 = −32 768</text>
+</svg>
+:::
+
+:::run
+byte «kucuk¦small» = 250;
+int «buyuk¦large» = 32764;
+
+void setup() {
+  Serial.begin(9600);
+}
+
+void loop() {
+  Serial.print("byte: ");
+  Serial.print(«kucuk¦small»);
+  Serial.print("   int: ");
+  Serial.println(«buyuk¦large»);
+  «kucuk¦small»++;
+  «buyuk¦large»++;
+  delay(250);
+}
+:::
+
+:::warn
+«Hata mesajı gelmez. Program çalışmaya devam eder, yalnız sayı yanlıştır. Bu yüzden türü yazarken sor: **bu kutuya girecek en büyük sayı kaç?**¦There is no error message. The program goes on; only the number is wrong. So ask when you write a type: **what is the biggest number that will ever go into this box?**»
+:::
+
+## «Ara sonuç da taşar¦Results on the way overflow too»
+«`long sure = 60 * 1000;` satırı doğru görünür, ama Uno'da −5536 verir. 60 ve 1000 birer `int`'tir; çarpma `int` içinde yapılır ve orada taşar. `long` kutusuna sonradan konması bir şey kurtarmaz. Sayılardan birinin sonuna `L` koy: `60 * 1000L`.¦The line `long time = 60 * 1000;` looks right, but on an Uno it gives −5536. 60 and 1000 are both `int`; the multiplication is done as `int` and overflows there. Putting the result into a `long` afterwards saves nothing. Add an `L` to one of the numbers: `60 * 1000L`.»
+
+:::task
+«Bir günde kaç milisaniye vardır? `24 * 60 * 60 * 1000` hesabını kartta yazdır. Sonuç yanlış çıkacak (kodu proje olarak açıp derlersen derleyici de uyarır). Düzelt. Hangi tür yeter?¦How many milliseconds are in a day? Print `24 * 60 * 60 * 1000` on the board. The result will be wrong (if you open the code as a project and build it, the compiler warns you too). Repair it. Which type is big enough?»
+:::
+
+## «Sık yapılan hatalar¦Common mistakes»
+| «Belirti¦What you see» | «Neden¦Cause» | «Çare¦Cure» |
+|---|
+| «60 saniyelik `delay(bekle)` günlerce bitmiyor¦`delay(wait)`, meant to be 60 seconds, does not end for days» | «`int bekle = 60000;` kutuya −5536 koyar; `delay` onu 4 294 961 760 ms, yani 49,7 gün diye okur¦`int wait = 60000;` puts −5536 into the box; `delay` reads that as 4,294,961,760 ms, or 49.7 days» | `unsigned long «bekle¦wait» = 60000;` |
+| «`for` döngüsü sonsuza kadar dönüyor¦A `for` loop goes round for ever» | «`byte i` ile `i < 300`: i 255'ten 0'a döner, 300'e hiç varmaz¦`byte i` with `i < 300`: i goes from 255 back to 0 and never reaches 300» | `int i` |
+| «−5 derece 251 görünüyor¦−5 degrees shows up as 251» | «`byte` eksi tutmaz¦a `byte` holds no negative numbers» | `int` |
+| «Geri sayım 0'dan sonra 65535 oluyor¦A countdown goes from 0 to 65535» | «`unsigned int` 0'ın altına inemez, halkanın öbür ucuna geçer¦an `unsigned int` cannot go below 0; it lands at the other end of the ring» | «azaltmadan önce `n > 0` diye sor¦ask `n > 0` before you subtract» |
+
+:::quiz «byte b = 250; b = b + 10; Sonra b kaçtır?¦byte b = 250; b = b + 10; What is b now?»
+- [ ] 260 => «260 dokuz hücre ister; `byte`'ın sekiz hücresi var.¦260 needs nine cells; a `byte` has eight.»
+- [ ] «255; kutu dolunca durur.¦255; the box stops when it is full.» => «Durmaz. Fazlası atılır ve sayım halkanın başından sürer.¦It does not stop. The rest is dropped and counting goes on from the start of the ring.»
+- [x] 4 => «Evet. 260 − 256 = 4: halka bir kez dönmüştür.¦Yes. 260 − 256 = 4: once around the ring.»
+:::
+
+:::quiz «Bir haftayı saniye olarak saymak istiyorsun (604 800). Uno'da hangi tür?¦You want to count a week in seconds (604,800). Which type on an Uno?»
+- [ ] «int¦int» => «32 767 saniyede, yani 9 saat sonra taşar.¦It overflows after 32,767 seconds, about 9 hours.»
+- [ ] «unsigned int¦unsigned int» => «65 535 saniye, 18 saat eder. Bir hafta için yetmez.¦65,535 seconds are 18 hours. Not enough for a week.»
+- [x] «unsigned long¦unsigned long» => «Doğru. 4 milyarın üstüne kadar sayar.¦Right. It counts to more than 4 billion.»
+:::
+
+## «Kısaca¦In short»
+- «Her türün belli sayıda hücresi vardır; en büyük sayıyı o belirler.¦Every type has a fixed number of cells; that sets its biggest number.»
+- «Kutu dolunca sayı halkanın öbür ucuna geçer ve kart hiçbir şey söylemez.¦When the box is full, the number jumps to the other end of the ring, and the board says nothing.»
+- «Hücreler aynı kalsa da tür değişince okunan sayı değişir.¦Even with the same cells, another type reads another number.»
+- «Ara sonuç da kutuya sığmalıdır; büyük çarpmada `L` kullan.¦Results on the way must fit too; use `L` in big multiplications.»
+
+«Python mu yazıyorsun? Aynı konu MicroPython ile: [Değer, karar, döngü, işlev](lesson:14-03-values-flow).¦Do you write Python? The same subject in MicroPython: [Values, decisions, loops, functions](lesson:14-03-values-flow).»
+
+:::deep «Baştan sona bir örnek: hava istasyonunun defteri¦An example from start to end: the notebook of a weather station»
+«İstek: sıcaklık ve nem 10 dakikada bir ölçülsün, son 24 saat RAM'de dursun. Bir günde 24 × 6 = 144 kayıt vardır. Türleri düşünmeden yazan biri şunu yazar:¦The wish: measure temperature and humidity every 10 minutes and keep the last 24 hours in RAM. A day has 24 × 6 = 144 records. Somebody who does not think about types writes this:»
+
+```
+float         temperature;   // 4 bytes
+int           humidity;      // 2 bytes
+unsigned long seconds;       // 4 bytes      144 × 10 = 1440 bytes
+```
+
+«Uno'nun 2048 baytının %70'i gitti. Şimdi her değer için üç soru soralım: en küçüğü ve en büyüğü kaç? En ince adımı ne olmalı? Başka bir bilgiden çıkarılabilir mi?¦That is 70 % of the 2048 bytes of an Uno. Now ask three questions for every value: what are its smallest and largest numbers? What is the finest step needed? Can it be worked out from something else?»
+
+| «Değer¦Value» | «Aralık ve adım¦Range and step» | «Tür¦Type» | «Bayt¦Bytes» |
+|---|
+| «sıcaklık¦temperature» | «−40,0 … 85,0 °C, 0,1 adım → −400 … 850¦−40.0 … 85.0 °C, step 0.1 → −400 … 850» | `int16_t` | 2 |
+| «nem¦humidity» | «%0 … %100, 1 adım¦0 … 100 %, step 1» | `uint8_t` | 1 |
+| «dakika¦minute» | 0 … 1439 | `uint16_t` | 2 |
+
+:::math
+«144 × (2 + 1 + 2) = 720 bayt = RAM'in %35'i¦144 × (2 + 1 + 2) = 720 bytes = 35 % of the RAM»
+«kayıtlar eşit aralıklı: dakika = sıra numarası × 10, saklama → 144 × 3 = 432 bayt = %21¦the records are evenly spaced: minute = index × 10, do not store it → 144 × 3 = 432 bytes = 21 %»
+:::
+
+«Algılayıcının doğruluğu ±0,5 °C ise (varsayım) 0,1'lik adım zaten boldur; `float`'ın yedi basamağı yalnız yer harcar. Küsuratı tam sayıyla taşımanın hesabı [sonraki derstedir](lesson:02-02-arithmetic).¦If the sensor is accurate to ±0.5 °C (assumed), steps of 0.1 are generous already; the seven digits of a `float` only waste room. How to carry fractions in whole numbers is in the [next lesson](lesson:02-02-arithmetic).»
+
+- «**Aralığı ölçen değil, bozulan belirler.** Kablo kopunca algılayıcı −127 ya da 999 gibi bir işaret değeri gönderebilir; tür onu da almalıdır.¦**The range is set by the failure, not by the normal reading.** With a broken cable a sensor may send a mark such as −127 or 999; the type must have room for that too.»
+- «**Toplamı ayrı düşün.** Günlük ortalama için 144 × 850 = 122 400 toplanır; bu `int`'e de `unsigned int`'e de sığmaz, `long` ister.¦**Think about the sum separately.** The daily average adds up to 144 × 850 = 122,400; that fits neither an `int` nor an `unsigned int`; it needs a `long`.»
+- «**Kısa tür her zaman hızlı değildir.** Kaç darbe tuttuğu [hesap dersindeki](lesson:02-02-arithmetic) tablodadır: AVR'de dar tür kazanır. 32 bitlik işlemcide yerel sayaç için `int` yaz; dar tür orada yalnız bellekte yer kazandırır, yazmaçta fazla bitleri atan ek bir komut (`uxtb`) bile isteyebilir.¦**A short type is not always the fast one.** The cycles are in the table of the [arithmetic lesson](lesson:02-02-arithmetic): on an AVR the narrow type wins. On a 32-bit processor use `int` for local counters; there a narrow type saves room only in memory and may even need an extra instruction (`uxtb`) that drops the surplus bits of the register.»
+:::end
+
+:::deep «Eksi sayı bitlerle nasıl yazılır? İkiye tümleyen¦How are negative numbers written in bits? Two's complement»
+«n bitlik işaretli sayıda en soldaki bitin değeri **eksidir**; öbürleri bildiğin ikinin kuvvetleridir. C++20'den beri standart yalnız bu gösterimi kabul eder ([basic.fundamental]); GCC daha önce de başkasını kullanmazdı.¦In a signed number of n bits, the leftmost bit counts **negative**; the others are the usual powers of two. Since C++20 the standard allows only this representation ([basic.fundamental]); GCC never used another one.»
+
+:::math
+«değer = −bₙ₋₁ × 2ⁿ⁻¹ + bₙ₋₂ × 2ⁿ⁻² + … + b₁ × 2 + b₀¦value = −bₙ₋₁ × 2ⁿ⁻¹ + bₙ₋₂ × 2ⁿ⁻² + … + b₁ × 2 + b₀»
+1111 1011 = −128 + 64 + 32 + 16 + 8 + 2 + 1 = −5
+«aralık: −2ⁿ⁻¹ … 2ⁿ⁻¹ − 1       n = 16:  −32 768 … 32 767¦range: −2ⁿ⁻¹ … 2ⁿ⁻¹ − 1       n = 16:  −32,768 … 32,767»
+:::
+
+- «**İşaret değiştirme:** bütün bitleri çevir, 1 ekle. 5 = 0000 0101 → 1111 1010 → 1111 1011 = −5.¦**Changing the sign:** flip all bits and add 1. 5 = 0000 0101 → 1111 1010 → 1111 1011 = −5.»
+- «**Neden bu gösterim?** Toplama devresi işareti bilmek zorunda kalmaz. Dört bitle 7 + (−5): 0111 + 1011 = 1 0010; taşan bit atılınca 2 kalır. İşaretli ve işaretsiz toplama aynı komuttur (`ADD`).¦**Why this form?** The adder need not know about signs. With four bits 7 + (−5) is 0111 + 1011 = 1 0010, and without the carried bit 2 remains. Signed and unsigned addition are the same instruction (`ADD`).»
+- «**Bakışımsızlık:** eksi taraf bir fazladır. 16 bitte −(−32 768) yazılamaz; `int x` −32 768 iken `abs(x)` de bu yüzden artı bir sonuç veremez.¦**Not symmetric:** there is one more negative number. In 16 bits −(−32,768) cannot be written, so `abs(x)` has no positive result either when `int x` is −32,768.»
+- «**Dönüştürme:** daha dar türe geçerken değer 2ⁿ'e göre kalanına iner ([conv.integral]). 300, `byte`'a 300 − 256 = 44 olarak girer. İşaretli hedef için bu söz C++20 ile geldi; Uno'nun C++11'inde kararı derleyici verir, GCC de aynısını yapar.¦**Conversion:** going to a narrower type keeps the value modulo 2ⁿ ([conv.integral]). 300 enters a `byte` as 300 − 256 = 44. For a signed target this promise came with C++20; in the C++11 of the Uno the compiler decides, and GCC does the same.»
+
+«Kutu boyları karttan karta değişir. Aşağıdakiler kart paketlerinin derleyicilerinden okundu (`__SIZEOF_…__`):¦The sizes differ from board to board. These were read from the compilers of the board packages (`__SIZEOF_…__`):»
+
+| «Bayt¦Bytes» | Uno (avr-gcc 7.3) | ESP32 (xtensa gcc 15.2) | RP2040, STM32 (arm gcc) |
+|---|
+| `int` | 2 | 4 | 4 |
+| `long` | 4 | 4 | 4 |
+| `double` | 4 | 8 | 8 |
+| «işaretçi¦pointer» | 2 | 4 | 4 |
+| `char` | «işaretli¦signed» | «işaretsiz¦unsigned» | «işaretsiz¦unsigned» |
+
+«Standart yalnız alt sınır koyar: `int` en az 16, `long` en az 32 bittir. Boyu önemli olan her yerde (dosya, haberleşme, yazmaç) kesin adları kullan: `uint8_t`, `int16_t`, `uint32_t`.¦The standard sets only a lower bound: `int` has at least 16 bits, `long` at least 32. Wherever the size matters (files, communication, registers) use the exact names: `uint8_t`, `int16_t`, `uint32_t`.»
+:::end
+
+:::deep «İşaretli taşma neden “tanımsız davranış”tır?¦Why is signed overflow “undefined behaviour”?»
+«**İşaretsiz** aritmetik tanım gereği 2ⁿ'e göre kalanla yapılır; halkanın başa dönmesi bir sözdür. **İşaretli** sonuç türün aralığına sığmazsa davranış **tanımsızdır** ([expr.pre]). “Nasılsa −32 768 olur” diyemezsin; derleyici taşmanın hiç olmayacağını varsayar ve kodu buna göre kısaltır:¦**Unsigned** arithmetic is defined modulo 2ⁿ; going round the ring is a promise. If a **signed** result does not fit its type, the behaviour is **undefined** ([expr.pre]). You cannot say “it will become −32,768 anyway”; the compiler assumes that overflow never happens and shortens the code accordingly:»
+
+:::run
+__attribute__((noinline)) int plusOne(int x)     { return x + 1; }
+__attribute__((noinline)) bool isBigger(int x)   { return x + 1 > x; }
+__attribute__((noinline)) bool isBiggerU(unsigned x) { return x + 1 > x; }
+
+volatile int top = 32767;            // «derleyici değeri bilmesin¦hide the value from the compiler»
+volatile unsigned topU = 65535;
+
+void setup() {
+  Serial.begin(9600);
+  Serial.print("32767 + 1         = "); Serial.println(plusOne(top));
+  Serial.print("int:      x+1 > x ? "); Serial.println(isBigger(top));
+  Serial.print("unsigned: x+1 > x ? "); Serial.println(isBiggerU(topU));
+}
+
+void loop() {
+}
+:::
+
+«İlk satır −32768, ikinci satır 1 (doğru) yazar. İkisi birbiriyle çelişir: derleyici `x + 1 > x` sorusunu hiç hesaplamadan “hep doğru” diye silmiştir. İşaretsizde bunu yapamaz ve 0 çıkar. Sonuç: **taşmayı olduktan sonra sınayan işaretli kod çalışmaz**; önceden sınanır.¦The first line prints −32768, the second 1 (true). They contradict each other: the compiler never computed `x + 1 > x` but replaced it by “always true”. For unsigned it may not do that, and 0 appears. The lesson: **signed code that tests for overflow afterwards does not work**; test beforehand.»
+
+```
+#include <limits.h>                        // INT_MAX
+if (b > 0 && a > INT_MAX - b) { /* a + b would overflow */ }
+
+int sum;                                   // GCC and Clang only
+if (__builtin_add_overflow(a, b, &sum)) { /* overflow, sum is wrapped */ }
+```
+
+- «**Tam sayı yükseltme:** `byte` ve `char` işlemden önce `int`'e çevrilir ([conv.prom]). Bu yüzden `byte a = 200, b = 100;` için `a + b` 300'dür; kesilme ancak yeniden `byte`'a konurken olur.¦**Integer promotion:** `byte` and `char` become `int` before the operation ([conv.prom]). So with `byte a = 200, b = 100;` the sum `a + b` is 300; it is cut only when stored into a `byte` again.»
+- «**İşaretli ile işaretsizi karşılaştırma:** `-1 < 1u` yanlıştır. İki yan `unsigned`'a çevrilir ve −1, 65 535 olur. `-Wall` bunu bildirir (`-Wsign-compare`).¦**Comparing signed with unsigned:** `-1 < 1u` is false. Both sides become `unsigned`, and −1 turns into 65,535. `-Wall` reports it (`-Wsign-compare`).»
+- «**Seçenek:** `-fwrapv` işaretli taşmayı da halkaya bağlar. Kod o bayrağa bağımlı kalır, taşınabilir olmaz.¦**An option:** `-fwrapv` makes signed overflow wrap too. The code then depends on that flag and is not portable.»
+
+«**Gerçek bedel:** Ariane 5'in ilk uçuşu 4 Haziran 1996'da, fırlatmanın başlangıcından (H₀) yaklaşık 39 saniye sonra roketin parçalanmasıyla bitti. İnceleme kurulunun raporu nedeni açıkça yazar: 64 bitlik kayan noktalı bir değer 16 bitlik işaretli tam sayıya çevrildi, değer sığmadı ve bu dönüşüm korunmamıştı. Yazılım Ariane 4'ten alınmıştı; değişen, gelen sayıların büyüklüğüydü.¦**A real price:** the first Ariane 5 broke up in flight on 4 June 1996, about 39 seconds after the start of the launch sequence (H₀). The report of the inquiry board states the cause plainly: a 64-bit floating-point value was converted to a 16-bit signed integer, it did not fit, and the conversion was not protected. The software came from Ariane 4; what had changed was the size of the numbers.»
+:::end
+
+:::deep «Yazdığın sayının da bir türü vardır¦A number you write has a type of its own»
+«`60 * 1000L` örneğindeki `L` tek başına bir kural değil, daha büyük bir kuralın parçasıdır. Derleyici, koda yazdığın her sayıya değerine ve **yazılışına** bakarak bir tür verir ([lex.icon]). Soneksiz onluk sayı `int`, sığmazsa `long`, o da yetmezse `long long` olur; hiçbir zaman kendiliğinden `unsigned` olmaz. Onaltılık ve ikilik sayıda ise `unsigned int` de denenir.¦The `L` in `60 * 1000L` is not a rule by itself but part of a larger one. The compiler gives every number in your code a type, looking at its value and at **how it is written** ([lex.icon]). A decimal number without a suffix becomes `int`, if that is too small `long`, and then `long long`; it never becomes `unsigned` by itself. For hexadecimal and binary numbers `unsigned int` is tried as well.»
+
+| «Yazılış¦Written» | «Uno'da tür¦Type on an Uno» | «ESP32 ve RP2040'ta tür¦Type on ESP32 and RP2040» |
+|---|
+| `40000` | `long`, «4 bayt¦4 bytes» | `int`, «4 bayt¦4 bytes» |
+| `0x9C40` (= 40000) | `unsigned int`, «2 bayt¦2 bytes» | `int`, «4 bayt¦4 bytes» |
+| `40000u` | `unsigned int`, «2 bayt¦2 bytes» | `unsigned int`, «4 bayt¦4 bytes» |
+| `1000L` | `long`, «4 bayt¦4 bytes» | `long`, «4 bayt¦4 bytes» |
+| `2.5` | `double`, «4 bayt¦4 bytes» | `double`, «8 bayt¦8 bytes» |
+| `2.5f` | `float`, «4 bayt¦4 bytes» | `float`, «4 bayt¦4 bytes» |
+
+«Bu ayrıntı, bir karttan öbürüne geçince ortaya çıkan sinsi hataların kaynağıdır. Aşağıdaki karşılaştırma üç derleyiciyle de derlendi; makine koduna bakıldı:¦This detail is behind sly mistakes that appear when you move to another board. The comparison below was built with all three compilers, and the machine code was read:»
+
+```
+int16_t x = 0xFF00;          // the cells: 1111 1111 0000 0000, read as -256
+if (x == 0xFF00) { ... }     // Uno: true.   ESP32, RP2040: always false
+```
+
+- «**Uno'da** `0xFF00` bir `unsigned int`'tir. x de `unsigned int`'e çevrilir, −256 → 65 280 olur ve ikisi eşittir.¦**On the Uno** `0xFF00` is an `unsigned int`. x is converted to `unsigned int` as well, −256 → 65,280, and both are equal.»
+- «**32 bitlik kartta** `0xFF00` olağan bir `int`'tir: +65 280. x ise −256 olarak genişler. Derleyici soruyu tümüyle silip yerine “yanlış” koydu.¦**On a 32-bit board** `0xFF00` is an ordinary `int`: +65,280. x is widened to −256. The compiler removed the whole question and put “false” in its place.»
+- «**Çare:** bit kalıplarını işaretsiz türde tut (`uint16_t x`). İşaretli türü yalnız gerçekten eksi olabilen sayılar için kullan.¦**The cure:** keep bit patterns in an unsigned type (`uint16_t x`). Use signed types only for numbers that can really be negative.»
+
+«Aynı nedenle `unsigned int`'in 65 535'ten sonra 0'a dönmesine güvenen kod ESP32'de çalışmaz: orada halka 4 294 967 296 basamaklıdır. Halkaya güveniyorsan boyunu türün adına yaz: `uint16_t`.¦For the same reason code that relies on `unsigned int` going back to 0 after 65,535 fails on an ESP32: the ring there has 4,294,967,296 steps. If you rely on the ring, write its size into the name of the type: `uint16_t`.»
+:::end
+
+:::deep «Alıştırmalar ve yanıtları¦Exercises and answers»
+«**Orta.** A0'dan gelen sayıların (0 … 1023) toplamını tutacaksın. `unsigned int` kutusu en çok kaç ölçümü taşır? 100 ölçümün toplamı için hangi tür gerekir?¦**Middle.** You want to keep the sum of numbers from A0 (0 … 1023). How many readings can an `unsigned int` hold at most? Which type do you need for the sum of 100 readings?»
+
+:::math
+«65 535 / 1023 = 64,06 → 64 ölçüm (64 × 1023 = 65 472); 65. ölçümde toplam 959'a düşer¦65,535 / 1023 = 64.06 → 64 readings (64 × 1023 = 65,472); with reading 65 the sum drops to 959»
+«100 × 1023 = 102 300 → long ya da unsigned long¦100 × 1023 = 102,300 → long or unsigned long»
+:::
+
+«**Zor.** İki `int`'in ortalamasını alan `(a + b) / 2` satırı 30 000 ve 20 000 için −7768 verdi. Neden? Taşmadan nasıl yazılır? Sonra, taşacağı yerde sınırda **duran** bir toplama yaz.¦**Hard.** The line `(a + b) / 2`, the average of two `int`, gave −7768 for 30,000 and 20,000. Why? How do you write it without overflow? Then write an addition that **stops** at the limit where it would overflow.»
+
+«**Yanıt.** 50 000 halkada −15 536'ya düşer, yarısı −7768'dir. Toplam daha geniş kutuda yapılmalıdır: `((long)a + b) / 2` 25 000 verir. Sınırda duran toplama da aynı yolu kullanır: önce geniş kutuda hesapla, sonra sına, en son daralt.¦**Answer.** On the ring 50,000 falls to −15,536, and half of that is −7768. The sum has to be done in a wider box: `((long)a + b) / 2` gives 25,000. The addition that stops at the limit goes the same way: calculate in a wide box, then test, and make it narrow last.»
+
+:::run
+int16_t addSat(int16_t a, int16_t b) {
+  int32_t sum = (int32_t)a + b;          // «geniş kutu: burada taşamaz¦a wide box: cannot overflow here»
+  if (sum > 32767) return 32767;
+  if (sum < -32768) return -32768;
+  return sum;
+}
+
+void setup() {
+  Serial.begin(9600);
+  Serial.println(addSat(30000, 10000));     // 32767
+  Serial.println(addSat(-30000, -10000));   // -32768
+  Serial.println(addSat(100, -30));         // 70
+}
+
+void loop() {
+}
+:::
+
+«Buna doymalı (saturating) toplama denir. Ses ve denetim hesaplarında yeğlenir: tavana dayanan bir motor değeri, birden tersine dönen değerden çok daha az zararlıdır.¦This is called saturating addition. Audio and control prefer it: a motor value that hits the ceiling does far less harm than one that suddenly turns into its opposite.»
+:::end
+
+:::sources
+- ISO C++, *Working Draft*, [basic.fundamental], «aralıklar, işaretsiz aritmetik, en az genişlik¦ranges, unsigned arithmetic, minimum widths» <https://eel.is/c++draft/basic.fundamental>
+- ISO C++, *Working Draft*, [lex.icon], «yazılan sayının türü¦the type of a number in the code» <https://eel.is/c++draft/lex.icon>
+- ISO C++, *Working Draft*, [expr.pre], «sığmayan sonuç¦result out of range» <https://eel.is/c++draft/expr.pre>
+- ISO C++, *Working Draft*, [conv.prom], [conv.integral], [expr.arith.conv], «yükseltme ve dönüştürme¦promotion and conversion» <https://eel.is/c++draft/conv.prom>
+- cppreference, *Fundamental types*, «C++20 öncesi gösterimler, tür boyları¦representations before C++20, sizes» <https://en.cppreference.com/w/cpp/language/types>
+- GCC, *Using the GNU Compiler Collection*, “Integers implementation” <https://gcc.gnu.org/onlinedocs/gcc/Integers-implementation.html>
+- GCC, *Using the GNU Compiler Collection*, “Code Gen Options”, -fwrapv <https://gcc.gnu.org/onlinedocs/gcc/Code-Gen-Options.html>
+- ESA, CNES, *Ariane 501 Inquiry Board Report*, 1996, «bölüm 1.1 ve 2.1¦sections 1.1 and 2.1» <https://esamultimedia.esa.int/docs/esa-x-1819eng.pdf>
+:::

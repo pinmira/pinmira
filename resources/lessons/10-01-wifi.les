@@ -1,0 +1,358 @@
+track: connected
+title: «WiFi'ye bağlanmak¦Connecting to WiFi»
+goal: «Bir kartın ağa hangi adımlarla girdiğini anlatabilir, kopunca akıllıca yeniden bağlanan programı yazabilirsin.¦You can explain the steps by which a board joins a network and write a program that reconnects wisely.»
+minutes: 16
+words: «Erişim noktası¦Access point» = «WiFi ağını yayan kutu, çoğu evde modem¦The box that sends out the WiFi network, in most homes the router»; SSID = «Ağın adı¦The name of the network»; RSSI = «Alınan sinyalin gücü¦The strength of the received signal»; «IP adresi¦IP address» = «Ağdaki ev numaran¦Your house number in the network»
+---
+«Kapalı bir kulübe girmek için ne gerekir? Önce kapıyı **bulursun**. Sonra üye olduğunu **kanıtlarsın**. İçeride sana bir **masa numarası** verilir; siparişler o numaraya gelir. Bir kartın WiFi'ye bağlanması da bu üç adımdır: ağı bul, şifreyi kanıtla, adres al.¦What do you need to enter a private club? First you **find** the door. Then you **prove** that you are a member. Inside you get a **table number**, and your orders come to that number. A board joins a WiFi network in the same three steps: find the network, prove the password, get an address.»
+
+:::svg
+<svg viewBox="0 0 760 250"><text x="75" y="40" text-anchor="middle" fill="var(--dim)" font-size="13">«istasyon¦station»</text><text x="685" y="40" text-anchor="middle" fill="var(--dim)" font-size="13">«erişim noktası¦access point»</text><rect x="20" y="60" width="110" height="170" rx="8" fill="var(--on)" stroke="var(--accent)" stroke-width="1.5"/><text x="75" y="150" text-anchor="middle" fill="var(--ink)" font-size="15" font-weight="600">«Kart¦Board»</text><rect x="630" y="60" width="110" height="170" rx="8" fill="var(--side)" stroke="var(--live)" stroke-width="1.5"/><text x="685" y="150" text-anchor="middle" fill="var(--ink)" font-size="15" font-weight="600">«Modem¦Router»</text><path d="M134 82 620 82" stroke="var(--accent)" stroke-width="2.5" fill="none" stroke-linejoin="round"/><path d="M626 82L617 86.5L617 77.5Z" fill="var(--accent)"/><text x="380" y="74" text-anchor="middle" fill="var(--ink)" font-size="14">«1. “Kimler var?”¦1. “Who is there?”»</text><path d="M134 125 620 125" stroke="var(--accent)" stroke-width="2.5" fill="none" stroke-linejoin="round"/><path d="M626 125L617 129.5L617 120.5Z" fill="var(--accent)"/><text x="380" y="117" text-anchor="middle" fill="var(--ink)" font-size="14">«2. “Ben üyeyim” (şifreyi kanıtlar)¦2. “I am a member” (proves the password)»</text><path d="M134 168 620 168" stroke="var(--accent)" stroke-width="2.5" fill="none" stroke-linejoin="round"/><path d="M626 168L617 172.5L617 163.5Z" fill="var(--accent)"/><text x="380" y="160" text-anchor="middle" fill="var(--ink)" font-size="14">«3. “Bana bir adres ver”¦3. “Give me an address”»</text><path d="M626 211 140 211" stroke="var(--good)" stroke-width="2.5" fill="none" stroke-linejoin="round"/><path d="M134 211L143 206.5L143 215.5Z" fill="var(--good)"/><text x="380" y="203" text-anchor="middle" fill="var(--ink)" font-size="14">«4. “Adresin 192.168.1.37”¦4. “Your address is 192.168.1.37”»</text></svg>
+:::
+
+«Uno'da WiFi yoktur. ESP32 gibi kartlarda telsiz çipin içindedir. ESP32 yalnız **2,4 GHz** ağları görür; ağın yalnız 5 GHz yayıyorsa onu bulamaz.¦The Uno has no WiFi. On boards such as the ESP32 the radio is inside the chip. The ESP32 only sees **2.4 GHz** networks; if yours only sends on 5 GHz, it will not find it.»
+
+:::svg
+<svg viewBox="0 0 760 156"><rect x="60" y="66" width="91.4" height="34" rx="0" fill="var(--bad)"/><rect x="151.4" y="66" width="155.4" height="34" rx="0" fill="var(--live)"/><rect x="306.9" y="66" width="393.1" height="34" rx="0" fill="var(--good)"/><path d="M60 100 60 107" stroke="var(--dim)" stroke-width="1.5" fill="none" stroke-linejoin="round"/><text x="60" y="124" text-anchor="middle" fill="var(--dim)" font-size="13">−100</text><path d="M151.4 100 151.4 107" stroke="var(--dim)" stroke-width="1.5" fill="none" stroke-linejoin="round"/><text x="151.4" y="124" text-anchor="middle" fill="var(--dim)" font-size="13">−90</text><path d="M242.9 100 242.9 107" stroke="var(--dim)" stroke-width="1.5" fill="none" stroke-linejoin="round"/><text x="242.9" y="124" text-anchor="middle" fill="var(--dim)" font-size="13">−80</text><path d="M334.3 100 334.3 107" stroke="var(--dim)" stroke-width="1.5" fill="none" stroke-linejoin="round"/><text x="334.3" y="124" text-anchor="middle" fill="var(--dim)" font-size="13">−70</text><path d="M425.7 100 425.7 107" stroke="var(--dim)" stroke-width="1.5" fill="none" stroke-linejoin="round"/><text x="425.7" y="124" text-anchor="middle" fill="var(--dim)" font-size="13">−60</text><path d="M517.1 100 517.1 107" stroke="var(--dim)" stroke-width="1.5" fill="none" stroke-linejoin="round"/><text x="517.1" y="124" text-anchor="middle" fill="var(--dim)" font-size="13">−50</text><path d="M608.6 100 608.6 107" stroke="var(--dim)" stroke-width="1.5" fill="none" stroke-linejoin="round"/><text x="608.6" y="124" text-anchor="middle" fill="var(--dim)" font-size="13">−40</text><path d="M700 100 700 107" stroke="var(--dim)" stroke-width="1.5" fill="none" stroke-linejoin="round"/><text x="700" y="124" text-anchor="middle" fill="var(--dim)" font-size="13">−30</text><text x="105.7" y="50" text-anchor="middle" fill="var(--ink)" font-size="14">«kopuk¦lost»</text><text x="229.1" y="50" text-anchor="middle" fill="var(--ink)" font-size="14">«yavaş¦slow»</text><text x="508" y="50" text-anchor="middle" fill="var(--ink)" font-size="14">«hızlı¦fast»</text><text x="700" y="146" text-anchor="end" fill="var(--dim)" font-size="13">RSSI (dBm)</text><text x="60" y="22" text-anchor="start" fill="var(--ink)" font-size="15" font-weight="600">«Sinyal gücü: sıfıra yakın olan güçlüdür¦Signal strength: closer to zero is stronger»</text></svg>
+:::
+
+## «Dene: bağlan, kop, yeniden dene¦Try it: connect, lose it, try again»
+«Bu program bağlanma adımlarını Uno'da taklit eder. **A0** sinyal gücüdür, **D2**'ye basılı tutunca modemin fişi çekilir. Bağlıyken **D13** yanar. Bağlantı kopunca bekleme sürelerine dikkat et.¦This program imitates the steps on an Uno. **A0** is the signal strength; while you hold **D2** the router is unplugged. **D13** is on while connected. Watch the waiting times after the connection is lost.»
+
+:::run A0 D2
+enum «Durum¦State» { «ARIYOR¦SEARCHING», «KANIT¦PROVING», «ADRES¦ADDRESS», «BAGLI¦CONNECTED», «BEKLIYOR¦WAITING» };
+«Durum¦State» «durum¦state» = «ARIYOR¦SEARCHING»;
+unsigned long «saat¦clock» = 0;              // «bir sonraki adımın zamanı¦time of the next step»
+unsigned int «bekleme¦pause» = 500;          // «kopunca bekleme: her seferinde iki katı¦pause after a failure: doubled every time»
+
+void «yaz¦say»(const char *s) { Serial.println(s); }
+
+void «koptu¦lost»(const char *«neden¦reason») {
+  digitalWrite(13, LOW);
+  Serial.print(«neden¦reason»); Serial.print("  -> «yeniden deneme¦next try in», ms: "); Serial.println(«bekleme¦pause»);
+  «saat¦clock» = millis() + «bekleme¦pause»;
+  «bekleme¦pause» = min(«bekleme¦pause» * 2, 8000);
+  «durum¦state» = «BEKLIYOR¦WAITING»;
+}
+
+void setup() { Serial.begin(9600); pinMode(13, OUTPUT); pinMode(2, INPUT_PULLUP); }
+
+void loop() {
+  int «sinyal¦signal» = map(analogRead(A0), 0, 1023, -100, -30);     // dBm
+  bool «modemVar¦routerOn» = digitalRead(2) == HIGH && «sinyal¦signal» > -90;
+  if (millis() < «saat¦clock») return;
+  «saat¦clock» = millis() + 300;
+
+  switch («durum¦state») {
+    case «ARIYOR¦SEARCHING»:
+      if (!«modemVar¦routerOn») return «koptu¦lost»("«ag bulunamadi¦network not found»");
+      Serial.print("1 «ag bulundu, sinyal¦network found, signal» "); Serial.println(«sinyal¦signal»);
+      «durum¦state» = «KANIT¦PROVING»; break;
+    case «KANIT¦PROVING»:
+      if (!«modemVar¦routerOn») return «koptu¦lost»("«cevap yok¦no answer»");
+      «yaz¦say»("2 «sifre dogru¦password accepted»");
+      «durum¦state» = «ADRES¦ADDRESS»; break;
+    case «ADRES¦ADDRESS»:
+      «yaz¦say»("3 «adres¦address» 192.168.1.37");
+      digitalWrite(13, HIGH);
+      «bekleme¦pause» = 500;                                        // «başardık: beklemeyi sıfırla¦success: reset the pause»
+      «durum¦state» = «BAGLI¦CONNECTED»; break;
+    case «BAGLI¦CONNECTED»:
+      if (!«modemVar¦routerOn») return «koptu¦lost»("«baglanti koptu¦connection lost»");
+      break;
+    case «BEKLIYOR¦WAITING»:
+      «durum¦state» = «ARIYOR¦SEARCHING»; «saat¦clock» = 0; break;
+  }
+}
+:::
+
+«Kopunca hemen ve durmadan denemek iyi değildir: pil biter, ağ meşgul olur. Bu yüzden bekleme her seferinde iki katına çıkar: 0,5 – 1 – 2 – 4 – 8 saniye. Bağlanınca sıfırlanır.¦Trying again at once and without pause is bad: it empties the battery and keeps the network busy. So the pause doubles every time: 0.5 – 1 – 2 – 4 – 8 seconds. It is reset once connected.»
+
+:::task
+«Bağlıyken D2'ye 5 saniye basılı tut ve kaç deneme yapıldığını say. Sonra `bekleme * 2` yerine `bekleme` yazıp yine say.¦While connected, hold D2 for 5 seconds and count the tries. Then write `pause` instead of `pause * 2` and count again.»
+:::
+
+:::warn
+«Ağ şifreni programın içine yazıp paylaşma. Ayrı bir dosyada tut; o dosyayı kimseye gönderme ve sürüm deposuna koyma. Çipin Flash'ından da okunabildiğini unutma ([cihaz güvenliği](lesson:10-08-device-security)).¦Do not share a program with your WiFi password in it. Keep the password in a separate file that you never send to anyone or put into a repository. Remember that it can also be read out of the Flash of the chip ([device security](lesson:10-08-device-security)).»
+:::
+
+## «Sık yapılan hatalar¦Common mistakes»
+| «Belirti¦What you see» | «Neden¦Reason» | «Çare¦Cure» |
+|---|
+| «Kart ağı hiç bulamıyor¦The board never finds the network» | «Ağ yalnız 5 GHz yayıyor ya da adı yanlış yazılmış; büyük ve küçük harf farklıdır¦It only sends on 5 GHz, or the name is misspelled; capital and small letters differ» | «Modemde 2,4 GHz'i aç, adı telefondan kopyala¦Switch on 2.4 GHz in the router and copy the name from your phone» |
+| «“Bağlandı” yazıyor, ilk gönderme başarısız¦It says “connected”, the first message fails» | «Ağa girdi ama adresi henüz gelmedi¦It has joined, but its address is not there yet» | «Adres gelene kadar bekle, sonra gönder¦Wait for the address, then send» |
+| «Şifre yanlış, hata “süre doldu” diyor¦The password is wrong, the error says “timeout”» | «Modem yanlış kanıta yanıt vermez, yalnız susar¦The router does not answer a wrong proof, it just stays silent» | «Şifreyi yeniden yaz; başındaki ve sonundaki boşluğa bak¦Type the password again; look for a space before or after it» |
+| «WiFi açılınca kart yeniden başlıyor¦The board restarts when WiFi starts» | «Besleme, telsizin ani akımına yetmiyor¦The supply cannot give the sudden current of the radio» | «Kısa ve sağlam bir USB kablosu, güçlü bir kaynak kullan¦Use a short, good USB cable and a strong supply» |
+| «Ağ bir kez kopuyor, program fark etmiyor¦The network drops once and the program does not notice» | «Bağlantıya yalnız `setup` içinde bakılıyor¦The connection is only checked in `setup`» | «Her göndermeden önce `loop` içinde bak¦Check it in `loop` before every message» |
+
+:::quiz «RSSI −50 mi güçlüdür, −80 mi?¦Which signal is stronger, RSSI −50 or −80?»
+- [x] −50 => «Doğru. Sayı sıfıra ne kadar yakınsa sinyal o kadar güçlüdür. Aradaki 30 dB, 1000 kat demektir.¦Right. The closer to zero, the stronger the signal. The 30 dB in between are a factor of 1000.»
+- [ ] −80 => «Eksi sayılarda büyük görünen sayı daha küçüktür: −80, −50'den azdır.¦With negative numbers the one that looks larger is smaller: −80 is less than −50.»
+- [ ] «İkisi aynıdır, RSSI yalnız uzaklığı gösterir.¦Both are the same, RSSI only shows the distance.» => «RSSI gücü gösterir. Uzaklık etkiler ama duvar, metal ve anten yönü de etkiler.¦RSSI shows the power. Distance matters, but so do walls, metal and the direction of the antenna.»
+:::
+
+:::quiz «Kart “bağlandı” diyor ama veri gönderemiyor. Hangi adım eksik olabilir?¦The board says “connected” but cannot send data. Which step may be missing?»
+- [ ] «Ağın bulunması¦Finding the network» => «Bulunmasaydı bağlandı demezdi.¦Then it would not say connected.»
+- [x] «IP adresinin alınması¦Getting an IP address» => «Evet. Ağa girmek ile adres almak ayrı adımlardır; adres gelmeden veri gönderilemez.¦Yes. Joining and getting an address are separate steps; without an address no data can be sent.»
+- [ ] «Şifrenin denenmesi¦Trying the password» => «Şifre yanlışsa ağa hiç giremez.¦With a wrong password it could not join at all.»
+:::
+
+## «Kısaca¦In short»
+- «Bağlanmak üç adımdır: ağı bul, şifreyi kanıtla, adres al.¦Connecting takes three steps: find the network, prove the password, get an address.»
+- «Adres gelmeden veri gitmez.¦Without an address no data travels.»
+- «RSSI eksi bir sayıdır; sıfıra yakın olan güçlüdür.¦RSSI is a negative number; closer to zero is stronger.»
+- «Kopunca bekle, her seferinde iki kat uzun.¦After a failure wait, twice as long each time.»
+- «Şifren programda değil, ayrı bir yerde dursun.¦Keep your password outside the program.»
+
+«Python mu yazıyorsun? Aynı konu MicroPython ile: [Ağa çıkmak: WiFi, web, MQTT ve saat](lesson:14-10-network).¦Do you write Python? The same subject in MicroPython: [Going online: WiFi, web, MQTT and the time](lesson:14-10-network).»
+
+:::deep «Bağlantının evreleri ve olaylar¦The phases of a connection, and events»
+| «Evre¦Phase» | «Ne olur?¦What happens» | «Olmazsa (neden kodu)¦If it fails (reason code)» |
+|---|
+| «Tarama¦Scan» | «kanallar sırayla dolaşılır; varsayılan: 1-11'de kart seslenir (120 ms), 12-14'te yalnız dinler (360 ms)¦channels are visited in turn; by default the board calls out on 1-11 (120 ms) and only listens on 12-14 (360 ms)» | `NO_AP_FOUND` (201) |
+| «Doğrulama, ilişkilendirme¦Authentication, association» | «istek ve yanıt çerçeveleri¦request and response frames» | `AUTH_EXPIRE` (2), `AUTH_FAIL` (202) |
+| «4 adımlı el sıkışma¦4-way handshake» | «iki taraf şifreyi bildiğini, onu yollamadan kanıtlar; oturum anahtarları doğar¦both sides prove that they know the password without sending it; session keys are made» | `HANDSHAKE_TIMEOUT` (204) |
+| DHCP | «IP adresi kiralanır¦an IP address is leased» | «IP olayı gelmez¦no IP event arrives» |
+
+:::math
+«11 × 120 ms + 3 × 360 ms = 2,4 s tam tarama          kanalı WiFi.begin'e verirsen tarama oradan başlar, çabuk biter¦11 × 120 ms + 3 × 360 ms = 2.4 s for a full scan          give WiFi.begin the channel, and the scan starts there and ends soon»
+:::
+
+```
+// ESP32 (Arduino-ESP32 4.0.0)
+#include <WiFi.h>
+const char *«AG¦NETWORK» = "network-name", *«SIFRE¦PASSWORD» = "password";      // «gerçek projede ayrı dosyada¦in a real project: in a separate file»
+volatile bool «bagli¦online» = false;
+uint32_t «bekleme¦pause» = 5000, «sonraki¦nextTry» = 0;        // «tarama tek başına 2,4 s sürebilir; daha kısa bekleme denemeyi yarıda keser¦scanning alone can take 2.4 s; a shorter pause would cut the attempt off»
+
+void «olay¦onEvent»(WiFiEvent_t e, WiFiEventInfo_t «bilgi¦info») {          // «başka bir görevde çalışır: kısa tut¦runs in another task: keep it short»
+  if (e == ARDUINO_EVENT_WIFI_STA_GOT_IP) «bagli¦online» = true;    // «“bağlandı” değil, “adres aldı” önemlidir¦“has an address” counts, not “joined”»
+  if (e == ARDUINO_EVENT_WIFI_STA_DISCONNECTED) {
+    «bagli¦online» = false;
+    Serial.printf("lost, reason %u\n", (unsigned)«bilgi¦info».wifi_sta_disconnected.reason);
+  }
+}
+
+void setup() {
+  Serial.begin(115200);
+  WiFi.onEvent(«olay¦onEvent»);
+  WiFi.mode(WIFI_STA);
+  WiFi.setAutoReconnect(false);                            // «yeniden denemeyi biz yönetiyoruz¦we manage the retries»
+}
+
+void loop() {
+  if («bagli¦online») {
+    «bekleme¦pause» = 5000;
+    «sonraki¦nextTry» = millis();                          // «kopunca hemen dene; 25 günden eski bir değer karşılaştırmayı ters çevirir¦try at once after a loss; a value older than 25 days would turn the comparison round»
+    Serial.printf("%s  %d dBm\n", WiFi.localIP().toString().c_str(), (int)WiFi.RSSI());
+    delay(5000);
+  } else if ((int32_t)(millis() - «sonraki¦nextTry») >= 0) {
+    WiFi.disconnect();
+    WiFi.begin(«AG¦NETWORK», «SIFRE¦PASSWORD»);
+    «sonraki¦nextTry» = millis() + «bekleme¦pause» + esp_random() % («bekleme¦pause» / 2);   // «rastgele pay¦random share»
+    «bekleme¦pause» = min(«bekleme¦pause» * 2, (uint32_t)60000);
+  }
+}
+```
+
+«Bu dersteki ESP32 programları Arduino-ESP32 4.0.0 için derlendi, ama gerçek kartta denenmedi.¦The ESP32 programs in this lesson were compiled for Arduino-ESP32 4.0.0, but not tried on a real board.»
+
+«**Rastgele pay neden var?** Elektrik geri geldiğinde yüzlerce kart aynı anda açılır. Hepsi aynı aralıkla denerse her deneme yine aynı ana düşer. Rastgele pay kalabalığı dağıtır.¦**Why the random share?** When the power returns, hundreds of boards start at the same moment. If all retry at the same intervals, every try hits the same moment again. The random share spreads the crowd.»
+
+- «**WPA2 mi, WPA3 mü?** WPA2'de el sıkışmayı kaydeden biri şifreyi çevrimdışı deneyebilir; kısa şifre bu yüzden kırılır. WPA3 (SAE) buna dayanıklıdır ve yönetim çerçevelerini korumayı (PMF) zorunlu kılar. ESP32 ikisini de destekler; `WiFi.setMinSecurity` ile eski ağları reddedebilirsin.¦**WPA2 or WPA3?** With WPA2, whoever records the handshake can try passwords offline; that is why short ones are broken. WPA3 (SAE) resists this and makes protected management frames (PMF) mandatory. The ESP32 supports both; with `WiFi.setMinSecurity` you can refuse old networks.»
+:::end
+
+:::deep «Şifre yollanmadan nasıl kanıtlanır? WPA2'nin dört iletisi¦Proving a password without sending it: the four messages of WPA2»
+«İki taraf da şifreyi bilir ama hiçbiri onu havaya vermez. Bunun yerine ikisi de birer **rastgele sayı** atar (*nonce*: bir kez kullanılan sayı) ve şifre ile iki sayıdan **aynı** oturum anahtarını hesaplar. Anahtarı bilen, iletisine doğru **mührü** (MIC) basabilir. Doğru mühür, şifreyi bilmenin kanıtıdır.¦Both sides know the password, but neither puts it on the air. Instead each throws a **random number** (a *nonce*: a number used once) and calculates the **same** session key from the password and the two numbers. Whoever has the key can put the right **seal** (MIC) on a message. The right seal is the proof of knowing the password.»
+
+:::svg
+<svg viewBox="0 0 760 330"><text x="150" y="26" text-anchor="middle" fill="var(--ink)" font-size="15" font-weight="600">«Kart¦Board»</text><text x="610" y="26" text-anchor="middle" fill="var(--ink)" font-size="15" font-weight="600">«Erişim noktası¦Access point»</text><path d="M150 38L150 318" stroke="var(--dim)" stroke-width="2" fill="none" stroke-linejoin="round" stroke-linecap="round"/><path d="M610 38L610 318" stroke="var(--dim)" stroke-width="2" fill="none" stroke-linejoin="round" stroke-linecap="round"/><path d="M602 78L158 78" stroke="var(--live)" stroke-width="2.5" fill="none" stroke-linejoin="round" stroke-linecap="round"/><path d="M165.02 74.16L158 78L165.02 81.84" stroke="var(--live)" stroke-width="2.5" fill="none" stroke-linejoin="round" stroke-linecap="round"/><text x="380" y="68" text-anchor="middle" fill="var(--ink)" font-size="14">«1. rastgele sayı A¦1. random number A»</text><text x="138" y="104" text-anchor="end" fill="var(--accent)" font-size="13">«anahtarı¦calculates»</text><text x="138" y="121" text-anchor="end" fill="var(--accent)" font-size="13">«hesaplar¦the key»</text><path d="M158 150L602 150" stroke="var(--accent)" stroke-width="2.5" fill="none" stroke-linejoin="round" stroke-linecap="round"/><path d="M594.98 153.84L602 150L594.98 146.16" stroke="var(--accent)" stroke-width="2.5" fill="none" stroke-linejoin="round" stroke-linecap="round"/><text x="380" y="140" text-anchor="middle" fill="var(--ink)" font-size="14">«2. rastgele sayı B + mühür¦2. random number B + seal»</text><text x="622" y="172" fill="var(--live)" font-size="13">«anahtarı hesaplar,¦calculates the key,»</text><text x="622" y="189" fill="var(--live)" font-size="13">«mühre bakar¦checks the seal»</text><path d="M602 222L158 222" stroke="var(--live)" stroke-width="2.5" fill="none" stroke-linejoin="round" stroke-linecap="round"/><path d="M165.02 218.16L158 222L165.02 225.84" stroke="var(--live)" stroke-width="2.5" fill="none" stroke-linejoin="round" stroke-linecap="round"/><text x="380" y="212" text-anchor="middle" fill="var(--ink)" font-size="14">«3. ağın ortak anahtarı (şifreli) + mühür¦3. the group key (encrypted) + seal»</text><text x="138" y="244" text-anchor="end" fill="var(--accent)" font-size="13">«mühre bakar:¦checks the seal:»</text><text x="138" y="261" text-anchor="end" fill="var(--accent)" font-size="13">«modem gerçek¦a real router»</text><path d="M158 290L602 290" stroke="var(--accent)" stroke-width="2.5" fill="none" stroke-linejoin="round" stroke-linecap="round"/><path d="M594.98 293.84L602 290L594.98 286.16" stroke="var(--accent)" stroke-width="2.5" fill="none" stroke-linejoin="round" stroke-linecap="round"/><text x="380" y="280" text-anchor="middle" fill="var(--ink)" font-size="14">«4. tamam + mühür¦4. done + seal»</text><text x="380" y="315" text-anchor="middle" fill="var(--dim)" font-size="13">«şifrenin kendisi hiçbir iletide yoktur¦the password itself is in none of the messages»</text></svg>
+:::
+
+:::math
+«PMK = PBKDF2-SHA1( şifre, ağ adı, 4096 tur )          256 bit; şifre değişmedikçe hep aynı¦PMK = PBKDF2-SHA1( password, network name, 4096 rounds )          256 bits; the same until the password changes»
+«PTK = f( PMK, sayı A, sayı B, iki tarafın donanım adresi )          her bağlantıda yeni¦PTK = f( PMK, number A, number B, hardware addresses of both )          new for every connection»
+:::
+
+- «**Yanlış şifre neden “zaman aşımı” olur?** Kartın 2. iletisindeki mühür tutmazsa modem onu yok sayar ve 3. iletiyi hiç yollamaz. Kart da `HANDSHAKE_TIMEOUT` (204) ya da `4WAY_HANDSHAKE_TIMEOUT` (15) ile vazgeçer. Bu iki koddan birini görünce önce şifreye bak, sonra sinyale.¦**Why does a wrong password end in a timeout?** If the seal in message 2 is wrong, the router ignores it and never sends message 3. The board gives up with `HANDSHAKE_TIMEOUT` (204) or `4WAY_HANDSHAKE_TIMEOUT` (15). When you see one of these codes, check the password first and the signal second.»
+- «**Ağ adı hesaba katılır.** Aynı şifre başka adlı bir ağda başka PMK verir; bu yüzden önceden hazırlanmış bir tablo her ağda işe yaramaz. Fabrikadan çıkan ağ adını değiştirmek bu açıdan yararlıdır.¦**The network name is part of the calculation.** The same password gives another PMK in a network with another name, so a table prepared in advance does not work everywhere. That is one good reason to change the name set by the factory.»
+- «**Neden uzun şifre?** Dört iletiyi kaydeden kişi, tahminlerini ağa hiç dokunmadan kendi bilgisayarında dener. Üç yanlışta kilitleyecek kimse yoktur; seni yalnız **olasılık sayısı** korur.¦**Why a long password?** Whoever records the four messages can test guesses on their own computer without touching your network. Nobody is there to lock them out after three errors; only the **number of possibilities** protects you.»
+
+:::math
+«saniyede 1 milyon deneme varsayalım¦assume 1 million guesses per second»
+«8 rakam:   10⁸ / 10⁶ = 100 s          12 karakter (harf ve rakam, 62 işaret):   62¹² / 10⁶ ≈ 3,2 · 10¹⁵ s ≈ 100 milyon yıl¦8 digits:   10⁸ / 10⁶ = 100 s          12 characters (letters and digits, 62 signs):   62¹² / 10⁶ ≈ 3.2 · 10¹⁵ s ≈ 100 million years»
+:::
+
+«Hesap yalnız **rastgele seçilmiş** karakterler için geçerlidir; sözlükteki bir sözcük ilk tahminler arasındadır. WPA3'teki SAE bu kapıyı kapatır: orada her tahmin için erişim noktasıyla yeniden konuşmak gerekir.¦This holds only for characters **chosen at random**; a word from the dictionary is among the first guesses. SAE in WPA3 closes this door: there every guess needs a new talk with the access point.»
+:::end
+
+:::deep «dBm, kanallar ve besleme¦dBm, channels and the power supply»
+:::math
+«P(mW) = 10^(dBm/10)          −50 dBm = 10 nW          −80 dBm = 10 pW          20 dBm = 100 mW¦P(mW) = 10^(dBm/10)          −50 dBm = 10 nW          −80 dBm = 10 pW          20 dBm = 100 mW»
+:::
+
+«Alıcı ne kadar zayıf sinyali çözebilirse o kadar yavaş konuşur. ESP32 veri sayfasındaki duyarlılıklar: 802.11b 1 Mb/s için −98 dBm, 802.11n MCS7 (20 MHz) için −73 dBm. RSSI −80 ise bağlantı kurulur, ama yavaş kiplerde. Çizimdeki renk sınırları bu tablodan yuvarlanmıştır.¦The weaker the signal, the slower the link has to talk. Sensitivities from the ESP32 data sheet: −98 dBm for 802.11b at 1 Mbit/s, −73 dBm for 802.11n MCS7 (20 MHz). With an RSSI of −80 there is a connection, but in the slow modes. The colour limits in the drawing are rounded from this table.»
+
+:::svg
+<svg viewBox="0 0 760 206"><path d="M50 150Q137.5 -20 224.9 150" fill="none" stroke="var(--accent)" stroke-width="3"/><text x="137.5" y="172" text-anchor="middle" fill="var(--ink)" font-size="14" font-weight="600">1</text><path d="M89.8 150Q177.2 60 264.7 150" fill="none" stroke="var(--line)" stroke-width="1.5"/><text x="177.2" y="172" text-anchor="middle" fill="var(--dim)" font-size="13">2</text><path d="M129.5 150Q217 60 304.5 150" fill="none" stroke="var(--line)" stroke-width="1.5"/><text x="217" y="172" text-anchor="middle" fill="var(--dim)" font-size="13">3</text><path d="M169.3 150Q256.7 60 344.2 150" fill="none" stroke="var(--line)" stroke-width="1.5"/><text x="256.7" y="172" text-anchor="middle" fill="var(--dim)" font-size="13">4</text><path d="M209 150Q296.5 60 384 150" fill="none" stroke="var(--line)" stroke-width="1.5"/><text x="296.5" y="172" text-anchor="middle" fill="var(--dim)" font-size="13">5</text><path d="M248.8 150Q336.3 -20 423.7 150" fill="none" stroke="var(--accent)" stroke-width="3"/><text x="336.3" y="172" text-anchor="middle" fill="var(--ink)" font-size="14" font-weight="600">6</text><path d="M288.6 150Q376 60 463.5 150" fill="none" stroke="var(--line)" stroke-width="1.5"/><text x="376" y="172" text-anchor="middle" fill="var(--dim)" font-size="13">7</text><path d="M328.3 150Q415.8 60 503.3 150" fill="none" stroke="var(--line)" stroke-width="1.5"/><text x="415.8" y="172" text-anchor="middle" fill="var(--dim)" font-size="13">8</text><path d="M368.1 150Q455.5 60 543 150" fill="none" stroke="var(--line)" stroke-width="1.5"/><text x="455.5" y="172" text-anchor="middle" fill="var(--dim)" font-size="13">9</text><path d="M407.8 150Q495.3 60 582.8 150" fill="none" stroke="var(--line)" stroke-width="1.5"/><text x="495.3" y="172" text-anchor="middle" fill="var(--dim)" font-size="13">10</text><path d="M447.6 150Q535.1 -20 622.5 150" fill="none" stroke="var(--accent)" stroke-width="3"/><text x="535.1" y="172" text-anchor="middle" fill="var(--ink)" font-size="14" font-weight="600">11</text><path d="M487.3 150Q574.8 60 662.3 150" fill="none" stroke="var(--line)" stroke-width="1.5"/><text x="574.8" y="172" text-anchor="middle" fill="var(--dim)" font-size="13">12</text><path d="M527.1 150Q614.6 60 702 150" fill="none" stroke="var(--line)" stroke-width="1.5"/><text x="614.6" y="172" text-anchor="middle" fill="var(--dim)" font-size="13">13</text><path d="M50 150 710 150" stroke="var(--dim)" stroke-width="1.5" fill="none" stroke-linejoin="round"/><text x="380" y="196" text-anchor="middle" fill="var(--dim)" font-size="13">«kanal numarası (merkezler 5 MHz aralıklı)¦channel number (centres 5 MHz apart)»</text><text x="50" y="24" text-anchor="start" fill="var(--ink)" font-size="15" font-weight="600">«1, 6 ve 11 birbirine değmez¦1, 6 and 11 do not touch»</text></svg>
+:::
+
+«Kanal merkezleri 2407 + 5·k MHz'dedir, bir kanal ise 20 MHz (HT20) yer kaplar; komşu numaralar üst üste biner. Kalabalık binada 1, 6 ya da 11'den en boş olanı seçmek, “arada kalan” bir kanalı seçmekten iyidir: aynı kanaldakiler sırayla konuşur, yarım binenler birbirini gürültü sanır.¦Channel centres lie at 2407 + 5·k MHz, but a channel takes 20 MHz (HT20), so neighbouring numbers overlap. In a crowded building the emptiest of 1, 6 and 11 is better than one “in between”: stations on the same channel take turns, those that half overlap are just noise to each other.»
+
+- «**Besleme.** ESP32 gönderirken tipik 240 mA çeker (802.11b, +19,5 dBm) ve akım birden yükselir. Zayıf düzenleyici ve uzun kablo gerilimi düşürür, çip kendini sıfırlar. Espressif, en az 500 mA verebilen bir kaynak ve telsizin besleme hattında 10 µF kondansatör ister. “WiFi açılınca kart yeniden başlıyor” hatasının ilk zanlısı beslemedir.¦**Power supply.** While sending, the ESP32 typically draws 240 mA (802.11b, +19.5 dBm), and the current rises suddenly. A weak regulator or a long cable lets the voltage drop, and the chip resets. Espressif asks for a supply of at least 500 mA and a 10 µF capacitor on the supply line of the radio. If “the board restarts when WiFi starts”, suspect the supply first.»
+
+:::math
+«ΔV = I · Δt / C          kaynak 100 µs geç kalırsa:  0,24 A · 100 µs / 100 µF = 0,24 V¦ΔV = I · Δt / C          if the supply is 100 µs late:  0.24 A · 100 µs / 100 µF = 0.24 V»
+:::
+
+- «**Uyku.** Varsayılan `WIFI_PS_MIN_MODEM` kipinde telsiz, erişim noktasının DTIM işaretleri arasında uyur. Akım düşer ama gelen paketler bir DTIM süresi kadar gecikebilir. Anında yanıt gereken yerde `WiFi.setSleep(false)` kullanılır.¦**Sleep.** In the default mode `WIFI_PS_MIN_MODEM` the radio sleeps between the DTIM marks of the access point. The current drops, but incoming packets may be late by one DTIM period. Where an answer must come at once, use `WiFi.setSleep(false)`.»
+:::end
+
+:::deep «Baştan sona örnek: pilli ölçer bağlanmaya ne harcar?¦A full example: what does connecting cost a battery-powered meter?»
+«Bir ölçer 15 dakikada bir uyanıyor, WiFi'ye bağlanıyor, tek bir ölçüm yolluyor ve derin uykuya dönüyor. Pili ölçüm değil, **bağlanmak** tüketir. Tam bağlantı, ağı bulana kadar kanalları tarar (en kötü durumda 14'ünü de) ve adres ister. Oysa modem yerinden oynamadıysa ikisinin de yanıtı dünkü gibidir: kanalı, modemin donanım adresini ve kendi adresini uykuda silinmeyen bellekte saklayabilirsin.¦A meter wakes up every 15 minutes, joins the WiFi, sends one reading and goes back to deep sleep. Not the measurement but **connecting** empties the battery. A full connection scans the channels until it finds the network (all 14 in the worst case) and asks for an address. But if the router has not moved, both answers are the same as yesterday: you can keep the channel, the hardware address of the router and your own address in memory that survives the sleep.»
+
+:::svg
+<svg viewBox="0 0 760 190"><text x="20" y="24" fill="var(--ink)" font-size="15" font-weight="600">«Bir bağlantının süresi (saniye)¦Duration of one connection (seconds)»</text><text x="88" y="66" text-anchor="end" fill="var(--ink)" font-size="14">«tam¦full»</text><text x="88" y="116" text-anchor="end" fill="var(--ink)" font-size="14">«kısa¦short»</text><rect x="100" y="46" width="456" height="32" rx="3" fill="var(--bad)" stroke="var(--bad)" stroke-width="1.5"/><text x="328" y="67" text-anchor="middle" fill="var(--accent-ink)" font-size="14" font-weight="600">«tarama 2,4¦scan 2.4»</text><rect x="558" y="46" width="19" height="32" rx="3" fill="var(--live)" stroke="var(--live)" stroke-width="1.5"/><rect x="579" y="46" width="95" height="32" rx="3" fill="var(--accent)" stroke="var(--accent)" stroke-width="1.5"/><text x="626" y="67" text-anchor="middle" fill="var(--accent-ink)" font-size="14" font-weight="600">«adres 0,5¦address 0.5»</text><rect x="676" y="46" width="19" height="32" rx="3" fill="var(--good)" stroke="var(--good)" stroke-width="1.5"/><text x="706" y="67" fill="var(--ink)" font-size="14" font-weight="600">«3,1¦3.1»</text><rect x="100" y="96" width="23" height="32" rx="3" fill="var(--bad)" stroke="var(--bad)" stroke-width="1.5"/><rect x="125" y="96" width="19" height="32" rx="3" fill="var(--live)" stroke="var(--live)" stroke-width="1.5"/><rect x="146" y="96" width="19" height="32" rx="3" fill="var(--good)" stroke="var(--good)" stroke-width="1.5"/><text x="179" y="117" fill="var(--ink)" font-size="14" font-weight="600">«0,32: tek kanal, adres hazır¦0.32: one channel, address known»</text><rect x="100" y="152" width="16" height="16" rx="3" fill="var(--live)" stroke="var(--live)" stroke-width="1.5"/><text x="124" y="165" fill="var(--dim)" font-size="13">«şifre kanıtı 0,1¦proof of the password 0.1»</text><rect x="330" y="152" width="16" height="16" rx="3" fill="var(--good)" stroke="var(--good)" stroke-width="1.5"/><text x="354" y="165" fill="var(--dim)" font-size="13">«gönderme 0,1¦sending 0.1»</text></svg>
+:::
+
+:::math
+«dinleme akımı 100 mA alınırsa (veri sayfası: 95-100 mA):¦with a receive current of 100 mA (data sheet: 95-100 mA):»
+«tam:     3,1 s · 100 mA = 310 mA·s          günde 96 kez   →   8,3 mAh¦full:     3.1 s · 100 mA = 310 mA·s          96 times a day   →   8.3 mAh»
+«kısa:    0,32 s · 100 mA = 32 mA·s            günde 96 kez   →   0,85 mAh¦short:   0.32 s · 100 mA = 32 mA·s            96 times a day   →   0.85 mAh»
+«derin uyku, yalnız çip:   0,01 mA · 24 h = 0,24 mAh/gün¦deep sleep, chip only:   0.01 mA · 24 h = 0.24 mAh/day»
+«1600 mAh:   1600 / 8,51 ≈ 188 gün          1600 / 1,09 ≈ 1460 gün¦1600 mAh:   1600 / 8.51 ≈ 188 days          1600 / 1.09 ≈ 1460 days»
+:::
+
+«Tarama süresi yukarıdaki hesaptan (en kötü durum), öteki süreler **varsayımdır**; kendi ağında ölç, çünkü modemden modeme değişir. Çipin açılışı, gönderme sırasındaki 240 mA'lik kısa darbeler ve pilin kendi kaybı da hesapta yoktur. Hazır bir geliştirme kartında düzenleyici ve USB çipi uykuda da akım çeker; 1460 gün yalnız sade modülle olur. Yine de sonuç açıktır: taramayı ve adres sormayı atlamak, daha büyük bir pil takmaktan fazlasını kazandırır ([enerji bütçesi](lesson:11-06-battery)).¦The scan time is the one calculated above (worst case), the other times are **assumed**; measure them in your own network, because they differ from router to router. The start of the chip, the short 240 mA pulses while sending and the loss of the cell itself are left out too. On a ready-made development board the regulator and the USB chip draw current even during sleep; the 1460 days need a bare module. Still the result is clear: skipping the scan and the question for an address gains more than a bigger battery ([energy budget](lesson:11-06-battery)).»
+
+```
+// ESP32 (Arduino-ESP32 4.0.0)
+#include <WiFi.h>
+const char *«AG¦NETWORK» = "network-name", *«SIFRE¦PASSWORD» = "password";
+struct «Kayit¦Memo» { bool «dolu¦valid»; int32_t «kanal¦channel»; uint8_t mac[6]; uint32_t ip, «gecit¦gateway», «maske¦mask»; };
+RTC_DATA_ATTR «Kayit¦Memo» «kayit¦memo»;                       // «derin uykuda silinmez, elektrik gidince silinir¦survives deep sleep, lost without power»
+
+bool «bekle¦waitFor»(uint32_t «sinir¦limit») {
+  uint32_t «basla¦started» = millis();
+  while (WiFi.status() != WL_CONNECTED && millis() - «basla¦started» < «sinir¦limit») delay(5);
+  return WiFi.status() == WL_CONNECTED;
+}
+
+bool «baglan¦connectFast»() {
+  WiFi.mode(WIFI_STA);
+  if («kayit¦memo».«dolu¦valid») {                              // «kısa yol: tarama yok, adres sorma yok¦the short way: no scan, no question for an address»
+    WiFi.config(IPAddress(«kayit¦memo».ip), IPAddress(«kayit¦memo».«gecit¦gateway»), IPAddress(«kayit¦memo».«maske¦mask»), IPAddress(«kayit¦memo».«gecit¦gateway»));
+    WiFi.begin(«AG¦NETWORK», «SIFRE¦PASSWORD», «kayit¦memo».«kanal¦channel», «kayit¦memo».mac);
+    if («bekle¦waitFor»(1500)) return true;
+    «kayit¦memo».«dolu¦valid» = false;                          // «modem ya da kanal değişmiş: baştan başla¦the router or its channel has changed: start again»
+    WiFi.disconnect();
+    WiFi.config(IPAddress(), IPAddress(), IPAddress());   // «yeniden DHCP¦back to DHCP»
+  }
+  WiFi.begin(«AG¦NETWORK», «SIFRE¦PASSWORD»);
+  if (!«bekle¦waitFor»(10000)) return false;
+  «kayit¦memo».«kanal¦channel» = WiFi.channel();
+  WiFi.BSSID(«kayit¦memo».mac);
+  «kayit¦memo».ip = WiFi.localIP(); «kayit¦memo».«gecit¦gateway» = WiFi.gatewayIP(); «kayit¦memo».«maske¦mask» = WiFi.subnetMask();
+  «kayit¦memo».«dolu¦valid» = true;
+  return true;
+}
+
+void setup() {
+  Serial.begin(115200);
+  uint32_t «basla¦started» = millis();
+  bool «tamam¦ok» = «baglan¦connectFast»();
+  Serial.printf("%s, %lu ms\n", «tamam¦ok» ? "online" : "failed", (unsigned long)(millis() - «basla¦started»));
+  // «ölçümü burada gönder¦send the reading here»
+  WiFi.mode(WIFI_OFF);                           // «derin uykudan önce telsizi kapat¦switch the radio off before deep sleep»
+  esp_sleep_enable_timer_wakeup(15ULL * 60 * 1000000);   // «mikrosaniye¦microseconds»
+  esp_deep_sleep_start();                        // «uyanınca program setup'tan başlar¦after waking up the program starts at setup»
+}
+
+void loop() {}
+```
+
+- «**Bedeli:** kart, adresini sormadan kullanıyor. Modem o adresi bu arada başkasına verirse iki cihaz çakışır. Modemin ayarında bu kartın adresini ayır (*DHCP reservation*).¦**The price:** the board uses its address without asking. If the router gives it to somebody else meanwhile, two devices clash. Reserve the address for this board in the router (*DHCP reservation*).»
+- «**Yedek yol şarttır.** Modem kanal değiştirebilir; bu yüzden kısa yol 1,5 saniyede olmazsa program uzun yola döner. Yedeği olmayan hızlandırma, tarladaki bir cihazı sonsuza dek susturabilir.¦**The way back is a must.** The router may change its channel; so if the short way fails within 1.5 seconds, the program takes the long one. A shortcut without a way back can silence a device in the field for good.»
+:::end
+
+:::deep «Başka kartlar, alıştırmalar ve yanıtları¦Other boards, exercises and answers»
+| «Kart¦Board» | «Telsiz nerede?¦Where is the radio?» | «Bant¦Band» |
+|---|
+| ESP32 | «çipin içinde¦inside the chip» | «2,4 GHz (802.11 b/g/n)¦2.4 GHz (802.11 b/g/n)» |
+| ESP8266 | «çipin içinde¦inside the chip» | «2,4 GHz (802.11 b/g/n), WPA/WPA2¦2.4 GHz (802.11 b/g/n), WPA/WPA2» |
+| Pico W | «ayrı bir çipte (CYW43439)¦in a separate chip (CYW43439)» | «2,4 GHz (802.11n), WPA3¦2.4 GHz (802.11n), WPA3» |
+| ESP32-C5 | «çipin içinde¦inside the chip» | «2,4 ve 5 GHz (Wi-Fi 6)¦2.4 and 5 GHz (Wi-Fi 6)» |
+
+«Bağlanma adımları hepsinde aynıdır; değişen, telsizin yeri, bant ve işlev adlarıdır.¦The steps of connecting are the same on all of them; the place of the radio, the band and the names of the functions differ.»
+
+«**Orta.** Karttan 5 m uzakta RSSI −67 dBm. Araya duvarlar girince, uzaklık 10 katına çıktıkça sinyalin 30 dB azaldığını varsay. 20 m'de RSSI kaç olur ve hızlı kip (−73 dBm ister) çalışır mı?¦**Medium.** At 5 m from the board the RSSI is −67 dBm. With walls in between, assume that the signal drops by 30 dB for ten times the distance. What is the RSSI at 20 m, and does the fast mode (which needs −73 dBm) work?»
+
+:::math
+«−67 − 30 · log₁₀(20 / 5) = −67 − 18 = −85 dBm          P = 10^(−8,5) mW ≈ 3 pW¦−67 − 30 · log₁₀(20 / 5) = −67 − 18 = −85 dBm          P = 10^(−8.5) mW ≈ 3 pW»
+:::
+
+«Yanıt: −85 dBm, hızlı kipin sınırından 12 dB aşağıdadır. Bağlantı −98 dBm'e kadar inen yavaş kiplerde sürer, ama payı azdır. Modemi yaklaştırmak ya da araya ikinci bir erişim noktası koymak gerekir.¦Answer: −85 dBm is 12 dB below the limit of the fast mode. The link goes on in the slow modes, which reach down to −98 dBm, but with little to spare. Move the router closer or add a second access point.»
+
+«**Zor.** Elektrik geri geliyor ve 40 kart aynı anda ağa girmek istiyor. Erişim noktası her yarım saniyede yalnız 5 kart alabilsin. Rastgele payın ne kazandırdığını bir modelle göster.¦**Hard.** The power returns and 40 boards want to join at the same moment. Let the access point take only 5 boards in every half second. Show with a model what the random share gains.»
+
+:::run
+const byte «KART¦BOARDS» = 40;
+int «sonraki¦nextTry»[«KART¦BOARDS»];                               // «sonraki denemenin dilimi, −1: ağa girdi¦slot of the next try, −1: has joined»
+int «bekleme¦pause»[«KART¦BOARDS»];
+
+void «yarisma¦race»(bool «pay¦share») {
+  int «toplam¦total» = 0, «kalan¦left» = «KART¦BOARDS», «dilim¦slot» = 0;       // «bir dilim = yarım saniye¦one slot = half a second»
+  for (byte i = 0; i < «KART¦BOARDS»; i++) { «sonraki¦nextTry»[i] = 0; «bekleme¦pause»[i] = 2; }
+
+  for (; «kalan¦left» > 0; «dilim¦slot»++) {
+    byte «deneme¦tries» = 0, «giren¦joined» = 0;
+    for (byte i = 0; i < «KART¦BOARDS»; i++) {
+      if («sonraki¦nextTry»[i] != «dilim¦slot») continue;
+      «deneme¦tries»++;
+      if («giren¦joined» < 5) { «giren¦joined»++; «kalan¦left»--; «sonraki¦nextTry»[i] = -1; continue; }
+      «sonraki¦nextTry»[i] = «dilim¦slot» + «bekleme¦pause»[i] + («pay¦share» ? random(«bekleme¦pause»[i] + 1) : 0);
+      «bekleme¦pause»[i] = min(«bekleme¦pause»[i] * 2, 16);      // «en çok 8 saniye¦8 seconds at most»
+    }
+    «toplam¦total» += «deneme¦tries»;
+    if (!«deneme¦tries») continue;                       // «bu dilimde kimse denemedi¦nobody tried in this slot»
+    Serial.print(«dilim¦slot» / 2.0, 1); Serial.print(" s\t");
+    for (byte i = 0; i < «deneme¦tries»; i++) Serial.print('#');
+    Serial.println();
+  }
+  Serial.print("«son kart¦last board in after» "); Serial.print((«dilim¦slot» - 1) / 2.0, 1);
+  Serial.print(" s, «deneme¦tries» "); Serial.println(«toplam¦total»);
+  Serial.println();
+}
+
+void setup() {
+  Serial.begin(9600);
+  randomSeed(analogRead(A0));
+  Serial.println("«-- herkes ayni aralikla --¦-- everybody at the same intervals --»");
+  «yarisma¦race»(false);
+  Serial.println("«-- rastgele payla --¦-- with a random share --»");
+  «yarisma¦race»(true);
+}
+
+void loop() {}
+:::
+
+«Yanıt: aynı aralıkla deneyenler hep birlikte gelir, her seferinde yalnız 5'i girer ve son kart 39. saniyede bağlanır; toplam 180 deneme yapılır. Rastgele payla kalabalık yayılır; iki sayı da belirgin biçimde küçülür (her çalıştırmada biraz değişir). DHCP kuralları da aynı nedenle istemciden rastgele paylı, katlanan bekleme ister.¦Answer: those who use the same intervals always arrive together, only 5 get in each time, and the last board joins after 39 seconds; 180 tries in total. With a random share the crowd spreads out, and both numbers get clearly smaller (they differ a little from run to run). For the same reason the rules of DHCP ask clients for a doubling pause with a random share.»
+:::end
+
+:::sources
+- Espressif, *ESP-IDF Programming Guide*, "Wi-Fi Station Scenarios" («tarama, bağlanma evreleri, neden kodları¦scan, connection phases, reason codes») <https://docs.espressif.com/projects/esp-idf/en/stable/esp32/api-guides/wifi-driver/station-scenarios.html>
+- Espressif, *ESP-IDF Programming Guide*, "Wi-Fi Security" («WPA2, WPA3, PMF¦WPA2, WPA3, PMF») <https://docs.espressif.com/projects/esp-idf/en/stable/esp32/api-guides/wifi-security.html>
+- Espressif, *ESP-IDF Programming Guide*, "Wi-Fi Performance and Power Save" <https://docs.espressif.com/projects/esp-idf/en/stable/esp32/api-guides/wifi-driver/wifi-performance-and-power-save.html>
+- Espressif, *ESP32 Series Datasheet*, «sürüm 5.3, tablo 5-4 (akım) ve 5-6 (duyarlılık)¦version 5.3, tables 5-4 (current) and 5-6 (sensitivity)» <https://www.espressif.com/sites/default/files/documentation/esp32_datasheet_en.pdf>
+- Espressif, *ESP Hardware Design Guidelines (ESP32)*, "Schematic Checklist" («besleme¦power supply») <https://docs.espressif.com/projects/esp-hardware-design-guidelines/en/latest/esp32/schematic-checklist.html>
+- Espressif, *ESP-IDF Programming Guide v5.4*, "Wi-Fi Driver", «"Wi-Fi Country Code" (1-11 etkin, 12-14 edilgen tarama)¦"Wi-Fi Country Code" (active scan on 1-11, passive on 12-14)» <https://docs.espressif.com/projects/esp-idf/en/v5.4/esp32/api-guides/wifi.html>
+- Espressif, *ESP-IDF Programming Guide*, "Sleep Modes" («uykudan önce Wi-Fi'yi kapatmak¦switching Wi-Fi off before sleep») <https://docs.espressif.com/projects/esp-idf/en/stable/esp32/api-reference/system/sleep_modes.html>
+- MathWorks, *WLAN Toolbox*, "WLAN Radio Frequency Channels" («kanal merkezleri¦channel centres») <https://www.mathworks.com/help/wlan/gs/wlan-radio-frequency-channels.html>
+- Espressif, *Arduino-ESP32*, "Wi-Fi API" <https://docs.espressif.com/projects/arduino-esp32/en/latest/api/wifi.html>
+- M. Vanhoef, F. Piessens, *Key Reinstallation Attacks: Forcing Nonce Reuse in WPA2*, ACM CCS 2017, «bölüm 2.3 (4 adımlı el sıkışma)¦section 2.3 (4-way handshake)» <https://papers.mathyvanhoef.com/ccs2017.pdf>
+- Espressif, *esp-idf*, components/wpa_supplicant/src/rsn_supp/wpa.c («PMK: PBKDF2-SHA1, 4096 tur¦PMK: PBKDF2-SHA1, 4096 rounds») <https://github.com/espressif/esp-idf/blob/master/components/wpa_supplicant/src/rsn_supp/wpa.c>
+- IETF, *RFC 2131 Dynamic Host Configuration Protocol*, «bölüm 4.1 (rastgele paylı, katlanan bekleme)¦section 4.1 (randomized exponential backoff)» <https://www.rfc-editor.org/rfc/rfc2131>
+- Espressif, *ESP8266EX Datasheet*, «Wi-Fi özellikleri¦Wi-Fi features» <https://www.espressif.com/sites/default/files/documentation/0a-esp8266ex_datasheet_en.pdf>
+- Raspberry Pi, *Pico W Datasheet*, «bölüm 1 ve CYW43439¦chapter 1 and CYW43439» <https://datasheets.raspberrypi.com/picow/pico-w-datasheet.pdf>
+- Espressif, *ESP32-C5* <https://www.espressif.com/en/products/socs/esp32-c5>
+:::

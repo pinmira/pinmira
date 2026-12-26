@@ -1,0 +1,247 @@
+track: professional
+title: «Kod kuralları: hatayı yazılmadan önlemek¦Coding rules: stopping bugs before they are written»
+goal: «Güvenli kod kurallarının nedenini açıklar ve derleyici ile çözümleyiciyi denetçi olarak kullanırsın.¦You can explain why safe-code rules exist and use the compiler and an analyser as inspectors.»
+minutes: 15
+words: «Kural kümesi¦Rule set» = «Bir ekibin “böyle yazarız, böyle yazmayız” listesi¦The list of a team: this is how we write, this is how we do not»; «Uyarı¦Warning» = «Derleyicinin “çalışır ama şüpheli” demesi¦The compiler says: it builds, but it looks suspicious»; «Durağan çözümleme¦Static analysis» = «Programı çalıştırmadan, okuyarak hata aramak¦Looking for bugs by reading the code without running it»; «Makro¦Macro» = «Derlemeden önce metin olarak yerine konan kısaltma¦A shorthand that is replaced as text before the build»
+---
+«Trafik kuralları iyi sürücüler için de vardır. Amaç seni yavaşlatmak değil, herkesin birbirini **tahmin edebilmesidir**. Kod kuralları da böyledir: C++ sana çok şey yapma izni verir; kurallar, hata yuvası olduğu bilinen yolları kapatır.¦Traffic rules exist for good drivers too. They are not there to slow you down but so that everybody can **predict** the others. Coding rules are the same: C++ lets you do a great deal; the rules close the roads known to lead to bugs.»
+
+## «Masum görünen bir satır¦A line that looks innocent»
+«En büyük ölçümü bulmak istiyoruz: `best = max(best, nextReading())`. Uno çekirdeğinde `max` bir işlev değil, **makrodur**: metin olarak yerine konur.¦We want the biggest reading: `best = max(best, nextReading())`. In the Uno core `max` is not a function but a **macro**: it is replaced as text.»
+
+:::svg
+<svg viewBox="0 0 760 178"><rect x="180" y="18" width="400" height="42" rx="8" fill="var(--side)" stroke="var(--line)"/><path d="M380 62V88M374 81l6 8 6-8" stroke="var(--accent)" stroke-width="2.5" fill="none"/><rect x="20" y="94" width="720" height="46" rx="8" fill="var(--on)" stroke="var(--bad)" stroke-width="2"/><g font-size="15" font-family="Consolas, monospace" fill="var(--ink)" text-anchor="middle"><text x="380" y="44">max(best, nextReading())</text></g><g font-size="15" font-family="Consolas, monospace" fill="var(--ink)"><text x="36" y="122">(best) &gt; (</text><text x="126" y="122" fill="var(--bad)" font-weight="700">nextReading()</text><text x="240" y="122">) ? (best) : (</text><text x="360" y="122" fill="var(--bad)" font-weight="700">nextReading()</text><text x="474" y="122">)</text></g><g font-size="14" text-anchor="middle"><text x="182" y="164" fill="var(--bad)">«1. okuma: karşılaştırılan¦1st reading: compared»</text><text x="420" y="164" fill="var(--bad)">«2. okuma: saklanan¦2nd reading: kept»</text></g><text x="400" y="80" font-size="13" fill="var(--dim)">«derleyici aslında bunu görür¦this is what the compiler sees»</text></svg>
+:::
+
+:::run
+const int story[] = { 10, 40, 90, 20, 30, 70, 5, 60, 15, 25 };   // «en büyüğü 90¦the biggest is 90»
+const byte COUNT = sizeof(story) / sizeof(story[0]);
+byte place = 0;
+int calls = 0;
+
+int nextReading() {              // «her çağrıda bir sonraki ölçüm¦each call gives the next reading»
+  calls++;
+  int value = story[place];
+  place = (place + 1) % COUNT;
+  return value;
+}
+
+void show(const __FlashStringHelper *how, int best) {
+  Serial.print(how);
+  Serial.print(F("«en buyuk¦biggest» = "));
+  Serial.print(best);
+  Serial.print(F(", «cagri¦calls» = "));
+  Serial.println(calls);
+}
+
+void setup() {
+  Serial.begin(9600);
+
+  int best = 0;
+  for (byte i = 0; i < COUNT; i++) best = max(best, nextReading());   // «kural dışı¦against the rule»
+  show(F("«makro icinde cagri¦call inside a macro» : "), best);
+
+  best = 0; place = 0; calls = 0;
+  for (byte i = 0; i < COUNT; i++) {
+    int value = nextReading();                                        // «önce oku, sonra karşılaştır¦read first, then compare»
+    if (value > best) best = value;
+  }
+  show(F("«once degiskene al¦into a variable first» : "), best);
+}
+
+void loop() {}
+:::
+
+«Derleyici hiçbir uyarı vermedi, program çalıştı, sonuç yanlış çıktı. Kural tek cümledir: **makroya yan etkisi olan bir çağrı verme.** Aynı tuzak `min`, `constrain` ve `abs` için de geçerlidir.¦No warning, the program runs, the result is wrong. The rule is one sentence: **never give a macro a call that has a side effect.** The same trap waits in `min`, `constrain` and `abs`.»
+
+## «Başlamak için altı kural¦Six rules to start with»
+| «Kural¦Rule» | «Neden¦Why» |
+|---|
+| «Her döngünün üst sınırı olsun¦Every loop has an upper limit» | «yanıt gelmezse program sonsuza dek beklemesin¦no waiting for ever when no answer comes» |
+| «Kurulumdan sonra `new` ve `malloc` yok¦No `new` or `malloc` after setup» | «küçük bellekte ne zaman yetmeyeceği bilinmez¦in a small memory nobody knows when it runs out» |
+| «İşlev bir sayfayı geçmesin¦A function fits on one page» | «bir bakışta anlaşılan parça sınanabilir¦what you see at a glance can be tested» |
+| «Dönüş değerine bak¦Look at the return value» | «“başaramadım” diyen işlev duyulsun¦a function that says “I failed” must be heard» |
+| «Değişken en dar yerde yaşasın¦A variable lives in the smallest place» | «kim değiştirdi sorusu kısalır¦fewer places to ask who changed it» |
+| «Sıfır uyarı¦Zero warnings» | «yüz uyarı arasında gerçek olanı kimse görmez¦nobody sees the real one among a hundred» |
+
+:::task
+«Programa `constrain(nextReading(), 0, 50)` kullanan bir satır ekle ve `calls` sayısını yazdır. Bir çağrı bekliyorsun; kaç oldu? Sonra kuralı uygulayarak düzelt.¦Add a line with `constrain(nextReading(), 0, 50)` and print `calls`. You expect one call; how many are there? Then correct it by the rule.»
+:::
+
+## «Sık yapılan hatalar¦Common mistakes»
+| «Belirti¦Symptom» | «Neden¦Cause» | «Çare¦Cure» |
+|---|
+| «`if (mode = 3)` her zaman doğru çıkıyor.¦`if (mode = 3)` is always true.» | «Tek `=` atamadır: önce 3 yazar, sonra “3 doğru mu?” diye bakar.¦A single `=` assigns: it writes 3 first and then asks “is 3 true?”.» | «`==` yaz ve `-Wparentheses` uyarısını oku.¦Write `==` and read the warning `-Wparentheses`.» |
+| «`#define SQUARE(x) x*x` ile `SQUARE(2+1)` 9 değil 5 veriyor.¦With `#define SQUARE(x) x*x`, `SQUARE(2+1)` gives 5, not 9.» | «Makro metindir: `2+1*2+1` olur.¦A macro is text: it becomes `2+1*2+1`.» | «Makro yerine işlev yaz.¦Write a function instead of a macro.» |
+| «Eksi sıcaklıkta `if (t < limit)` yanlış çıkıyor.¦At a negative temperature `if (t < limit)` is false.» | «`limit` işaretsiz; -5 çok büyük bir sayıya dönüşüyor.¦`limit` is unsigned; -5 turns into a huge number.» | «İki yanı da aynı türden yap.¦Give both sides the same type.» |
+
+:::quiz «Bir uyarı görüyorsun ama program doğru çalışıyor. Ne yaparsın?¦You see a warning, but the program works. What do you do?»
+- [ ] «Uyarıları kapatırım.¦I switch warnings off.» => «O zaman gerçek hatayı söyleyen uyarı da susar.¦Then the one that tells of a real bug is silent too.»
+- [x] «Kodu, uyarı kalmayacak biçimde daha açık yazarım.¦I write the code more clearly until the warning is gone.» => «Evet. Derleyicinin kafasını karıştıran satır, bir sonraki okuyanın da kafasını karıştırır.¦Yes. A line that confuses the compiler will confuse the next reader as well.»
+- [ ] «Hiçbir şey; uyarı hata değildir.¦Nothing; a warning is not an error.» => «Bugün doğru çalışması yarın da çalışacağını göstermez.¦That it works today does not mean it will tomorrow.»
+:::
+
+:::quiz «Sınırsız bekleyen `while (!sensorReady()) {}` satırı neden tehlikelidir?¦Why is `while (!sensorReady()) {}` with no limit dangerous?»
+- [x] «Algılayıcı kopunca program orada sonsuza dek kalır.¦If the sensor is disconnected, the program stays there for ever.» => «Doğru. Bir zaman sınırı koy ve süre dolunca hatayı bildir.¦Right. Add a time limit and report an error when it is over.»
+- [ ] «`while` yavaştır.¦`while` is slow.» => «Hızla ilgisi yok; çıkış yolu eksik.¦It has nothing to do with speed; the way out is missing.»
+- [ ] «Boş süslü parantez hatalıdır.¦Empty braces are an error.» => «Yazım geçerlidir; anlamı tehlikelidir.¦The spelling is valid; its meaning is dangerous.»
+:::
+
+## «Kısaca¦In short»
+- «Kurallar seni yavaşlatmaz; bilinen tuzakları kapatır.¦Rules do not slow you down; they close known traps.»
+- «Makroya, bir şey değiştiren çağrı verme.¦Never give a macro a call that changes something.»
+- «Her beklemenin bir süresi olsun.¦Every wait has a time limit.»
+- «Uyarı sayısını sıfırda tut; yeni bir uyarı hemen göze çarpar.¦Keep the number of warnings at zero, and a new one is seen at once.»
+
+:::deep «MISRA C ve kurala uymamanın kuralı¦MISRA C, and the rule for not following a rule»
+«MISRA C 1998'de otomotiv için yayımlandı; bugün demiryolu, havacılık, savunma ve tıpta da kullanılıyor. Son sürümü **MISRA C:2025**'tir (Mart 2025) ve C'nin C18'e kadarki sürümlerini kapsar. Kural metinleri ücretlidir; uyumun nasıl yönetileceğini anlatan *MISRA Compliance:2020* ise ücretsizdir. Oradan üç fikir:¦MISRA C appeared in 1998 for the car industry; today rail, aerospace, defence and medicine use it as well. The latest edition is **MISRA C:2025** (March 2025), which covers versions of C up to C18. The rules themselves are sold; *MISRA Compliance:2020*, on how to manage compliance, is free. Three ideas from it:»
+
+- «**Karar verilebilir ve verilemez kurallar.** “`goto` yok” gibi bir kurala araç her zaman evet ya da hayır der. “Değer verilmemiş değişken okunmasın” ise programın çalışırken aldığı yola bağlıdır; hiçbir araç her durumda kesin yanıt veremez, bazen yalnız “olabilir” der. Bu aracın zayıflığı değil, hesaplanabilirliğin sınırıdır.¦**Decidable and undecidable rules.** For “no `goto`” a tool can always say yes or no. “Do not read a variable that has no value” depends on the way the program takes while running; no tool can answer in every case, and sometimes it can say only “possibly”. This is a limit of computation, not a weakness of the tool.»
+- «**Sapma (deviation) yazılı olur.** Kurala uymamak yasak değildir; ama yeri, nedeni ve riski yazılır, yetkili biri onaylar. Geliştiricinin kolayına gelmesi geçerli bir neden **değildir**.¦**A deviation is written down.** Breaking a rule is allowed, but its place, reason and risk are recorded and someone in charge approves. Convenience of the developer is **not** a valid reason.»
+- «**Mesajların dört türü:** gerçek ihlal, olası ihlal, yanlış alarm, ihlal olmayan gerçek sorun. İlki düzeltilir; ötekiler incelenir ve sonuç kaydedilir.¦**Four kinds of message:** a real violation, a possible one, a false alarm, a genuine issue that breaks no rule. The first is corrected; the others are investigated and the result recorded.»
+
+«Küçük ekipler için daha kısa bir başlangıç, NASA/JPL'den G. Holzmann'ın on kuralıdır; yukarıdaki altı kural onlardan süzüldü. Orada ayrıca özyineleme yasaktır, çünkü yığının en çok ne kadar büyüyeceği ancak o zaman hesaplanabilir.¦A shorter start for small teams are the ten rules of G. Holzmann (NASA/JPL); the six above are distilled from them. They also ban recursion, because only then can the largest size of the stack be calculated.»
+:::end
+
+:::deep «Derleyici ne görür, ne görmez? Karmaşıklık nasıl ölçülür?¦What does the compiler see? How is complexity measured?»
+«Aşağıdaki beş hatalı işlev, Uno çekirdeğinin kendi bayraklarıyla (`-Wall -Wextra -Os -flto`, avr-gcc 7.3) derlendi:¦The five faulty functions below were built with the flags of the Uno core (`-Wall -Wextra -Os -flto`, avr-gcc 7.3):»
+
+| «Kod¦Code» | «Derleyicinin sözü¦What the compiler says» |
+|---|
+| `int t = -5; unsigned limit = 10; if (t < limit)` | -Wsign-compare |
+| `if (mode = 3)` | -Wparentheses |
+| «`case 1: … case 2:` arada `break` yok¦`case 1: … case 2:` without `break`» | -Wimplicit-fallthrough |
+| «her yolda `return` yok¦a path without `return`» | -Wreturn-type |
+| `int sum(const int *a, int n) { … for (i = 0; i <= n; i++) … }`, `sum(data, 4)`, `int data[4]` | «**hiçbir şey**; oysa dizinin bir ötesini okuyor¦**nothing**, although it reads one element too far» |
+
+«İlk satırın sonucu şaşırtır: -5, işaretsiz türe çevrilince Uno'da 65531 olur ve karşılaştırma **yanlış** çıkar. Son satırda işlevin içinden dizinin kaç elemanlı olduğu görülmez; hata, iki doğru görünen parçanın **birleşmesindedir**. Bunu görmek için aracın çağrılar arasında değer izlemesi gerekir; örneğin clang-tidy, Clang Static Analyzer'ın denetimlerini de çalıştırarak bunu daha derin yapar. Yine de hepsini yakalayamazlar: çözümleyici derleyicinin ve testin yerine değil, **yanına** konur.¦The first line surprises: on the Uno -5 becomes 65531 as an unsigned number, and the comparison is **false**. In the last one the function cannot see how many elements the array has; the bug lies in the **combination** of two parts that look right. To notice it a tool must follow values from call to call; clang-tidy, for example, also runs the checks of the Clang Static Analyzer and goes deeper here. They do not catch everything either: an analyser stands **next to** the compiler and the tests, not in their place.»
+
+«**Döngüsel karmaşıklık** (McCabe), işlevin akış çizgesinden bulunur ve bağımsız yolların, yani dal kapsaması için yeten testlerin sayısını verir:¦**Cyclomatic complexity** (McCabe) comes from the flow graph of a function and counts its independent paths, that is, a number of tests that is enough to cover the branches:»
+
+:::math
+v = e − n + 2 = «karar sayısı¦number of decisions» + 1
+«Örnek: 1 döngü + 3 if¦Example: 1 loop + 3 ifs»  ⇒  v = 5
+:::
+
+«McCabe sınır olarak 10'u önerdi; NASA güvenlik açısından kritik yazılımda 15'i geçmeyi yazılı gerekçeye bağlar. `switch` ile yazılmış açık bir durum makinesi yüksek sayı verir ama okunması kolaydır: sayı, bakılacak yeri gösterir; kararı insan verir.¦McCabe proposed 10 as the limit; for safety-critical software NASA demands a written reason above 15. A clear state machine with a `switch` scores high and is still easy to read: the number shows where to look, a person decides.»
+:::end
+
+:::deep «Baştan sona bir örnek: altı kusurlu on satır¦An example from start to end: ten lines with six faults»
+«Bu program derlenir ve masada “çalışır”. Okumaya devam etmeden kusurlarını say:¦This program builds and “works” on the bench. Count its faults before you read on:»
+
+```
+int v;
+#define SCALE(x) x * 5 / 1023
+void setup() { Serial.begin(9600); }
+
+void loop() {
+  int *buf = new int[10];
+  while (digitalRead(2)) {}
+  for (int i = 0; i <= 10; i++) buf[i] = analogRead(A0);
+  v = SCALE(buf[0] + buf[1]) / 2;
+  if (v = 5) Serial.println("full");
+}
+```
+
+«Simülatörde her turda bir sayaç yazdırıldı. Program 78. turda durdu: `new` ile alınan 20 bayt hiç geri verilmiyordu, bellek bitti, `new` 0 adresini döndürdü ve kod yazmaçların üstüne yazdı. Ekrandaki son sayı ise 70'ti; son satırlar kuyrukta kaldı ([hata ayıklama](lesson:12-04-debugging)). Böyle bir ürün hemen değil, birkaç saniye **sonra** bozulur.¦In the simulator a counter was printed in every round. The program stopped in round 78: the 20 bytes taken with `new` were never given back, memory ran out, `new` returned address 0, and the code wrote over the registers. The last number on the screen was 70; the final lines were still in the queue ([debugging](lesson:12-04-debugging)). Such a product fails not at once but a few seconds **later**.»
+
+:::svg
+<svg viewBox="0 0 760 196"><g fill="var(--on)" stroke="var(--accent)" stroke-width="2"><rect x="112" y="40" width="140" height="58" rx="9"/><rect x="340" y="40" width="140" height="58" rx="9"/><rect x="568" y="40" width="140" height="58" rx="9"/></g><g font-size="15" fill="var(--ink)" text-anchor="middle"><text x="182" y="74">«Derleyici¦Compiler»</text><text x="410" y="74">«Çözümleyici¦Analyser»</text><text x="638" y="74">«İnsan ve test¦People, tests»</text></g><g fill="var(--bad)"><circle cx="26" cy="58" r="7"/><circle cx="48" cy="58" r="7"/><circle cx="70" cy="58" r="7"/><circle cx="26" cy="80" r="7"/><circle cx="48" cy="80" r="7"/><circle cx="70" cy="80" r="7"/><circle cx="272" cy="58" r="7"/><circle cx="294" cy="58" r="7"/><circle cx="316" cy="58" r="7"/><circle cx="283" cy="80" r="7"/><circle cx="305" cy="80" r="7"/><circle cx="508" cy="69" r="7"/><circle cx="532" cy="69" r="7"/></g><g font-size="13" fill="var(--good)" text-anchor="middle"><text x="182" y="122">«1 tuttu¦caught 1»</text><text x="410" y="122">«3 tuttu¦caught 3»</text><text x="638" y="122">«2 kaldı¦2 left for them»</text></g><g font-size="13" fill="var(--dim)" text-anchor="middle"><text x="182" y="144">v = 5</text><text x="410" y="144">SCALE, new, v</text><text x="638" y="144">«sonsuz bekleme, i &lt;= 10¦endless wait, i &lt;= 10»</text></g><text x="380" y="182" text-anchor="middle" font-size="14" fill="var(--dim)">«Her elek başka bir kusuru tutar; hiçbiri tek başına yetmez.¦Each sieve catches other faults; none is enough by itself.»</text></svg>
+:::
+
+| «Kusur¦Fault» | avr-gcc `-Wall -Wextra` | clang-tidy (LLVM 23) |
+|---|
+| `if (v = 5)` | -Wparentheses | bugprone-assignment-in-if-condition |
+| «`SCALE(x)` parantezsiz¦`SCALE(x)` without parentheses» | – | bugprone-macro-parentheses |
+| «`new` var, geri veren yok¦`new`, and nobody gives it back» | – | cppcoreguidelines-owning-memory |
+| «`v` herkese açık¦`v` is open to everybody» | – | cppcoreguidelines-avoid-non-const-global-variables |
+| «`i <= 10`: bir öteye yazar¦`i <= 10`: writes one too far» | – | – |
+| «`while (digitalRead(2)) {}` sonsuza dek bekler¦`while (digitalRead(2)) {}` waits for ever» | – | – |
+
+«Çözümleyici, derleyicinin üstüne üç kusur daha buldu; ama bütün denetimler açıkken bu kusurları taşıyan küçük dosyada 32 ileti verdi ve yalnız altısı gerçek kusurlara işaret ediyordu. Bu yüzden işe `bugprone-*` ile başlanır (burada üç ileti), geri kalan kümeler tek tek eklenir. (Deneme editörün içindeki clang-tidy ile yapıldı; yolları izleyen derin çözümleyici orada çalışmaz.) Kurala uyan hâli:¦The analyser found three more faults than the compiler; but with all its checks on it gave 32 messages for a small file with these faults, and only six pointed at real faults. So begin with `bugprone-*` (three messages here) and add the other groups one by one. (Tried with the clang-tidy inside the editor; the deep analyser that follows paths does not run there.) The version that keeps the rules:»
+
+:::run A0 D2
+const unsigned long WAIT_MS = 1000;
+const byte COUNT = 10;
+
+enum class Result : byte { OK, TIMEOUT };
+
+// «Donen sonuca bakmayani derleyici uyarir.¦The compiler warns anybody who ignores the result.»
+__attribute__((warn_unused_result))
+Result readAverage(int &average) {
+  const unsigned long start = millis();
+  while (digitalRead(2) == HIGH) {                          // «D2: "algilayici hazir"¦D2: "sensor ready"»
+    if (millis() - start >= WAIT_MS) return Result::TIMEOUT;  // «ust sinir¦upper limit»
+  }
+  int samples[COUNT];                                       // «boyu belli, geri vermek gerekmez¦fixed size, nothing to give back»
+  for (byte i = 0; i < COUNT; i++) samples[i] = analogRead(A0);
+  long sum = 0;
+  for (int s : samples) sum += s;
+  average = sum / COUNT;
+  return Result::OK;
+}
+
+void setup() {
+  Serial.begin(9600);
+  pinMode(2, INPUT_PULLUP);
+  pinMode(13, OUTPUT);
+}
+
+void loop() {
+  int average = 0;                                          // «en dar yerde¦in the smallest place»
+  const Result result = readAverage(average);
+  digitalWrite(13, result != Result::OK);
+  if (result == Result::OK) {
+    Serial.print(F("«ortalama ¦average »"));
+    Serial.println(average);
+  } else {
+    Serial.println(F("«yanit yok: algilayici 1 saniyedir hazir degil¦no answer: sensor not ready for 1 s»"));
+  }
+  delay(300);
+}
+:::
+
+«**D2** bırakılmışken algılayıcı “hazır değildir”: program takılmaz, durumu bildirir. Basılı tutunca ortalama gelir.¦While **D2** is up the sensor is “not ready”: the program does not hang but reports it. Hold it down and the average arrives.»
+:::end
+
+:::deep «Kuralı insana değil, derleyiciye emanet et¦Leave the rule to the compiler, not to people»
+«Belgede duran kural unutulur; derlenmeyen kural unutulmaz. C++'ın ve derleyicinin dört aracı, kuralı doğrudan derleme iletisine çevirir. İletiler avr-gcc 7.3 ile alındı:¦A rule in a document is forgotten; a rule that does not build is not. Four tools of C++ and its compiler turn a rule straight into a message. The messages come from avr-gcc 7.3:»
+
+| «Kural¦Rule» | «Araç¦Tool» | «Kuralı çiğneyince¦When the rule is broken» |
+|---|
+| «Kayıt düzeni değişmesin¦The layout of a record must not change» | `static_assert(sizeof(Settings) == 4, "…")` | error: static assertion failed |
+| «Kipe düz sayı atanmasın¦No plain number for a mode» | `enum class Mode : byte { … }` | error: cannot convert 'int' to 'Mode' |
+| «Her kip düşünülsün¦Every mode must be handled» | «`default` yazmadan `switch`¦`switch` without `default`» | warning: enumeration value 'RUN' not handled in switch |
+| «Sonuca bakılsın¦The result must be looked at» | `warn_unused_result` | warning: ignoring return value of 'bool save(int)' |
+
+- «**`default` iki yüzlüdür.** Sayı ya da dışarıdan gelen veri için gereklidir: beklenmeyeni yakalar. `enum class` üzerinde ise yeni eklenen kipi **gizler**; derleyici artık “unuttun” diyemez. Bir ekip hangi durumda hangisini yazacağını kurala bağlar.¦**`default` has two faces.** For numbers and data from outside it is needed: it catches the unexpected. On an `enum class` it **hides** a newly added mode; the compiler can no longer say “you forgot one”. A team decides by rule which to use when.»
+- «**`const` en ucuz kuraldır.** Değişmeyecek her şeye yaz; yanlışlıkla değiştiren satır derlenmez. Okuyana da “bunu izlemene gerek yok” der.¦**`const` is the cheapest rule.** Put it on everything that will not change; a line that changes it by mistake does not build. It also tells the reader “no need to watch this one”.»
+- «**Sıfır uyarı ancak otomatikse sürer.** Uyarıyı hataya çeviren `-Werror` seçeneğini kendi kodun için aç, kütüphaneler için açma: yeni bir derleyici sürümü başkasının kodunda yeni bir uyarı bulup derlemeni durdurabilir ([sürüm yönetimi](lesson:12-08-versions)).¦**Zero warnings last only if they are automatic.** Switch on `-Werror`, which turns warnings into errors, for your own code but not for libraries: a new compiler may find a new warning in somebody else's code and stop your build ([version control](lesson:12-08-versions)).»
+- «**Araçların göremediği:** adın doğru olup olmadığı, birimi (ms mi, s mi?), isteğin yanlış anlaşılması. Bunun aracı ikinci bir çift gözdür: küçük parçalar hâlinde yapılan, “ne” yerine “neden” soran bir inceleme.¦**What tools cannot see:** whether a name is right, its unit (ms or s?), a misunderstood requirement. The tool for that is a second pair of eyes: a review in small portions that asks “why” rather than “what”.»
+- «**Açıklama satırı “ne”yi değil “neden”i anlatsın.** `i++;  // i'yi artır` boş laftır; `delay(20);  // ekran veri sayfası: açılışta 15 ms` işe yarar. Kod değişince açıklamayı da değiştir: ikisi uyuşmuyorsa büyük olasılıkla **ikisi de** yanlıştır. Adı doğru koyarsan çoğu açıklamaya gerek kalmaz: `val` değil, `lightPercent`.¦**A comment should tell “why”, not “what”.** `i++;  // increase i` says nothing; `delay(20);  // display data sheet: 15 ms after power-up` helps. When the code changes, change the comment as well: if the two disagree, probably **both** are wrong. A good name makes most comments unnecessary: not `val` but `lightPercent`.»
+:::end
+
+:::deep «Alıştırmalar ve yanıtları¦Exercises and answers»
+«**Orta.** Yukarıdaki `readAverage` işlevinin döngüsel karmaşıklığı kaçtır? Bütün dalları görmek için hangi testler gerekir?¦**Middle.** What is the cyclomatic complexity of `readAverage` above? Which tests do you need to see all its branches?»
+
+«**Yanıt.** Kararlar: `while`, `if`, iki `for`: 4 + 1 = **5**; 10 sınırının altındadır. Dallar için iki test yeter: hazır (döngüye hiç girilmez) ve hiç hazır olmayan (süre dolar). Üçüncüsü yine de değerlidir: 500 ms sonra hazır olan algılayıcı, döngüden **başarıyla** çıkılan tek yoldur. 5 sayısı “en çok bu kadarı yeter” der, “bu kadarı gerekir” demez.¦**Answer.** The decisions are `while`, `if` and two `for`: 4 + 1 = **5**, below the limit of 10. For the branches two tests are enough: ready (the loop is never entered) and never ready (time-out). A third is valuable all the same: a sensor that gets ready after 500 ms is the only way that leaves the loop **with success**. The number 5 says “no more than this is enough”, not “this many are needed”.»
+
+«**Zor.** “Her beklemenin üst sınırı olsun” kuralına uydun: dört algılayıcının her biri için 50 ms bekliyor, yanıt gelmezse iki kez daha deniyorsun. Bekçi köpeği 500 ms'ye kurulu. Kablo toptan koparsa ne olur? Nasıl düzeltirsin?¦**Hard.** You kept the rule “every wait has a limit”: for each of four sensors you wait 50 ms and try twice more if there is no answer. The watchdog is set to 500 ms. What happens if the whole cable breaks? How do you repair it?»
+
+:::math
+4 «algılayıcı¦sensors» × 3 «deneme¦tries» × 50 ms = 600 ms > 500 ms
+:::
+
+«**Yanıt.** Kart sürekli yeniden başlar ve hatayı bildirecek kadar bile yaşamaz. Her beklemenin sınırı vardır ama **toplamın** sınırı yoktur. Çözüm, sınırı en dışa koymaktır: bir turda en çok bir algılayıcı denenir (3 × 50 = 150 ms) ya da tura toplam 200 ms verilir, süre dolunca kalanlar “yanıt yok” diye işaretlenir. Bekçinin süresini 1 saniyeye çıkarmak da işe yarar gibi görünür; beşinci algılayıcı eklenince (750 ms) pay erir, altıncıdan sonra (900 ms) neredeyse biter. Bir kuralın nedenini bilmek, onu harfi harfine uygulamaktan önemlidir.¦**Answer.** The board restarts for ever and does not even live long enough to report the fault. Every wait has a limit, but the **sum** has none. The cure is a limit on the outside: try one sensor per round (3 × 50 = 150 ms), or give the round 200 ms in total and mark the rest “no answer” when they are over. Raising the watchdog to 1 second seems to help as well, but with a fifth sensor (750 ms) the margin melts and with a sixth (900 ms) it is almost gone. Knowing the reason for a rule matters more than obeying it to the letter.»
+:::end
+
+:::sources
+- G. J. Holzmann, *The Power of Ten: Rules for Developing Safety Critical Code*, NASA/JPL, 2006 <https://spinroot.com/gerard/pdf/P10.pdf>
+- MISRA, *MISRA C*, «yayın sayfası¦publication page» <https://misra.org.uk/misra-c/>
+- MISRA, *MISRA Compliance:2020*, «bölüm 3.4, 3.5 ve 4¦sections 3.4, 3.5 and 4» <https://misra.org.uk/app/uploads/2021/06/MISRA-Compliance-2020.pdf>
+- A. H. Watson, T. J. McCabe, *Structured Testing: A Testing Methodology Using the Cyclomatic Complexity Metric*, NIST SP 500-235, «bölüm 2.5 ve 4¦section 2.5 and chapter 4» <https://nvlpubs.nist.gov/nistpubs/Legacy/SP/nistspecialpublication500-235.pdf>
+- NASA, *Software Engineering Handbook*, SWE-220 Cyclomatic Complexity for Safety-Critical Software <https://swehb.nasa.gov/display/SWEHBVD/SWE-220+-+Cyclomatic+Complexity+for+Safety-Critical+Software>
+- GNU, *Using the GNU Compiler Collection* 7.3, «“Warning Options”¦“Warning Options”» <https://gcc.gnu.org/onlinedocs/gcc-7.3.0/gcc/Warning-Options.html>
+- LLVM, *Clang-Tidy documentation* <https://clang.llvm.org/extra/clang-tidy/>
+- B. Stroustrup, H. Sutter (ed.), *C++ Core Guidelines*, NL.1, NL.2, NL.3 («açıklama satırları¦comments») <https://isocpp.github.io/CppCoreGuidelines/CppCoreGuidelines>
+:::

@@ -1,0 +1,407 @@
+track: connected
+title: «Kartta web sayfası¦A web page on the board»
+goal: «Karttan bir web sayfası sunabilir, düğmeyle LED yakabilir ve bunu yanlış kullanıma karşı koruyabilirsin.¦You can serve a web page from a board, switch an LED with a button and protect it against misuse.»
+minutes: 16
+words: «Sunucu¦Server» = «İstek bekleyen ve yanıt veren program¦A program that waits for requests and answers them»; «Yol¦Path» = «Adresin sonundaki bölüm, örneğin /led¦The last part of the address, for example /led»; HTML = «Tarayıcıya sayfanın neye benzeyeceğini anlatan metin¦The text that tells the browser what a page looks like»; «Durum kodu¦Status code» = «Yanıtın başındaki sayı: 200 tamam, 404 bulunamadı¦The number at the start of an answer: 200 fine, 404 not found»
+---
+«Bir büfe düşün. Tezgâhın arkasındaki kişi bekler. Biri gelip “bir çay” der, çayı alır, gider. Kart da küçük bir büfe olabilir: telefonun tarayıcısı “bana sayfayı ver” der, kart sayfayı verir. Uygulama yazmana gerek yoktur; **her telefonda tarayıcı vardır**.¦Think of a small kiosk. The person behind the counter waits. Somebody comes, says “one tea”, takes it and leaves. A board can be such a kiosk: the browser of your phone says “give me the page” and the board hands it over. You do not have to write an app; **every phone has a browser**.»
+
+:::svg
+<svg viewBox="0 0 760 235"><rect x="20" y="30" width="200" height="190" rx="8" fill="var(--side)" stroke="var(--dim)" stroke-width="2"/><path d="M20 56 220 56" stroke="var(--dim)" stroke-width="1.5" fill="none" stroke-linejoin="round"/><circle cx="34" cy="43" r="4" fill="var(--bad)"/><circle cx="48" cy="43" r="4" fill="var(--live)"/><circle cx="62" cy="43" r="4" fill="var(--good)"/><text x="120" y="47" text-anchor="middle" fill="var(--dim)" font-size="13">esp32.local</text><text x="120" y="90" text-anchor="middle" fill="var(--ink)" font-size="16" font-weight="600">«Oda: 21,5 °C¦Room: 21.5 °C»</text><rect x="60" y="118" width="120" height="40" rx="6" fill="var(--accent)"/><text x="120" y="143" text-anchor="middle" fill="var(--accent-ink)" font-size="15" font-weight="600">«LED yak¦LED on»</text><text x="120" y="190" text-anchor="middle" fill="var(--dim)" font-size="13">«telefondaki tarayıcı¦browser on the phone»</text><rect x="560" y="30" width="180" height="190" rx="8" fill="var(--on)" stroke="var(--accent)" stroke-width="1.5"/><text x="650" y="122" text-anchor="middle" fill="var(--ink)" font-size="15" font-weight="600">«Kart¦Board»</text><text x="650" y="141" text-anchor="middle" fill="var(--dim)" font-size="13">«küçük web sunucusu¦small web server»</text><path d="M224 66 550 66" stroke="var(--accent)" stroke-width="2.5" fill="none" stroke-linejoin="round"/><path d="M556 66L547 70.5L547 61.5Z" fill="var(--accent)"/><text x="390" y="58" text-anchor="middle" fill="var(--ink)" font-size="14">«GET /  “sayfayı ver”¦GET /  “give me the page”»</text><path d="M556 108 230 108" stroke="var(--good)" stroke-width="2.5" fill="none" stroke-linejoin="round"/><path d="M224 108L233 103.5L233 112.5Z" fill="var(--good)"/><text x="390" y="100" text-anchor="middle" fill="var(--ink)" font-size="14">«200 + HTML¦200 + HTML»</text><path d="M224 150 550 150" stroke="var(--accent)" stroke-width="2.5" fill="none" stroke-linejoin="round"/><path d="M556 150L547 154.5L547 145.5Z" fill="var(--accent)"/><text x="390" y="142" text-anchor="middle" fill="var(--ink)" font-size="14">«POST /led  “yak”¦POST /led  “switch on”»</text><path d="M556 192 230 192" stroke="var(--good)" stroke-width="2.5" fill="none" stroke-linejoin="round"/><path d="M224 192L233 187.5L233 196.5Z" fill="var(--good)"/><text x="390" y="184" text-anchor="middle" fill="var(--ink)" font-size="14">«303  “sayfaya dön”¦303  “back to the page”»</text></svg>
+:::
+
+«Kart her **yol** için ne yapacağını bilir: `/` gelirse sayfayı verir, `/led` gelirse LED'i değiştirir, tanımadığı yola **404** der.¦The board knows what to do for every **path**: for `/` it gives the page, for `/led` it changes the LED, and to a path it does not know it says **404**.»
+
+## «Dene: tarayıcı sen ol¦Try it: you are the browser»
+«Uno'da ağ yok, bu yüzden istekleri sen yazacaksın. Çalıştır, sonra alttaki kutuya `GET /`, `POST /led on`, `GET /led` ya da `GET /pasta` yazıp gönder. Kart, gerçek bir sunucunun vereceği yanıtı yazar.¦The Uno has no network, so you type the requests. Run it, then send `GET /`, `POST /led on`, `GET /led` or `GET /cake` with the box below. The board prints what a real server would answer.»
+
+:::run
+char «satir¦line»[41];
+byte n = 0;
+
+void «yanit¦reply»(int «kod¦code», const char *«ad¦name», const char *«govde¦body», const char *«ek¦extra» = nullptr) {
+  Serial.print("HTTP/1.1 ");        Serial.print(«kod¦code»); Serial.print(' '); Serial.println(«ad¦name»);
+  if («ek¦extra») Serial.println(«ek¦extra»);   // «bazı kodlar bir başlık daha ister¦some codes need one more header»
+  Serial.print("Content-Length: "); Serial.println(strlen(«govde¦body»));
+  Serial.println();                 // «boş satır: başlık bitti¦empty line: end of the headers»
+  Serial.println(«govde¦body»);
+  Serial.println("----------------------------");
+}
+
+void «isle¦handle»(char *«istek¦request») {            // «örnek: "POST /led on"¦for example "POST /led on"»
+  Serial.print("> "); Serial.println(«istek¦request»);
+  char *«yontem¦method» = strtok(«istek¦request», " "), *«yol¦path» = strtok(nullptr, " "), *«govde¦body» = strtok(nullptr, " ");
+  if (!«yontem¦method» || !«yol¦path») return «yanit¦reply»(400, "Bad Request", "«yontem ve yol gerekli¦method and path needed»");
+
+  bool get = !strcmp(«yontem¦method», "GET"), post = !strcmp(«yontem¦method», "POST");
+  if (!strcmp(«yol¦path», "/")) {
+    if (!get) return «yanit¦reply»(405, "Method Not Allowed", "", "Allow: GET");
+    «yanit¦reply»(200, "OK", digitalRead(13) ? "<h1>LED: ON</h1><button>off</button>" : "<h1>LED: OFF</h1><button>on</button>");
+  } else if (!strcmp(«yol¦path», "/led")) {
+    if (!post) return «yanit¦reply»(405, "Method Not Allowed", "«durum degistirmek icin POST kullan¦use POST to change something»", "Allow: POST");
+    if (!«govde¦body») return «yanit¦reply»(400, "Bad Request", "«on ya da off gerekli¦on or off needed»");
+    digitalWrite(13, !strcmp(«govde¦body», "on"));
+    «yanit¦reply»(303, "See Other", "", "Location: /");
+  } else «yanit¦reply»(404, "Not Found", "«boyle bir sayfa yok¦there is no such page»");
+}
+
+void setup() {
+  Serial.begin(9600);
+  pinMode(13, OUTPUT);
+  char «ilk¦first»[] = "GET /";
+  «isle¦handle»(«ilk¦first»);                        // «ilk isteği kendimiz yapalım¦let us make the first request ourselves»
+}
+
+void loop() {
+  while (Serial.available()) {
+    char c = Serial.read();
+    if (c == '\n') { «satir¦line»[n] = 0; if (n) «isle¦handle»(«satir¦line»); n = 0; }
+    else if (c >= ' ' && n < sizeof «satir¦line» - 1) «satir¦line»[n++] = c;   // «uzun satır taşmasın¦a long line must not overflow»
+  }
+}
+:::
+
+:::task
+«Programa yeni bir yol ekle: `GET /temp` isteğine `{"temp":21.5}` yanıtı versin. Bir telefon uygulaması bu biçimi (JSON) kolayca okur.¦Add a new path: `GET /temp` should answer `{"temp":21.5}`. An app on a phone can read this format (JSON) easily.»
+:::
+
+## «Tuzak: GET ile kapı açmak¦The trap: opening a door with GET»
+«Birçok örnekte LED, `/led/on` adresine **girince** yanar. Kolaydır ama tehlikelidir. Başka bir sitedeki görünmez bir resmin adresi de `http://192.168.1.37/led/on` olabilir. O sayfayı açtığında isteği kendi tarayıcın yollayabilir.¦In many examples the LED goes on when you **visit** the address `/led/on`. That is easy, but dangerous. An invisible picture on some other site can have the address `http://192.168.1.37/led/on`. When you open that page, your own browser may send the request.»
+
+:::svg
+<svg viewBox="0 0 760 220"><rect x="20" y="40" width="210" height="130" rx="8" fill="var(--side)" stroke="var(--dim)" stroke-width="2"/><path d="M20 66 230 66" stroke="var(--dim)" stroke-width="1.5" fill="none" stroke-linejoin="round"/><circle cx="34" cy="53" r="4" fill="var(--bad)"/><circle cx="48" cy="53" r="4" fill="var(--live)"/><circle cx="62" cy="53" r="4" fill="var(--good)"/><text x="125" y="58" text-anchor="middle" fill="var(--dim)" font-size="13">«kotu-site.example¦bad-site.example»</text><text x="125" y="100" text-anchor="middle" fill="var(--ink)" font-size="14">«“Komik kedi resmi”¦“Funny cat picture”»</text><text x="125" y="126" text-anchor="middle" fill="var(--dim)" font-size="13">«gizli resim adresi:¦hidden picture address:»</text><text x="125" y="148" text-anchor="middle" fill="var(--bad)" font-size="13">http://192.168.1.37/led/on</text><path d="M234 105 510 105" stroke="var(--bad)" stroke-width="3" fill="none" stroke-linejoin="round"/><path d="M516 105L507 109.5L507 100.5Z" fill="var(--bad)"/><text x="375" y="94" text-anchor="middle" fill="var(--bad)" font-size="14" font-weight="600">GET /led/on</text><text x="375" y="130" text-anchor="middle" fill="var(--ink)" font-size="13">«isteği SENİN tarayıcın yolluyor¦YOUR browser sends the request»</text><rect x="520" y="65" width="200" height="80" rx="8" fill="var(--on)" stroke="var(--bad)" stroke-width="1.5"/><text x="620" y="102" text-anchor="middle" fill="var(--ink)" font-size="15" font-weight="600">«Evindeki kart¦Board in your home»</text><text x="620" y="121" text-anchor="middle" fill="var(--dim)" font-size="13">«LED yandı!¦the LED is on!»</text><text x="380" y="205" text-anchor="middle" fill="var(--ink)" font-size="15" font-weight="600">«Durumu değiştiren iş GET ile yapılırsa her sayfa onu tetikleyebilir¦If GET changes something, any page can trigger it»</text></svg>
+:::
+
+«Kural basit: **GET yalnız bakar, POST değiştirir.** LED için önemsiz görünür; kapı kilidi ya da ısıtıcı için değildir. POST da tek başına yetmez, çünkü kötü bir sayfa form da yollatabilir; ikinci kilit derinine bölümündedir.¦The rule is simple: **GET only looks, POST changes.** For an LED it seems unimportant; for a door lock or a heater it is not. POST alone is not enough either, because a bad page can make you send a form too; the second lock is in the in-depth part.»
+
+## «Sık yapılan hatalar¦Common mistakes»
+| «Belirti¦What you see» | «Neden¦Reason» | «Çare¦Cure» |
+|---|
+| «Telefonda sayfa hiç açılmıyor¦The page does not open on the phone» | «Telefon mobil veride ya da misafir ağında¦The phone uses mobile data or the guest network» | «Telefonu kartla aynı WiFi ağına al¦Put the phone into the same WiFi as the board» |
+| «Sayfayı yenileyince LED yeniden değişiyor¦Reloading the page switches the LED again» | «POST'a 200 ile yanıt verildi, tarayıcı isteği yineliyor¦POST was answered with 200, the browser repeats the request» | «303 ile ana sayfaya yönlendir¦Redirect to the main page with 303» |
+| «Türkçe harfler bozuk çıkıyor¦Letters with accents look broken» | «Metnin hangi harf kodunda olduğu söylenmedi¦Nobody said which character code the text uses» | «Türü `text/html; charset=utf-8` yaz¦Use the type `text/html; charset=utf-8`» |
+| «Sayfa eski değeri gösteriyor¦The page shows an old value» | «Tarayıcı yanıtı saklayıp yeniden kullandı¦The browser kept the answer and used it again» | «Yanıta `Cache-Control: no-store` ekle¦Add `Cache-Control: no-store` to the answer» |
+| «Kart saatler sonra yeniden başlıyor¦The board restarts after some hours» | «Sayfa her istekte büyük bir `String` ile kuruluyor, bellek parçalanıyor¦Every request builds the page in a large `String`, and the memory breaks into pieces» | «Değişmeyen metni Flash'tan yolla¦Send the text that never changes from Flash» |
+
+:::quiz «Sayfa açılıyor ama düğmeye basınca 5 saniye sonra tepki geliyor. En olası neden?¦The page opens, but after pressing a button the reaction takes 5 seconds. What is the most likely reason?»
+- [ ] «Telefon yavaştır.¦The phone is slow.» => «Telefon isteği anında yollar; bekleten karşı taraftır.¦The phone sends the request at once; the other side makes you wait.»
+- [x] «loop içinde uzun bir delay var, sunucuya sıra gelmiyor.¦There is a long delay in loop, so the server does not get a turn.» => «Evet. Sunucu ancak `handleClient` çağrılınca bakar. loop kısa kalmalıdır.¦Yes. The server only looks when `handleClient` is called. loop has to stay short.»
+- [ ] «HTML dosyası çok uzundur.¦The HTML file is too long.» => «Düğme isteği birkaç yüz bayttır; sayfanın boyu onu etkilemez.¦The request of the button has some hundred bytes; the length of the page does not matter.»
+:::
+
+:::quiz «Kart, tanımadığı bir yol için ne yapmalı?¦What should the board do with a path it does not know?»
+- [ ] «Hiç yanıt vermemeli.¦Give no answer.» => «Tarayıcı dakikalarca bekler ve kullanıcı kartın bozulduğunu sanır.¦The browser waits for minutes and the user thinks the board is broken.»
+- [x] «404 koduyla yanıt vermeli.¦Answer with code 404.» => «Doğru. Karşı taraf neyin yanlış olduğunu hemen anlar.¦Right. The other side knows at once what is wrong.»
+- [ ] «Ana sayfayı 200 ile vermeli.¦Give the main page with 200.» => «O zaman yanlış yazılmış bir adres, program için “başarılı” görünür.¦Then a mistyped address looks like a success to a program.»
+:::
+
+## «Kısaca¦In short»
+- «Sunucu bekler; tarayıcı ister, kart yanıtlar.¦A server waits; the browser asks, the board answers.»
+- «Her yolun bir işi vardır; bilinmeyen yola 404.¦Every path has its job; an unknown path gets 404.»
+- «GET bakar, POST değiştirir.¦GET looks, POST changes.»
+- «Dışarıdan gelen her metni denetle.¦Check every text that comes from outside.»
+- «`loop` kısa kalsın ki sunucuya sık sıra gelsin.¦Keep `loop` short so that the server gets its turn often.»
+
+:::deep «ESP32'de tam örnek: sayfa, düğme, parola¦A complete example on the ESP32: page, button, password»
+```
+// ESP32 (Arduino-ESP32 4.0.0)
+#include <WiFi.h>
+#include <WebServer.h>
+#include <ESPmDNS.h>
+WebServer «sunucu¦server»(80);
+const int LED = 2;
+String «oda¦room» = "Room 1";                                  // «kullanıcının değiştirebildiği metin¦a text the user can change»
+
+String «kacir¦escape»(const String &s) {                         // «HTML'e konan her yabancı metin buradan geçer¦every foreign text put into HTML goes through here»
+  String t;
+  for (char c : s) t += c == '&' ? "&amp;" : c == '<' ? "&lt;" : c == '>' ? "&gt;" : c == '"' ? "&quot;" : c == '\'' ? "&#39;" : String(c);
+  return t;
+}
+
+bool «ayni¦sameSite»() {                                           // «istek bizim sayfamızdan mı geldi?¦did the request come from our own page?»
+  return «sunucu¦server».header("Origin") == "http://" + «sunucu¦server».header("Host");
+}
+
+bool «izinli¦allowed»() {
+  if («sunucu¦server».authenticate("admin", "change-me")) return true;
+  «sunucu¦server».requestAuthentication(DIGEST_AUTH);
+  return false;
+}
+
+void «sayfa¦page»() {
+  if (!«izinli¦allowed»()) return;
+  String h = "<!doctype html><meta name=viewport content='width=device-width'><h1>" + «kacir¦escape»(«oda¦room») + "</h1><p>LED: ";
+  h += digitalRead(LED) ? "on" : "off";
+  h += "</p><form method=post action=/led><button name=v value=1>on</button> <button name=v value=0>off</button></form>";
+  «sunucu¦server».send(200, "text/html; charset=utf-8", h);
+}
+
+void setup() {
+  Serial.begin(115200);
+  pinMode(LED, OUTPUT);
+  WiFi.begin("network-name", "password");
+  while (WiFi.status() != WL_CONNECTED) delay(200);
+  MDNS.begin("esp32");                                  // http://esp32.local
+  const char *«baslik¦headers»[] = {"Origin", "Host"};
+  «sunucu¦server».collectHeaders(«baslik¦headers», 2);
+  «sunucu¦server».on("/", HTTP_GET, «sayfa¦page»);
+  «sunucu¦server».on("/led", HTTP_POST, [] {
+    if (!«izinli¦allowed»()) return;
+    if (!«ayni¦sameSite»()) return «sunucu¦server».send(403, "text/plain", "wrong origin");
+    digitalWrite(LED, «sunucu¦server».arg("v") == "1");
+    «sunucu¦server».sendHeader("Location", "/");
+    «sunucu¦server».send(303);                                   // «yenileyince POST yinelenmez¦reloading does not repeat the POST»
+  });
+  «sunucu¦server».onNotFound([] { «sunucu¦server».send(404, "text/plain", "not found"); });
+  «sunucu¦server».begin();
+}
+
+void loop() { «sunucu¦server».handleClient(); delay(2); }
+```
+
+«Bu dersteki ESP32 programları Arduino-ESP32 4.0.0 için derlendi, ama gerçek kartta denenmedi. Aşağıdaki canlı sayfanın betiği bir tarayıcıda taklit bir sunucuyla denendi.¦The ESP32 programs in this lesson were compiled for Arduino-ESP32 4.0.0, but not tried on a real board. The script of the live page further down was tried in a browser with an imitated server.»
+
+## «Bir düğmeye basınca, baştan sona¦One press of the button from start to end»
+| «İstek¦Request» | «Yanıt¦Answer» |
+|---|
+| 1. `GET /` | «`401`: “kimsin?” ve yeni üretilmiş rastgele bir sayı (*nonce*)¦`401`: “who are you?” and a fresh random number (*nonce*)» |
+| 2. «`GET /` + kanıt¦`GET /` + proof» | «`200` ve sayfa: “LED: off”¦`200` and the page: “LED: off”» |
+| 3. «`POST /led`, gövde `v=1`, `Origin` + kanıt¦`POST /led`, body `v=1`, `Origin` + proof» | «LED yanar; `303`, `Location: /`¦the LED goes on; `303`, `Location: /`» |
+| 4. «`GET /` + kanıt¦`GET /` + proof» | «`200` ve sayfa: “LED: on”¦`200` and the page: “LED: on”» |
+
+:::math
+«kanıt = H( H(ad : alan : parola) : nonce : … : H(yöntem : yol) )          H: özet işlevi¦proof = H( H(name : realm : password) : nonce : … : H(method : path) )          H: digest function»
+«bir basış = 2 istek; istek başına 2 gidiş dönüş (bağlan, iste):   2 · 2 · 5 ms = 20 ms          (RTT 5 ms varsayıldı)¦one press = 2 requests; 2 round trips each (connect, ask):   2 · 2 · 5 ms = 20 ms          (assuming an RTT of 5 ms)»
+:::
+
+- «**Digest'in sınırı:** parola yola çıkmaz, ama kanıtı kaydeden kişi parola tahminlerini kendi bilgisayarında deneyebilir. Uzun ve rastgele bir parola seç; sayfanın içeriği yine de açık metindir. Bu kütüphane aynı *nonce*'u 5 dakika kabul eder ve kanıt, isteğin gövdesini kapsamaz: yakalanan bir `POST /led` bu sürede yeniden, hatta başka bir `v` ile yollanabilir. Bunun da çaresi [TLS](lesson:10-06-tls) kullanmaktır.¦**The limit of Digest:** the password does not travel, but whoever records the proof can test guesses on their own computer. Choose a long, random password; the content of the page is still in clear text. This library accepts the same *nonce* for 5 minutes, and the proof does not cover the body of the request: a recorded `POST /led` can be sent again during that time, even with another `v`. The cure for this, too, is [TLS](lesson:10-06-tls).»
+- «**5 saniyelik takılma.** Bu kütüphane her yanıttan sonra bağlantıyı kapatır ve bir anda yalnız bir istemciyle ilgilenir. Bağlanıp hiçbir şey sormayan bir istemciyi 5 saniye bekler; bir isteğin bütün başlıkları için sınır 10 saniyedir. Bu sürede öteki telefonlar sıradadır.¦**Stalls of 5 seconds.** This library closes the connection after every answer and deals with one client at a time. It waits 5 seconds for a client that connects and asks nothing; for all headers of one request the limit is 10 seconds. Meanwhile the other phones stand in line.»
+- «**303** ile yanıtlamak (POST → yönlendir → GET) sayfa yenilendiğinde komutun yinelenmesini önler.¦Answering with **303** (POST → redirect → GET) prevents the command from being repeated when the page is reloaded.»
+- «**mDNS** kartı adıyla buldurur; DHCP adresi değişse de `esp32.local` çalışır. Yalnız aynı yerel ağda geçerlidir.¦**mDNS** lets you find the board by name; `esp32.local` works even if the DHCP address changes. Only inside the same local network.»
+:::end
+
+:::deep «Güvenlik: üç klasik açık¦Security: three classic holes»
+| «Açık¦Hole» | «Nasıl olur?¦How it happens» | «Önlem¦Protection» |
+|---|
+| CSRF | «başka sitedeki sayfa, senin tarayıcınla istek yollatır¦a page on another site makes your browser send a request» | «değişiklik yalnız POST ile; `Origin` denetimi ya da forma gizli jeton¦changes only with POST; check `Origin` or put a secret token into the form» |
+| XSS | «oda adına `<script>…` yazılır, sayfayı açan herkeste çalışır¦somebody names the room `<script>…`, and it runs for everyone who opens the page» | «metni HTML'e koyarken `& < > " '` karakterlerini dönüştür¦convert the characters `& < > " '` when putting text into HTML» |
+| «Açık metin parola¦Password in clear text» | «Basic yöntemi parolayı yalnız kodlar, şifrelemez; ağı dinleyen okur¦Basic only encodes the password, it does not encrypt; whoever listens can read it» | «Digest parolayı yollamaz; asıl çözüm [TLS](lesson:10-06-tls)¦Digest does not send the password; the real cure is [TLS](lesson:10-06-tls)» |
+
+«HTTP standardı GET'i **güvenli** yöntem sayar: tarayıcılar, önbellekler ve arama robotları onu senden habersiz gönderebilir. Adres bir eylem seçiyorsa, sunucunun o eylemi güvenli yöntemle yapmayı **reddetmesi gerekir** (MUST).¦The HTTP standard counts GET as a **safe** method: browsers, caches and search robots may send it without asking you. If an address selects an unsafe action, the server **MUST** refuse to do it with a safe method.»
+
+«Chrome 142'den beri tarayıcı, internetteki bir sayfa yerel ağındaki bir adrese istek yollamak isteyince önce sana sorar. Her tarayıcı bunu yapmaz; asıl koruma yine kartta olmalıdır.¦Since version 142, Chrome asks you before a page from the Internet may send a request to an address in your local network. Not every browser does; the real protection still belongs in the board.»
+
+«Modemde bu karta port yönlendirme yapma. İnternetten erişim gerekiyorsa kart dışarıya bağlansın ([MQTT](lesson:10-04-mqtt)) ya da VPN kullan.¦Do not forward a port of your router to this board. If you need access from the Internet, let the board connect outward ([MQTT](lesson:10-04-mqtt)) or use a VPN.»
+:::end
+
+:::deep «Bellek ve canlı veri¦Memory and live data»
+- «**Sayfa Flash'ta dursun.** 20 KB'lık bir sayfayı `String` ile kurmak, birleştirme sırasında bunun katlarını ister ve öbeği parçalar. Durağan HTML'i `PROGMEM` ya da LittleFS'ten `send_P` / `streamFile` ile yolla; değişen veriyi ayrı bir JSON yolundan ver.¦**Keep the page in Flash.** Building a page of 20 KB with `String` needs a multiple of that while joining and fragments the heap. Send static HTML from `PROGMEM` or LittleFS with `send_P` / `streamFile` and give the changing data on a separate JSON path.»
+- «**Canlı değer** için sayfa her saniye soruyorsa (*polling*), 5 baytlık ölçüm her seferinde yüzlerce baytlık başlıkla gider. SSE bağlantıyı açık tutar, kart yalnız değer değişince birkaç bayt yollar.¦For **live values**, a page that asks every second (*polling*) moves hundreds of bytes of headers for a measurement of 5 bytes. SSE keeps the connection open, and the board sends a few bytes only when the value changes.»
+
+:::math
+«yoklama (400 B başlık varsayıldı):   400 B × 86 400 /gün ≈ 35 MB/gün, istemci başına¦polling (assuming 400 B of headers):   400 B × 86,400 /day ≈ 35 MB/day, per client»
+«SSE:       20 B × 1440 değişim/gün ≈ 29 KB/gün¦SSE:       20 B × 1440 changes/day ≈ 29 KB/day»
+:::
+
+:::svg
+<svg viewBox="0 0 760 268"><text x="20" y="24" fill="var(--ink)" font-size="15" font-weight="600">«Yoklama: “değişti mi?”¦Polling: “has it changed?”»</text><path d="M30 96L730 96" stroke="var(--dim)" stroke-width="2" fill="none" stroke-linejoin="round" stroke-linecap="round"/><path d="M50 60L50 92" stroke="var(--accent)" stroke-width="2.5" fill="none" stroke-linejoin="round" stroke-linecap="round"/><path d="M47.12 86.73L50 92L52.88 86.73" stroke="var(--accent)" stroke-width="2.5" fill="none" stroke-linejoin="round" stroke-linecap="round"/><path d="M72 92L72 60" stroke="var(--dim)" stroke-width="2.5" fill="none" stroke-linejoin="round" stroke-linecap="round"/><path d="M74.88 65.27L72 60L69.12 65.27" stroke="var(--dim)" stroke-width="2.5" fill="none" stroke-linejoin="round" stroke-linecap="round"/><path d="M135 60L135 92" stroke="var(--accent)" stroke-width="2.5" fill="none" stroke-linejoin="round" stroke-linecap="round"/><path d="M132.12 86.73L135 92L137.88 86.73" stroke="var(--accent)" stroke-width="2.5" fill="none" stroke-linejoin="round" stroke-linecap="round"/><path d="M157 92L157 60" stroke="var(--dim)" stroke-width="2.5" fill="none" stroke-linejoin="round" stroke-linecap="round"/><path d="M159.88 65.27L157 60L154.12 65.27" stroke="var(--dim)" stroke-width="2.5" fill="none" stroke-linejoin="round" stroke-linecap="round"/><path d="M220 60L220 92" stroke="var(--accent)" stroke-width="2.5" fill="none" stroke-linejoin="round" stroke-linecap="round"/><path d="M217.12 86.73L220 92L222.88 86.73" stroke="var(--accent)" stroke-width="2.5" fill="none" stroke-linejoin="round" stroke-linecap="round"/><path d="M242 92L242 60" stroke="var(--dim)" stroke-width="2.5" fill="none" stroke-linejoin="round" stroke-linecap="round"/><path d="M244.88 65.27L242 60L239.12 65.27" stroke="var(--dim)" stroke-width="2.5" fill="none" stroke-linejoin="round" stroke-linecap="round"/><path d="M305 60L305 92" stroke="var(--accent)" stroke-width="2.5" fill="none" stroke-linejoin="round" stroke-linecap="round"/><path d="M302.12 86.73L305 92L307.88 86.73" stroke="var(--accent)" stroke-width="2.5" fill="none" stroke-linejoin="round" stroke-linecap="round"/><path d="M327 92L327 60" stroke="var(--good)" stroke-width="2.5" fill="none" stroke-linejoin="round" stroke-linecap="round"/><path d="M329.88 65.27L327 60L324.12 65.27" stroke="var(--good)" stroke-width="2.5" fill="none" stroke-linejoin="round" stroke-linecap="round"/><path d="M390 60L390 92" stroke="var(--accent)" stroke-width="2.5" fill="none" stroke-linejoin="round" stroke-linecap="round"/><path d="M387.12 86.73L390 92L392.88 86.73" stroke="var(--accent)" stroke-width="2.5" fill="none" stroke-linejoin="round" stroke-linecap="round"/><path d="M412 92L412 60" stroke="var(--dim)" stroke-width="2.5" fill="none" stroke-linejoin="round" stroke-linecap="round"/><path d="M414.88 65.27L412 60L409.12 65.27" stroke="var(--dim)" stroke-width="2.5" fill="none" stroke-linejoin="round" stroke-linecap="round"/><path d="M475 60L475 92" stroke="var(--accent)" stroke-width="2.5" fill="none" stroke-linejoin="round" stroke-linecap="round"/><path d="M472.12 86.73L475 92L477.88 86.73" stroke="var(--accent)" stroke-width="2.5" fill="none" stroke-linejoin="round" stroke-linecap="round"/><path d="M497 92L497 60" stroke="var(--dim)" stroke-width="2.5" fill="none" stroke-linejoin="round" stroke-linecap="round"/><path d="M499.88 65.27L497 60L494.12 65.27" stroke="var(--dim)" stroke-width="2.5" fill="none" stroke-linejoin="round" stroke-linecap="round"/><path d="M560 60L560 92" stroke="var(--accent)" stroke-width="2.5" fill="none" stroke-linejoin="round" stroke-linecap="round"/><path d="M557.12 86.73L560 92L562.88 86.73" stroke="var(--accent)" stroke-width="2.5" fill="none" stroke-linejoin="round" stroke-linecap="round"/><path d="M582 92L582 60" stroke="var(--dim)" stroke-width="2.5" fill="none" stroke-linejoin="round" stroke-linecap="round"/><path d="M584.88 65.27L582 60L579.12 65.27" stroke="var(--dim)" stroke-width="2.5" fill="none" stroke-linejoin="round" stroke-linecap="round"/><path d="M645 60L645 92" stroke="var(--accent)" stroke-width="2.5" fill="none" stroke-linejoin="round" stroke-linecap="round"/><path d="M642.12 86.73L645 92L647.88 86.73" stroke="var(--accent)" stroke-width="2.5" fill="none" stroke-linejoin="round" stroke-linecap="round"/><path d="M667 92L667 60" stroke="var(--good)" stroke-width="2.5" fill="none" stroke-linejoin="round" stroke-linecap="round"/><path d="M669.88 65.27L667 60L664.12 65.27" stroke="var(--good)" stroke-width="2.5" fill="none" stroke-linejoin="round" stroke-linecap="round"/><text x="730" y="118" text-anchor="end" fill="var(--dim)" font-size="13">«8 soru, 8 yanıt; 2 tanesi yeni¦8 questions, 8 answers; 2 of them new»</text><text x="20" y="160" fill="var(--ink)" font-size="15" font-weight="600">«SSE: “değişince söylerim”¦SSE: “I will tell you when it changes”»</text><path d="M30 232L730 232" stroke="var(--dim)" stroke-width="2" fill="none" stroke-linejoin="round" stroke-linecap="round"/><path d="M50 196L50 228" stroke="var(--accent)" stroke-width="2.5" fill="none" stroke-linejoin="round" stroke-linecap="round"/><path d="M47.12 222.73L50 228L52.88 222.73" stroke="var(--accent)" stroke-width="2.5" fill="none" stroke-linejoin="round" stroke-linecap="round"/><path d="M50 214H730" stroke="var(--good)" stroke-width="6" fill="none" stroke-opacity="0.35"/><path d="M327 228L327 196" stroke="var(--good)" stroke-width="2.5" fill="none" stroke-linejoin="round" stroke-linecap="round"/><path d="M329.88 201.27L327 196L324.12 201.27" stroke="var(--good)" stroke-width="2.5" fill="none" stroke-linejoin="round" stroke-linecap="round"/><path d="M667 228L667 196" stroke="var(--good)" stroke-width="2.5" fill="none" stroke-linejoin="round" stroke-linecap="round"/><path d="M669.88 201.27L667 196L664.12 201.27" stroke="var(--good)" stroke-width="2.5" fill="none" stroke-linejoin="round" stroke-linecap="round"/><text x="730" y="254" text-anchor="end" fill="var(--dim)" font-size="13">«1 soru, açık kalan bağlantı, 2 yeni değer¦1 question, an open connection, 2 new values»</text></svg>
+:::
+
+«**Çalışan örnek.** Sayfa bir kez Flash'tan gider. İçindeki küçük betik (tarayıcıda çalışan program) iki saniyede bir `/api/state` yolundan yalnız sayıyı ister ve yerine yazar; sayfa yenilenmez:¦**A working example.** The page is sent once from Flash. A small script in it (a program that runs in the browser) asks the path `/api/state` for the number every two seconds and puts it in place; the page is not reloaded:»
+
+```
+// ESP32 (Arduino-ESP32 4.0.0)
+#include <WiFi.h>
+#include <WebServer.h>
+WebServer «sunucu¦server»(80);
+
+const char «SAYFA¦PAGE»[] PROGMEM = R"HTML(<!doctype html><meta name=viewport content="width=device-width">
+<h1><span id="t">--</span> &deg;C</h1><p id="info">...</p>
+<script>
+const t = document.getElementById('t'), info = document.getElementById('info');
+async function ask() {
+  try {
+    const r = await fetch('/api/state', { signal: AbortSignal.timeout(3000) });
+    const s = await r.json();
+    t.textContent = s.t.toFixed(1);                        // «textContent: gelen metin HTML sayılmaz¦textContent: what arrives is not taken as HTML»
+    info.textContent = new Date().toLocaleTimeString();
+  } catch { info.textContent = 'no answer'; }              // «eski sayıyı yeni sanma¦do not take the old number for a new one»
+  setTimeout(ask, 2000);                                   // «yanıttan sonra say: istekler üst üste binmez¦count from the answer: requests never pile up»
+}
+ask();
+</script>)HTML";
+
+void «durumVer¦giveState»() {
+  char s[32];
+  snprintf(s, sizeof s, "{\"t\":%.1f}", temperatureRead());  // «çipin iç sıcaklığı¦temperature inside the chip»
+  «sunucu¦server».sendHeader("Cache-Control", "no-store");
+  «sunucu¦server».send(200, "application/json", s);
+}
+
+void setup() {
+  Serial.begin(115200);
+  WiFi.begin("network-name", "password");
+  while (WiFi.status() != WL_CONNECTED) delay(200);
+  Serial.println(WiFi.localIP());
+  «sunucu¦server».on("/", HTTP_GET, [] { «sunucu¦server».send_P(200, "text/html; charset=utf-8", «SAYFA¦PAGE»); });
+  «sunucu¦server».on("/api/state", HTTP_GET, «durumVer¦giveState»);
+  «sunucu¦server».onNotFound([] { «sunucu¦server».send(404, "text/plain", "not found"); });
+  «sunucu¦server».begin();
+}
+
+void loop() { «sunucu¦server».handleClient(); delay(2); }
+```
+
+- «**SSE nasıl görünür?** Kart `text/event-stream` türünde bir yanıt başlatır ve hiç bitirmez; her değer `data: 21.5` satırı ve bir boş satırdır. Bağlantı koparsa tarayıcı kendisi yeniden bağlanır. HTML standardı, aradaki kutular bağlantıyı kapatmasın diye 15 saniyede bir yorum satırı (`:`) yollamayı önerir.¦**What does SSE look like?** The board starts an answer of the type `text/event-stream` and never ends it; every value is a line `data: 21.5` followed by an empty line. If the connection breaks, the browser reconnects by itself. The HTML standard suggests a comment line (`:`) every 15 seconds so that boxes in between do not close the connection.»
+- «**Dikkat:** `WebServer` ile SSE açan ilk tarayıcı sunucuyu tek başına tutar, başka kimse yanıt alamaz. Birkaç tarayıcıya SSE için aşağıdaki `esp_http_server` ve onun eşzamansız yanıtları (*async handlers*) gerekir.¦**Careful:** with `WebServer` the first browser that opens SSE keeps the server for itself, and nobody else gets an answer. SSE for several browsers needs the `esp_http_server` mentioned below and its *async handlers*.»
+- «`WebServer` aynı anda **tek** isteği işler; yavaş bir istemci ötekileri bekletir. Çok istemci için ESP-IDF'in ayrı görevde çalışan `esp_http_server`'ı daha uygundur.¦`WebServer` handles **one** request at a time; a slow client keeps the others waiting. For many clients the `esp_http_server` of ESP-IDF, which runs in its own task, is a better choice.»
+:::end
+
+:::deep «İlk kurulum: kart kendi ağını açar¦First setup: the board opens a network of its own»
+«Ürünü alan kişi WiFi adını ve şifresini karta nasıl söyler? Programı değiştiremez. Yaygın yol: kart kayıtlı bir ağ bulamazsa **kendisi** kısa süreliğine erişim noktası olur, telefon ona bağlanır ve bir formu doldurur.¦How does the buyer of a product tell it the name and password of the WiFi? They cannot change the program. The common way: if the board cannot find a stored network, it becomes an access point **itself** for a short time; the phone joins it and fills in a form.»
+
+:::svg
+<svg viewBox="0 0 760 250"><text x="180" y="24" text-anchor="middle" fill="var(--ink)" font-size="15" font-weight="600">«1. Kart ağını açar¦1. The board opens a network»</text><text x="575" y="24" text-anchor="middle" fill="var(--ink)" font-size="15" font-weight="600">«2. Kart ev ağına girer¦2. The board joins the home network»</text><rect x="20" y="90" width="110" height="60" rx="8" fill="var(--side)" stroke="var(--live)" stroke-width="1.5"/><text x="75" y="125" text-anchor="middle" fill="var(--ink)" font-size="15" font-weight="600">«Telefon¦Phone»</text><rect x="230" y="90" width="110" height="60" rx="8" fill="var(--on)" stroke="var(--accent)" stroke-width="1.5"/><text x="285" y="125" text-anchor="middle" fill="var(--ink)" font-size="15" font-weight="600">«Kart¦Board»</text><path d="M136 110L224 110" stroke="var(--accent)" stroke-width="2.5" fill="none" stroke-linejoin="round" stroke-linecap="round"/><path d="M216.98 113.84L224 110L216.98 106.16" stroke="var(--accent)" stroke-width="2.5" fill="none" stroke-linejoin="round" stroke-linecap="round"/><path d="M224 132L136 132" stroke="var(--good)" stroke-width="2.5" fill="none" stroke-linejoin="round" stroke-linecap="round"/><path d="M143.02 128.16L136 132L143.02 135.84" stroke="var(--good)" stroke-width="2.5" fill="none" stroke-linejoin="round" stroke-linecap="round"/><text x="180" y="78" text-anchor="middle" fill="var(--dim)" font-size="13">«“Setup-Board” ağı¦network “Setup-Board”»</text><text x="180" y="172" text-anchor="middle" fill="var(--dim)" font-size="13">«form: ağ adı + şifre¦form: name + password»</text><path d="M385 44L385 232" stroke="var(--line)" stroke-width="2" fill="none" stroke-dasharray="6 6" stroke-linejoin="round" stroke-linecap="round"/><rect x="420" y="60" width="110" height="50" rx="8" fill="var(--side)" stroke="var(--live)" stroke-width="1.5"/><text x="475" y="90" text-anchor="middle" fill="var(--ink)" font-size="15" font-weight="600">«Telefon¦Phone»</text><rect x="420" y="170" width="110" height="50" rx="8" fill="var(--on)" stroke="var(--accent)" stroke-width="1.5"/><text x="475" y="200" text-anchor="middle" fill="var(--ink)" font-size="15" font-weight="600">«Kart¦Board»</text><rect x="620" y="112" width="120" height="56" rx="8" fill="var(--side)" stroke="var(--good)" stroke-width="1.5"/><text x="680" y="145" text-anchor="middle" fill="var(--ink)" font-size="15" font-weight="600">«Modem¦Router»</text><path d="M534 86L616 126" stroke="var(--good)" stroke-width="2.5" fill="none" stroke-linejoin="round" stroke-linecap="round"/><path d="M534 194L616 154" stroke="var(--good)" stroke-width="2.5" fill="none" stroke-linejoin="round" stroke-linecap="round"/><text x="180" y="212" text-anchor="middle" fill="var(--dim)" font-size="13">«ayar kalıcı bellekte, kart yeniden başlar¦stored in lasting memory, the board restarts»</text></svg>
+:::
+
+```
+// ESP32 (Arduino-ESP32 4.0.0)
+#include <WiFi.h>
+#include <WebServer.h>
+#include <Preferences.h>
+WebServer «sunucu¦server»(80);
+Preferences «ayar¦settings»;                                // «kalıcı bellekteki ayarlar¦settings in lasting memory»
+bool «kurulum¦setupMode» = false;
+uint32_t «baslangic¦since» = 0;
+
+void «formVer¦giveForm»() {
+  «sunucu¦server».send(200, "text/html; charset=utf-8", F("<!doctype html><meta name=viewport content='width=device-width'>"
+    "<form method=post action=/save>WiFi: <input name=ssid maxlength=32 required><br>"
+    "Password: <input name=pass type=password minlength=8 maxlength=63 required><br><button>OK</button></form>"));
+}
+
+void «kaydet¦store»() {
+  String «ag¦net» = «sunucu¦server».arg("ssid"), «sifre¦pass» = «sunucu¦server».arg("pass");
+  if («ag¦net».isEmpty() || «ag¦net».length() > 32 || «sifre¦pass».length() < 8 || «sifre¦pass».length() > 63)   // «formun sınırları yetmez: istek formdan gelmeyebilir¦the limits in the form are not enough: the request may not come from the form»
+    return «sunucu¦server».send(400, "text/plain", "wrong length");
+  «ayar¦settings».putString("ssid", «ag¦net»);
+  «ayar¦settings».putString("pass", «sifre¦pass»);
+  «sunucu¦server».send(200, "text/plain", "saved, restarting");
+  delay(500);
+  ESP.restart();
+}
+
+void setup() {
+  Serial.begin(115200);
+  «ayar¦settings».begin("net", false);
+  String «ag¦net» = «ayar¦settings».getString("ssid", ""), «sifre¦pass» = «ayar¦settings».getString("pass", "");
+  if («ag¦net».length()) {
+    WiFi.begin(«ag¦net».c_str(), «sifre¦pass».c_str());
+    if (WiFi.waitForConnectResult(15000) == WL_CONNECTED) { Serial.println(WiFi.localIP()); return; }
+  }
+  «kurulum¦setupMode» = true;
+  «baslangic¦since» = millis();
+  WiFi.mode(WIFI_AP);
+  WiFi.softAP("Setup-Board", "from-the-label");  // «her cihazda başka parola, etikette yazılı¦another password on every device, printed on its label»
+  Serial.println(WiFi.softAPIP());               // «telefondaki adres¦the address for the phone»
+  «sunucu¦server».on("/", HTTP_GET, «formVer¦giveForm»);
+  «sunucu¦server».on("/save", HTTP_POST, «kaydet¦store»);
+  «sunucu¦server».begin();
+}
+
+void loop() {
+  if (!«kurulum¦setupMode») { delay(1000); return; }         // «asıl iş burada¦the real work goes here»
+  «sunucu¦server».handleClient();
+  if (millis() - «baslangic¦since» > 300000UL) ESP.restart();   // «modem kapalıydıysa 5 dakikada bir yeniden dene¦if the router was off: try again every 5 minutes»
+  delay(2);
+}
+```
+
+- «**Kurulum ağı da parolalı olsun.** Parolasız bir ağda evin WiFi şifresi havada açık gider ve yakındaki herkes okuyabilir. Parola her cihazda başka olmalıdır ([cihaz güvenliği](lesson:10-08-device-security)).¦**The setup network needs a password too.** In an open one the password of your home WiFi travels unencrypted, and everybody nearby can read it. The password has to differ from device to device ([device security](lesson:10-08-device-security)).»
+- «**Kurulum kapısı kapanmalı.** Kart ağa girince form artık yoktur. Yeniden kurulum için karta **dokunmayı** gerektiren bir yol koy: örneğin bir düğmeyi 5 saniye basılı tutmak.¦**The door for the setup has to close.** Once the board is in the network, the form is gone. For a new setup, choose a way that needs a **touch**: for example holding a button for 5 seconds.»
+- «**Aynı yol, başka kart:** ESP8266'da kütüphanenin adı `ESP8266WebServer`'dır; Pico W'nun yaygın Arduino paketinde yine `WebServer`'dır.¦**The same on other boards:** on the ESP8266 the library is called `ESP8266WebServer`; in the common Arduino package for the Pico W it is `WebServer` again.»
+:::end
+
+:::deep «Alıştırmalar ve yanıtları¦Exercises and answers»
+«**Orta.** Canlı sayfa 4 telefonda açık; her biri 2 saniyede bir soruyor. Bir istek ve yanıtı birlikte 500 bayt, kartın buna ayırdığı süre 30 ms olsun (ikisi de varsayım). Kart zamanının yüzde kaçını buna harcar, günde kaç MB gider?¦**Medium.** The live page is open on 4 phones, and each asks every 2 seconds. Let one request with its answer take 500 bytes and 30 ms of the board's time (both assumed). Which share of its time does the board spend on this, and how many MB is it per day?»
+
+:::math
+«4 / 2 s = 2 istek/s          2 · 30 ms = 60 ms/s = %6¦4 / 2 s = 2 requests/s          2 · 30 ms = 60 ms/s = 6 %»
+«2 · 86 400 · 500 B ≈ 86 MB/gün¦2 · 86,400 · 500 B ≈ 86 MB/day»
+:::
+
+«Yanıt: süre sorun değildir, veri de evde sorun değildir. Ama 30 telefonda zamanın %45'i gider ve düğmeye basan kişi sıra bekler; SSE ya da MQTT'ye geçme noktası budur.¦Answer: the time is no problem, and at home the data is not either. But with 30 phones it is 45 % of the time, and whoever presses the button has to wait in line; that is the point to change to SSE or MQTT.»
+
+«**Zor.** Tarayıcı bir formu `room=Lab+1%21&v=42` biçiminde yollar: boşluk `+`, özel karakter `%` ve iki onaltılık hane olur. Bunu çözen ve **bozuk olanı reddeden** bir program yaz: `v` 0-100 arasında, oda adı çözüldükten sonra en çok 15 bayt olmalı.¦**Hard.** The browser sends a form as `room=Lab+1%21&v=42`: a space becomes `+`, a special character `%` and two hexadecimal digits. Write a program that decodes this and **refuses what is broken**: `v` must be 0 to 100, the name of the room at most 15 bytes after decoding.»
+
+:::run
+int «hane¦digit»(char c) { return isdigit(c) ? c - '0' : isxdigit(c) ? toupper(c) - 'A' + 10 : -1; }
+
+// «Yerinde çözer: sonuç hiçbir zaman girdiden uzun olmaz¦Decodes in place: the result is never longer than the input»
+bool «coz¦decode»(char *s) {
+  char *«hedef¦target» = s;
+  for (; *s; s++) {
+    char c = *s == '+' ? ' ' : *s;
+    if (*s == '%') {
+      if («hane¦digit»(s[1]) < 0 || «hane¦digit»(s[2]) < 0) return false;   // «%4G gibi bozuk kod¦a broken code such as %4G»
+      c = «hane¦digit»(s[1]) * 16 + «hane¦digit»(s[2]);
+      s += 2;
+    }
+    if ((byte)c < 32) return false;              // «görünmeyen denetim karakteri¦an invisible control character»
+    *«hedef¦target»++ = c;
+  }
+  *«hedef¦target» = 0;
+  return true;
+}
+
+bool «alan¦field»(const char *«govde¦body», const char *ad, char *«hedef¦target», byte «yer¦room») {
+  byte «uz¦len» = strlen(ad);
+  for (const char *p = «govde¦body»; p; p = strchr(p, '&') ? strchr(p, '&') + 1 : nullptr) {
+    if (strncmp(p, ad, «uz¦len») || p[«uz¦len»] != '=') continue;
+    p += «uz¦len» + 1;
+    size_t boy = strcspn(p, "&");
+    if (boy >= «yer¦room») return false;                // «sığmıyorsa kırpma, reddet¦if it does not fit, do not cut, refuse»
+    memcpy(«hedef¦target», p, boy);
+    «hedef¦target»[boy] = 0;
+    return «coz¦decode»(«hedef¦target»);
+  }
+  return false;                                  // «alan yok¦no such field»
+}
+
+void «denetle¦check»(const char *«govde¦body») {
+  char «oda¦name»[46], «deger¦value»[10], *«son¦end»;   // «15 ve 3 bayt; kodlanmış hâli en çok 3 katıdır¦15 and 3 bytes; the encoded form is at most 3 times as long»
+  Serial.print(«govde¦body»); Serial.print("  ->  ");
+  if (!«alan¦field»(«govde¦body», "room", «oda¦name», sizeof «oda¦name») || strlen(«oda¦name») > 15) { Serial.println("400: room"); return; }
+  if (!«alan¦field»(«govde¦body», "v", «deger¦value», sizeof «deger¦value»)) { Serial.println("400: v"); return; }
+  long v = strtol(«deger¦value», &«son¦end», 10);
+  if (*«son¦end» || «son¦end» == «deger¦value» || v < 0 || v > 100) { Serial.println("400: v 0-100"); return; }
+  Serial.print("200: ["); Serial.print(«oda¦name»); Serial.print("] "); Serial.println(v);
+}
+
+const char *const «ornek¦samples»[] = { "room=Lab+1%21&v=42", "v=7&room=A%20B", "room=A%21%21%21%21%21&v=5", "room=A&v=999", "room=A&v=4x", "room=%4G&v=1", "room=AAAAAAAAAAAAAAAAAAAAAAAA&v=1", "v=7" };
+
+void setup() {
+  Serial.begin(9600);
+  for (const char *«govde¦body» : «ornek¦samples») «denetle¦check»(«govde¦body»);
+}
+
+void loop() {}
+:::
+
+«Yanıt: ilk üç örnek kabul edilir, ötekiler hangi alanın bozuk olduğu söylenerek reddedilir. Üçüncüsü yolda 16, çözülünce 6 karakterdir; bu yüzden asıl sınır çözmeden sonra denetlenir. Üç ilke her sunucuda geçerlidir: **tampona sığmayanı reddet, sonra çöz, sonra uzunluğu ve aralığı denetle**. Oda adı HTML'e konurken yine dönüştürülür; çözülmüş metin `<` içerebilir.¦Answer: the first three samples are accepted, the others are refused, naming the broken field. The third has 16 characters on the way and 6 once decoded; that is why the real limit is checked after decoding. Three principles hold for every server: **refuse what does not fit into the buffer, then decode, then check length and range**. When the name of the room goes into HTML it still has to be converted; the decoded text may contain `<`.»
+:::end
+
+:::sources
+- IETF, *RFC 9110 HTTP Semantics*, «bölüm 9.2.1 "Safe Methods", 15.4.4 (303), 15.5.5 (404), 15.5.6 (405)¦sections 9.2.1 "Safe Methods", 15.4.4 (303), 15.5.5 (404), 15.5.6 (405)» <https://www.rfc-editor.org/rfc/rfc9110>
+- IETF, *RFC 7617 The 'Basic' HTTP Authentication Scheme*, «bölüm 4¦section 4» <https://www.rfc-editor.org/rfc/rfc7617>
+- IETF, *RFC 6762 Multicast DNS* <https://www.rfc-editor.org/rfc/rfc6762>
+- OWASP, *Cross-Site Request Forgery Prevention Cheat Sheet* <https://cheatsheetseries.owasp.org/cheatsheets/Cross-Site_Request_Forgery_Prevention_Cheat_Sheet.html>
+- OWASP, *Cross Site Scripting Prevention Cheat Sheet* <https://cheatsheetseries.owasp.org/cheatsheets/Cross_Site_Scripting_Prevention_Cheat_Sheet.html>
+- Espressif, *ESP-IDF Programming Guide*, "HTTP Server" <https://docs.espressif.com/projects/esp-idf/en/stable/esp32/api-reference/protocols/esp_http_server.html>
+- Espressif, *arduino-esp32 4.0.0*, libraries/WebServer/src/WebServer.h («süre sınırları, `WEBSERVER_DIGEST_NONCE_TTL`¦time limits, `WEBSERVER_DIGEST_NONCE_TTL`») <https://github.com/espressif/arduino-esp32/blob/master/libraries/WebServer/src/WebServer.h>
+- IETF, *RFC 7616 HTTP Digest Access Authentication*, «bölüm 3.4, 5.1 ve 5.5 (yineleme)¦sections 3.4, 5.1 and 5.5 (replay)» <https://www.rfc-editor.org/rfc/rfc7616>
+- Google, *Chrome for Developers*, "New permission prompt for Local Network Access" <https://developer.chrome.com/blog/local-network-access>
+- WHATWG, *HTML Living Standard*, "Server-sent events" («`text/event-stream`, yeniden bağlanma, 15 saniyede bir yorum¦`text/event-stream`, reconnecting, a comment every 15 seconds») <https://html.spec.whatwg.org/multipage/server-sent-events.html>
+- WHATWG, *URL Standard*, "application/x-www-form-urlencoded" <https://url.spec.whatwg.org/#application/x-www-form-urlencoded>
+- IETF, *RFC 3986 Uniform Resource Identifier*, «bölüm 2.1 (yüzde kodlaması)¦section 2.1 (percent-encoding)» <https://www.rfc-editor.org/rfc/rfc3986>
+:::

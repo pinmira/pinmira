@@ -1,0 +1,270 @@
+track: rtos
+title: «Tek işlemci, çok iş: işbirlikli zamanlayıcı¦One processor, many jobs: the cooperative scheduler»
+goal: «Birkaç işi aynı programda, birbirini bekletmeden yürüten küçük bir zamanlayıcı yazabilirsin.¦You can write a small scheduler that runs several jobs in one program without making them wait for each other.»
+minutes: 13
+words: «Görev¦Task» = «Programın kendi başına düşünülebilen bir işi¦A job of the program that can be thought of on its own»; «Zamanlayıcı¦Scheduler» = «Sıranın kimde olduğuna karar veren kod¦The code that decides whose turn it is»; «İşbirlikli¦Cooperative» = «Her görevin işini bitirip sırayı kendi isteğiyle verdiği düzen¦Every task finishes its job and hands over the turn by itself»
+---
+«Mutfakta tek bir aşçı var ama ocakta üç tencere kaynıyor. Aşçı pilavın başında yirmi dakika dikilmez. Pilavı karıştırır, çorbanın altını kısar, salatayı doğrar, sonra yine pilava bakar. Uzaktan bakan üç aşçı var sanır. Uno'daki işlemci de böyle tek başına çok iş yapar.¦There is one cook in the kitchen, but three pots on the stove. The cook does not stand next to the rice for twenty minutes. He stirs the rice, turns down the soup, cuts the salad and looks at the rice again. From far away it seems as if there were three cooks. The processor of the Uno does many jobs alone in the same way.»
+
+:::svg
+<svg viewBox="0 0 760 212"><text x="24" y="26" text-anchor="start" fill="var(--ink)" font-size="15" font-weight="600">«Tek aşçı, üç iş: her iş kısa sürer, sonra sıra ötekine geçer¦One cook, three jobs: every job is short, then it is the next one’s turn»</text><path d="M170 76 730 76" stroke="var(--line)" stroke-width="1.5" fill="none" stroke-linejoin="round"/><text x="158" y="69" text-anchor="end" fill="var(--ink)" font-size="14">«lamba¦lamp»</text><rect x="170" y="50" width="12.3" height="26" rx="2" fill="var(--accent)"/><rect x="310" y="50" width="12.3" height="26" rx="2" fill="var(--accent)"/><rect x="450" y="50" width="12.3" height="26" rx="2" fill="var(--accent)"/><rect x="590" y="50" width="12.3" height="26" rx="2" fill="var(--accent)"/><path d="M170 116 730 116" stroke="var(--line)" stroke-width="1.5" fill="none" stroke-linejoin="round"/><text x="158" y="109" text-anchor="end" fill="var(--ink)" font-size="14">«parlaklık¦brightness»</text><rect x="186.8" y="90" width="8.4" height="26" rx="2" fill="var(--good)"/><rect x="242.8" y="90" width="8.4" height="26" rx="2" fill="var(--good)"/><rect x="298.8" y="90" width="8.4" height="26" rx="2" fill="var(--good)"/><rect x="354.8" y="90" width="8.4" height="26" rx="2" fill="var(--good)"/><rect x="410.8" y="90" width="8.4" height="26" rx="2" fill="var(--good)"/><rect x="466.8" y="90" width="8.4" height="26" rx="2" fill="var(--good)"/><rect x="522.8" y="90" width="8.4" height="26" rx="2" fill="var(--good)"/><rect x="578.8" y="90" width="8.4" height="26" rx="2" fill="var(--good)"/><rect x="634.8" y="90" width="8.4" height="26" rx="2" fill="var(--good)"/><rect x="690.8" y="90" width="8.4" height="26" rx="2" fill="var(--good)"/><path d="M170 156 730 156" stroke="var(--line)" stroke-width="1.5" fill="none" stroke-linejoin="round"/><text x="158" y="149" text-anchor="end" fill="var(--ink)" font-size="14">«rapor¦report»</text><rect x="203.6" y="130" width="19.6" height="26" rx="2" fill="var(--live)"/><rect x="483.6" y="130" width="19.6" height="26" rx="2" fill="var(--live)"/><path d="M170 182 729 182" stroke="var(--dim)" stroke-width="1.5" fill="none" stroke-linejoin="round"/><path d="M735 182L726 186.5L726 177.5Z" fill="var(--dim)"/><text x="735" y="203" text-anchor="end" fill="var(--dim)" font-size="13">«zaman¦time»</text></svg>
+:::
+
+«Kural basittir: **her iş kısa sürsün ve kimse beklemesin.** Bir iş “yarım saniye sonra yine gel” demek isterse `delay` kullanmaz; saatine bakacak zamanlayıcıya not bırakır.¦The rule is simple: **every job is short, and nobody waits.** If a job wants to say “come back in half a second”, it does not use `delay`; it leaves a note with the scheduler, which watches the clock.»
+
+:::svg
+<svg viewBox="0 0 760 212"><text x="24" y="26" text-anchor="start" fill="var(--ink)" font-size="15" font-weight="600">«Biri uzun sürerse hepsi bekler¦If one job takes long, all the others wait»</text><rect x="338" y="44" width="280" height="126" rx="0" fill="var(--on)"/><path d="M170 76 730 76" stroke="var(--line)" stroke-width="1.5" fill="none" stroke-linejoin="round"/><text x="158" y="69" text-anchor="end" fill="var(--ink)" font-size="14">«lamba¦lamp»</text><rect x="170" y="50" width="12.3" height="26" rx="2" fill="var(--accent)"/><rect x="310" y="50" width="12.3" height="26" rx="2" fill="var(--accent)"/><rect x="618" y="50" width="12.3" height="26" rx="2" fill="var(--accent)"/><path d="M170 116 730 116" stroke="var(--line)" stroke-width="1.5" fill="none" stroke-linejoin="round"/><text x="158" y="109" text-anchor="end" fill="var(--ink)" font-size="14">«parlaklık¦brightness»</text><rect x="186.8" y="90" width="8.4" height="26" rx="2" fill="var(--good)"/><rect x="242.8" y="90" width="8.4" height="26" rx="2" fill="var(--good)"/><rect x="298.8" y="90" width="8.4" height="26" rx="2" fill="var(--good)"/><rect x="634.8" y="90" width="8.4" height="26" rx="2" fill="var(--good)"/><rect x="690.8" y="90" width="8.4" height="26" rx="2" fill="var(--good)"/><path d="M170 156 730 156" stroke="var(--line)" stroke-width="1.5" fill="none" stroke-linejoin="round"/><text x="158" y="149" text-anchor="end" fill="var(--ink)" font-size="14">«rapor¦report»</text><rect x="338" y="130" width="280" height="26" rx="2" fill="var(--live)"/><text x="450" y="69" text-anchor="middle" fill="var(--bad)" font-size="20" font-weight="700">×</text><text x="590" y="69" text-anchor="middle" fill="var(--bad)" font-size="20" font-weight="700">×</text><text x="354.8" y="109" text-anchor="middle" fill="var(--bad)" font-size="20" font-weight="700">×</text><text x="410.8" y="109" text-anchor="middle" fill="var(--bad)" font-size="20" font-weight="700">×</text><text x="466.8" y="109" text-anchor="middle" fill="var(--bad)" font-size="20" font-weight="700">×</text><text x="522.8" y="109" text-anchor="middle" fill="var(--bad)" font-size="20" font-weight="700">×</text><text x="578.8" y="109" text-anchor="middle" fill="var(--bad)" font-size="20" font-weight="700">×</text><path d="M170 182 729 182" stroke="var(--dim)" stroke-width="1.5" fill="none" stroke-linejoin="round"/><path d="M735 182L726 186.5L726 177.5Z" fill="var(--dim)"/><text x="735" y="203" text-anchor="end" fill="var(--dim)" font-size="13">«zaman¦time»</text><text x="170" y="203" text-anchor="start" fill="var(--bad)" font-size="13">«× : zamanında yapılamayan iş¦× : job not done in time»</text></svg>
+:::
+
+## «Dene: üç görev, bir liste¦Try it: three tasks, one list»
+«Programdaki `liste`, aşçının not defteridir: hangi iş, kaç milisaniyede bir, sıradaki zamanı ne. `loop` yalnız defteri okur. **D13** yanıp söner, **D9**'un parlaklığını **A0** ayarlar, her saniye bir rapor yazılır.¦The `list` in the program is the notebook of the cook: which job, how often in milliseconds, when next. `loop` only reads the notebook. **D13** blinks, **A0** sets the brightness of **D9**, and every second a report is printed.»
+
+:::run A0
+struct «Gorev¦Task» {
+  void (*«isi¦run»)();              // «çağrılacak fonksiyon¦the function to call»
+  unsigned long «aralik¦period»;       // «kaç milisaniyede bir¦how often, in milliseconds»
+  unsigned long «sonraki¦next»;      // «sıradaki zamanı¦when it is due next»
+};
+
+unsigned long «enGec¦worstDelay» = 0, «tur¦rounds» = 0;
+
+void «lamba¦lamp»()     { digitalWrite(13, !digitalRead(13)); }
+void «parlaklik¦brightness»() { analogWrite(9, analogRead(A0) / 4); }
+void «rapor¦report»() {
+  Serial.print("«saniyede tur¦rounds per second» ");
+  Serial.print(«tur¦rounds»);
+  Serial.print("  «en gec kalma¦worst delay» ");
+  Serial.print(«enGec¦worstDelay»);
+  Serial.println(" ms");
+  «tur¦rounds» = 0;
+}
+
+«Gorev¦Task» «liste¦list»[] = {             // «iş, aralık, ilk başlama¦job, period, first start»
+  { «lamba¦lamp»,     250,  0 },
+  { «parlaklik¦brightness»,  50, 10 },
+  { «rapor¦report»,    1000, 20 },
+};
+
+void setup() {
+  Serial.begin(9600);
+  pinMode(13, OUTPUT);
+  pinMode(9, OUTPUT);
+}
+
+void loop() {
+  unsigned long «simdi¦now» = millis();
+  for («Gorev¦Task» &g : «liste¦list») {
+    long «gecikme¦late» = «simdi¦now» - g.«sonraki¦next»;
+    if («gecikme¦late» < 0) continue;                       // «zamanı gelmemiş¦not due yet»
+    if ((unsigned long)«gecikme¦late» > «enGec¦worstDelay») «enGec¦worstDelay» = «gecikme¦late»;
+    g.«sonraki¦next» += g.«aralik¦period»;                           // «yeni notu yaz¦write the new note»
+    g.«isi¦run»();                                         // «işi yap, bitince buraya dön¦do the job, then come back here»
+  }
+  «tur¦rounds»++;
+}
+:::
+
+«Üç görev de birbirinden habersizdir. Dördüncüyü eklemek için bir fonksiyon ve listeye bir satır yeter.¦The three tasks know nothing about each other. To add a fourth, you need one function and one more line in the list.»
+
+:::task
+«`lamba` fonksiyonunun içine `delay(400);` ekle ve rapordaki sayılara bak. Kaç görev bundan zarar gördü? Sonra `delay`'i sil ve her 2 saniyede bir “merhaba” yazan dördüncü bir görev ekle.¦Put `delay(400);` into the function `lamp` and look at the numbers in the report. How many tasks suffer? Then remove the `delay` and add a fourth task that prints “hello” every 2 seconds.»
+:::
+
+## «Sık yapılan hatalar¦Common mistakes»
+
+| «Ne görürsün?¦What you see» | «Neden?¦Why?» | «Çare¦Cure» |
+|---|
+| «hiçbir şey olmuyor¦nothing happens at all» | «`g.isi;` yazılmış; parantez yoksa çağrı da yoktur (derleyici “statement has no effect” diye uyarır)¦`g.run;` was written; without the brackets there is no call (the compiler warns “statement has no effect”)» | «`g.isi();`¦`g.run();`» |
+| «açılışta raporlar üst üste geliyor, sonra düzeliyor¦at the start several reports come in a row, then it is fine» | «`setup` 2 saniye sürmüş; her görev kaçan turlarını arka arkaya yapıyor (250 ms'lik lamba 8 tur)¦`setup` took 2 seconds; every task makes up for its missed rounds in a row (the 250 ms lamp for 8)» | «`sonraki` değerlerini `setup`'ın sonunda `millis()`'ten başlat¦start the `next` values from `millis()` at the end of `setup`» |
+| «bir görev eklenince ötekiler bozuldu¦the others went wrong when one task was added» | «yeni görev uzun sürüyor ya da `delay` kullanıyor¦the new task takes long or uses `delay`» | «her görevin süresini ölç (aşağıda)¦measure the time of every task (see below)» |
+
+:::quiz «Görevlerden biri 300 ms süren bir hesap yapıyor. Ötekilere ne olur?¦One of the tasks does a calculation that takes 300 ms. What happens to the others?»
+- [ ] «Kendi zamanlarında çalışmaya devam ederler.¦They go on running on time.» => «İşlemci tektir ve o sırada hesap yapıyordur. Zamanlayıcı bir işi yarıda kesemez.¦There is one processor, and it is busy calculating. This scheduler cannot interrupt a job.»
+- [x] «Hesap bitene kadar beklerler.¦They wait until the calculation is done.» => «Evet. İşbirlikli düzende sıra ancak iş bitince verilir. Uzun işi küçük parçalara bölmek gerekir.¦Yes. In a cooperative system the turn is handed over only when the job is done. A long job has to be cut into small pieces.»
+- [ ] «Program çöker.¦The program crashes.» => «Çökmez, yalnız geç kalır.¦It does not crash, it is only late.»
+:::
+
+:::quiz «Neden `sonraki += aralik` yazıyoruz da `sonraki = simdi + aralik` yazmıyoruz?¦Why do we write `next += period` and not `next = now + period`?»
+- [x] «Geç kalınan süre birikmesin diye.¦So that the delays do not pile up.» => «Doğru. Her seferinde “şimdi”den saymak, her gecikmeyi sonraki tura taşır ve saat geri kalır.¦Right. Counting from “now” every time carries each delay into the next round, and the clock falls behind.»
+- [ ] «Toplama daha hızlı hesaplandığı için.¦Because the addition is calculated faster.» => «İkisi de tek toplamadır; hız farkı yoktur.¦Both are one addition; there is no difference in speed.»
+- [ ] «İkisi arasında fark yoktur.¦There is no difference between the two.» => «Tek turda fark küçüktür, bir günde dakikalar eder.¦In one round the difference is small, in a day it is minutes.»
+:::
+
+## «Kısaca¦In short»
+- «Tek işlemci, tek liste: sırası gelen iş yapılır, geri dönülür.¦One processor, one list: do the job whose turn it is, then come back.»
+- «Görev beklemez; saatine zamanlayıcı bakar.¦A task never waits; the scheduler watches the clock for it.»
+- «Tek bir uzun görev herkesi geç bırakır.¦One long task makes everybody late.»
+- «Uzun iş parçalara bölünür.¦A long job is cut into pieces.»
+
+«Python mu yazıyorsun? Aynı konu MicroPython ile: [Aynı anda çok iş: asyncio](lesson:14-09-asyncio).¦Do you write Python? The same subject in MicroPython: [Many jobs at once: asyncio](lesson:14-09-asyncio).»
+
+:::deep «En kötü gecikme, kayma ve yakalama¦Worst delay, drift and catching up»
+«İşbirlikli düzende bir görevin en kötü bekleme süresi hesaplanabilir: tam o anda en uzun görev yeni başlamıştır ve sıradaki bütün görevlerin de zamanı gelmiştir. (Hesap, bu sürede hiçbir görevin iki kez çalışmadığını varsayar.)¦In a cooperative system the worst waiting time of a task can be calculated: the longest job has just started, and all the others in the list are due as well. (The calculation assumes that no task runs twice in that time.)»
+
+:::math
+«bekleme_enkötü ≤ C₁ + C₂ + … + Cₙ        (Cᵢ: i. görevin en uzun süresi)¦wait_worst ≤ C₁ + C₂ + … + Cₙ        (Cᵢ: longest run time of task i)»
+«örnek:  0,01 ms + 0,2 ms + 4 ms ≈ 4,2 ms¦example:  0.01 ms + 0.2 ms + 4 ms ≈ 4.2 ms»
+:::
+
+«**Liste baştan okunursa bekleme kısalır.** Bu dersteki döngü bir turda bütün listeyi gezer; ilk sıradaki görev bile, kendisinden sonrakilerin hepsini bekleyebilir. `g.isi();` satırından sonra `break;` yazarsan her işten sonra liste yeniden baştan okunur ve ilk görev en çok **bir** iş bekler:¦**Reading the list from the top shortens the wait.** The loop of this lesson walks through the whole list in one round; even the first task may have to wait for all those behind it. If you write `break;` after the line `g.run();`, the list is read again from the top after every job, and the first task waits for **one** job at most:»
+
+:::math
+«bütün tur:      bekleme ≤ C₁ + C₂ + … + Cₙ¦whole round:      wait ≤ C₁ + C₂ + … + Cₙ»
+«baştan okuma:   ilk görev için bekleme ≤ en uzun tek iş¦from the top:     wait of the first task ≤ the longest single job»
+«benzetim (2, 3, 5, 5, 5 ms'lik beş iş):   17 ms  →  4 ms¦simulation (five jobs of 2, 3, 5, 5, 5 ms):   17 ms  →  4 ms»
+:::
+
+«O zaman listedeki sıra **öncelik** olur: en üste en sık ve en acil iş yazılır. Bedelini en alttakiler öder; üsttekiler işlemciyi doldurursa onlara hiç sıra gelmez.¦The order in the list then becomes the **priority**: write the most frequent and most urgent job at the top. Those at the bottom pay for it; if the upper ones fill the processor, they never get a turn.»
+
+- «**Kayma.** Görev ortalama 3 ms geç başlasın, aralık 100 ms olsun. `sonraki = simdi + aralik` her turda bu 3 ms'yi ekler: %3, yani günde yaklaşık 43 dakika. `sonraki += aralik` ile hata birikmez.¦**Drift.** Let a task start 3 ms late on average with a period of 100 ms. `next = now + period` adds these 3 ms every round: 3 %, about 43 minutes a day. With `next += period` the error does not add up.»
+- «**Yakalama.** Bir iş 1 saniye takılırsa `+=` kullanan 50 ms'lik görev ardından 20 kez üst üste çalışır. Bu istenmiyorsa (örneğin röle sürerken) kaçan turları atla: `while ((long)(simdi - sonraki) >= 0) sonraki += aralik;`.¦**Catching up.** If one job hangs for 1 second, a 50 ms task with `+=` then runs 20 times in a row. If you do not want that (when driving a relay, for example), skip the missed rounds: `while ((long)(now - next) >= 0) next += period;`.»
+- «**Taşma.** `millis()` yaklaşık 49,7 günde başa döner. `simdi - sonraki` işaretsiz çıkarılıp işaretli okunduğu için karşılaştırma taşma anında da doğrudur.¦**Overflow.** `millis()` starts over after about 49.7 days. Because `now - next` is subtracted unsigned and read as signed, the comparison stays right at that moment too.»
+
+:::svg
+<svg viewBox="0 0 760 250"><text x="24" y="28" text-anchor="start" fill="var(--ink)" font-size="15" font-weight="600">«hepsi aynı anda başlarsa¦all start at the same moment»</text><path d="M60 102 740 102" stroke="var(--dim)" stroke-width="1.5" fill="none" stroke-linejoin="round"/><rect x="60" y="85" width="16.3" height="16" rx="2" fill="var(--accent)"/><rect x="230" y="85" width="16.3" height="16" rx="2" fill="var(--accent)"/><rect x="400" y="85" width="16.3" height="16" rx="2" fill="var(--accent)"/><rect x="570" y="85" width="16.3" height="16" rx="2" fill="var(--accent)"/><rect x="60" y="68" width="16.3" height="16" rx="2" fill="var(--good)"/><rect x="400" y="68" width="16.3" height="16" rx="2" fill="var(--good)"/><rect x="60" y="51" width="16.3" height="16" rx="2" fill="var(--live)"/><rect x="400" y="51" width="16.3" height="16" rx="2" fill="var(--live)"/><text x="740" y="120" text-anchor="end" fill="var(--bad)" font-size="13">«yığılma: 3 iş¦pile-up: 3 jobs»</text><text x="24" y="148" text-anchor="start" fill="var(--ink)" font-size="15" font-weight="600">«başlangıçlar kaydırılırsa¦starts shifted»</text><path d="M60 222 740 222" stroke="var(--dim)" stroke-width="1.5" fill="none" stroke-linejoin="round"/><rect x="60" y="205" width="16.3" height="16" rx="2" fill="var(--accent)"/><rect x="230" y="205" width="16.3" height="16" rx="2" fill="var(--accent)"/><rect x="400" y="205" width="16.3" height="16" rx="2" fill="var(--accent)"/><rect x="570" y="205" width="16.3" height="16" rx="2" fill="var(--accent)"/><rect x="114.4" y="205" width="16.3" height="16" rx="2" fill="var(--good)"/><rect x="454.4" y="205" width="16.3" height="16" rx="2" fill="var(--good)"/><rect x="168.8" y="205" width="16.3" height="16" rx="2" fill="var(--live)"/><rect x="508.8" y="205" width="16.3" height="16" rx="2" fill="var(--live)"/><text x="740" y="240" text-anchor="end" fill="var(--good)" font-size="13">«yığılma: yok¦pile-up: none»</text></svg>
+:::
+
+«**Faz.** Bütün görevler sıfırdan başlarsa ortak katlarda hepsi aynı ana yığılır ve gecikme en büyük olur. Listenin üçüncü sütunu (0, 10, 20) başlangıçları kaydırır; toplam iş aynı kalır, tepe düşer.¦**Phase.** If all tasks start at zero, they pile up at the common multiples, and the delay is largest there. The third column of the list (0, 10, 20) shifts the starts; the total work is the same, the peak is lower.»
+:::end
+
+:::deep «Baştan sona örnek: planı kâğıtta kur, uzun işi böl¦A worked example: plan on paper, cut the long job»
+«Üç işin var: ölçüm 10 ms'de bir ve 2 ms sürer, denetim 20 ms'de bir ve 3 ms, ekranı yenilemek 100 ms'de bir ve 15 ms.¦You have three jobs: a measurement every 10 ms that takes 2 ms, a control step every 20 ms that takes 3 ms, and refreshing the display every 100 ms, which takes 15 ms.»
+
+:::math
+«doluluk = 2/10 + 3/20 + 15/100 = 0,20 + 0,15 + 0,15 = %50¦load = 2/10 + 3/20 + 15/100 = 0.20 + 0.15 + 0.15 = 50 %»
+«ama ölçüm için:   ekran işi (15 ms) > ölçümün aralığı (10 ms)   →   en az bir ölçüm kesinlikle gecikir¦but for the measurement:   display job (15 ms) > its period (10 ms)   →   at least one measurement is certainly late»
+:::
+
+:::svg
+<svg viewBox="0 0 760 276"><text x="24" y="26" text-anchor="start" fill="var(--ink)" font-size="15" font-weight="600">«ekran işi tek parça¦display job in one piece»</text><text x="752" y="26" text-anchor="end" fill="var(--bad)" font-size="14">«ölçüm 10 ms geç kalır¦the measurement is 10 ms late»</text><rect x="150" y="40" width="602" height="30" rx="0" fill="var(--side)" stroke="var(--line)" stroke-width="1"/><rect x="150.7" y="42" width="15.8" height="26" rx="2" fill="var(--accent)"/><rect x="167.9" y="42" width="24.4" height="26" rx="2" fill="var(--good)"/><rect x="193.7" y="42" width="127.6" height="26" rx="2" fill="var(--live)"/><rect x="322.7" y="42" width="15.8" height="26" rx="2" fill="var(--accent)"/><path d="M236 92 322 92" stroke="var(--bad)" stroke-width="3" fill="none" stroke-linejoin="round"/><rect x="339.9" y="42" width="24.4" height="26" rx="2" fill="var(--good)"/><rect x="365.7" y="42" width="15.8" height="26" rx="2" fill="var(--accent)"/><path d="M322 92 365 92" stroke="var(--bad)" stroke-width="3" fill="none" stroke-linejoin="round"/><rect x="408.7" y="42" width="15.8" height="26" rx="2" fill="var(--accent)"/><rect x="494.7" y="42" width="15.8" height="26" rx="2" fill="var(--accent)"/><rect x="511.9" y="42" width="24.4" height="26" rx="2" fill="var(--good)"/><rect x="580.7" y="42" width="15.8" height="26" rx="2" fill="var(--accent)"/><rect x="666.7" y="42" width="15.8" height="26" rx="2" fill="var(--accent)"/><rect x="683.9" y="42" width="24.4" height="26" rx="2" fill="var(--good)"/><path d="M150 90 150 79" stroke="var(--dim)" stroke-width="1.5" fill="none" stroke-linejoin="round"/><path d="M150 73L154.5 82L145.5 82Z" fill="var(--dim)"/><path d="M236 90 236 79" stroke="var(--dim)" stroke-width="1.5" fill="none" stroke-linejoin="round"/><path d="M236 73L240.5 82L231.5 82Z" fill="var(--dim)"/><path d="M322 90 322 79" stroke="var(--dim)" stroke-width="1.5" fill="none" stroke-linejoin="round"/><path d="M322 73L326.5 82L317.5 82Z" fill="var(--dim)"/><path d="M408 90 408 79" stroke="var(--dim)" stroke-width="1.5" fill="none" stroke-linejoin="round"/><path d="M408 73L412.5 82L403.5 82Z" fill="var(--dim)"/><path d="M494 90 494 79" stroke="var(--dim)" stroke-width="1.5" fill="none" stroke-linejoin="round"/><path d="M494 73L498.5 82L489.5 82Z" fill="var(--dim)"/><path d="M580 90 580 79" stroke="var(--dim)" stroke-width="1.5" fill="none" stroke-linejoin="round"/><path d="M580 73L584.5 82L575.5 82Z" fill="var(--dim)"/><path d="M666 90 666 79" stroke="var(--dim)" stroke-width="1.5" fill="none" stroke-linejoin="round"/><path d="M666 73L670.5 82L661.5 82Z" fill="var(--dim)"/><text x="138" y="60" text-anchor="end" fill="var(--ink)" font-size="14">«işlemci¦processor»</text><text x="138" y="88" text-anchor="end" fill="var(--dim)" font-size="13">«ölçüm zamanı¦time to measure»</text><text x="24" y="144" text-anchor="start" fill="var(--ink)" font-size="15" font-weight="600">«ekran işi üç parça¦display job in three pieces»</text><text x="752" y="144" text-anchor="end" fill="var(--good)" font-size="14">«ölçüm hep zamanında¦the measurement is always in time»</text><rect x="150" y="158" width="602" height="30" rx="0" fill="var(--side)" stroke="var(--line)" stroke-width="1"/><rect x="150.7" y="160" width="15.8" height="26" rx="2" fill="var(--accent)"/><rect x="167.9" y="160" width="24.4" height="26" rx="2" fill="var(--good)"/><rect x="193.7" y="160" width="41.6" height="26" rx="2" fill="var(--live)"/><rect x="236.7" y="160" width="15.8" height="26" rx="2" fill="var(--accent)"/><rect x="322.7" y="160" width="15.8" height="26" rx="2" fill="var(--accent)"/><rect x="339.9" y="160" width="24.4" height="26" rx="2" fill="var(--good)"/><rect x="365.7" y="160" width="41.6" height="26" rx="2" fill="var(--live)"/><rect x="408.7" y="160" width="15.8" height="26" rx="2" fill="var(--accent)"/><rect x="494.7" y="160" width="15.8" height="26" rx="2" fill="var(--accent)"/><rect x="511.9" y="160" width="24.4" height="26" rx="2" fill="var(--good)"/><rect x="537.7" y="160" width="41.6" height="26" rx="2" fill="var(--live)"/><rect x="580.7" y="160" width="15.8" height="26" rx="2" fill="var(--accent)"/><rect x="666.7" y="160" width="15.8" height="26" rx="2" fill="var(--accent)"/><rect x="683.9" y="160" width="24.4" height="26" rx="2" fill="var(--good)"/><path d="M150 208 150 197" stroke="var(--dim)" stroke-width="1.5" fill="none" stroke-linejoin="round"/><path d="M150 191L154.5 200L145.5 200Z" fill="var(--dim)"/><path d="M236 208 236 197" stroke="var(--dim)" stroke-width="1.5" fill="none" stroke-linejoin="round"/><path d="M236 191L240.5 200L231.5 200Z" fill="var(--dim)"/><path d="M322 208 322 197" stroke="var(--dim)" stroke-width="1.5" fill="none" stroke-linejoin="round"/><path d="M322 191L326.5 200L317.5 200Z" fill="var(--dim)"/><path d="M408 208 408 197" stroke="var(--dim)" stroke-width="1.5" fill="none" stroke-linejoin="round"/><path d="M408 191L412.5 200L403.5 200Z" fill="var(--dim)"/><path d="M494 208 494 197" stroke="var(--dim)" stroke-width="1.5" fill="none" stroke-linejoin="round"/><path d="M494 191L498.5 200L489.5 200Z" fill="var(--dim)"/><path d="M580 208 580 197" stroke="var(--dim)" stroke-width="1.5" fill="none" stroke-linejoin="round"/><path d="M580 191L584.5 200L575.5 200Z" fill="var(--dim)"/><path d="M666 208 666 197" stroke="var(--dim)" stroke-width="1.5" fill="none" stroke-linejoin="round"/><path d="M666 191L670.5 200L661.5 200Z" fill="var(--dim)"/><text x="138" y="178" text-anchor="end" fill="var(--ink)" font-size="14">«işlemci¦processor»</text><text x="138" y="206" text-anchor="end" fill="var(--dim)" font-size="13">«ölçüm zamanı¦time to measure»</text><rect x="150" y="250" width="16" height="16" rx="2" fill="var(--accent)"/><text x="172" y="263" text-anchor="start" fill="var(--dim)" font-size="13">«ölçüm 2 ms / 10 ms¦measure 2 ms / 10 ms»</text><rect x="350" y="250" width="16" height="16" rx="2" fill="var(--good)"/><text x="372" y="263" text-anchor="start" fill="var(--dim)" font-size="13">«denetim 3 ms / 20 ms¦control 3 ms / 20 ms»</text><rect x="550" y="250" width="16" height="16" rx="2" fill="var(--live)"/><text x="572" y="263" text-anchor="start" fill="var(--dim)" font-size="13">«ekran 15 ms / 100 ms¦display 15 ms / 100 ms»</text></svg>
+:::
+
+«İşlemcinin yarısı boş olduğu hâlde plan bozuktur. İşbirlikli düzende iki koşul birden gerekir: toplam doluluk 1'in altında **ve** en uzun iş, en sık işin dayanabileceği süreden kısa. Ekran işi üç parçaya bölünüp parçaların başlangıçları 5, 25 ve 45 ms'ye konunca ölçüm hiç gecikmez. Yalnız bölmek yetmez: üç parça da aynı anda başlarsa ölçüm yine 10 ms geç kalır (ikisini de benzettik).¦Half of the processor is free, and still the plan is broken. A cooperative system needs two things at once: a total load below 1 **and** a longest job shorter than the delay the most frequent job can stand. With the display job cut into three pieces that start at 5, 25 and 45 ms, the measurement is never late. Cutting alone is not enough: if all three pieces start together, the measurement is again 10 ms late (we simulated both).»
+
+«**Uzun işi bölmek** çoğu zaman bir süre sınırı koymaktır: “2 ms çalış, kaldığın yeri aklında tut, dön.” Program 2000'e kadar asal sayıları sayar. Önce izle, sonra **D2**'ye basılı tut: iş dilimlere bölünür.¦**Cutting a long job** often means giving it a time limit: “work for 2 ms, remember where you were, return.” The program counts the prime numbers up to 2000. Watch first, then hold **D2**: the job is cut into slices.»
+
+:::run D2
+struct «Gorev¦Task» { void (*«isi¦run»)(); unsigned long «aralik¦period», «sonraki¦next»; unsigned long «enUzun¦worst»; };   // «enUzun: en uzun süresi, µs¦worst: longest run, in µs»
+extern «Gorev¦Task» «liste¦list»[3];
+unsigned long «enGec¦worstDelay» = 0;                     // «lambanın en geç kalması¦worst delay of the lamp»
+bool «dilimli¦sliced» = false;
+
+unsigned int «sayi¦number» = 2, «asal¦primes» = 0;             // «işin kaldığı yer: görev dışında durur¦where the job stopped: kept outside the task»
+bool «asalMi¦isPrime»(unsigned int n) {
+  for (unsigned int d = 2; d * d <= n; d++) if (n % d == 0) return false;
+  return true;
+}
+
+void «lamba¦lamp»() { digitalWrite(13, !digitalRead(13)); }
+void «say¦count»() {
+  unsigned long «baslangic¦start» = micros();
+  while («sayi¦number» < 2000) {
+    if («asalMi¦isPrime»(«sayi¦number»)) «asal¦primes»++;
+    «sayi¦number»++;
+    if («dilimli¦sliced» && micros() - «baslangic¦start» > 2000) return;   // «2 ms doldu: gerisi bir dahaki tura¦2 ms are over: the rest next time»
+  }
+  «sayi¦number» = 2;                                  // «bitti, baştan¦finished, start again»
+  «asal¦primes» = 0;
+}
+void «rapor¦report»() {
+  Serial.print(«dilimli¦sliced» ? "«dilimli    ¦in slices  »" : "«tek seferde¦in one go  »");
+  Serial.print("«  en uzun is ¦  longest job »");
+  Serial.print(«liste¦list»[1].«enUzun¦worst» / 1000.0, 1);
+  Serial.print("« ms, lamba ¦ ms, lamp late by »");
+  Serial.print(«enGec¦worstDelay»);
+  Serial.println("« ms gec¦ ms»");
+  «enGec¦worstDelay» = 0;
+  «liste¦list»[1].«enUzun¦worst» = 0;
+}
+
+«Gorev¦Task» «liste¦list»[3] = { {«lamba¦lamp», 100, 0, 0}, {«say¦count», 20, 5, 0}, {«rapor¦report», 1000, 20, 0} };
+
+void setup() {
+  Serial.begin(9600);
+  pinMode(2, INPUT_PULLUP);
+  pinMode(13, OUTPUT);
+}
+
+void loop() {
+  «dilimli¦sliced» = digitalRead(2) == LOW;
+  unsigned long «simdi¦now» = millis();
+  for («Gorev¦Task» &g : «liste¦list») {
+    long «gecikme¦late» = «simdi¦now» - g.«sonraki¦next»;
+    if («gecikme¦late» < 0) continue;
+    if (g.«isi¦run» == «lamba¦lamp» && (unsigned long)«gecikme¦late» > «enGec¦worstDelay») «enGec¦worstDelay» = «gecikme¦late»;
+    while ((long)(«simdi¦now» - g.«sonraki¦next») >= 0) g.«sonraki¦next» += g.«aralik¦period»;   // «kaçan turları atla¦skip missed rounds»
+    unsigned long «baslangic¦start» = micros();
+    g.«isi¦run»();
+    unsigned long «surdu¦lasted» = micros() - «baslangic¦start»;                     // «her görevin süresi ölçülür¦the time of every task is measured»
+    if («surdu¦lasted» > g.«enUzun¦worst») g.«enUzun¦worst» = «surdu¦lasted»;
+  }
+}
+:::
+
+«Benzeticide ölçülen: tek seferde en uzun iş 187 ms ve lamba 180 ms kadar gecikiyor; dilimli hâlde en uzun iş 2,5 ms ve gecikme 0 ms. Süre `unsigned long` içinde durur: `unsigned int` 65,5 ms'de başa döner ve 187 ms'lik işi 56 ms gösterirdi. Bedeli: asal sayımı daha geç biter ve yarım kalan durum (`sayi`, `asal`) saklanmak zorundadır.¦Measured in the simulator: in one go, the longest job takes 187 ms and the lamp is about 180 ms late; in slices, the longest job takes 2.5 ms and the delay is 0 ms. The time is kept in an `unsigned long`: an `unsigned int` starts over after 65.5 ms and would show the job of 187 ms as 56 ms. The price: the count finishes later, and the unfinished state (`number`, `primes`) has to be kept.»
+:::end
+
+:::deep «İşbirlikli mi, kesintili mi?¦Cooperative or preemptive?»
+| | «İşbirlikli¦Cooperative» | «Kesintili (RTOS)¦Preemptive (RTOS)» |
+|---|
+| «Sıra ne zaman değişir?¦When does the turn change?» | «görev bitince¦when the task ends» | «her an; çekirdek keser¦any time; the kernel interrupts» |
+| «Bellek¦Memory» | «tek yığın¦one stack» | «görev başına ayrı yığın¦a stack for every task» |
+| «Ortak veri¦Shared data» | «görevler arasında kilit gerekmez¦no locks between tasks» | «kuyruk, mutex, kritik bölge gerekir¦needs queues, mutexes, critical sections» |
+| «Acil işe tepki¦Response to an urgent job» | «en az en uzun görev kadar gecikebilir¦may be late by the longest task or more» | «en yüksek öncelikli hemen çalışır¦the highest priority runs at once» |
+| «Kodun büyüklüğü¦Size of the code» | «onlarca satır¦dozens of lines» | «ayrı bir çekirdek¦a separate kernel» |
+
+«Pont, güvenlik istenen küçük sistemlerde işbirlikli düzeni önerir: aynı anda tek görev etkin olduğundan davranış öngörülebilirdir ve ortak veri bozulmaz. Tek koşul, her görevin kısa sürede bitmesidir. Ortada bir yol da vardır: işbirlikli liste ve onu kesebilen **tek** bir acil görev (karma zamanlayıcı); Uno'da bu, bir zamanlayıcı kesmesidir.¦Pont recommends the cooperative way for small systems that must be safe: only one task is active at any time, so the behaviour is predictable and shared data is not corrupted. The only condition is that every task ends soon. There is also a middle way: a cooperative list and **one** urgent task that may interrupt it (hybrid scheduler); on the Uno this is a timer interrupt.»
+
+«Uzun işi bölmenin iki yolu: işi adımlara ayırıp her çağrıda bir adım yapmak ([durum makinesi](lesson:04-03-state-machine)) ya da bekleme gerektiren aygıtı (ADC, seri port) başlatıp sonucu sonraki turda almak.¦There are two ways to cut a long job: split it into steps and do one per call (a [state machine](lesson:04-03-state-machine)), or start a slow device (ADC, serial port) and collect the result in a later round.»
+:::end
+
+:::deep «Başka kartlarda aynı liste¦The same list on other boards»
+- «**ESP32:** `loop` zaten bir RTOS görevinin içinde çalışır ([sonraki ders](lesson:09-02-rtos)). Bu listeyi oraya olduğu gibi koyabilirsin. Boş dönen tur sonuna `delay(1)` ekle: o sırada çekirdeğin öteki görevleri de sıra bulur ve işlemci dinlenir.¦**ESP32:** `loop` already runs inside an RTOS task ([next lesson](lesson:09-02-rtos)). You can put this list there unchanged. Add `delay(1)` at the end of an idle round: the other tasks of the core get their turn, and the processor rests.»
+- «**RP2040:** iki çekirdek vardır. Yaygın Arduino paketinde `setup1` ve `loop1` yazarsan ikinci çekirdekte çalışırlar. Her çekirdeğe bir liste ver; iki liste arasında ortak değişken değil, paketin kendi kuyruğunu (`rp2040.fifo`) kullan.¦**RP2040:** there are two cores. In the common Arduino package, functions named `setup1` and `loop1` run on the second one. Give each core its own list, and between the two use the queue of the package (`rp2040.fifo`), not shared variables.»
+- «**Uno pille çalışıyorsa:** hiçbir görevin zamanı gelmediyse işlemciyi *Idle* uykusuna al ([uyku kipleri](lesson:11-09-sleep-modes)). Zamanlayıcı kesmesi (`millis`) onu en geç yaklaşık 1 ms sonra uyandırır, yani plan bozulmaz.¦**A Uno on a battery:** if no task is due, put the processor into *Idle* sleep ([sleep modes](lesson:11-09-sleep-modes)). The timer interrupt (`millis`) wakes it after about 1 ms at the latest, so the plan is not disturbed.»
+
+```
+#include <avr/sleep.h>            // «dosyanın başına¦at the top of the file»
+
+// «loop'un sonuna: hiçbir görev çalışmadıysa¦at the end of loop: if no task has run»
+set_sleep_mode(SLEEP_MODE_IDLE);
+sleep_mode();                     // «kesme gelene kadar durur¦stops until an interrupt comes»
+```
+:::end
+
+:::deep «Alıştırmalar ve yanıtları¦Exercises and answers»
+«**Orta.** İlk program boşken saniyede 145 500 tur atıyor (benzeticide). Bir görev ekledin, tur sayısı 117 300'e indi. İşlemcinin yüzde kaçı dolu?¦**Medium.** The idle first program makes 145,500 rounds per second (in the simulator). You add a task, and the number falls to 117,300. What percentage of the processor is in use?»
+
+:::math
+«doluluk = 1 − 117 300 / 145 500 = %19,4¦load = 1 − 117,300 / 145,500 = 19.4 %»
+:::
+
+«*Yanıt:* %19,4. Denemede göreve 250 ms'de bir 48 ms'lik bir bekleme koymuştuk, yani %19,2: yöntem doğru ölçüyor. Boş dönen turları saymak, hiçbir alet istemeyen bir doluluk ölçeridir. Dikkat: tur sayısı **ortalamayı** söyler; en uzun görevi göstermez.¦*Answer:* 19.4 %. In our trial the task was a wait of 48 ms every 250 ms, which is 19.2 %: the method measures correctly. Counting idle rounds is a load meter that needs no tool. But mind: the number of rounds tells the **average**; it does not show the longest task.»
+
+«**Zor.** Düğmeye basılınca zil çalsın ve tam 300 ms sonra sussun; `delay` yok. Listeye “yalnız bir kez çalışan görev” ekle.¦**Hard.** A buzzer goes on when a button is pressed and stops exactly 300 ms later, without `delay`. Add “a task that runs only once” to the list.»
+
+```
+struct «Gorev¦Task» { void (*«isi¦run»)(); unsigned long «aralik¦period», «sonraki¦next»; bool «etkin¦active»; };
+extern «Gorev¦Task» «liste¦list»[3];          // «dugme, listeyi tanımından önce kullanır¦button uses the list before its definition»
+«Gorev¦Task» «liste¦list»[] = { {«lamba¦lamp», 250, 0, true}, {«dugme¦button», 20, 5, true}, {«zilSus¦buzzerOff», 0, 0, false} };   // «aralık 0: bir kez¦period 0: once»
+
+void «sonra¦after»(«Gorev¦Task» &g, unsigned long ms) { g.«sonraki¦next» = millis() + ms; g.«etkin¦active» = true; }
+
+// «loop içindeki döngü¦the loop inside loop()»
+for («Gorev¦Task» &g : «liste¦list») {
+  if (!g.«etkin¦active» || (long)(«simdi¦now» - g.«sonraki¦next») < 0) continue;
+  if (g.«aralik¦period») g.«sonraki¦next» += g.«aralik¦period»;
+  else g.«etkin¦active» = false;                    // «görevini yaptı¦it has done its job»
+  g.«isi¦run»();
+}
+```
+
+«*Yanıt:* `dugme` görevi zili açar ve `sonra(liste[2], 300)` der. Benzeticide zil 1005. ms'de açıldı, 1305. ms'de sustu. Görevi çağırmadan **önce** `etkin = false` yazılması önemlidir: görev kendini yeniden kurmak isterse (`sonra` ile) ayarı silinmez.¦*Answer:* The task `button` switches the buzzer on and calls `after(list[2], 300)`. In the simulator the buzzer went on at 1005 ms and off at 1305 ms. It matters that `active = false` is written **before** the call: if the task wants to arm itself again (with `after`), its setting is not wiped out.»
+:::end
+
+:::sources
+- M. J. Pont, *Patterns for Time-Triggered Embedded Systems*, «ACM Press / Addison-Wesley, 2001 (yayıncının ücretsiz sürümü, 2014), bölüm 13.8 ve 14; s. 246-255¦ACM Press / Addison-Wesley, 2001 (free edition of the publisher, 2014), sections 13.8 and 14; pp. 246-255» <https://www.safetty.net/download/pont_pttes_2001.pdf>
+- FreeRTOS, *Mastering the FreeRTOS Real Time Kernel*, «bölüm 4.12.5 "Cooperative Scheduling"¦section 4.12.5 "Cooperative Scheduling"» <https://github.com/FreeRTOS/FreeRTOS-Kernel-Book/blob/main/ch04.md>
+- Earle F. Philhower, *Arduino-Pico documentation*, "Multicore Processing" (setup1, loop1, rp2040.fifo) <https://arduino-pico.readthedocs.io/en/latest/multicore.html>
+- Microchip, *ATmega48A/PA/88A/PA/168A/PA/328/P Data Sheet*, DS40002061B, «bölüm "Idle Mode"¦section "Idle Mode"» <https://ww1.microchip.com/downloads/en/DeviceDoc/ATmega48A-PA-88A-PA-168A-PA-328-P-DS-DS40002061B.pdf>
+:::

@@ -1,0 +1,265 @@
+track: professional
+title: «Üretim: bir kart çalışıyor, peki bininci?¦Production: one board works, but what about number one thousand?»
+goal: «Üretilen her kartı aynı biçimde sınayan bir düzen kurar ve her birine bozulması fark edilen bir seri numarası verirsin.¦You set up a station that tests every board alike and give each one a serial number that reveals typing errors.»
+minutes: 14
+words: «Test düzeneği¦Test fixture» = «Kartı oturtunca iğneleriyle ölçüm noktalarına değen kutu¦A box whose needles touch the test points when you put the board in»; «Seri numarası¦Serial number» = «Yalnız o karta ait numara; geçmişini bulmaya yarar¦A number that belongs to one board only and leads to its history»; «Denetim basamağı¦Check digit» = «Numaranın sonuna eklenen, yazım hatasını ele veren rakam¦A last digit that gives away typing errors»
+---
+«Bir kurabiye yapıp tadına bakmak kolaydır. Bin kurabiyede her birini aynı fırında, aynı sürede pişirir ve hepsine **aynı soruları** sorarsın: yandı mı, boyu tuttu mu? Üretim de budur: iyi bir kart yapmak değil, her kartın iyi olduğunu **gösterebilmek**.¦Baking one biscuit and tasting it is easy. For a thousand you use the same oven and the same time, and ask each of them **the same questions**: is it burnt, is the size right? That is production: not making one good board but being able to **show** that every board is good.»
+
+:::svg
+<svg viewBox="0 0 760 226"><rect x="250" y="30" width="260" height="40" rx="6" fill="var(--on)" stroke="var(--accent)" stroke-width="2"/><rect x="230" y="120" width="300" height="70" rx="8" fill="var(--side)" stroke="var(--line)" stroke-width="2"/><g stroke="var(--live)" stroke-width="3" fill="none"><path d="M280 120V78M274 85l6-8 6 8"/><path d="M340 120V78M334 85l6-8 6 8"/><path d="M420 120V78M414 85l6-8 6 8"/><path d="M480 120V78M474 85l6-8 6 8"/></g><g font-size="15" fill="var(--ink)" text-anchor="middle"><text x="380" y="55">«üretilen kart¦the new board»</text><text x="380" y="160">«test düzeneği¦test fixture»</text></g><g font-size="14" fill="var(--ink)"><text x="20" y="84">«1. besle, akımı ölç¦1. power it, measure current»</text><text x="20" y="112">«2. programı yükle¦2. upload the program»</text><text x="20" y="140">«3. kart kendini sınasın¦3. the board tests itself»</text><text x="20" y="168">«4. numara ver, kaydet¦4. give a number, save it»</text></g><path d="M532 155H590M583 149l8 6-8 6" stroke="var(--accent)" stroke-width="2.5" fill="none"/><rect x="600" y="98" width="140" height="44" rx="22" fill="none" stroke="var(--good)" stroke-width="2.5"/><rect x="600" y="160" width="140" height="44" rx="22" fill="none" stroke="var(--bad)" stroke-width="2.5"/><g font-size="15" font-weight="600" text-anchor="middle"><text x="670" y="125" fill="var(--good)">«GEÇTİ¦PASS»</text><text x="670" y="187" fill="var(--bad)">«AYRI KUTUYA¦SET ASIDE»</text></g><text x="544" y="100" font-size="13" fill="var(--dim)" text-anchor="middle">«iğneler¦needles»</text></svg>
+:::
+
+## «Kendin üret¦Be the factory»
+«Program bir üretim masasıdır. **A0** düzeneğin karta verdiği deneme gerilimidir; 2,5 V olmalıdır. **D2** kartın düğmesidir; test sırasında basman gerekir. İkisi de tamamsa bir numara gönder (örneğin `1042`): kart numarasını kalıcı belleğe yazar.¦The program is a workbench in a factory. **A0** is the test voltage the fixture gives to the board; it has to be 2.5 V. **D2** is the button of the board; press it during the test. When both are fine, send a number (`1042`, for example): the board writes it into its lasting memory.»
+
+:::run A0 D2
+#include <EEPROM.h>
+const float LOW_LIMIT = 2.40, HIGH_LIMIT = 2.60;    // «kabul sınırları¦limits for a pass»
+bool buttonSeen = false;
+
+// «Ağırlıklar 3 ve 1: tek rakam hatası toplamı her zaman değiştirir.¦Weights 3 and 1: one wrong digit always changes the sum.»
+byte checkDigit(unsigned long number) {
+  byte sum = 0;
+  for (byte weight = 3; number > 0; number /= 10, weight = 4 - weight) sum += number % 10 * weight;
+  return (10 - sum % 10) % 10;
+}
+
+void printSerial(unsigned long number) {
+  char text[16];
+  snprintf(text, sizeof(text), "GH-%06lu-%u", number, checkDigit(number));
+  Serial.println(text);
+}
+
+bool selfTest() {
+  float volts = analogRead(A0) * 5.0 / 1024;
+  bool ok = volts >= LOW_LIMIT && volts <= HIGH_LIMIT;
+  Serial.print(F("«gerilim¦voltage» "));
+  Serial.print(volts);
+  Serial.print(ok ? F(" V «tamam¦ok»") : F(" V «SINIR DISI¦OUT OF LIMITS»"));
+  Serial.println(buttonSeen ? F(" | «dugme tamam¦button ok»") : F(" | «dugmeye bas¦press the button»"));
+  return ok && buttonSeen;
+}
+
+void setup() {
+  Serial.begin(115200);
+  pinMode(2, INPUT_PULLUP);
+  pinMode(13, OUTPUT);
+  unsigned long stored;
+  EEPROM.get(0, stored);
+  Serial.print(F("«Seri numarasi: ¦Serial number: »"));
+  if (stored > 999999) Serial.println(F("«yok, yeni kart¦none, a new board»"));
+  else printSerial(stored);
+}
+
+void loop() {
+  if (digitalRead(2) == LOW) buttonSeen = true;
+
+  static unsigned long last = 0;
+  static bool passed = false;
+  if (millis() - last >= 1000) {
+    last = millis();
+    passed = selfTest();
+    digitalWrite(13, passed);                         // «yeşil lamba¦green lamp»
+  }
+
+  if (Serial.available()) {
+    unsigned long number = Serial.parseInt();
+    while (Serial.available()) Serial.read();
+    if (number == 0 || number > 999999) return;
+    if (!passed) { Serial.println(F("«Test gecmeden numara verilmez.¦No number before the test is passed.»")); return; }
+    EEPROM.put(0, number);
+    Serial.print(F("«Yazildi: ¦Written: »"));
+    printSerial(number);
+  }
+}
+:::
+
+:::task
+«Numarayı telefonda söylerken iki yanlış yap: önce 1042 yerine 1047, sonra 1402. Denetim basamağı ikisinde de değişiyor mu? Sonra 1642 ile 6142'yi dene: yan yana duran 1 ile 6 yer değiştirdi. Yine yakalıyor mu? (Nedeni derinde.)¦Make two mistakes as if on the phone: first 1047 instead of 1042, then 1402. Does the check digit change both times? Then try 1642 and 6142: the neighbours 1 and 6 changed places. Is it still caught? (The reason is in the deep part.)»
+:::
+
+## «Sık yapılan hatalar¦Common mistakes»
+| «Belirti¦Symptom» | «Neden¦Cause» | «Çare¦Cure» |
+|---|
+| «Aynı kart bir geçiyor, bir kalıyor.¦The same board passes once and fails the next time.» | «İğne kirli ya da ölçüm oynuyor.¦A needle is dirty, or the measurement wobbles.» | «Aynı kartı 10 kez ölç; sonuç oynuyorsa önce düzeneği onar.¦Measure the same board 10 times; if the result moves, repair the fixture first.» |
+| «Test “geçti” dedi, müşteride yanlış parça çıktı.¦The test said “pass”, but the customer got a wrong part.» | «Sınırlar o kadar genişti ki yanlış parça da sığdı.¦The limits were so wide that the wrong part fitted too.» | «Sınırları parçaların toleransından hesapla (derinde).¦Calculate the limits from the tolerance of the parts (deep part).» |
+| «İki kartın numarası aynı.¦Two boards have the same number.» | «Numara elle yazıldı ya da yazılmadan önce kaydedilmedi.¦The number was typed by hand or not recorded before it was written.» | «Numarayı program versin, önce listeye, sonra karta yazsın ve geri okusun.¦Let a program give the number: first into the list, then onto the board, then read it back.» |
+
+:::quiz «Neden üretimde asıl programla birlikte bir de öz sınama yazıyoruz?¦Why do we write a self-test for production besides the real program?»
+- [ ] «Asıl program yavaş olduğu için¦Because the real program is slow» => «Hız değil; asıl program her pini ve her sınırı kısa sürede yoklamaz.¦Not speed; the real program does not try every pin and limit in a short time.»
+- [x] «Her kartta aynı şeyler, birkaç saniyede ve insan yorumu olmadan denensin diye¦So that the same things are tried on every board, in seconds and without a person's opinion» => «Evet. Sonuç da numarasıyla saklanır.¦Yes. And the result is stored with the number.»
+- [ ] «Müşteri görsün diye¦To show it to the customer» => «Müşteri yalnız çalışan ürünü görür; test fabrikanın aracıdır.¦The customer sees only a working product; the test is a tool of the factory.»
+:::
+
+:::quiz «Sahadan bozuk bir kart geldi. Seri numarası ne sağlar?¦A faulty board comes back. What does its serial number give you?»
+- [x] «Hangi gün, hangi parçalarla üretildiğini ve testte ne ölçüldüğünü bulmayı¦It leads to the day and the parts it was made with, and to its test results» => «Doğru. Aynı günkü öteki kartlarda da aynı kusur var mı, ona bakarsın.¦Right. Then you check whether other boards of that day have the same fault.»
+- [ ] «Kartın kendiliğinden onarılmasını¦It repairs the board» => «Numara yalnız bilgiye götürür.¦The number only leads to information.»
+:::
+
+## «Kısaca¦In short»
+- «Üretim, her kartın iyi olduğunu gösterebilmektir.¦Production means being able to show that every board is good.»
+- «Her karta aynı soruları aynı makine sorar.¦The same machine asks every board the same questions.»
+- «Her kartın kendi numarası ve ölçüm kaydı olur.¦Every board has its own number and a record of its readings.»
+- «Test düzeneğini de her gün sına.¦Test the test fixture as well, every day.»
+
+:::deep «Verim, sınırlar ve kanıt: istatistik¦Yield, limits and proof: the statistics»
+«Bir kartta n bağlantı varsa ve her biri p olasılıkla kusursuzsa, kartın ilk seferde sağlam çıkma olasılığı:¦If a board has n joints and each is good with probability p, the chance that the board is right the first time is:»
+
+:::math
+Y = pⁿ        0,9999³⁰⁰ = «%97,0¦97.0 %»        0,999³⁰⁰ = «%74,1¦74.1 %»
+:::
+
+«Binde birlik lehim kusuru 300 bağlantılı kartların **dörtte birini** bozar. Bu yüzden asıl kazanç, sondaki testte değil, lehim aşamasını iyileştirmektedir.¦One bad joint in a thousand spoils **a quarter** of the boards with 300 joints. So the real gain lies in better soldering, not in the test at the end.»
+
+«Ölçülen bir değerin sınırlara ne kadar rahat sığdığını **süreç yeterliği** söyler:¦How comfortably a measured value fits between its limits is told by the **process capability**:»
+
+:::math
+C_pk = min[ (USL − μ) / 3σ , (μ − LSL) / 3σ ]
+«Örnek¦Example»: «5,00¦5.00» ± «0,25¦0.25» V,  μ = «5,05¦5.05» V,  σ = «0,04¦0.04» V
+C_pk = min[ «0,20¦0.20» / «0,12¦0.12» , «0,30¦0.30» / «0,12¦0.12» ] = «1,67¦1.67»
+:::
+
+- «USL ve LSL üst ile alt sınır, μ ortalama, σ standart sapmadır. C_pk = 1 demek, en yakın sınır 3σ uzakta demektir: normal dağılımda her 1000 kartın yaklaşık 1,35'i o taraftan taşar.¦USL and LSL are the upper and lower limits, μ the mean, σ the standard deviation. C_pk = 1 means the nearer limit is 3σ away: with a normal distribution about 1.35 of 1000 boards fall out on that side.»
+- «**Sınırı ölçü aletinin [belirsizliği](lesson:07-01-uncertainty) kadar daralt.** Düzeneğin belirsizliği ±20 mV ise 5,25 V'luk sınır 5,23 V olarak sınanır.¦**Tighten the limit by the [uncertainty](lesson:07-01-uncertainty) of the fixture.** With ±20 mV, a limit of 5.25 V is tested as 5.23 V.»
+- «**Düzeneği de sına.** Her sabah bir sağlam, bir de bilerek bozulmuş örnek kart tak: ikincisi KALDI demiyorsa düzenek bozuktur ve dünkü “geçti”ler şüphelidir.¦**Test the fixture as well.** Every morning insert one good sample and one that was broken on purpose: if the second does not FAIL, the fixture is faulty and the passes of yesterday are in doubt.»
+- «**Süreyi hesapla.** Kart başına 60 s test, 1000 kartta 16,7 saattir. Uzun ölçümleri paralel yap, belleği dolduran yavaş yüklemeyi iki karta birden ver.¦**Count the time.** 60 s of testing per board are 16.7 hours for 1000 boards. Run long measurements in parallel and program two boards at once.»
+:::end
+
+:::deep «Numara, kimlik ve kişiselleştirme¦Number, identity and personal data»
+«**Denetim basamağı neden 3 ve 1 ile?** Bir rakam d kadar değişirse toplam 3d ya da d kadar değişir; d 1–9 arasındayken ikisi de 10'un katı olmaz, çünkü 3 ile 10'un ortak böleni yoktur. Demek ki **her tek rakam hatası** yakalanır. Yan yana a ve b yer değiştirirse toplam 2(a − b) kadar değişir; bu yalnız |a − b| = 5 iken 10'un katıdır. Yani yer değiştirmelerin farkı 5 olanı kaçar.¦**Why weights 3 and 1?** If one digit changes by d, the sum changes by 3d or d; for d from 1 to 9 neither is a multiple of 10, because 3 and 10 have no common divisor. So **every single wrong digit** is caught. If neighbours a and b are swapped, the sum changes by 2(a − b), a multiple of 10 only when |a − b| = 5. Swaps with a difference of 5 slip through.»
+
+| «Çip¦Chip» | «Fabrikadan gelen kimlik¦Identity from the factory» |
+|---|
+| STM32F103 | «96 bitlik eşsiz numara (RM0008, 30.2)¦unique 96-bit number (RM0008, 30.2)» |
+| ESP32 | «eFuse'ta MAC adresi¦MAC address in eFuse» |
+| ATmega328P | «belgelenmiş eşsiz numara yok; EEPROM'a sen yazarsın¦no documented unique number; you write one to EEPROM» |
+
+- «**Program herkese aynı, kimlik herkese ayrı.** Seri numarası, ayar katsayısı ve gizli anahtar ayrı bir veri bölümüne yazılır; program dosyası değişmez ve sınanmış kalır. ESP-IDF'in seri üretim aracı bunun için bir CSV listesinden her cihaza ayrı bir NVS bölümü üretir.¦**The same program for all, a different identity for each.** Serial number, calibration and secret key go into a separate data area; the program file stays the same and stays tested. For this the manufacturing utility of ESP-IDF makes an NVS partition for each device from a CSV list.»
+- «**Sıra:** besleme ve akım sınırı → program → öz sınama → kimlik ve ayar → geri okuyup karşılaştırma → okuma koruması → etiket. Koruma en sona kalır; kilitli bir kartın içine artık bakılamaz, hatası da zor bulunur.¦**Order:** supply with current limit → program → self-test → identity and calibration → read back and compare → read protection → label. Protection comes last; you can no longer look inside a locked board, and its faults are hard to find.»
+- «**Kayıt satırı:** seri no, tarih, program sürümü, her ölçümün **değeri** (yalnız “geçti” değil). Değerler sınıra doğru kaymaya başlarsa bozuk kart çıkmadan görürsün.¦**The record:** serial number, date, program version and the **value** of every measurement, not just “pass”. If the values start to drift towards a limit, you see it before a bad board appears.»
+- «**Gizli anahtarı** test programına yazma ve kayda dökme; her cihaza ayrı anahtar ver ki biri çözülünce ötekiler güvende kalsın.¦**A secret key** does not belong in the test program or in the log; give every device its own, so that the others stay safe when one is broken.»
+:::end
+
+:::deep «Baştan sona bir örnek: sınırı nereden buluruz?¦An example from start to end: where does a limit come from?»
+«Kartta 5 V'u ikiye bölen iki direnç var: 10 kΩ ve 10 kΩ, ikisi de %1. Beklenen 2,5 V. Beslemenin kendisi ±%5 oynayabilir. Kabul sınırı ne olmalı? İlk akla gelen, en kötü durumu toplamaktır:¦The board has two resistors that halve the 5 V: 10 kΩ and 10 kΩ, both 1 %. We expect 2.5 V. The supply itself may vary by ±5 %. What limits shall we accept? The first idea is to add up the worst case:»
+
+:::math
+«en çok¦highest»:  5 × «1,05¦1.05» × «1,01¦1.01» / («0,99¦0.99» + «1,01¦1.01») = «2,65¦2.65» V        «en az¦lowest»:  5 × «0,95¦0.95» × «0,99¦0.99» / 2 = «2,35¦2.35» V
+«yanlışlıkla 9,1 kΩ dizilmiş¦9.1 kΩ fitted by mistake»:  5 × 10 / («9,1¦9.1» + 10) = «2,62¦2.62» V   →   «GEÇER!¦PASSES!»
+:::
+
+«Sınırlar doğru hesaplandı ama yanlış parçayı görmüyor; çünkü geniş olmalarının nedeni direnç değil, beslemedir. Beslemeyi de ölç ve **oranı** sına:¦The limits are correct, yet they do not see the wrong part, because it is the supply that makes them so wide, not the resistors. Measure the supply as well and test the **ratio**:»
+
+:::math
+V_«orta¦mid» / V_«besleme¦supply» = «0,500¦0.500» ± «0,005¦0.005»        «9,1¦9.1» kΩ:  10 / «19,1¦19.1» = «0,524¦0.524»   →   «KALIR¦FAILS»
+:::
+
+- «**Kural:** oynayan ama kusur olmayan şeyi (besleme, sıcaklık) ayrıca ölç ve hesaptan çıkar. Geriye kalan dar sınır, gerçek kusuru gösterir.¦**The rule:** measure what varies without being a fault (supply, temperature) separately and take it out of the sum. The narrow limit that remains shows the real faults.»
+- «**Sıra önemlidir.** Önce beslemesiz direnç ölçümü (kısa devre var mı?), sonra akım sınırlı besleme, sonra gerilimler, en son program. Kısa devreli karta 2 A veren bir düzenek, onarılabilir kartı yakar.¦**The order matters.** First a resistance check without power (is there a short?), then power with a current limit, then the voltages, and the program last. A fixture that sends 2 A into a shorted board burns one that could have been repaired.»
+- «**Neyi sınamadığını da yaz.** Plan, her parça için “bozuk olsa hangi satır yakalar?” sorusunu yanıtlamalı; yanıtı olmayan parça ya yeni bir ölçüm ya da bilinçli bir risk demektir.¦**Write down what you do not test.** For each part the plan has to answer “if it were wrong, which line would catch it?”; a part without an answer needs a new measurement or is a risk taken on purpose.»
+
+«Hiçbir test her şeyi görmez; fabrikada bu yüzden birkaçı arka arkaya dizilir:¦No single test sees everything; that is why a factory puts several in a row:»
+
+| «Test¦Test» | «Ne yapar?¦What does it do?» | «Görür¦Sees» | «Göremez ya da bedeli¦Blind spot or price» |
+|---|
+| «Kamera (AOI)¦Camera (AOI)» | «resmi örnekle karşılaştırır¦compares the picture with a model» | «eksik, kaymış, ters parça; lehim köprüsü¦missing, shifted or reversed parts; solder bridges» | «parçanın gövdesi altındaki lehimi¦solder hidden below a part» |
+| «Devre içi (ICT, iğne yatağı)¦In-circuit (ICT, bed of nails)» | «parçalara tek tek dokunup ölçer¦touches and measures the parts one by one» | «kısa devre, kopuk yol, yanlış direnç¦shorts, open tracks, a wrong resistor» | «her kart için özel düzenek ister¦needs a fixture of its own for each board» |
+| «Gezici uç¦Flying probe» | «birkaç uç noktadan noktaya gezer¦a few probes move from point to point» | «aynıları¦the same» | «düzenek istemez ama kart başına yavaştır; ilk örneklere ve az adede uyar¦no fixture, but slow per board; fits prototypes and small numbers» |
+| «İşlev testi¦Functional test» | «kartı ürün gibi çalıştırır¦runs the board like the product» | «birlikte çalışıyor mu?¦does it all work together?» | «hangi parçanın bozuk olduğunu her zaman söylemez¦does not always tell which part is faulty» |
+
+«Dersin ilk programı bir işlev testidir. Yukarıdaki 9,1 kΩ örneği ise neden devre içi ölçümün de gerektiğini gösterir.¦The first program of this lesson is a functional test. The 9.1 kΩ example above shows why in-circuit measurements are needed too.»
+:::end
+
+:::deep «İki yanlış karar: kaçan bozuk ve boşuna atılan sağlam¦Two wrong decisions: the bad one that slips through and the good one rejected»
+:::svg
+<svg viewBox="0 0 760 184"><g stroke-width="1.5"><rect x="40" y="52" width="97" height="44" fill="var(--side)" stroke="var(--bad)"/><rect x="137" y="52" width="39" height="44" fill="var(--on)" stroke="var(--live)" stroke-dasharray="4 3"/><rect x="176" y="52" width="408" height="44" fill="var(--on)" stroke="var(--good)"/><rect x="584" y="52" width="39" height="44" fill="var(--on)" stroke="var(--live)" stroke-dasharray="4 3"/><rect x="623" y="52" width="97" height="44" fill="var(--side)" stroke="var(--bad)"/></g><g font-size="15" text-anchor="middle"><text x="88" y="79" fill="var(--bad)">«kalır¦fail»</text><text x="380" y="79" fill="var(--good)">«geçer¦pass»</text><text x="671" y="79" fill="var(--bad)">«kalır¦fail»</text></g><g font-size="13" fill="var(--dim)" text-anchor="middle"><text x="137" y="38">«4,75 V¦4.75 V»</text><text x="623" y="38">«5,25 V¦5.25 V»</text><text x="156" y="116">«pay¦margin»</text><text x="603" y="116">«pay¦margin»</text></g><circle cx="634" cy="136" r="6" fill="var(--bad)"/><circle cx="613" cy="136" r="6" fill="var(--live)"/><text x="600" y="141" text-anchor="end" font-size="13" fill="var(--ink)">«okunan 5,24 V¦reading 5.24 V»</text><text x="648" y="141" font-size="13" fill="var(--ink)">«gerçek 5,26¦real 5.26»</text><text x="380" y="174" text-anchor="middle" font-size="14" fill="var(--dim)">«Pay olmasaydı bu bozuk kart geçerdi.¦Without the margin this bad board would have passed.»</text></svg>
+:::
+
+«Ölçü aleti de yanılır; sınırın iki yanında kararlar karışır. Sınırı içeri çekmek (pay, *guard band*) bozukların kaçmasını azaltır ama sağlam kartları da eler. Program her satırda 2000 kart üretip sınar: ortalama 5,05 V, yayılma σ = 80 mV, ölçü aletinin σ'sı 20 mV (örnek değerler). **A0** payı seçer:¦The meter errs too, so decisions near a limit get mixed up. Pulling the limit in (a margin, or *guard band*) lets fewer bad boards through but also rejects good ones. In each line the program makes and tests 2000 boards: mean 5.05 V, spread σ = 80 mV, σ of the meter 20 mV (example values). **A0** chooses the margin:»
+
+:::run A0
+const float LOW_V = 4.75, HIGH_V = 5.25;
+const float MEAN = 5.05, SPREAD = 0.08, METER = 0.02;
+const int BATCH = 2000;
+const byte GUARD_MV[] = { 0, 10, 20, 40, 60 };
+
+unsigned long noise = 1;
+float bell() {                              // «can egrisi: 12 rastgele sayinin toplami¦bell curve: the sum of 12 random numbers»
+  int sum = 0;
+  for (byte i = 0; i < 12; i++) {
+    noise ^= noise << 13; noise ^= noise >> 17; noise ^= noise << 5;
+    sum += byte(noise >> 11);
+  }
+  return (sum - 1530) / 256.0;
+}
+
+void setup() { Serial.begin(115200); }
+
+void loop() {
+  float guard = GUARD_MV[analogRead(A0) * 5L / 1024] / 1000.0;
+  int bad = 0, escaped = 0, wasted = 0;
+  for (int i = 0; i < BATCH; i++) {
+    float real = MEAN + SPREAD * bell();
+    float seen = real + METER * bell();
+    bool good = real >= LOW_V && real <= HIGH_V;
+    bool pass = seen >= LOW_V + guard && seen <= HIGH_V - guard;
+    if (!good) bad++;
+    if (!good && pass) escaped++;
+    if (good && !pass) wasted++;
+  }
+  Serial.print(F("«pay ¦margin »"));
+  Serial.print(guard * 1000, 0);
+  Serial.print(F(" mV | «bozuk ¦bad »"));
+  Serial.print(bad);
+  Serial.print(F(" | «kacan ¦slipped through »"));
+  Serial.print(escaped);
+  Serial.print(F(" | «bosuna atilan ¦good but rejected »"));
+  Serial.println(wasted);
+}
+:::
+
+«Aynı değerler integralle hesaplandı (2000 kart başına ortalama):¦The same values calculated by integration (average for 2000 boards):»
+
+| «Pay¦Margin» | «Kaçan bozuk¦Bad, slipped through» | «Boşuna atılan¦Good, rejected» |
+|---|
+| 0 mV | «2,5¦2.5» | «5,5¦5.5» |
+| 20 mV (1σ) | «0,57¦0.57» | 18 |
+| 40 mV (2σ) | «0,06¦0.06» | 41 |
+| 60 mV (3σ) | «0,01'den az¦below 0.01» | 81 |
+
+- «**Payı maliyet belirler.** Müşteride bozulan kart 200, atılan sağlam kart 10 birim olsun (örnek): 0 mV'ta 2,5 × 200 + 5,5 × 10 = 555, 20 mV'ta 114 + 180 = 294, 40 mV'ta 12 + 410 = 422. En ucuzu 20 mV dolayındadır.¦**Cost decides about the margin.** Let a failure at the customer cost 200 and a good board thrown away 10 units (an example): 2.5 × 200 + 5.5 × 10 = 555 at 0 mV, 114 + 180 = 294 at 20 mV, 12 + 410 = 422 at 40 mV. About 20 mV is cheapest.»
+- «**İyi alet iki sütunu birden küçültür.** Payı büyütmek birini ötekine çevirir; ölçü aletinin σ'sını yarıya indirmek ikisini de azaltır. Bozuk sayısını azaltan ise yalnız sürecin kendisidir.¦**A better meter shrinks both columns.** A larger margin only trades one for the other; half the σ of the meter lowers both. Fewer bad boards come from the process alone.»
+- «**Elenen kartı atma, yeniden ölç.** Temiz iğneyle ikinci ölçüm, boşuna elenenlerin çoğunu kurtarır. Ama “geçene kadar ölçmek” yasaktır: kaç kez ölçüldüğü kayda yazılır.¦**Do not throw a rejected board away, measure it again.** A second reading with a clean needle saves most of the good ones. But “measuring until it passes” is forbidden: the record says how often it was measured.»
+:::end
+
+:::deep «Alıştırmalar ve yanıtları¦Exercises and answers»
+«**Orta.** 20311 numarasının denetim basamağını elle bul. Sonra 23011 yazılsaydı (3 ile 0 yer değiştirse) fark edilir miydi?¦**Middle.** Find the check digit of 20311 by hand. Would 23011 (3 and 0 swapped) be noticed?»
+
+:::math
+20311, «sağdan¦from the right»:  1×3 + 1×1 + 3×3 + 0×1 + 2×3 = 19   →   10 − 9 = 1
+23011:  1×3 + 1×1 + 0×3 + 3×1 + 2×3 = 13   →   10 − 3 = 7
+:::
+
+«**Yanıt.** 1 yerine 7 çıkar; fark edilir. Yer değiştiren rakamların farkı 3'tür; yalnız farkı 5 olanlar (0–5, 1–6, 2–7, 3–8, 4–9) kaçar. Program aynı sonuçları verir: `GH-020311-1`, `GH-023011-7`.¦**Answer.** It gives 7 instead of 1, so it is noticed. The swapped digits differ by 3; only pairs that differ by 5 (0–5, 1–6, 2–7, 3–8, 4–9) slip through. The program gives the same: `GH-020311-1`, `GH-023011-7`.»
+
+«**Zor.** İlk 300 kartın hiçbirinde hata çıkmadı. “Hata oranımız sıfır” diyebilir misin? En çok yüzde kaç olabilir (%95 güvenle)? Oranın binde birin altında olduğunu göstermek için kaç hatasız kart gerekir?¦**Hard.** None of the first 300 boards had a fault. Can you say “our fault rate is zero”? What is the most it could be (with 95 % confidence)? How many boards without a fault do you need to show that the rate is below one in a thousand?»
+
+:::math
+(1 − p)ⁿ = «0,05¦0.05»   ⇒   n = ln «0,05¦0.05» / ln (1 − p) ≈ 3 / p
+n = 300:   p ≈ 3 / 300 = «%1¦1 %»        p = «0,001¦0.001»:   n ≈ 3000
+:::
+
+«**Yanıt.** Hayır; 300 hatasız kart, oranın büyük olasılıkla **%1'in altında** olduğunu gösterir, o kadar. Binde bir için yaklaşık 3000 hatasız kart gerekir. Bu yüzden küçük üretimde “kaç kart geçti” yerine ölçülen **değerlere** bakılır: 300 değerin ortalaması ve yayılması sınıra uzaklığı (C_pk) söyler; dağılım çan eğrisine uyuyorsa, binlerce kart beklemeden seyrek hatayı öngörür.¦**Answer.** No; 300 boards without a fault show that the rate is probably **below 1 %**, no more. For one in a thousand you need about 3000. That is why small productions look at the measured **values** and not at “how many passed”: the mean and spread of 300 values tell the distance from the limit (C_pk); if they follow the bell curve, they predict rare faults without waiting for thousands of boards.»
+:::end
+
+:::sources
+- NIST/SEMATECH, *e-Handbook of Statistical Methods*, «bölüm 6.1.6, What is Process Capability?¦section 6.1.6, What is Process Capability?» <https://www.itl.nist.gov/div898/handbook/pmc/section1/pmc16.htm>
+- NIST/SEMATECH, *e-Handbook of Statistical Methods*, «bölüm 2.4, Gauge R & R studies¦section 2.4, Gauge R & R studies» <https://www.itl.nist.gov/div898/handbook/mpc/section4/mpc4.htm>
+- XJTAG, *FAQ: Choosing a PCB Test Method* («AOI, ICT, gezici uç, işlev testi¦AOI, ICT, flying probe, functional test») <https://www.xjtag.com/support/faq/faq-choosing-pcb-test-method/>
+- R. Poppe, *ICT or Flying Probe: Which Test Is Best For Your Assembly?*, I-Connect007, 2019 <https://iconnect007.com/article/118301/ict-or-flying-probe-which-test-is-best-for-your-assembly/118304/smt>
+- Wikipedia, *Automated optical inspection* («hangi kusurları görür¦which faults it sees») <https://en.wikipedia.org/wiki/Automated_optical_inspection>
+- Espressif, *ESP-IDF Programming Guide*, Manufacturing Utility <https://docs.espressif.com/projects/esp-idf/en/stable/esp32/api-reference/storage/mass_mfg.html>
+- Espressif, *ESP32 Series Datasheet* v5.3, «eFuse¦eFuse» <https://www.espressif.com/sites/default/files/documentation/esp32_datasheet_en.pdf>
+- STMicroelectronics, *RM0008 Reference manual STM32F10xxx*, Rev 21, «bölüm 30.2 (Unique device ID)¦section 30.2 (Unique device ID)» <https://www.st.com/resource/en/reference_manual/rm0008-stm32f101xx-stm32f102xx-stm32f103xx-stm32f105xx-and-stm32f107xx-advanced-armbased-32bit-mcus-stmicroelectronics.pdf>
+:::

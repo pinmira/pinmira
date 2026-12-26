@@ -1,0 +1,352 @@
+track: time
+title: «millis: beklemeden beklemek¦millis: waiting without waiting»
+goal: «Programı durdurmadan birkaç işi farklı aralıklarla yaptırabilirsin.¦You can make a program do several things at different intervals without ever stopping it.»
+minutes: 14
+words: millis() = «Kart açılalı geçen süre, milisaniye olarak¦The time since the board started, in milliseconds»; «Bloklama¦Blocking» = «Programın bir satırda takılıp başka iş yapamaması¦The program is stuck on one line and can do nothing else»; «Aralık¦Interval» = «İki iş arasında geçmesi gereken süre¦The time that must pass between two actions»
+---
+«Fırına kek koydun. İki yolun var. Birincisi: 30 dakika fırının başında **dikilmek**; kapı çalsa duymazsın. İkincisi: saate bakıp başka işlere dönmek, arada saate **göz atmak**. `delay` birincisidir, `millis` ikincisi.¦You put a cake in the oven. You have two ways. One: **stand** in front of it for 30 minutes; if the doorbell rings, you miss it. Two: look at the clock, go on with other things and **glance** at the clock now and then. `delay` is the first way, `millis` the second.»
+
+:::svg
+<svg viewBox="0 0 760 290"><text x="20" y="34" fill="var(--bad)" font-size="17" font-weight="600">delay</text><text x="20" y="184" fill="var(--good)" font-size="17" font-weight="600">millis</text><rect x="110" y="54" width="190" height="44" rx="4" fill="var(--bad)" stroke="var(--bad)" stroke-width="1.5" fill-opacity="0.25"/><text x="205" y="81" text-anchor="middle" fill="var(--ink)" font-size="14">delay(500)</text><rect x="320" y="54" width="190" height="44" rx="4" fill="var(--bad)" stroke="var(--bad)" stroke-width="1.5" fill-opacity="0.25"/><text x="415" y="81" text-anchor="middle" fill="var(--ink)" font-size="14">delay(500)</text><rect x="530" y="54" width="190" height="44" rx="4" fill="var(--bad)" stroke="var(--bad)" stroke-width="1.5" fill-opacity="0.25"/><text x="625" y="81" text-anchor="middle" fill="var(--ink)" font-size="14">delay(500)</text><rect x="100" y="54" width="10" height="44" rx="1" fill="var(--live)" stroke="var(--live)" stroke-width="1.5"/><rect x="310" y="54" width="10" height="44" rx="1" fill="var(--live)" stroke="var(--live)" stroke-width="1.5"/><rect x="520" y="54" width="10" height="44" rx="1" fill="var(--live)" stroke="var(--live)" stroke-width="1.5"/><rect x="730" y="54" width="10" height="44" rx="1" fill="var(--live)" stroke="var(--live)" stroke-width="1.5"/><path d="M96 120L740 120" stroke="var(--dim)" stroke-width="1.5" fill="none" stroke-linejoin="round" stroke-linecap="round"/><path d="M734.73 122.88L740 120L734.73 117.12" stroke="var(--dim)" stroke-width="1.5" fill="none" stroke-linejoin="round" stroke-linecap="round"/><path d="M100 204L100 236" stroke="var(--live)" stroke-width="6" fill="none" stroke-linejoin="round" stroke-linecap="round"/><path d="M109.1 204L109.1 236" stroke="var(--good)" stroke-width="1.5" fill="none" stroke-linejoin="round" stroke-linecap="round"/><path d="M118.2 204L118.2 236" stroke="var(--good)" stroke-width="1.5" fill="none" stroke-linejoin="round" stroke-linecap="round"/><path d="M127.3 204L127.3 236" stroke="var(--good)" stroke-width="1.5" fill="none" stroke-linejoin="round" stroke-linecap="round"/><path d="M136.4 204L136.4 236" stroke="var(--good)" stroke-width="1.5" fill="none" stroke-linejoin="round" stroke-linecap="round"/><path d="M145.5 204L145.5 236" stroke="var(--good)" stroke-width="1.5" fill="none" stroke-linejoin="round" stroke-linecap="round"/><path d="M154.6 204L154.6 236" stroke="var(--good)" stroke-width="1.5" fill="none" stroke-linejoin="round" stroke-linecap="round"/><path d="M163.7 204L163.7 236" stroke="var(--good)" stroke-width="1.5" fill="none" stroke-linejoin="round" stroke-linecap="round"/><path d="M172.8 204L172.8 236" stroke="var(--good)" stroke-width="1.5" fill="none" stroke-linejoin="round" stroke-linecap="round"/><path d="M181.9 204L181.9 236" stroke="var(--good)" stroke-width="1.5" fill="none" stroke-linejoin="round" stroke-linecap="round"/><path d="M191 204L191 236" stroke="var(--good)" stroke-width="1.5" fill="none" stroke-linejoin="round" stroke-linecap="round"/><path d="M200.1 204L200.1 236" stroke="var(--good)" stroke-width="1.5" fill="none" stroke-linejoin="round" stroke-linecap="round"/><path d="M209.2 204L209.2 236" stroke="var(--good)" stroke-width="1.5" fill="none" stroke-linejoin="round" stroke-linecap="round"/><path d="M218.3 204L218.3 236" stroke="var(--good)" stroke-width="1.5" fill="none" stroke-linejoin="round" stroke-linecap="round"/><path d="M227.4 204L227.4 236" stroke="var(--good)" stroke-width="1.5" fill="none" stroke-linejoin="round" stroke-linecap="round"/><path d="M236.5 204L236.5 236" stroke="var(--good)" stroke-width="1.5" fill="none" stroke-linejoin="round" stroke-linecap="round"/><path d="M245.6 204L245.6 236" stroke="var(--good)" stroke-width="1.5" fill="none" stroke-linejoin="round" stroke-linecap="round"/><path d="M254.7 204L254.7 236" stroke="var(--good)" stroke-width="1.5" fill="none" stroke-linejoin="round" stroke-linecap="round"/><path d="M263.8 204L263.8 236" stroke="var(--good)" stroke-width="1.5" fill="none" stroke-linejoin="round" stroke-linecap="round"/><path d="M272.9 204L272.9 236" stroke="var(--good)" stroke-width="1.5" fill="none" stroke-linejoin="round" stroke-linecap="round"/><path d="M282 204L282 236" stroke="var(--good)" stroke-width="1.5" fill="none" stroke-linejoin="round" stroke-linecap="round"/><path d="M291.1 204L291.1 236" stroke="var(--good)" stroke-width="1.5" fill="none" stroke-linejoin="round" stroke-linecap="round"/><path d="M300.2 204L300.2 236" stroke="var(--good)" stroke-width="1.5" fill="none" stroke-linejoin="round" stroke-linecap="round"/><path d="M309.3 204L309.3 236" stroke="var(--live)" stroke-width="6" fill="none" stroke-linejoin="round" stroke-linecap="round"/><path d="M318.4 204L318.4 236" stroke="var(--good)" stroke-width="1.5" fill="none" stroke-linejoin="round" stroke-linecap="round"/><path d="M327.5 204L327.5 236" stroke="var(--good)" stroke-width="1.5" fill="none" stroke-linejoin="round" stroke-linecap="round"/><path d="M336.6 204L336.6 236" stroke="var(--good)" stroke-width="1.5" fill="none" stroke-linejoin="round" stroke-linecap="round"/><path d="M345.7 204L345.7 236" stroke="var(--good)" stroke-width="1.5" fill="none" stroke-linejoin="round" stroke-linecap="round"/><path d="M354.8 204L354.8 236" stroke="var(--good)" stroke-width="1.5" fill="none" stroke-linejoin="round" stroke-linecap="round"/><path d="M363.9 204L363.9 236" stroke="var(--good)" stroke-width="1.5" fill="none" stroke-linejoin="round" stroke-linecap="round"/><path d="M373 204L373 236" stroke="var(--good)" stroke-width="1.5" fill="none" stroke-linejoin="round" stroke-linecap="round"/><path d="M382.1 204L382.1 236" stroke="var(--good)" stroke-width="1.5" fill="none" stroke-linejoin="round" stroke-linecap="round"/><path d="M391.2 204L391.2 236" stroke="var(--good)" stroke-width="1.5" fill="none" stroke-linejoin="round" stroke-linecap="round"/><path d="M400.3 204L400.3 236" stroke="var(--good)" stroke-width="1.5" fill="none" stroke-linejoin="round" stroke-linecap="round"/><path d="M409.4 204L409.4 236" stroke="var(--good)" stroke-width="1.5" fill="none" stroke-linejoin="round" stroke-linecap="round"/><path d="M418.5 204L418.5 236" stroke="var(--good)" stroke-width="1.5" fill="none" stroke-linejoin="round" stroke-linecap="round"/><path d="M427.6 204L427.6 236" stroke="var(--good)" stroke-width="1.5" fill="none" stroke-linejoin="round" stroke-linecap="round"/><path d="M436.7 204L436.7 236" stroke="var(--good)" stroke-width="1.5" fill="none" stroke-linejoin="round" stroke-linecap="round"/><path d="M445.8 204L445.8 236" stroke="var(--good)" stroke-width="1.5" fill="none" stroke-linejoin="round" stroke-linecap="round"/><path d="M454.9 204L454.9 236" stroke="var(--good)" stroke-width="1.5" fill="none" stroke-linejoin="round" stroke-linecap="round"/><path d="M464 204L464 236" stroke="var(--good)" stroke-width="1.5" fill="none" stroke-linejoin="round" stroke-linecap="round"/><path d="M473.1 204L473.1 236" stroke="var(--good)" stroke-width="1.5" fill="none" stroke-linejoin="round" stroke-linecap="round"/><path d="M482.2 204L482.2 236" stroke="var(--good)" stroke-width="1.5" fill="none" stroke-linejoin="round" stroke-linecap="round"/><path d="M491.3 204L491.3 236" stroke="var(--good)" stroke-width="1.5" fill="none" stroke-linejoin="round" stroke-linecap="round"/><path d="M500.4 204L500.4 236" stroke="var(--good)" stroke-width="1.5" fill="none" stroke-linejoin="round" stroke-linecap="round"/><path d="M509.5 204L509.5 236" stroke="var(--good)" stroke-width="1.5" fill="none" stroke-linejoin="round" stroke-linecap="round"/><path d="M518.6 204L518.6 236" stroke="var(--live)" stroke-width="6" fill="none" stroke-linejoin="round" stroke-linecap="round"/><path d="M527.7 204L527.7 236" stroke="var(--good)" stroke-width="1.5" fill="none" stroke-linejoin="round" stroke-linecap="round"/><path d="M536.8 204L536.8 236" stroke="var(--good)" stroke-width="1.5" fill="none" stroke-linejoin="round" stroke-linecap="round"/><path d="M545.9 204L545.9 236" stroke="var(--good)" stroke-width="1.5" fill="none" stroke-linejoin="round" stroke-linecap="round"/><path d="M555 204L555 236" stroke="var(--good)" stroke-width="1.5" fill="none" stroke-linejoin="round" stroke-linecap="round"/><path d="M564.1 204L564.1 236" stroke="var(--good)" stroke-width="1.5" fill="none" stroke-linejoin="round" stroke-linecap="round"/><path d="M573.2 204L573.2 236" stroke="var(--good)" stroke-width="1.5" fill="none" stroke-linejoin="round" stroke-linecap="round"/><path d="M582.3 204L582.3 236" stroke="var(--good)" stroke-width="1.5" fill="none" stroke-linejoin="round" stroke-linecap="round"/><path d="M591.4 204L591.4 236" stroke="var(--good)" stroke-width="1.5" fill="none" stroke-linejoin="round" stroke-linecap="round"/><path d="M600.5 204L600.5 236" stroke="var(--good)" stroke-width="1.5" fill="none" stroke-linejoin="round" stroke-linecap="round"/><path d="M609.6 204L609.6 236" stroke="var(--good)" stroke-width="1.5" fill="none" stroke-linejoin="round" stroke-linecap="round"/><path d="M618.7 204L618.7 236" stroke="var(--good)" stroke-width="1.5" fill="none" stroke-linejoin="round" stroke-linecap="round"/><path d="M627.8 204L627.8 236" stroke="var(--good)" stroke-width="1.5" fill="none" stroke-linejoin="round" stroke-linecap="round"/><path d="M636.9 204L636.9 236" stroke="var(--good)" stroke-width="1.5" fill="none" stroke-linejoin="round" stroke-linecap="round"/><path d="M646 204L646 236" stroke="var(--good)" stroke-width="1.5" fill="none" stroke-linejoin="round" stroke-linecap="round"/><path d="M655.1 204L655.1 236" stroke="var(--good)" stroke-width="1.5" fill="none" stroke-linejoin="round" stroke-linecap="round"/><path d="M664.2 204L664.2 236" stroke="var(--good)" stroke-width="1.5" fill="none" stroke-linejoin="round" stroke-linecap="round"/><path d="M673.3 204L673.3 236" stroke="var(--good)" stroke-width="1.5" fill="none" stroke-linejoin="round" stroke-linecap="round"/><path d="M682.4 204L682.4 236" stroke="var(--good)" stroke-width="1.5" fill="none" stroke-linejoin="round" stroke-linecap="round"/><path d="M691.5 204L691.5 236" stroke="var(--good)" stroke-width="1.5" fill="none" stroke-linejoin="round" stroke-linecap="round"/><path d="M700.6 204L700.6 236" stroke="var(--good)" stroke-width="1.5" fill="none" stroke-linejoin="round" stroke-linecap="round"/><path d="M709.7 204L709.7 236" stroke="var(--good)" stroke-width="1.5" fill="none" stroke-linejoin="round" stroke-linecap="round"/><path d="M718.8 204L718.8 236" stroke="var(--good)" stroke-width="1.5" fill="none" stroke-linejoin="round" stroke-linecap="round"/><path d="M727.9 204L727.9 236" stroke="var(--live)" stroke-width="6" fill="none" stroke-linejoin="round" stroke-linecap="round"/><path d="M96 250L740 250" stroke="var(--dim)" stroke-width="1.5" fill="none" stroke-linejoin="round" stroke-linecap="round"/><path d="M734.73 252.88L740 250L734.73 247.12" stroke="var(--dim)" stroke-width="1.5" fill="none" stroke-linejoin="round" stroke-linecap="round"/><path d="M430 20L430 50" stroke="var(--bad)" stroke-width="3" fill="none" stroke-linejoin="round" stroke-linecap="round"/><path d="M426.16 42.98L430 50L433.84 42.98" stroke="var(--bad)" stroke-width="3" fill="none" stroke-linejoin="round" stroke-linecap="round"/><path d="M430 170L430 200" stroke="var(--good)" stroke-width="3" fill="none" stroke-linejoin="round" stroke-linecap="round"/><path d="M426.16 192.98L430 200L433.84 192.98" stroke="var(--good)" stroke-width="3" fill="none" stroke-linejoin="round" stroke-linecap="round"/><text x="440" y="28" fill="var(--bad)" font-size="14">«düğmeye basıldı: kimse bakmıyor¦button pressed: nobody is looking»</text><text x="440" y="184" fill="var(--good)" font-size="14">«düğmeye basıldı: hemen görülür¦button pressed: seen at once»</text><text x="110" y="140" fill="var(--dim)" font-size="14">«parlak: LED işi. Kırmızı: yalnız bekleme.¦bright: LED work. Red: nothing but waiting.»</text><text x="110" y="274" fill="var(--dim)" font-size="14">«her çizgi loop’un bir turu: saate bak, düğmeye bak, devam et¦each line is one round of loop: check the clock, check the button, go on»</text></svg>
+:::
+
+## «Kural: şimdi − son ≥ aralık¦The rule: now − last ≥ interval»
+«Üç sayı yeter: **şimdi** saat kaç, bu işi en **son** ne zaman yaptım, kaç milisaniyede bir yapacağım? Fark aralığı geçtiyse işi yap ve saati not et. Geçmediyse hiçbir şey yapma, `loop` dönsün.¦Three numbers are enough: what time is it **now**, when did I do this job **last**, and how often should I do it? If the difference has passed the interval, do the job and write down the time. If not, do nothing and let `loop` go round.»
+
+:::run D2
+unsigned long lastSlow = 0;    // «son yapılma anları¦when each job was done last»
+unsigned long lastFast = 0;
+int presses = 0;
+int before = HIGH;
+
+void setup() {
+  Serial.begin(9600);
+  pinMode(13, OUTPUT);
+  pinMode(9, OUTPUT);
+  pinMode(2, INPUT_PULLUP);
+}
+
+void loop() {
+  unsigned long now = millis();
+
+  if (now - lastSlow >= 500) {            // «iş 1: yarım saniyede bir¦job 1: every half second»
+    lastSlow = now;
+    digitalWrite(13, !digitalRead(13));   // «LED'i tersine çevir¦flip the LED»
+  }
+  if (now - lastFast >= 120) {            // «iş 2: 120 ms'de bir¦job 2: every 120 ms»
+    lastFast = now;
+    digitalWrite(9, !digitalRead(9));
+  }
+
+  int button = digitalRead(2);            // «iş 3: düğme, her turda¦job 3: the button, every round»
+  if (button == LOW && before == HIGH) {
+    presses++;
+    Serial.print("pressed ");
+    Serial.print(presses);
+    Serial.print(" at ");
+    Serial.print(now);
+    Serial.println(" ms");
+  }
+  before = button;
+}
+:::
+
+«Gerçek bir düğmede sayı bazen birden ikişer üçer artar. Nedeni bu program değil, düğmenin kendisidir; sonraki dersin konusu budur.¦With a real button the count sometimes jumps by two or three. The reason is not this program but the button itself; that is the topic of the next lesson.»
+
+:::note
+«Zaman tutan değişken hep `unsigned long` olmalı. Uno'da `int` yazarsan 32,767 saniye sonra taşar ve program tuhaflaşır.¦A variable that holds a time must always be `unsigned long`. An `int` on the Uno overflows after 32.767 seconds and the program goes wrong.»
+:::
+
+## «Saat başa dönünce ne olur?¦What happens when the clock starts over?»
+«`millis` yaklaşık 49,7 gün sonra en büyük sayısına ulaşır ve 0'dan yeniden başlar. Korkma. Gece 23:50'de uykuya dalıp 00:10'da uyanırsan 20 dakika uyumuşsundur; saatin 24:00'ten 0'a dönmesi bunu değiştirmez. **Çıkarma** da aynı şekilde doğru sonucu verir.¦After about 49.7 days `millis` reaches its largest number and starts again from 0. Do not worry. If you fall asleep at 23:50 and wake at 00:10, you slept 20 minutes; the clock jumping from 24:00 to 0 does not change that. The **subtraction** gives the right result in the same way.»
+
+:::svg
+<svg viewBox="0 0 760 270"><circle cx="180" cy="135" r="100" fill="var(--side)" stroke="var(--line)" stroke-width="3"/><path d="M180 35L180 50" stroke="var(--ink)" stroke-width="3" fill="none" stroke-linejoin="round" stroke-linecap="round"/><text x="180" y="26" text-anchor="middle" fill="var(--ink)" font-size="15" font-weight="600">0</text><text x="292" y="140" fill="var(--dim)" font-size="14">«12 gün¦12 days»</text><text x="180" y="257" text-anchor="middle" fill="var(--dim)" font-size="14">«25 gün¦25 days»</text><text x="68" y="140" text-anchor="end" fill="var(--dim)" font-size="14">«37 gün¦37 days»</text><path d="M140 43A100 100 0 0 1 226 46" stroke="var(--live)" stroke-width="8" fill="none"/><circle cx="140" cy="43" r="8" fill="var(--accent)" stroke="none" stroke-width="1.5"/><circle cx="226" cy="46" r="8" fill="var(--good)" stroke="none" stroke-width="1.5"/><text x="126" y="30" text-anchor="end" fill="var(--accent)" font-size="15" font-weight="600">«son¦last»</text><text x="240" y="36" fill="var(--good)" font-size="15" font-weight="600">«şimdi¦now»</text><text x="180" y="140" text-anchor="middle" fill="var(--ink)" font-size="15" font-weight="600">millis()</text><text x="180" y="162" text-anchor="middle" fill="var(--dim)" font-size="13">«49,7 günde bir tur¦one turn in 49.7 days»</text><text x="400" y="70" fill="var(--accent)" font-size="15" font-weight="600">«son   = 4 294 967 000¦last  = 4,294,967,000»</text><text x="400" y="100" fill="var(--good)" font-size="15" font-weight="600">«şimdi =           204¦now   =           204»</text><path d="M400 114L690 114" stroke="var(--dim)" stroke-width="1.5" fill="none" stroke-linejoin="round" stroke-linecap="round"/><text x="400" y="142" fill="var(--live)" font-size="18" font-weight="600">«şimdi − son = 500¦now − last = 500»</text><text x="400" y="176" fill="var(--dim)" font-size="14">«Turdan sonra da aradaki yay doğru ölçülür.¦The arc between them is right even after the turn.»</text><text x="400" y="198" fill="var(--bad)" font-size="14">«“Şimdi ≥ son + aralık” yazarsan ölçülmez.¦Written as “now ≥ last + interval” it is not.»</text></svg>
+:::
+
+:::task
+«Programa üçüncü bir iş ekle: iki saniyede bir seri hatta “still here” yazsın. Kendi `last...` değişkeni olmalı. Sonra `if` satırlarından birine `delay(1000)` koy ve öbür işlere ne olduğunu izle.¦Add a third job to the program: print “still here” every two seconds. It needs its own `last...` variable. Then put a `delay(1000)` into one of the `if` blocks and watch what happens to the other jobs.»
+:::
+
+## «Sık yapılan hatalar¦Common mistakes»
+| «Ne görürsün?¦What do you see?» | «Neden¦Cause» | «Çare¦Cure» |
+|---|---|---|
+| «İlk 32 saniye düzgün, sonra LED deli gibi hızlı¦Fine for 32 seconds, then the LED goes wildly fast» | «`last` değişkeni `int`; 32 767'den sonrası sığmaz¦The variable `last` is an `int`; nothing above 32,767 fits» | `unsigned long last` |
+| «İki işten yavaş olanı hiç yapılmıyor¦The slower of two jobs is never done» | «İkisi aynı `last` değişkenini paylaşıyor; hızlı iş onu hep yeniler¦Both share one `last`; the fast job keeps renewing it» | «Her işe kendi `last` değişkeni¦Give each job its own `last`» |
+| «İş yarım saniye sonra başlar, sonra her turda yapılır¦The job starts after half a second and then runs in every round» | «`last`, `loop`'un içinde yazılmış; her turda 0 olarak yeniden doğar¦`last` is written inside `loop`; it is born again as 0 in every round» | «`loop`'un dışına, en üste taşı¦Move it out of `loop`, to the top» |
+| «Dakikada bir yapılacak iş hiç yapılmıyor¦A job for once a minute is never done» | «`60 * 1000` bir `int`'e sığmaz ve anlamsız bir sayı olur; derleyici “integer overflow” diye uyarır¦`60 * 1000` does not fit into an `int` and turns into nonsense; the compiler warns “integer overflow”» | `60000UL` |
+| «Bütün işler arada bir birlikte gecikiyor¦All jobs are late together now and then» | «Bir yerde `delay` ya da bekleyen bir `while` kalmış¦A `delay` or a waiting `while` is left somewhere» | «Onu da “şimdi − son” biçimine çevir¦Turn it into “now − last” too» |
+
+:::quiz «loop içinde bir yerde delay(1000) var. millis ile yazdığın öbür işler ne olur?¦There is a delay(1000) somewhere in loop. What happens to the other jobs written with millis?»
+- [ ] «Etkilenmez; millis arkada saymaya devam eder.¦Nothing; millis keeps counting in the background.» => «Saat ilerler ama **bakan** yoktur. İşler, bekleme bitene kadar yapılmaz.¦The clock goes on, but nobody **looks** at it. The jobs wait until the delay is over.»
+- [x] «Bir saniyeye kadar gecikirler.¦They are late by up to one second.» => «Doğru. Tek bir uzun bekleme bütün düzeni bozar.¦Right. One single long wait spoils the whole arrangement.»
+- [ ] «Program hata verir.¦The program reports an error.» => «İkisi birlikte geçerli koddur; yalnız iyi çalışmaz.¦Both together are valid code; it just does not work well.»
+:::
+
+:::quiz «Hangi satır 49,7 gün sonra da doğru çalışır?¦Which line still works after 49.7 days?»
+- [ ] `if (millis() >= last + 1000)` => «`last + 1000` taşınca küçücük bir sayı olur ve koşul bir süre hep doğru çıkar.¦Once `last + 1000` overflows it becomes a tiny number, and the condition is true all the time for a while.»
+- [x] `if (millis() - last >= 1000)` => «Evet. Çıkarma, turun başa dönmesini kendiliğinden hesaba katar.¦Yes. The subtraction accounts for the turn by itself.»
+- [ ] `if (millis() == last + 1000)` => «Bu her zaman tehlikelidir: loop tam o milisaniyede dönmezse an kaçar.¦This is always dangerous: if loop does not come round in exactly that millisecond, the moment is missed.»
+:::
+
+:::quiz «millis kaç işi aynı anda bekletebilir?¦For how many jobs can you wait at once with millis?»
+- [x] «İstediğin kadar; her işin kendi “son” değişkeni olur.¦As many as you like; each job has its own “last” variable.» => «Doğru. Hepsi aynı saate bakar.¦Right. They all look at the same clock.»
+- [ ] «Bir; Uno'nun tek saati vardır.¦One; the Uno has only one clock.» => «Bir duvar saatine bakarak hem keki hem çamaşırı takip edebilirsin.¦With one clock on the wall you can watch both the cake and the washing.»
+:::
+
+## «Kısaca¦In short»
+- «`delay` durup bekler, `millis` saate bakıp geçer.¦`delay` stands and waits, `millis` looks at the clock and goes on.»
+- «Kural: şimdi − son ≥ aralık. O zaman işi yap ve saati not et.¦The rule: now − last ≥ interval. Then do the job and write down the time.»
+- «Her işin kendi “son” değişkeni olur ve türü `unsigned long`'dur.¦Every job has its own “last” variable, and its type is `unsigned long`.»
+- «Çıkarma ile yazarsan 49,7 günlük dönüş sorun olmaz.¦Written as a subtraction, the turn after 49.7 days is no problem.»
+
+«Python mu yazıyorsun? Aynı konu MicroPython ile: [Beklemeden zaman: saat, Timer ve kesme kuralları](lesson:14-06-ticks-irq).¦Do you write Python? The same subject in MicroPython: [Time without waiting: the clock, Timer and the rules for interrupts](lesson:14-06-ticks-irq).»
+
+:::deep «Taşma aritmetiği: çıkarma neden doğru kalır?¦Overflow arithmetic: why the subtraction stays right»
+«`unsigned long` AVR'de 32 bittir ve işlemler 2³² = 4 294 967 296 modülünde yapılır. Gerçek geçen süre Δ, 2³²'den küçük olduğu sürece:¦On the AVR `unsigned long` has 32 bits and all arithmetic is done modulo 2³² = 4,294,967,296. As long as the real elapsed time Δ is smaller than 2³²:»
+
+:::math
+now = (last + Δ) mod 2³²   ⇒   (now − last) mod 2³² = Δ
+«204 − 4 294 967 000 = −4 294 966 796 ≡ 500 (mod 2³²)¦204 − 4,294,967,000 = −4,294,966,796 ≡ 500 (mod 2³²)»
+«2³² ms = 49,71 gün        2³² µs = 71,58 dakika¦2³² ms = 49.71 days        2³² µs = 71.58 minutes»
+:::
+
+«C++ işaretsiz türlerde bu davranışı **tanımlar**; işaretli türde taşma tanımsızdır. Bu yüzden `long` ile yazılan zaman hesabı, derleyici eniyilemesine göre bozulabilir.¦C++ **defines** this behaviour for unsigned types; for signed types overflow is undefined. Time arithmetic written with `long` may therefore break depending on the optimiser.»
+
+«49 gün beklemeden denemek için çekirdeğin sayacını elle ileri al. Aşağıdaki program sayacı taşmadan 2 saniye öncesine kurar ve iki yazımı yan yana koşturur:¦To test without waiting 49 days, push the counter of the core forward by hand. The program below sets it to 2 seconds before the overflow and runs both spellings side by side:»
+
+:::run
+extern volatile unsigned long timer0_millis;   // «çekirdeğin sayacı¦the counter of the core»
+unsigned long lastGood, lastBad;
+int good = 0, bad = 0;
+unsigned long lastPrint;
+
+void setup() {
+  Serial.begin(9600);
+  noInterrupts();
+  timer0_millis = 4294967295UL - 2000;         // «taşmaya 2 saniye¦2 seconds before the overflow»
+  interrupts();
+  lastGood = lastBad = lastPrint = millis();
+}
+
+void loop() {
+  unsigned long now = millis();
+  if (now - lastGood >= 100) { lastGood = now; good++; }
+  if (now >= lastBad + 100) { lastBad = now; bad++; }
+  if (now - lastPrint >= 500) {
+    lastPrint = now;
+    Serial.print("millis ");
+    Serial.print(now);
+    Serial.print("  minus: ");
+    Serial.print(good);
+    Serial.print("  plus: ");
+    Serial.println(bad);
+  }
+}
+:::
+
+«Doğru sütun saniyede 10 artar. Öbürü taşma anında bir anda onlarca fazla iş yapar: `last + 100` taşıp küçücük kalır, `now` ise hâlâ çok büyüktür ve koşul her turda doğru çıkar. Tersi de olabilir: toplam taşmadan `now` başa dönerse koşul 49 gün boyunca hiç doğru olmaz. Bu yüzden hata her sefer aynı görünmez.¦The correct column grows by 10 per second. The other one suddenly does dozens of extra jobs at the overflow: `last + 100` has overflowed to a tiny number while `now` is still huge, so the condition is true in every round. The opposite can happen too: if `now` starts over before the sum overflows, the condition is not true again for 49 days. So the fault does not look the same each time.»
+
+«**Son tarih (deadline) biçimi** gerekiyorsa işaretli farkla karşılaştır: `(long)(now - deadline) >= 0`. Bu, 2³¹ ms'den (24,9 gün) kısa süreler için doğrudur.¦If you need the **deadline form**, compare the signed difference: `(long)(now - deadline) >= 0`. It is right for times shorter than 2³¹ ms (24.9 days).»
+:::end
+
+:::deep «millis nasıl sayar? Çözünürlük, atlama, kayma¦How does millis count? Resolution, skips, drift»
+«Uno çekirdeği Timer0'ı 64'e bölünmüş 16 MHz ile sürer. Sayaç 4 µs'de bir artar ve 256 adımda, yani **1,024 ms**'de bir taşar. Her taşmada kesme çalışır ve sayacı 1 artırır; kalan 24 µs birikir, 1000 µs olunca bir milisaniye daha eklenir.¦The Uno core drives Timer0 with 16 MHz divided by 64. The counter steps every 4 µs and overflows after 256 steps, which is **1.024 ms**. Each overflow runs an interrupt that adds 1; the remaining 24 µs are collected, and when they reach 1000 µs one more millisecond is added.»
+
+:::math
+64 × 256 / 16 MHz = «1,024 ms¦1.024 ms»
+«24 µs × 41,7 ≈ 1000 µs   →   yaklaşık 42 taşmada bir değer 2 birden artar¦24 µs × 41.7 ≈ 1000 µs   →   about every 42nd overflow the value grows by 2»
+:::
+
+- «**`==` kullanma:** bazı değerler hiç görünmez (örneğin 41'den 43'e atlar).¦**Never use `==`:** some values never appear (it may jump from 41 to 43).»
+- «**Kesmeleri kapalı tutma:** donanım yalnız **bir** bekleyen taşmayı hatırlar. Kesmeler 1,024 ms'den uzun kapalı kalırsa her fazlası kaybolur ve saat geri kalır.¦**Do not keep interrupts off:** the hardware remembers only **one** pending overflow. If interrupts stay off longer than 1.024 ms, each further one is lost and the clock falls behind.»
+- «**`micros()`** aynı sayaçtan okur: çözünürlüğü 4 µs, turu 71,6 dakikadır.¦**`micros()`** reads the same counter: 4 µs of resolution, one turn in 71.6 minutes.»
+- «**Timer0'ın bölücüsünü değiştirme:** `millis`, `delay` ve D5–D6 PWM'i birlikte bozulur.¦**Do not change the prescaler of Timer0:** `millis`, `delay` and the PWM on D5 and D6 all go wrong together.»
+
+«**Kayma.** `last = now` yazınca her turda işin gecikmesi aralığa eklenir. Uzun sürede tutması gereken bir ritimde (örnekleme, saat) bunun yerine `last += aralık` yazılır:¦**Drift.** With `last = now` the lateness of each round is added to the interval. For a rhythm that must hold over a long time (sampling, a clock) write `last += interval` instead:»
+
+:::svg
+<svg viewBox="0 0 760 210"><path d="M60 56L60 100" stroke="var(--dim)" stroke-width="1" fill="none" stroke-dasharray="4 5" stroke-linejoin="round" stroke-linecap="round"/><path d="M60 126L60 180" stroke="var(--dim)" stroke-width="1" fill="none" stroke-dasharray="4 5" stroke-linejoin="round" stroke-linecap="round"/><text x="60" y="200" text-anchor="middle" fill="var(--dim)" font-size="14">0 ms</text><path d="M180 56L180 100" stroke="var(--dim)" stroke-width="1" fill="none" stroke-dasharray="4 5" stroke-linejoin="round" stroke-linecap="round"/><path d="M180 126L180 180" stroke="var(--dim)" stroke-width="1" fill="none" stroke-dasharray="4 5" stroke-linejoin="round" stroke-linecap="round"/><text x="180" y="200" text-anchor="middle" fill="var(--dim)" font-size="14">100 ms</text><path d="M300 56L300 100" stroke="var(--dim)" stroke-width="1" fill="none" stroke-dasharray="4 5" stroke-linejoin="round" stroke-linecap="round"/><path d="M300 126L300 180" stroke="var(--dim)" stroke-width="1" fill="none" stroke-dasharray="4 5" stroke-linejoin="round" stroke-linecap="round"/><text x="300" y="200" text-anchor="middle" fill="var(--dim)" font-size="14">200 ms</text><path d="M420 56L420 100" stroke="var(--dim)" stroke-width="1" fill="none" stroke-dasharray="4 5" stroke-linejoin="round" stroke-linecap="round"/><path d="M420 126L420 180" stroke="var(--dim)" stroke-width="1" fill="none" stroke-dasharray="4 5" stroke-linejoin="round" stroke-linecap="round"/><text x="420" y="200" text-anchor="middle" fill="var(--dim)" font-size="14">300 ms</text><path d="M540 56L540 100" stroke="var(--dim)" stroke-width="1" fill="none" stroke-dasharray="4 5" stroke-linejoin="round" stroke-linecap="round"/><path d="M540 126L540 180" stroke="var(--dim)" stroke-width="1" fill="none" stroke-dasharray="4 5" stroke-linejoin="round" stroke-linecap="round"/><text x="540" y="200" text-anchor="middle" fill="var(--dim)" font-size="14">400 ms</text><path d="M660 56L660 100" stroke="var(--dim)" stroke-width="1" fill="none" stroke-dasharray="4 5" stroke-linejoin="round" stroke-linecap="round"/><path d="M660 126L660 180" stroke="var(--dim)" stroke-width="1" fill="none" stroke-dasharray="4 5" stroke-linejoin="round" stroke-linecap="round"/><text x="660" y="200" text-anchor="middle" fill="var(--dim)" font-size="14">500 ms</text><circle cx="60" cy="70" r="7" fill="var(--bad)" stroke="none" stroke-width="1.5"/><circle cx="191" cy="70" r="7" fill="var(--bad)" stroke="none" stroke-width="1.5"/><circle cx="318" cy="70" r="7" fill="var(--bad)" stroke="none" stroke-width="1.5"/><circle cx="449" cy="70" r="7" fill="var(--bad)" stroke="none" stroke-width="1.5"/><circle cx="576" cy="70" r="7" fill="var(--bad)" stroke="none" stroke-width="1.5"/><circle cx="707" cy="70" r="7" fill="var(--bad)" stroke="none" stroke-width="1.5"/><circle cx="62" cy="140" r="7" fill="var(--good)" stroke="none" stroke-width="1.5"/><circle cx="189" cy="140" r="7" fill="var(--good)" stroke="none" stroke-width="1.5"/><circle cx="304" cy="140" r="7" fill="var(--good)" stroke="none" stroke-width="1.5"/><circle cx="428" cy="140" r="7" fill="var(--good)" stroke="none" stroke-width="1.5"/><circle cx="543" cy="140" r="7" fill="var(--good)" stroke="none" stroke-width="1.5"/><circle cx="667" cy="140" r="7" fill="var(--good)" stroke="none" stroke-width="1.5"/><text x="60" y="48" fill="var(--bad)" font-size="14" font-weight="600">«last = now: her gecikme birikir¦last = now: every delay adds up»</text><text x="60" y="118" fill="var(--good)" font-size="14" font-weight="600">«last += 100: gecikme birikmez¦last += 100: delays do not add up»</text></svg>
+:::
+
+«Bedeli: program uzun süre takılırsa `last += aralık` kaçırılan bütün işleri art arda yapmaya çalışır. Bunu istemiyorsan farkın birkaç aralığı geçip geçmediğine bak ve geçtiyse `last = now` ile yeniden hizala.¦The price: after a long stall `last += interval` tries to catch up on all missed jobs one after the other. If you do not want that, check whether the difference exceeds several intervals and realign with `last = now`.»
+
+«Bütün bunlar kartın saat kaynağı kadar doğrudur. Aritmetiğin hatası sıfırdır, saatin hatası değildir.¦All of this is only as accurate as the clock source of the board. The arithmetic has no error; the clock does.»
+:::end
+
+:::deep «Aynı kuraldan üç kalıp: tekrar, bir kez, desen¦Three patterns from one rule: repeat, once, sequence»
+«“Şimdi − son” yalnız tekrar eden iş için değildir. Saati ne zaman kurduğuna göre üç ayrı kalıp çıkar:¦“Now − last” is not only for jobs that repeat. Depending on when you set the clock, you get three patterns:»
+
+- «**Tekrar:** iş yapılınca saat yeniden kurulur. Yanıp sönme, ölçüm, rapor.¦**Repeat:** the clock is set again when the job is done. Blinking, measuring, reporting.»
+- «**Bir kez:** saati bir olay kurar, dolunca iş yapılır ve saat **durur**. Merdiven ışığı, zil süresi, zaman aşımı. Bunun için bir de “çalışıyor mu?” değişkeni gerekir; yoksa saat boştayken de dolmuş sayılır.¦**Once:** an event sets the clock; when it runs out the job is done and the clock **stops**. Stair light, length of a bell, timeout. This needs one more variable, “is it running?”; otherwise an idle clock counts as run out.»
+- «**Desen:** aralık her adımda bir diziden okunur. Kalp atışı, uyarı sesi, trafik ışığı.¦**Sequence:** the interval of each step comes from an array. Heartbeat, alarm sound, traffic light.»
+
+:::svg
+<svg viewBox="0 0 760 276"><text x="20" y="40" fill="var(--dim)" font-size="14">«düğme¦button»</text><text x="20" y="120" fill="var(--dim)" font-size="14">«kaç ms geçti?¦ms gone by»</text><text x="20" y="212" fill="var(--dim)" font-size="14">«ışık¦light»</text><path d="M150 48H230V24H246V48H400V24H416V48H730" fill="none" stroke="var(--accent)" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/><path d="M150 140L730 140" fill="none" stroke="var(--dim)" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round"/><path d="M230 140L400 100L400 140L655 80L655 140" fill="none" stroke="var(--live)" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/><path d="M150 80L730 80" fill="none" stroke="var(--bad)" stroke-width="1.5" stroke-dasharray="5 5" stroke-linejoin="round" stroke-linecap="round"/><text x="560" y="74" fill="var(--bad)" font-size="14">«sınır: 3000 ms¦limit: 3000 ms»</text><path d="M150 216H230V188H655V216H730" fill="none" stroke="var(--good)" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/><path d="M230 54L230 186" fill="none" stroke="var(--dim)" stroke-width="1.5" stroke-dasharray="3 5" stroke-linejoin="round" stroke-linecap="round"/><path d="M400 54L400 186" fill="none" stroke="var(--dim)" stroke-width="1.5" stroke-dasharray="3 5" stroke-linejoin="round" stroke-linecap="round"/><path d="M655 146L655 186" fill="none" stroke="var(--dim)" stroke-width="1.5" stroke-dasharray="3 5" stroke-linejoin="round" stroke-linecap="round"/><text x="238" y="168" fill="var(--ink)" font-size="13">«ışık yanar, saat başlar¦light on, clock starts»</text><text x="408" y="168" fill="var(--ink)" font-size="13">«yeniden basıldı: saat baştan¦pressed again: from zero»</text><path d="M150 236L736 236" fill="none" stroke="var(--dim)" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round"/><path d="M728.8 232.5L736 236L728.8 239.5" fill="none" stroke="var(--dim)" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round"/><path d="M230 231L230 241" fill="none" stroke="var(--dim)" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round"/><text x="230" y="260" text-anchor="middle" fill="var(--dim)" font-size="14">1 s</text><path d="M400 231L400 241" fill="none" stroke="var(--dim)" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round"/><text x="400" y="260" text-anchor="middle" fill="var(--dim)" font-size="14">3 s</text><path d="M655 231L655 241" fill="none" stroke="var(--dim)" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round"/><text x="655" y="260" text-anchor="middle" fill="var(--dim)" font-size="14">6 s</text></svg>
+:::
+
+«Aşağıda üçü birlikte çalışır: D13 kalp gibi atar, D9 merdiven ışığıdır, seri hat saniyeyi sayar. **D2'ye bas**, ışık yanarken bir daha bas.¦Below all three run together: D13 beats like a heart, D9 is the stair light, the serial line counts seconds. **Press D2**, and press it again while the light is on.»
+
+:::run D2
+struct Every {                           // «tekrar¦repeat»
+  unsigned long span, last;
+  bool due(unsigned long now) {
+    if (now - last < span) return false;
+    last += span;
+    return true;
+  }
+};
+
+struct Once {                            // «bir kez¦once»
+  unsigned long span, start;
+  bool on;
+  void begin(unsigned long now) { start = now; on = true; }
+  bool over(unsigned long now) {
+    if (!on || now - start < span) return false;
+    on = false;                          // «saat durur¦the clock stops»
+    return true;
+  }
+};
+
+const unsigned int BEAT[] = {80, 120, 80, 720};   // «yanık, sönük, yanık, sönük¦on, off, on, off»
+
+Every second = {1000, 0};
+Once stairs = {3000, 0, false};
+unsigned long stepStart = 0;
+byte part = 0;
+int seconds = 0;
+
+void setup() {
+  Serial.begin(9600);
+  pinMode(2, INPUT_PULLUP);
+  pinMode(9, OUTPUT);
+  pinMode(13, OUTPUT);
+  digitalWrite(13, HIGH);
+}
+
+void loop() {
+  unsigned long now = millis();          // «herkes aynı saate bakar¦everybody uses the same time»
+
+  if (digitalRead(2) == LOW) {           // «basılıyken saat hep baştan başlar¦while pressed, the clock keeps restarting»
+    if (!stairs.on) Serial.println("light on");
+    stairs.begin(now);
+    digitalWrite(9, HIGH);
+  }
+  if (stairs.over(now)) {
+    digitalWrite(9, LOW);
+    Serial.println("light off");
+  }
+
+  if (now - stepStart >= BEAT[part]) {   // «sıradaki adım¦next step»
+    stepStart += BEAT[part];
+    part = (part + 1) % 4;
+    digitalWrite(13, part % 2 == 0);
+  }
+
+  if (second.due(now)) {
+    Serial.print("second ");
+    Serial.println(++seconds);
+  }
+}
+:::
+
+«`loop` saate ne kadar sık bakar? Uno için benzetimde sayıldı:¦How often does `loop` look at the clock? Counted for the Uno in the simulator:»
+
+| «loop'un içinde ne var?¦What is inside loop?» | «Saniyede tur¦Rounds per second» | «İki bakış arası¦Between two looks» |
+|---|---|---|
+| «yalnız saate bakmak¦only the look at the clock» | «289 000¦289,000» | «3,5¦3.5» µs |
+| «bir `analogRead`¦one `analogRead`» | «9 200¦9,200» | 109 µs |
+| `delay(1)` | «994¦994» | 1 ms |
+
+«Demek ki bir işin en çok ne kadar gecikeceğini `loop`'un **en uzun turu** belirler, `millis` değil.¦So what decides how late a job can be is the **longest round** of `loop`, not `millis`.»
+:::end
+
+:::deep «Baştan sona örnek: günde iki dakika geri kalan saat¦Worked example: a clock that loses two minutes a day»
+«Bir saat yapıyorsun: saniyede bir `seconds++`. `loop`'un bir turu yaklaşık 3 ms sürüyor; bazen biraz kısa, bazen biraz uzun. Program `last = now` ile yazılmış. Bir günde kaç saniye kaybeder?¦You build a clock: `seconds++` once a second. One round of `loop` takes about 3 ms, sometimes a little less, sometimes a little more. The program uses `last = now`. How many seconds does it lose in a day?»
+
+1. «Saniye, turun herhangi bir yerinde dolar. Fark edilmesi 0 ile 3 ms arasında, ortalama 1,5 ms gecikir (dolma anının tura eşit dağıldığını **varsayıyoruz**).¦The second runs out somewhere inside a round. It is noticed 0 to 3 ms late, 1.5 ms on average (**assuming** the moment is spread evenly over the round).»
+2. «`last = now` bu gecikmeyi bir sonraki saniyenin başına ekler; hiçbiri geri alınmaz.¦`last = now` adds this delay to the start of the next second; none of it is ever made up.»
+3. «Bir günde 86 400 saniye vardır:¦A day has 86,400 seconds:»
+
+:::math
+«86 400 × 1,5 ms ≈ 130 s   →   saat günde 2 dakikadan fazla geri kalır¦86,400 × 1.5 ms ≈ 130 s   →   the clock loses more than 2 minutes a day»
+«last += 1000 ile: birikme 0; kalan hata yalnız kristalindir¦with last += 1000: nothing adds up; only the error of the crystal remains»
+«100 ppm'lik (varsayılan) bir saat kaynağı: 86 400 × 0,0001 = 8,6 s¦a clock source with 100 ppm (assumed): 86,400 × 0.0001 = 8.6 s»
+:::
+
+«Program iki yazımı yan yana sayar. Aralık 100 ms'dir ve her tur 0 ile 6 ms arasında oyalanır; kayıp bu yüzden çabuk görünür:¦The program counts both spellings side by side. The interval is 100 ms and every round dawdles for 0 to 6 ms, so the loss shows quickly:»
+
+:::run
+unsigned long lastA = 0, lastB = 0, lastPrint = 0;
+unsigned int jobsA = 0, jobsB = 0;
+
+void setup() { Serial.begin(9600); }
+
+void loop() {
+  unsigned long now = millis();
+  if (now - lastA >= 100) { lastA = now;  jobsA++; }   // «gecikme birikir¦the delay adds up»
+  if (now - lastB >= 100) { lastB += 100; jobsB++; }   // «birikmez¦it does not»
+  if (now - lastPrint >= 1000) {
+    lastPrint += 1000;
+    Serial.print("last = now: ");
+    Serial.print(jobsA);
+    Serial.print("   last += 100: ");
+    Serial.println(jobsB);
+  }
+  delay(random(7));                                    // «0-6 ms süren başka iş¦other work, 0 to 6 ms»
+}
+:::
+
+«Saatin kristalden gelen hatası ve onu düzeltmenin yolları ayrı bir konudur: [saat kaynağı](lesson:06-05-clock) ve [ağdan saat almak](lesson:10-05-time).¦The error of the crystal and the ways to correct it are a topic of their own: [the clock source](lesson:06-05-clock) and [time from the network](lesson:10-05-time).»
+:::end
+
+:::deep «Başka kartlarda: aynı fonksiyon, başka saat¦On other boards: the same function, another clock»
+«“Şimdi − son” kuralı bu kartlarda da aynı satırlarla yazılır. Yalnız sayacı elle ileri alan taşma denemesi Uno çekirdeğine özgüdür, çünkü `timer0_millis` başka çekirdekte yoktur. Altındaki düzen ise farklıdır:¦The rule “now − last” is written with the same lines on these boards. Only the overflow test that pushes the counter by hand belongs to the Uno core, because `timer0_millis` does not exist in the others. What lies underneath differs:»
+
+| | Uno | ESP32 | RP2040 | STM32F103 |
+|---|---|---|---|---|
+| «Sayan kim?¦Who counts?» | «Timer0 kesmesi, 1,024 ms'de bir¦Timer0 interrupt, every 1.024 ms» | «64 bit µs sayacı (esp_timer)¦64-bit µs counter (esp_timer)» | «64 bit µs sayacı (donanım)¦64-bit µs counter (hardware)» | «SysTick kesmesi, 1 ms'de bir¦SysTick interrupt, every 1 ms» |
+| «`millis()` turu¦One turn of `millis()`» | «49,7 gün¦49.7 days» | «49,7 gün¦49.7 days» | «49,7 gün¦49.7 days» | «49,7 gün¦49.7 days» |
+| «Kesmeler uzun süre kapalıysa¦Interrupts off for long» | «geri kalır¦falls behind» | «saymayı sürdürür¦goes on counting» | «saymayı sürdürür¦goes on counting» | «geri kalır¦falls behind» |
+
+- «ESP32 ve RP2040'ta içerideki sayaç 64 bittir ve pratikte hiç taşmaz: 2⁶⁴ µs yaklaşık 585 bin yıldır. Yine de `millis()` onu 1000'e böler ve sonucun yalnız alt 32 bitini verir; 49,7 gün kuralı bu yüzden orada da geçerlidir.¦On the ESP32 and the RP2040 the counter inside has 64 bits and in practice never overflows: 2⁶⁴ µs are about 585,000 years. Still, `millis()` divides it by 1000 and hands out only the lower 32 bits of the result, so the rule of 49.7 days holds there too.»
+- «Uzun süreler gerekiyorsa 64 bitlik değeri doğrudan oku: ESP32'de `esp_timer_get_time()`, RP2040'ta `time_us_64()`. İkisi de mikrosaniye verir.¦If you need long times, read the 64-bit value directly: `esp_timer_get_time()` on the ESP32, `time_us_64()` on the RP2040. Both give microseconds.»
+- «`delay` de aynı şey değildir. Uno'da işlemci boş döner. ESP32 çekirdeğinde `delay`, `vTaskDelay` çağırır: o görev uyur, [öbür görevler](lesson:09-02-rtos) çalışır. Senin `loop`'un ise iki durumda da durur.¦`delay` is not the same either. On the Uno the processor spins. In the ESP32 core `delay` calls `vTaskDelay`: that task sleeps and [other tasks](lesson:09-02-rtos) run. Your `loop` stands still in both cases.»
+:::end
+
+:::deep «Alıştırmalar ve yanıtları¦Exercises and answers»
+«**Orta.** D13'teki LED 100 ms yansın, 900 ms sönük kalsın. `delay` yok, dizi yok, tek bir `if` var.¦**Middle.** Let the LED on D13 be on for 100 ms and off for 900 ms. No `delay`, no array, a single `if`.»
+
+«*Yanıt.* Aralık sabit olmak zorunda değildir; LED'in o anki durumuna bağlayabilirsin:¦*Answer.* The interval need not be constant; let it depend on the present state of the LED:»
+
+```
+if (now - last >= (on ? 100UL : 900UL)) {
+  last = now;
+  on = !on;
+  digitalWrite(13, on);
+}
+```
+
+«**Zor.** Bir filtre 60 günde bir değiştirilecek; kart kendisi hatırlatsın. `now - last >= 5184000000UL` yazmak neden olmaz? Doğrusunu yaz.¦**Hard.** A filter has to be changed every 60 days and the board shall remind you. Why does `now - last >= 5184000000UL` not work? Write it correctly.»
+
+«*Yanıt.* 60 gün 5 184 000 000 ms eder; `unsigned long` en çok 4 294 967 295 tutar. Fark hiçbir zaman o kadar büyük olamaz. Çözüm uzun süreyi kısa parçalarla saymaktır:¦*Answer.* 60 days are 5,184,000,000 ms; an `unsigned long` holds at most 4,294,967,295. The difference can never grow that large. The solution is to count the long time in short pieces:»
+
+```
+if (now - dayStart >= 86400000UL) {      // «bir gün¦one day»
+  dayStart += 86400000UL;
+  if (++days == 60) { days = 0; remind(); }
+}
+```
+
+«Bunu sayacı elle ileri alarak 130 gün için denedik: hatırlatma 60. ve 120. günde geldi, aradaki iki dönüş sayımı bozmadı. Geriye bir açık kalır: elektrik kesilirse `days` sıfırlanır. Bu sayı [kalıcı bellekte](lesson:06-10-storage) durmalıdır.¦We tried it over 130 days of clock time by pushing the counter forward by hand: the reminder came on day 60 and day 120, and the two turns in between did not disturb the count. One gap remains: a power cut resets `days`. This number belongs in [permanent memory](lesson:06-10-storage).»
+:::end
+
+:::sources
+- Arduino, *ArduinoCore-avr 1.8.8*, wiring.c, «TIMER0_OVF_vect, millis, micros¦TIMER0_OVF_vect, millis, micros» <https://github.com/arduino/ArduinoCore-avr/blob/master/cores/arduino/wiring.c>
+- Microchip, *ATmega48A/PA/88A/PA/168A/PA/328/P Data Sheet*, DS40002061B, «bölüm 7.7 (kesme bayrakları), 15 (Timer/Counter0)¦sections 7.7 (interrupt flags), 15 (Timer/Counter0)» <https://ww1.microchip.com/downloads/en/DeviceDoc/ATmega48A-PA-88A-PA-168A-PA-328-P-DS-DS40002061B.pdf>
+- ISO C++, *Working Draft, Standard for Programming Language C++*, [basic.fundamental] <https://eel.is/c++draft/basic.fundamental>
+- Raspberry Pi, *RP2040 Datasheet*, «bölüm 4.6.1 (64 bit mikrosaniye sayacı)¦section 4.6.1 (64-bit microsecond counter)» <https://datasheets.raspberrypi.com/rp2040/rp2040-datasheet.pdf>
+- Espressif, *ESP-IDF Programming Guide*, ESP Timer, `esp_timer_get_time` <https://docs.espressif.com/projects/esp-idf/en/stable/esp32/api-reference/system/esp_timer.html>
+- Espressif, *Arduino core for the ESP32*, esp32-hal-misc.c, `millis, micros, delay` <https://github.com/espressif/arduino-esp32/blob/master/cores/esp32/esp32-hal-misc.c>
+- STM32duino, *Arduino Core STM32*, clock.c, `SysTick_Handler, getCurrentMillis` <https://github.com/stm32duino/Arduino_Core_STM32/blob/main/libraries/SrcWrapper/src/stm32/clock.c>
+:::

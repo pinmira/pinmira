@@ -1,0 +1,359 @@
+track: connected
+title: «Şifreleme ve TLS: kapalı zarf ve kimlik¦Encryption and TLS: a sealed envelope and an identity card»
+goal: «TLS'in koruduğu üç şeyi, ortak anahtarın nasıl doğduğunu ve sertifikanın neden denetlenmesi gerektiğini anlatabilirsin.¦You can explain the three things TLS protects, how a shared key is made and why the certificate has to be checked.»
+minutes: 17
+words: «Şifrelemek¦Encrypt» = «Yazıyı, anahtarı olmayanın okuyamayacağı hâle getirmek¦Turning a text into something nobody can read without the key»; «Anahtar¦Key» = «Şifreyi açan ve kapatan gizli sayı¦The secret number that locks and unlocks»; «Sertifika¦Certificate» = «Sunucunun imzalı kimlik kartı¦The signed identity card of a server»; TLS = «İnternette kapalı zarf kuralı; https'teki s¦The rules for sealed envelopes on the Internet, the s in https»
+---
+«Kartpostal yazarsan postacı da, komşu da okuyabilir. Dahası biri kalemle bir kelime ekleyebilir ya da baştan sahte bir kart yazıp senin adını atabilir. Şifresiz ağ trafiği **kartpostaldır**. TLS üç şeyi birden çözer:¦If you write a postcard, the postman and the neighbour can read it. Worse, somebody can add a word with a pen, or write a false card and sign with your name. Network traffic without encryption is a **postcard**. TLS solves three things at once:»
+
+:::svg
+<svg viewBox="0 0 760 165"><rect x="30" y="20" width="210" height="130" rx="10" fill="var(--side)" stroke="var(--accent)" stroke-width="2"/><text x="135" y="112" text-anchor="middle" fill="var(--ink)" font-size="17" font-weight="600">«Gizlilik¦Secrecy»</text><text x="135" y="135" text-anchor="middle" fill="var(--dim)" font-size="13">«yolda kimse okuyamaz¦nobody can read it on the way»</text><rect x="101" y="36" width="68" height="44" rx="3" fill="var(--on)" stroke="var(--accent)" stroke-width="2"/><path d="M101 36 135 64 169 36" stroke="var(--accent)" stroke-width="2" fill="none" stroke-linejoin="round"/><rect x="275" y="20" width="210" height="130" rx="10" fill="var(--side)" stroke="var(--live)" stroke-width="2"/><text x="380" y="112" text-anchor="middle" fill="var(--ink)" font-size="17" font-weight="600">«Bütünlük¦Integrity»</text><text x="380" y="135" text-anchor="middle" fill="var(--dim)" font-size="13">«değiştirilirse anlaşılır¦a change is noticed»</text><circle cx="380" cy="58" r="22" fill="var(--on)" stroke="var(--live)" stroke-width="2.5"/><path d="M370 58 378 67 391 49" stroke="var(--live)" stroke-width="3.5" fill="none" stroke-linejoin="round"/><rect x="520" y="20" width="210" height="130" rx="10" fill="var(--side)" stroke="var(--good)" stroke-width="2"/><text x="625" y="112" text-anchor="middle" fill="var(--ink)" font-size="17" font-weight="600">«Kimlik¦Identity»</text><text x="625" y="135" text-anchor="middle" fill="var(--dim)" font-size="13">«karşıdaki gerçekten o mu?¦is it really them?»</text><rect x="589" y="36" width="72" height="44" rx="4" fill="var(--on)" stroke="var(--good)" stroke-width="2"/><circle cx="607" cy="54" r="8" fill="var(--good)"/><path d="M627 50 651 50" stroke="var(--good)" stroke-width="2.5" fill="none" stroke-linejoin="round"/><path d="M627 62 651 62" stroke="var(--good)" stroke-width="2.5" fill="none" stroke-linejoin="round"/><path d="M596 71 618 71" stroke="var(--good)" stroke-width="2.5" fill="none" stroke-linejoin="round"/></svg>
+:::
+
+## «Herkesin önünde gizli anahtar¦A secret key in front of everybody»
+«Tuhaf bir bilmece: Sen ve arkadaşın ortak bir şifre belirleyeceksiniz ama bütün konuşmanızı herkes duyuyor. Olur mu? Olur! Her biriniz gizli bir sayı tutar ve onu **geri çevrilemeyen** bir hesapla karıştırıp söyler. Herkes karışımları duyar, ama ortak sonucu yalnız ikiniz bulabilirsiniz.¦A strange puzzle: you and a friend want to agree on a secret, but everybody hears all you say. Can it be done? Yes! Each of you keeps a secret number, mixes it by a calculation that **cannot be undone**, and says the mixture aloud. Everybody hears the mixtures, but only you two can find the common result.»
+
+:::svg
+<svg viewBox="0 0 760 232"><rect x="20" y="26" width="170" height="52" rx="8" fill="var(--on)" stroke="var(--accent)" stroke-width="1.5"/><text x="105" y="49" text-anchor="middle" fill="var(--ink)" font-size="15" font-weight="600">«Kart¦Board»</text><text x="105" y="68" text-anchor="middle" fill="var(--dim)" font-size="13">«gizli sayı a¦secret number a»</text><rect x="570" y="26" width="170" height="52" rx="8" fill="var(--on)" stroke="var(--good)" stroke-width="1.5"/><text x="655" y="49" text-anchor="middle" fill="var(--ink)" font-size="15" font-weight="600">«Sunucu¦Server»</text><text x="655" y="68" text-anchor="middle" fill="var(--dim)" font-size="13">«gizli sayı b¦secret number b»</text><rect x="262" y="26" width="236" height="188" rx="8" fill="var(--side)" stroke="var(--bad)" stroke-width="1.5" stroke-dasharray="6 5"/><text x="380" y="46" text-anchor="middle" fill="var(--bad)" font-size="13">«herkesin görebildiği yol¦the road everybody can see»</text><path d="M110 82 110 102 560 102" stroke="var(--accent)" stroke-width="2.5" fill="none" stroke-linejoin="round"/><path d="M566 102L557 106.5L557 97.5Z" fill="var(--accent)"/><text x="380" y="95" text-anchor="middle" fill="var(--ink)" font-size="14">«A: a ile karıştırılmış sayı¦A: number mixed with a»</text><path d="M655 82 655 146 200 146" stroke="var(--good)" stroke-width="2.5" fill="none" stroke-linejoin="round"/><path d="M194 146L203 141.5L203 150.5Z" fill="var(--good)"/><text x="380" y="139" text-anchor="middle" fill="var(--ink)" font-size="14">«B: b ile karıştırılmış sayı¦B: number mixed with b»</text><rect x="20" y="170" width="170" height="52" rx="8" fill="var(--on)" stroke="var(--live)" stroke-width="1.5"/><text x="105" y="193" text-anchor="middle" fill="var(--ink)" font-size="15" font-weight="600">«ortak anahtar¦shared key»</text><text x="105" y="212" text-anchor="middle" fill="var(--dim)" font-size="13">«B ile a’dan¦from B and a»</text><rect x="570" y="170" width="170" height="52" rx="8" fill="var(--on)" stroke="var(--live)" stroke-width="1.5"/><text x="655" y="193" text-anchor="middle" fill="var(--ink)" font-size="15" font-weight="600">«ortak anahtar¦shared key»</text><text x="655" y="212" text-anchor="middle" fill="var(--dim)" font-size="13">«A ile b’den¦from A and b»</text><text x="380" y="190" text-anchor="middle" fill="var(--ink)" font-size="14">«A ve B’yi gören, anahtarı¦whoever sees A and B»</text><text x="380" y="208" text-anchor="middle" fill="var(--ink)" font-size="14">«hesaplayamaz¦cannot calculate the key»</text></svg>
+:::
+
+## «Dene: gizli sohbet¦Try it: a secret chat»
+«Program iki tarafı da oynar. `>>` ile başlayan satırlar yolda **herkesin gördüğü** şeydir. Kutuya kısa bir söz yazıp gönder; yolda neye benzediğine bak.¦The program plays both sides. Lines that begin with `>>` are what **everybody sees** on the way. Type a short text into the box and send it; look at what it becomes on the way.»
+
+:::run
+const unsigned long P = 65521, G = 17;      // «herkesin bildiği sayılar¦numbers everybody knows»
+unsigned long «gizliA¦secretA», «gizliB¦secretB», «ortak¦shared»;
+unsigned long «durum¦state»;                        // «şifre üretecinin iç durumu¦inner state of the key generator»
+
+unsigned long «usAl¦powMod»(unsigned long g, unsigned long «us¦exponent») {    // «g üssü us, P'ye bölümünden kalan¦g to the power us, remainder after division by P»
+  unsigned long s = 1;
+  for (; «us¦exponent»; «us¦exponent» >>= 1, g = g * g % P) if («us¦exponent» & 1) s = s * g % P;
+  return s;
+}
+
+byte «siradaki¦nextByte»() {                           // «ÖĞRETMEK İÇİN: gerçek şifre değildir¦FOR TEACHING ONLY: this is no real cipher»
+  «durum¦state» = «durum¦state» * 1103515245UL + 12345;
+  return «durum¦state» >> 16;
+}
+
+void «yolla¦sendText»(const char *«metin¦text») {
+  byte «sifreli¦cipher»[24], n = min((int)strlen(«metin¦text»), 24);
+  «durum¦state» = «ortak¦shared»;
+  Serial.print("A «yazar¦writes»: "); Serial.println(«metin¦text»);
+  Serial.print(">> ");
+  for (byte i = 0; i < n; i++) {
+    «sifreli¦cipher»[i] = «metin¦text»[i] ^ «siradaki¦nextByte»();     // «XOR: aynı sayıyla iki kez yapınca eskisi çıkar¦XOR: doing it twice with the same number gives the original»
+    if («sifreli¦cipher»[i] < 16) Serial.print('0');
+    Serial.print(«sifreli¦cipher»[i], HEX); Serial.print(' ');
+  }
+  «durum¦state» = «ortak¦shared»;                            // «B aynı anahtardan aynı diziyi üretir¦B makes the same sequence from the same key»
+  Serial.print("\nB «okur¦reads» : ");
+  for (byte i = 0; i < n; i++) Serial.print((char)(«sifreli¦cipher»[i] ^ «siradaki¦nextByte»()));
+  Serial.println("\n");
+}
+
+void setup() {
+  Serial.begin(9600);
+  randomSeed(analogRead(A0) + micros());
+  «gizliA¦secretA» = random(2, P - 1);
+  «gizliB¦secretB» = random(2, P - 1);
+  unsigned long «acikA¦publicA» = «usAl¦powMod»(G, «gizliA¦secretA»), «acikB¦publicB» = «usAl¦powMod»(G, «gizliB¦secretB»);
+  Serial.print(">> A: "); Serial.println(«acikA¦publicA»);
+  Serial.print(">> B: "); Serial.println(«acikB¦publicB»);
+  Serial.print("A «hesaplar¦calculates» "); Serial.print(«usAl¦powMod»(«acikB¦publicB», «gizliA¦secretA»));
+  Serial.print(", B «hesaplar¦calculates» "); Serial.println(«usAl¦powMod»(«acikA¦publicA», «gizliB¦secretB»));
+  «ortak¦shared» = «usAl¦powMod»(«acikB¦publicB», «gizliA¦secretA»);
+  Serial.println();
+  «yolla¦sendText»("«KAPIYI AC¦OPEN THE DOOR»");
+}
+
+void loop() {
+  static char «satir¦line»[25];
+  static byte n = 0;
+  while (Serial.available()) {
+    char c = Serial.read();
+    if (c == '\n') { «satir¦line»[n] = 0; if (n) «yolla¦sendText»(«satir¦line»); n = 0; }
+    else if (c >= ' ' && n < 24) «satir¦line»[n++] = c;
+  }
+}
+:::
+
+:::warn
+«Kendi şifreni **uydurma**. Buradaki program yalnız fikri gösterir ve dakikalar içinde kırılır. Gerçek işte sınanmış kütüphane kullanılır.¦Do **not** invent your own cipher. This program only shows the idea and can be broken in minutes. Real work uses a tested library.»
+:::
+
+## «Peki karşıdaki kim?¦But who is on the other side?»
+«Şifreleme tek başına yetmez. Belki de en güzel şifreyle **hırsızla** konuşuyorsun! Bu yüzden sunucu bir kimlik kartı gösterir: **sertifika**. Kartı, senin önceden tanıdığın bir kurum imzalamıştır. İmza, ad ve tarih doğruysa konuşma başlar.¦Encryption alone is not enough. Maybe you are talking to the **thief**, with the best cipher in the world! So the server shows an identity card: the **certificate**. It was signed by somebody you already know. Only if signature, name and date are right does the talk begin.»
+
+:::svg
+<svg viewBox="0 0 760 172"><rect x="20" y="40" width="210" height="64" rx="8" fill="var(--on)" stroke="var(--live)" stroke-width="1.5"/><text x="125" y="69" text-anchor="middle" fill="var(--ink)" font-size="15" font-weight="600">«Kök sertifika¦Root certificate»</text><text x="125" y="88" text-anchor="middle" fill="var(--dim)" font-size="13">«kartın içinde durur¦lives in your board»</text><rect x="275" y="40" width="210" height="64" rx="8" fill="var(--side)" stroke="var(--dim)" stroke-width="1.5"/><text x="380" y="69" text-anchor="middle" fill="var(--ink)" font-size="15" font-weight="600">«Ara sertifika¦Intermediate»</text><text x="380" y="88" text-anchor="middle" fill="var(--dim)" font-size="13">«kök imzaladı¦signed by the root»</text><path d="M232 72 265 72" stroke="var(--dim)" stroke-width="2.5" fill="none" stroke-linejoin="round"/><path d="M271 72L262 76.5L262 67.5Z" fill="var(--dim)"/><rect x="530" y="40" width="210" height="64" rx="8" fill="var(--on)" stroke="var(--accent)" stroke-width="1.5"/><text x="635" y="69" text-anchor="middle" fill="var(--ink)" font-size="15" font-weight="600">«Sunucu sertifikası¦Server certificate»</text><text x="635" y="88" text-anchor="middle" fill="var(--dim)" font-size="13">«ara imzaladı¦signed by the intermediate»</text><path d="M487 72 520 72" stroke="var(--dim)" stroke-width="2.5" fill="none" stroke-linejoin="round"/><path d="M526 72L517 76.5L517 67.5Z" fill="var(--dim)"/><circle cx="33" cy="146" r="11" fill="none" stroke="var(--good)" stroke-width="2"/><path d="M28 146 32 151 39 141" stroke="var(--good)" stroke-width="2.5" fill="none" stroke-linejoin="round"/><text x="51" y="151" text-anchor="start" fill="var(--ink)" font-size="14">«imzalar tutuyor mu?¦do the signatures match?»</text><circle cx="288" cy="146" r="11" fill="none" stroke="var(--good)" stroke-width="2"/><path d="M283 146 287 151 294 141" stroke="var(--good)" stroke-width="2.5" fill="none" stroke-linejoin="round"/><text x="306" y="151" text-anchor="start" fill="var(--ink)" font-size="14">«ad doğru mu?¦is the name right?»</text><circle cx="543" cy="146" r="11" fill="none" stroke="var(--good)" stroke-width="2"/><path d="M538 146 542 151 549 141" stroke="var(--good)" stroke-width="2.5" fill="none" stroke-linejoin="round"/><text x="561" y="151" text-anchor="start" fill="var(--ink)" font-size="14">«tarih geçerli mi?¦is the date valid?»</text></svg>
+:::
+
+:::task
+«Programda `gizliA` sayısını deneyerek bul. `setup`'ın sonuna bir döngü yaz: `x`'i 1'den başlayarak artırsın, `usAl(G, x) == acikA` olunca dursun. Sonra `x`'i yazdır. Uno bunu ne kadar sürede buluyor? (Bir dakika kadar sürebilir.) Gerçek anahtarların neden çok daha uzun olduğunu şimdi anladın.¦Find `secretA` by trying. At the end of `setup`, write a loop that raises `x` from 1 and stops when `powMod(G, x) == publicA`. Then print `x`. How long does the Uno need? (It may take up to a minute.) Now you know why real keys are much longer.»
+:::
+
+## «Sık yapılan hatalar¦Common mistakes»
+| «Belirti¦What you see» | «Neden¦Reason» | «Çare¦Cure» |
+|---|
+| «Tarayıcıda açılan site karttan açılmıyor¦A site that opens in the browser does not open from the board» | «Tarayıcı yüzden çok kurumu tanır, kartında o kurum yok¦The browser knows more than a hundred authorities, your board does not know this one» | «Doğru kök sertifikayı ya da kök paketini ekle¦Add the right root certificate or the bundle of roots» |
+| «Aylarca çalıştı, bir sabah durdu¦It worked for months and stopped one morning» | «Karta sunucunun kendi sertifikası konmuş; sunucu onu yeniledi¦The board holds the certificate of the server itself, and the server has renewed it» | «Sunucunun değil, onu imzalayan kurumun sertifikasını koy¦Store the certificate of the authority that signed it, not that of the server» |
+| «Sayıyla bağlanınca (192.168.1.10) kimlik tutmuyor¦With a number (192.168.1.10) the identity does not match» | «Sertifika bir ada verilmiştir¦The certificate was issued for a name» | «Adla bağlan¦Connect by name» |
+| «İkinci güvenli bağlantı açılmıyor¦The second secure connection does not open» | «Her bağlantı büyük tamponlar ister, bellek bitti¦Every connection needs large buffers, the memory is used up» | «İşi biten bağlantıyı kapat, aynı anda bir tane tut¦Close a connection when it is done, keep one at a time» |
+| «Hata yalnız `setInsecure()` ile geçiyor¦The error only goes away with `setInsecure()`» | «Denetim kapatıldı, neden bulunmadı¦The check was switched off, the reason was not found» | «Hata metnini oku; işlevi üründe bırakma¦Read the error text; never leave that function in a product» |
+
+:::quiz «Örnekte `setInsecure()` var ve bağlantı çalışıyor. Ne kaybettin?¦An example uses `setInsecure()` and the connection works. What have you lost?»
+- [ ] «Hiçbir şey, veri hâlâ şifreli.¦Nothing, the data is still encrypted.» => «Şifreli ama kiminle? Araya giren biri kendi anahtarını verir, her şeyi okur ve sana belli etmez.¦Encrypted, but with whom? Somebody in the middle gives you his own key, reads everything, and you notice nothing.»
+- [x] «Kimlik denetimini; araya giren biri sunucunun yerine geçebilir.¦The identity check; somebody in the middle can pose as the server.» => «Doğru. Bu işlev yalnız masada deneme içindir.¦Right. This function is only for tests on your desk.»
+- [ ] «Yalnız hızı.¦Only speed.» => «Hatta biraz hızlanır; çünkü denetim atlanır. Kaybedilen güvenliktir.¦It even gets a bit faster, because the check is skipped. What you lose is security.»
+:::
+
+:::quiz «Sertifikayı denetlemek için kartın neden doğru saate ihtiyacı vardır?¦Why does the board need the right time to check a certificate?»
+- [ ] «Şifre saatten üretildiği için¦Because the key is made from the time» => «Anahtar rastgele sayılardan doğar, saatten değil.¦The key comes from random numbers, not from the clock.»
+- [x] «Sertifikanın başlangıç ve bitiş tarihi olduğu için¦Because a certificate has a first and a last day» => «Evet. Kart 1970'te olduğunu sanıyorsa her sertifika “henüz başlamamış” görünür.¦Yes. If the board believes it is 1970, every certificate looks “not valid yet”.»
+- [ ] «Sunucu saati sorduğu için¦Because the server asks for the time» => «Denetimi kart yapar; sunucu kartın saatini bilmez.¦The board does the check; the server does not know the clock of the board.»
+:::
+
+## «Kısaca¦In short»
+- «TLS üç şey yapar: gizler, değiştirileni yakalar, kimliği kanıtlar.¦TLS does three things: it hides, it detects changes, it proves identity.»
+- «Ortak anahtar herkesin önünde doğar ama yalnız iki uç onu bilir.¦The shared key is made in front of everybody, yet only the two ends know it.»
+- «Sertifika bir kimlik kartıdır: imza, ad ve tarih denetlenir.¦A certificate is an identity card: signature, name and date are checked.»
+- «Kimliği denetlemeyen şifreleme, hırsızla gizli konuşmaktır.¦Encryption without checking the identity is a secret talk with the thief.»
+- «Kendi şifreni uydurma, sınanmış kütüphane kullan.¦Do not invent a cipher, use a tested library.»
+
+:::deep «Anahtar anlaşması ve TLS 1.3 el sıkışması¦Key agreement and the TLS 1.3 handshake»
+:::math
+A = g^a mod p          B = g^b mod p
+«ortak = B^a = A^b = g^(a·b) mod p¦shared = B^a = A^b = g^(a·b) mod p»
+«dinleyen g, p, A, B'yi bilir; a'yı bulmak ayrık logaritma problemidir¦a listener knows g, p, A, B; finding a is the discrete logarithm problem»
+«örnekte p ≈ 2¹⁶: en çok 65 520 deneme.   TLS 1.3'te secp256r1 (zorunlu) ve X25519 (önerilen), ≈ 256 bit¦in the example p ≈ 2¹⁶: 65,520 trials at most.   TLS 1.3 uses secp256r1 (mandatory) and X25519 (recommended), ≈ 256 bits»
+:::
+
+| «Adım¦Step» | «Ne olur?¦What happens» |
+|---|
+| ClientHello → | «desteklenen yöntemler + geçici A¦supported methods + temporary A» |
+| ← ServerHello | «seçilen yöntem + geçici B; buradan sonrası şifreli¦chosen method + temporary B; everything after this is encrypted» |
+| ← Certificate, CertificateVerify | «kimlik kartı ve “kartın gizli anahtarı bende” kanıtı¦identity card, and the proof “I hold its private key”» |
+| ← Finished, → Finished | «bütün konuşmanın özeti: araya giren değiştiremez¦a digest of the whole talk: nobody can change it unnoticed» |
+
+:::svg
+<svg viewBox="0 0 760 244"><text x="20" y="24" fill="var(--ink)" font-size="15" font-weight="600">«Yeni bir bağlantıda ilk yanıta kadar (her kutu bir gidiş dönüş)¦From a new connection to the first answer (every box is one round trip)»</text><text x="92" y="71" text-anchor="end" fill="var(--ink)" font-size="14">HTTP</text><rect x="104" y="48" width="94" height="36" rx="3" fill="var(--line)" stroke="var(--line)" stroke-width="1.5"/><text x="151" y="71" text-anchor="middle" fill="var(--ink)" font-size="14" font-weight="600">«ad¦name»</text><rect x="202" y="48" width="94" height="36" rx="3" fill="var(--live)" stroke="var(--live)" stroke-width="1.5"/><text x="249" y="71" text-anchor="middle" fill="var(--accent-ink)" font-size="14" font-weight="600">TCP</text><rect x="300" y="48" width="94" height="36" rx="3" fill="var(--accent)" stroke="var(--accent)" stroke-width="1.5"/><text x="347" y="71" text-anchor="middle" fill="var(--accent-ink)" font-size="14" font-weight="600">HTTP</text><text x="406" y="71" fill="var(--ink)" font-size="14">«3 tur, 120 ms¦3 trips, 120 ms»</text><text x="92" y="127" text-anchor="end" fill="var(--ink)" font-size="14">TLS 1.2</text><rect x="104" y="104" width="94" height="36" rx="3" fill="var(--line)" stroke="var(--line)" stroke-width="1.5"/><text x="151" y="127" text-anchor="middle" fill="var(--ink)" font-size="14" font-weight="600">«ad¦name»</text><rect x="202" y="104" width="94" height="36" rx="3" fill="var(--live)" stroke="var(--live)" stroke-width="1.5"/><text x="249" y="127" text-anchor="middle" fill="var(--accent-ink)" font-size="14" font-weight="600">TCP</text><rect x="300" y="104" width="94" height="36" rx="3" fill="var(--good)" stroke="var(--good)" stroke-width="1.5"/><text x="347" y="127" text-anchor="middle" fill="var(--accent-ink)" font-size="14" font-weight="600">TLS</text><rect x="398" y="104" width="94" height="36" rx="3" fill="var(--good)" stroke="var(--good)" stroke-width="1.5"/><text x="445" y="127" text-anchor="middle" fill="var(--accent-ink)" font-size="14" font-weight="600">TLS</text><rect x="496" y="104" width="94" height="36" rx="3" fill="var(--accent)" stroke="var(--accent)" stroke-width="1.5"/><text x="543" y="127" text-anchor="middle" fill="var(--accent-ink)" font-size="14" font-weight="600">HTTP</text><text x="602" y="127" fill="var(--ink)" font-size="14">«5 tur, 200 ms¦5 trips, 200 ms»</text><text x="92" y="183" text-anchor="end" fill="var(--ink)" font-size="14">TLS 1.3</text><rect x="104" y="160" width="94" height="36" rx="3" fill="var(--line)" stroke="var(--line)" stroke-width="1.5"/><text x="151" y="183" text-anchor="middle" fill="var(--ink)" font-size="14" font-weight="600">«ad¦name»</text><rect x="202" y="160" width="94" height="36" rx="3" fill="var(--live)" stroke="var(--live)" stroke-width="1.5"/><text x="249" y="183" text-anchor="middle" fill="var(--accent-ink)" font-size="14" font-weight="600">TCP</text><rect x="300" y="160" width="94" height="36" rx="3" fill="var(--good)" stroke="var(--good)" stroke-width="1.5"/><text x="347" y="183" text-anchor="middle" fill="var(--accent-ink)" font-size="14" font-weight="600">TLS</text><rect x="398" y="160" width="94" height="36" rx="3" fill="var(--accent)" stroke="var(--accent)" stroke-width="1.5"/><text x="445" y="183" text-anchor="middle" fill="var(--accent-ink)" font-size="14" font-weight="600">HTTP</text><text x="504" y="183" fill="var(--ink)" font-size="14">«4 tur, 160 ms¦4 trips, 160 ms»</text><text x="104" y="232" fill="var(--dim)" font-size="13">«gidiş dönüş süresi örnekte 40 ms¦a round trip takes 40 ms in this example»</text></svg>
+:::
+
+- «TLS 1.3 el sıkışması **bir** gidiş dönüştür, TLS 1.2'ninki iki. RTT 40 ms ise fark 40 ms'dir; zayıf işlemcide buna açık anahtar hesaplarının süresi eklenir. Bu yüzden bağlantıyı açık tut ya da oturumu sürdür (*resumption*).¦A TLS 1.3 handshake takes **one** round trip, TLS 1.2 takes two. With an RTT of 40 ms the difference is 40 ms; a weak processor adds the time of the public-key calculations. So keep the connection open or resume the session.»
+- «Anahtarlar her oturumda yenidir (**ileri gizlilik**): sunucunun gizli anahtarı yarın çalınsa bile dünkü kayıt çözülemez. TLS 1.2'de bu, yalnız adında ECDHE ya da DHE geçen şifre takımlarında böyledir.¦The keys are new for every session (**forward secrecy**): even if the private key of the server is stolen tomorrow, yesterday's recording stays closed. In TLS 1.2 this holds only for cipher suites with ECDHE or DHE in their name.»
+- «Asıl veriyi hızlı simetrik şifre taşır ve her kayda bütünlük etiketi ekler; TLS 1.3'te zorunlu olan AES-128-GCM'dir. Etiketsiz şifre (buradaki XOR) **okunmasa da değiştirilebilir**: saldırgan bir biti çevirince açılan metinde de aynı bit döner.¦The data itself travels under a fast symmetric cipher that adds an integrity tag to every record; in TLS 1.3 AES-128-GCM is mandatory. A cipher without a tag (the XOR here) **can be changed without being read**: if the attacker flips a bit, the same bit flips in the decrypted text.»
+:::end
+
+:::deep «Etiket ve sayaç: değiştirilen ve yinelenen ileti¦Tag and counter: messages that are changed or repeated»
+«Okuyamamak, zarar verememek demek değildir. Yoldaki biri şifreli baytlardan birini değiştirirse ne olur? İletiyi kaydedip yarın yeniden yollarsa? Aşağıdaki program üç durumu gösterir. Şifre ve mühür burada da yalnız **öğretmek içindir**.¦Not being able to read does not mean not being able to do harm. What if somebody on the way changes one of the encrypted bytes? What if they record the message and send it again tomorrow? The program below shows three cases. The cipher and the seal are again **for teaching only**.»
+
+:::svg
+<svg viewBox="0 0 760 160"><text x="40" y="24" fill="var(--ink)" font-size="15" font-weight="600">«Bir TLS 1.2 kaydı (AES-GCM)¦One TLS 1.2 record (AES-GCM)»</text><rect x="40" y="40" width="90" height="44" rx="4" fill="var(--line)" stroke="var(--line)" stroke-width="1.5"/><text x="85" y="68" text-anchor="middle" fill="var(--ink)" font-size="14" font-weight="600">«başlık¦header»</text><text x="85" y="106" text-anchor="middle" fill="var(--dim)" font-size="13">5 B</text><rect x="140" y="40" width="100" height="44" rx="4" fill="var(--live)" stroke="var(--live)" stroke-width="1.5"/><text x="190" y="68" text-anchor="middle" fill="var(--accent-ink)" font-size="14" font-weight="600">«sayı¦number»</text><text x="190" y="106" text-anchor="middle" fill="var(--dim)" font-size="13">8 B</text><rect x="250" y="40" width="300" height="44" rx="4" fill="var(--accent)" stroke="var(--accent)" stroke-width="1.5"/><text x="400" y="68" text-anchor="middle" fill="var(--accent-ink)" font-size="14" font-weight="600">«şifreli veri¦encrypted data»</text><text x="400" y="106" text-anchor="middle" fill="var(--dim)" font-size="13">«veri kadar¦as long as the data»</text><rect x="560" y="40" width="150" height="44" rx="4" fill="var(--good)" stroke="var(--good)" stroke-width="1.5"/><text x="635" y="68" text-anchor="middle" fill="var(--accent-ink)" font-size="14" font-weight="600">«etiket¦tag»</text><text x="635" y="106" text-anchor="middle" fill="var(--dim)" font-size="13">16 B</text><text x="40" y="144" fill="var(--ink)" font-size="14">«etiket; başlığı, sayacı ve şifreli veriyi birlikte korur¦the tag protects the header, the counter and the encrypted data together»</text></svg>
+:::
+
+:::run
+const uint32_t «ANAHTAR¦KEY» = 0x5EC0DE42;             // «iki uç bilir, yoldaki bilmez¦both ends know it, nobody on the way does»
+struct «Kayit¦Record» { uint16_t «sayac¦counter»; byte «boy¦size»; byte «veri¦data»[16]; uint32_t «muhur¦seal»; };
+
+uint32_t «karistir¦mix»(uint32_t h, byte b) { h = (h ^ b) * 16777619UL; return h ^ (h >> 13); }   // «ÖĞRETMEK İÇİN¦FOR TEACHING ONLY»
+
+void «sifrele¦crypt»(«Kayit¦Record» &k) {                         // «XOR: ikinci kez çalışınca açar¦XOR: running it again decrypts»
+  uint32_t h = «ANAHTAR¦KEY» ^ k.«sayac¦counter»;                // «sayaç her kayda başka dizi verir¦the counter gives every record another sequence»
+  for (byte i = 0; i < k.«boy¦size»; i++) { h = «karistir¦mix»(h, i); k.«veri¦data»[i] ^= h >> 24; }
+}
+
+uint32_t «muhur¦seal»(const «Kayit¦Record» &k) {                 // «anahtar + sayaç + şifreli baytlar¦key + counter + encrypted bytes»
+  uint32_t h = «karistir¦mix»(«karistir¦mix»(~«ANAHTAR¦KEY», k.«sayac¦counter»), k.«sayac¦counter» >> 8);
+  for (byte i = 0; i < k.«boy¦size»; i++) h = «karistir¦mix»(h, k.«veri¦data»[i]);
+  return «karistir¦mix»(h, k.«boy¦size»);
+}
+
+uint16_t «son¦last» = 0;                                // «alıcının gördüğü son sayaç¦the last counter the receiver has seen»
+
+void «al¦receive»(const char *«olay¦event», «Kayit¦Record» k, bool «denetim¦check») {
+  Serial.print(«olay¦event»);
+  if («denetim¦check» && k.«sayac¦counter» <= «son¦last») { Serial.println("«REDDEDILDI: bu sayac gecti¦REFUSED: this counter is over»"); return; }
+  if («denetim¦check» && k.«muhur¦seal» != «muhur¦seal»(k)) { Serial.println("«REDDEDILDI: muhur tutmuyor¦REFUSED: the seal does not match»"); return; }
+  if («denetim¦check») «son¦last» = k.«sayac¦counter»;
+  «sifrele¦crypt»(k);
+  Serial.print("«kabul¦accepted»: "); Serial.write(k.«veri¦data», k.«boy¦size»); Serial.println();
+}
+
+void setup() {
+  Serial.begin(9600);
+  «Kayit¦Record» k = { 1, 7, "«ODE 100¦PAY 100»", 0 };
+  «sifrele¦crypt»(k);
+  k.«muhur¦seal» = «muhur¦seal»(k);
+
+  «Kayit¦Record» bozuk = k;
+  bozuk.«veri¦data»[4] ^= '1' ^ '9';                    // «saldırgan anahtarı bilmez, yalnız 4 numaralı baytı çevirir¦the attacker does not know the key, he only flips byte 4»
+  «al¦receive»("«denetimsiz alici, degistirilmis -> ¦receiver without a check, changed -> »", bozuk, false);
+  «al¦receive»("«muhurlu alici, degistirilmis    -> ¦receiver with a seal, changed    -> »", bozuk, true);
+  «al¦receive»("«muhurlu alici, gercek ileti     -> ¦receiver with a seal, genuine    -> »", k, true);
+  «al¦receive»("«ayni ileti ikinci kez           -> ¦the same message once more       -> »", k, true);
+}
+
+void loop() {}
+:::
+
+«Birinci satıra bak: saldırgan iletiyi okuyamadan 100'ü 900 yaptı. TLS'te her kaydın sonunda, anahtarı bilmeyenin üretemeyeceği 16 baytlık bir **etiket** vardır ve hesaba 64 bitlik bir kayıt sayacı da katılır; değişen, silinen, yinelenen ya da sırası bozulan kayıt fark edilir ve bağlantı kapatılır.¦Look at the first line: the attacker turned 100 into 900 without being able to read the message. In TLS every record ends with a **tag** of 16 bytes that nobody can make without the key, and a 64-bit record counter goes into the calculation; a record that is changed, deleted, repeated or out of order is noticed, and the connection is closed.»
+
+:::math
+«ek yük, kayıt başına:   TLS 1.2 AES-GCM: 5 + 8 + 16 = 29 B          TLS 1.3: 5 + 1 + 16 = 22 B¦overhead per record:   TLS 1.2 AES-GCM: 5 + 8 + 16 = 29 B          TLS 1.3: 5 + 1 + 16 = 22 B»
+«24 baytlık MQTT iletisi → 53 B          1000 baytlık ileti → 1029 B (%3)¦MQTT message of 24 bytes → 53 B          message of 1000 bytes → 1029 B (3 %)»
+:::
+:::end
+
+:::deep «Sertifika zinciri, zaman ve ESP32'deki tuzak¦Certificate chain, time, and the trap on the ESP32»
+«Kart zinciri aşağıdan yukarıya izler: sunucu sertifikasını ara kurum, onu kök imzalamıştır; kök, kartın içindedir. RFC 5280'e göre her halkada imza, geçerlilik süresi, iptal durumu ve veren adı denetlenir; sunucu sertifikasında ayrıca bağlanılan **ad** aranır.¦The board follows the chain upwards: the intermediate signed the server certificate, the root signed the intermediate, and the root is stored in the board. According to RFC 5280 the signature, the validity period, the revocation status and the issuer name are checked at every link; in the server certificate the **name** you connect to is looked up as well.»
+
+:::warn
+«**Arduino-ESP32 4.0.0 hazır kütüphanesi tarih denetimi kapalı derlenmiştir** (`CONFIG_MBEDTLS_HAVE_TIME_DATE` ayarlı değil). Yani imza ve ad denetlenir, ama **süresi dolmuş** sertifika kabul edilir. İptal listesine de bakılmaz: `NetworkClientSecure` böyle bir liste vermez. Tarih denetimi gerekiyorsa çekirdeği ESP-IDF bileşeni olarak bu seçenek açık derle ve bağlanmadan önce [saati kur](lesson:10-05-time).¦**The ready-made library of Arduino-ESP32 4.0.0 is compiled without the date check** (`CONFIG_MBEDTLS_HAVE_TIME_DATE` is not set). Signature and name are checked, but an **expired** certificate is accepted. Revocation is not checked either: `NetworkClientSecure` supplies no such list. If you need the date check, build the core as an ESP-IDF component with this option on, and [set the clock](lesson:10-05-time) before connecting.»
+:::
+
+| «Seçenek¦Option» | «Bedel¦Cost» | «Ne zaman?¦When?» |
+|---|
+| `setCACert` («tek kök¦one root») | «yaklaşık 1,3 KB Flash; kök değişirse cihaz kopar¦about 1.3 KB of Flash; if the root changes, the device is cut off» | «kendi sunucun, kendi kökün¦your own server with your own root» |
+| `useBuiltinCACertBundle` | «yaklaşık 70 KB Flash; 130'dan çok köke güvenir¦about 70 KB of Flash; trusts more than 130 roots» | «herkese açık sunucular¦public servers» |
+| `setPreSharedKey` | «sertifika yok; her cihaza ayrı anahtar gerekir¦no certificates; every device needs its own key» | «küçük kapalı sistem¦small closed system» |
+| `setCertificate` + `setPrivateKey` | «cihaz da kendini kanıtlar (mTLS)¦the device proves its identity too (mTLS)» | «bulutta çok cihaz¦many devices in a cloud» |
+
+```
+// ESP32 (Arduino-ESP32 4.0.0)
+#include <WiFi.h>
+#include <NetworkClientSecure.h>
+NetworkClientSecure «istemci¦client»;
+
+void setup() {
+  Serial.begin(115200);
+  WiFi.begin("network-name", "password");
+  while (WiFi.status() != WL_CONNECTED) delay(200);
+  «istemci¦client».useBuiltinCACertBundle();                 // «ya da setCACert(kök). setInsecure() asla¦or setCACert(root). Never setInsecure()»
+  «istemci¦client».setHandshakeTimeout(10);                  // «saniye¦seconds»
+  if (!«istemci¦client».connect("example.com", 443)) {
+    char e[80];
+    int «kod¦code» = «istemci¦client».lastError(e, sizeof e);       // «“bağlanamadı” yetmez: neden?¦“failed” is not enough: why?»
+    Serial.printf("TLS error %d: %s\n", «kod¦code», e);
+    return;
+  }
+  «istemci¦client».print("GET / HTTP/1.1\r\nHost: example.com\r\nConnection: close\r\n\r\n");
+  while («istemci¦client».connected() || «istemci¦client».available()) if («istemci¦client».available()) Serial.write(«istemci¦client».read());
+}
+
+void loop() { delay(1000); }
+```
+
+«Bu dersteki ESP32 programları Arduino-ESP32 4.0.0 için derlendi, ama gerçek kartta denenmedi.¦The ESP32 programs in this lesson were compiled for Arduino-ESP32 4.0.0, but not tried on a real board.»
+
+- «**Ömür planı:** cihaz 10 yıl çalışacaksa içindeki kökün süresi dolacak ya da güveni geri alınacaktır. Kökler [uzaktan güncelleme](lesson:10-07-ota) ile değişebilmelidir; güncelleme sunucusu için ikinci bir kök sakla.¦**Plan the lifetime:** if a device is to run for 10 years, its root will expire or lose its trust. Roots must be replaceable by [remote update](lesson:10-07-ota); keep a second root for the update server.»
+- «**Bellek:** bir TLS kaydı 16 KB'a kadar çıkabilir ve paket en büyük kaydı alacak biçimde ayarlıdır (`MBEDTLS_SSL_MAX_CONTENT_LEN` = 16384). Gelen ve giden yön için ayrı birer tampon vardır; yani her açık bağlantı en az 32 KB RAM ister. Aynı anda az bağlantı tut.¦**Memory:** a TLS record can be up to 16 KB, and the package is set to accept the largest one (`MBEDTLS_SSL_MAX_CONTENT_LEN` = 16384). There is one buffer for each direction, so every open connection needs at least 32 KB of RAM. Keep few connections open at once.»
+- «Bu paket TLS **1.2** konuşur; 1.3 derlenmemiştir. 1.2, doğru şifre takımlarıyla hâlâ güvenlidir; sunucu yalnız 1.3 kabul ediyorsa bağlantı kurulmaz.¦This package speaks TLS **1.2**; 1.3 is not compiled in. With proper cipher suites 1.2 is still sound; if a server accepts only 1.3, there is no connection.»
+:::end
+
+:::deep «Baştan sona örnek: kendi kurumun, kendi sunucun¦A full example: your own authority, your own server»
+«Evdeki MQTT aracının herkese açık bir sertifikaya gereksinimi yoktur. Kendi küçük kurumunu kurarsın: bir **kök** anahtar üretir, onunla sunucunun sertifikasını imzalar ve karta yalnız kökün **açık** sertifikasını koyarsın. OpenSSL ile altı komut:¦The MQTT broker in your home does not need a public certificate. You set up a small authority of your own: make a **root** key, sign the certificate of the server with it, and put only the **public** certificate of the root into the board. Six commands with OpenSSL:»
+
+```
+# 1-2 «kök: anahtarı ve 10 yıllık sertifikası¦root: its key and a certificate for 10 years»
+openssl ecparam -name prime256v1 -genkey -noout -out ca.key
+openssl req -x509 -new -key ca.key -days 3650 -subj "/CN=Home CA" -out ca.crt
+
+# 3-4 «sunucu: anahtarı ve imza isteği (ad önemlidir!)¦server: its key and a request for a signature (the name matters!)»
+openssl ecparam -name prime256v1 -genkey -noout -out server.key
+openssl req -new -key server.key -subj "/CN=broker.local" -addext "subjectAltName=DNS:broker.local" -out server.csr
+
+# 5 «kök, sunucuyu imzalar¦the root signs the server»
+openssl x509 -req -in server.csr -CA ca.crt -CAkey ca.key -days 365 -copy_extensions copy -out server.crt
+
+# 6 «denetle¦check»
+openssl verify -CAfile ca.crt server.crt          → server.crt: OK
+```
+
+«Bu komutlar OpenSSL 3.5.9 ile çalıştırıldı, sonra aynı sertifikayla bir deneme sunucusu açıldı. Ona bağlananların gördüğü:¦These commands were run with OpenSSL 3.5.9; then a test server with this certificate was started. What the clients saw:»
+
+| «Bağlanan ne yaptı?¦What the client did» | «Sonuç¦Result» |
+|---|
+| «kökü tanıyor, adı `broker.local`¦knows the root, name `broker.local`» | «`Verification: OK`; el sıkışma 849 + 305 bayt (TLS 1.2)¦`Verification: OK`; handshake 849 + 305 bytes (TLS 1.2)» |
+| «kökü tanıyor, başka ad bekliyor¦knows the root, expects another name» | `hostname mismatch` |
+| «kökü tanımıyor¦does not know the root» | `unable to verify the first certificate` |
+| «herkese açık `example.com` (karşılaştırma)¦public `example.com` (for comparison)» | «el sıkışma 4136 + 296 bayt; zincir daha uzun¦handshake 4136 + 296 bytes; the chain is longer» |
+
+«Kartta yalnız `ca.crt` durur:¦Only `ca.crt` goes into the board:»
+
+```
+// ESP32 (Arduino-ESP32 4.0.0)
+#include <mqtt_client.h>
+const char «KOK¦ROOT»[] = "-----BEGIN CERTIFICATE-----\n"
+                   "...\n"                       // «ca.crt'nin satırları¦the lines of ca.crt»
+                   "-----END CERTIFICATE-----\n";
+
+esp_mqtt_client_handle_t «baslat¦startClient»() {
+  esp_mqtt_client_config_t «ayar¦config» = {};
+  «ayar¦config».broker.address.uri = "mqtts://broker.local:8883";   // «sertifikadaki adla aynı¦the same name as in the certificate»
+  «ayar¦config».broker.verification.certificate = «KOK¦ROOT»;              // «bu satır yoksa bağlantı kurulmaz: denetimsiz bağlanmak bu pakette kapalıdır¦without this line there is no connection: this package refuses to connect unchecked»
+  «ayar¦config».credentials.username = "board1";
+  «ayar¦config».credentials.authentication.password = "secret";
+  return esp_mqtt_client_init(&«ayar¦config»);
+}
+```
+
+- «**`ca.key` en değerli dosyadır:** onu alan, evindeki her cihazı kandıracak sertifika üretir. Sunucuda bile durmasın; çevrimdışı bir bellekte sakla.¦**`ca.key` is the most valuable file:** whoever has it can make certificates that fool every device in your home. Do not keep it on the server; store it on a memory stick that is offline.»
+- «**Yenileme kolaydır:** sunucu sertifikası bir yılda dolar, 5. adımı yinelersin; kartlarda hiçbir şey değişmez, çünkü kök aynıdır. Yukarıdaki tuzağı unutma: hazır pakette kart, dolan sertifikayı kendisi fark etmez.¦**Renewing is easy:** the server certificate expires after a year and you repeat step 5; nothing changes in the boards, because the root is the same. Remember the trap above: with the ready-made package the board itself does not notice an expired certificate.»
+:::end
+
+:::deep «Alıştırmalar ve yanıtları¦Exercises and answers»
+«**Orta.** Bir kart 15 dakikada bir yeni bir TLS 1.2 bağlantısı açıyor (kendi sunucun, 1154 baytlık el sıkışma) ve 24 baytlık bir MQTT iletisi yolluyor. TLS'in payı günde kaç bayttır? Bağlantı bütün gün açık kalsaydı?¦**Medium.** A board opens a new TLS 1.2 connection every 15 minutes (your own server, handshake of 1154 bytes) and sends an MQTT message of 24 bytes. How many bytes per day does TLS add? And if the connection stayed open all day?»
+
+:::math
+«96 · (1154 + 29) = 113 568 B ≈ 114 KB¦96 · (1154 + 29) = 113,568 B ≈ 114 KB»
+«açık bağlantı:   1154 + 96 · 29 = 3938 B ≈ 4 KB¦open connection:   1154 + 96 · 29 = 3938 B ≈ 4 KB»
+:::
+
+«Yanıt: el sıkışma, verinin kendisinden 48 kat büyüktür. Ama açık bağlantı da bedava değildir: canlı tutma iletileri ve uyuyamayan bir telsiz ister. Prizdeki kart açık tutar, pilli kart uyur ve seyrek bağlanır.¦Answer: the handshake is 48 times larger than the message itself. But an open connection is not free either: it needs keep-alive messages and a radio that cannot sleep. A board on mains power keeps it open, a battery board sleeps and connects seldom.»
+
+«**Zor.** Yukarıdaki görevdeki aramayı hızlandır: her denemede üssü baştan hesaplama, bir önceki sonucu yalnız `G` ile çarp. Sonra ölçülen süreden, 2³² ve 2⁶⁴ olasılığın ne kadar süreceğini hesapla.¦**Hard.** Speed up the search from the task above: do not calculate the whole power for each trial, just multiply the previous result by `G`. Then use the measured time to work out how long 2³² and 2⁶⁴ possibilities would take.»
+
+:::run
+const unsigned long P = 65521, G = 17;
+
+void setup() {
+  Serial.begin(9600);
+  randomSeed(analogRead(A0) + micros());
+  Serial.println("«hesaplaniyor ...¦working ...»");
+  unsigned long «gizli¦secret» = random(2, P - 1), «acik¦publicNo» = 1;
+  for (unsigned long i = 0; i < «gizli¦secret»; i++) «acik¦publicNo» = «acik¦publicNo» * G % P;
+  Serial.print("«acik sayi¦public number» "); Serial.println(«acik¦publicNo»);
+
+  unsigned long basla = micros(), x = 0, «deger¦value» = 1;
+  do { «deger¦value» = «deger¦value» * G % P; x++; } while («deger¦value» != «acik¦publicNo»);   // «her adımda tek çarpma¦one multiplication per step»
+  unsigned long «sure¦duration» = micros() - basla;
+
+  Serial.print("«gizli¦secret» "); Serial.print(«gizli¦secret»);
+  Serial.print("  «bulunan¦found» "); Serial.print(x);
+  Serial.print("  "); Serial.print(«sure¦duration» / 1000); Serial.println(" ms");
+  float «bir¦each» = (float)«sure¦duration» / x;                   // «bir adım, mikrosaniye¦one step, microseconds»
+  Serial.print("«adim basina¦per step» "); Serial.print(«bir¦each»); Serial.println(" us");
+  Serial.print("2^32: "); Serial.print(«bir¦each» * 4294967296.0 / 3.6e9, 0); Serial.println(" «saat¦hours»");
+  Serial.print("2^64: "); Serial.print(«bir¦each» * 1.8446744e19 / 3.156e13 / 1e6, 1); Serial.println(" «milyon yil¦million years»");
+}
+
+void loop() {}
+:::
+
+«Yanıt: 16 bitlik sayı en çok birkaç saniye dayanır; her ek bit süreyi **ikiye katlar**. Saniyede bir milyar adım atan bir bilgisayar (varsayım) 2⁶⁴ olasılığı 585 yılda dener; bin tanesi birlikte yedi ayda. Yani 2⁶⁴ bile yetmez. Üstelik gerçek saldırılar tek tek denemekten daha akıllıdır: X25519'un 256 bitlik anahtarı bu yüzden yaklaşık 128 bitlik bir güvenlik sağlar.¦Answer: the 16-bit number holds out for a few seconds at most; every further bit **doubles** the time. A computer that takes a billion steps per second (assumed) tries 2⁶⁴ possibilities in 585 years; a thousand of them together need seven months. So even 2⁶⁴ is not enough. And real attacks are smarter than trying one by one: that is why the 256-bit key of X25519 gives a security of about 128 bits.»
+:::end
+
+:::sources
+- IETF, *RFC 8446 TLS 1.3*, «bölüm 1.2, 2 (şekil 1), 4.4, 5.2 ve 9.1¦sections 1.2, 2 (figure 1), 4.4, 5.2 and 9.1» <https://www.rfc-editor.org/rfc/rfc8446>
+- IETF, *RFC 5246 TLS 1.2*, «bölüm 7.3 (el sıkışma)¦section 7.3 (handshake)» <https://www.rfc-editor.org/rfc/rfc5246>
+- IETF, *RFC 5280 X.509 Certificate and CRL Profile*, «bölüm 4.1.2.5 ve 6.1.3¦sections 4.1.2.5 and 6.1.3» <https://www.rfc-editor.org/rfc/rfc5280>
+- Espressif, *arduino-esp32 4.0.0*, libraries/NetworkClientSecure/README.md, src/ssl_client.cpp <https://github.com/espressif/arduino-esp32/blob/master/libraries/NetworkClientSecure/README.md>
+- Espressif, *ESP-IDF Programming Guide*, "ESP x509 Certificate Bundle" <https://docs.espressif.com/projects/esp-idf/en/stable/esp32/api-reference/protocols/esp_crt_bundle.html>
+- Espressif, *esp32-libs 4.0.0*, sdkconfig («paketin derleme ayarları¦build settings of the package») <https://github.com/espressif/esp32-arduino-lib-builder>
+- IETF, *RFC 5288 AES Galois Counter Mode Cipher Suites for TLS*, «bölüm 3¦section 3» <https://www.rfc-editor.org/rfc/rfc5288>
+- IETF, *RFC 7748 Elliptic Curves for Security*, «bölüm 1 ve 4.1¦sections 1 and 4.1» <https://www.rfc-editor.org/rfc/rfc7748>
+- OpenSSL, *openssl-x509 (3.5)*, "Micro-CA Options" <https://docs.openssl.org/3.5/man1/openssl-x509/>
+- Espressif, *ESP-IDF Programming Guide*, "ESP-TLS" («denetim seçeneği verilmezse bağlantı hatayla biter¦without a verification option the connection ends with an error») <https://docs.espressif.com/projects/esp-idf/en/stable/esp32/api-reference/protocols/esp_tls.html>
+- Espressif, *esp-mqtt*, mqtt_client.h («alan adları¦names of the fields») <https://github.com/espressif/esp-mqtt/blob/master/include/mqtt_client.h>
+:::

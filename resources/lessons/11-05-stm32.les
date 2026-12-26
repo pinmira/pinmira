@@ -1,0 +1,259 @@
+track: families
+title: «STM32 ailesi ve ST-Link¦The STM32 family and the ST-Link»
+goal: «STM32 adlarını okur, ST-Link'in dört telini bağlar ve çipin içine iki telle nasıl bakıldığını anlatırsın.¦You can read STM32 names, connect the four wires of an ST-Link and explain how two wires let you look into the chip.»
+minutes: 15
+words: ST-Link = «Bilgisayarın USB'si ile STM32'nin iki tellik hattı arasındaki çevirmen¦The translator between USB on the computer and the two-wire line of an STM32»; SWD = «Çipi programlamaya ve içine bakmaya yarayan iki telli hat¦A two-wire line for programming a chip and looking inside it»; «Durma noktası¦Breakpoint» = «Programın “burada dur” diye işaretlenen satırı¦A line of the program marked “stop here”»
+---
+«Bir hırdavatçıda her boydan vida vardır: işine tam uyanı seçersin. STM32 de çipler arasında böyledir: az bacaklı, çok bacaklı, az bellekli, çok bellekli onlarca boy. Hepsi Arm çekirdeği kullanır; birini öğrenince ötekine geçmek kolaydır.¦A hardware shop has screws of every size, and you take the one that fits. STM32 is like that among chips: dozens of sizes with more or fewer legs and more or less memory. All use an Arm core, so once you know one, the next is easy.»
+
+:::svg
+<svg viewBox="0 0 760 176"><g font-size="32" font-weight="600" font-family="Consolas, monospace"><text x="180" y="50" fill="var(--ink)">STM32</text><text x="282" y="50" fill="var(--accent)">F</text><text x="314" y="50" fill="var(--good)">103</text><text x="382" y="50" fill="var(--live)">C</text><text x="414" y="50" fill="var(--bad)">8</text><text x="446" y="50" fill="var(--dim)">T6</text></g><g fill="none" stroke-width="2"><path d="M291 60V94H250" stroke="var(--accent)"/><path d="M340 60V134H250" stroke="var(--good)"/><path d="M391 60V152H500" stroke="var(--live)"/><path d="M423 60V118H500" stroke="var(--bad)"/><path d="M463 60V84H500" stroke="var(--dim)"/></g><g font-size="15" fill="var(--ink)"><text x="242" y="99" text-anchor="end">«genel amaçlı¦general purpose»</text><text x="242" y="139" text-anchor="end">«alt aile¦sub-family»</text><text x="508" y="157">«48 bacak¦48 pins»</text><text x="508" y="123">64 KB Flash</text><text x="508" y="89">«kılıf ve sıcaklık¦package, temperature»</text></g></svg>
+:::
+
+## «ST-Link: çalışan çipe bakan doktor¦ST-Link: a doctor for a running chip»
+«Uno'da program USB'den gelir ve sen yalnız çipin **yazdıklarını** görürsün. ST-Link ise çipin **içine** bakar: programı istediğin satırda durdurur, değişkenleri okur, sonra devam ettirir. Doktorun, hasta uyanıkken kalbini dinlemesi gibi.¦On an Uno the program arrives over USB and you see only what the chip **prints**. An ST-Link looks **inside** the chip: it stops the program at any line, reads the variables and lets it go on. Like a doctor who listens to the heart while the patient is awake.»
+
+:::svg
+<svg viewBox="0 0 760 232"><rect x="20" y="66" width="130" height="90" rx="9" fill="var(--side)" stroke="var(--line)"/><rect x="230" y="46" width="130" height="150" rx="9" fill="var(--on)" stroke="var(--accent)" stroke-width="2"/><rect x="580" y="46" width="160" height="150" rx="9" fill="var(--side)" stroke="var(--good)" stroke-width="2"/><g font-size="15" fill="var(--ink)" text-anchor="middle"><text x="85" y="116">«Bilgisayar¦Computer»</text><text x="295" y="126" font-weight="600">ST-Link</text><text x="660" y="126">«STM32 kartı¦STM32 board»</text></g><path d="M152 111H222M216 105l7 6-7 6" stroke="var(--dim)" stroke-width="2.5" fill="none"/><text x="187" y="99" text-anchor="middle" font-size="13" fill="var(--dim)">USB</text><g stroke-width="3" fill="none"><path d="M362 72H578" stroke="var(--bad)"/><path d="M362 108H578" stroke="var(--live)"/><path d="M362 144H578" stroke="var(--good)"/><path d="M362 180H578" stroke="var(--dim)"/></g><g font-size="13" fill="var(--ink)" text-anchor="middle"><text x="470" y="64">«3,3 V (ölçmek için)¦3.3 V (to measure)»</text><text x="470" y="100">«SWCLK: saat¦SWCLK: clock»</text><text x="470" y="136">«SWDIO: veri, iki yönlü¦SWDIO: data, both ways»</text><text x="470" y="172">«GND: ortak sıfır¦GND: common zero»</text></g></svg>
+:::
+
+- «**GND olmadan olmaz.** Gerilim iki nokta arasındaki farktır; ortak sıfır yoksa çip ne “1” ne “0” görebilir.¦**Never without GND.** A voltage is a difference between two points; without a common zero the chip sees neither “1” nor “0”.»
+- «**3,3 V ucu** ST-Link'in kartın gerilimini bilmesi içindir. Kartı çoğu zaman kendi USB'sinden besle; iki kaynağı birbirine bağlama. Dikkat: USB bellek gibi görünen bazı küçük kopyalarda bu uç 3,3 V **verebilir**. O zaman kart USB'den besleniyorsa bu teli takma.¦**The 3.3 V wire** tells the ST-Link the voltage of the board. Usually power the board from its own USB, and never tie two supplies together. Careful: on some small copies that look like a USB stick this pin may **give** 3.3 V. Then leave this wire off while the board is powered from USB.»
+
+## «İki telde ne konuşulur?¦What is said on the two wires?»
+«ST-Link'in çipe sorduğu ilk soru “Kimsin?”dir. Soru 8 bittir. Aşağıdaki program bu konuşmayı Uno'nun içinde canlandırır: önce soruyu kurar, sonra çipin rolünü oynayan bölüm soruyu denetler ve kimliğini söyler. D13, SWDIO telinin o anki düzeyidir.¦The first thing an ST-Link asks a chip is “Who are you?”. The question is 8 bits long. The program below acts out this talk inside the Uno: it builds the question; then the part that plays the chip checks it and gives its identity. D13 shows the level of the SWDIO wire.»
+
+:::run
+const unsigned long CHIP_ID = 0x1BA01477;       // «STM32F103'ün SW-DP kimliği¦SW-DP identity of an STM32F103»
+const int DATA = 13;
+const int BIT_MS = 60;                          // «gerçekte 1 µs'den kısa¦less than 1 µs in reality»
+
+void wire(bool level) {                         // «bir bit = bir saat darbesi¦one bit = one clock pulse»
+  digitalWrite(DATA, level);
+  Serial.print(level ? '1' : '0');
+  delay(BIT_MS);
+}
+
+// «İstek: başla, DP/AP, oku/yaz, 2 adres biti, eşlik, dur, bırak¦Request: start, DP/AP, read/write, 2 address bits, parity, stop, park»
+byte request(bool ap, bool read, byte address) {
+  bool a2 = address & 4, a3 = address & 8;
+  bool parity = (ap + read + a2 + a3) % 2;      // «1'lerin sayısını çift yapar¦makes the number of ones even»
+  return 1 | ap << 1 | read << 2 | a2 << 3 | a3 << 4 | parity << 5 | 0 << 6 | 1 << 7;
+}
+
+bool chipAccepts(byte r) {                      // «çip eşliği kendisi yeniden hesaplar¦the chip computes the parity itself»
+  byte ones = 0;
+  for (byte i = 1; i <= 5; i++) ones += r >> i & 1;
+  return (r & 1) && (r & 0x80) && !(r & 0x40) && ones % 2 == 0;
+}
+
+void setup() {
+  Serial.begin(115200);
+  pinMode(DATA, OUTPUT);
+
+  byte r = request(false, true, 0);             // «DP'nin 0 adresini oku: “Kimsin?”¦read DP address 0: “Who are you?”»
+  Serial.print(F("«Soru   ¦Request» 0x"));
+  Serial.print(r, HEX);
+  Serial.print(F(": "));
+  for (byte i = 0; i < 8; i++) wire(r >> i & 1);  // «en küçük bit önce¦lowest bit first»
+  Serial.println();
+
+  if (!chipAccepts(r)) {
+    Serial.println(F("«Yanit yok: cip soruyu bozuk buldu.¦No answer: the chip found the request damaged.»"));
+    return;
+  }
+  Serial.print(F("«Yanit   ¦Answer  »OK  : "));
+  wire(1); wire(0); wire(0);                    // OK = 1, 0, 0
+  Serial.print(F("\n«Kimlik      ¦Identity    »: "));
+  unsigned long id = 0;
+  for (byte i = 0; i < 32; i++) {
+    bool level = CHIP_ID >> i & 1;
+    wire(level);
+    id |= (unsigned long)level << i;            // «ST-Link bitleri geri toplar¦the ST-Link puts the bits together»
+  }
+  Serial.print(F(" = 0x"));
+  Serial.println(id, HEX);
+}
+
+void loop() {}
+:::
+
+:::task
+«Soruyu yolda boz: `byte r = request(false, true, 0);` satırının altına `r ^= 4;` ekle (bir bit ters döner). Çip ne yapıyor? `r ^= 12;` (iki bit) yazınca ne oluyor? Eşlik bitinin neyi yakalayıp neyi kaçırdığını bir cümleyle yaz.¦Damage the request on its way: add `r ^= 4;` below `byte r = request(false, true, 0);` (one bit flips). What does the chip do? And with `r ^= 12;` (two bits)? Say in one sentence what a parity bit catches and what it misses.»
+:::
+
+## «Sık yapılan hatalar¦Common mistakes»
+| «Belirti¦What you see» | «Neden¦Reason» | «Çare¦Cure» |
+|---|
+| «Yükleme “tamam” diyor ama program çalışmıyor¦The upload says “done”, but the program does not run» | «BOOT0 köprüsü 1'de kalmış; kart hep yükleyiciden açılıyor¦The BOOT0 jumper is still at 1, so the board always starts the loader» | «BOOT0'ı 0'a al, reset'e bas¦Put BOOT0 to 0 and press reset» |
+| «LED'e 1 yazınca sönüyor, 0 yazınca yanıyor¦Writing 1 switches the LED off, 0 switches it on» | «LED, 3,3 V ile pin arasında bağlı¦The LED sits between 3.3 V and the pin» | «Hata değil: 0 = yanar¦Not a fault: 0 = on» |
+| «5 V'luk algılayıcıdan sonra bir giriş hep aynı değeri veriyor¦After a 5 V sensor, one input always gives the same value» | «O bacak 5 V'a dayanmıyor¦That pin does not stand 5 V» | «Gerilimi bölücüyle 3,3 V'a indir¦Bring the voltage down to 3.3 V with a divider» |
+| «Program bir kez yüklendi, sonra ST-Link çipi bulamıyor¦One upload worked, then the ST-Link cannot find the chip» | «Program SWDIO ya da SWCLK bacağını başka işe verdi¦The program uses SWDIO or SWCLK for something else» | «Reset'e basılı tutarken bağlan, düzeltilmiş programı yükle¦Connect while holding reset and upload a corrected program» |
+
+:::quiz «ST-Link çipi bulamıyor. İlk denetlenecek şey hangisi?¦The ST-Link does not find the chip. What do you check first?»
+- [ ] «Programdaki hata¦A bug in the program» => «Kimlik sorusu programdan bağımsız yanıtlanır; boş çip bile yanıt verir.¦The identity is answered without the program; even an empty chip answers.»
+- [x] «GND, SWDIO ve SWCLK telleri ile kartın elektriği¦The GND, SWDIO and SWCLK wires and the power of the board» => «Evet. Dört telden biri eksik ya da yer değiştirmişse hat susar.¦Yes. If one of the four wires is missing or swapped, the line is silent.»
+- [ ] «Seri port hızı¦The speed of the serial port» => «SWD'de baud ayarı yoktur; saati ST-Link verir.¦SWD has no baud rate; the ST-Link gives the clock.»
+:::
+
+:::quiz «Program bir kez yüklendi; ama artık ST-Link bağlanamıyor. En olası neden?¦The program was uploaded once, but now the ST-Link cannot connect. The most likely reason?»
+- [x] «Program SWDIO ya da SWCLK pinini sıradan çıkış yaptı ya da çipi uyuttu.¦The program made SWDIO or SWCLK an ordinary output or put the chip to sleep.» => «Doğru. Çare: reset basılıyken bağlanmak; o anda program henüz çalışmaz.¦Right. The cure is to connect while reset is held; at that moment the program has not started.»
+- [ ] «Çipin yazma ömrü bitti.¦The chip has worn out.» => «Flash bir yüklemeyle bitmez; binlerce kez yazılabilir.¦One upload does not wear out the Flash; it can be written thousands of times.»
+- [ ] «ST-Link bir çiple yalnız bir kez konuşur.¦An ST-Link talks to a chip only once.» => «Böyle bir sınır yoktur.¦There is no such limit.»
+:::
+
+## «Uygulamada dene¦Try it in the app»
+«ST-Link'i bağlayınca uygulamada **Hata ayıklama → Kartta başlat** çalışır. Yükleme yöntemi olarak kart ayarlarından “OpenOCD STLink (SWD)” seçilirse başka program kurmak gerekmez.¦With an ST-Link connected, **Debug → Start on the board** works in the app. When “OpenOCD STLink (SWD)” is chosen as the upload method in the board options, no other program has to be installed.»
+
+- «**Çevre birimleri**ni aç, `GPIOC` yaz, `ODR` satırına bak: Blue Pill'in ışığı 13. bittir. Program her durduğunda değişen yazmaç boyanır.¦Open **Peripherals**, type `GPIOC` and look at the line `ODR`: the lamp of the Blue Pill is bit 13. A register that has changed is marked at every stop.»
+- «**Değişince dur**'a bir değişken adı yaz: aşağıda anlatılan izleme birimi (DWT) programı tam o anda durdurur.¦Enter a variable at **Stop when changed**: the watch unit (DWT) described below stops the program at that very moment.»
+
+«Bu adımlar bir ST-Link V2 ve Blue Pill ile denendi.¦These steps were tried with an ST-Link V2 and a Blue Pill.»
+
+## «Kısaca¦In short»
+- «STM32 bir çip değil, aynı düşüncenin onlarca boyudur; adı boyunu söyler.¦STM32 is not one chip but dozens of sizes of one idea; the name tells the size.»
+- «Dört tel yeter: SWDIO, SWCLK, GND ve 3,3 V'u gösteren uç.¦Four wires are enough: SWDIO, SWCLK, GND and the one that shows 3.3 V.»
+- «ST-Link çipi durdurur, içini okur ve devam ettirir.¦An ST-Link stops the chip, looks inside and lets it go on.»
+- «Kart 3,3 V'ludur; 5 V'u her bacak kaldırmaz.¦The board runs on 3.3 V; not every pin stands 5 V.»
+
+:::deep «SWD paketi, durma noktası ve saatin durması¦The SWD packet, breakpoints and stopped clocks»
+:::svg
+<svg viewBox="0 0 760 186"><g stroke="var(--line)"><rect x="20" y="50" width="240" height="46" fill="var(--on)"/><rect x="260" y="50" width="30" height="46" fill="none"/><rect x="290" y="50" width="96" height="46" fill="var(--side)"/><rect x="386" y="50" width="300" height="46" fill="var(--side)"/><rect x="686" y="50" width="54" height="46" fill="none"/></g><g stroke="var(--line)"><path d="M50 50V96"/><path d="M80 50V96"/><path d="M110 50V96"/><path d="M140 50V96"/><path d="M170 50V96"/><path d="M200 50V96"/><path d="M230 50V96"/><path d="M322 50V96"/><path d="M354 50V96"/><path d="M656 50V96"/></g><g font-size="16" fill="var(--ink)" text-anchor="middle" font-family="Consolas, monospace"><text x="35" y="79">1</text><text x="65" y="79">0</text><text x="95" y="79">1</text><text x="125" y="79">0</text><text x="155" y="79">0</text><text x="185" y="79">1</text><text x="215" y="79">0</text><text x="245" y="79">1</text><text x="306" y="79">1</text><text x="338" y="79">0</text><text x="370" y="79">0</text><text x="521" y="79">«32 bit veri¦32 data bits»</text><text x="671" y="79">P</text></g><g font-size="12" fill="var(--dim)" text-anchor="middle"><text x="35" y="114">«başla¦start»</text><text x="65" y="132">AP/DP</text><text x="95" y="114">«oku¦read»</text><text x="140" y="132">A2 A3</text><text x="185" y="114">«eşlik¦parity»</text><text x="215" y="132">«dur¦stop»</text><text x="245" y="114">«bırak¦park»</text><text x="275" y="132">«dönüş¦turn»</text><text x="713" y="114">«dönüş¦turn»</text><text x="671" y="132">«eşlik¦parity»</text></g><g font-size="14" text-anchor="middle"><text x="140" y="36" fill="var(--accent)">«ST-Link sürer: 0xA5¦driven by ST-Link: 0xA5»</text><text x="490" y="36" fill="var(--good)">«çip sürer: onay ve veri¦driven by the chip: ACK and data»</text><text x="380" y="168" fill="var(--dim)">«“Dönüş” darbesinde teli kimse sürmez; yön değişir.¦In the “turn” clock nobody drives the wire; the direction changes.»</text></g></svg>
+:::
+
+«Bir okuma 8 + 1 + 3 + 33 + 1 = **46 darbe** sürer. ST-Link/V2'nin varsayılan 1,8 MHz saatinde:¦One read takes 8 + 1 + 3 + 33 + 1 = **46 clocks**. At the default 1.8 MHz of an ST-LINK/V2:»
+
+:::math
+t = 46 / «1,8¦1.8» MHz ≈ «25,6¦25.6» µs      «32 bit veri için¦for 32 bits of data» ≈ 156 KB/s («üst sınır¦upper limit»)
+:::
+
+- «**Çip durmadan bellek okunabilir.** Erişim, çekirdeğin değil AHB veri yolunun üzerinden gider. Canlı değişken izleme böyle çalışır; bedeli, arada bir veri yolu çevrimi çalmasıdır.¦**Memory can be read while the chip runs.** The access goes over the AHB bus, not through the core. That is how live variables work; the price is a stolen bus cycle now and then.»
+- «**Donanım durma noktası sınırlıdır.** STM32F103'te FPB biriminin 6 komut karşılaştırıcısı vardır; Flash'taki yedinci durma noktası kabul edilmez. RAM'deki kodda ve veri değişiminde (DWT) ayrı sayılar geçerlidir.¦**Hardware breakpoints are few.** The FPB unit of the STM32F103 has 6 instruction comparators; a seventh breakpoint in Flash is refused. Code in RAM and changes of data (DWT) have limits of their own.»
+- «**Durunca ne durur?** Çekirdek durur, ama zamanlayıcılar ve bekçi köpeği sen DBGMCU yazmacında istemedikçe sayar. (OpenOCD'nin F1 ayar dosyası bekçi köpeklerini senin yerine durdurur, zamanlayıcıları durdurmaz.) Motor süren bir programda durma noktası, PWM'i son değerinde bırakabilir. STM32 tümleyen çıkışlı zamanlayıcıda `DBG_TIMx_STOP` ayarlanırsa çıkışlar güvenlik için kapatılır.¦**What stops at a stop?** The core does, but timers and watchdogs go on unless you ask otherwise in the DBGMCU register. (The F1 configuration file of OpenOCD stops the watchdogs for you, but not the timers.) In a program that drives a motor, a breakpoint can leave the PWM at its last value. With `DBG_TIMx_STOP` set, timers with complementary outputs switch their outputs off for safety.»
+- «**Bir hata sonrası sıra.** Uzun yüksek düzeyle (50'den çok darbe) hat sıfırlanır, en az iki düşük darbe verilir ve **ilk** iş kimlik okunur; başka bir istek FAULT alır.¦**Order after an error.** A long high level (more than 50 clocks) resets the line, at least two low clocks follow, and the **first** thing must be reading the identity; any other request gets FAULT.»
+:::end
+
+:::deep «ST-Link yoksa: BOOT0 ve çipin kendi yükleyicisi; yazmaçla pin sürmek¦Without an ST-Link: BOOT0 and the loader in the chip; pins by register»
+«Her STM32'nin sistem belleğinde ST'nin yazdığı, silinmeyen bir yükleyici vardır. STM32F103'te BOOT0 = 1 ve BOOT1 = 0 iken reset verilirse o çalışır ve seri porttan 0x7F baytını bekler; **çift eşlik** (8E1) ister ve 0x79 ile onaylar. Yani 3,3 V'luk bir USB-seri çeviriciyle de program yüklenir.¦Every STM32 has a loader by ST in its system memory that cannot be erased. On the STM32F103 a reset with BOOT0 = 1 and BOOT1 = 0 starts it, and it waits for the byte 0x7F on the serial port; it wants **even parity** (8E1) and answers 0x79. So a 3.3 V USB-to-serial converter can upload a program as well.»
+
+| BOOT1 | BOOT0 | «Açılış¦Start from» |
+|---|
+| x | 0 | «Flash: senin programın¦Flash: your program» |
+| 0 | 1 | «Sistem belleği: ST'nin yükleyicisi¦System memory: the loader of ST» |
+| 1 | 1 | RAM |
+
+:::warn
+«Okuma koruması açık bir çipte korumayı kaldıran komut (0x92) önce **bütün Flash'ı siler**. Koruma, kopyalamayı zorlaştırmak içindir; ST de hiçbir ürününün her saldırıya dayanacağını garanti etmez.¦On a chip with read protection, the command that removes it (0x92) first **erases the whole Flash**. The protection makes copying harder; ST itself does not promise that any product resists every attack.»
+:::
+
+«`digitalWrite` STM32'de de çalışır. Yazmaçla sürerken `BSRR` kullanılır: alt 16 bit pini 1, üst 16 bit pini 0 yapar. Tek yazma olduğu için araya kesme giremez; Uno'daki `PORTB |= …` çok bitli olduğunda böyle değildir. Bu kod STM32F103C8 için derlendi, kartta denenmedi:¦`digitalWrite` works on an STM32 too. By register one uses `BSRR`: its lower 16 bits set pins to 1, the upper 16 set them to 0. It is one single write, so no interrupt can come in between, unlike `PORTB |= …` with several bits on an Uno. This code was compiled for the STM32F103C8, not tried on a board:»
+
+```
+void setup() {
+  pinMode(PC13, OUTPUT);          // «birçok küçük kartta LED burada¦the LED of many small boards»
+}
+
+void loop() {
+  GPIOC->BSRR = 1UL << (13 + 16); // «PC13 = 0: LED yanar (3,3 V'a bağlı)¦PC13 = 0: LED on (it is wired to 3.3 V)»
+  delay(200);
+  GPIOC->BSRR = 1UL << 13;        // PC13 = 1
+  delay(800);
+}
+```
+:::end
+
+:::deep «Saati kapalı olan çalışmaz: ilk yazmaç programı¦No clock, no work: the first program by register»
+«Uno'dan gelenin ilk şaşkınlığı: yazmaca doğru değeri yazar ama **hiçbir şey olmaz**. STM32'de açılıştan sonra çevre birimlerinin saati kapalıdır; saati kapalı birim yazılanı duymaz. Önce RCC'deki “vanayı” açarsın:¦The first surprise for those who come from an Uno: you write the right value into a register, and **nothing happens**. On an STM32 the clocks of the peripherals are off after the start, and a unit without a clock does not hear what you write. First open its “valve” in the RCC:»
+
+:::svg
+<svg viewBox="0 0 760 216"><rect x="20" y="84" width="120" height="48" rx="8" fill="var(--on)" stroke="var(--accent)" stroke-width="1.5"/><text x="80" y="106" text-anchor="middle" fill="var(--ink)" font-size="15" font-weight="600">«saat¦clock»</text><text x="80" y="124" text-anchor="middle" fill="var(--dim)" font-size="13">72 MHz</text><path d="M140 108L200 108" stroke="var(--accent)" stroke-width="3" fill="none" stroke-linejoin="round" stroke-linecap="round"/><path d="M200 40L200 176" stroke="var(--accent)" stroke-width="3" fill="none" stroke-linejoin="round" stroke-linecap="round"/><path d="M200 40L262 40" stroke="var(--accent)" stroke-width="3" fill="none" stroke-linejoin="round" stroke-linecap="round"/><circle cx="270" cy="40" r="5" fill="var(--good)" stroke="none" stroke-width="1.5"/><circle cx="322" cy="40" r="5" fill="var(--good)" stroke="none" stroke-width="1.5"/><path d="M270 40L322 40" stroke="var(--good)" stroke-width="4" fill="none" stroke-linejoin="round" stroke-linecap="round"/><path d="M328 40L372 40" stroke="var(--good)" stroke-width="3" fill="none" stroke-linejoin="round" stroke-linecap="round"/><rect x="374" y="18" width="110" height="44" rx="8" fill="var(--on)" stroke="var(--good)" stroke-width="1.5"/><text x="429" y="45" text-anchor="middle" fill="var(--ink)" font-size="15" font-weight="600">GPIOC</text><text x="498" y="45" fill="var(--good)" font-size="14">«açık: yazılanı duyar¦on: hears what you write»</text><path d="M200 108L262 108" stroke="var(--accent)" stroke-width="3" fill="none" stroke-linejoin="round" stroke-linecap="round"/><circle cx="270" cy="108" r="5" fill="var(--dim)" stroke="none" stroke-width="1.5"/><circle cx="322" cy="108" r="5" fill="var(--dim)" stroke="none" stroke-width="1.5"/><path d="M270 108L314 84" stroke="var(--dim)" stroke-width="4" fill="none" stroke-linejoin="round" stroke-linecap="round"/><path d="M328 108L372 108" stroke="var(--line)" stroke-width="3" fill="none" stroke-linejoin="round" stroke-linecap="round"/><rect x="374" y="86" width="110" height="44" rx="8" fill="var(--side)" stroke="var(--line)" stroke-width="1.5"/><text x="429" y="113" text-anchor="middle" fill="var(--dim)" font-size="15" font-weight="600">TIM2</text><text x="498" y="113" fill="var(--dim)" font-size="14">«kapalı: yazılan kaybolur¦off: what you write is lost»</text><path d="M200 176L262 176" stroke="var(--accent)" stroke-width="3" fill="none" stroke-linejoin="round" stroke-linecap="round"/><circle cx="270" cy="176" r="5" fill="var(--dim)" stroke="none" stroke-width="1.5"/><circle cx="322" cy="176" r="5" fill="var(--dim)" stroke="none" stroke-width="1.5"/><path d="M270 176L314 152" stroke="var(--dim)" stroke-width="4" fill="none" stroke-linejoin="round" stroke-linecap="round"/><path d="M328 176L372 176" stroke="var(--line)" stroke-width="3" fill="none" stroke-linejoin="round" stroke-linecap="round"/><rect x="374" y="154" width="110" height="44" rx="8" fill="var(--side)" stroke="var(--line)" stroke-width="1.5"/><text x="429" y="181" text-anchor="middle" fill="var(--dim)" font-size="15" font-weight="600">USART1</text><text x="498" y="181" fill="var(--dim)" font-size="14">«kapalı: akım da çekmez¦off: draws no current either»</text><text x="296" y="212" text-anchor="middle" fill="var(--dim)" font-size="13">«RCC: her birime bir vana¦RCC: one valve per unit»</text></svg>
+:::
+
+«Neden böyle? Çünkü saat akım harcar. Veri sayfası her birimin payını verir: TIM2 için 32,5 µA/MHz, yani 36 MHz'lik hatta 1,2 mA. Bütün birimler açıkken 72 MHz'te tipik 36 mA, kapalıyken 27 mA çekilir. `pinMode` vanayı senin yerine açar; yazmaçla yazınca sıra sendedir (kod derlendi, kartta denenmedi):¦Why? Because a clock costs current. The data sheet gives the share of every unit: 32.5 µA/MHz for TIM2, that is 1.2 mA on the 36 MHz bus. At 72 MHz the chip typically draws 36 mA with all units on and 27 mA with all of them off. `pinMode` opens the valve for you; if you work by register, it is your turn (compiled, not tried on a board):»
+
+```
+// STM32F103C8
+void setup() {
+  RCC->APB2ENR |= RCC_APB2ENR_IOPCEN;           // «1. GPIOC'nin saatini aç¦1. switch on the clock of GPIOC»
+  GPIOC->CRH = (GPIOC->CRH & ~(0xFUL << 20)) | (0x2UL << 20);   // «2. PC13: 4 bit; 0010 = çıkış, 2 MHz, itme-çekme¦2. PC13: 4 bits; 0010 = output, 2 MHz, push-pull»
+}
+
+void loop() {
+  GPIOC->BSRR = 1UL << (13 + 16);               // «0: LED yanar¦0: LED on»
+  delay(200);
+  GPIOC->BSRR = 1UL << 13;                      // «1: LED söner¦1: LED off»
+  delay(800);
+}
+```
+
+«Her bacağın ayarı 4 bittir: 0-7 numaralı bacaklar `CRL`'de, 8-15 numaralılar `CRH`'dedir. PC13'ün yeri (13 − 8) · 4 = 20. bittir. İlk satırı silersen program yine derlenir ve yüklenir; ama bu saati başka bir kod açmadıysa LED yanmaz. Yazmaçla çalışırken “hiçbir şey olmuyor” dediğinde ilk bakılacak yer RCC'dir.¦Every pin has 4 bits of settings: pins 0-7 in `CRL`, pins 8-15 in `CRH`. PC13 sits at bit (13 − 8) · 4 = 20. If you delete the first line, the program still compiles and uploads; but unless some other code has switched this clock on, the LED does not light. When you work by register and “nothing happens”, the RCC is the first place to look.»
+:::end
+
+:::deep «Bacakların sınırları: 5 V, akım ve PC13¦Limits of the pins: 5 V, current and PC13»
+| | Uno (ATmega328P) | STM32F103C8 |
+|---|
+| «Besleme¦Supply» | 5 V | «2,0 - 3,6 V; en çok dayanabileceği 4,0 V¦2.0 - 3.6 V; it survives 4.0 V at most» |
+| «Bacak akımı¦Current of a pin» | 20 mA | «±8 mA; gerilim düşmesine razıysan ±20 mA. PC13, PC14, PC15: yalnız 3 mA¦±8 mA; ±20 mA if you accept a voltage drop. PC13, PC14, PC15: only 3 mA» |
+| «Mutlak sınır¦Absolute limit» | 40 mA | 25 mA |
+| «Girişe 5 V¦5 V at an input» | «olağan¦normal» | «yalnız “FT” yazan bacaklar¦only pins marked “FT”» |
+| «Analog ölçüm¦Analog reading» | «10 bit¦10 bits» | «12 bit, 1 µs¦12 bits, 1 µs» |
+
+- «**Hangileri FT?** Veri sayfasının bacak tablosunda ayrı bir sütun vardır. PA8-PA13 (seri port 1 dahil) 5 V'a dayanır; analog girişi olan PA0-PA7, PB0 ve PB1 **dayanmaz**. FT bacağa 5 V gelirken iç pull-up ve pull-down kapalı olmalıdır: `INPUT` kullan, `INPUT_PULLUP` değil.¦**Which ones are FT?** The pin table of the data sheet has a column for it. PA8-PA13 (including serial port 1) stand 5 V; PA0-PA7, PB0 and PB1, which have an analog input, **do not**. While an FT pin gets 5 V, its internal pull-up and pull-down must be off: use `INPUT`, not `INPUT_PULLUP`.»
+- «**Kart kapalıyken dikkat:** FT bacağın sınırı “besleme + 4,0 V” diye verilir. Besleme 0 ise 4,0 V eder; yani kapalı karta 5 V'luk sinyal vermek FT bacağı da aşırı zorlar. Önce kartı, sonra algılayıcıyı aç.¦**Careful while the board is off:** the limit of an FT pin is “supply + 4.0 V”. With a supply of 0 that is 4.0 V, so a 5 V signal into a board without power overloads even an FT pin. Switch on the board first and the sensor afterwards.»
+- «**PC13'teki LED neden ters bağlıdır?** Bu bacak iç bir güç anahtarının arkasındadır; veri sayfası onun akım **kaynağı** olarak, örneğin LED sürmek için kullanılmamasını ister. Akımı içine alabilir (3 mA'e kadar). Bu yüzden LED 3,3 V'a bağlanır ve 0 ile yanar.¦**Why is the LED at PC13 wired the other way round?** This pin sits behind an internal power switch; the data sheet asks you not to use it as a current **source**, for example for an LED. It can take current in (up to 3 mA). That is why the LED goes to 3.3 V and lights with a 0.»
+- «**5 V'luk çıkıştan 3,3 V'luk girişe** iki direnç yeter ([gerilim bölücü](lesson:03-05-voltage-divider)); 10 kΩ (sinyal tarafında) ile 20 kΩ (GND tarafında), 5 V'u 3,33 V yapar.¦**From a 5 V output to a 3.3 V input** two resistors are enough ([voltage divider](lesson:03-05-voltage-divider)); 10 kΩ (on the signal side) and 20 kΩ (on the GND side) turn 5 V into 3.33 V.»
+:::end
+
+:::deep «Baştan sona örnek: hatayı çipi durdurarak bul. Alıştırmalar¦A full example: finding a bug by stopping the chip. Exercises»
+«Bir sayaç arada bir olması gerekenden büyük çıkıyor. `Serial.print` koyunca hata kayboluyor, çünkü yazdırmak zamanı değiştiriyor. ST-Link ile programa dokunmadan bakarsın. Açık kaynaklı iki araç yeter: OpenOCD çiple, GDB seninle konuşur.¦A counter is sometimes larger than it should be. With `Serial.print` the fault disappears, because printing changes the timing. With an ST-Link you look without touching the program. Two open source tools are enough: OpenOCD talks to the chip, GDB talks to you.»
+
+```
+openocd -f interface/stlink.cfg -f target/stm32f1x.cfg     # «birinci pencere: köprü¦first window: the bridge»
+
+arm-none-eabi-gdb program.elf                              # «ikinci pencere; .elf, karta yüklediğin derlemeden olmalı¦second window; the .elf must come from the build you uploaded»
+(gdb) target extended-remote :3333
+(gdb) monitor reset halt                                   # «sıfırla, ilk komutta dur¦reset and stop at the first instruction»
+(gdb) watch counter if counter > 100                       # «değer 100'ü geçince dur¦stop when the value passes 100»
+(gdb) continue
+(gdb) backtrace                                            # «buraya kim çağırdı?¦who called this place?»
+```
+
+«Püf noktası `watch` satırıdır: “şu satırda dur” değil, “bu **değişken** değişince dur” der. Değiştiren satırı tahmin etmen gerekmez; çip onu sana gösterir. Bunu veri izleme birimi (DWT) donanımla yapar; koşullu izlemede çip her değişimde kısa süre durur, zamanlamaya duyarlı kodda bunu hesaba kat. (Komutlar OpenOCD belgesinden alındı; bu ders için bir kartla çalıştırılmadı.)¦The trick is the line with `watch`: it does not say “stop at this line” but “stop when this **variable** changes”. You need not guess which line changes it; the chip shows you. The data watch unit (DWT) does this in hardware; with a condition the chip stops briefly at every change, so keep that in mind for code that depends on timing. (The commands come from the OpenOCD documentation; they were not run with a board for this lesson.)»
+
+«**Orta.** (a) `STM32F103RBT6` adını oku. (b) ST-Link, 1,8 MHz saatle 20 KB RAM'in tümünü kaç milisaniyede okur? (32 bitlik bir okuma 46 darbe.)¦**Medium.** (a) Read the name `STM32F103RBT6`. (b) How many milliseconds does an ST-Link need to read all 20 KB of RAM at a clock of 1.8 MHz? (One read of 32 bits takes 46 clocks.)»
+
+:::math
+«(a)   F genel amaçlı · 103 performans · R 64 bacak · B 128 KB Flash · T LQFP kılıf · 6: −40 … 85 °C¦(a)   F general purpose · 103 performance line · R 64 pins · B 128 KB of Flash · T LQFP package · 6: −40 … 85 °C»
+«(b)   20 · 1024 / 4 = 5120 okuma          5120 · 46 / 1,8 MHz = 131 ms¦(b)   20 · 1024 / 4 = 5120 reads          5120 · 46 / 1.8 MHz = 131 ms»
+:::
+
+«**Zor.** LED'i **işlemci olmadan** yakıp söndür: PA0'daki LED (330 Ω ile GND'ye) saniyede bir kez, 0,2 s yansın. TIM2 zamanlayıcısının PWM kipini yazmaçla kur; `loop` boş kalsın.¦**Hard.** Blink an LED **without the processor**: an LED at PA0 (through 330 Ω to GND) should light once a second for 0.2 s. Set up the PWM mode of the timer TIM2 by register and leave `loop` empty.»
+
+```
+// STM32F103C8
+void setup() {
+  RCC->APB2ENR |= RCC_APB2ENR_IOPAEN;                      // «GPIOA'nın saati¦clock of GPIOA»
+  RCC->APB1ENR |= RCC_APB1ENR_TIM2EN;                      // «TIM2'nin saati¦clock of TIM2»
+  GPIOA->CRL = (GPIOA->CRL & ~0xFUL) | 0xAUL;              // «PA0: 1010 = zamanlayıcının çıkışı, 2 MHz¦PA0: 1010 = output of the timer, 2 MHz»
+  TIM2->PSC  = SystemCoreClock / 10000 - 1;                // «saniyede 10 000 adım¦10,000 steps per second»
+  TIM2->ARR  = 10000 - 1;                                  // «10 000 adım = 1 s¦10,000 steps = 1 s»
+  TIM2->CCR1 = 2000;                                       // «ilk 0,2 s yanık¦on for the first 0.2 s»
+  TIM2->CCMR1 = TIM_CCMR1_OC1M_2 | TIM_CCMR1_OC1M_1 | TIM_CCMR1_OC1PE;   // «PWM kipi 1¦PWM mode 1»
+  TIM2->CCER = TIM_CCER_CC1E;                              // «çıkışı bacağa bağla¦connect the output to the pin»
+  TIM2->EGR  = TIM_EGR_UG;                                 // «ayarları şimdi yükle¦load the settings now»
+  TIM2->CR1  = TIM_CR1_ARPE | TIM_CR1_CEN;                 // «say¦count»
+}
+
+void loop() {}
+```
+
+«Yanıt: işlemci `loop` içinde boş döner, LED'i zamanlayıcı sürer. Çipi durma noktasında durdurduğunda LED **yanıp sönmeyi sürdürür**; “durunca ne durur?” sorusunun canlı yanıtıdır. Kod STM32F103C8 için derlendi, kartta denenmedi. (TIM2'nin saati, hattın bölücüsü 2 olduğunda işlemcininkiyle aynıdır; bu, 72 MHz'lik olağan ayardır.)¦Answer: the processor runs around in an empty `loop`, and the timer drives the LED. When you stop the chip at a breakpoint, the LED **goes on blinking**; a live answer to “what stops at a stop?”. The code was compiled for the STM32F103C8 but not tried on a board. (The clock of TIM2 equals that of the processor when the divider of its bus is 2, the usual setting for 72 MHz.)»
+:::end
+
+:::sources
+- STMicroelectronics, *RM0008 Reference manual STM32F10xxx*, Rev 21, «bölüm 3.4 (açılış), 7.2 ve 7.3.7 (RCC), 9.2 (GPIO), 15.3.9 (PWM), 31.8, 31.12, 31.16¦sections 3.4 (boot), 7.2 and 7.3.7 (RCC), 9.2 (GPIO), 15.3.9 (PWM), 31.8, 31.12, 31.16» <https://www.st.com/resource/en/reference_manual/rm0008-stm32f101xx-stm32f102xx-stm32f103xx-stm32f105xx-and-stm32f107xx-advanced-armbased-32bit-mcus-stmicroelectronics.pdf>
+- STMicroelectronics, *STM32F103x8/xB Datasheet*, DS5319 Rev 20, «tablo 5 (bacaklar, FT), 6 ve 7 (mutlak sınırlar), 9 (FT ve pull-up), 17 ve 19 (akım), bölüm 5.3.13 (çıkış akımı), 7 ve 8¦tables 5 (pins, FT), 6 and 7 (absolute limits), 9 (FT and pull-up), 17 and 19 (current), section 5.3.13 (output current), chapters 7 and 8» <https://www.st.com/resource/en/datasheet/stm32f103c8.pdf>
+- STMicroelectronics, *UM1075 ST-LINK/V2 in-circuit debugger/programmer*, Rev 10, «bölüm 1 ve 4¦chapters 1 and 4» <https://www.st.com/resource/en/user_manual/um1075-stlinkv2-incircuit-debuggerprogrammer-for-stm8-and-stm32-stmicroelectronics.pdf>
+- STMicroelectronics, *AN3155 USART protocol used in the STM32 bootloader*, «bölüm 2 ve 3.12¦sections 2 and 3.12» <https://www.st.com/resource/en/application_note/an3155-usart-protocol-used-in-the-stm32-bootloader-stmicroelectronics.pdf>
+- *OpenOCD User's Guide*, "GDB and OpenOCD" <https://openocd.org/doc/html/GDB-and-OpenOCD.html>
+:::

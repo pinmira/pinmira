@@ -1,0 +1,338 @@
+track: language
+title: «Metin: harfler de sayıdır¦Text: letters are numbers too»
+goal: «Metin saklayabilir, gelen bir komutu tanıyabilir ve “ş” harfinin neden iki kutu tuttuğunu açıklayabilirsin.¦You can store text, recognise a command that arrives, and explain why the letter “é” takes two boxes.»
+minutes: 15
+words: char = «Tek bir harfin kutusu¦The box for one letter»; «Metin¦Text» = «Art arda harfler: tırnak içinde yazılır: "merhaba"¦Letters in a row, written in quotation marks: "hello"»; String = «Metni saklayan, uzayıp kısalabilen kutu¦A box for text that can grow and shrink»
+---
+«Kart harf bilmez, yalnız sayı bilir. Bu yüzden her harfe bir **numara** verilmiştir: A 65, B 66, C 67… Bugünkü bilgisayarların neredeyse hepsi aynı listeyi kullanır. Sen A'ya basınca kart 65 alır.¦The board knows no letters, only numbers. So every letter was given a **number**: A is 65, B is 66, C is 67… Almost all computers of today use the same list. When you press A, the board receives 65.»
+
+«Metin, yan yana duran harf kutularıdır; yani bir [dizi](lesson:02-04-arrays). Sonunda bir de **bitiş işareti** durur: 0 numaralı, görünmeyen harf. Kart metnin nerede bittiğini ondan anlar.¦Text is a row of letter boxes; in other words, an [array](lesson:02-04-arrays). At its end stands an **end mark**: the invisible letter with number 0. It tells the board where the text stops.»
+
+:::svg
+<svg viewBox="0 0 760 178">
+<g fill="var(--on)" stroke="var(--accent)" stroke-width="2.5"><rect x="150" y="46" width="90" height="62"/><rect x="240" y="46" width="90" height="62"/><rect x="330" y="46" width="90" height="62"/><rect x="420" y="46" width="90" height="62"/></g><rect x="510" y="46" width="90" height="62" fill="var(--side)" stroke="var(--dim)" stroke-width="2.5"/>
+<g fill="var(--ink)" font-size="26" font-weight="600" text-anchor="middle"><text x="195" y="86">«K¦B»</text><text x="285" y="86">«E¦I»</text><text x="375" y="86">«D¦R»</text><text x="465" y="86">«I¦D»</text></g><text x="555" y="84" text-anchor="middle" fill="var(--dim)" font-size="20" font-family="Consolas, monospace">\0</text>
+<g fill="var(--good)" font-size="17" text-anchor="middle"><text x="195" y="134">«75¦66»</text><text x="285" y="134">«69¦73»</text><text x="375" y="134">«68¦82»</text><text x="465" y="134">«73¦68»</text></g><text x="555" y="134" text-anchor="middle" fill="var(--dim)" font-size="17">0</text>
+<text x="136" y="83" text-anchor="end" fill="var(--ink)" font-size="15">«sen görürsün¦you see»</text><text x="136" y="133" text-anchor="end" fill="var(--ink)" font-size="15">«kart görür¦the board sees»</text>
+<text x="555" y="166" text-anchor="middle" fill="var(--dim)" font-size="14">«“bitti” işareti¦“the end”»</text><text x="375" y="28" text-anchor="middle" fill="var(--ink)" font-size="18" font-family="Consolas, monospace">"«KEDI¦BIRD»"</text>
+</svg>
+:::
+
+- «`'A'` **tek** tırnak: bir harf, yani bir sayı. `char h = 'A';`¦`'A'` **single** quotation marks: one letter, that is, one number. `char c = 'A';`»
+- «`"A"` **çift** tırnak: bir metin; A ve bitiş işareti, iki kutu.¦`"A"` **double** quotation marks: a text; A and the end mark, two boxes.»
+
+## «Karta sözle buyur¦Command the board with words»
+«`String` metinle çalışmayı kolaylaştırır: birleştirir (`+`), karşılaştırır (`==`), boyunu söyler (`length()`). Çalıştır, alttaki kutuya `yak` ya da `sondur` yaz.¦`String` makes working with text easy: it joins (`+`), compares (`==`) and tells the length (`length()`). Run it and write `on` or `off` into the box below.»
+
+:::run
+void setup() {
+  pinMode(13, OUTPUT);
+  Serial.begin(9600);
+  Serial.println("«yak ya da sondur yaz¦write on or off»");
+}
+
+void loop() {
+  if (Serial.available() > 0) {
+    String «komut¦command» = Serial.readStringUntil('\n');   // «satır sonuna kadar¦up to the end of the line»
+    «komut¦command».trim();                                  // «baştaki, sondaki boşlukları at¦drop spaces at both ends»
+    if («komut¦command» == "«yak¦on»") {
+      digitalWrite(13, HIGH);
+    } else if («komut¦command» == "«sondur¦off»") {
+      digitalWrite(13, LOW);
+    } else {
+      Serial.println("«Anlamadim¦I do not know»: " + «komut¦command»);
+    }
+  }
+}
+:::
+
+«`'\n'` satır sonu demektir; kutudan gönderdiğin her yazının sonuna eklenir. `trim()` olmasaydı görünmeyen bir boşluk yüzünden komut tanınmayabilirdi.¦`'\n'` means end of line; it is added to everything you send from the box. Without `trim()` an invisible space could keep the command from being recognised.»
+
+## «“5” ile 5 aynı değildir¦“5” is not 5»
+«Klavyeden gelen 5 bir **harftir** ve numarası 53'tür. Onunla hesap yapmak için sayıya çevirmelisin: `komut.toInt()`. Tersi de olur: `String(5)` sayıyı metne çevirir.¦A 5 from the keyboard is a **letter**, and its number is 53. To calculate with it you must turn it into a number: `command.toInt()`. The other way round, `String(5)` turns a number into text.»
+
+## «Gizli yazı: harflerle hesap¦Secret writing: sums with letters»
+«Harfler sayıysa onlarla hesap da yapılır. Çok basit bir gizli yazı şöyle yapılır: her harfin yerine abecedeki bir **sonrakini** yaz. A yerine B, B yerine C… Z'den sonra yine A gelir. Kartın listesinde A 65, B 66 olduğuna göre iş yalnız **1 eklemektir**.¦If letters are numbers, you can do sums with them. Here is a very simple secret writing: instead of every letter write the **next** one in the alphabet. B for A, C for B… and after Z comes A again. In the list of the board A is 65 and B is 66, so all you do is **add 1**.»
+
+:::svg
+<svg viewBox="0 0 760 226">
+<g stroke-width="2.5"><g fill="var(--side)" stroke="var(--accent)"><rect x="170" y="24" width="80" height="54" rx="7"/><rect x="290" y="24" width="80" height="54" rx="7"/><rect x="410" y="24" width="80" height="54" rx="7"/><rect x="530" y="24" width="80" height="54" rx="7"/></g><g fill="var(--on)" stroke="var(--good)"><rect x="170" y="136" width="80" height="54" rx="7"/><rect x="290" y="136" width="80" height="54" rx="7"/><rect x="410" y="136" width="80" height="54" rx="7"/><rect x="530" y="136" width="80" height="54" rx="7"/></g></g>
+<g fill="var(--ink)" font-size="26" font-weight="600" text-anchor="middle"><text x="210" y="60">«K¦B»</text><text x="330" y="60">«E¦I»</text><text x="450" y="60">«D¦R»</text><text x="570" y="60">Z</text><text x="210" y="172">«L¦C»</text><text x="330" y="172">«F¦J»</text><text x="450" y="172">«E¦S»</text><text x="570" y="172" fill="var(--bad)">A</text></g>
+<g stroke="var(--dim)" stroke-width="2.5" fill="none"><path d="M210 82V130M203 122l7 8 7-8"/><path d="M330 82V130M323 122l7 8 7-8"/><path d="M450 82V130M443 122l7 8 7-8"/><path d="M570 82V130M563 122l7 8 7-8" stroke="var(--bad)"/></g>
+<g fill="var(--ink)" font-size="15"><text x="222" y="112">+1</text><text x="342" y="112">+1</text><text x="462" y="112">+1</text><text x="582" y="112" fill="var(--bad)">«+1, başa dön¦+1, start again»</text></g>
+<g fill="var(--dim)" font-size="15" text-anchor="end"><text x="152" y="57">«açık yazı¦plain text»</text><text x="152" y="169">«gizli yazı¦secret text»</text></g>
+<text x="380" y="216" text-anchor="middle" fill="var(--dim)" font-size="14">«Z'nin sonrası bir halkadır: 26 harf bitince yine A¦after Z the ring closes: after 26 letters comes A again»</text>
+</svg>
+:::
+
+:::run
+char «gizle¦hide»(char c) {
+  if (c >= 'A' && c <= 'Z') return 'A' + (c - 'A' + 1) % 26;  // «harfin sırası + 1, halkada¦place of the letter + 1, on the ring»
+  return c;                                 // «boşluk ve noktaya dokunma¦leave spaces and dots alone»
+}
+
+const char «yazi¦text»[] = "«SAAT BESTE PARKTA¦MEET ME AT THE ZOO»";
+
+void setup() {
+  Serial.begin(9600);
+  Serial.println(«yazi¦text»);
+  for (int i = 0; «yazi¦text»[i] != 0; i++) {     // «bitiş işaretine kadar¦up to the end mark»
+    Serial.print(«gizle¦hide»(«yazi¦text»[i]));
+  }
+  Serial.println();
+}
+
+void loop() {
+}
+:::
+
+«`c - 'A'` harfin sırasını verir: A için 0, B için 1. `% 26` ise [hesap dersindeki](lesson:02-02-arithmetic) halkadır. Bu gizli yazı yalnız oyundur; 25 denemede çözülür. Gerçek şifreleme [ayrı bir derstir](lesson:10-06-tls).¦`c - 'A'` gives the place of the letter: 0 for A, 1 for B. `% 26` is the ring from the [arithmetic lesson](lesson:02-02-arithmetic). This secret writing is only a game; 25 tries solve it. Real encryption is a [lesson of its own](lesson:10-06-tls).»
+
+:::warn
+«Türkçe harfler (ş, ğ, ı, ö, ü, ç) tek kutuya sığmaz, ikişer kutu tutar. Kartın küçük ekranları çoğu zaman onları gösteremez. Karttan yazdırırken “Dugme” yazmamızın nedeni budur.¦Letters such as é, ñ, ö or ş do not fit into one box; they take two each. The small displays used with boards often cannot show them. That is why texts for boards usually keep to plain A to Z.»
+:::
+
+:::task
+«Yeni bir komut ekle: `kirp 3` yazınca LED üç kez yanıp sönsün. İpucu: `komut.startsWith("kirp ")` başlangıca bakar, `komut.substring(5).toInt()` beşinci harften sonrasını sayıya çevirir.¦Add a new command: after `blink 3` the LED should flash three times. Hint: `command.startsWith("blink ")` looks at the start, and `command.substring(6).toInt()` turns what follows the sixth letter into a number.»
+:::
+
+## «Sık yapılan hatalar¦Common mistakes»
+| «Belirti¦What you see» | «Neden¦Cause» | «Çare¦Cure» |
+|---|
+| «Komut doğru, kart tanımıyor¦The command is right, but the board does not know it» | «görünmeyen `\r` ya da boşluk¦an invisible `\r` or a space» | `«komut¦command».trim();` |
+| «Ekranda yalnız `lam: ` çıkıyor¦Only `al: ` appears on the screen» | «`"Toplam: " + 3`: metinle sayı toplanmaz, metnin ilk üç harfi atlanır¦`"Total: " + 3`: this does not join; it skips the first three letters» | `"«Toplam¦Total»: " + String(3)` |
+| «`char` dizisiyle `==` hep “farklı” diyor¦`==` on a `char` array always says “different”» | «içleri değil, bellekteki yerleri karşılaştırılır¦it compares the places in memory, not the letters» | `strcmp(«yazi¦text», "«yak¦on»") == 0` |
+| «Ekranda 28526 gibi bir sayı çıkıyor¦A number such as 28526 appears» | «birden çok harf tek tırnak içinde: `'on'`¦several letters in single quotation marks: `'on'`» | `"on"` |
+
+:::quiz «char c = '7'; Serial.println(c + 1); Ne yazar?¦char c = '7'; Serial.println(c + 1); What is written?»
+- [ ] 8 => «'7' harfi yedi değildir. Listedeki numarası 55'tir.¦The letter '7' is not seven. Its number in the list is 55.»
+- [x] 56 => «Evet. 55 + 1. Rakamı sayıya çevirmek için `c - '0'` yazılır, çünkü rakamların numaraları art ardadır.¦Yes. 55 + 1. To turn the digit into its value write `c - '0'`, because the digits have consecutive numbers.»
+- [ ] 71 => «Yan yana koymak metin işidir: `String(c) + 1` 71 verir. Burada `char` sayı gibi toplanır.¦Putting side by side is a job for text: `String(c) + 1` gives 71. Here the `char` is added like a number.»
+:::
+
+:::quiz «"ON" metni bellekte kaç kutu tutar?¦How many boxes does the text "ON" take in memory?»
+- [ ] 2 => «Harfler iki kutudur ama bitiş işareti unutuldu.¦The letters take two, but the end mark was forgotten.»
+- [x] 3 => «Doğru: O, N ve 0. `char d[2] = "ON";` bu yüzden yanlıştır: bitiş işaretine yer kalmaz.¦Right: O, N and 0. That is why `char d[2] = "ON";` is wrong: it leaves no room for the end mark.»
+- [ ] 4 => «Tırnaklar saklanmaz, yalnız metnin nerede başlayıp bittiğini derleyiciye gösterir.¦The quotation marks are not stored; they only show the compiler where the text starts and ends.»
+:::
+
+## «Kısaca¦In short»
+- «Kart için her harf bir sayıdır; A 65'tir.¦For the board every letter is a number; A is 65.»
+- «Metin bir harf dizisidir ve görünmeyen bir 0 ile biter.¦A text is an array of letters and ends with an invisible 0.»
+- «Tek tırnak bir harf, çift tırnak bir metindir.¦Single quotation marks hold one letter, double ones hold a text.»
+- «Klavyeden gelen “5” önce sayıya çevrilir, sonra hesaba girer.¦A “5” from the keyboard is turned into a number first and used in a sum afterwards.»
+
+«Python mu yazıyorsun? Aynı konu MicroPython ile: [Listeler, sözlükler, metin ve baytlar](lesson:14-04-lists-text).¦Do you write Python? The same subject in MicroPython: [Lists, dictionaries, text and bytes](lesson:14-04-lists-text).»
+
+:::deep «UTF-8: bir harf 1 ile 4 bayt arasıdır¦UTF-8: a letter takes 1 to 4 bytes»
+«Unicode her işarete bir numara verir (ş = U+015F). UTF-8 bu numarayı baytlara böler. İlk baytın başındaki 1'lerin sayısı uzunluğu söyler, devam baytları hep `10` ile başlar (RFC 3629):¦Unicode gives every character a number (ş = U+015F). UTF-8 splits that number into bytes. The number of leading 1 bits in the first byte tells the length, and every following byte starts with `10` (RFC 3629):»
+
+| «Numara¦Number» | «Baytlar¦Bytes» |
+|---|
+| 0 – 7F | `0xxxxxxx` |
+| 80 – 7FF | `110xxxxx 10xxxxxx` |
+| 800 – FFFF | `1110xxxx 10xxxxxx 10xxxxxx` |
+| 10000 – 10FFFF | `11110xxx 10xxxxxx 10xxxxxx 10xxxxxx` |
+
+:::svg
+<svg viewBox="0 0 760 190">
+<text x="380" y="24" text-anchor="middle" fill="var(--ink)" font-size="16">«ş = U+015F = 001 0101 1111 (11 bit)¦ş = U+015F = 001 0101 1111 (11 bits)»</text>
+<g fill="var(--side)" stroke="var(--line)" stroke-width="2"><rect x="110" y="96" width="250" height="50" rx="8"/><rect x="400" y="96" width="250" height="50" rx="8"/></g>
+<g font-family="Consolas, monospace" font-size="24" text-anchor="middle"><text x="175" y="129" fill="var(--dim)">110</text><text x="275" y="129" fill="var(--good)" font-weight="600">00101</text><text x="456" y="129" fill="var(--dim)">10</text><text x="556" y="129" fill="var(--good)" font-weight="600">011111</text></g>
+<g stroke="var(--good)" stroke-width="2.5" fill="none"><path d="M340 36L280 90M279 79l1 11 10-4"/><path d="M430 36L545 90M536 81l9 9-12 1"/></g>
+<g fill="var(--ink)" font-size="16" text-anchor="middle"><text x="235" y="174">0xC5</text><text x="525" y="174">0x9F</text></g>
+<text x="180" y="68" text-anchor="middle" fill="var(--dim)" font-size="13">«üst 5 bit¦upper 5 bits»</text><text x="600" y="68" text-anchor="middle" fill="var(--dim)" font-size="13">«alt 6 bit¦lower 6 bits»</text>
+</svg>
+:::
+
+:::run
+const char text[] = "\u015Feker";       // «\u015F = ş, kaynakta yalnız düz harfler¦\u015F = the letter s with a cedilla»
+
+void setup() {
+  Serial.begin(9600);
+  Serial.println(text);
+  Serial.print("strlen: ");
+  Serial.println(strlen(text));         // «bayt sayar: 6¦counts bytes: 6»
+  int letters = 0;
+  for (int i = 0; text[i] != 0; i++) {
+    Serial.print((byte)text[i], HEX);
+    Serial.print(' ');
+    if ((text[i] & 0xC0) != 0x80) letters++;   // «10xxxxxx devam baytıdır¦10xxxxxx is a following byte»
+  }
+  Serial.println();
+  Serial.print("letters: ");
+  Serial.println(letters);              // 5
+}
+
+void loop() {
+}
+:::
+
+- «`strlen` ve `String::length()` harf değil **bayt** sayar. `substring` harfin ortasından kesebilir; ekranda � çıkar.¦`strlen` and `String::length()` count **bytes**, not letters. `substring` can cut a letter in half; the screen then shows �.»
+- «ASCII metin UTF-8'de aynen kalır; 0x80'in altındaki bir bayt hiçbir zaman başka bir harfin parçası değildir. Bu yüzden `'\n'` ya da `','` aramak UTF-8 metinde de güvenlidir.¦Plain ASCII text stays the same in UTF-8, and a byte below 0x80 is never part of another letter. Searching for `'\n'` or `','` is therefore safe in UTF-8 text too.»
+- «Büyük harfe çevirme dile bağlıdır: Türkçede i → İ, ı → I. `toUpperCase()` yalnız a – z arasını bilir.¦Turning letters into capitals depends on the language: in Turkish i becomes İ and ı becomes I. `toUpperCase()` knows only a to z.»
+:::end
+
+:::deep «String belleği nasıl parçalar?¦How does String break memory into pieces?»
+«`String` metnini [öbekte](lesson:06-09-stack-heap) tutar. Uzadıkça `realloc` ile yeni yer ister, eskisini geri verir. Araya başka kalıcı parçalar girince boş yerler dağılır: toplam yeter, ama **yan yana** yeterli yer kalmaz.¦A `String` keeps its text on the [heap](lesson:06-09-stack-heap). When it grows it asks for a new place with `realloc` and gives the old one back. When other lasting pieces lie in between, the free places are scattered: there is enough in total, but not enough **side by side**.»
+
+:::svg
+<svg viewBox="0 0 760 150">
+<g fill="var(--on)" stroke="var(--accent)" stroke-width="2"><rect x="88" y="34" width="48" height="50"/><rect x="184" y="34" width="48" height="50"/><rect x="280" y="34" width="48" height="50"/><rect x="376" y="34" width="48" height="50"/><rect x="472" y="34" width="48" height="50"/><rect x="568" y="34" width="48" height="50"/><rect x="664" y="34" width="48" height="50"/></g>
+<g fill="none" stroke="var(--good)" stroke-width="2" stroke-dasharray="5 4"><rect x="42" y="36" width="44" height="46"/><rect x="138" y="36" width="44" height="46"/><rect x="234" y="36" width="44" height="46"/><rect x="330" y="36" width="44" height="46"/><rect x="426" y="36" width="44" height="46"/><rect x="522" y="36" width="44" height="46"/><rect x="618" y="36" width="44" height="46"/></g>
+<text x="40" y="22" fill="var(--ink)" font-size="14">«öbek: 7 dolu, 7 boş parça, her biri 100 bayt¦heap: 7 used and 7 free pieces of 100 bytes each»</text>
+<text x="40" y="112" fill="var(--good)" font-size="15">«boş toplam: 700 bayt¦free in total: 700 bytes»</text><text x="40" y="136" fill="var(--bad)" font-size="15">«400 baytlık istek: YER YOK¦a request for 400 bytes: NO ROOM»</text>
+</svg>
+:::
+
+:::run
+const byte N = 14;
+char *part[N];
+
+void ask(int size) {
+  char *p = (char *)malloc(size);
+  Serial.print(size);
+  Serial.println(p ? ": ok" : ": NO ROOM");
+  free(p);
+}
+
+void setup() {
+  Serial.begin(9600);
+  for (byte i = 0; i < N; i++) part[i] = (char *)malloc(100);
+  for (byte i = 0; i < N; i += 2) free(part[i]);   // «her ikinciyi boşalt: 700 bayt¦free every second one: 700 bytes»
+  ask(400);
+  for (byte i = 1; i < N; i += 2) free(part[i]);   // «kalanları da boşalt¦free the others as well»
+  ask(400);
+}
+
+void loop() {
+}
+:::
+
+- «AVR-LibC'nin ayırıcısı her parçaya 2 baytlık boy bilgisi ekler, komşu boşlukları birleştirir, ama dolu parçaları **taşıyamaz**; elindeki işaretçiler bozulurdu.¦The allocator of AVR-LibC adds 2 bytes of size information to every piece and joins neighbouring gaps, but it **cannot move** used pieces; the pointers you hold would break.»
+- «**Yer yoksa `String` susar.** `s += 'x'` ile uzayan bir metin simüle edilen Uno'da 1650. harf dolayında büyümeyi kesti (tam yeri programın geri kalanına bağlıdır); ne hata ne uyarı geldi. `concat` 0 döndürür, `+=` bunu göstermez.¦**When there is no room, `String` stays silent.** A text growing with `s += 'x'` stopped around letter 1650 on the simulated Uno (the exact place depends on the rest of the program), with neither error nor warning. `concat` returns 0, but `+=` does not show it.»
+- «**Boyu ölçüldü** (“T = 21” yazdırmak, .text + .data): iki `print` 1738 bayt Flash, `String` ile 2972, `snprintf` ile 3046.¦**Measured size** (printing “T = 21”, .text + .data): two `print` calls 1738 bytes of Flash, with `String` 2972, with `snprintf` 3046.»
+
+«Uzun süre çalışacak kart için kurallar: parça parça `print` et; metni birleştirmen gerekiyorsa sabit boylu `char` dizisi ve `snprintf` kullan; `String` şartsa başta `reserve()` ile yer ayır; sabit yazıları `F("...")` ile Flash'ta bırak ([bellekten tasarruf](lesson:06-12-save-memory)).¦Rules for a board that must run for a long time: `print` piece by piece; if you must join text, use a `char` array of fixed size and `snprintf`; if it has to be `String`, take the room once at the start with `reserve()`; leave constant texts in Flash with `F("...")` ([saving memory](lesson:06-12-save-memory)).»
+
+```
+char line[24];
+int n = snprintf(line, sizeof line, "T=%d H=%d", t, h);
+if (n >= (int)sizeof line) { /* cut off: the text did not fit */ }
+```
+:::end
+
+:::deep «Satır oku, sayıyı doğrula: String'siz komut¦Read a line, check the number: a command without String»
+«`readStringUntil` iki şeyi gizler: satır gelmezse bir saniye **bekler** ve yer kalmazsa susar. `toInt()` da hata söylemez: “abc” için 0, “12x” için 12 verir. Uzun süre çalışacak bir kartta satırı kendin topla. Kutu boyu sabittir, hiçbir şey beklemez:¦`readStringUntil` hides two things: it **waits** for a second if no line comes, and it stays silent if there is no room. `toInt()` does not report mistakes either: it gives 0 for “abc” and 12 for “12x”. On a board that has to run for a long time, collect the line yourself. The box has a fixed size, and nothing waits:»
+
+:::run
+char line[16];
+byte length = 0;
+
+bool readLine() {                          // «satır tamamsa true¦true when a whole line is there»
+  while (Serial.available() > 0) {
+    char c = Serial.read();
+    if (c == '\r') continue;
+    if (c == '\n') {
+      line[length] = 0;                    // «bitiş işaretini sen koyarsın¦you put the end mark there»
+      length = 0;
+      return true;
+    }
+    if (length < sizeof line - 1) line[length++] = c;   // «dolunca fazlası atılır¦when it is full, the rest is dropped»
+  }
+  return false;                            // «henüz bitmedi: loop işine baksın¦not finished yet: let loop do its work»
+}
+
+bool toNumber(const char *text, long &value) {
+  char *end;
+  value = strtol(text, &end, 10);          // «end: sayının bittiği yer¦end: where the number stopped»
+  return end != text && *end == 0;         // «en az bir rakam var ve artan yok¦at least one digit and nothing left over»
+}
+
+void setup() {
+  Serial.begin(9600);
+  Serial.println("write a number");
+}
+
+void loop() {
+  if (!readLine()) return;
+  long value;
+  if (toNumber(line, value)) {
+    Serial.print("twice that is ");
+    Serial.println(value * 2);
+  } else {
+    Serial.print("not a number: ");
+    Serial.println(line);
+  }
+}
+:::
+
+| «Gelen¦Input» | `toInt()` | `toNumber` |
+|---|
+| `120` | 120 | 120 |
+| `-7` | -7 | -7 |
+| `12x` | 12 | «ret¦refused» |
+| `abc` | 0 | «ret¦refused» |
+| «boş satır¦empty line» | 0 | «ret¦refused» |
+
+- «**Sınır iki yerdedir.** `99999` geçerli bir `long`'dur, ama `int`'e koyarsan −31 073 olur. `99999999999` için `strtol` en büyük `long`'u verir (2 147 483 647) ve `toNumber` bunu kabul eder; programdaki `value * 2` de 1 073 741 823'ün üstünde taşar. Sayıyı aldıktan sonra **işin aralığını** da sına: parlaklık 0 … 255 dışındaysa reddet.¦**There are two limits.** `99999` is a valid `long`, but in an `int` it becomes −31,073. For `99999999999` `strtol` gives the largest `long` (2,147,483,647), and `toNumber` accepts it; `value * 2` in the program overflows above 1,073,741,823 too. Once you have the number, test the **range of the job** too: refuse a brightness outside 0 … 255.»
+- «**Kesilen satır tehlikelidir.** `set 1000` satırı `set 100` diye kesilirse geçerli görünen yanlış bir komut doğar. Ciddi bir protokolde taşan satırı bütünüyle at; bunun için uzunluk ve sağlama gerekir ([paket ve CRC](lesson:05-04-packet-crc)).¦**A line that is cut is dangerous.** If `set 1000` is cut to `set 100`, a wrong command appears that looks valid. In a serious protocol throw away the whole line when it is too long; that calls for a length and a check value ([packets and CRC](lesson:05-04-packet-crc)).»
+- «**`strtok` metni bozar.** Virgülle ayırırken virgülün yerine 0 yazar; özgün satır “21,55,1013” iken sonunda “21” kalır. Boş alanı da atlar: “21,,1013” üç değil iki parça verir.¦**`strtok` spoils the text.** When it splits at commas it writes a 0 over each comma; of the original line “21,55,1013” only “21” remains. It also skips empty fields: “21,,1013” gives two parts, not three.»
+:::end
+
+:::deep «Hangi metin aracı? Uno ile ESP32 arasındaki farklar¦Which tool for text? What differs between Uno and ESP32»
+| | «`char` dizisi¦`char` array» | `String` |
+|---|
+| «Yeri¦Place» | «boyu baştan belli: .bss ya da yığın¦size known in advance: .bss or stack» | «nesne 6 bayt (Uno), harfler öbekte¦object 6 bytes (Uno), letters on the heap» |
+| «Büyümek¦Growing» | «büyüyemez; sınırı sen denetlersin¦cannot grow; you check the limit» | «kendisi büyür, yer yoksa susar¦grows by itself, silent when there is no room» |
+| «Karşılaştırma¦Comparing» | `strcmp(a, b) == 0` | `a == b` |
+| «Birleştirme¦Joining» | `snprintf(…)` | `a + b` |
+| «Nerede?¦Where?» | «sürekli çalışan kart, kesin RAM hesabı¦a board that runs all the time, an exact RAM budget» | «kısa araçlar, deneme, bol RAM¦small tools, trials, plenty of RAM» |
+
+- «**`strncpy` bitiş işaretini unutabilir.** 4 kutuya “abcdef” kopyalayınca dördüncü kutuda 0 değil “d” (100) kaldı. `snprintf(kutu, sizeof kutu, "%s", kaynak)` her zaman 0 koyar ve gerçekte kaç harf gerektiğini döndürür (6).¦**`strncpy` may forget the end mark.** After copying “abcdef” into 4 boxes the fourth held not 0 but “d” (100). `snprintf(box, sizeof box, "%s", source)` always writes the 0 and returns how many letters it would have needed (6).»
+- «**Kutu kaç harflik olmalı?** En uzun durumu yaz ve say. `int` için `-32768`: 6 harf ve bitiş işareti, 7 kutu. `long` için `-2147483648`: 11 ve 1, 12 kutu. İkisi de `snprintf` ile denendi. ESP32'de `int` de 12 kutu ister.¦**How many boxes does the text need?** Write down the longest case and count. For an `int`, `-32768`: 6 letters and the end mark, 7 boxes. For a `long`, `-2147483648`: 11 and 1, 12 boxes. Both were tried with `snprintf`. On an ESP32 an `int` needs 12 boxes too.»
+- «**`%f` Uno'da `?` yazar.** AVR-LibC'nin olağan `printf`'i yer kazanmak için küsuratı bilmez. Çözüm `dtostrf(x, 5, 2, kutu)` ya da [tam sayıyla taşımak](lesson:02-02-arithmetic). Aynı satır ESP32'de çalışır.¦**`%f` prints `?` on an Uno.** The normal `printf` of AVR-LibC knows no fractions, to save room. Use `dtostrf(x, 5, 2, box)` or [carry it as a whole number](lesson:02-02-arithmetic). The same line works on an ESP32.»
+- «**ESP32'nin `String`'i kısa metni öbeğe koymaz.** 14 harfe kadar olan metin nesnenin kendi 16 baytında durur (esp32 paketi 4.0.0, WString.h); parçalanma ancak uzun metinlerde başlar. Kart çok daha fazla RAM'e sahip olsa da günlerce çalışan bir ağ programında kural aynıdır: `reserve()` ya da sabit kutu.¦**The `String` of the ESP32 keeps short texts off the heap.** A text of up to 14 letters lives in the object's own 16 bytes (esp32 package 4.0.0, WString.h); fragmentation starts only with longer ones. The board has far more RAM, but for a network program that runs for days the rule stays the same: `reserve()` or a fixed box.»
+:::end
+
+:::deep «Alıştırmalar ve yanıtları¦Exercises and answers»
+«**Orta.** Gizli yazıyı geri çeviren fonksiyonu yaz. Neden `(c - 'A' - 1) % 26` yazmak yetmez?¦**Middle.** Write the function that turns the secret writing back. Why is `(c - 'A' - 1) % 26` not good enough?»
+
+«**Yanıt.** A için 0 − 1 = −1 çıkar ve C++'ta −1 % 26 yine −1'dir; 'A' − 1 ise `@` işaretidir. Bir geri gitmek yerine halkada 25 ileri git:¦**Answer.** For A it gives 0 − 1 = −1, and in C++ −1 % 26 is still −1; 'A' − 1 is the sign `@`. Instead of one step back, go 25 steps forward on the ring:»
+
+```
+char undo(char c) {
+  if (c >= 'A' && c <= 'Z') return 'A' + (c - 'A' + 25) % 26;
+  return c;
+}
+```
+
+«**Zor.** Onaltılık yazılmış bir metni sayıya çevir: “1AFF” → 6911. Geçersiz harfte −1 ver. Hazır fonksiyon kullanma.¦**Hard.** Turn a text written in hexadecimal into a number: “1AFF” → 6911. Give −1 for an invalid letter. Use no ready-made function.»
+
+```
+long fromHex(const char *s) {
+  long value = 0;
+  for (; *s != 0; s++) {
+    byte digit;
+    if      (*s >= '0' && *s <= '9') digit = *s - '0';
+    else if (*s >= 'A' && *s <= 'F') digit = *s - 'A' + 10;
+    else if (*s >= 'a' && *s <= 'f') digit = *s - 'a' + 10;
+    else return -1;
+    value = value * 16 + digit;      // 1 -> 26 -> 431 -> 6911
+  }
+  return value;
+}
+```
+
+«“1AFF” 6911, “ff” 255, “1G” −1 verdi. Her yeni basamakta eldeki sayıyı tabanla çarpıp ekleme yöntemi (Horner) onluk sayıda da aynıdır: taban 10 olur. Eksik kalan, 7 basamaktan uzun metindir; orada `long` taşar.¦“1AFF” gave 6911, “ff” 255 and “1G” −1. Multiplying what you have by the base and adding the next digit (Horner's method) works for decimal numbers too, with base 10. What is still missing is a check for more than 7 digits, where the `long` overflows.»
+:::end
+
+:::sources
+- F. Yergeau, *UTF-8, a transformation format of ISO 10646*, RFC 3629, «bölüm 3¦section 3» <https://www.rfc-editor.org/rfc/rfc3629.txt>
+- AVR-LibC, *User Manual*, “Memory Areas and Using malloc()”, «ayırıcının çalışması¦how the allocator works» <https://avrdudes.github.io/avr-libc/avr-libc-user-manual/malloc.html>
+- AVR-LibC, *User Manual*, “<stdlib.h>: General utilities”, strtol, dtostrf <https://avrdudes.github.io/avr-libc/avr-libc-user-manual/group__avr__stdlib.html>
+- AVR-LibC, *User Manual*, “<stdio.h>: Standard IO facilities”, «vfprintf'in üç biçimi¦three flavours of vfprintf» <https://avrdudes.github.io/avr-libc/avr-libc-user-manual/group__avr__stdio.html>
+- Espressif, *arduino-esp32 4.0.0*, WString.h, «kısa metin¦short strings» <https://github.com/espressif/arduino-esp32/blob/master/cores/esp32/WString.h>
+- Arduino, *ArduinoCore-avr*, WString.cpp, «reserve, concat¦reserve, concat» <https://github.com/arduino/ArduinoCore-avr/blob/master/cores/arduino/WString.cpp>
+- ISO C++, *Working Draft*, [lex.string], «bitiş işareti ve dizi boyu¦the end mark and the size of the array» <https://eel.is/c++draft/lex.string>
+:::

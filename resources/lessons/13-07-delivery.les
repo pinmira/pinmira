@@ -1,0 +1,424 @@
+track: projects
+title: «Sera 7: teslim¦Greenhouse 7: delivery»
+goal: «Çalışan bir programı; ölçülmüş, belgelenmiş ve bakımı planlanmış bir ürüne dönüştürürsün.¦You turn a working program into a product that is measured, documented and has a maintenance plan.»
+minutes: 21
+words: «Kabul sınaması¦Acceptance test» = «Her isteğin tek tek, ölçülerek gösterildiği son sınama¦The final test, in which every requirement is shown by a measurement»; «Bakım planı¦Maintenance plan» = «Neyin ne zaman denetleneceğinin listesi¦A list of what is checked when»; «Teslim paketi¦Delivery package» = «Başkasının ürünü sensiz kullanıp onarabilmesi için gereken her şey¦Everything another person needs to use and repair the product without you»
+---
+«Sana güzel bir masa armağan etseler ama vidaları torbada, kılavuzsuz verseler ne yaparsın? Çalışan bir program da tek başına ürün değildir. Ürün, **sen yokken de** işini görendir: başkası kurabilir, bozulunca nedenini bulabilir, bir yıl sonra değiştirebilir.¦Imagine getting a beautiful table as a present, with the screws in a bag and no instructions. A working program alone is not a product either. A product does its job **when you are not there**: someone else can set it up, find out why it failed, and change it a year later.»
+
+:::svg
+<svg viewBox="0 0 760 246"><rect x="180" y="24" width="400" height="190" rx="14" fill="none" stroke="var(--accent)" stroke-width="2.5"/><g fill="var(--on)" stroke="var(--line)"><rect x="200" y="46" width="170" height="44" rx="8"/><rect x="390" y="46" width="170" height="44" rx="8"/><rect x="200" y="100" width="170" height="44" rx="8"/><rect x="390" y="100" width="170" height="44" rx="8"/><rect x="200" y="154" width="170" height="44" rx="8"/><rect x="390" y="154" width="170" height="44" rx="8"/></g><g font-size="14" fill="var(--ink)" text-anchor="middle"><text x="285" y="73">«program ve sürümü¦program and version»</text><text x="475" y="73">«devre, pin planı¦circuit, pin plan»</text><text x="285" y="127">«kabul sonuçları¦test results»</text><text x="475" y="127">«kullanma sayfası¦user page»</text><text x="285" y="181">«bakım planı¦maintenance plan»</text><text x="475" y="181">«kalan riskler¦remaining risks»</text></g><g font-size="14" fill="var(--dim)" text-anchor="middle"><text x="84" y="106">«yalnız program:¦only a program:»</text><text x="84" y="126">«yarım iş¦half the work»</text><text x="676" y="106">«kutunun tamamı:¦the whole box:»</text><text x="676" y="126">«ürün¦a product»</text></g><text x="380" y="238" text-anchor="middle" font-size="13" fill="var(--dim)">«Altı parçanın hepsi bu yedi derste çıktı.¦All six parts were made in these seven lessons.»</text></svg>
+:::
+
+## «Sürüm 1.0.0¦Version 1.0.0»
+«0.6'ya göre beş değişiklik var. Yeni olan dördü: `test` komutu (12 denetim, pompa çalışmaz), en uzun turun ölçümü, sürüm numarası ve ne yaptığını söyleyen bir başlık. Beşincisi: komutlar yalnız pompa dururken işlenir, çünkü uzun bir yanıt atımı uzatıyordu. 0.5'te deneme için konan `x` komutu artık **yok**. Çalıştır, önce `test`, sonra `durum` yaz.¦There are five changes since 0.6. Four are new: the command `test` (12 checks, no pump runs), a measurement of the longest round, a version number, and a header that says what it is. The fifth: commands are obeyed only while the pump is off, because a long answer stretched the shot. The command `x` of version 0.5, made for trying, is **gone**. Run it and type first `test`, then `status`.»
+
+:::run A0 D2
+// «Sera 1.0.0 - küçük bir serayı sular. İstekler G1-G9: ders "Sera 1".¦Greenhouse 1.0.0 - waters a small greenhouse. Requirements G1-G9: lesson "Greenhouse 1".»
+// «Devre ve pin planı: "Sera 2". Güvenlik: her yeniden açılışta pompa kapalıdır.¦Circuit and pin plan: "Greenhouse 2". Safety: the pump is off after every start.»
+// «Pinlere dokunan satırlar yalnız bölüm 3 ve 7'dedir.¦Lines that touch pins are only in parts 3 and 7.»
+#include <EEPROM.h>
+#include <avr/wdt.h>
+const char VERSION[] = "1.0.0";
+// «---- 1. PIN PLANI ----¦---- 1. PIN PLAN ----»
+const byte SENSOR = A0, BUTTON = 2, PUMP = 8, LAMP = 13;
+
+// «---- 2. AYARLAR ----¦---- 2. SETTINGS ----»
+const int DRY_RAW = 560, WET_RAW = 260, LOWEST_RAW = 100, HIGHEST_RAW = 700;
+const unsigned long SHOT_MS = 3000, SOAK_MS = 4000;   // «G3, G4 (gerçekte 10 dakika)¦G3, G4 (10 minutes in reality)»
+const byte MAX_SHOTS = 3, MIN_RISE = 3;               // G6
+struct Settings { byte version, dryBelow, wetAbove; } settings = { 1, 30, 50 };
+
+// «---- 3. ALGILAYICI KATMANI ----¦---- 3. SENSOR LAYER ----»
+int toPercent(int raw) {
+  if (raw < LOWEST_RAW || raw > HIGHEST_RAW) return -1;
+  long p = (DRY_RAW - raw) * 100L / (DRY_RAW - WET_RAW);
+  return p < 0 ? 0 : p > 100 ? 100 : p;
+}
+int readSoil() {
+  int v[5];
+  for (byte i = 0; i < 5; i++) {
+    int x = analogRead(SENSOR);
+    byte k = i;
+    while (k > 0 && v[k - 1] > x) { v[k] = v[k - 1]; k--; }
+    v[k] = x;
+  }
+  return toPercent(v[2]);
+}
+
+// «---- 4. KARAR KATMANI ----¦---- 4. DECISION LAYER ----»
+enum State : byte { WAIT, WATER, SOAK, FAULT };
+enum Cause : byte { NONE, BAD_SENSOR, NO_RISE };
+const char *const STATE_NAME[] = { "«bekle¦wait»", "«sula¦water»", "«dinlen¦soak»", "«ARIZA¦FAULT»" };
+const char *const CAUSE_NAME[] = { "-", "«algilayici¦sensor»", "«su yok¦no water»" };
+
+struct Control {
+  State state = WAIT;
+  Cause cause = NONE;
+  unsigned long since = 0;
+  byte shots = 0;
+  int before = 0;
+  void go(State s, unsigned long now) { state = s; since = now; }
+  void shot(int percent, unsigned long now) { if (shots == 0) before = percent; shots++; go(WATER, now); }
+  void fail(Cause c, unsigned long now) { cause = c; go(FAULT, now); }
+  bool pump() const { return state == WATER; }
+
+  void step(int percent, bool button, unsigned long now, const Settings &s) {
+    if (percent < 0 && state != FAULT) { fail(BAD_SENSOR, now); return; }       // G5
+    switch (state) {
+      case WAIT: {                                                              // G1, G7
+        bool rested = now - since >= SOAK_MS;                                   // G8
+        if ((rested && percent < s.dryBelow) || (button && percent < s.wetAbove)) shot(percent, now);
+        break;
+      }
+      case WATER:
+        if (percent >= s.wetAbove || now - since >= SHOT_MS) go(SOAK, now);     // G2, G3
+        break;
+      case SOAK:
+        if (now - since < SOAK_MS) break;                                       // G4
+        if (percent >= before + MIN_RISE || percent >= s.wetAbove) shots = 0;
+        if (percent >= s.wetAbove) go(WAIT, now);
+        else if (shots >= MAX_SHOTS) fail(NO_RISE, now);                        // G6
+        else shot(percent, now);
+        break;
+      case FAULT:
+        if (button && percent >= 0) { cause = NONE; shots = 0; go(WAIT, now); } // G7
+        break;
+    }
+  }
+};
+Control control;
+
+// «---- 5. KAYIT: EEPROM'da 32 olaylık halka (G9) ----¦---- 5. LOG: a ring of 32 events in EEPROM (G9) ----»
+struct Event { unsigned int number; byte state, percent; };
+const int LOG_START = 16;                             // «0-15 ayarların yeri¦0-15 belong to the settings»
+const byte LOG_SIZE = 32;
+unsigned int nextNumber = 0;
+
+int place(unsigned int number) { return LOG_START + (number % LOG_SIZE) * (int)sizeof(Event); }
+
+void openLog() {                                      // «en büyük numara, defterin sonudur¦the highest number is the end of the log»
+  for (byte i = 0; i < LOG_SIZE; i++) {
+    Event e;
+    EEPROM.get(place(i), e);
+    if (e.number != 0xFFFF && e.number >= nextNumber) nextNumber = e.number + 1;
+  }
+}
+void writeLog(byte state, int percent) {
+  Event e = { nextNumber, state, (byte)(percent < 0 ? 255 : percent) };   // «255: ölçülemedi¦255: could not measure»
+  EEPROM.put(place(nextNumber), e);
+  nextNumber++;
+}
+void printLog() {
+  unsigned int first = nextNumber > LOG_SIZE ? nextNumber - LOG_SIZE : 0;
+  for (unsigned int n = first; n < nextNumber; n++) {
+    Event e;
+    EEPROM.get(place(n), e);
+    Serial.print(e.number); Serial.print(' ');
+    Serial.print(e.state > FAULT ? "«acilis¦start»" : STATE_NAME[e.state]); Serial.print(' ');
+    Serial.println(e.percent);
+  }
+}
+
+// «---- 6. BİLDİRİM VE KOMUTLAR ----¦---- 6. REPORT AND COMMANDS ----»
+byte crc8(const char *s) {
+  byte crc = 0;
+  while (*s) {
+    crc ^= *s++;
+    for (byte i = 0; i < 8; i++) crc = crc & 0x80 ? crc << 1 ^ 0x07 : crc << 1;
+  }
+  return crc;
+}
+void report(int percent) {                            // «saniye,nem,durum,neden*CRC¦seconds,moisture,state,cause*CRC»
+  char line[40];
+  snprintf(line, sizeof(line), "%lu,%d,%s,%s", millis() / 1000, percent, STATE_NAME[control.state], CAUSE_NAME[control.cause]);
+  byte crc = crc8(line);
+  Serial.print(line);
+  Serial.print(crc < 16 ? "*0" : "*");
+  Serial.println(crc, HEX);
+}
+unsigned long slowest = 0;                            // «en uzun tur, mikrosaniye¦longest round, microseconds»
+
+int failures;
+void check(const __FlashStringHelper *what, bool ok) {
+  if (!ok) failures++;
+  Serial.print(ok ? F("«tamam ¦ok    »") : F("«HATA  ¦FAIL  »"));
+  Serial.println(what);
+}
+void selfTest() {                                     // «pompa çalışmaz: yalnız sayılar denenir¦no pump runs: only numbers are tried»
+  failures = 0;
+  Settings s = { 1, 30, 50 };
+  Control c;
+  unsigned long t = SOAK_MS;                          // «saat elle ilerler; SOAK_MS değişince testler de uyar¦the clock moves by hand; the tests follow a new SOAK_MS»
+  check(F("«G5 kopuk tel¦G5 broken wire»"), toPercent(1023) == -1 && toPercent(0) == -1);
+  check(F("«   ayar¦   calibration»"), toPercent(DRY_RAW) == 0 && toPercent(WET_RAW) == 100 && toPercent((DRY_RAW + WET_RAW) / 2) == 50);
+  c.step(20, false, t - 1, s);             check(F("«G8 acilistan sonra dinlenme¦G8 pause after a start»"), !c.pump());
+  c.step(30, false, t, s);                 check(F("«G1 30 kuru degil¦G1 30 is not dry»"), !c.pump());
+  c.step(29, false, t += 10, s);           check(F("«G1 29 kuru¦G1 29 is dry»"), c.pump());
+  c.step(29, false, t += SHOT_MS - 1, s);  check(F("«G3 2999 ms acik¦G3 2999 ms on»"), c.pump());
+  c.step(29, false, t += 1, s);            check(F("«G3 3000 ms kapali¦G3 3000 ms off»"), !c.pump());
+  c.step(29, true, t += SOAK_MS - 1, s);   check(F("«G4 dinlenirken atim yok¦G4 no shot in the pause»"), !c.pump());
+  for (byte i = 0; i < 6; i++) c.step(29, false, t += SHOT_MS + SOAK_MS, s);
+  check(F("«G6 nem artmazsa kilit¦G6 locks without a rise»"), c.state == FAULT && c.cause == NO_RISE);
+  c.step(29, true, t += 10, s);            check(F("«G7 dugme siler¦G7 button clears»"), c.state == WAIT);
+  c.step(29, true, t += 10, s);
+  c.step(50, false, t += 10, s);           check(F("«G2 50 olunca durur¦G2 stops at 50»"), !c.pump());
+  c.step(-1, false, t += 10, s);           check(F("«G5 olcum yoksa kapali¦G5 off without a reading»"), !c.pump() && c.state == FAULT);
+  Serial.print(F("«hata sayisi: ¦failures: »"));
+  Serial.println(failures);
+}
+
+void saveSettings(long dry, long wet) {               // «saçma ayar kabul edilmez; long, çünkü 300 bir byte'ta 44 olurdu¦absurd settings are refused; long, because 300 in a byte would become 44»
+  if (dry < 5 || wet > 90 || dry + 5 > wet) { Serial.println(F("? 5 <= «kuru¦dry», «kuru¦dry» + 5 <= «islak¦wet» <= 90")); return; }
+  settings.dryBelow = dry;
+  settings.wetAbove = wet;
+  EEPROM.put(0, settings);
+  Serial.println(F("«yazildi¦saved»"));
+}
+void obey(char *line) {
+  char *value = strchr(line, ' ');
+  if (value) *value++ = 0;
+  long n = value ? atol(value) : 0;
+  if (!strcmp(line, "«kayit¦log»")) printLog();
+  else if (!strcmp(line, "«kuru¦dry»")) saveSettings(n, settings.wetAbove);
+  else if (!strcmp(line, "«islak¦wet»")) saveSettings(settings.dryBelow, n);
+  else if (!strcmp(line, "test")) selfTest();
+  else if (!strcmp(line, "«durum¦status»")) {
+    Serial.print(F("«surum¦version» ")); Serial.print(VERSION);
+    Serial.print(F(", «kuru¦dry» ")); Serial.print(settings.dryBelow);
+    Serial.print(F(", «islak¦wet» ")); Serial.print(settings.wetAbove);
+    Serial.print(F(", «en uzun tur¦longest round» ")); Serial.print(slowest); Serial.println(F(" us"));
+  } else Serial.println(F("«komutlar: durum kayit test kuru N islak N¦commands: status log test dry N wet N»"));
+}
+void readCommands() {                                 // «beklemeden, harf harf¦letter by letter, without waiting»
+  static char line[16];
+  static byte length = 0;
+  while (Serial.available()) {
+    char c = Serial.read();
+    if (c == '\n') { line[length] = 0; length = 0; if (line[0]) obey(line); }
+    else if (c != '\r' && length < sizeof(line) - 1) line[length++] = c;
+  }
+}
+
+// «---- 7. ANA PROGRAM ----¦---- 7. MAIN PROGRAM ----»
+void setup() {
+  digitalWrite(PUMP, LOW);
+  pinMode(PUMP, OUTPUT);
+  MCUSR = 0;
+  wdt_disable();
+  pinMode(LAMP, OUTPUT);
+  pinMode(BUTTON, INPUT_PULLUP);
+  Serial.begin(115200);
+  Settings stored;                                    // «boş EEPROM 255 okunur; sürüm ve sınırlar tutarsa al¦an empty EEPROM reads 255; take it only if version and limits fit»
+  EEPROM.get(0, stored);
+  if (stored.version == 1 && stored.wetAbove <= 90 && stored.dryBelow + 5 <= stored.wetAbove) settings = stored;
+  openLog();
+  writeLog(254, 0);                                   // «her açılış da bir olaydır¦every start is an event too»
+  Serial.print(F("«Sera ¦Greenhouse »"));
+  Serial.println(VERSION);
+  wdt_enable(WDTO_2S);                                // G8
+}
+
+void loop() {
+  static unsigned long lastReport = 0;
+  static bool buttonBefore = true;
+  unsigned long begin = micros(), now = millis();
+
+  int percent = readSoil();
+  bool button = digitalRead(BUTTON) == LOW, pressed = button && !buttonBefore;
+  buttonBefore = button;
+
+  State old = control.state;
+  control.step(percent, pressed, now, settings);
+  digitalWrite(PUMP, control.pump());                 // «önce pompa, sonra kayıt ve yazı¦first the pump, then log and text»
+  if (control.state != old) writeLog(control.state, percent);
+  if (control.state != old || now - lastReport >= 1900) { lastReport = now; report(percent); }   // «G9: 2 s dolmadan¦G9: before 2 s are over»
+  unsigned int period = control.state == FAULT ? 200 : 1000;
+  digitalWrite(LAMP, control.state != WAIT && now % period < period / 2);
+
+  unsigned long took = micros() - begin;              // «komutlar hariç¦without the commands»
+  if (took > slowest) slowest = took;
+  if (!control.pump()) readCommands();                // «G3: uzun bir yanıt atımı uzatmasın¦G3: a long answer must not stretch a shot»
+  wdt_reset();
+}
+:::
+
+## «Kabul sınaması: dokuz istek, dokuz sonuç¦Acceptance test: nine requirements, nine results»
+«Ölçümler, pinleri dışarıdan süren bir sınama programıyla **simülatörde** yapıldı; G8 için programın bir kopyasına, pompa çalışırken programı takan bir satır eklendi. Son sütun, gerçek devrede yinelenmesi gerekenleri söyler.¦The measurements were made **in the simulator** by a test program that drives the pins from outside; for G8 a copy of the program got a line that makes it hang while the pump runs. The last column says what has to be repeated on the real circuit.»
+
+| No | «Sınır¦Limit» | «Ölçülen¦Measured» | «Gerçek devrede¦On the real circuit» |
+|---|
+| G1 | 2 s | 1 ms | «kendi toprağında eşik¦threshold in your own soil» |
+| G2 | 1 s | 12 ms | – |
+| G3 | 3 s | «3,000¦3.000» s | «suyu tart: kaç mL?¦weigh the water: how many mL?» |
+| G4 | «en az¦at least» 4 s | «4,000¦4.000» s | «10 dakikaya ayarla¦set it to 10 minutes» |
+| G5 | 1 s | 1 ms | «teli gerçekten çek¦really pull the wire» |
+| G6 | «3 atım¦3 shots» | «3 atım¦3 shots» | «bidonu boş çalıştır¦run with an empty can» |
+| G7 | «siler / sular¦clears / waters» | «geçti¦passed» | – |
+| G8 | «3 s; her açılışta G4 kadar dinlenme¦3 s; a pause as in G4 after every start» | «2,05 s; ilk atım 4,00 s sonra¦2.05 s; first shot after 4.00 s» | «bekçi saati gerilimle oynar: ölç¦the watchdog clock drifts: measure» |
+| G9 | «2 s'de bir, kalıcı¦every 2 s, lasting» | «1,9 s; reset'te korundu¦1.9 s; kept through a reset» | «elektriği kes, sonra `kayit` yaz¦cut the power, then type `log`» |
+
+:::task
+«Teslim et: bir arkadaşına yalnız bu sayfadaki programı, sürüm 0.2'deki pin planını ve aşağıdaki kullanma sayfasını ver. Sen konuşmadan çalıştırabiliyor mu? Takıldığı her yer, belgede eksik bir satırdır; yaz.¦Deliver it: give a friend only this program, the pin plan of version 0.2 and the user page below. Can they make it work while you stay silent? Every place where they get stuck is a missing line in the document. Write it.»
+:::
+
+## «Kullanma sayfası¦User page»
+1. «Bidona **en çok 2 litre** su koy; kart ve prizler bidondan, hortumun ucu da su düzeyinden yukarıda olsun.¦Put **at most 2 litres** of water into the can; keep board and sockets above the can and the end of the hose above the water level.»
+2. «Işık sönük, kartın ON ışığı yanıyor: her şey yolunda. Yavaş yanıp sönüyor: suluyor ya da suyun inmesini bekliyor. **Hızlı** yanıp sönüyor: arıza.¦Lamp off and the ON light of the board lit: all is well. Slow blinking: watering, or waiting for the water to sink in. **Fast** blinking: a fault.»
+3. «Arızada önce suya ve algılayıcının kablosuna bak, sonra düğmeye bas. Bidona, pompaya ya da kablolara dokunmadan önce pompanın adaptörünü prizden çek.¦With a fault, look at the water and the sensor cable first, then press the button. Before you touch the can, the pump or a cable, pull the adapter of the pump out of the socket.»
+4. «Düğme, toprak zaten ıslaksa ya da kart suyun inmesini bekliyorsa su vermez; bu bir arıza değildir.¦The button gives no water if the soil is wet already or while the board waits for water to sink in; that is not a fault.»
+
+:::quiz «Program simülatörde bütün sınamaları geçti. Neden yine de gerçek devrede sınanmalı?¦The program passed every test in the simulator. Why must it still be tested on the real circuit?»
+- [ ] «Simülatör hep yanlış sonuç verir.¦A simulator is always wrong.» => «Mantığı doğru sınar; gerçek dünyayı bilmez.¦It tests the logic correctly; it does not know the real world.»
+- [x] «Simülatörde su, kablo, parazit ve MOSFET yoktur.¦In the simulator there is no water, cable, noise or MOSFET.» => «Evet. Simülatör programı, gerçek deneme bütün ürünü sınar.¦Yes. The simulator tests the program, the real trial tests the whole product.»
+- [ ] «Gerek yoktur.¦It is not necessary.» => «Kendi toprağının eşiğini ve pompanın suyunu simülatör bilemez.¦The simulator cannot know the threshold of your soil or the flow of your pump.»
+:::
+
+:::quiz «Bir yıl sonra eşik kuralını değiştireceksin. Bu projede ilk neye bakarsın?¦In a year you want to change the rule for the thresholds. What do you look at first?»
+- [x] «İstek listesine: hangi istek değişiyor, hangi sınama onu koruyor?¦The requirements: which one changes, and which test protects it?» => «Doğru. Önce istek, sonra test, en son kod değişir.¦Right. First the requirement changes, then the test, and the code last.»
+- [ ] «`loop` işlevine¦The function `loop`» => «Kural orada değil, karar katmanında; oraya da istekten gidilir.¦The rule is not there but in the decision layer, and the way there starts at the requirement.»
+- [ ] «EEPROM'daki deftere¦The log in EEPROM» => «Defter olanı anlatır, kuralı değil.¦The log tells what happened, not what the rule is.»
+:::
+
+:::quiz «Kabul tablosunda G4 satırına yalnız “geçti” yazmak neden yetmez?¦Why is it not enough to write only “passed” in the line for G4?»
+- [ ] «Yeter; önemli olan sonuçtur.¦It is enough; the result is what counts.» => «Bir yıl sonra 4,000 s mi yoksa sınırda 4,001 s mi olduğunu kimse bilemez; bozulmaya başladığını da göremezsin.¦In a year nobody knows whether it was 4.000 s or just inside the limit, and you cannot see it getting worse.»
+- [x] «Ölçülen sayı, sınıra ne kadar pay kaldığını da gösterir.¦The measured number also shows how much margin is left.» => «Evet. G8'de 2,05 s ile 3 s arasındaki pay, gerçek çipte saat yavaşlayınca işe yarar.¦Yes. For G8 the margin between 2.05 s and 3 s pays off when the clock of a real chip runs slow.»
+- [ ] «Tablo daha dolu görünsün diye¦So that the table looks fuller» => «Tablo süs değildir; bir sonraki sürümün karşılaştırılacağı ölçüdür.¦The table is no decoration; it is the yardstick for the next version.»
+:::
+
+## «Sık yapılan hatalar¦Common mistakes»
+| «Ne yapılıyor?¦What people do» | «Ne olur?¦What happens» | «Doğrusu¦Better» |
+|---|
+| «Deneme kodunu üründe bırakmak¦Leaving test code in the product» | «Yanlışlıkla yazılan bir `x`, kartı takar.¦An `x` typed by accident hangs the board.» | «Teslimden önce çıkar; 1.0'da `x` komutu yok.¦Take it out before delivery; 1.0 has no command `x`.» |
+| «Deneme süresini unutmak¦Forgetting the trial time» | «4 s dinlenme gerçek toprakta saksıyı taşırır.¦A pause of 4 s floods a real pot.» | «`SOAK_MS`'i 600000 yap ve bunu listeye yaz.¦Set `SOAK_MS` to 600000 and put it on the list.» |
+| «“Küçük bir düzeltme” deyip sınamamak¦Not testing “a small correction”» | «Düzeltme başka bir isteği bozar, kimse görmez.¦It breaks another requirement, and nobody sees it.» | «Her sürümde bütün tabloyu yeniden koş.¦Run the whole table for every version.» |
+| «Kalan riski söylememek¦Not mentioning a remaining risk» | «Kullanıcı bidonu 20 litrelikle değiştirir.¦The user replaces the can with one of 20 litres.» | «Neden 2 litre olduğunu kullanma sayfasına yaz.¦Write on the user page why it is 2 litres.» |
+
+## «Kısaca¦In short»
+- «Ürün, sen yokken de işini yapandır.¦A product does its job when you are not there.»
+- «Her isteğin yanında ölçülmüş bir sayı durur.¦Next to every requirement stands a measured number.»
+- «Simülatör programı sınar, gerçek deneme ürünü.¦The simulator tests the program, the real trial the product.»
+- «Değişiklik istekle başlar, sınamayla biter.¦A change starts with a requirement and ends with a test.»
+
+«Python mu yazıyorsun? Aynı konu MicroPython ile: [Proje: hava ve bitki istasyonu](lesson:14-13-station).¦Do you write Python? The same subject in MicroPython: [Project: a weather and plant station](lesson:14-13-station).»
+
+:::deep «Ölçümler: süre, bellek ve kapalı çevrim¦Measurements: time, memory and closed loop»
+| «Büyüklük¦Quantity» | «Değer¦Value» | «Sınır¦Limit» | «Nasıl¦How» |
+|---|
+| Flash | «7384 bayt (%23)¦7384 bytes (23 %)» | 32 256 | «derleyici çıktısı¦output of the compiler» |
+| «Sabit RAM¦Static RAM» | «334 bayt¦334 bytes» | 2048 | «derleyici çıktısı¦output of the compiler» |
+| «En derin yığın¦Deepest stack» | «yaklaşık 135 bayt¦about 135 bytes» | «kalan¦free» 1714 | «simülatörde yığın işaretçisi izlenerek, bütün komutlarla¦watching the stack pointer in the simulator, all commands used» |
+| «En uzun tur (olay kaydıyla)¦Longest round (writing an event)» | «11,9¦11.9» ms | 2000 ms | «programın kendi ölçümü¦measured by the program itself» |
+| «Olaysız en uzun tur¦Longest round without an event» | «1,1¦1.1» ms | – | «aynı¦same» |
+
+«**Süre bütçesi:** 11,9 ms'nin çoğu EEPROM yazmasıdır. Program dört bayttan yalnız ilk üçünün bitmesini bekler (3 × 3,3 ms ≈ 10 ms); sonuncusu arkada yazılır. Bekçinin 2 s'lik sınırına 160 kattan fazla pay vardır. `kayit` komutu 32 satırı 36 ms'de yazar; o da bekçinin sınırının çok altındadır. Ama bu sırada `loop` bekler: sürüm 0.6'da tam atım biterken yazılan `kayit`, atımı 3,03 s'ye uzattı ve G3'ü aştı. 1.0.0'da komutlar bu yüzden pompa durunca işlenir; aynı deneme 3,00 s verdi.¦**Time budget:** most of the 11.9 ms is writing EEPROM. Of the four bytes the program waits only for the first three (3 × 3.3 ms ≈ 10 ms); the last one is written in the background. That leaves a margin of more than 160 to the 2 s of the watchdog. The command `log` prints 32 lines in 36 ms, also far below the limit of the watchdog. But `loop` waits meanwhile: in version 0.6 a `log` typed just as a shot ended stretched it to 3.03 s, beyond G3. That is why 1.0.0 obeys commands only once the pump is off; the same trial then gave 3.00 s.»
+
+«**Kapalı çevrim:** programa dışarıdan bir toprak modeli bağlandı (D8'i okuyup A0'ı sürer; saniyede 1 puan kuruma, 5 puan su, 4 s gecikme) ve 300 s çalıştırıldı:¦**Closed loop:** a soil model was connected from outside (it reads D8 and drives A0; drying 1 point a second, water 5 points a second, 4 s delay) and run for 300 s:»
+
+:::math
+300 s: 24 «atım, nem¦shots, moisture» «%29,4¦29.4 %» … «%51,4¦51.4 %», «en uzun atım¦longest shot» «3,00¦3.00» s, «arıza¦faults» 0
+:::
+
+«Nem 30'un biraz altına inip (gecikme) 50'nin biraz üstüne çıkar (yoldaki su): dördüncü dersteki hesapla uyumlu. Bu, gerçek bir saksının değil, **modelin** sonucudur; model yalnız kararların birbirini bozmadığını gösterir.¦The moisture falls a little below 30 (delay) and rises a little above 50 (water on its way), as calculated in lesson four. This is the result of the **model**, not of a real pot; it only shows that the decisions do not work against each other.»
+
+:::note
+«**Kapsanmayan:** gerçek toprakta eşik doğrulaması, MOSFET ve pompa ısınması, elektrik kesintisinde EEPROM, parazitli kablo ve uzun süreli çalışma. Bunlar “geçti” sayılmaz; açık madde olarak teslim listesinde durur.¦**Not covered:** thresholds in real soil, heating of MOSFET and pump, EEPROM through a power cut, a noisy cable, and long running. These do not count as “passed”; they stay in the delivery list as open items.»
+:::
+:::end
+
+:::deep «İzlenebilirlik: her isteğin kodu ve sınaması nerede?¦Traceability: where are the code and the test of each requirement?»
+«[İstek yazma](lesson:12-01-requirements) dersindeki iplikleri bu ürün için çekelim. Tablo iki yönde okunur: soldan sağa “isteğin sınaması var mı?”, sağdan sola “bu kodu kim istedi?”.¦Let us draw the threads of the lesson on [writing requirements](lesson:12-01-requirements) for this product. The table is read in two directions: from left to right “does the requirement have a test?”, from right to left “who asked for this code?”.»
+
+| No | «Kod¦Code» | «Kendi sınaması (`test`)¦Its own test (`test`)» | «Kabul ölçümü¦Acceptance» |
+|---|
+| G1 | `step`, WAIT | «30 ve 29¦30 and 29» | «başlama süresi¦time to start» |
+| G2 | `step`, WATER | «50 olunca¦at 50» | «durma süresi¦time to stop» |
+| G3 | `step`, WATER | «2999 ve 3000 ms¦2999 and 3000 ms» | «atım süresi¦length of a shot» |
+| G4 | `step`, SOAK | «dolmadan 1 ms önce¦1 ms too early» | «bekleme süresi¦length of the pause» |
+| G5 | `toPercent`, `step` | «0, 1023 ve -1¦0, 1023 and -1» | «durma süresi¦time to stop» |
+| G6 | `shots`, `before` | «artmayan 29¦29 without a rise» | «atım sayısı¦number of shots» |
+| G7 | `step`, WAIT, FAULT | «siler¦clears» | «siler ve sular¦clears and waters» |
+| G8 | `wdt_enable`, `rested` | «**yalnız dinlenme**¦**only the pause**» | «takılan bir kopyayla¦with a copy that hangs» |
+| G9 | `report`, `writeLog` | «**yok**¦**none**» | «satır aralığı, reset sonrası kayıt¦time between lines, log after a reset» |
+
+- «**İki boş göz bilerek boştur.** Program kendini takarak G8'i sınayamaz, çünkü takılan program sonucu yazamaz. EEPROM'u her `test`'te yazmak da onu yıpratırdı. İkisini de dışarıdan bakan kabul sınaması üstlenir; tablo bunu **açıkça** gösterir.¦**Two gaps are left on purpose.** The program cannot test G8 by hanging itself, because a program that hangs cannot print the result. Writing to the EEPROM at every `test` would wear it out. The acceptance test, which looks from outside, covers both; the table says so **openly**.»
+- «**Sağdan sola:** `durum` komutunu hangi istek istedi? Hiçbiri. Ama ayarı değiştiren biri onu görmek ister; doğru sonuç kodu silmek değil, eksik isteği yazmaktır (“ayarlar ekranda görülebilmelidir”).¦**From right to left:** which requirement asked for the command `status`? None. But whoever changes a setting wants to see it; the right consequence is not to delete the code but to write the missing requirement (“the settings shall be visible on the screen”).»
+- «**Kaç kez denemeli?** Kabul sınamasında her ölçüm bir kez yapıldı. Kararlar saat ve sayıdan başka bir şeye bakmadığı için simülatörde ikinci deneme aynı sonucu verir. Gerçek devrede öyle değildir: “20 denemede en çok 1 kez şaşar” demek için %95 güvenle ln 0,05 / ln 0,95 = 58,4, yani **59** temiz deneme gerekir ([hesabı](lesson:01-09-find-the-fault)).¦**How many trials?** In the acceptance test each measurement was made once. In the simulator a second trial gives the same result, because the decisions depend on nothing but clock and numbers. On the real circuit that is different: to say “it fails at most once in 20 trials” with 95 % confidence takes ln 0.05 / ln 0.95 = 58.4, that is **59** clean trials ([how this is worked out](lesson:01-09-find-the-fault)).»
+:::end
+
+:::deep «Bakım, değişiklik ve ürün yolu¦Maintenance, change and the way to a product»
+| «Ne zaman¦When» | «İş¦Job» | «Neden¦Why» |
+|---|
+| «her ay¦every month» | «algılayıcıyı sil, bidonu temizle, `kayit` çıktısını oku¦clean sensor and can, read the output of `log`» | «kireç ve yosun ölçümü ve akışı değiştirir¦lime and algae change reading and flow» |
+| «her mevsim¦every season» | «kuru ve ıslak noktayı yeniden ölç¦measure the dry and wet points again» | «toprak sıkışır, tuz birikir¦soil settles, salt builds up» |
+| «yılda bir¦once a year» | «teli çek (G5), bidonu boş çalıştır (G6), `test` yaz; bekçi (G8) için sürüm 0.5'i yükleyip `x` gönder, sonra bu sürüme dön¦pull the wire (G5), run with an empty can (G6), type `test`; for the watchdog (G8) load version 0.5 and send `x`, then return to this version» | «gizli arızayı bulmak için: çalışmayan koruma ses çıkarmaz¦to find hidden faults: a dead protection is silent» |
+| «her sürümde¦with every version» | «kabul tablosunu baştan koş¦run the whole acceptance table» | «düzeltme başka yeri bozmuş olabilir¦a correction may have broken something else» |
+
+«**Bir değişikliğin yolu.** Örnek: “gece sulama yapma”. 1) İstek G10 yazılır, G1 ile çelişkisi çözülür (G1'e “gündüz” eklenir). 2) `selfTest`'e gece ve gündüz için iki denetim eklenir; **kalırlar**. 3) `Control::step` bir parametre daha alır; testler geçer. 4) Işık ölçümü sürücü katmanına gelir. 5) Yeni özellik, eskiyle uyumlu: sürüm 1.1.0. Ayar yapısı büyüyorsa `Settings.version` 2 olur ve 1'i okuyup çeviren bir satır yazılır.¦**The way of a change.** Example: “no watering at night”. 1) Requirement G10 is written and its conflict with G1 is solved (G1 gets “by day”). 2) Two checks, night and day, are added to `selfTest`; **they fail**. 3) `Control::step` takes one more parameter; the tests pass. 4) Measuring light goes into the driver layer. 5) A new feature that keeps the old behaviour: version 1.1.0. If the settings grow, `Settings.version` becomes 2, with a line that reads and converts version 1.»
+
+- «**Ürüne giden yol:** kendi kartın ([karttan ürüne](lesson:11-07-product)), parazite karşı girişler ([parazit ve koruma](lesson:12-09-emc)), seri numarası ve üretim testi ([üretim](lesson:12-10-production)). `test` komutu üretimde de öz sınama olarak kullanılır.¦**Towards a product:** your own board ([from board to product](lesson:11-07-product)), inputs that stand interference ([interference and protection](lesson:12-09-emc)), serial number and production test ([production](lesson:12-10-production)). The command `test` serves as the self-test there.»
+- «**Kalan riskler açık yazılır:** MOSFET kısa devre olursa pompa durmaz (en çok 2 L taşar); algılayıcı kısmen topraktan çıkarsa yanlış sular; ağ geçidi şifresizdir, yalnız evde kullanılır.¦**Remaining risks are stated openly:** if the MOSFET fails short, the pump does not stop (at most 2 L are spilled); if the sensor is half out of the soil, it waters wrongly; the gateway is not encrypted and is for use at home only.»
+- «**Geriye bak.** Bu projede üç gerçek hata bulundu: yeniden açılıştan sonra hemen verilen atım (ders 5), taşan tam sayı (birim test dersi) ve `kayit` yazılınca uzayan atım (bu ders). İlk ikisi kodu okurken değil, **ölçerken** çıktı. Üçüncüsünü, kodu ilk kez okuyan bir başka göz sordu; ölçüm onu doğruladı. Bir sonraki projeye taşınacak en değerli iki alışkanlık: ölç ve bir başkasına okut.¦**Look back.** Three real bugs were found along the way: the shot right after a restart (lesson 5), the integer that overflowed (lesson on unit tests) and the shot that `log` made longer (this lesson). The first two came to light by **measuring**, not by reading code. The third was a question from someone who read the code for the first time; a measurement confirmed it. The two most valuable habits to take into the next project: measure, and let somebody else read.»
+:::end
+
+:::deep «Sürüm 1.1.0'ı birlikte yapalım: gece sulama yok¦Let us make version 1.1.0 together: no watering at night»
+«Yukarıdaki “bir değişikliğin yolu” bu kez gerçekten yürünüyor. Kod, son programa eklenen satırlardır; dersin 1.0.0 programı değişmez.¦This time we really walk “the way of a change” from above. The code consists of lines added to the final program; version 1.0.0 of the lesson stays as it is.»
+
+:::svg
+<svg viewBox="0 0 760 170">
+<g fill="var(--side)" stroke="var(--line)" stroke-width="2"><rect x="12" y="34" width="124" height="58" rx="9"/><rect x="314" y="34" width="124" height="58" rx="9"/><rect x="616" y="34" width="132" height="58" rx="9"/></g><rect x="163" y="34" width="124" height="58" rx="9" fill="var(--side)" stroke="var(--bad)" stroke-width="2.5"/><rect x="465" y="34" width="124" height="58" rx="9" fill="var(--side)" stroke="var(--good)" stroke-width="2.5"/>
+<g fill="var(--ink)" font-size="15" font-weight="600" text-anchor="middle"><text x="74" y="59">1. «istek¦requirement»</text><text x="225" y="59">2. test</text><text x="376" y="59">3. «kod¦code»</text><text x="527" y="59">4. test</text><text x="682" y="59">5. «kabul¦acceptance»</text></g>
+<g fill="var(--dim)" font-size="13" text-anchor="middle"><text x="74" y="80">G10</text><text x="225" y="80">«kalır¦fails»</text><text x="376" y="80">«birkaç satır¦a few lines»</text><text x="527" y="80">«geçer¦passes»</text><text x="682" y="80">«tablonun tamamı¦the whole table»</text></g>
+<g stroke="var(--accent)" stroke-width="2.5" fill="none"><path d="M138 63H157M151 58l6 5-6 5"/><path d="M289 63H308M302 58l6 5-6 5"/><path d="M440 63H459M453 58l6 5-6 5"/><path d="M591 63H610M604 58l6 5-6 5"/></g>
+<path d="M682 94V126H225V100M218 108l7-8 7 8" stroke="var(--dim)" stroke-width="2" stroke-dasharray="6 4" fill="none"/><text x="453" y="150" text-anchor="middle" fill="var(--ink)" font-size="14">«hata bulunursa: önce onu yakalayan bir test yaz¦if a fault turns up: first write a test that catches it»</text>
+</svg>
+:::
+
+«**1. İstek G10:** “Hava karanlıkken (A1 < 200) sera kendiliğinden yeni atım başlatmamalıdır.” Düğme gece de çalışır: insan ne yaptığını bilir. **2. Testler:**¦**1. Requirement G10:** “While it is dark (A1 < 200), the greenhouse shall not start a shot by itself.” The button works at night too: a person knows what they are doing. **2. The tests:**»
+
+```
+Control d;                                          // G10, with its own clock
+d.step(20, false, SOAK_MS, s, true);     check(F("G10 no shot at night"), !d.pump());
+d.step(20, false, SOAK_MS + 10, s);      check(F("G10 shot by day"), d.pump());
+d.step(20, false, SOAK_MS + 3010, s);
+d.step(20, false, 2 * SOAK_MS + 3010, s, true);
+check(F("G10 night ends the series"), d.state == WAIT && d.shots == 0);
+```
+
+«**3. Kod:** `step` bir parametre daha alır. Varsayılanı `false` olduğu için eski on iki test değişmeden geçer:¦**3. The code:** `step` takes one more parameter. Its default is `false`, so the twelve old tests pass without a change:»
+
+```
+const byte SENSOR = A0, BUTTON = 2, PUMP = 8, LAMP = 13, LIGHT = A1;
+const int DARK_RAW = 200;                                                   // G10
+
+void step(int percent, bool button, unsigned long now, const Settings &s, bool night = false) {
+  // WAIT:
+  if ((rested && !night && percent < s.dryBelow) || (button && percent < s.wetAbove)) shot(percent, now);
+  // SOAK, right after the line with go(WAIT, now):
+  else if (night) { shots = 0; go(WAIT, now); }                             // G10
+
+// in loop:
+control.step(percent, pressed, now, settings, analogRead(LIGHT) < DARK_RAW);
+```
+
+«**`shots = 0` neden gerekli?** Onu bilerek çıkardık: gece gelince program yalnız BEKLE'ye dönsün. Simülatörde şu akşam canlandırıldı: nem 25, bir atım, karanlık basıyor. Gece toprak 22'ye kuruyor. Sabah iki atım daha, nem 26'ya çıkıyor. Program **“su yok” deyip kilitlendi**, oysa her atım nemi yükseltmişti: atım sayacı akşamdan kalmış, artış da akşamki 25'e göre ölçülmüştü. Üçüncü test bu yüzden var; `shots = 0` olmadan **kalır**.¦**Why is `shots = 0` needed?** We left it out on purpose, so that at nightfall the program only goes back to WAIT. This evening was played in the simulator: moisture 25, one shot, it gets dark. During the night the soil dries to 22. In the morning two more shots bring it to 26. The program **locked with “no water”**, although every shot had raised the moisture: the count of shots was left over from the evening, and the rise was measured from the 25 of the evening. That is why the third test exists; without `shots = 0` it **fails**.»
+
+| «Kabul sınaması, simülatörde¦Acceptance test in the simulator» | 1.0.0 | 1.1.0 |
+|---|
+| «G1 – G9¦G1 to G9» | «hepsi geçti¦all passed» | «hepsi geçti, aynı süreler¦all passed, same times» |
+| «`test` komutu¦the command `test`» | «12 denetim, 0 hata¦12 checks, 0 failures» | «15 denetim, 0 hata¦15 checks, 0 failures» |
+| Flash / RAM | «7384 / 334 bayt¦7384 / 334 bytes» | «7740 / 334 bayt¦7740 / 334 bytes» |
+
+«**5. Sürüm numarası.** Yeni özellik var, eski davranış ve satır biçimi aynı: 1.0.0 → 1.1.0. Yalnız bir yazım yanlışı düzeltilseydi 1.0.1 olurdu. `report` satırındaki sıra değişseydi onu okuyan program, örneğin telefondaki ekran, yanlış anlardı: 2.0.0. (Kural: [sürümler](lesson:12-08-versions).)¦**5. The version number.** There is a new feature, while the old behaviour and the format of the lines are the same: 1.0.0 → 1.1.0. If only a spelling mistake had been corrected it would be 1.0.1. If the order in the line of `report` had changed, any program that reads it, such as the display on your phone, would misread it: 2.0.0. (The rule: [versions](lesson:12-08-versions).)»
+
+:::warn
+«A1'e ışık algılayıcısı takılmamışsa pin havada kalır, gece ile gündüz rastgele değişir. Tel koparsa ve program hep “gece” görürse bitki kurur. Bu sürümü teslim etmeden önce bir istek daha gerekir: 24 saatten uzun süren gece bir arızadır. Onu eklemek **sana** kaldı; yolu artık biliyorsun.¦If no light sensor is connected to A1 the pin floats, and day and night change at random. If its wire breaks and the program always sees “night”, the plant dries out. One more requirement is needed before this version can be delivered: a night longer than 24 hours is a fault. Adding it is left to **you**; you know the way now.»
+:::
+:::end
+
+:::sources
+- NASA, *Systems Engineering Handbook*, «ek C (Verifiability/Testability)¦appendix C (Verifiability/Testability)» <https://www.nasa.gov/reference/appendix-c-how-to-write-a-good-requirement/>
+- NASA, *Software Engineering Handbook*, SWE-052 Bidirectional Traceability <https://swehb.nasa.gov/display/SWEHBVD/SWE-052+-+Bidirectional+Traceability>
+- T. Preston-Werner, *Semantic Versioning* 2.0.0 <https://semver.org/>
+- Microchip, *ATmega48A/PA/88A/PA/168A/PA/328/P Data Sheet*, DS40002061B, «bölüm 8.4 ve 11.8¦sections 8.4 and 11.8» <https://ww1.microchip.com/downloads/en/DeviceDoc/ATmega48A-PA-88A-PA-168A-PA-328-P-DS-DS40002061B.pdf>
+:::

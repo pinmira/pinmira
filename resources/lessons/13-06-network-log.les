@@ -1,0 +1,412 @@
+track: projects
+title: «Sera 6: kayıt ve ağ¦Greenhouse 6: log and network»
+goal: «Olayları elektrik kesilse de saklar, ayarları komutla değiştirir ve durumu ağa güvenle iletirsin.¦You keep events through a power cut, change settings by command and pass the state safely to a network.»
+minutes: 19
+words: «Kayıt defteri¦Log» = «Ne zaman ne olduğunun kısa listesi¦A short list of what happened and when»; «Halka¦Ring» = «Dolunca en eski satırın üstüne yazan liste¦A list that overwrites its oldest line when it is full»; «Denetim sayısı (CRC)¦Check value (CRC)» = «Satırın yolda bozulup bozulmadığını gösteren sayı¦A number that shows whether a line was damaged on its way»; «Ağ geçidi¦Gateway» = «Kartın yazdıklarını okuyup internete taşıyan ikinci kart¦A second board that reads the lines and carries them to the network»
+---
+«Gemide kaptan her şeyi seyir defterine yazar; fırtına dindikten sonra ne olduğu ancak oradan anlaşılır. Tatilden dönünce sen de “hangi gün sulandı, neden durdu?” diye soracaksın. Bu derste seraya bir **defter**, bir **kumanda** ve bir **telefon hattı** ekliyoruz.¦On a ship the captain writes everything into the log; after the storm it is the only way to know what happened. When you come home you will ask “when did it water, and why did it stop?”. In this lesson the greenhouse gets a **log**, a **remote control** and a **telephone line**.»
+
+:::svg
+<svg viewBox="0 0 760 248"><g stroke-width="2.5"><rect x="20" y="40" width="250" height="150" rx="12" fill="var(--on)" stroke="var(--accent)"/><rect x="430" y="40" width="130" height="150" rx="12" fill="var(--side)" stroke="var(--good)"/></g><rect x="636" y="80" width="108" height="70" rx="34" fill="none" stroke="var(--dim)" stroke-width="2.5"/><g font-size="15" fill="var(--ink)" text-anchor="middle"><text x="145" y="68" font-weight="600">«Uno: sera¦Uno: greenhouse»</text><text x="495" y="104" font-weight="600">ESP32</text><text x="690" y="120">«telefon¦phone»</text></g><g font-size="13" fill="var(--dim)" text-anchor="middle"><text x="145" y="92">«karar burada, ağsız da çalışır¦decides here, works without a network»</text><text x="495" y="126">«ağ geçidi¦gateway»</text><text x="495" y="146">«karar vermez¦decides nothing»</text></g><rect x="44" y="114" width="202" height="56" rx="6" fill="var(--side)" stroke="var(--line)"/><text x="145" y="138" text-anchor="middle" font-size="13" fill="var(--ink)">«EEPROM defteri: 32 satır¦EEPROM log: 32 lines»</text><text x="145" y="158" text-anchor="middle" font-size="13" fill="var(--dim)">«en eskisinin üstüne yazar¦overwrites the oldest»</text><g stroke="var(--accent)" stroke-width="2.5" fill="none"><path d="M272 100H422M415 94l8 6-8 6"/><path d="M562 114H628M621 108l8 6-8 6"/></g><path d="M428 140H278M285 134l-8 6 8 6" stroke="var(--dim)" stroke-width="2" stroke-dasharray="6 4" fill="none"/><g font-size="13" font-family="Consolas, monospace" text-anchor="middle"><text x="348" y="90" fill="var(--ink)">4,20,«sula¦water»,-*«EB¦7D»</text></g><text x="352" y="162" text-anchor="middle" font-size="13" fill="var(--dim)">«ayar: kuru 35¦setting: dry 35»</text><text x="595" y="100" text-anchor="middle" font-size="13" fill="var(--dim)">WiFi</text><text x="380" y="230" text-anchor="middle" font-size="14" fill="var(--dim)">«Ağ koparsa yalnız haber kesilir; bitki susuz kalmaz.¦If the network fails, only the news stops; the plant still gets water.»</text></svg>
+:::
+
+## «Sürüm 0.6: defter ve komutlar¦Version 0.6: log and commands»
+«Çalıştır, bir iki atım olsun, sonra kutuya şunları tek tek yaz: `kayit`, `kuru 40`, `durum`. `*` işaretinden sonraki iki basamak denetim sayısıdır.¦Run it, let it water once or twice, then type these into the box, one at a time: `log`, `dry 40`, `status`. The two digits after `*` are the check value.»
+
+:::run A0 D2
+// «Sera 0.6: kayıt, ayarlar, komutlar¦Greenhouse 0.6: log, settings, commands»
+#include <EEPROM.h>
+#include <avr/wdt.h>
+// «---- 1. PIN PLANI ----¦---- 1. PIN PLAN ----»
+const byte SENSOR = A0, BUTTON = 2, PUMP = 8, LAMP = 13;
+
+// «---- 2. AYARLAR ----¦---- 2. SETTINGS ----»
+const int DRY_RAW = 560, WET_RAW = 260, LOWEST_RAW = 100, HIGHEST_RAW = 700;
+const unsigned long SHOT_MS = 3000, SOAK_MS = 4000;   // «G3, G4 (gerçekte 10 dakika)¦G3, G4 (10 minutes in reality)»
+const byte MAX_SHOTS = 3, MIN_RISE = 3;               // G6
+struct Settings { byte version, dryBelow, wetAbove; } settings = { 1, 30, 50 };
+
+// «---- 3. ALGILAYICI KATMANI ----¦---- 3. SENSOR LAYER ----»
+int toPercent(int raw) {
+  if (raw < LOWEST_RAW || raw > HIGHEST_RAW) return -1;
+  long p = (DRY_RAW - raw) * 100L / (DRY_RAW - WET_RAW);
+  return p < 0 ? 0 : p > 100 ? 100 : p;
+}
+int readSoil() {
+  int v[5];
+  for (byte i = 0; i < 5; i++) {
+    int x = analogRead(SENSOR);
+    byte k = i;
+    while (k > 0 && v[k - 1] > x) { v[k] = v[k - 1]; k--; }
+    v[k] = x;
+  }
+  return toPercent(v[2]);
+}
+
+// «---- 4. KARAR KATMANI ----¦---- 4. DECISION LAYER ----»
+enum State : byte { WAIT, WATER, SOAK, FAULT };
+enum Cause : byte { NONE, BAD_SENSOR, NO_RISE };
+const char *const STATE_NAME[] = { "«bekle¦wait»", "«sula¦water»", "«dinlen¦soak»", "«ARIZA¦FAULT»" };
+const char *const CAUSE_NAME[] = { "-", "«algilayici¦sensor»", "«su yok¦no water»" };
+
+struct Control {
+  State state = WAIT;
+  Cause cause = NONE;
+  unsigned long since = 0;
+  byte shots = 0;
+  int before = 0;
+  void go(State s, unsigned long now) { state = s; since = now; }
+  void shot(int percent, unsigned long now) { if (shots == 0) before = percent; shots++; go(WATER, now); }
+  void fail(Cause c, unsigned long now) { cause = c; go(FAULT, now); }
+  bool pump() const { return state == WATER; }
+
+  void step(int percent, bool button, unsigned long now, const Settings &s) {
+    if (percent < 0 && state != FAULT) { fail(BAD_SENSOR, now); return; }       // G5
+    switch (state) {
+      case WAIT: {                                                              // G1, G7
+        bool rested = now - since >= SOAK_MS;                                   // G8
+        if ((rested && percent < s.dryBelow) || (button && percent < s.wetAbove)) shot(percent, now);
+        break;
+      }
+      case WATER:
+        if (percent >= s.wetAbove || now - since >= SHOT_MS) go(SOAK, now);     // G2, G3
+        break;
+      case SOAK:
+        if (now - since < SOAK_MS) break;                                       // G4
+        if (percent >= before + MIN_RISE || percent >= s.wetAbove) shots = 0;
+        if (percent >= s.wetAbove) go(WAIT, now);
+        else if (shots >= MAX_SHOTS) fail(NO_RISE, now);                        // G6
+        else shot(percent, now);
+        break;
+      case FAULT:
+        if (button && percent >= 0) { cause = NONE; shots = 0; go(WAIT, now); } // G7
+        break;
+    }
+  }
+};
+Control control;
+
+// «---- 5. KAYIT: EEPROM'da 32 olaylık halka (G9) ----¦---- 5. LOG: a ring of 32 events in EEPROM (G9) ----»
+struct Event { unsigned int number; byte state, percent; };
+const int LOG_START = 16;                             // «0-15 ayarların yeri¦0-15 belong to the settings»
+const byte LOG_SIZE = 32;
+unsigned int nextNumber = 0;
+
+int place(unsigned int number) { return LOG_START + (number % LOG_SIZE) * (int)sizeof(Event); }
+
+void openLog() {                                      // «en büyük numara, defterin sonudur¦the highest number is the end of the log»
+  for (byte i = 0; i < LOG_SIZE; i++) {
+    Event e;
+    EEPROM.get(place(i), e);
+    if (e.number != 0xFFFF && e.number >= nextNumber) nextNumber = e.number + 1;
+  }
+}
+void writeLog(byte state, int percent) {
+  Event e = { nextNumber, state, (byte)(percent < 0 ? 255 : percent) };   // «255: ölçülemedi¦255: could not measure»
+  EEPROM.put(place(nextNumber), e);
+  nextNumber++;
+}
+void printLog() {
+  unsigned int first = nextNumber > LOG_SIZE ? nextNumber - LOG_SIZE : 0;
+  for (unsigned int n = first; n < nextNumber; n++) {
+    Event e;
+    EEPROM.get(place(n), e);
+    Serial.print(e.number); Serial.print(' ');
+    Serial.print(e.state > FAULT ? "«acilis¦start»" : STATE_NAME[e.state]); Serial.print(' ');
+    Serial.println(e.percent);
+  }
+}
+
+// «---- 6. BİLDİRİM VE KOMUTLAR ----¦---- 6. REPORT AND COMMANDS ----»
+byte crc8(const char *s) {
+  byte crc = 0;
+  while (*s) {
+    crc ^= *s++;
+    for (byte i = 0; i < 8; i++) crc = crc & 0x80 ? crc << 1 ^ 0x07 : crc << 1;
+  }
+  return crc;
+}
+void report(int percent) {                            // «saniye,nem,durum,neden*CRC¦seconds,moisture,state,cause*CRC»
+  char line[40];
+  snprintf(line, sizeof(line), "%lu,%d,%s,%s", millis() / 1000, percent, STATE_NAME[control.state], CAUSE_NAME[control.cause]);
+  byte crc = crc8(line);
+  Serial.print(line);
+  Serial.print(crc < 16 ? "*0" : "*");
+  Serial.println(crc, HEX);
+}
+void saveSettings(long dry, long wet) {               // «saçma ayar kabul edilmez; long, çünkü 300 bir byte'ta 44 olurdu¦absurd settings are refused; long, because 300 in a byte would become 44»
+  if (dry < 5 || wet > 90 || dry + 5 > wet) { Serial.println(F("? 5 <= «kuru¦dry», «kuru¦dry» + 5 <= «islak¦wet» <= 90")); return; }
+  settings.dryBelow = dry;
+  settings.wetAbove = wet;
+  EEPROM.put(0, settings);
+  Serial.println(F("«yazildi¦saved»"));
+}
+void obey(char *line) {
+  char *value = strchr(line, ' ');
+  if (value) *value++ = 0;
+  long n = value ? atol(value) : 0;
+  if (!strcmp(line, "«kayit¦log»")) printLog();
+  else if (!strcmp(line, "«kuru¦dry»")) saveSettings(n, settings.wetAbove);
+  else if (!strcmp(line, "«islak¦wet»")) saveSettings(settings.dryBelow, n);
+  else if (!strcmp(line, "«durum¦status»")) {
+    Serial.print(F("«surum 0.6, kuru ¦version 0.6, dry »")); Serial.print(settings.dryBelow);
+    Serial.print(F(", «islak¦wet» ")); Serial.println(settings.wetAbove);
+  } else Serial.println(F("«komutlar: durum kayit kuru N islak N¦commands: status log dry N wet N»"));
+}
+void readCommands() {                                 // «beklemeden, harf harf¦letter by letter, without waiting»
+  static char line[16];
+  static byte length = 0;
+  while (Serial.available()) {
+    char c = Serial.read();
+    if (c == '\n') { line[length] = 0; length = 0; if (line[0]) obey(line); }
+    else if (c != '\r' && length < sizeof(line) - 1) line[length++] = c;
+  }
+}
+
+// «---- 7. ANA PROGRAM ----¦---- 7. MAIN PROGRAM ----»
+void setup() {
+  digitalWrite(PUMP, LOW);
+  pinMode(PUMP, OUTPUT);
+  MCUSR = 0;
+  wdt_disable();
+  pinMode(LAMP, OUTPUT);
+  pinMode(BUTTON, INPUT_PULLUP);
+  Serial.begin(115200);
+  Settings stored;                                    // «boş EEPROM 255 okunur; sürüm ve sınırlar tutarsa al¦an empty EEPROM reads 255; take it only if version and limits fit»
+  EEPROM.get(0, stored);
+  if (stored.version == 1 && stored.wetAbove <= 90 && stored.dryBelow + 5 <= stored.wetAbove) settings = stored;
+  openLog();
+  writeLog(254, 0);                                   // «her açılış da bir olaydır¦every start is an event too»
+  Serial.println(F("«Sera 0.6¦Greenhouse 0.6»"));
+  wdt_enable(WDTO_2S);                                // G8
+}
+
+void loop() {
+  static unsigned long lastReport = 0;
+  static bool buttonBefore = true;
+  unsigned long now = millis();
+
+  int percent = readSoil();
+  bool button = digitalRead(BUTTON) == LOW, pressed = button && !buttonBefore;
+  buttonBefore = button;
+
+  State old = control.state;
+  control.step(percent, pressed, now, settings);
+  digitalWrite(PUMP, control.pump());                 // «önce pompa, sonra kayıt ve yazı¦first the pump, then log and text»
+  if (control.state != old) writeLog(control.state, percent);
+  if (control.state != old || now - lastReport >= 1900) { lastReport = now; report(percent); }   // «G9: 2 s dolmadan¦G9: before 2 s are over»
+  unsigned int period = control.state == FAULT ? 200 : 1000;
+  digitalWrite(LAMP, control.state != WAIT && now % period < period / 2);
+
+  readCommands();
+  wdt_reset();
+}
+:::
+
+:::note
+«Simülatörde EEPROM, programı her başlattığında boştur. Gerçek kartta elektriği kesip ver: `kayit` eski satırları ve yeni bir “açılış” satırını gösterir.¦In the simulator the EEPROM is empty each time you start the program. On a real board, cut the power and switch it on again: `log` shows the old lines and a new line “start”.»
+:::
+
+## «Defteri okumak: ne oldu?¦Reading the log: what happened?»
+«Tatilden döndün, ışık hızlı yanıp sönüyor. `kayit` yazınca bu geldi (programın gerçek çıktısı, simülatörde). Sütunlar: sıra numarası, durum, nem. 255 “ölçemedim” demek:¦You are back from your holiday and the lamp blinks fast. You type `log` and get this (real output of the program in the simulator). The columns are: number, state, moisture. 255 means “could not measure”:»
+
+| «Satırlar¦Lines» | «Defter¦The log» | «Ne anlatıyor?¦What does it tell?» |
+|---|
+| 0 | «acilis 0¦start 0» | «kart açıldı¦the board started» |
+| 1 – 9 | «sula 29, dinlen 31, sula 34, dinlen 37, sula 41, dinlen 45, sula 49, dinlen 50, bekle 51¦water 29, soak 31, water 34, soak 37, water 41, soak 45, water 49, soak 50, wait 51» | «sağlam bir tur: dört atım, nem 29'dan 51'e¦a healthy round: four shots, moisture from 29 to 51» |
+| 10 – 12 | «sula 29, dinlen 31, sula 34¦water 29, soak 31, water 34» | «ikinci tur başladı¦the second round began» |
+| 13 | «ARIZA 255¦FAULT 255» | «ikinci atımın **ortasında** ölçüm kayboldu: tel koptu¦in the **middle** of the second shot the reading was lost: a broken wire» |
+
+«Su bitseydi son satır “ARIZA 29” gibi olurdu: ölçüm var ama artmıyor. Defter, hangi parçaya bakacağını sen eve girmeden söyler.¦If the water had run out, the last line would be something like “FAULT 29”: a reading that exists but does not rise. The log tells you which part to look at before you touch anything.»
+
+:::task
+«`toplam` adında bir komut ekle: defterdeki `sula` olaylarını saysın ve “sulama sayisi: N” yazsın. Sonra düşün: defter dolup dönünce bu sayı neden artık toplam olmaz? Doğru toplam için EEPROM'da başka neyi saklardın?¦Add a command `total` that counts the `water` events in the log and prints “shots: N”. Then think: why is this number no longer a total once the ring has gone round? What else would you keep in EEPROM for a correct total?»
+:::
+
+:::quiz «Karar neden Uno'da veriliyor da internetteki bir sunucuda verilmiyor?¦Why does the Uno decide and not a server on the internet?»
+- [ ] «Sunucular nem hesabı yapamaz.¦Servers cannot calculate moisture.» => «Yapar; sorun hesap değil, aradaki yoldur.¦They can; the problem is not the arithmetic but the way in between.»
+- [x] «Ağ kopunca sulama durmasın ya da pompa açık kalmasın diye¦So that a lost network neither stops the watering nor leaves the pump on» => «Evet. Güvenlik ve temel iş yerelde kalır; ağ yalnız haber ve ayar taşır.¦Yes. Safety and the basic job stay local; the network carries only news and settings.»
+- [ ] «İnternet yavaş olduğu için¦Because the internet is slow» => «Toprak için hız önemsizdir; önemli olan kopabilmesidir.¦Speed does not matter for soil; what matters is that it can fail.»
+:::
+
+:::quiz «Geçit, denetim sayısı tutmayan bir satır aldı. Ne yapmalı?¦The gateway receives a line whose check value is wrong. What should it do?»
+- [x] «Satırı atmalı; iki saniye sonra yenisi gelir.¦Drop the line; a new one comes within two seconds.» => «Doğru. Yanlış veriyi iletmektense hiç iletmemek iyidir.¦Right. No data is better than wrong data.»
+- [ ] «Sayıyı düzeltmeye çalışmalı.¦Try to repair the number.» => «CRC bozulduğunu söyler, neresinin bozulduğunu değil.¦The CRC says that something is damaged, not what.»
+- [ ] «Yine de göndermeli, belki doğrudur.¦Send it anyway, it may be right.» => «Öyleyse denetim sayısının anlamı kalmaz.¦Then the check value would be useless.»
+:::
+
+:::quiz «Kutuya “kuru 300” yazdın. Ne olur?¦You type “dry 300” into the box. What happens?»
+- [ ] «Toprak %300 nemli olana kadar sular.¦It waters until the soil is 300 % moist.» => «Nem hiçbir zaman 100'ü geçmez; böyle bir ayar sulamayı hiç durdurmazdı. Bu yüzden reddedilir.¦Moisture never passes 100; such a setting would never stop the watering. That is why it is refused.»
+- [x] «Reddedilir ve izin verilen sınırlar yazılır.¦It is refused, and the allowed limits are printed.» => «Doğru. Ayarlar da birer giriştir; algılayıcı gibi denetlenir.¦Right. Settings are inputs too and are checked like the sensor.»
+- [ ] «300 kaydedilir ama kullanılmaz.¦300 is stored but not used.» => «Saçma değer belleğe hiç girmemelidir; bir sonraki açılışta oradan okunurdu.¦An absurd value must never get into the memory; it would be read from there at the next start.»
+:::
+
+## «Sık yapılan hatalar¦Common mistakes»
+| «Ne görüyorsun?¦What do you see?» | «Neden?¦Why?» | «Çare¦Cure» |
+|---|
+| «Komut yanıt vermiyor.¦A command gives no answer.» | «Satır sonu gönderilmiyor ya da hız 115200 değil.¦No line end is sent, or the speed is not 115200.» | «Monitörde satır sonunu aç, hızı denetle.¦Switch the line end on in the monitor and check the speed.» |
+| «Ayarlar açılışta eski hâline dönüyor.¦The settings are back to the old ones after a start.» | «Yalnız RAM'deki kutu değişmiş, EEPROM'a yazılmamış.¦Only the box in RAM was changed, nothing was written to EEPROM.» | «`EEPROM.put` ile sakla, açılışta denetleyerek oku.¦Store it with `EEPROM.put`; read and check it at the start.» |
+| «EEPROM birkaç günde bozuldu.¦The EEPROM wore out within days.» | «Her turda yazılmış.¦It was written in every round.» | «Yalnız durum **değişince** yaz.¦Write only when the state **changes**.» |
+| «Geçit satırların çoğunu atıyor.¦The gateway drops most lines.» | «GND ortak değil ya da bölücü yok; işaret bozuluyor.¦The GND is not shared or the divider is missing; the signal is damaged.» | «Önce kablo, sonra program.¦First the cable, then the program.» |
+
+## «Kısaca¦In short»
+- «Defter, elektrik kesilse de ne olduğunu hatırlar.¦The log remembers what happened, even through a power cut.»
+- «Halka dolunca en eski satırın üstüne yazar.¦When the ring is full it overwrites the oldest line.»
+- «Dışarıdan gelen her ayar sınırdan geçer.¦Every setting from outside has to pass the limits.»
+- «Karar kartta kalır, ağ yalnız haber taşır.¦The decision stays on the board; the network only carries news.»
+
+:::deep «EEPROM halkası: ömür, süre, yarım kalan yazma¦The EEPROM ring: life, time and interrupted writes»
+«Bir göz en az 100 000 kez yazılabilir (bkz. [kalıcı bellek](lesson:06-10-storage)). Tek bir göze yazsaydık günde 50 olayla ömür 5,5 yıl olurdu; 32 satırlık halka yazmayı eşit dağıtır:¦A cell stands at least 100,000 writes (see [lasting memory](lesson:06-10-storage)). With one single place and 50 events a day it would last 5.5 years; the ring of 32 lines spreads the wear evenly:»
+
+:::math
+L = 32 × 100 000 / 50 = 64 000 «gün¦days» ≈ 175 «yıl¦years»
+:::
+
+- «**Süre:** bir bayt yazmak tipik 3,3 ms sürer; 4 baytlık olay 13 ms. Bu yüzden önce pompa sürülür, sonra kayıt yapılır. `EEPROM.put` değişmeyen baytı yazmaz.¦**Time:** writing one byte takes typically 3.3 ms, an event of 4 bytes 13 ms. That is why the pump is driven first and the log written afterwards. `EEPROM.put` skips bytes that have not changed.»
+- «**Elektrik tam yazarken kesilirse** satır yarım kalır. Numara önce yazıldığı için eski durum ve nem yeni numarayla görünebilir. Bunu fark etmenin yolu satıra bir denetim baytı eklemektir; gerilim düşünce çipi reset'te tutan, böylece yeni yazma başlatmayan BOD de açık olmalıdır. (Yazarken kesilen elektriğe dayanan bir düzen, EEPROM'u olmayan ESP32 ve Pico için de: [Flash'ı defter gibi kullanmak](lesson:06-13-flash-as-storage).)¦**If the power fails while writing,** a line stays half finished. The number is written first, so an old state and moisture may appear under a new number. A check byte in each line reveals this; and the BOD, which holds the chip in reset at low voltage so that no new write begins, should be on. (A scheme that survives a power cut while writing, also for the ESP32 and the Pico, which have no EEPROM: [using Flash as a notebook](lesson:06-13-flash-as-storage).)»
+- «**Defterin sonunu bulmak:** ayrı bir “son satır” gözü tutulsaydı en çok o yıpranırdı. Onun yerine her satır numaralıdır, açılışta en büyüğü aranır. Numara 65 534'ü geçince baştan başlar ve “en büyük numara” artık defterin sonunu göstermez: günde 50 olayla 3,6 yıl sonra; uzun ömürlü üründe 32 bit kullan.¦**Finding the end:** a separate cell for “last line” would wear out first. Instead every line has a number, and the highest is looked for at the start. After 65,534 the numbers begin again and the highest one no longer marks the end of the log: with 50 events a day after 3.6 years; use 32 bits in a product with a long life.»
+- «**[CRC-8](lesson:05-04-packet-crc)** (çok terimli 0x07) 8 bite kadar bütün ardışık hata öbeklerini yakalar; rastgele bozulmada kaçırma olasılığı 1/256'dır.¦**[CRC-8](lesson:05-04-packet-crc)** (polynomial 0x07) catches every burst of errors up to 8 bits; a random corruption slips through with probability 1/256.»
+:::end
+
+:::deep «Defter 14 günlük tatile yeter mi? Yer planı¦Is the log long enough for 14 days? Planning the memory»
+«EEPROM'un 1024 baytı şimdi şöyle kullanılıyor: ayarlar başta, 16. bayttan sonra 32 satırlık halka, gerisi boş. Bir olay 4 bayttır; yeri `16 + (numara % 32) × 4` ile bulunur:¦This is how the 1024 bytes of the EEPROM are used now: the settings at the start, from byte 16 a ring of 32 lines, the rest is free. One event has 4 bytes, and its place is `16 + (number % 32) × 4`:»
+
+:::svg
+<svg viewBox="0 0 760 236">
+<g stroke="var(--ink)" stroke-width="1.5"><rect x="20" y="40" width="70" height="44" fill="var(--on)"/><rect x="90" y="40" width="200" height="44" fill="var(--live)" fill-opacity="0.45"/><rect x="290" y="40" width="450" height="44" fill="none"/></g>
+<g fill="var(--ink)" font-size="14" text-anchor="middle"><text x="55" y="67">«ayar¦settings»</text><text x="190" y="67">«defter: 32 satır¦log: 32 lines»</text><text x="515" y="67" fill="var(--dim)">«boş: 880 bayt¦free: 880 bytes»</text></g>
+<g fill="var(--dim)" font-size="13"><text x="20" y="30">0</text><text x="90" y="30">16</text><text x="290" y="30">144</text><text x="740" y="30" text-anchor="end">1023</text></g>
+<path d="M150 86L120 128M156 86L504 128" stroke="var(--dim)" stroke-width="1.5" stroke-dasharray="4 4"/>
+<g stroke="var(--accent)" stroke-width="2" fill="var(--side)"><rect x="120" y="130" width="192" height="44"/><rect x="312" y="130" width="96" height="44"/><rect x="408" y="130" width="96" height="44"/></g>
+<g fill="var(--ink)" font-size="14" text-anchor="middle"><text x="216" y="157">«numara¦number»: 12</text><text x="360" y="157">«durum¦state»: 1</text><text x="456" y="157">«nem¦moist.»: 34</text></g>
+<g fill="var(--dim)" font-size="13" text-anchor="middle"><text x="216" y="194">«2 bayt¦2 bytes»</text><text x="360" y="194">«1 bayt¦1 byte»</text><text x="456" y="194">«1 bayt¦1 byte»</text></g>
+<text x="524" y="157" fill="var(--ink)" font-size="14">«tek bir olay, 4 bayt¦one single event, 4 bytes»</text><text x="380" y="226" text-anchor="middle" fill="var(--dim)" font-size="13">«Ölçek gerçek değildir.¦Not to scale.»</text>
+</svg>
+:::
+
+«Dördüncü dersin hesabına göre gerçek saksıda bir tur yarım gün sürer ve 3 atımdır. Her atım iki olay yazar (sula, dinlen), turun sonunda bir “bekle” gelir:¦By the calculation of lesson four, one round in a real pot takes half a day and has 3 shots. Each shot writes two events (water, soak), and a “wait” comes at the end of the round:»
+
+:::math
+«(3 × 2 + 1) / 0,5 = 14 olay/gün   →   32 / 14 = 2,3 gün: tatile yetmez¦(3 × 2 + 1) / 0.5 = 14 events a day   →   32 / 14 = 2.3 days: not enough»
+«en çok satır:  (1024 − 16) / 4 = 252   →   252 / 14 = 18 gün¦most lines:  (1024 − 16) / 4 = 252   →   252 / 14 = 18 days»
+:::
+
+«Bunun için `LOG_SIZE = 252` yaz. Simülatörde denendi: dolu halkada `kayit` 252 satırı **300 ms**'de yazdı, bekçinin 2 saniyesinin çok altında. Ama `loop` o sürede bekler ve iki bildirimin arası 1,9 + 0,3 = 2,2 s olabilir: G9 aşılır. Bu yüzden `loop`'taki 1900'ü de 1600 yap. Neden 256 yapmıyoruz? 16 + 256 × 4 = 1040, yani EEPROM'un sonunu 16 bayt aşar; ayrıca `byte i < 256` döngüsü [hiç bitmezdi](lesson:01-07-loops). Çok olaylı bir üründe halka RAM'de tutulup günde bir kez yazılabilir, ama o zaman elektrik kesintisi son günü siler.¦Write `LOG_SIZE = 252` for that. Tried in the simulator: with a full ring `log` printed 252 lines in **300 ms**, far below the 2 seconds of the watchdog. But `loop` waits meanwhile, and the time between two reports may grow to 1.9 + 0.3 = 2.2 s, beyond G9. So change the 1900 in `loop` to 1600 as well. Why not 256? 16 + 256 × 4 = 1040 is 16 bytes beyond the end of the EEPROM, and a loop with `byte i < 256` [would never end](lesson:01-07-loops). A product with many events could keep the ring in RAM and write it once a day, but then a power cut wipes out the last day.»
+:::end
+
+:::deep «Ağ geçidi: ESP32 ve MQTT¦The gateway: ESP32 and MQTT»
+«Uno'nun TX pini 5 V verir, ESP32'nin girişi 3,3 V bekler: araya 1 kΩ ve 2 kΩ'dan bir bölücü koy (5 × 2/3 = 3,33 V) ve iki kartın GND'sini birleştir. [MQTT](lesson:10-04-mqtt) ile haber gönderen aşağıdaki kod ESP32 için derlendi (PubSubClient 2.8); gerçek bir ağda **denenmedi**. Yalnız haber yönünü içerir; çizimde kesikli duran ayar yönü aşağıdaki alıştırmadadır.¦The TX pin of the Uno gives 5 V, the input of the ESP32 expects 3.3 V: put a divider of 1 kΩ and 2 kΩ in between (5 × 2/3 = 3.33 V) and join the GND of the two boards. The code below sends the news by [MQTT](lesson:10-04-mqtt); it was compiled for the ESP32 (PubSubClient 2.8); it was **not tried** on a real network. It covers only the news; the way back for settings, dashed in the drawing, is an exercise below.»
+
+```
+#include <WiFi.h>
+#include <PubSubClient.h>
+
+const char *NETWORK = "your-network", *PASSWORD = "your-password", *BROKER = "192.168.1.10";
+WiFiClient wifi;
+PubSubClient mqtt(wifi);
+
+uint8_t crc8(const char *s) {
+  uint8_t crc = 0;
+  while (*s) {
+    crc ^= (uint8_t)*s++;
+    for (int i = 0; i < 8; i++) crc = crc & 0x80 ? crc << 1 ^ 0x07 : crc << 1;
+  }
+  return crc;
+}
+
+bool intact(char *line) {                       // «“...*7D” denetle ve yıldızdan sonrasını kes¦check “...*7D” and cut it at the star»
+  char *star = strrchr(line, '*');
+  if (!star || strlen(star) != 3) return false;
+  *star = 0;
+  return strtoul(star + 1, nullptr, 16) == crc8(line);
+}
+
+void setup() {
+  Serial2.begin(115200, SERIAL_8N1, 16, 17);
+  WiFi.begin(NETWORK, PASSWORD);
+  mqtt.setServer(BROKER, 1883);
+}
+
+void loop() {
+  static unsigned long lastTry = 0;
+  if (WiFi.status() == WL_CONNECTED && !mqtt.connected() && millis() - lastTry > 5000) {
+    lastTry = millis();
+    if (mqtt.connect("greenhouse", "greenhouse/online", 1, true, "0")) mqtt.publish("greenhouse/online", "1", true);
+  }
+  mqtt.loop();
+
+  static char line[64];
+  static size_t length = 0;
+  while (Serial2.available()) {
+    char c = Serial2.read();
+    if (c == '\n') {
+      line[length] = 0;
+      length = 0;
+      if (intact(line)) mqtt.publish("greenhouse/state", line, true);
+    } else if (c != '\r' && length < sizeof(line) - 1) line[length++] = c;
+  }
+}
+```
+
+- «**Vasiyet (will):** bağlantı habersiz koparsa sunucu `greenhouse/online` konusuna “0” yazar. Telefonda “en son 3 gün önce” yerine “çevrim dışı” görürsün.¦**Last will:** if the connection is lost without notice, the server writes “0” to `greenhouse/online`. Your phone shows “offline” instead of a number that is three days old.»
+- «**Saklanan (retained) ileti:** sonradan bağlanan telefon son durumu hemen alır.¦**Retained message:** a phone that connects later gets the last state at once.»
+- «**Bağlantı seyrek denenir.** Deneme 5 saniyede birdir, ama `mqtt.connect` sunucu susuyorsa bu kütüphanede 15 saniyeye kadar bekletir. Sulama bundan etkilenmez, çünkü karar Uno'dadır; o arada gelen satırların bir bölümü kaybolabilir.¦**The connection is tried rarely.** There is one attempt every 5 seconds, but with a silent server `mqtt.connect` of this library blocks for up to 15 seconds. The watering does not suffer, because the Uno decides; some of the lines that arrive meanwhile may be lost.»
+
+:::warn
+«**WiFi parolan bu programda açık durur:** dosyayı paylaşmadan ya da GitHub'a koymadan önce sil; kartı eline alan da onu Flash'tan okuyabilir ([cihaz güvenliği](lesson:10-08-device-security)). Örnek ayrıca şifresizdir; yalnız ev içindeki bir sunucuyla kullan. İnternete açılacak üründe TLS, her cihaza ayrı parola ve imzalı güncelleme gerekir: ETSI EN 303 645, ortak fabrika parolasını yasaklar (5.1) ve yazılımın güvenli güncellenebilmesini ister (5.3). Uzaktan gelen ayar da yerel sınırlardan geçmelidir: `saveSettings` ağdan gelen saçma değeri de reddeder.¦**Your WiFi password stands in this program in clear text:** remove it before you share the file or put it on GitHub; whoever holds the board can also read it from the Flash ([device security](lesson:10-08-device-security)). The example is not encrypted either; use it only with a server at home. A product on the internet needs TLS, a separate password for each device and signed updates: ETSI EN 303 645 forbids a common factory password (5.1) and asks for secure updates (5.3). Settings from afar must pass the local limits as well: `saveSettings` refuses an absurd value from the network too.»
+:::
+:::end
+
+:::deep «Alıştırmalar ve yanıtları¦Exercises and answers»
+«**Orta: görevin yanıtı.** Defterdeki `sula` olaylarını saymak:¦**Middle: the answer to the task.** Counting the `water` events in the log:»
+
+```
+void printTotal() {
+  byte shots = 0;
+  for (byte i = 0; i < LOG_SIZE; i++) {
+    Event e;
+    EEPROM.get(place(i), e);
+    if (e.number != 0xFFFF && e.state == WATER) shots++;     // 0xFFFF: this place was never written
+  }
+  Serial.print(F("«sulama sayisi: ¦shots: »"));
+  Serial.println(shots);
+}
+// in obey:  else if (!strcmp(line, "«toplam¦total»")) printTotal();
+```
+
+«Simülatörde denendi: üç atımdan sonra “3” yazdı. Halka dönünce eski atımların üstüne yazılır; sayı artık yalnız **son 32 olayı** anlatır. Doğru toplam için EEPROM'a ayrı bir sayaç konur (örneğin 8. bayta bir `unsigned long`) ve her atımda bir kez yazılır. Yıpranma: günde 6 atımla 100 000 / 6 = 16 700 gün, 45 yıl.¦Tried in the simulator: after three shots it printed “3”. Once the ring goes round, old shots are overwritten; the number then tells only about the **last 32 events**. For a correct total a separate counter goes into the EEPROM (an `unsigned long` at byte 8, for example) and is written once per shot. Wear: with 6 shots a day 100,000 / 6 = 16,700 days, or 45 years.»
+
+«**Zor.** Telefondan ayar göndermek istiyorsun: `greenhouse/set` konusuna `kuru 35`. Geçide hangi kod eklenir ve neyi **geçirmemelidir**?¦**Hard.** You want to send a setting from your phone: `dry 35` to the topic `greenhouse/set`. Which code does the gateway need, and what must it **not** let through?»
+
+```
+const char *const ALLOWED[] = { «"kuru ", "islak ", "durum"¦"dry ", "wet ", "status"» };
+
+void onSetting(char *, byte *data, unsigned int length) {      // topic greenhouse/set
+  char line[16];
+  if (length == 0 || length >= sizeof(line)) return;           // too long for the Uno
+  for (unsigned int i = 0; i < length; i++) if (!isprint(data[i])) return;   // no hidden line ends
+  memcpy(line, data, length);
+  line[length] = 0;
+  for (const char *a : ALLOWED)
+    if (!strncmp(line, a, strlen(a))) { Serial2.println(line); return; }
+}
+// in setup:            mqtt.setCallback(onSetting);
+// after a connection:  mqtt.subscribe("greenhouse/set", 1);
+```
+
+- «**Beyaz liste:** yalnız bilinen üç başlangıç geçer. “Yasaklılar listesi” hep eksik kalır.¦**A list of what is allowed:** only three known beginnings pass. A list of forbidden words is never complete.»
+- «**Gizli satır sonu:** `isprint` olmasa `durum` ile başlayan bir iletinin içine bir satır sonu ve ikinci bir komut saklanabilirdi; Uno ikisini de yapardı.¦**A hidden line end:** without `isprint` a message that starts with `status` could carry a line end and a second command inside, and the Uno would obey both.»
+- «**İkinci denetim Uno'da:** 35 yerine 300 gelse bile `saveSettings` reddeder. Her katman kendi kapısını kendisi kilitler.¦**The second check is on the Uno:** even if 300 arrives instead of 35, `saveSettings` refuses it. Every layer locks its own door.»
+- «**Yanıt telefona ulaşmaz:** Uno'nun “yazildi” ya da “?” satırında denetim sayısı yoktur, geçit onu atar. Ayarın alındığını telefonda görmek istersen Uno bu satırlara da `*` ve CRC eklemelidir.¦**The answer does not reach the phone:** the lines “saved” and “?” of the Uno carry no check value, and the gateway drops them. If the phone shall show that a setting has arrived, the Uno must add `*` and the CRC to these lines too.»
+- «**Saklanan (retained) ayar gönderme:** geçit her bağlandığında aynı ayarı yeniden alır ve senin sonradan elle yaptığın değişikliği siler.¦**Do not send a setting as retained:** the gateway would receive it again at every connection and undo a change you made by hand later.»
+- «**Bu yönde de bir düzey çevirici gerekir.** Uno'nun USB çipi D0'ı 1 kΩ üzerinden 5 V'ta tutar; teli doğrudan takarsan bu 5 V, ESP32'nin 3,3 V'luk pinine gelir. Araya bir [düzey çevirici](lesson:03-05-voltage-divider) koy ve program yüklerken teli çıkar.¦**This direction needs a level converter too.** The USB chip of the Uno holds D0 at 5 V through 1 kΩ; with a direct wire these 5 V reach a 3.3 V pin of the ESP32. Put a [level converter](lesson:03-05-voltage-divider) in between, and unplug the wire while uploading a program.»
+
+«Bu parça, geçidin bütünüyle birlikte ESP32 derleyicisinden hatasız geçti; kartta ve gerçek bir ağda denenmedi.¦This part went through the ESP32 compiler together with the whole gateway without an error; it was not tried on a board or a real network.»
+:::end
+
+:::sources
+- Microchip, *ATmega48A/PA/88A/PA/168A/PA/328/P Data Sheet*, DS40002061B, «bölüm 8.4 (EEPROM)¦section 8.4 (EEPROM)» <https://ww1.microchip.com/downloads/en/DeviceDoc/ATmega48A-PA-88A-PA-168A-PA-328-P-DS-DS40002061B.pdf>
+- Arduino, *UNO-TH Rev3e Schematic*, «D0 ve D1'deki RN4 dirençleri¦resistors RN4 at D0 and D1» <https://docs.arduino.cc/resources/schematics/A000066-schematics.pdf>
+- OASIS, *MQTT Version 3.1.1*, «bölüm 3.1.2.5 (Will Flag), 3.3.1.3 (RETAIN)¦sections 3.1.2.5 (Will Flag), 3.3.1.3 (RETAIN)» <https://docs.oasis-open.org/mqtt/mqtt/v3.1.1/os/mqtt-v3.1.1-os.html>
+- ETSI, *EN 303 645 V2.1.1, Cyber Security for Consumer Internet of Things*, «madde 5.1 ve 5.3¦provisions 5.1 and 5.3» <https://www.etsi.org/deliver/etsi_en/303600_303699/303645/02.01.01_60/en_303645v020101p.pdf>
+:::

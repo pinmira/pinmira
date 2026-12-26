@@ -1,0 +1,245 @@
+track: professional
+title: «Parazit ve koruma: kapı zili neden kendi çalar?¦Interference and protection: why does the bell ring by itself?»
+goal: «Parazitin devreye hangi yollardan girdiğini bilir, girişleri devreyle ve yazılımla korursun.¦You know the ways interference gets into a circuit and protect inputs with parts and with software.»
+minutes: 14
+words: «Parazit¦Interference» = «Sinyale karışan, kimsenin istemediği elektrik¦Unwanted electricity that mixes with a signal»; ESD = «Dokununca çakan statik elektrik¦Static electricity: the spark when you touch something»; EMC = «Bir cihazın çevreyi rahatsız etmemesi ve çevreden rahatsız olmaması¦A device neither disturbs its surroundings nor is disturbed by them»; «Süzgeç¦Filter» = «Yavaşı geçirip çok hızlı iğneleri yutan devre ya da kod¦A circuit or code that passes slow changes and swallows very fast spikes»
+---
+«Kütüphanede iyi komşu iki şey yapar: kendisi bağırmaz ve yanında fısıldayan birine takılıp okumayı bırakmaz. Elektronik cihazlardan da aynısı istenir. Buna **EMC** denir. Buzdolabı çalışınca kendi kendine çalan kapı zili, bu sınavda kalmıştır. ([Gürültü ve toprak](lesson:03-09-noise-ground) dersinin devamıdır.)¦In a library a good neighbour does two things: does not shout, and does not stop reading because somebody whispers. The same is asked of electronic devices, and it is called **EMC**. A door bell that rings when the fridge switches on has failed this exam. (This continues [noise and ground](lesson:03-09-noise-ground).)»
+
+:::svg
+<svg viewBox="0 0 760 246"><rect x="430" y="50" width="190" height="136" rx="12" fill="var(--on)" stroke="var(--accent)" stroke-width="2"/><text x="525" y="124" text-anchor="middle" font-size="16" font-weight="600" fill="var(--ink)">«Senin kartın¦Your board»</text><g font-size="15" fill="var(--ink)"><text x="20" y="58">«Uzun kablo anten gibidir¦A long cable is an antenna»</text><text x="20" y="126">«Besleme hattındaki iğneler¦Spikes on the supply line»</text><text x="20" y="194">«Parmaktan sıçrayan kıvılcım¦A spark from a finger»</text></g><g font-size="13" fill="var(--dim)"><text x="20" y="78">«telsiz, motor, röle¦radio, motor, relay»</text><text x="20" y="146">«buzdolabı, kaynak makinesi¦fridge, welding machine»</text><text x="20" y="214">«halıda yürümek yeter¦walking on a carpet is enough»</text></g><g stroke="var(--bad)" stroke-width="2.5" fill="none"><path d="M262 60L290 50L306 74L326 50L346 74L366 60H422M415 54l8 6-8 6"/><path d="M262 128H296V100H306V128H336V96H346V128H422M415 122l8 6-8 6"/><path d="M262 188L300 172L290 192L330 172H422M415 166l8 6-8 6"/></g><path d="M622 118H700M693 112l8 6-8 6" stroke="var(--live)" stroke-width="2.5" fill="none"/><text x="690" y="98" text-anchor="middle" font-size="13" fill="var(--dim)">«kendi paraziti¦its own noise»</text><text x="380" y="238" text-anchor="middle" font-size="14" fill="var(--dim)">«Savunmayı girişin hemen yanına kur: parazit içeri girmeden.¦Put the defence right at the entrance, before the noise gets in.»</text></svg>
+:::
+
+## «Yazılımla savunma: üç kişiye sor¦Defence by software: ask three people»
+«Bir iğne çok kısadır; gerçek bir basış onlarca milisaniye sürer. Pini bir kez değil, birkaç kez okuyup hepsi aynıysa inanırsan iğneler elenir. Program, içine rastgele iğneler karıştırılmış bir düğme hattını iki yöntemle sayar.¦A spike is very short; a real press lasts tens of milliseconds. Read the pin several times instead of once and believe it only if all agree, and the spikes are gone. The program counts a button line with random spikes in it in two ways.»
+
+:::run
+// «Her saniye bir gerçek basış (200 ms) ve rastgele 1 ms'lik iğneler¦One real press each second (200 ms) and random spikes of 1 ms»
+bool noisyLine(unsigned long ms) {
+  bool pressed = ms % 1000 >= 300 && ms % 1000 < 500;
+  bool spike = random(100) < 3;                      // «%3 olasılıkla bozuk okuma¦3 % of the readings are wrong»
+  return pressed != spike;
+}
+
+int realPresses = 0, plainCount = 0, filteredCount = 0;
+
+void setup() {
+  Serial.begin(115200);
+  pinMode(13, OUTPUT);
+}
+
+void loop() {
+  static unsigned long last = 0;
+  static bool plainBefore = false, state = false;
+  static byte history = 0;
+
+  unsigned long now = millis();
+  if (now == last) return;                           // «her milisaniyede bir örnek¦one sample per millisecond»
+  last = now;
+  bool level = noisyLine(now);
+
+  if (level && !plainBefore) plainCount++;           // «1. yöntem: ilk gördüğüne inan¦way 1: believe the first look»
+  plainBefore = level;
+
+  history = history << 1 | level;                    // «son 8 okuma¦the last 8 readings»
+  if (history == 0xFF && !state) { state = true; filteredCount++; }   // «2. yöntem: 8'i de 1 ise¦way 2: all 8 are 1»
+  if (history == 0x00) state = false;
+  digitalWrite(13, state);
+
+  if (now % 1000 == 500) realPresses++;
+  if (now % 1000 == 700) {
+    Serial.print(F("«gercek¦real»: "));
+    Serial.print(realPresses);
+    Serial.print(F(" | «suzgecsiz¦no filter»: "));
+    Serial.print(plainCount);
+    Serial.print(F(" | «suzgecli¦filtered»: "));
+    Serial.println(filteredCount);
+  }
+}
+:::
+
+:::note
+«Yazılım yalnız yanlış **okumayı** düzeltir. Pini yakacak kadar büyük bir gerilimi durduramaz; onu devre durdurur (derinde).¦Software repairs only a wrong **reading**. It cannot stop a voltage big enough to burn the pin; parts must do that (see the deep part).»
+:::
+
+## «Bedava önlemler¦Measures that cost nothing»
+- «Sinyal kablosunun yanında mutlaka bir GND teli götür; ikisini birbirine bur.¦Always run a GND wire beside the signal wire, and twist the two.»
+- «Kabloyu kısa tut; motor ve röle kablosundan uzak geçir.¦Keep cables short and away from those of motors and relays.»
+- «Kullanılmayan girişi boşta bırakma: `INPUT_PULLUP` yap.¦Do not leave unused inputs open: use `INPUT_PULLUP`.»
+- «Devreye dokunmadan önce topraklı bir metale dokun.¦Touch grounded metal before you touch the circuit.»
+
+:::task
+«Programda iğne olasılığını %3'ten %20'ye çıkar. Süzgeç hâlâ doğru sayıyor mu? 8 örnek yerine 4 örnek (`(history & 0x0F) == 0x0F`) yeter mi? Hangi durumda gerçek basış da kaçar?¦Raise the chance of a spike from 3 % to 20 %. Does the filter still count correctly? Would 4 samples do instead of 8 (`(history & 0x0F) == 0x0F`)? When does it miss a real press?»
+:::
+
+## «Sık yapılan hatalar¦Common mistakes»
+| «Belirti¦Symptom» | «Neden¦Cause» | «Çare¦Cure» |
+|---|
+| «Röle ya da motor çekince kart yeniden başlıyor.¦The board restarts when a relay or motor switches.» | «Bobinin iğnesi ve ani akım, ortak beslemeyi sarsıyor.¦The spike of the coil and the sudden current shake the shared supply.» | «Bobine ters [diyot](lesson:03-07-transistor-motor), motora ayrı besleme teli.¦A reversed [diode](lesson:03-07-transistor-motor) across the coil and a supply wire of its own for the motor.» |
+| «Uzun kablodaki düğme kendi kendine basılıyor.¦A button on a long cable presses itself.» | «İç direnç zayıftır; uzun tel anten gibi toplar.¦The internal resistor is weak, and a long wire collects like an antenna.» | «Girişle 5 V arasına 2,2 kΩ'luk bir dış direnç koy; bir süzgeç ve GND teli ekle.¦Put an outside resistor of 2.2 kΩ between the input and 5 V; add a filter and a GND wire.» |
+| «Süzgeç taktın, hiçbir şey değişmedi.¦You added a filter, and nothing changed.» | «Süzgeç kartın ortasında; parazit oraya gelene kadar yayıldı.¦It sits in the middle of the board; the noise had spread before it got there.» | «Süzgeci giriş ucunun hemen yanına koy.¦Put the filter right beside the connector.» |
+
+:::quiz «Neden sinyal telinin yanında bir GND teli götürüyoruz?¦Why do we run a GND wire beside the signal wire?»
+- [ ] «Sinyal hızlansın diye¦To make the signal faster» => «Hız değişmez; değişen, telin ne kadar parazit topladığıdır.¦The speed stays the same; what changes is how much noise it picks up.»
+- [x] «Gidiş ve dönüş yolu arasındaki halka küçülsün diye¦To make the loop between the way out and back small» => «Evet. Akım hep halka hâlinde döner; büyük halka iyi bir antendir.¦Yes. Current always runs in a loop, and a big loop is a good antenna.»
+- [ ] «Yedek tel olsun diye¦To have a spare wire» => «Bu tel her an akım taşır; yedek değildir.¦This wire carries current all the time; it is no spare.»
+:::
+
+:::quiz «Düğme girişine 100 nF'lık bir kondansatör koydun. Neyi kaybettin?¦You put a capacitor of 100 nF at the button input. What did you lose?»
+- [x] «Biraz hız: giriş artık yavaş değişir.¦Some speed: the input now changes slowly.» => «Doğru. Düğmede önemsizdir, hızlı bir veri hattında veriyi bozar.¦Right. It does not matter for a button, but it ruins a fast data line.»
+- [ ] «Hiçbir şey; kondansatör her yere konur.¦Nothing; capacitors fit everywhere.» => «Hızlı hatta aynı kondansatör sinyali siler.¦On a fast line the same capacitor wipes out the signal.»
+- [ ] «Düğmenin ömrünü¦The life of the button» => «Doğrudan bağlı kondansatör her basışta kısa bir akım darbesi yapar; küçük bir seri direnç bunu keser. Ama asıl bedel hızdır.¦A capacitor straight across the contacts gives a short current pulse at each press; a small series resistor cures that. The main price is speed.»
+:::
+
+## «Kısaca¦In short»
+- «İyi cihaz ne rahatsız eder ne de rahatsız olur.¦A good device neither disturbs nor is disturbed.»
+- «Akım hep halka hâlinde döner; halkayı küçük tut.¦Current always runs in a loop; keep the loop small.»
+- «Korumayı girişin hemen yanına koy.¦Put the protection right beside the entrance.»
+- «Yazılım yanlış okumayı düzeltir, yüksek gerilimi durduramaz.¦Software repairs a wrong reading; it cannot stop a high voltage.»
+
+:::deep «Sayılarla: statik elektrik, iğne ve giriş süzgeci¦In numbers: static electricity, spikes and an input filter»
+«Test standartları insanı bir kondansatör ve bir dirençle taklit eder. Aynı 4 kV yazısı çok farklı iki şey anlatabilir:¦Test standards imitate a person by a capacitor and a resistor. The same “4 kV” can mean two very different things:»
+
+| | «Çip testi (HBM, MIL-STD-883)¦Chip test (HBM, MIL-STD-883)» | «Ürün testi (IEC 61000-4-2)¦Product test (IEC 61000-4-2)» |
+|---|
+| R, C | «1,5¦1.5» kΩ, 100 pF | 330 Ω, 150 pF |
+| «Tepe akım, 4 kV (V / R)¦Peak current, 4 kV (V / R)» | «2,7¦2.7» A | 12 A |
+| «Enerji (½CV²)¦Energy (½CV²)» | «0,8¦0.8» mJ | «1,2¦1.2» mJ |
+| «Geçme koşulu¦Passing means» | «çip bozulmasın¦the chip is not damaged» | «ürün **çalışmaya devam etsin**¦the product **goes on working**» |
+
+«Yani “±4 kV dayanımlı” bir çip, 4 kV'luk ürün testini tek başına geçmeyebilir. Pin dışarıya çıkıyorsa korumayı bağlantı ucuna koy:¦So a chip rated for ±4 kV may fail the 4 kV product test by itself. If a pin leaves the box, put the protection at the connector:»
+
+:::svg
+<svg viewBox="0 0 760 214"><g stroke="var(--ink)" stroke-width="2.5" fill="none"><path d="M70 70H250"/><path d="M330 70H640"/><path d="M190 70V96"/><path d="M190 124V160"/><path d="M430 70V108"/><path d="M430 122V160"/><path d="M412 108H448"/><path d="M412 122H448"/></g><rect x="250" y="56" width="80" height="28" rx="4" fill="var(--on)" stroke="var(--accent)" stroke-width="2"/><path d="M174 122H206L190 98ZM174 98H206" fill="none" stroke="var(--bad)" stroke-width="2.5"/><g stroke="var(--dim)" stroke-width="2.5" fill="none"><path d="M172 160H208M179 167H201M186 174H194"/><path d="M412 160H448M419 167H441M426 174H434"/></g><rect x="640" y="36" width="104" height="70" rx="8" fill="var(--side)" stroke="var(--line)"/><circle cx="62" cy="70" r="8" fill="none" stroke="var(--ink)" stroke-width="2.5"/><g font-size="15" fill="var(--ink)" text-anchor="middle"><text x="62" y="44">«uç¦connector»</text><text x="290" y="46">R 10 kΩ</text><text x="692" y="76">pin</text></g><g font-size="14" fill="var(--ink)"><text x="218" y="116">«ESD diyodu¦ESD diode»</text><text x="460" y="120">C 100 nF</text></g><g font-size="13" fill="var(--dim)" text-anchor="middle"><text x="190" y="200">«1. büyük akımı GND'ye al¦1. lead the big current to GND»</text><text x="560" y="200">«2. kalan iğneyi yavaşlat¦2. slow down what is left»</text></g></svg>
+:::
+
+:::math
+τ = R × C = 10 kΩ × 100 nF = 1 ms        f_c = 1 / (2πτ) ≈ 159 Hz
+«Kısa iğne¦Short spike» (t ≪ τ):  ΔV ≈ V × t / τ = 1 kV × 50 ns / 1 ms = «0,05¦0.05» V
+:::
+
+«Yani anahtarlanan bir rölenin hatta bindirdiği 1 kV'luk, 50 ns'lik bir iğneden pinde 50 mV kalır. Hesap ideal parçalar içindir: gerçek dirençte uçtan uca birkaç pF, kondansatörde ve yolunda endüktans vardır; hızlı iğnenin bir bölümü bunların üstünden atlar. Bu yüzden sıra önemlidir: önce diyot, sonra direnç, en son **pinin dibinde** kondansatör.¦So of a 1 kV spike of 50 ns from a switching relay, 50 mV are left at the pin. This is for ideal parts: a real resistor has a few pF from end to end, a capacitor and its tracks have inductance, and part of a fast spike jumps across. That is why the order matters: first the diode, then the resistor, and last the capacitor **right at the pin**.»
+
+- «**Seri direnç çipi de korur.** Yanlışlıkla 12 V gelirse pinin iç diyotu iletir: (12 − 5,5) V / 10 kΩ = 0,65 mA; dirençsiz akımı yalnız kaynak sınırlar. Bir pinin mutlak sınırı 40 mA'dir.¦**The series resistor protects the chip too.** If 12 V arrive by mistake, the diode inside the pin conducts: (12 − 5.5) V / 10 kΩ = 0.65 mA; without a resistor only the source limits the current. The absolute limit of a pin is 40 mA.»
+- «**Analog girişte R'yi büyütme.** ATmega328P'nin ADC'si 10 kΩ'a kadar kaynak direnci için tasarlanmıştır; ama pinin dibindeki 100 nF örnekleme anında yükü sağlar.¦**Do not make R too big at an analog input.** The ADC of the ATmega328P is designed for sources up to 10 kΩ; a 100 nF capacitor at the pin supplies the charge at the moment of sampling.»
+- «**Diyot seçimi:** çalışma gerilimi (V_RWM) sinyalden yüksek, kırpma gerilimi pinin dayanımından düşük, USB gibi hızlı hatta sığası küçük olmalı.¦**Choosing the diode:** its working voltage (V_RWM) above the signal, its clamping voltage below what the pin stands, and little capacitance on fast lines such as USB.»
+:::end
+
+:::deep «Kendi parazitin: halka, dönüş yolu ve ölçüm¦Your own noise: loops, return paths and measurement»
+«Akım yalnız **halka** hâlinde akar ve halka bir antendir. Yaydığı ve topladığı parazit halkanın alanı, akım ve frekansla büyür. Yüksek frekansta dönüş akımı en kısa yoldan değil, gidiş yolunun **hemen altından** döner; altta kesintisiz bir GND düzlemi varsa halka, yol uzunluğu × kart kalınlığı kadardır.¦Current flows only in a **loop**, and a loop is an antenna. What it sends and picks up grows with the area of the loop, the current and the frequency. At high frequency the current does not return by the shortest way but **right below** the outgoing track; with an unbroken GND plane underneath, the loop is only track length × board thickness.»
+
+:::math
+«GND düzlemi var¦with a GND plane»: 50 mm × «1,6¦1.6» mm = 80 mm²
+«Dönüş kartın öbür ucundan¦return along the far edge»: 50 mm × 30 mm = 1500 mm²  ≈ 19 «kat¦times»
+:::
+
+- «**Hızı kenar belirler, saat değil.** 1 MHz'lik bir sinyal 5 ns'de yükseliyorsa yaklaşık 0,35 / 5 ns = 70 MHz'e kadar güçlü bileşen taşır (pratik kural). Kenarı yavaşlatmak (birkaç on ohm'luk seri direnç, çipin düşük sürüş ayarı) en ucuz önlemdir.¦**The edge matters, not the clock.** A 1 MHz signal that rises in 5 ns has strong parts up to about 0.35 / 5 ns = 70 MHz (a rule of thumb). Slowing the edge (a series resistor of some tens of ohms, a lower drive setting of the chip) is the cheapest measure.»
+- «**Ne ölçülür?** Işınan yayım 30 MHz–1 GHz arasında antenle, iletilen yayım 150 kHz–30 MHz arasında kablodan. Bağışıklık için ESD, hızlı geçici darbe (EFT), yıldırım darbesi ve telsiz alanı denenir.¦**What is measured?** Radiated emission from 30 MHz to 1 GHz with an antenna, conducted emission from 150 kHz to 30 MHz at the cable. For immunity: ESD, fast transient bursts, surge and radio fields.»
+- «**Aynı gerilim, farklı enerji.** 4 kV ESD bir çakıl taşıysa 4 kV yıldırım darbesi kayadır: kondansatörü 20 µF'a varır; bu, yukarıdaki 150 pF'ın yaklaşık 130 000 katıdır. Şebeke tarafında hazır, belgeli bir güç kaynağı kullan.¦**Same voltage, different energy.** If a 4 kV ESD is a pebble, a 4 kV surge is a boulder: its capacitor goes up to 20 µF, about 130,000 times the 150 pF above. On the mains side use a ready, certified power supply.»
+- «**Baştan düşün.** İyi yerleşim kötüsünden pahalı değildir; bitmiş ürüne süzgeç ve kalkan eklemek pahalıdır. Uyum ancak laboratuvar ölçümüyle kanıtlanır; benzetim ve deneyim yolu kısaltır.¦**Think of it from the start.** A good layout costs no more than a bad one; adding filters and shields to a finished product does. Compliance is proved only by a laboratory; simulation and experience shorten the way.»
+:::end
+
+:::deep «Baştan sona bir örnek: 5 metre ötedeki düğme¦An example from start to end: a button 5 metres away»
+«İstek: Bahçe kapısındaki düğme 5 m kabloyla Uno'ya gelsin; kıvılcıma, komşu motor kablosuna ve yanlışlıkla bağlanan 24 V'a dayansın; basınca 50 ms içinde tepki versin. İlk çözüm `INPUT_PULLUP` ve iki teldir. Adım adım güçlendirelim:¦The wish: a button at the garden gate comes to the Uno on 5 m of cable; it shall stand a spark, a motor cable next to it and 24 V connected by mistake, and react within 50 ms. The first solution is `INPUT_PULLUP` and two wires. Let us strengthen it step by step:»
+
+:::svg
+<svg viewBox="0 0 760 236"><g transform="translate(50 110) rotate(90)"><path d="M0 0L14 0" stroke="var(--ink)" stroke-width="2" fill="none" stroke-linejoin="round" stroke-linecap="round"/><circle cx="16" cy="0" r="3" fill="var(--ink)" stroke="none" stroke-width="1.5"/><circle cx="44" cy="0" r="3" fill="var(--ink)" stroke="none" stroke-width="1.5"/><path d="M46 0L60 0" stroke="var(--ink)" stroke-width="2" fill="none" stroke-linejoin="round" stroke-linecap="round"/><path d="M16 -1L42 -15" stroke="var(--ink)" stroke-width="2.5" fill="none" stroke-linejoin="round" stroke-linecap="round"/></g><path d="M50 110L210 110" stroke="var(--ink)" stroke-width="2" fill="none" stroke-linejoin="round" stroke-linecap="round"/><path d="M50 170L230 170" stroke="var(--ink)" stroke-width="2" fill="none" stroke-linejoin="round" stroke-linecap="round"/><path d="M230 170L230 178" stroke="var(--ink)" stroke-width="2" fill="none" stroke-linejoin="round" stroke-linecap="round"/><path d="M218 178L242 178" stroke="var(--ink)" stroke-width="2.5" fill="none" stroke-linejoin="round" stroke-linecap="round"/><path d="M223 183L237 183" stroke="var(--ink)" stroke-width="2.5" fill="none" stroke-linejoin="round" stroke-linecap="round"/><path d="M227 188L233 188" stroke="var(--ink)" stroke-width="2.5" fill="none" stroke-linejoin="round" stroke-linecap="round"/><path d="M210 110L390 110" stroke="var(--ink)" stroke-width="2" fill="none" stroke-linejoin="round" stroke-linecap="round"/><path d="M214 60L214 186" stroke="var(--dim)" stroke-width="1.5" fill="none" stroke-dasharray="5 4" stroke-linejoin="round" stroke-linecap="round"/><g transform="translate(270 110) rotate(-90)"><path d="M0 0L10 0" stroke="var(--ink)" stroke-width="2" fill="none" stroke-linejoin="round" stroke-linecap="round"/><rect x="10" y="-8" width="40" height="16" rx="2" fill="var(--bg)" stroke="var(--ink)" stroke-width="2"/><path d="M50 0L60 0" stroke="var(--ink)" stroke-width="2" fill="none" stroke-linejoin="round" stroke-linecap="round"/></g><path d="M270 50L270 42" stroke="var(--bad)" stroke-width="2" fill="none" stroke-linejoin="round" stroke-linecap="round"/><path d="M259 42L281 42" stroke="var(--bad)" stroke-width="2.5" fill="none" stroke-linejoin="round" stroke-linecap="round"/><text x="270" y="36" text-anchor="middle" fill="var(--bad)" font-size="14">5 V</text><circle cx="270" cy="110" r="4" fill="var(--ink)" stroke="none" stroke-width="1.5"/><circle cx="330" cy="110" r="4" fill="var(--ink)" stroke="none" stroke-width="1.5"/><g transform="translate(330 170) rotate(-90)"><path d="M0 0L20 0" stroke="var(--bad)" stroke-width="2" fill="none" stroke-linejoin="round" stroke-linecap="round"/><path d="M20 -11L20 11L40 0Z" stroke="var(--bad)" stroke-width="2" fill="var(--bg)" stroke-linejoin="round" stroke-linecap="round"/><path d="M40 -11L40 11" stroke="var(--bad)" stroke-width="2.5" fill="none" stroke-linejoin="round" stroke-linecap="round"/><path d="M40 0L60 0" stroke="var(--bad)" stroke-width="2" fill="none" stroke-linejoin="round" stroke-linecap="round"/></g><path d="M330 170L330 178" stroke="var(--ink)" stroke-width="2" fill="none" stroke-linejoin="round" stroke-linecap="round"/><path d="M318 178L342 178" stroke="var(--ink)" stroke-width="2.5" fill="none" stroke-linejoin="round" stroke-linecap="round"/><path d="M323 183L337 183" stroke="var(--ink)" stroke-width="2.5" fill="none" stroke-linejoin="round" stroke-linecap="round"/><path d="M327 188L333 188" stroke="var(--ink)" stroke-width="2.5" fill="none" stroke-linejoin="round" stroke-linecap="round"/><g transform="translate(390 110)"><path d="M0 0L10 0" stroke="var(--ink)" stroke-width="2" fill="none" stroke-linejoin="round" stroke-linecap="round"/><rect x="10" y="-8" width="40" height="16" rx="2" fill="var(--bg)" stroke="var(--ink)" stroke-width="2"/><path d="M50 0L60 0" stroke="var(--ink)" stroke-width="2" fill="none" stroke-linejoin="round" stroke-linecap="round"/></g><path d="M450 110L596 110" stroke="var(--ink)" stroke-width="2" fill="none" stroke-linejoin="round" stroke-linecap="round"/><circle cx="510" cy="110" r="4" fill="var(--ink)" stroke="none" stroke-width="1.5"/><g transform="translate(510 110) rotate(90)"><path d="M0 0L26 0" stroke="var(--ink)" stroke-width="2" fill="none" stroke-linejoin="round" stroke-linecap="round"/><path d="M26 -13L26 13" stroke="var(--ink)" stroke-width="3" fill="none" stroke-linejoin="round" stroke-linecap="round"/><path d="M34 -13L34 13" stroke="var(--ink)" stroke-width="3" fill="none" stroke-linejoin="round" stroke-linecap="round"/><path d="M34 0L60 0" stroke="var(--ink)" stroke-width="2" fill="none" stroke-linejoin="round" stroke-linecap="round"/></g><path d="M510 170L510 178" stroke="var(--ink)" stroke-width="2" fill="none" stroke-linejoin="round" stroke-linecap="round"/><path d="M498 178L522 178" stroke="var(--ink)" stroke-width="2.5" fill="none" stroke-linejoin="round" stroke-linecap="round"/><path d="M503 183L517 183" stroke="var(--ink)" stroke-width="2.5" fill="none" stroke-linejoin="round" stroke-linecap="round"/><path d="M507 188L513 188" stroke="var(--ink)" stroke-width="2.5" fill="none" stroke-linejoin="round" stroke-linecap="round"/><rect x="596" y="84" width="130" height="52" rx="8" fill="var(--side)" stroke="var(--accent)" stroke-width="2"/><text x="661" y="115" text-anchor="middle" fill="var(--ink)" font-size="15">pin</text><text x="132" y="98" text-anchor="middle" fill="var(--ink)" font-size="14">«5 m kablo¦5 m of cable»</text><text x="132" y="158" text-anchor="middle" fill="var(--dim)" font-size="13">«GND, burulu¦GND, twisted»</text><text x="200" y="52" text-anchor="middle" fill="var(--dim)" font-size="13">«giriş ucu¦connector»</text><text x="286" y="84" fill="var(--ink)" font-size="14">«2,2 kΩ¦2.2 kΩ»</text><text x="354" y="146" fill="var(--bad)" font-size="14">TVS</text><text x="420" y="92" text-anchor="middle" fill="var(--ink)" font-size="14">22 kΩ</text><text x="536" y="146" fill="var(--ink)" font-size="14">100 nF</text><text x="330" y="224" text-anchor="middle" fill="var(--dim)" font-size="13">«1. kıvılcımı GND'ye al¦1. lead the spark to GND»</text><text x="566" y="224" text-anchor="middle" fill="var(--dim)" font-size="13">«2. kalanı yavaşlat¦2. slow down the rest»</text></svg>
+:::
+
+1. «**Güçlü bir direnç.** İç direnç 20–50 kΩ'dur; hat 0,1–0,25 mA ile tutulur ve küçük bir parazit bile onu kıpırdatabilir. 2,2 kΩ ile akım 2,3 mA olur.¦**A strong resistor.** The internal one has 20–50 kΩ; it holds the line with 0.1–0.25 mA, and even a little noise can move it. With 2.2 kΩ the current is 2.3 mA.»
+2. «**Seri direnç ve kondansatör.** Önce 10 kΩ düşün: 24 V gelirse pinin iç diyodundan (24 − 5,5) / 10 kΩ = 1,85 mA geçer. Üreticinin bir uygulama notu bu diyotlar için en çok 1 mA önerir. 22 kΩ ile 0,84 mA olur.¦**Series resistor and capacitor.** Think of 10 kΩ first: with 24 V on the line, (24 − 5.5) / 10 kΩ = 1.85 mA flow through the diode inside the pin. An application note of the maker recommends at most 1 mA for these diodes. With 22 kΩ it is 0.84 mA.»
+3. «**TVS diyodu** giriş ucunun dibinde. Çalışma gerilimi 5 V'un üstünde, ama 24 V hatası **sürekli** gelirse yanar; bu yüzden ya 24 V'un üstünde bir diyot seç ya da önüne bir sigorta koy.¦**A TVS diode** right at the connector. Its working voltage is above 5 V, but if the 24 V mistake **stays**, it burns; so choose a diode above 24 V or put a fuse in front of it.»
+4. «**Yazılım:** dersteki 8 örnekli süzgeç.¦**Software:** the filter with 8 samples of this lesson.»
+
+:::math
+«basınca¦pressing»:  t = 22 kΩ × 100 nF × ln(5 / «1,5¦1.5») = «2,6¦2.6» ms
+«bırakınca¦releasing»:  t = («2,2¦2.2» + 22) kΩ × 100 nF × ln(5 / (5 − 3)) = «2,2¦2.2» ms
+«toplam tepki¦total reaction» ≈ «2,6¦2.6» ms + 8 ms = «10,6¦10.6» ms  <  50 ms
+«24 V'ta direncin ısısı¦heat in the resistor at 24 V»:  (24 − 5)² / 2200 Ω = «0,16¦0.16» W  →  «0,25¦0.25» W «tip¦type»
+:::
+
+«1,5 V ve 3,0 V, 5 V'luk ATmega328P'nin güvenilir LOW ve HIGH sınırlarıdır (0,3 ve 0,6 × V_CC). İstenen 50 ms'nin beşte biri kullanıldı; geri kalanıyla süzgeç iki kat yavaşlatılabilir. Bir tuzak daha: 24 V hatasında 2,2 kΩ üstünden 5 V hattına 8,6 mA **girer**. Kart bundan az çekiyorsa (uykuda!) 5 V yükselir; orada direncin önüne bir diyot konur.¦1.5 V and 3.0 V are the levels an ATmega328P at 5 V surely takes for LOW and HIGH (0.3 and 0.6 × V_CC). A fifth of the 50 ms is used; there is room to make the filter twice as slow. One more trap: with 24 V on the line, 8.6 mA flow **into** the 5 V supply through the 2.2 kΩ. If the board uses less than that (asleep!), the 5 V rise; then a diode in front of the resistor is needed.»
+:::end
+
+:::deep «Hız mı, kenar mı? Kare dalganın içindeki frekanslar¦Speed or edge? The frequencies inside a square wave»
+«Kare dalga, tek sayılı katlardaki sinüslerin toplamıdır: 1 MHz'lik bir saatte 3, 5, 7… 99 MHz de vardır. Her birinin büyüklüğünün üst sınırı, dalganın yüksekliği (V) ve yükselme süresiyle (t_r) hesaplanır:¦A square wave is a sum of sine waves at its odd multiples: a clock of 1 MHz also contains 3, 5, 7… 99 MHz. The upper limit of each follows from the height of the wave (V) and its rise time (t_r):»
+
+:::math
+a_n ≤ 2V / (π n) × min( 1 , T / (π n t_r) )
+«köşe¦corner»:  f = 1 / (π t_r)        t_r = 5 ns → 64 MHz        t_r = 50 ns → «6,4¦6.4» MHz
+:::
+
+«Program 1 MHz'lik, 5 V'luk bir saat için bunu çizer. **A0** yükselme süresini seçer. Saat hep aynıdır; yalnız kenar değişir:¦The program draws this for a clock of 1 MHz and 5 V. **A0** chooses the rise time. The clock stays the same; only the edge changes:»
+
+:::run A0
+const float VOLTS = 5.0, CLOCK_MHZ = 1.0;
+const byte RISE_NS[] = { 2, 5, 10, 20, 50, 100 };
+const byte MULTIPLES[] = { 1, 3, 9, 27, 51, 99 };
+
+float millivolts(byte n, float riseNs) {
+  float amplitude = 2 * VOLTS * 1000 / (PI * n);
+  float x = PI * n * CLOCK_MHZ * riseNs / 1000;       // «T = 1000 ns¦T = 1000 ns»
+  return x > 1 ? amplitude / x : amplitude;
+}
+
+void setup() { Serial.begin(115200); }
+
+void loop() {
+  static byte before = 255;
+  byte choice = analogRead(A0) * 6L / 1024;
+  if (choice != before) {
+    before = choice;
+    Serial.print(F("«yukselme suresi ¦rise time »"));
+    Serial.print(RISE_NS[choice]);
+    Serial.println(F(" ns"));
+    for (byte n : MULTIPLES) {
+      float mv = millivolts(n, RISE_NS[choice]);
+      if (n < 10) Serial.print(' ');
+      Serial.print(n * CLOCK_MHZ, 0);
+      Serial.print(F(" MHz "));
+      for (float level = 0.5; level < mv; level *= 1.5) Serial.print('#');   // «her # 1,5 kat¦each # is a factor of 1.5»
+      Serial.print(' ');
+      Serial.print(mv, 1);
+      Serial.println(F(" mV"));
+    }
+  }
+  delay(100);
+}
+:::
+
+- «**5 ns'den 50 ns'ye yavaşlatınca** 1 MHz'teki temel dalga aynı kalır, 99 MHz'teki 20,7 mV'tan 2,1 mV'a iner: onda biri, yani 20 dB. Bir santim kart değiştirmeden.¦**Going from 5 ns to 50 ns** leaves the basic wave at 1 MHz as it is, while the part at 99 MHz falls from 20.7 mV to 2.1 mV: a tenth, that is 20 dB, without changing a centimetre of the board.»
+- «**Bedeli:** kenar, bir bitin süresinden çok kısa kalmalı. 1 MHz'lik saatin yarım periyodu 500 ns'dir; 50 ns rahat sığar. 10 MHz'lik SPI'da yarım periyot 50 ns'dir ve aynı kenar sinyali bozar.¦**The price:** the edge must stay much shorter than a bit. Half a period of a 1 MHz clock is 500 ns, and 50 ns fit easily. On SPI at 10 MHz half a period is 50 ns, and the same edge ruins the signal.»
+- «**Gerçek kart bundan karışıktır.** Yol, bu gerilimlerden akım, akım da alan üretir; yolun boyu dalga boyuna yaklaştıkça daha iyi anten olur (100 MHz'te dalga boyu 3 m, çeyreği 75 cm: masadaki bir kablo kadar). Bu yüzden çoğu zaman önce **kablolar** yayar, kart değil.¦**A real board is more complicated.** The track turns these voltages into currents, and currents into fields; the closer its length comes to the wavelength, the better it works as an antenna (3 m at 100 MHz, a quarter of it 75 cm: as long as a cable on your desk). That is why it is often the **cables** that radiate first, not the board.»
+:::end
+
+:::deep «Alıştırmalar ve yanıtları¦Exercises and answers»
+«**Orta.** Sinyal ile GND telin arasındaki halka 10 cm²'dir. 2 cm ötedeki motor kablosunda akım 100 ns'de 0'dan 5 A'e çıkıyor. Halkada kaç volt oluşur? Telleri burup halkayı 0,5 cm²'ye indirince?¦**Middle.** The loop between your signal wire and GND wire has 10 cm². In a motor cable 2 cm away the current rises from 0 to 5 A in 100 ns. How many volts appear in the loop? And after twisting the wires, with a loop of 0.5 cm²?»
+
+:::math
+B = μ₀ I / (2π r) = 2×10⁻⁷ × 5 / «0,02¦0.02» = 50 µT        ΔB / Δt = 50 µT / 100 ns = 500 T/s
+V = A × ΔB / Δt:    10 cm² → 10⁻³ m² × 500 = «0,5¦0.5» V        «0,5¦0.5» cm² → «0,025¦0.025» V
+:::
+
+«**Yanıt.** 0,5 V ve 25 mV: burmak 20 kat kazandırdı. Aslında burulu telde art arda gelen ilmekler ters yönde gerilim topladığı için sonuç daha da küçüktür. Uzaklığı iki katına çıkarmak alanı yarıya indirir; akımın değişme hızını yavaşlatmak (motor sürücüsünün kenarını yumuşatmak) aynı oranda yardım eder. Hesap düzgün bir alan varsayar ve üst sınıra yakındır.¦**Answer.** 0.5 V and 25 mV: twisting gained a factor of 20. In fact neighbouring loops of a twisted pair pick up opposite voltages, so the result is smaller still. Twice the distance halves the field, and a slower change of the current (softer edges of the motor driver) helps in the same proportion. The sum assumes an even field and is close to an upper limit.»
+
+«**Zor.** Yazılım süzgeci 1 ms'de bir okuyup 8 aynı değeri bekliyor. İğnelerin her örneği bozma olasılığı %3 (dersteki program). Düğmeye basılıyken 8 örneğin hepsinin temiz gelme olasılığı kaçtır ve basış ortalama kaç ms geç fark edilir? %20 bozukta ne olur?¦**Hard.** The software filter reads once a millisecond and waits for 8 equal values. A spike spoils each sample with a probability of 3 % (as in the program of the lesson). While the button is pressed, how likely are 8 clean samples in a row, and how many ms late is a press noticed on average? What happens at 20 %?»
+
+:::math
+P = «0,97¦0.97»⁸ = «%78¦78 %»        «ortalama bekleme¦average wait» = (1 − pⁿ) / ((1 − p) pⁿ)
+p = «0,97¦0.97», n = 8:   «0,216¦0.216» / («0,03¦0.03» × «0,784¦0.784») = «9,2¦9.2» ms
+p = «0,80¦0.80», n = 8:   «0,832¦0.832» / («0,20¦0.20» × «0,168¦0.168») = «24,8¦24.8» ms
+:::
+
+«**Yanıt.** %3'te basış ortalama 9,2 ms'de görülür (en az 8). %20'de 25 ms'ye çıkar; 200 ms'lik bir basış yine de neredeyse hep yakalanır, ama 30 ms'lik kısa dokunuşların dörtte birinden çoğu kaçar. Bu yüzden “8'de 8” yerine “8'de 6” gibi bir **çoğunluk** kuralı gürültülü hatta daha iyi çalışır; bedeli, yanlış alarm olasılığının artmasıdır. Önce devreyi düzelt, sonra süzgeci ayarla.¦**Answer.** At 3 % a press is noticed after 9.2 ms on average (8 at least). At 20 % it takes 25 ms; a press of 200 ms is still caught almost always, but of short touches of 30 ms more than a quarter are missed. So on a noisy line a **majority** rule such as “6 of 8” works better than “8 of 8”; the price is a higher chance of false alarms. Repair the circuit first, then tune the filter.»
+:::end
+
+:::sources
+- Microchip (Atmel), *AVR040: EMC Design Considerations*, Atmel-1619E, «bölüm 2 ve 4¦chapters 2 and 4» <https://ww1.microchip.com/downloads/en/AppNotes/Atmel-1619-EMC-Design-Considerations_ApplicationNote_AVR040.pdf>
+- Microchip (Atmel), *AVR182: Zero Cross Detector*, Atmel-2508C, «iç kırpma diyotları için en çok 1 mA¦at most 1 mA for the internal clamping diodes» <https://ww1.microchip.com/downloads/en/Appnotes/Atmel-2508-Zero-Cross-Detector_ApplicationNote_AVR182.pdf>
+- J. Rice, D. Gehrke, M. Segal, *Understanding Noise-Spreading Techniques and their Effects in Switch-Mode Power Applications*, Texas Instruments, «Şekil 2 (yamuk dalganın zarfı, 1/(π t_r) köşesi)¦figure 2 (envelope of a trapezoidal wave, corner at 1/(π t_r))» <https://www.ti.com/download/trng/docs/seminar/Topic_2_Rice_Gehrke_Segal.pdf>
+- Murata, *Guidelines for EMI Suppression: Mechanism of Causing Electromagnetic Noise 3*, «bölüm 2-4 (dijital sinyalin harmonikleri)¦section 2-4 (harmonics in digital signal)» <https://www.murata.com/en-eu/products/emc/emifil/library/knowhow/basic/chapter02-p3>
+- OpenStax, *University Physics Volume 2*, «bölüm 12.2 ve 13.1¦sections 12.2 and 13.1» <https://openstax.org/books/university-physics-volume-2/pages/13-1-faradays-law>
+- Texas Instruments, *System-Level ESD Protection Guide*, SSZB130E, «bölüm 1 ve 2¦chapters 1 and 2» <https://www.ti.com/lit/sg/sszb130d/sszb130d.pdf>
+- IEC, *IEC 61000-4-2:2025*, «yayın sayfası¦publication page» <https://webstore.iec.ch/en/publication/68954>
+- Microchip, *ATmega48A/PA/88A/PA/168A/PA/328/P Data Sheet*, DS40002061B, «bölüm 24.6.1 ve 29.1¦sections 24.6.1 and 29.1» <https://ww1.microchip.com/downloads/en/DeviceDoc/ATmega48A-PA-88A-PA-168A-PA-328-P-DS-DS40002061B.pdf>
+:::

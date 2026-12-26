@@ -1,0 +1,375 @@
+track: signals
+title: «Özet çıkarmak: 64 sayıdan 4 sayı¦Summing up: 4 numbers out of 64»
+goal: «Ham ölçümleri temizleyip ölçekleyebilir ve kartta hesaplanabilen birkaç anlamlı sayıya indirebilirsin.¦You can clean and scale raw readings and reduce them to a few meaningful numbers a board can calculate.»
+minutes: 24
+words: «Özellik¦Feature» = «Bir ölçüm grubunu anlatan özet sayı¦A number that sums up a group of readings»; «Ölçekleme¦Scaling» = «Farklı büyüklükteki sayıları benzer aralığa getirmek¦Bringing numbers of different size into a similar range»; «Çoğaltma¦Augmentation» = «Eldeki örneklerden biraz değiştirilmiş yenilerini türetmek¦Making slightly changed new examples from the ones you have»; «Tayf¦Spectrum» = «Sinyalin içinde hangi frekanstan ne kadar olduğu¦How much of each frequency there is in a signal»
+---
+«Kalabalık bir istasyonda birinin arkadaşını bulmasını istiyorsun. Saçının her telini anlatmazsın. “Uzun boylu, kırmızı şapkalı, koşuyor” dersin. Üç söz yeter, çünkü **işe yarayanı** seçtin. Modele de böyle davranırız: 64 ham okuma yerine birkaç özet sayı veririz. Bu özet sayılara **özellik** denir.¦You want somebody to find your friend in a crowded station. You do not describe every hair. You say “tall, red hat, running”. Three words are enough because you chose what **helps**. We treat a model in the same way: instead of 64 raw readings we give it a few summary numbers. These are called **features**.»
+
+## «Bir pencere, dört özet¦One window, four summaries»
+«Aşağıda sürten bir [vantilatörün](lesson:07-13-ai-tasks) 0,32 saniyesi var. Kanat her turda kafese bir kez çarpıyor; sivri uçlar o çarpmalardır.¦Below are 0.32 seconds of a [fan](lesson:07-13-ai-tasks) that rubs. Once per turn a blade hits the cage; the sharp points are those hits.»
+
+:::svg
+<svg viewBox="0 0 760 296"><rect x="40" y="123.5" width="680" height="73" rx="0" fill="var(--on)"/><path d="M40 160L720 160" fill="none" stroke="var(--line)" stroke-width="1.5"/><path d="M40 178.3L50.8 155.6L61.6 175.1L72.4 167.1L83.2 48L94 203.6L104.8 134.1L115.6 177.6L126.3 144.7L137.1 130.6L147.9 195.6L158.7 162.9L169.5 192.4L180.3 157.2L191.1 202L201.9 188.2L212.7 60.5L223.5 192.7L234.3 129.6L245.1 159.4L255.9 140.2L266.7 123.2L277.5 192.7L288.3 176.4L299 173.2L309.8 159.1L320.6 171.2L331.4 179.6L342.2 60.5L353 210.6L363.8 116.5L374.6 185L385.4 166.4L396.2 139.5L407 176.7L417.8 153.6L428.6 185L439.4 145.3L450.2 195.9L461 181.8L471.7 76.2L482.5 221.8L493.3 109.8L504.1 179.6L514.9 141.8L525.7 149.8L536.5 184.4L547.3 177L558.1 188.5L568.9 165.2L579.7 198.1L590.5 159.1L601.3 67.2L612.1 197.8L622.9 132.2L633.7 157.2L644.4 169.3L655.2 142.7L666 188.8L676.8 162.3L687.6 172.5L698.4 152.4L709.2 171.2L720 187.9" fill="none" stroke="var(--live)" stroke-width="2"/><circle cx="40" cy="178.3" r="2.6" fill="var(--live)"/><circle cx="50.8" cy="155.6" r="2.6" fill="var(--live)"/><circle cx="61.6" cy="175.1" r="2.6" fill="var(--live)"/><circle cx="72.4" cy="167.1" r="2.6" fill="var(--live)"/><circle cx="83.2" cy="48" r="2.6" fill="var(--live)"/><circle cx="94" cy="203.6" r="2.6" fill="var(--live)"/><circle cx="104.8" cy="134.1" r="2.6" fill="var(--live)"/><circle cx="115.6" cy="177.6" r="2.6" fill="var(--live)"/><circle cx="126.3" cy="144.7" r="2.6" fill="var(--live)"/><circle cx="137.1" cy="130.6" r="2.6" fill="var(--live)"/><circle cx="147.9" cy="195.6" r="2.6" fill="var(--live)"/><circle cx="158.7" cy="162.9" r="2.6" fill="var(--live)"/><circle cx="169.5" cy="192.4" r="2.6" fill="var(--live)"/><circle cx="180.3" cy="157.2" r="2.6" fill="var(--live)"/><circle cx="191.1" cy="202" r="2.6" fill="var(--live)"/><circle cx="201.9" cy="188.2" r="2.6" fill="var(--live)"/><circle cx="212.7" cy="60.5" r="2.6" fill="var(--live)"/><circle cx="223.5" cy="192.7" r="2.6" fill="var(--live)"/><circle cx="234.3" cy="129.6" r="2.6" fill="var(--live)"/><circle cx="245.1" cy="159.4" r="2.6" fill="var(--live)"/><circle cx="255.9" cy="140.2" r="2.6" fill="var(--live)"/><circle cx="266.7" cy="123.2" r="2.6" fill="var(--live)"/><circle cx="277.5" cy="192.7" r="2.6" fill="var(--live)"/><circle cx="288.3" cy="176.4" r="2.6" fill="var(--live)"/><circle cx="299" cy="173.2" r="2.6" fill="var(--live)"/><circle cx="309.8" cy="159.1" r="2.6" fill="var(--live)"/><circle cx="320.6" cy="171.2" r="2.6" fill="var(--live)"/><circle cx="331.4" cy="179.6" r="2.6" fill="var(--live)"/><circle cx="342.2" cy="60.5" r="2.6" fill="var(--live)"/><circle cx="353" cy="210.6" r="2.6" fill="var(--live)"/><circle cx="363.8" cy="116.5" r="2.6" fill="var(--live)"/><circle cx="374.6" cy="185" r="2.6" fill="var(--live)"/><circle cx="385.4" cy="166.4" r="2.6" fill="var(--live)"/><circle cx="396.2" cy="139.5" r="2.6" fill="var(--live)"/><circle cx="407" cy="176.7" r="2.6" fill="var(--live)"/><circle cx="417.8" cy="153.6" r="2.6" fill="var(--live)"/><circle cx="428.6" cy="185" r="2.6" fill="var(--live)"/><circle cx="439.4" cy="145.3" r="2.6" fill="var(--live)"/><circle cx="450.2" cy="195.9" r="2.6" fill="var(--live)"/><circle cx="461" cy="181.8" r="2.6" fill="var(--live)"/><circle cx="471.7" cy="76.2" r="2.6" fill="var(--live)"/><circle cx="482.5" cy="221.8" r="2.6" fill="var(--live)"/><circle cx="493.3" cy="109.8" r="2.6" fill="var(--live)"/><circle cx="504.1" cy="179.6" r="2.6" fill="var(--live)"/><circle cx="514.9" cy="141.8" r="2.6" fill="var(--live)"/><circle cx="525.7" cy="149.8" r="2.6" fill="var(--live)"/><circle cx="536.5" cy="184.4" r="2.6" fill="var(--live)"/><circle cx="547.3" cy="177" r="2.6" fill="var(--live)"/><circle cx="558.1" cy="188.5" r="2.6" fill="var(--live)"/><circle cx="568.9" cy="165.2" r="2.6" fill="var(--live)"/><circle cx="579.7" cy="198.1" r="2.6" fill="var(--live)"/><circle cx="590.5" cy="159.1" r="2.6" fill="var(--live)"/><circle cx="601.3" cy="67.2" r="2.6" fill="var(--live)"/><circle cx="612.1" cy="197.8" r="2.6" fill="var(--live)"/><circle cx="622.9" cy="132.2" r="2.6" fill="var(--live)"/><circle cx="633.7" cy="157.2" r="2.6" fill="var(--live)"/><circle cx="644.4" cy="169.3" r="2.6" fill="var(--live)"/><circle cx="655.2" cy="142.7" r="2.6" fill="var(--live)"/><circle cx="666" cy="188.8" r="2.6" fill="var(--live)"/><circle cx="676.8" cy="162.3" r="2.6" fill="var(--live)"/><circle cx="687.6" cy="172.5" r="2.6" fill="var(--live)"/><circle cx="698.4" cy="152.4" r="2.6" fill="var(--live)"/><circle cx="709.2" cy="171.2" r="2.6" fill="var(--live)"/><circle cx="720" cy="187.9" r="2.6" fill="var(--live)"/><circle cx="48.7" cy="160" r="4" fill="var(--side)" stroke="var(--good)" stroke-width="2"/><circle cx="53.3" cy="160" r="4" fill="var(--side)" stroke="var(--good)" stroke-width="2"/><circle cx="73" cy="160" r="4" fill="var(--side)" stroke="var(--good)" stroke-width="2"/><circle cx="90.9" cy="160" r="4" fill="var(--side)" stroke="var(--good)" stroke-width="2"/><circle cx="100.7" cy="160" r="4" fill="var(--side)" stroke="var(--good)" stroke-width="2"/><circle cx="111.2" cy="160" r="4" fill="var(--side)" stroke="var(--good)" stroke-width="2"/><circle cx="121.3" cy="160" r="4" fill="var(--side)" stroke="var(--good)" stroke-width="2"/><circle cx="142" cy="160" r="4" fill="var(--side)" stroke="var(--good)" stroke-width="2"/><circle cx="179.4" cy="160" r="4" fill="var(--side)" stroke="var(--good)" stroke-width="2"/><circle cx="181" cy="160" r="4" fill="var(--side)" stroke="var(--good)" stroke-width="2"/><circle cx="204.3" cy="160" r="4" fill="var(--side)" stroke="var(--good)" stroke-width="2"/><circle cx="220.8" cy="160" r="4" fill="var(--side)" stroke="var(--good)" stroke-width="2"/><circle cx="229.1" cy="160" r="4" fill="var(--side)" stroke="var(--good)" stroke-width="2"/><circle cx="272.4" cy="160" r="4" fill="var(--side)" stroke="var(--good)" stroke-width="2"/><circle cx="309.1" cy="160" r="4" fill="var(--side)" stroke="var(--good)" stroke-width="2"/><circle cx="310.7" cy="160" r="4" fill="var(--side)" stroke="var(--good)" stroke-width="2"/><circle cx="333.2" cy="160" r="4" fill="var(--side)" stroke="var(--good)" stroke-width="2"/><circle cx="349.4" cy="160" r="4" fill="var(--side)" stroke="var(--good)" stroke-width="2"/><circle cx="358.8" cy="160" r="4" fill="var(--side)" stroke="var(--good)" stroke-width="2"/><circle cx="370.7" cy="160" r="4" fill="var(--side)" stroke="var(--good)" stroke-width="2"/><circle cx="388" cy="160" r="4" fill="var(--side)" stroke="var(--good)" stroke-width="2"/><circle cx="402.1" cy="160" r="4" fill="var(--side)" stroke="var(--good)" stroke-width="2"/><circle cx="414.8" cy="160" r="4" fill="var(--side)" stroke="var(--good)" stroke-width="2"/><circle cx="420" cy="160" r="4" fill="var(--side)" stroke="var(--good)" stroke-width="2"/><circle cx="435.4" cy="160" r="4" fill="var(--side)" stroke="var(--good)" stroke-width="2"/><circle cx="442.5" cy="160" r="4" fill="var(--side)" stroke="var(--good)" stroke-width="2"/><circle cx="463.2" cy="160" r="4" fill="var(--side)" stroke="var(--good)" stroke-width="2"/><circle cx="478" cy="160" r="4" fill="var(--side)" stroke="var(--good)" stroke-width="2"/><circle cx="488.5" cy="160" r="4" fill="var(--side)" stroke="var(--good)" stroke-width="2"/><circle cx="501.1" cy="160" r="4" fill="var(--side)" stroke="var(--good)" stroke-width="2"/><circle cx="509.7" cy="160" r="4" fill="var(--side)" stroke="var(--good)" stroke-width="2"/><circle cx="528.9" cy="160" r="4" fill="var(--side)" stroke="var(--good)" stroke-width="2"/><circle cx="590.2" cy="160" r="4" fill="var(--side)" stroke="var(--good)" stroke-width="2"/><circle cx="608.9" cy="160" r="4" fill="var(--side)" stroke="var(--good)" stroke-width="2"/><circle cx="618.3" cy="160" r="4" fill="var(--side)" stroke="var(--good)" stroke-width="2"/><circle cx="636.2" cy="160" r="4" fill="var(--side)" stroke="var(--good)" stroke-width="2"/><circle cx="648.2" cy="160" r="4" fill="var(--side)" stroke="var(--good)" stroke-width="2"/><circle cx="659.3" cy="160" r="4" fill="var(--side)" stroke="var(--good)" stroke-width="2"/><circle cx="694.3" cy="160" r="4" fill="var(--side)" stroke="var(--good)" stroke-width="2"/><circle cx="702.8" cy="160" r="4" fill="var(--side)" stroke="var(--good)" stroke-width="2"/><path d="M92.2 160L92.2 48" fill="none" stroke="var(--bad)" stroke-width="3"/><path d="M87.2 48L97.2 48" fill="none" stroke="var(--bad)" stroke-width="3"/><path d="M342.2 60.5L353 210.6" fill="none" stroke="var(--accent)" stroke-width="5"/><rect x="26" y="260" width="16" height="12" rx="2" fill="var(--on)" stroke="var(--line)" stroke-width="1.2"/><text x="50" y="271" fill="var(--ink)" font-size="15" font-weight="600">«salınım¦swing»</text><text x="50" y="290" fill="var(--dim)" font-size="13">«tipik uzaklık¦typical distance»</text><circle cx="220" cy="266" r="6" fill="var(--bad)"/><text x="234" y="271" fill="var(--bad)" font-size="15" font-weight="600">«tepe¦peak»</text><text x="234" y="290" fill="var(--dim)" font-size="13">«en uzak nokta¦farthest point»</text><circle cx="400" cy="266" r="6" fill="var(--accent)"/><text x="414" y="271" fill="var(--accent)" font-size="15" font-weight="600">«sıçrama¦jump»</text><text x="414" y="290" fill="var(--dim)" font-size="13">«iki okuma arası¦between two readings»</text><circle cx="580" cy="266" r="6" fill="var(--good)"/><text x="594" y="271" fill="var(--good)" font-size="15" font-weight="600">«geçiş¦crossings»</text><text x="594" y="290" fill="var(--dim)" font-size="13">«ortayı kaç kez geçti¦times through the middle»</text></svg>
+:::
+
+- «**Salınım:** Okumalar ortadan tipik olarak ne kadar uzaklaşıyor?¦**Swing:** how far do the readings typically stray from the middle?»
+- «**Tepe:** En uzağa giden okuma ne kadar uzakta?¦**Peak:** how far away is the farthest reading?»
+- «**Sıçrama:** Art arda iki okuma ortalama ne kadar farklı?¦**Jump:** how different are two readings in a row, on average?»
+- «**Geçiş:** Çizgi ortayı kaç kez geçiyor?¦**Crossings:** how many times does the line pass the middle?»
+
+## «Kendi gözünle gör¦See it for yourself»
+«`A0` sürgüsü durumu seçer: solda sağlam, ortada sakızlı, sağda sürten. Son çubuk iki özetin oranıdır: sıçrama, salınımın yüzde kaçı?¦The slider `A0` chooses the state: good on the left, gum in the middle, rubbing on the right. The last bar is the ratio of two summaries: what per cent of the swing is the jump?»
+
+:::run A0
+// «--- sanal vantilatör: bu bölümü okumadan geçebilirsin ---¦--- the virtual fan: you may skip this part ---»
+const int N = 64;                          // «bir pencere: 0,32 saniyede 64 ölçüm¦one window: 64 readings in 0.32 seconds»
+int x[N], f[4];                            // «ölçümler ve onların özeti¦the readings and their summary»
+unsigned dice;
+enum { GOOD, GUM, RUB };
+
+int noise(int most) {                      // -most ... +most
+  dice ^= dice << 7;  dice ^= dice >> 9;  dice ^= dice << 8;
+  return (int)(dice % (2 * most + 1)) - most;
+}
+void roll(unsigned start) { dice = start ? start : 1;  noise(1);  noise(1); }
+int wave(unsigned turn) {                  // «dalga: 65536 = bir tur¦a wave: 65536 = one turn»
+  int t = turn >> 8, y = (t & 127) * (128 - (t & 127)) / 32;
+  return t < 128 ? y : -y;
+}
+
+void record(int fan, int state, int number) {      // «x'i doldurur¦fills x»
+  roll(fan * 7919u + 1);
+  int gain = 100 + noise(40), tilt = noise(200), rest = 30 + noise(20), hiss = 50 + noise(30);
+  unsigned bell = 22000 + noise(7000);
+  roll(fan * 331u + state * 5003u + number * 97u + 7);
+  unsigned step = 6550 + noise(1600), turn = dice, ring = 0;
+  int gum = 55 + noise(30), knock = 75 + noise(50), hit = 0;
+  long swing = (long)(rest + (state == GUM ? gum : 0)) * (step / 32) * (step / 32) / 40000;
+  for (int n = 0; n < N; n++) {
+    unsigned before = turn;
+    turn += step;
+    if (state == RUB && turn < before) { hit = knock;  ring = 16384; }
+    else { hit -= hit / 4;  ring += bell; }
+    long v = swing * wave(turn) + rest / 2 * wave(3 * turn) + (long)hit * wave(ring);
+    x[n] = tilt + v / 32 * gain / 100 + noise(hiss);
+  }
+}
+
+void features() {                          // «64 sayıdan 4 sayı¦4 numbers out of 64»
+  long sum = 0, squares = 0, jumps = 0;
+  for (int n = 0; n < N; n++) sum += x[n];
+  int mean = sum / N;
+  f[1] = f[3] = 0;
+  for (int n = 0; n < N; n++) {
+    int d = x[n] - mean;
+    squares += (long)d * d;
+    f[1] = max(f[1], abs(d));
+    if (n) { jumps += abs(x[n] - x[n - 1]);  f[3] += (d >= 0) != (x[n - 1] - mean >= 0); }
+  }
+  f[0] = sqrt(squares / N);
+  f[2] = jumps / (N - 1);
+}
+
+// «--- dört sayı, dört çubuk ---¦--- four numbers, four bars ---»
+void bar(const char *name, int value, int each) {      // «her # işareti "each" kadar¦every # stands for "each"»
+  Serial.print(name);
+  for (int i = 0; i < value / each; i++) Serial.print('#');
+  Serial.print(' ');
+  Serial.println(value);
+}
+
+void setup() { Serial.begin(9600); }
+
+void loop() {
+  static int number = 0;
+  const char *NAME[] = {"«SAGLAM¦GOOD»", "«SAKIZLI¦GUM»", "«SURTUYOR¦RUBBING»"};
+  int state = analogRead(A0) / 342;        // 0, 1, 2
+  record(3, state, number++);
+  features();
+  Serial.println(NAME[state]);
+  bar("  «salinim ¦swing    »", f[0], 25);
+  bar("  «tepe    ¦peak     »", f[1], 25);
+  bar("  «sicrama ¦jump     »", f[2], 25);
+  bar("  «gecis   ¦crossings»", f[3], 2);
+  bar("  «100*sicrama/salinim ¦100*jump/swing »", 100L * f[2] / f[0], 5);
+  delay(1200);
+}
+:::
+
+«Salınım tek başına kandırır: hızlı dönen sağlam vantilatör, yavaş dönen sakızlı kadar sallanır. Ama **oran** hızdan daha az etkilenir. Sakız yavaş ve yumuşak sallar, oran küçüktür (55 dolayı). Sürtme sivri ve sıçramalıdır, oran büyüktür (çoğunlukla 100'ün üstü). Sağlam arada kalır (80 dolayı).¦The swing alone is misleading: a healthy fan turning fast shakes as much as a slow one with gum. The **ratio** depends less on the speed. Gum swings slowly and softly, so the ratio is small (about 55). Rubbing is sharp and jumpy, so it is large (mostly above 100). The healthy fan lies in between (about 80).»
+
+:::task
+«Sürgüyü sırayla üç yere getir ve her birinde üç kez “oran” sayısını yaz. İki sınır seç: bunun altı sakızlı, şunun üstü sürten. Kuralın sonraki on pencerede kaç kez doğru?¦Put the slider in its three places in turn and write down the ratio three times in each. Choose two limits: below this it is gum, above that it is rubbing. How often is your rule right for the next ten windows?»
+:::
+
+## «Neden ham sayıları vermiyoruz?¦Why not give it the raw numbers?»
+«Denedik. [Sanal vantilatörün](lesson:07-13-ai-tasks) 1440 penceresiyle eğittik, 16 yenisiyle sınadık. (Bu dersteki bütün yüzdeler böyle bulundu; gerçek vantilatörde başka çıkar.)¦We tried. We trained with 1440 windows of the [virtual fan](lesson:07-13-ai-tasks) and tested with 16 new ones. (All percentages in this lesson were found in this way; with real fans they will differ.)»
+
+| «Modele verilen¦What the model gets» | «Model¦Model» | «Doğru¦Right» |
+|---|
+| «64 ham okuma¦64 raw readings» | «doğrusal¦linear» | «%37¦37%» |
+| «64 ham okuma¦64 raw readings» | «sinir ağı, 8 gizli birim¦neural network, 8 hidden units» | «%82¦82%» |
+| «64 ham okuma, ortalaması çıkarılmış¦64 raw readings, mean subtracted» | «sinir ağı, 16 gizli birim¦neural network, 16 hidden units» | «%89¦89%» |
+| «yalnız salınım¦swing only» | «doğrusal¦linear» | «%57¦57%» |
+| «yalnız oran¦ratio only» | «doğrusal¦linear» | «%94¦94%» |
+| «dört özet¦four summaries» | «doğrusal¦linear» | «%95¦95%» |
+
+«Tek bir iyi seçilmiş sayı, 64 ham sayılı iki sinir ağını da geçti. Çünkü ham okumada çarpma bazen 5., bazen 40. sırada olur; model her yeri ayrı ayrı öğrenmek zorunda kalır. Özet, “nerede” sorusunu atar, “ne kadar” sorusunu tutar.¦A single well-chosen number beat both neural networks with 64 raw ones. In raw readings the hit sits sometimes at place 5, sometimes at place 40, and the model has to learn every place separately. A summary drops the question “where” and keeps “how much”.»
+
+## «Önce temizle, sonra ölçekle¦First clean, then scale»
+«**Temizle.** Kopuk tel, takılmış algılayıcı, eksik satır… Bozuk okuma modele yalan söyler. Onu bul, at ya da işaretle.¦**Clean.** A broken wire, a stuck sensor, a missing line… A broken reading lies to the model. Find it, remove or mark it.»
+
+«**Ölçekle.** Tepe 600, geçiş 25 olabilir. Sayının büyük olması önemli olduğunu göstermez. Hepsini benzer aralığa getiririz, örneğin 0 ile 1 arasına. Ama sırayı şaşırma:¦**Scale.** The peak may be 600 and the crossings 25. A large number is not a more important one. We bring all of them into a similar range, for instance 0 to 1. But mind the order:»
+
+:::svg
+<svg viewBox="0 0 760 214"><text x="12" y="45" fill="var(--good)" font-size="14" font-weight="600">«ölçek 0–1, sağlam veri¦scale 0–1, clean data»</text><path d="M270 40L730 40" fill="none" stroke="var(--ink)" stroke-width="2"/><path d="M270 34L270 46" fill="none" stroke="var(--ink)" stroke-width="2"/><text x="270" y="64" text-anchor="middle" fill="var(--dim)" font-size="13">0</text><path d="M730 34L730 46" fill="none" stroke="var(--ink)" stroke-width="2"/><text x="730" y="64" text-anchor="middle" fill="var(--dim)" font-size="13">1</text><circle cx="283.8" cy="40" r="6" fill="var(--good)" stroke="var(--bg)" stroke-width="1.5"/><circle cx="316" cy="40" r="6" fill="var(--good)" stroke="var(--bg)" stroke-width="1.5"/><circle cx="343.6" cy="40" r="6" fill="var(--good)" stroke="var(--bg)" stroke-width="1.5"/><circle cx="371.2" cy="40" r="6" fill="var(--good)" stroke="var(--bg)" stroke-width="1.5"/><circle cx="408" cy="40" r="6" fill="var(--good)" stroke="var(--bg)" stroke-width="1.5"/><circle cx="435.6" cy="40" r="6" fill="var(--good)" stroke="var(--bg)" stroke-width="1.5"/><circle cx="477" cy="40" r="6" fill="var(--good)" stroke="var(--bg)" stroke-width="1.5"/><circle cx="500" cy="40" r="6" fill="var(--good)" stroke="var(--bg)" stroke-width="1.5"/><circle cx="555.2" cy="40" r="6" fill="var(--good)" stroke="var(--bg)" stroke-width="1.5"/><circle cx="592" cy="40" r="6" fill="var(--good)" stroke="var(--bg)" stroke-width="1.5"/><circle cx="642.6" cy="40" r="6" fill="var(--good)" stroke="var(--bg)" stroke-width="1.5"/><circle cx="697.8" cy="40" r="6" fill="var(--good)" stroke="var(--bg)" stroke-width="1.5"/><text x="12" y="123" fill="var(--bad)" font-size="14" font-weight="600">«tek bozuk okuma¦one broken reading»</text><path d="M270 118L730 118" fill="none" stroke="var(--ink)" stroke-width="2"/><path d="M270 112L270 124" fill="none" stroke="var(--ink)" stroke-width="2"/><text x="270" y="142" text-anchor="middle" fill="var(--dim)" font-size="13">0</text><path d="M730 112L730 124" fill="none" stroke="var(--ink)" stroke-width="2"/><text x="730" y="142" text-anchor="middle" fill="var(--dim)" font-size="13">1</text><circle cx="270.8" cy="118" r="6" fill="var(--good)" stroke="var(--bg)" stroke-width="1.5"/><circle cx="272.7" cy="118" r="6" fill="var(--good)" stroke="var(--bg)" stroke-width="1.5"/><circle cx="274.4" cy="118" r="6" fill="var(--good)" stroke="var(--bg)" stroke-width="1.5"/><circle cx="276" cy="118" r="6" fill="var(--good)" stroke="var(--bg)" stroke-width="1.5"/><circle cx="278.2" cy="118" r="6" fill="var(--good)" stroke="var(--bg)" stroke-width="1.5"/><circle cx="279.8" cy="118" r="6" fill="var(--good)" stroke="var(--bg)" stroke-width="1.5"/><circle cx="282.3" cy="118" r="6" fill="var(--good)" stroke="var(--bg)" stroke-width="1.5"/><circle cx="283.7" cy="118" r="6" fill="var(--good)" stroke="var(--bg)" stroke-width="1.5"/><circle cx="286.9" cy="118" r="6" fill="var(--good)" stroke="var(--bg)" stroke-width="1.5"/><circle cx="289.1" cy="118" r="6" fill="var(--good)" stroke="var(--bg)" stroke-width="1.5"/><circle cx="292.1" cy="118" r="6" fill="var(--good)" stroke="var(--bg)" stroke-width="1.5"/><circle cx="295.4" cy="118" r="6" fill="var(--good)" stroke="var(--bg)" stroke-width="1.5"/><circle cx="730" cy="118" r="7" fill="var(--bad)"/><text x="740" y="94" text-anchor="end" fill="var(--bad)" font-size="13">«kopuk tel: 16 000¦loose wire: 16,000»</text><text x="330" y="94" fill="var(--dim)" font-size="13">«bütün örnekler buraya sıkıştı¦all examples squeezed here»</text><text x="12" y="192" fill="var(--dim)" font-size="13">«Çare: önce bozuk okumayı at, sonra ölçekle.¦Cure: remove the broken reading first, then scale.»</text></svg>
+:::
+
+:::quiz «Hangi özellik “sakızlı mı, sürtüyor mu?” sorusuna en az yardım eder?¦Which feature helps least with “gum or rubbing?”»
+- [ ] «Sıçramanın salınıma oranı¦The ratio of jump to swing» => «Tersine, en çok yardım eden buydu.¦On the contrary, it helped most.»
+- [ ] «Geçiş sayısı¦The number of crossings» => «Yardım eder: sürtmede çizgi ortayı yaklaşık iki kat sık geçer.¦It helps: with rubbing the line passes the middle about twice as often.»
+- [x] «Pencerenin ortalaması¦The mean of the window» => «Doğru. Ortalama yalnız algılayıcının ne kadar eğik takıldığını söyler; [hangi vantilatör olduğunu ele verir](lesson:07-14-collect-data), arızayı değil.¦Right. The mean only tells how the sensor is tilted; it [gives away which fan it is](lesson:07-14-collect-data), not the fault.»
+:::
+
+:::quiz «Eğitimde girdileri 0–1 arasına getirdin. Kartta ne yapmalısın?¦You scaled the inputs to 0–1 for training. What must the board do?»
+- [ ] «Hiçbir şey; model artık öğrendi.¦Nothing; the model has learnt it.» => «Model 0–1 arası sayılar bekler; 600 gelirse saçmalar.¦The model expects numbers from 0 to 1; with 600 it talks nonsense.»
+- [ ] «Her pencereyi kendi en küçük ve en büyüğüyle ölçeklemeli.¦Scale every window with its own smallest and largest value.» => «O zaman güçlü ve zayıf sallantı aynı görünür; bilgi silinir.¦Then strong and weak shaking look the same; the information is gone.»
+- [x] «Eğitimdeki **aynı** sayılarla ölçeklemeli.¦Scale with the **same** numbers as in training.» => «Evet. O sayılar modelin parçasıdır ve onunla birlikte karta kopyalanır.¦Yes. Those numbers are part of the model and are copied to the board with it.»
+:::
+
+:::quiz «Az kaydın var. Çoğaltarak hangisini elde edemezsin?¦You have few recordings. What can you not get by augmentation?»
+- [ ] «Biraz daha güçlü sallanan bir sakızlı vantilatör¦A fan with gum that shakes a little more» => «Edersin: okumaları 1,2 ile çarparsın.¦You can: multiply the readings by 1.2.»
+- [ ] «Daha gürültülü bir oda¦A noisier room» => «Edersin: gerçek oda gürültüsünü üstüne eklersin.¦You can: add real noise of a room on top.»
+- [x] «Hiç kaydetmediğin gevşek vida¦A loose screw, which you never recorded» => «Doğru. Çoğaltma bildiğini çeşitlendirir, bilmediğini icat etmez.¦Right. Augmentation varies what you know; it does not invent what you do not.»
+:::
+
+:::deep «Dört özetin matematiği¦The mathematics of the four summaries»
+:::math
+«salınım¦swing» = √( Σ(x[n] − x̄)² / N )          («standart sapma = titreşimin RMS değeri¦standard deviation = RMS of the vibration»)
+«tepe¦peak» = max|x[n] − x̄|          «tepe oranı¦crest factor» = «tepe / salınım¦peak / swing»
+«sıçrama¦jump» = Σ|x[n] − x[n−1]| / (N − 1)
+:::
+
+«Özellikleri rastgele denemek yerine, bilinen bir sinyalde **ne vermeleri gerektiğini** hesapla. Genliği A, frekansı f olan saf bir dalgada:¦Instead of trying features at random, work out **what they should give** for a known signal. For a pure wave of amplitude A and frequency f:»
+
+:::math
+«salınım¦swing» = A / √2          «tepe oranı¦crest factor» = √2 = «1,41¦1.41»
+«sıçrama / salınım¦jump / swing» = (4√2 / π) · sin(π·f / f_s)          «geçiş¦crossings» = 2·f·T
+f = 20 Hz,  f_s = 200 Hz,  T = «0,32¦0.32» s:     «1,80 · sin 18° = 0,56¦1.80 · sin 18° = 0.56»          2 · 20 · «0,32 = 12,8¦0.32 = 12.8»
+:::
+
+| | «Saf 20 Hz (hesap)¦Pure 20 Hz (calculated)» | «Sakızlı¦Gum» | «Sağlam¦Good» | «Sürtüyor¦Rubbing» | «Saf gürültü (hesap)¦Pure noise (calculated)» |
+|---|
+| «Tepe oranı¦Crest factor» | «1,41¦1.41» | «1,42¦1.42» | «1,75¦1.75» | «2,53¦2.53» | – |
+| «Sıçrama / salınım¦Jump / swing» | «0,56¦0.56» | «0,55¦0.55» | «0,81¦0.81» | «1,07¦1.07» | «1,13¦1.13» |
+| «Geçiş¦Crossings» | «12,8¦12.8» | «12,6¦12.6» | «15,4¦15.4» | «25,2¦25.2» | «31,5¦31.5» |
+
+«(Ortadaki sütunlar 24 vantilatörün 480'er penceresinin ortalaması. Gürültü sütunu: bağımsız normal dağılımlı okumalarda ortalama |fark| = 2σ/√π = 1,13σ ve her adımda geçiş olasılığı 1/2.) Sakızlı vantilatör neredeyse saf bir dalgadır; sürten, gürültüye yaklaşır. Özellikler tam bunu ölçüyor.¦(The middle columns are means over 480 windows each from 24 fans. The noise column: for independent, normally distributed readings the mean |difference| is 2σ/√π = 1.13σ, and the chance of a crossing is 1/2 per step.) The fan with gum is almost a pure wave; the rubbing one comes close to noise. That is exactly what the features measure.»
+
+- «**Sıçrama gizli bir süzgeçtir.** x[n] − x[n−1] yüksek geçiren bir [FIR süzgeçtir](lesson:07-06-fir-iir); kazancı 2·sin(πf/f_s): 20 Hz'te 0,62, 67 Hz'te 1,74. Sürtmenin 50 Hz üstündeki çınlamasını, çarpma bile yapmadan öne çıkarır.¦**The jump is a filter in disguise.** x[n] − x[n−1] is a high-pass [FIR filter](lesson:07-06-fir-iir) with the gain 2·sin(πf/f_s): 0.62 at 20 Hz, 1.74 at 67 Hz. It brings out the ringing of the rubbing above 50 Hz without a single multiplication.»
+- «**Oran, birimi siler.** Algılayıcı iki kat duyarlı olsa ya da zemin titreşimi yarıya indirse salınım değişir, oran değişmez. Böyle özellikler yeni cihazlara daha iyi taşınır; bedeli, zayıf sinyalde gürültünün oranı bozmasıdır.¦**A ratio removes the unit.** If the sensor is twice as sensitive or the floor halves the vibration, the swing changes and the ratio does not. Such features travel better to new devices; the price is that with a weak signal noise spoils the ratio.»
+- «**Taşma denetimi:** okumalar ±2000 mg içindeyse Σd², yarısı +2000 ve yarısı −2000 olunca en büyüktür: 64 · 2000² = 2,6 · 10⁸. 32 bite sığar (sınır 2,1 · 10⁹); 537 örnekten sonra sığacağı kesin değildir.¦**Overflow check:** with readings within ±2000 mg, Σd² is largest when half of them are +2000 and half −2000: 64 · 2000² = 2.6 · 10⁸. That fits into 32 bits (limit 2.1 · 10⁹); from 537 samples on it is no longer certain to fit.»
+:::end
+
+:::deep «Frekans özellikleri, pencere boyu ve bedeli¦Frequency features, window length and their price»
+«Aynı üç durum bir de [frekans](lesson:07-07-frequency) gözüyle. Soldaki dalgaları ayırmak zor, sağdaki çubuklar bir bakışta ayrılıyor:¦The same three states seen through [frequency](lesson:07-07-frequency). The waves on the left are hard to tell apart, the bars on the right separate at a glance:»
+
+:::svg
+<svg viewBox="0 0 760 330"><text x="170" y="18" text-anchor="middle" fill="var(--dim)" font-size="14">«zaman: 0,32 saniye¦time: 0.32 seconds»</text><text x="560" y="18" text-anchor="middle" fill="var(--dim)" font-size="14">«içindeki frekanslar (Hz)¦the frequencies inside (Hz)»</text><text x="12" y="48" fill="var(--good)" font-size="14" font-weight="600">«sağlam¦good»</text><path d="M80 74L320 74" fill="none" stroke="var(--line)" stroke-width="1"/><path d="M80 79.1L83.8 78.4L87.6 71.1L91.4 65.2L95.2 73.7L99 69.6L102.9 70.5L106.7 71.9L110.5 75.6L114.3 74.1L118.1 71.3L121.9 76L125.7 75.7L129.5 74.4L133.3 65.2L137.1 70.7L141 70.1L144.8 68.1L148.6 70.5L152.4 80.6L156.2 79.6L160 77.7L163.8 79.1L167.6 76.7L171.4 72L175.2 72.1L179 66.6L182.9 77L186.7 65.4L190.5 70.4L194.3 71.6L198.1 81.1L201.9 75.1L205.7 80.4L209.5 83.5L213.3 75L217.1 68.6L221 67.9L224.8 76.6L228.6 72.5L232.4 69.4L236.2 74.1L240 75.3L243.8 79.4L247.6 75.8L251.4 80.8L255.2 82.6L259 68.9L262.9 66.6L266.7 76.5L270.5 72.6L274.3 68.7L278.1 72.8L281.9 79.2L285.7 81L289.5 73.9L293.3 78.7L297.1 82L301 77.7L304.8 73.3L308.6 74.6L312.4 70.9L316.2 68.1L320 72.7" fill="none" stroke="var(--good)" stroke-width="2"/><path d="M370 108L745 108" fill="none" stroke="var(--line)" stroke-width="1.5"/><rect x="377.4" y="106.3" width="8" height="1.7" rx="1" fill="var(--good)"/><rect x="388.8" y="106.2" width="8" height="1.8" rx="1" fill="var(--good)"/><rect x="400.2" y="106" width="8" height="2" rx="1" fill="var(--good)"/><rect x="411.6" y="105.7" width="8" height="2.3" rx="1" fill="var(--good)"/><rect x="423" y="103" width="8" height="5" rx="1" fill="var(--good)"/><rect x="434.4" y="98.6" width="8" height="9.4" rx="1" fill="var(--good)"/><rect x="445.8" y="98.3" width="8" height="9.7" rx="1" fill="var(--good)"/><rect x="457.2" y="101.9" width="8" height="6.1" rx="1" fill="var(--good)"/><rect x="468.6" y="105.3" width="8" height="2.7" rx="1" fill="var(--good)"/><rect x="480" y="106.1" width="8" height="1.9" rx="1" fill="var(--good)"/><rect x="491.4" y="106" width="8" height="2" rx="1" fill="var(--good)"/><rect x="502.8" y="106.1" width="8" height="1.9" rx="1" fill="var(--good)"/><rect x="514.2" y="106" width="8" height="2" rx="1" fill="var(--good)"/><rect x="525.6" y="105.6" width="8" height="2.4" rx="1" fill="var(--good)"/><rect x="537" y="105.4" width="8" height="2.6" rx="1" fill="var(--good)"/><rect x="548.4" y="105" width="8" height="3" rx="1" fill="var(--good)"/><rect x="559.8" y="105.1" width="8" height="2.9" rx="1" fill="var(--good)"/><rect x="571.2" y="104.8" width="8" height="3.2" rx="1" fill="var(--good)"/><rect x="582.6" y="104.8" width="8" height="3.2" rx="1" fill="var(--good)"/><rect x="594" y="104.7" width="8" height="3.3" rx="1" fill="var(--good)"/><rect x="605.4" y="105.2" width="8" height="2.8" rx="1" fill="var(--good)"/><rect x="616.8" y="105.8" width="8" height="2.2" rx="1" fill="var(--good)"/><rect x="628.2" y="105.2" width="8" height="2.8" rx="1" fill="var(--good)"/><rect x="639.6" y="105.5" width="8" height="2.5" rx="1" fill="var(--good)"/><rect x="651" y="105.8" width="8" height="2.2" rx="1" fill="var(--good)"/><rect x="662.4" y="106.1" width="8" height="1.9" rx="1" fill="var(--good)"/><rect x="673.8" y="106.4" width="8" height="1.6" rx="1" fill="var(--good)"/><rect x="685.2" y="106.2" width="8" height="1.8" rx="1" fill="var(--good)"/><rect x="696.6" y="105.9" width="8" height="2.1" rx="1" fill="var(--good)"/><rect x="708" y="106.3" width="8" height="1.7" rx="1" fill="var(--good)"/><rect x="719.4" y="106.2" width="8" height="1.8" rx="1" fill="var(--good)"/><rect x="730.8" y="106" width="8" height="2" rx="1" fill="var(--good)"/><text x="12" y="138" fill="var(--accent)" font-size="14" font-weight="600">«sakızlı¦gum»</text><path d="M80 164L320 164" fill="none" stroke="var(--line)" stroke-width="1"/><path d="M80 176L83.8 185.7L87.6 184.2L91.4 181.8L95.2 182.8L99 172.1L102.9 148.8L106.7 142.6L110.5 140.3L114.3 144.9L118.1 147.3L121.9 162.2L125.7 179.4L129.5 187.6L133.3 180.7L137.1 188.2L141 178.3L144.8 157.5L148.6 145L152.4 140.2L156.2 144.3L160 141.2L163.8 160.4L167.6 172.7L171.4 180.5L175.2 189.7L179 180.7L182.9 180.5L186.7 162L190.5 147.5L194.3 139.8L198.1 139.8L201.9 136.7L205.7 150.1L209.5 169.7L213.3 181.6L217.1 187.7L221 190L224.8 185.3L228.6 166.2L232.4 147.1L236.2 140.6L240 136.7L243.8 136.5L247.6 141.9L251.4 163.5L255.2 180.1L259 181L262.9 187L266.7 180.9L270.5 179.4L274.3 154.1L278.1 142L281.9 138.5L285.7 142.2L289.5 139.6L293.3 152.1L297.1 170.3L301 183.7L304.8 184L308.6 183.4L312.4 183.5L316.2 166.7L320 149.5" fill="none" stroke="var(--accent)" stroke-width="2"/><path d="M370 198L745 198" fill="none" stroke="var(--line)" stroke-width="1.5"/><rect x="377.4" y="195.8" width="8" height="2.2" rx="1" fill="var(--accent)"/><rect x="388.8" y="196.1" width="8" height="1.9" rx="1" fill="var(--accent)"/><rect x="400.2" y="196" width="8" height="2" rx="1" fill="var(--accent)"/><rect x="411.6" y="188.3" width="8" height="9.7" rx="1" fill="var(--accent)"/><rect x="423" y="167.6" width="8" height="30.4" rx="1" fill="var(--accent)"/><rect x="434.4" y="149.1" width="8" height="48.9" rx="1" fill="var(--accent)"/><rect x="445.8" y="145.5" width="8" height="52.5" rx="1" fill="var(--accent)"/><rect x="457.2" y="167.2" width="8" height="30.8" rx="1" fill="var(--accent)"/><rect x="468.6" y="191.3" width="8" height="6.7" rx="1" fill="var(--accent)"/><rect x="480" y="196.1" width="8" height="1.9" rx="1" fill="var(--accent)"/><rect x="491.4" y="196.1" width="8" height="1.9" rx="1" fill="var(--accent)"/><rect x="502.8" y="196" width="8" height="2" rx="1" fill="var(--accent)"/><rect x="514.2" y="196.1" width="8" height="1.9" rx="1" fill="var(--accent)"/><rect x="525.6" y="195.2" width="8" height="2.8" rx="1" fill="var(--accent)"/><rect x="537" y="194.6" width="8" height="3.4" rx="1" fill="var(--accent)"/><rect x="548.4" y="194.7" width="8" height="3.3" rx="1" fill="var(--accent)"/><rect x="559.8" y="194.1" width="8" height="3.9" rx="1" fill="var(--accent)"/><rect x="571.2" y="194.4" width="8" height="3.6" rx="1" fill="var(--accent)"/><rect x="582.6" y="194.4" width="8" height="3.6" rx="1" fill="var(--accent)"/><rect x="594" y="194.4" width="8" height="3.6" rx="1" fill="var(--accent)"/><rect x="605.4" y="194.2" width="8" height="3.8" rx="1" fill="var(--accent)"/><rect x="616.8" y="194.3" width="8" height="3.7" rx="1" fill="var(--accent)"/><rect x="628.2" y="194.9" width="8" height="3.1" rx="1" fill="var(--accent)"/><rect x="639.6" y="195.6" width="8" height="2.4" rx="1" fill="var(--accent)"/><rect x="651" y="196.3" width="8" height="1.7" rx="1" fill="var(--accent)"/><rect x="662.4" y="196.6" width="8" height="1.4" rx="1" fill="var(--accent)"/><rect x="673.8" y="196.1" width="8" height="1.9" rx="1" fill="var(--accent)"/><rect x="685.2" y="196" width="8" height="2" rx="1" fill="var(--accent)"/><rect x="696.6" y="196.1" width="8" height="1.9" rx="1" fill="var(--accent)"/><rect x="708" y="196" width="8" height="2" rx="1" fill="var(--accent)"/><rect x="719.4" y="196" width="8" height="2" rx="1" fill="var(--accent)"/><rect x="730.8" y="196.3" width="8" height="1.7" rx="1" fill="var(--accent)"/><text x="12" y="228" fill="var(--bad)" font-size="14" font-weight="600">«sürtüyor¦rubbing»</text><path d="M80 254L320 254" fill="none" stroke="var(--line)" stroke-width="1"/><path d="M80 258.8L83.8 252.8L87.6 257.9L91.4 255.8L95.2 224.8L99 265.3L102.9 247.3L106.7 258.6L110.5 250L114.3 246.3L118.1 263.3L121.9 254.8L125.7 262.4L129.5 253.3L133.3 264.9L137.1 261.3L141 228.1L144.8 262.5L148.6 246.1L152.4 253.8L156.2 248.8L160 244.4L163.8 262.5L167.6 258.3L171.4 257.4L175.2 253.8L179 256.9L182.9 259.1L186.7 228.1L190.5 267.2L194.3 242.7L198.1 260.5L201.9 255.7L205.7 248.7L209.5 258.3L213.3 252.3L217.1 260.5L221 250.2L224.8 263.3L228.6 259.7L232.4 232.2L236.2 270.1L240 240.9L243.8 259.1L247.6 249.3L251.4 251.3L255.2 260.3L259 258.4L262.9 261.4L266.7 255.3L270.5 263.9L274.3 253.8L278.1 229.8L281.9 263.8L285.7 246.8L289.5 253.3L293.3 256.4L297.1 249.5L301 261.5L304.8 254.6L308.6 257.3L312.4 252L316.2 256.9L320 261.3" fill="none" stroke="var(--bad)" stroke-width="2"/><path d="M370 288L745 288" fill="none" stroke="var(--line)" stroke-width="1.5"/><rect x="377.4" y="286.1" width="8" height="1.9" rx="1" fill="var(--bad)"/><rect x="388.8" y="286" width="8" height="2" rx="1" fill="var(--bad)"/><rect x="400.2" y="286" width="8" height="2" rx="1" fill="var(--bad)"/><rect x="411.6" y="285.3" width="8" height="2.7" rx="1" fill="var(--bad)"/><rect x="423" y="281.2" width="8" height="6.8" rx="1" fill="var(--bad)"/><rect x="434.4" y="278" width="8" height="10" rx="1" fill="var(--bad)"/><rect x="445.8" y="276.2" width="8" height="11.8" rx="1" fill="var(--bad)"/><rect x="457.2" y="279.7" width="8" height="8.3" rx="1" fill="var(--bad)"/><rect x="468.6" y="284.2" width="8" height="3.8" rx="1" fill="var(--bad)"/><rect x="480" y="283.1" width="8" height="4.9" rx="1" fill="var(--bad)"/><rect x="491.4" y="283.1" width="8" height="4.9" rx="1" fill="var(--bad)"/><rect x="502.8" y="284.2" width="8" height="3.8" rx="1" fill="var(--bad)"/><rect x="514.2" y="283.5" width="8" height="4.5" rx="1" fill="var(--bad)"/><rect x="525.6" y="281.6" width="8" height="6.4" rx="1" fill="var(--bad)"/><rect x="537" y="280" width="8" height="8" rx="1" fill="var(--bad)"/><rect x="548.4" y="281" width="8" height="7" rx="1" fill="var(--bad)"/><rect x="559.8" y="282" width="8" height="6" rx="1" fill="var(--bad)"/><rect x="571.2" y="281.6" width="8" height="6.4" rx="1" fill="var(--bad)"/><rect x="582.6" y="281" width="8" height="7" rx="1" fill="var(--bad)"/><rect x="594" y="278" width="8" height="10" rx="1" fill="var(--bad)"/><rect x="605.4" y="277.1" width="8" height="10.9" rx="1" fill="var(--bad)"/><rect x="616.8" y="276.3" width="8" height="11.7" rx="1" fill="var(--bad)"/><rect x="628.2" y="275.5" width="8" height="12.5" rx="1" fill="var(--bad)"/><rect x="639.6" y="274.7" width="8" height="13.3" rx="1" fill="var(--bad)"/><rect x="651" y="274.7" width="8" height="13.3" rx="1" fill="var(--bad)"/><rect x="662.4" y="271.3" width="8" height="16.7" rx="1" fill="var(--bad)"/><rect x="673.8" y="270" width="8" height="18" rx="1" fill="var(--bad)"/><rect x="685.2" y="269.7" width="8" height="18.3" rx="1" fill="var(--bad)"/><rect x="696.6" y="271.9" width="8" height="16.1" rx="1" fill="var(--bad)"/><rect x="708" y="272.2" width="8" height="15.8" rx="1" fill="var(--bad)"/><rect x="719.4" y="274.6" width="8" height="13.4" rx="1" fill="var(--bad)"/><rect x="730.8" y="279.4" width="8" height="8.6" rx="1" fill="var(--bad)"/><text x="370" y="306" text-anchor="middle" fill="var(--dim)" font-size="13">0</text><text x="443" y="306" text-anchor="middle" fill="var(--dim)" font-size="13">20</text><text x="552.4" y="306" text-anchor="middle" fill="var(--dim)" font-size="13">50</text><text x="734.8" y="306" text-anchor="middle" fill="var(--dim)" font-size="13">100</text><text x="445" y="326" text-anchor="middle" fill="var(--dim)" font-size="13">«dönüş hızı¦turning speed»</text><text x="640" y="326" text-anchor="middle" fill="var(--dim)" font-size="13">«sürtmenin çınlaması¦ringing of the rubbing»</text><path d="M430 312L460 312" fill="none" stroke="var(--dim)" stroke-width="1.5"/><path d="M560 312L725 312" fill="none" stroke="var(--dim)" stroke-width="1.5"/></svg>
+:::
+
+«Tayfın bütün çizgilerini vermek yerine onları **bantlara** topla: 3–12, 12–28, 28–50 ve 50–100 Hz'in RMS değeri. Dört bant tek başına %93, dört zaman özeti %95, sekizi birlikte %97 verdi. Birden çok pencerenin tayfını yan yana koyarsan zamanla değişimi gösteren bir resim çıkar: **spektrogram**.¦Instead of giving all lines of the spectrum, collect them in **bands**: the RMS of 3–12, 12–28, 28–50 and 50–100 Hz. The four bands alone gave 93%, the four time summaries 95%, all eight together 97%. If you put the spectra of many windows side by side, you get a picture of the change over time: a **spectrogram**.»
+
+«Peki kart bunun bedelini ödeyebilir mi? Ölç:¦Can the board pay for this? Measure:»
+
+:::run
+// «--- sanal vantilatör: bu bölümü okumadan geçebilirsin ---¦--- the virtual fan: you may skip this part ---»
+const int N = 64;                          // «bir pencere: 0,32 saniyede 64 ölçüm¦one window: 64 readings in 0.32 seconds»
+int x[N], f[4];                            // «ölçümler ve onların özeti¦the readings and their summary»
+unsigned dice;
+enum { GOOD, GUM, RUB };
+
+int noise(int most) {                      // -most ... +most
+  dice ^= dice << 7;  dice ^= dice >> 9;  dice ^= dice << 8;
+  return (int)(dice % (2 * most + 1)) - most;
+}
+void roll(unsigned start) { dice = start ? start : 1;  noise(1);  noise(1); }
+int wave(unsigned turn) {                  // «dalga: 65536 = bir tur¦a wave: 65536 = one turn»
+  int t = turn >> 8, y = (t & 127) * (128 - (t & 127)) / 32;
+  return t < 128 ? y : -y;
+}
+
+void record(int fan, int state, int number) {      // «x'i doldurur¦fills x»
+  roll(fan * 7919u + 1);
+  int gain = 100 + noise(40), tilt = noise(200), rest = 30 + noise(20), hiss = 50 + noise(30);
+  unsigned bell = 22000 + noise(7000);
+  roll(fan * 331u + state * 5003u + number * 97u + 7);
+  unsigned step = 6550 + noise(1600), turn = dice, ring = 0;
+  int gum = 55 + noise(30), knock = 75 + noise(50), hit = 0;
+  long swing = (long)(rest + (state == GUM ? gum : 0)) * (step / 32) * (step / 32) / 40000;
+  for (int n = 0; n < N; n++) {
+    unsigned before = turn;
+    turn += step;
+    if (state == RUB && turn < before) { hit = knock;  ring = 16384; }
+    else { hit -= hit / 4;  ring += bell; }
+    long v = swing * wave(turn) + rest / 2 * wave(3 * turn) + (long)hit * wave(ring);
+    x[n] = tilt + v / 32 * gain / 100 + noise(hiss);
+  }
+}
+
+// «--- her özet kaç mikrosaniye? ---¦--- how many microseconds does each summary take? ---»
+int mean;
+long total;                                // «sonuç kullanılmazsa derleyici işi siler¦without using the results the compiler removes the work»
+
+void average() { long sum = 0;  for (int n = 0; n < N; n++) sum += x[n];  mean = sum / N;  total += mean; }
+void swing()   { long s = 0;  for (int n = 0; n < N; n++) { int d = x[n] - mean;  s += (long)d * d; }  total += sqrt(s / N); }
+void peak()    { int p = 0;  for (int n = 0; n < N; n++) p = max(p, abs(x[n] - mean));  total += p; }
+void jump()    { long s = 0;  for (int n = 1; n < N; n++) s += abs(x[n] - x[n - 1]);  total += s / (N - 1); }
+void crossings() { int c = 0;  for (int n = 1; n < N; n++) c += (x[n] >= mean) != (x[n - 1] >= mean);  total += c; }
+
+void oneTone() {                           // «Goertzel: yalnız 20 Hz ne kadar güçlü?¦Goertzel: how strong is 20 Hz alone?»
+  float c = 2 * cos(TWO_PI * 20 / 200), s1 = 0, s2 = 0;
+  for (int n = 0; n < N; n++) { float s = x[n] - mean + c * s1 - s2;  s2 = s1;  s1 = s; }
+  total += sqrt(s1 * s1 + s2 * s2 - c * s1 * s2);
+}
+
+float re[N], im[N];
+void allTones() {                          // «FFT: bütün frekanslar¦FFT: all frequencies»
+  for (int n = 0; n < N; n++) { re[n] = x[n] - mean;  im[n] = 0; }
+  for (int i = 1, j = 0; i < N; i++) {
+    int bit = N >> 1;
+    for (; j & bit; bit >>= 1) j ^= bit;
+    j ^= bit;
+    if (i < j) { float t = re[i];  re[i] = re[j];  re[j] = t; }
+  }
+  for (int size = 2; size <= N; size *= 2) for (int k = 0; k < size / 2; k++) {
+    float c = cos(TWO_PI * k / size), s = -sin(TWO_PI * k / size);
+    for (int a = k; a < N; a += size) {
+      int b = a + size / 2;
+      float tr = re[b] * c - im[b] * s, ti = re[b] * s + im[b] * c;
+      re[b] = re[a] - tr;  im[b] = im[a] - ti;
+      re[a] += tr;  im[a] += ti;
+    }
+  }
+  float power = 0;                         // «50 Hz'in üstündeki güç: sürtmenin sesi¦power above 50 Hz: the sound of rubbing»
+  for (int k = 16; k < N / 2; k++) power += re[k] * re[k] + im[k] * im[k];
+  total += sqrt(power) / N;
+}
+
+void measure(const char *name, void (*work)()) {
+  unsigned long t = micros();
+  for (int i = 0; i < 10; i++) work();
+  t = (micros() - t) / 10;
+  Serial.print(name);
+  Serial.println(t);
+}
+
+void setup() {
+  Serial.begin(9600);
+  record(8, RUB, 0);
+  Serial.println("«ozet            us¦summary         us»");
+  measure("«ortalama       ¦mean           »", average);
+  measure("«salinim        ¦swing          »", swing);
+  measure("«tepe           ¦peak           »", peak);
+  measure("«sicrama        ¦jump           »", jump);
+  measure("«gecis          ¦crossings      »", crossings);
+  measure("«tek frekans    ¦one frequency  »", oneTone);
+  measure("«64 noktali FFT ¦FFT, 64 points »", allTones);
+  if (total == 0) Serial.println("?");
+}
+
+void loop() {}
+:::
+
+«Beş zaman hesabı birlikte 0,8 ms, tek frekans 1,9 ms, 64 noktalı FFT 33 ms sürüyor. Pencere 320 ms olduğundan hepsi sığar; ama FFT dört özetin 40 katı bedelle 2 puan getiriyor. Bu hesap boyunca işlemci 40 kat uzun uyanık kalır. Okumalar zaten sürdüğü için pil o kadar etkilenmez: [son dersteki](lesson:07-18-deploy-model) sayılarla ortalama akım 2,5 mA'den 3,2 mA'ye çıkar. FFT iki `float` dizisiyle 512 bayt RAM de ister.¦The five time calculations together take 0.8 ms, a single frequency 1.9 ms, an FFT with 64 points 33 ms. With a window of 320 ms all of them fit; but the FFT brings 2 points for 40 times the price of the summaries. For this calculation the processor stays awake 40 times as long. The battery suffers less, because the readings go on anyway: with the figures of the [last lesson](lesson:07-18-deploy-model) the average current rises from 2.5 mA to 3.2 mA. The FFT also needs 512 bytes of RAM for its two `float` arrays.»
+
+«**Pencere ne kadar uzun olmalı?** Uzun pencere daha çok tur görür ve frekansı daha ince ayırır (Δf = 1/T), ama karar geç gelir ve arada değişen durumlar karışır. Dört özet ve doğrusal modelle:¦**How long should the window be?** A long one sees more turns and separates frequencies more finely (Δf = 1/T), but the decision comes later and changes within it get mixed. With the four summaries and the linear model:»
+
+| «Okuma¦Readings» | 8 | 16 | 32 | 64 |
+|---|
+| «Süre¦Length» | «0,04 s¦0.04 s» | «0,08 s¦0.08 s» | «0,16 s¦0.16 s» | «0,32 s¦0.32 s» |
+| «20 Hz'te tur sayısı¦Turns at 20 Hz» | «0,8¦0.8» | «1,6¦1.6» | «3,2¦3.2» | «6,4¦6.4» |
+| «Doğru¦Right» | «%78¦78%» | «%90¦90%» | «%94¦94%» | «%95¦95%» |
+
+«Kural: pencere, aradığın olayın en yavaş hâlinin birkaç katını kapsasın. Kararı daha sık istiyorsan pencereyi kısaltmak yerine **üst üste bindir**: 64'lük pencereyi her 32 okumada bir yeniden hesapla.¦The rule: the window should hold several repetitions of the slowest event you look for. If you want decisions more often, do not shorten the window but let windows **overlap**: work out a window of 64 again after every 32 readings.»
+:::end
+
+:::deep «Temizleme ve ölçekleme: iyi niyetli zararlar¦Cleaning and scaling: damage with good intentions»
+«Titreşim kaydına [ortanca süzgeci](lesson:07-04-average-median) koymak akla yakındır: tek örneklik sivrilikleri siler. Ama sürtmenin izi **tam da** tek örneklik sivriliktir. Kopuk tel yüzünden bazı pencerelere birer tane ±2000'lik sahte okuma ekleyip denedik:¦Putting a [median filter](lesson:07-04-average-median) on a vibration record sounds reasonable: it removes spikes of a single sample. But spikes of a single sample are **exactly** the trace of rubbing. We added one false reading of ±2000, as from a loose wire, to some windows and tried:»
+
+| «Sahte okumalı pencere¦Windows with a false reading» | «olduğu gibi¦as it is» | «3'lü ortanca¦median of 3» | «sınırla ayıklama¦removal by a limit» |
+|---|
+| «hiç yok¦none» | «%95¦95%» | «%76¦76%» | «%95¦95%» |
+| «%10¦10%» | «%91¦91%» | «%76¦76%» | «%95¦95%» |
+| «%30¦30%» | «%91¦91%» | «%77¦77%» | «%95¦95%» |
+
+«Ortanca, bozuk veriden daha çok zarar verdi. Son sütun yalnız **olamayacak** okumaya dokunur: iki komşusundan da 900 mg'den çok uzaksa, yerine komşuların ortalamasını koyar. Temizleme kuralını hep fizikten çıkar ve temizlikten önceki ve sonraki sınama sonucunu karşılaştır.¦The median did more damage than the broken data. The last column touches only readings that are **impossible**: if one is more than 900 mg away from both neighbours, it is replaced by their mean. Derive cleaning rules from the physics, and compare the test result before and after cleaning.»
+
+«**Ölçekleme** iki yaygın yolla yapılır:¦**Scaling** is commonly done in two ways:»
+
+:::math
+«en küçük – en büyük¦min–max»:   x′ = (x − min) / (max − min)          «standartlaştırma¦standardising»:   x′ = (x − μ) / σ
+«tepe¦peak» = 478,   μ = 357,   σ = 189     →     x′ = «0,64¦0.64»
+:::
+
+- «**Neden gerekir?** Uzaklıkla karar veren ([komşu](lesson:07-11-train-test)) modelde büyük sayılı özellik ötekileri ezer. Gradyanla öğrenende ortak bir [adım büyüklüğü](lesson:07-16-training-knobs) bulunmaz: ölçeklenmemiş dört özetle, adım 0,001 iken başarı turdan tura %66 ile %96 arasında zıpladı; adım 0,0001 iken 30 turda %74'e ancak vardı. Standartlaştırılmış girdiyle (adım 0,3) 30 turda düzenli biçimde %94. Bu derslerdeki modellerden yalnız karar ağacı ölçek istemez.¦**Why is it needed?** In a model that decides by distance ([neighbours](lesson:07-11-train-test)) a feature with large numbers crushes the others. One that learns by gradient finds no common [step size](lesson:07-16-training-knobs): with the four unscaled summaries and a step of 0.001 the success jumped between 66% and 96% from round to round; with 0.0001 it only reached 74% in 30 rounds. With standardised inputs (step 0.3) it rose steadily to 94% in 30 rounds. Of the models in these lessons only the decision tree needs no scaling.»
+- «**Hangisi?** Min–maks aralığı kesin bellidir (resimde nokta/255 gibi) ama tek bir aykırı değer herkesi sıkıştırır. Ayrıca dar aralıklı girdi daha büyük adım ister: bizde 30 turda adım 0,3 ile %83'te kaldı, adım 3 ile %90'a çıktı. Aykırı değer kaçınılmazsa ortanca ve çeyrekler arası uzaklık daha dayanıklıdır.¦**Which one?** Min–max gives a known range (as dot/255 for pictures), but a single outlier squeezes everybody. Inputs with a narrow range also want a larger step: in our case it stayed at 83% after 30 rounds with a step of 0.3 and reached 90% with a step of 3. If outliers cannot be avoided, the median and the distance between the quartiles are more robust.»
+- «**Sayılar modele aittir.** μ ve σ yalnız öğrenme bölümünden hesaplanır, sabit olarak karta gider. Kartta çarpma kazanmak için [ilk katmana yedirilebilir](lesson:07-12-quantize).¦**The numbers belong to the model.** μ and σ are worked out from the learning part only and go to the board as constants. To save multiplications you can [fold them into the first layer](lesson:07-12-quantize).»
+- «**Eksik veri:** Kısa boşluğu komşularla doldur ama işaretle; uzun boşlukta pencereyi at. Sıfır yazmak en kötüsüdür: 0 gerçek bir ölçüm gibi görünür.¦**Missing data:** fill a short gap from the neighbours but mark it; with a long gap drop the window. Writing zero is the worst choice: 0 looks like a real reading.»
+:::end
+
+:::deep «Sesin yolu: MFCC, ve görüntü¦The way of sound: MFCC, and pictures»
+«Bir saniyelik konuşma 16 000 sayıdır ([mikrofonla kayıt](lesson:05-14-hear-sound)). Konuşma tanımada klasik özet **MFCC**'dir (mel ölçekli kepstrum katsayıları). ETSI'nin telefon standardı her adımı sayısıyla verir:¦One second of speech is 16,000 numbers ([recording with a microphone](lesson:05-14-hear-sound)). The classic summary for recognising speech is the **MFCC** (mel-frequency cepstral coefficients). A telephone standard of ETSI gives every step with its numbers:»
+
+:::svg
+<svg viewBox="0 0 760 316"><rect x="8" y="14" width="104" height="58" rx="7" fill="var(--side)" stroke="var(--live)" stroke-width="2"/><text x="60" y="40" text-anchor="middle" fill="var(--ink)" font-size="13" font-weight="600">«ses, 1 s¦sound, 1 s»</text><text x="60" y="59" text-anchor="middle" fill="var(--dim)" font-size="13">«16 000¦16,000»</text><path d="M114 43L131 43" fill="none" stroke="var(--dim)" stroke-width="2"/><path d="M124.7 40L131 43L124.7 46" fill="none" stroke="var(--dim)" stroke-width="2"/><rect x="134" y="14" width="104" height="58" rx="7" fill="var(--side)" stroke="var(--line)" stroke-width="2"/><text x="186" y="40" text-anchor="middle" fill="var(--ink)" font-size="13" font-weight="600">«25 ms dilimler¦25 ms frames»</text><text x="186" y="59" text-anchor="middle" fill="var(--dim)" font-size="13">98</text><path d="M240 43L257 43" fill="none" stroke="var(--dim)" stroke-width="2"/><path d="M250.7 40L257 43L250.7 46" fill="none" stroke="var(--dim)" stroke-width="2"/><rect x="260" y="14" width="104" height="58" rx="7" fill="var(--side)" stroke="var(--accent)" stroke-width="2"/><text x="312" y="40" text-anchor="middle" fill="var(--ink)" font-size="13" font-weight="600">FFT</text><text x="312" y="59" text-anchor="middle" fill="var(--dim)" font-size="13">257</text><path d="M366 43L383 43" fill="none" stroke="var(--dim)" stroke-width="2"/><path d="M376.7 40L383 43L376.7 46" fill="none" stroke="var(--dim)" stroke-width="2"/><rect x="386" y="14" width="104" height="58" rx="7" fill="var(--side)" stroke="var(--accent)" stroke-width="2"/><text x="438" y="40" text-anchor="middle" fill="var(--ink)" font-size="13" font-weight="600">«mel süzgeçleri¦mel filters»</text><text x="438" y="59" text-anchor="middle" fill="var(--dim)" font-size="13">23</text><path d="M492 43L509 43" fill="none" stroke="var(--dim)" stroke-width="2"/><path d="M502.7 40L509 43L502.7 46" fill="none" stroke="var(--dim)" stroke-width="2"/><rect x="512" y="14" width="104" height="58" rx="7" fill="var(--side)" stroke="var(--line)" stroke-width="2"/><text x="564" y="40" text-anchor="middle" fill="var(--ink)" font-size="13" font-weight="600">log</text><text x="564" y="59" text-anchor="middle" fill="var(--dim)" font-size="13">23</text><path d="M618 43L635 43" fill="none" stroke="var(--dim)" stroke-width="2"/><path d="M628.7 40L635 43L628.7 46" fill="none" stroke="var(--dim)" stroke-width="2"/><rect x="638" y="14" width="104" height="58" rx="7" fill="var(--side)" stroke="var(--good)" stroke-width="2"/><text x="690" y="40" text-anchor="middle" fill="var(--ink)" font-size="13" font-weight="600">«kosinüs¦cosine»</text><text x="690" y="59" text-anchor="middle" fill="var(--dim)" font-size="13">13</text><text x="380" y="94" text-anchor="middle" fill="var(--dim)" font-size="13">«alttaki sayı: o adımdan çıkan değer sayısı (dilim sayısı 98 × 13 = 1274 özet)¦number below: values that leave the step (98 frames × 13 = 1274 summary numbers)»</text><path d="M45.5 262L52.5 130L60.3 262" fill="none" stroke="var(--accent)" stroke-width="1.8"/><path d="M52.5 262L60.3 130L68.9 262" fill="none" stroke="var(--good)" stroke-width="1.8"/><path d="M60.3 262L68.9 130L78.5 262" fill="none" stroke="var(--accent)" stroke-width="1.8"/><path d="M68.9 262L78.5 130L89 262" fill="none" stroke="var(--good)" stroke-width="1.8"/><path d="M78.5 262L89 130L100.7 262" fill="none" stroke="var(--accent)" stroke-width="1.8"/><path d="M89 262L100.7 130L113.6 262" fill="none" stroke="var(--good)" stroke-width="1.8"/><path d="M100.7 262L113.6 130L127.9 262" fill="none" stroke="var(--accent)" stroke-width="1.8"/><path d="M113.6 262L127.9 130L143.7 262" fill="none" stroke="var(--good)" stroke-width="1.8"/><path d="M127.9 262L143.7 130L161.2 262" fill="none" stroke="var(--accent)" stroke-width="1.8"/><path d="M143.7 262L161.2 130L180.6 262" fill="none" stroke="var(--good)" stroke-width="1.8"/><path d="M161.2 262L180.6 130L202 262" fill="none" stroke="var(--accent)" stroke-width="1.8"/><path d="M180.6 262L202 130L225.7 262" fill="none" stroke="var(--good)" stroke-width="1.8"/><path d="M202 262L225.7 130L252 262" fill="none" stroke="var(--accent)" stroke-width="1.8"/><path d="M225.7 262L252 130L281 262" fill="none" stroke="var(--good)" stroke-width="1.8"/><path d="M252 262L281 130L313.2 262" fill="none" stroke="var(--accent)" stroke-width="1.8"/><path d="M281 262L313.2 130L348.7 262" fill="none" stroke="var(--good)" stroke-width="1.8"/><path d="M313.2 262L348.7 130L388.1 262" fill="none" stroke="var(--accent)" stroke-width="1.8"/><path d="M348.7 262L388.1 130L431.7 262" fill="none" stroke="var(--good)" stroke-width="1.8"/><path d="M388.1 262L431.7 130L479.9 262" fill="none" stroke="var(--accent)" stroke-width="1.8"/><path d="M431.7 262L479.9 130L533.3 262" fill="none" stroke="var(--good)" stroke-width="1.8"/><path d="M479.9 262L533.3 130L592.3 262" fill="none" stroke="var(--accent)" stroke-width="1.8"/><path d="M533.3 262L592.3 130L657.7 262" fill="none" stroke="var(--good)" stroke-width="1.8"/><path d="M592.3 262L657.7 130L730 262" fill="none" stroke="var(--accent)" stroke-width="1.8"/><path d="M40 262L730 262" fill="none" stroke="var(--ink)" stroke-width="2"/><text x="40" y="282" text-anchor="middle" fill="var(--dim)" font-size="13">«0¦0»</text><text x="126.2" y="282" text-anchor="middle" fill="var(--dim)" font-size="13">«1000¦1000»</text><text x="212.5" y="282" text-anchor="middle" fill="var(--dim)" font-size="13">«2000¦2000»</text><text x="385" y="282" text-anchor="middle" fill="var(--dim)" font-size="13">«4000¦4000»</text><text x="557.5" y="282" text-anchor="middle" fill="var(--dim)" font-size="13">«6000¦6000»</text><text x="730" y="282" text-anchor="middle" fill="var(--dim)" font-size="13">«8000¦8000»</text><text x="380" y="306" text-anchor="middle" fill="var(--dim)" font-size="13">«Hz – kulak gibi: altta ince, üstte kaba süzgeçler¦Hz – like the ear: fine filters below, coarse ones above»</text></svg>
+:::
+
+1. «25 ms'lik dilimler, her 10 ms'de bir. Konuşma bu sürede neredeyse değişmez.¦Frames of 25 ms, one every 10 ms. Speech hardly changes in that time.»
+2. «Tizleri güçlendir: s[n] − 0,97·s[n−1]. Sonra Hamming penceresi ve 512 noktalı FFT.¦Boost the high tones: s[n] − 0.97·s[n−1]. Then a Hamming window and an FFT of 512 points.»
+3. «Çizgileri 23 üçgen süzgece topla. Süzgeçler **mel** ölçeğinde eşit aralıklıdır (aşağıda).¦Collect the lines in 23 triangular filters. They are evenly spaced on the **mel** scale (below).»
+4. «Logaritma al: kulak gibi oranlara bakar, ses düzeyi toplam bir kaymaya dönüşür.¦Take the logarithm: like the ear it looks at ratios, and loudness turns into a common shift.»
+5. «Kosinüs dönüşümü: yan yana süzgeçler benzer olduğundan bilgi ilk katsayılarda toplanır; 13'ü tutulur.¦Cosine transform: neighbouring filters are similar, so the information gathers in the first coefficients; 13 are kept.»
+
+:::math
+mel(f) = 2595 · log₁₀(1 + f / 700)
+mel(1000) = 1000          mel(2000) = 1521          mel(4000) = 2146
+:::
+
+«Anahtar sözcük ağları çoğunlukla daha seyrek dilim kullanır. “Hello Edge” çalışması 40 ms'lik dilimleri 20 ms adımla alır: 1 saniyede 49 dilim. MLPerf Tiny'nin sözcük görevinde girdi 49 × 10 = 490 sayıdır.¦Keyword networks often use fewer frames. The study “Hello Edge” takes frames of 40 ms every 20 ms: 49 frames in 1 second. In the keyword task of MLPerf Tiny the input is 49 × 10 = 490 numbers.»
+
+«**Uno yapabilir mi?** Hayır. 512 noktalı FFT'nin işi (N·log₂N) 64 noktalınınkinin (512·9)/(64·6) = 12 katıdır: bizim kodla 33 ms · 12 = 0,4 s, oysa her 10 ms'de bir dilim gelir. Dizileri de 4 kB ister. Ses için 32 bitlik, tercihen çarp-topla komutu olan bir kart seç; “Hello Edge” 216 MHz'lik bir Cortex-M7'de MFCC ve ağ birlikte 12 ms ölçtü.¦**Can an Uno do it?** No. The work of an FFT with 512 points (N·log₂N) is (512·9)/(64·6) = 12 times that of 64 points: with our code 33 ms · 12 = 0.4 s, while a frame arrives every 10 ms. Its arrays also need 4 kB. For sound choose a 32-bit board, preferably with multiply-and-add instructions; “Hello Edge” measured 12 ms for MFCC and network together on a Cortex-M7 at 216 MHz.»
+
+«**Görüntüde** özet çıkarma işini çoğu zaman evrişimli ağın ilk katmanları öğrenir. Sana kalan, girdiyi küçültmektir: 96 × 96 renkli resim 27 648 bayt, grisi 9216 bayttır, yani üçte biri; noktalar 255'e bölünür. Kenar uzunluğunu yarıya indirmek nokta sayısını dörtte bire indirir. Hazır platformlar bu adımları seçilebilir bloklar olarak sunar (tayf çözümleme, MFCC, spektrogram, resim); içlerinde olan yukarıdakidir.¦With **pictures** the first layers of a convolutional network usually learn the summaries themselves. Your part is to make the input small: a colour picture of 96 × 96 has 27,648 bytes, a grey one 9216, a third; dots are divided by 255. Halving the length of the sides leaves a quarter of the dots. Ready-made platforms offer these steps as blocks to choose from (spectral analysis, MFCC, spectrogram, image); what happens inside is the above.»
+:::end
+
+:::deep «Çoğaltma: ne kazandırır, ne kazandırmaz¦Augmentation: what it gains and what it does not»
+«Yalnız **iki** vantilatörden 120 pencere kaydedebildin. Her pencerenin beş değiştirilmiş kopyasını türet: sallantıyı 0,6–1,4 ile çarp (farklı zemin ve algılayıcı), 0–60 mg gürültü ekle (farklı ortam). Etiket aynı kalır. 16 yeni vantilatörde, altı farklı ikiliyle:¦You were able to record 120 windows from only **two** fans. Make five changed copies of every window: multiply the shaking by 0.6 to 1.4 (another floor, another sensor), add 0 to 60 mg of noise (other surroundings). The label stays the same. On 16 new fans, with six different pairs:»
+
+| «Kaydedilen ikili¦Pair recorded» | 1, 2 | 3, 4 | 5, 6 | 7, 8 | 9, 10 | 11, 12 | «ortalama¦mean» |
+|---|
+| «olduğu gibi¦as it is» | «%90¦90%» | «%85¦85%» | «%95¦95%» | «%88¦88%» | «%91¦91%» | «%83¦83%» | «%89¦89%» |
+| «beş kopyayla¦with five copies» | «%96¦96%» | «%90¦90%» | «%96¦96%» | «%88¦88%» | «%93¦93%» | «%87¦87%» | «%92¦92%» |
+
+«Ortalama 3 puan kazandırdı; bir ikilide hiçbir şey. 24 gerçek vantilatör ise %95 veriyordu: **çoğaltma, toplamanın yerini tutmaz**.¦It gained 3 points on average, and nothing for one pair. 24 real fans gave 95%: **augmentation does not replace collecting**.»
+
+| «Veri¦Data» | «Uygun değişiklik¦Suitable change» | «Etiketi bozan¦Destroys the label» |
+|---|
+| «Titreşim, hareket¦Vibration, motion» | «büyüklük, gürültü, zamanda kaydırma¦size, noise, shift in time» | «hızı değiştirmek, hız etiketse¦changing the speed, if speed is the label» |
+| «Ses¦Sound» | «ortam gürültüsü eklemek, düzeyi ve hızı biraz değiştirmek¦adding background noise, small changes of level and speed» | «ters çevirmek¦playing it backwards» |
+| «Görüntü¦Picture» | «birkaç nokta kaydırmak, az döndürmek, ışığı değiştirmek¦shifting by a few dots, turning a little, changing the light» | «6'yı ters çevirmek (9 olur), b'yi aynalamak (d olur)¦turning a 6 upside down (a 9), mirroring a b (a d)» |
+
+- «Sahada olabilecek değişikliği taklit et. Olamayacak olanı öğretmek kapasite harcar.¦Imitate changes that can happen in the field. Teaching impossible ones wastes capacity.»
+- «Kopyaları yalnız **öğrenme** bölümünde, [bölmeden sonra](lesson:07-14-collect-data) üret. Doğrulama ve sınama gerçek kalır.¦Make copies only in the **learning** part, [after the split](lesson:07-14-collect-data). Validation and test stay real.»
+- «İki yöntemi karşılaştırıyorsan ikisine de aynı çoğaltmayı uygula; yoksa çoğaltmayı ölçersin, yöntemi değil.¦If you compare two methods, use the same augmentation for both; otherwise you measure the augmentation and not the method.»
+:::end
+
+:::sources
+- ETSI, *ES 201 108 V1.1.3: Distributed speech recognition; Front-end feature extraction algorithm*, 2003, «bölüm 4.2.4–4.2.11 (dilim, süzgeç, mel, kosinüs)¦sections 4.2.4–4.2.11 (frames, filter, mel, cosine)» <https://www.etsi.org/deliver/etsi_ES/201100_201199/201108/01.01.03_60/es_201108v010103p.pdf>
+- Y. Zhang, N. Suda, L. Lai, V. Chandra, *Hello Edge: Keyword Spotting on Microcontrollers*, 2017, «bölüm 2.1, 4.1 ve 4.5 (dilimler, süre)¦sections 2.1, 4.1 and 4.5 (frames, time)» <https://arxiv.org/abs/1711.07128>
+- C. Banbury et al., *MLPerf Tiny Benchmark*, 2021, «tablo 1 (49 × 10 girdi)¦table 1 (input of 49 × 10)» <https://arxiv.org/abs/2106.07597>
+- I. Goodfellow, Y. Bengio, A. Courville, *Deep Learning*, MIT Press, 2016, «bölüm 7.4 (veri çoğaltma)¦section 7.4 (dataset augmentation)» <https://www.deeplearningbook.org/contents/regularization.html>
+- S. W. Smith, *The Scientist and Engineer's Guide to Digital Signal Processing*, «bölüm 12, denklem 12-2 (FFT'nin süresi)¦chapter 12, equation 12-2 (time of an FFT)» <https://www.dspguide.com/CH12.PDF>
+- Edge Impulse, *Processing blocks* <https://docs.edgeimpulse.com/studio/projects/processing-blocks>
+:::

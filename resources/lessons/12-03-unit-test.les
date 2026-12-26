@@ -1,0 +1,274 @@
+track: professional
+title: «Birim test: küçük parçayı tek başına dene¦Unit test: try a small part on its own»
+goal: «Bir işlevi sınır değerleriyle sınayan bir program yazar ve gizli bir hatayı bununla yakalarsın.¦You write a program that tests a function with boundary values and catch a hidden bug with it.»
+minutes: 14
+words: «Birim test¦Unit test» = «Tek bir işlevi bilinen soru ve yanıtlarla denetleyen küçük program¦A small program that checks one function with known questions and answers»; «Beklenen değer¦Expected value» = «Doğru olduğunu önceden bildiğimiz yanıt¦The answer we know to be right beforehand»; «Sınır değeri¦Boundary value» = «Davranışın değiştiği yerin tam kenarındaki sayı¦A number right at the edge where the behaviour changes»
+---
+«Bisikleti monte etmeden önce freni elinde sıkıp denersin. Bütün bisikleti birleştirip yokuş aşağı inince denemek çok geç olur. **Birim test** de budur: her küçük parçayı, bütüne takmadan önce tek başına denemek.¦Before you put a bicycle together you squeeze the brake in your hand. Trying it for the first time on the way downhill is too late. That is a **unit test**: every small part is tried alone before it goes into the whole.»
+
+:::svg
+<svg viewBox="0 0 760 170"><g fill="var(--on)" stroke="var(--accent)"><rect x="20" y="52" width="180" height="66" rx="9"/></g><rect x="290" y="42" width="180" height="86" rx="9" fill="var(--side)" stroke="var(--good)" stroke-width="2"/><rect x="560" y="52" width="180" height="66" rx="9" fill="var(--on)" stroke="var(--accent)"/><g font-size="15" fill="var(--ink)" text-anchor="middle"><text x="110" y="90">raw = 400</text><text x="380" y="80" font-weight="600">toPercent()</text><text x="650" y="80">«beklenen: 100¦expected: 100»</text><text x="650" y="103">«gelen: ?¦got: ?»</text></g><g font-size="13" fill="var(--dim)" text-anchor="middle"><text x="110" y="36">«bilinen soru¦known question»</text><text x="380" y="103">«sınanan parça¦part under test»</text><text x="650" y="36">«bilinen yanıt¦known answer»</text><text x="380" y="156">«Aynıysa GEÇTİ, değilse KALDI. Karar insana değil programa kalır.¦Equal means PASS, otherwise FAIL. The program decides, not a person.»</text></g><g stroke="var(--accent)" stroke-width="2.5" fill="none"><path d="M202 85H282M276 79l7 6-7 6"/><path d="M472 85H552M546 79l7 6-7 6"/></g></svg>
+:::
+
+## «Hatayı test bulsun¦Let the test find the bug»
+«`toPercent` algılayıcının ham sayısını yüzdeye çevirir: 800 kupkuru (%0), 400 sırılsıklam (%100). Kod doğru **görünüyor**. Çalıştır ve testlere bak.¦`toPercent` turns the raw number of a sensor into percent: 800 is bone dry (0 %), 400 is soaking wet (100 %). The code **looks** right. Run it and look at the tests.»
+
+:::run
+volatile int dry = 800, wet = 400;   // «ayar değerleri; gerçekte EEPROM'dan okunur¦calibration values; read from EEPROM in reality»
+
+int toPercent(int raw) {
+  int percent = (dry - raw) * 100 / (dry - wet);
+  if (percent < 0) return 0;
+  if (percent > 100) return 100;
+  return percent;
+}
+
+// «--- küçük test düzeneği ---¦--- a small test kit ---»
+int failed = 0;
+void check(int raw, int expected) {
+  int got = toPercent(raw);
+  bool ok = got == expected;
+  if (!ok) failed++;
+  Serial.print(ok ? F("«GECTI ¦PASS »") : F("«KALDI ¦FAIL »"));
+  Serial.print(F(" raw "));
+  Serial.print(raw);
+  Serial.print(F(" «beklenen¦expected» "));
+  Serial.print(expected);
+  Serial.print(F(" «gelen¦got» "));
+  Serial.println(got);
+}
+
+void setup() {
+  Serial.begin(9600);
+  pinMode(13, OUTPUT);
+  check(1023, 0);     // «olabilecek en büyük¦the biggest possible»
+  check(801, 0);      // «kurunun bir ötesi¦one beyond dry»
+  check(800, 0);      // «tam kuru¦exactly dry»
+  check(796, 1);      // «ilk yüzde¦the first percent»
+  check(600, 50);     // «orta¦middle»
+  check(400, 100);    // «tam ıslak¦exactly wet»
+  check(399, 100);    // «ıslağın bir ötesi¦one beyond wet»
+  check(0, 100);      // «olabilecek en küçük¦the smallest possible»
+  Serial.print(F("«kalan: ¦failed: »"));
+  Serial.println(failed);
+  digitalWrite(13, failed == 0);
+}
+
+void loop() {}
+:::
+
+«Orta değerler geçti, ıslak uçtakiler kaldı! Uno'da `int` en çok 32 767 tutar; (800 − 400) × 100 = 40 000 bu kaba **sığmaz** ve taşar. Bilgisayarda aynı testler geçerdi, çünkü orada `int` daha büyüktür.¦The middle passed, the wet end failed! On an Uno an `int` holds at most 32,767; (800 − 400) × 100 = 40,000 **does not fit** and overflows. On a computer the same tests would pass, because `int` is bigger there.»
+
+:::task
+«Hatayı düzelt: `100` yerine `100L` yaz ve yeniden çalıştır. Bütün testler geçince kendi testini ekle: 500 için ne bekliyorsun? Önce kâğıtta hesapla, sonra yaz. (Programdan çıkan sayıyı “beklenen” diye kopyalamak test değildir.)¦Fix the bug: write `100L` instead of `100` and run it again. When all tests pass, add your own: what do you expect for 500? Work it out on paper first. (Copying the number the program gives as “expected” is not a test.)»
+:::
+
+## «Sık yapılan hatalar¦Common mistakes»
+| «Belirti¦Symptom» | «Neden¦Cause» | «Çare¦Cure» |
+|---|
+| «Testler geçti, ürün yine yanlış hesaplıyor.¦The tests pass, and the product still calculates wrongly.» | «“Beklenen” sayı programın çıktısından kopyalandı.¦The “expected” number was copied from the output of the program.» | «Beklenen değeri kâğıtta, istekten hesapla.¦Work out the expected value on paper, from the requirement.» |
+| «Aynı test bilgisayarda geçiyor, Uno'da kalıyor.¦The same test passes on the computer and fails on the Uno.» | «Uno'da `int` daha küçüktür.¦An `int` is smaller on the Uno.» | «Testi Uno'da ya da simülatörde de koş.¦Run the test on the Uno or in the simulator too.» |
+| «0,1'i on kez topladın, 1'e eşit çıkmadı.¦You added 0.1 ten times, and it is not equal to 1.» | «`float` küsuratı yuvarlar; sonuç 1,0000001'dir.¦A `float` rounds fractions; the result is 1.0000001.» | «Eşitlik yerine yakınlık sına: `CHECK_NEAR(a, b, 0.001)`.¦Test for closeness, not equality: `CHECK_NEAR(a, b, 0.001)`.» |
+| «Test bazen geçiyor, bazen kalıyor.¦The test sometimes passes and sometimes fails.» | «İçinde gerçek saat, rastgele sayı ya da önceki testin kalıntısı var.¦It uses the real clock, a random number or something left over from the test before.» | «Her test kendi temiz verisiyle başlasın; zamanı ona sen ver.¦Every test starts with its own clean data; hand it the time yourself.» |
+
+:::quiz «Neden 600'ü değil de 399, 400, 800 ve 801'i seçtik?¦Why did we choose 399, 400, 800 and 801, not just 600?»
+- [x] «Hatalar çoğunlukla davranışın değiştiği kenarlarda saklanır.¦Bugs mostly hide at the edges where the behaviour changes.» => «Evet. `<` yerine `<=` yazmak ya da taşma ancak kenarda görünür.¦Yes. Writing `<=` for `<`, or an overflow, shows only at an edge.»
+- [ ] «Büyük sayılar daha önemlidir.¦Big numbers are more important.» => «Önemli olan büyüklük değil, kuralın değiştiği nokta olması.¦Not their size matters but that the rule changes there.»
+- [ ] «Rastgele seçtik.¦We picked them at random.» => «Rastgele dört sayının tam kenara denk gelme olasılığı çok düşüktür.¦Four random numbers would hardly hit an edge.»
+:::
+
+:::quiz «Bütün testler geçti. Bundan ne çıkar?¦All tests pass. What follows?»
+- [ ] «Programda hata yoktur.¦The program has no bugs.» => «Testler yalnız sorduğumuz soruları yanıtlar; sormadığımız durumda hata olabilir.¦Tests answer only the questions we asked; a bug may sit in a case we did not ask about.»
+- [x] «Sorduğumuz durumlarda işlev beklendiği gibi davranıyor.¦In the cases we asked about, the function behaves as expected.» => «Doğru. Bu yüzden hangi durumların sorulduğu, kaç test olduğundan önemlidir.¦Right. That is why the choice of cases matters more than their number.»
+:::
+
+:::note
+«Kendi projende testi elle kurman gerekmez: soldaki **Birim testler** bölümü `tests/` klasöründeki testleri simüle edilen Uno'da koşar. Orada `TEST(ad)` ve `CHECK_EQ(gelen, beklenen)` hazırdır.¦In your own project you need not build the kit by hand: the panel **Unit tests** on the left runs the tests in the folder `tests/` on a simulated Uno. `TEST(name)` and `CHECK_EQ(got, expected)` are ready there.»
+:::
+
+## «Kısaca¦In short»
+- «Birim test, küçük bir parçaya yanıtını bildiğin soruları sorar.¦A unit test asks a small part questions whose answers you know.»
+- «Soruları kenarlardan seç; hatalar orada saklanır.¦Choose the questions at the edges; bugs hide there.»
+- «Beklenen yanıtı programdan değil, kâğıttan al.¦Take the expected answer from paper, not from the program.»
+- «Testlerin geçmesi hatasız demek değildir; sorduğun kadarını bilirsin.¦Passing tests do not mean free of bugs; you know only what you asked.»
+
+«Python mu yazıyorsun? Aynı konu MicroPython ile: [Hata bulmak ve ayakta kalmak](lesson:14-12-faults).¦Do you write Python? The same subject in MicroPython: [Finding faults and staying alive](lesson:14-12-faults).»
+
+:::deep «Hangi değerleri seçmeli? Bölümler ve sınırlar¦Which values? Partitions and boundaries»
+«Girişler, aynı davranışı gören **bölümlere** ayrılır; her bölümden bir temsilci yeter. Hata kenarda biriktiği için her sınırda da değer alınır: iki değerli yöntemde sınır ve bitişik bölümdeki komşusu, üç değerli yöntemde sınır ve iki komşusu.¦Inputs fall into **partitions** that are treated alike; one value of each is enough. As bugs gather at the edges, every boundary gets values too: with the two-value method the boundary and its neighbour in the next partition, with the three-value method the boundary and both neighbours.»
+
+:::svg
+<svg viewBox="0 0 760 178"><g stroke-width="2"><rect x="40" y="56" width="200" height="40" fill="var(--side)" stroke="var(--line)"/><rect x="240" y="56" width="280" height="40" fill="var(--on)" stroke="var(--accent)"/><rect x="520" y="56" width="200" height="40" fill="var(--side)" stroke="var(--line)"/></g><g font-size="15" fill="var(--ink)" text-anchor="middle"><text x="140" y="81">«hep %100¦always 100 %»</text><text x="380" y="81">«doğrusal¦linear»</text><text x="620" y="81">«hep %0¦always 0 %»</text></g><g fill="var(--good)"><circle cx="40" cy="112" r="6"/><circle cx="228" cy="112" r="6"/><circle cx="246" cy="112" r="6"/><circle cx="380" cy="112" r="6"/><circle cx="514" cy="112" r="6"/><circle cx="532" cy="112" r="6"/><circle cx="720" cy="112" r="6"/></g><g font-size="14" fill="var(--dim)" text-anchor="middle"><text x="40" y="138">0</text><text x="218" y="138">399</text><text x="256" y="138">400</text><text x="380" y="138">600</text><text x="504" y="138">800</text><text x="542" y="138">801</text><text x="720" y="138">1023</text></g><g font-size="14" fill="var(--ink)" text-anchor="middle"><text x="240" y="40">«sınır¦boundary»</text><text x="520" y="40">«sınır¦boundary»</text><text x="380" y="168" fill="var(--dim)">«noktalar: seçilen sınama değerleri¦dots: chosen test values»</text></g></svg>
+:::
+
+- «**Ara sonuçların da sınırı vardır.** Taşma, girişin sınırında değil ara çarpımın sınırındaydı: (800 − raw) × 100 > 32 767, yani raw < 472,3. Uç değerleri türün sınırlarından da türet.¦**Intermediate results have boundaries too.** The overflow was not at an edge of the input but of the product: (800 − raw) × 100 > 32,767, that is raw < 472.3. Derive edge values from the limits of the type as well.»
+- «**Hedefte ya da hedefin tür boylarıyla sına.** `int` AVR'de 16, bilgisayarda 32 bittir. Bilgisayarda koşan test hızlıdır ama bu hatayı göremez; en az bir kez gerçek çipte ya da simülatörde koş.¦**Test on the target or with its type sizes.** An `int` has 16 bits on an AVR and 32 on a computer. Tests on the computer are fast but blind to this bug; run them at least once on the chip or a simulator.»
+- «**İşaretli taşma tanımsızdır.** Ayar değerleri `const` olsaydı derleyici 100 / 400'ü sadeleştirip 4'e böler, taşma hiç oluşmazdı. Bu dersi hazırlarken tam olarak bu oldu: testler geçti, kod yine yanlıştı. Aynı kaynak, bir sonraki derlemede bozulabilir.¦**Signed overflow is undefined.** If the calibration values were `const`, the compiler would shorten 100 / 400, divide by 4, and no overflow would happen. Exactly that occurred while this lesson was written: the tests passed and the code was still wrong. The same source may break in the next build.»
+- «**Sınanabilir kod biçimi:** girişi parametre, çıkışı dönüş değeri olan; içinde `millis`, `analogRead`, küresel değişken bulunmayan işlev. Bunları dışarıdan ver; zamanı bile.¦**Code that can be tested** takes its input as parameters and returns its output, with no `millis`, `analogRead` or global variable inside. Pass them in; even the time.»
+:::end
+
+:::deep «Kapsama: neyi ölçer, neyi gizler?¦Coverage: what it measures and what it hides»
+«Kapsama, testler koşarken kodun hangi bölümünün yürüdüğünü söyler. Sulama kararı üç koşullu olsun: `kuru && (depoDolu || zorla)`.¦Coverage tells which parts of the code ran during the tests. Let the watering decision have three conditions: `dry && (tankFull || forced)`.»
+
+| «Ölçüt¦Criterion» | «Ne ister¦What it asks» | «En az test¦Fewest tests» |
+|---|
+| «Deyim¦Statement» | «her satır bir kez yürüsün¦every line runs once» | 1–2 |
+| «Karar¦Decision» | «sonuç bir kez doğru, bir kez yanlış olsun¦the result is true once and false once» | 2 |
+| MC/DC | «her koşul sonucu **tek başına** değiştirebildiğini göstersin¦each condition is shown to change the result **on its own**» | n + 1 = 4 |
+| «Tüm bileşimler¦All combinations» | «her olasılık denensin¦every case is tried» | 2ⁿ = 8 |
+
+| Test | «kuru¦dry» | «depoDolu¦tankFull» | «zorla¦forced» | «sonuç¦result» | «neyi kanıtlar¦what it proves» |
+|---|
+| 1 | 1 | 1 | 0 | 1 | – |
+| 2 | 0 | 1 | 0 | 0 | «1 ile: “kuru” etkili¦with 1: “dry” matters» |
+| 3 | 1 | 0 | 0 | 0 | «1 ile: “depoDolu” etkili¦with 1: “tankFull” matters» |
+| 4 | 1 | 0 | 1 | 1 | «3 ile: “zorla” etkili¦with 3: “forced” matters» |
+
+«Koşul sayısı arttıkça fark büyür: 10 koşulda 1024 yerine 11 test. MC/DC bu yüzden sivil uçuş yazılımının en kritik düzeyinde (DO-178B, A) aranır.¦The gap grows with the number of conditions: 11 tests instead of 1024 for ten. That is why MC/DC is demanded for the most critical level of civil flight software (DO-178B, level A).»
+
+:::warn
+«%100 kapsama, hatasız demek değildir. Yukarıdaki `toPercent` tek bir testle (raw = 600) neredeyse bütün satırlarını yürütür ve taşma görünmez. Kapsama **sınanmamış** kodu gösterir; yazılmamış kodu ve yanlış anlaşılmış isteği göstermez. NASA'nın el kitabı testlerin önce gereksinimlerden türetilmesini, kapsamanın sonra eksik aramak için ölçülmesini anlatır.¦100 % coverage does not mean free of bugs. One test (raw = 600) runs almost every line of `toPercent` above, and the overflow stays hidden. Coverage shows code that was **not tested**; it does not show code that was never written or a requirement that was misunderstood. The NASA tutorial derives tests from the requirements first and measures coverage afterwards to find gaps.»
+:::
+:::end
+
+:::deep «Baştan sona bir örnek: önce test, sonra kod¦An example from start to end: first the test, then the code»
+«İstek: Seri porttan gelen yazıyı yüzdeye çevir; 0–100 arasında tam sayı değilse **reddet** ve eski ayara dokunma. *Test güdümlü geliştirme* (TDD) üç adımı döndürür: kalan bir test yaz, onu geçiren en kısa kodu yaz, sonra kodu düzelt. Aşağıdaki dosya uygulamanın test biçimindedir (`tests/percent/percent.ino`):¦The requirement: turn text from the serial port into a percentage; if it is not a whole number from 0 to 100, **refuse** it and leave the old setting alone. *Test-driven development* (TDD) goes round in three steps: write a test that fails, write the shortest code that passes it, then tidy up. The file below has the form this app uses for tests (`tests/percent/percent.ino`):»
+
+```
+#include "pinmira_test.h"
+#include "percent.h"          // «bool parsePercent(const char *text, int &out);¦bool parsePercent(const char *text, int &out);»
+
+TEST(good_numbers) {
+  int p = -1;
+  CHECK(parsePercent("0", p));   CHECK_EQ(p, 0);
+  CHECK(parsePercent("100", p)); CHECK_EQ(p, 100);
+}
+
+TEST(refuses) {
+  int p = 7;                  // «eski ayar¦the old setting»
+  CHECK(!parsePercent("", p));
+  CHECK(!parsePercent("101", p));
+  CHECK(!parsePercent("-5", p));
+  CHECK(!parsePercent("7x", p));
+  CHECK(!parsePercent("70000", p));
+  CHECK_EQ(p, 7);             // «dokunulmamalı¦must be untouched»
+}
+
+void setup() { Serial.begin(115200); pinmira::run(); }
+void loop() {}
+```
+
+«**1. deneme**, herkesin ilk aklına gelen kod: `out = atoi(text); return out >= 0 && out <= 100;`. İlk test geçti, ikincisi üç yerde kaldı:¦**First try**, the code that comes to mind at once: `out = atoi(text); return out >= 0 && out <= 100;`. The first test passed, the second failed in three places:»
+
+| «Soru¦Question» | «Sonuç¦Result» | «Neden¦Why» |
+|---|
+| `""` | «kabul edildi¦accepted» | «`atoi` sayı bulamayınca 0 döndürür; hata ile 0 ayırt edilemez¦`atoi` returns 0 when there is no number; an error looks like 0» |
+| `"7x"` | «kabul edildi¦accepted» | «`atoi` ilk yabancı harfte sessizce durur¦`atoi` stops silently at the first strange letter» |
+| «eski ayar¦old setting» | «7 yerine 4464¦4464 instead of 7» | «70000, 16 bitte 4464'e taştı ve reddedilse bile `out`'a yazıldı¦70000 overflowed to 4464 in 16 bits and was written to `out` although refused» |
+
+«**2. deneme** testlerin hepsini geçer. Sınır her rakamda denetlendiği için taşma hiç oluşmaz; `out` ancak her şey doğruysa değişir:¦**Second try**: all tests pass. The limit is checked at every digit, so no overflow can happen, and `out` changes only when everything is right:»
+
+```
+bool parsePercent(const char *text, int &out) {
+  if (!isdigit(*text)) return false;
+  int value = 0;
+  for (; isdigit(*text); text++) {
+    value = value * 10 + (*text - '0');
+    if (value > 100) return false;
+  }
+  if (*text != 0) return false;
+  out = value;
+  return true;
+}
+```
+
+«Testi önce yazmanın asıl kazancı test sayısı değil, **soruların kodu görmeden sorulmasıdır**. Kodu yazdıktan sonra insan, kodun yaptığını sorar. Bedeli de vardır: ne istediğini henüz bilmediğin denemelerde önce test yazmak zaman kaybettirir; önce bir taslakla öğren, sonra taslağı at ve testle başla.¦The real gain of writing tests first is not their number but that the **questions are asked before you see the code**. Afterwards people ask what the code does anyway. There is a price: while you do not know yet what you want, tests first cost time. Learn with a sketch, throw it away, and then begin with the tests.»
+:::end
+
+:::deep «Testleri kim sınar? Bozuk kopyalar (mutasyon)¦Who tests the tests? Broken copies (mutation)»
+:::svg
+<svg viewBox="0 0 760 166"><g stroke-width="2"><rect x="16" y="50" width="196" height="62" rx="9" fill="var(--on)" stroke="var(--accent)"/><rect x="278" y="50" width="160" height="62" rx="9" fill="var(--side)" stroke="var(--line)"/><rect x="510" y="20" width="234" height="48" rx="9" fill="none" stroke="var(--good)"/><rect x="510" y="96" width="234" height="48" rx="9" fill="none" stroke="var(--bad)"/></g><g font-size="15" fill="var(--ink)" text-anchor="middle"><text x="114" y="78">«kodun kopyası,¦a copy of the code,»</text><text x="114" y="99">«tek yeri bozuk¦broken in one place»</text><text x="358" y="86">«aynı testler¦the same tests»</text></g><g font-size="14" text-anchor="middle"><text x="627" y="49" fill="var(--good)">«yakalandı: test işini yapıyor¦caught: the tests do their job»</text><text x="627" y="125" fill="var(--bad)">«kaçtı: bir soru eksik¦escaped: a question is missing»</text></g><g stroke="var(--accent)" stroke-width="2.5" fill="none"><path d="M216 81H270M264 75l7 6-7 6"/><path d="M442 74L502 48M492 47l11 1-7 8"/><path d="M442 88L502 116M496 108l7 8-11 2"/></g></svg>
+:::
+
+«Kapsama yalnız “bu satır yürüdü mü?” der. Daha sert bir soru: “bu satır **bozuk olsaydı** testler fark eder miydi?” Program, `toPercent`'in altı bozuk kopyasını üç test kümesiyle sınar. İlk küme (600, 1023, 0) bütün satırları yürütür: %100 deyim kapsaması. İkincisi dersin ilk programındaki 8 değer; üçüncüsü ona 797 ile 396'yı ekler.¦Coverage only says “did this line run?”. A harder question is “would the tests notice **if this line were broken**?”. The program tries six broken copies of `toPercent` with three sets of tests. The first set (600, 1023, 0) runs every line: 100 % statement coverage. The second has the 8 values of the first program of this lesson; the third adds 797 and 396.»
+
+:::run
+int toPercent(int raw, byte broken) {
+  long dry = broken == 5 ? 801 : 800;
+  long p = (dry - raw) * 100 / 400;
+  if (broken == 2) p = int16_t(uint16_t(dry - raw) * 100u) / 400;    // «16 bitte tasar¦overflows in 16 bits»
+  if (broken == 1) { }
+  else if (broken == 3) { if (p < 2) return 0; }
+  else if (broken == 6) { if (p <= 0) return 0; }
+  else if (p < 0) return 0;
+  if (p > (broken == 4 ? 101 : 100)) return 100;
+  return p;
+}
+
+const char *const WHAT[] = { "", "'p < 0' «silindi ¦deleted »   ", "'100L' -> '100'    ", "'p < 0' -> 'p < 2' ", "'100' -> '101'     ", "'800' -> '801'     ", "'p < 0' -> 'p <= 0'" };
+struct Test { int raw, expected; };
+const Test tests[] = { { 600, 50 }, { 1023, 0 }, { 0, 100 },                        // «her satir yurur¦every line runs»
+                       { 801, 0 }, { 800, 0 }, { 796, 1 }, { 400, 100 }, { 399, 100 },   // «+ sinirlar¦+ boundaries»
+                       { 797, 0 }, { 396, 100 } };                                  // «+ basamak kenarlari¦+ edges of a step»
+const byte SETS[] = { 3, 8, 10 };
+
+bool caught(byte broken, byte count) {
+  for (byte i = 0; i < count; i++) if (toPercent(tests[i].raw, broken) != tests[i].expected) return true;
+  return false;
+}
+
+void setup() {
+  Serial.begin(9600);
+  byte score[3] = { 0, 0, 0 };
+  Serial.println(caught(0, 10) ? F("«asil kod KALDI¦the original FAILS»") : F("«asil kod 10 testi de gecti¦the original passes all 10»"));
+  for (byte m = 1; m <= 6; m++) {
+    Serial.print(WHAT[m]);
+    for (byte s = 0; s < 3; s++) {
+      bool c = caught(m, SETS[s]);
+      score[s] += c;
+      Serial.print(c ? F("  «yakalandi¦caught »") : F("  «KACTI    ¦ESCAPED»"));
+    }
+    Serial.println();
+  }
+  for (byte s = 0; s < 3; s++) {
+    Serial.print(SETS[s]);
+    Serial.print(F(" «test: ¦tests: »"));
+    Serial.print(score[s]);
+    Serial.println(F(" / 6"));
+  }
+}
+
+void loop() {}
+:::
+
+- «**%100 kapsama altı hatadan ikisini yakaladı.** Sınır değerleri üçe çıkardı; 797 ve 396, yani yuvarlamanın basamak değiştirdiği yerler beşe.¦**100 % coverage caught two of six bugs.** Boundary values raised it to three; 797 and 396, the places where rounding changes a step, to five.»
+- «**Bu dersin 8 değeri de yetmiyormuş.** 399, “ıslağın bir ötesi” diye seçilmişti; ama tam sayı bölmesi 100,25'i zaten 100 yapar, sınırı hiç zorlamaz. Sonucun değiştiği ilk giriş 396'dır.¦**So the 8 values of this lesson were not enough.** 399 was chosen as “one beyond wet”, but the whole-number division turns 100.25 into 100 anyway and never touches the limit. The first input where the result would differ is 396.»
+- «**Altıncı kopya hiç yakalanamaz.** `p < 0` ile `p <= 0` aynı sonucu verir, çünkü p = 0 iken ikisi de 0 döndürür. Buna *eş değer* kopya denir; bu yüzden hedef %100 değildir ve kaçan her kopyaya bir insan bakar.¦**The sixth copy can never be caught.** `p < 0` and `p <= 0` give the same result, because for p = 0 both return 0. This is an *equivalent* copy; so the goal is not 100 %, and a person looks at every copy that escapes.»
+- «**Maliyet:** her kopya için bütün testler yeniden koşar; 200 kopya × 2 s ≈ 7 dakika. Bu yüzden bütün programda değil, kritik dosyalarda ya da yalnız değişen satırlarda yapılır; Google onu kod incelemesinde değişen satırlara uygular. Elle küçük biçimi bedavadır: yeni bir test yazınca kodu bir kez **bilerek boz** ve testin kaldığını gör.¦**The cost:** all tests run again for each copy; 200 copies × 2 s ≈ 7 minutes. That is why it is done not for the whole program but for critical files or only for changed lines; Google applies it to the changed lines during code review. The small form by hand is free: after writing a new test, **break the code on purpose** once and see the test fail.»
+:::end
+
+:::deep «Alıştırmalar ve yanıtları¦Exercises and answers»
+«**Orta.** `bool night(byte hour) { return hour >= 22 && hour < 6; }` gece 22 ile sabah 6 arasında `true` vermeli. Bölümleri ve sınırları bul, testleri yaz. Kod doğru mu?¦**Middle.** `bool night(byte hour) { return hour >= 22 && hour < 6; }` should be `true` from 22 at night until 6 in the morning. Find the partitions and boundaries and write the tests. Is the code right?»
+
+«**Yanıt.** Üç bölüm vardır: 0–5 gece, 6–21 gündüz, 22–23 gece. Sınır değerleri 0, 5, 6, 21, 22 ve 23'tür. Kod 22, 23, 0 ve 5'te kalır: hiçbir sayı aynı anda hem 22'den büyük hem 6'dan küçük olamaz, işlev **hep** `false` verir. Doğrusu `||`. Yalnız öğlen 12'yi sınayan biri bu kodu sağlam sanırdı.¦**Answer.** There are three partitions: 0–5 night, 6–21 day, 22–23 night. The boundary values are 0, 5, 6, 21, 22 and 23. The code fails at 22, 23, 0 and 5: no number is both at least 22 and below 6, so the function **always** gives `false`. `||` is right. Somebody who tests only noon would think the code is fine.»
+
+«**Zor.** “100 ms henüz dolmadı” denetimi `now < last + 100` diye yazılmış. `millis` 49,7 günde bir sıfırlanır. O anı **beklemeden** sınayan bir test yaz.¦**Hard.** The check “100 ms are not over yet” is written as `now < last + 100`. `millis` goes back to zero every 49.7 days. Write a test for that moment **without waiting** for it.»
+
+```
+TEST(overflow) {
+  Every t(100, 0xFFFFFFF0UL);        // «taşmaya 16 ms kala başla¦start 16 ms before the overflow»
+  CHECK(!t.due(0xFFFFFFFFUL));       // «15 ms geçti¦15 ms are over»
+  CHECK(!t.due(83));                 // «99 ms¦99 ms»
+  CHECK(t.due(84));                  // «tam 100 ms¦exactly 100 ms»
+}
+```
+
+«**Yanıt.** Zaman parametre olduğu için saati istediğin yere kurarsın. `now < last + 100` ilk satırda kalır: toplam taşıp 84 olur ve 15 ms sonra “doldu” der. `now - last < 100` bütün satırları geçer (bkz. [millis](lesson:04-01-millis)). İki biçim de simülatörde sınandı. Elle hesap: 0xFFFFFFF0'dan 0'a 16 ms, oradan 84'e 84 ms; toplam 100.¦**Answer.** As the time is a parameter, you can set the clock wherever you like. `now < last + 100` fails at the first line: the sum overflows to 84, and after 15 ms it says “over”. `now - last < 100` passes every line (see [millis](lesson:04-01-millis)). Both forms were run in the simulator. By hand: 16 ms from 0xFFFFFFF0 to 0 and 84 ms from there to 84 make 100.»
+:::end
+
+:::sources
+- ISTQB, *Certified Tester Foundation Level Syllabus* v4.0.1, «bölüm 1.3, 2.1.3, 4.2.1, 4.2.2, 4.3¦sections 1.3, 2.1.3, 4.2.1, 4.2.2, 4.3» <https://istqb.org/wp-content/uploads/2024/11/ISTQB_CTFL_Syllabus_v4.0.1.pdf>
+- K. J. Hayhurst, D. S. Veerhusen, J. J. Chilenski, L. K. Rierson, *A Practical Tutorial on Modified Condition/Decision Coverage*, NASA/TM-2001-210876, «bölüm 2.3¦section 2.3» <https://ntrs.nasa.gov/api/citations/20010057789/downloads/20010057789.pdf>
+- G. Petrović, M. Ivanković, *State of Mutation Testing at Google*, ICSE-SEIP 2018 <https://research.google.com/pubs/archive/46584.pdf>
+- NASA, *Software Engineering Handbook*, SWE-062 Unit Test <https://swehb.nasa.gov/display/SWEHBVD/SWE-062+-+Unit+Test>
+:::

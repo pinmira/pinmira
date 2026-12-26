@@ -1,0 +1,336 @@
+track: language
+title: «struct ve enum: birlikte duranlar, adı olan seçenekler¦struct and enum: things that belong together, choices with names»
+goal: «Birbirine ait değerleri tek kutuda toplayabilir, seçeneklere sayı yerine ad verebilirsin.¦You can put values that belong together into one box and give choices names instead of numbers.»
+minutes: 15
+words: struct = «Bölmeli kutu: farklı türden değerler bir arada¦A box with compartments: values of different types together»; «Üye¦Member» = «Bölmelerden biri: noktayla ulaşılır¦One compartment: you reach it with a dot»; enum = «Seçeneklerin adlı listesi¦A list of choices with names»
+---
+«Okul kartında adın, sınıfın ve fotoğrafın **birlikte** durur. Üç ayrı kâğıt olsaydı biri mutlaka kaybolurdu. Programda birbirine ait değerleri de tek karta yazabilirsin. Buna **`struct`** denir.¦On a school card your name, your class and your picture are kept **together**. With three separate papers one would surely get lost. In a program you can also write values that belong together on one card. That card is a **`struct`**.»
+
+:::svg
+<svg viewBox="0 0 760 196">
+<rect x="190" y="38" width="380" height="118" rx="14" fill="var(--side)" stroke="var(--accent)" stroke-width="3"/>
+<path d="M316 38V156M443 38V156" stroke="var(--accent)" stroke-width="2"/>
+<text x="176" y="102" text-anchor="end" fill="var(--ink)" font-size="19" font-family="Consolas, monospace">«olcum¦reading»</text>
+<g fill="var(--ink)" font-size="24" font-weight="600" text-anchor="middle"><text x="253" y="92">1200</text><text x="380" y="92">«21,5¦21.5»</text><text x="507" y="92">true</text></g>
+<g fill="var(--good)" font-size="16" text-anchor="middle" font-family="Consolas, monospace"><text x="253" y="132">«.zaman¦.time»</text><text x="380" y="132">«.derece¦.degrees»</text><text x="507" y="132">«.gecerli¦.valid»</text></g>
+<text x="380" y="184" text-anchor="middle" fill="var(--dim)" font-size="15">«tek kutu, üç bölme; her bölmenin türü ayrı olabilir¦one box, three compartments; each may have its own type»</text>
+</svg>
+:::
+
+«Bölmeye nokta ile ulaşılır: `olcum.derece`. Kutuyu bir fonksiyona verince bütün bölmeler birlikte gider.¦You reach a compartment with a dot: `reading.degrees`. When you hand the box to a function, all compartments go along.»
+
+## «enum: seçeneklere ad ver¦enum: give the choices names»
+«Trafik ışığının üç rengi var. 0, 1, 2 diye yazabilirsin, ama yarın “1 hangisiydi?” diye düşünürsün. **`enum class`** ile seçeneklerin adını yazarsın; hangi sayıya denk geldiğiyle derleyici uğraşır.¦A traffic light has three colours. You could write 0, 1, 2, but tomorrow you will wonder “which one was 1?”. With **`enum class`** you write the names of the choices, and the compiler deals with the numbers.»
+
+:::svg
+<svg viewBox="0 0 760 186">
+<g stroke-width="3" fill="var(--side)"><circle cx="150" cy="82" r="48" stroke="var(--bad)"/><circle cx="380" cy="82" r="48" stroke="var(--good)"/><circle cx="610" cy="82" r="48" stroke="var(--live)"/></g>
+<g fill="var(--ink)" font-size="16" font-weight="600" text-anchor="middle"><text x="150" y="80">«Kirmizi¦Red»</text><text x="380" y="80">«Yesil¦Green»</text><text x="610" y="80">«Sari¦Yellow»</text></g><g fill="var(--dim)" font-size="14" text-anchor="middle"><text x="150" y="101">900 ms</text><text x="380" y="101">900 ms</text><text x="610" y="101">300 ms</text></g>
+<g stroke="var(--dim)" stroke-width="2.5" fill="none"><path d="M204 82H324M316 75l8 7-8 7"/><path d="M434 82H554M546 75l8 7-8 7"/><path d="M610 134V164H150V138M143 146l7-8 7 8"/></g>
+</svg>
+:::
+
+## «Dene: trafik ışığı¦Try it: a traffic light»
+«Kırmızı D13'te, sarı D12'de, yeşil D11'de. Işığın bütün planı tek bir listede durur.¦Red is on D13, yellow on D12, green on D11. The whole plan of the light stands in one list.»
+
+:::run
+enum class «Isik¦Light» { «Kirmizi¦Red», «Sari¦Yellow», «Yesil¦Green» };
+
+struct «Adim¦Step» {            // «yeni bir kutu türü¦a new type of box»
+  «Isik¦Light» «renk¦colour»;
+  int ms;
+};
+
+«Adim¦Step» plan[3] = {         // «üç adımın planı¦the plan of three steps»
+  {«Isik::Kirmizi¦Light::Red», 900},
+  {«Isik::Yesil¦Light::Green», 900},
+  {«Isik::Sari¦Light::Yellow», 300}
+};
+
+void «yak¦show»(«Isik¦Light» «renk¦colour») {
+  digitalWrite(13, «renk¦colour» == «Isik::Kirmizi¦Light::Red»);
+  digitalWrite(12, «renk¦colour» == «Isik::Sari¦Light::Yellow»);
+  digitalWrite(11, «renk¦colour» == «Isik::Yesil¦Light::Green»);
+}
+
+void setup() {
+  pinMode(13, OUTPUT);
+  pinMode(12, OUTPUT);
+  pinMode(11, OUTPUT);
+}
+
+void loop() {
+  for (int i = 0; i < 3; i++) {
+    «yak¦show»(plan[i].«renk¦colour»);
+    delay(plan[i].ms);
+  }
+}
+:::
+
+- «`struct Adim { … };` bir **kalıptır**; tek başına kutu yapmaz. Sondaki `;` unutulmaz.¦`struct Step { … };` is a **pattern**; by itself it makes no box. Do not forget the `;` at the end.»
+- «`Adim plan[3]` o kalıptan üç kutu yapar.¦`Step plan[3]` makes three boxes from that pattern.»
+- «`Isik::Kirmizi` “Isik listesindeki Kirmizi” demektir.¦`Light::Red` means “Red from the list Light”.»
+
+## «Baştan sona bir örnek: en sıcak saat¦An example from start to end: the warmest hour»
+«Dört ölçüm aldın; her birinin **saati** ve **sıcaklığı** var. En sıcağı bulmak kolay, ama hangi saatte olduğunu da bilmek istiyorsun. İki ayrı dizide saat ile sıcaklık birbirini kaybedebilir. Kart kullanırsan ayrılmazlar: en sıcak **kartı** bulursun, saat zaten üstünde yazar.¦You took four readings; each has an **hour** and a **temperature**. Finding the warmest is easy, but you also want to know when it was. In two separate arrays hour and temperature can lose each other. On cards they stay together: you find the warmest **card**, and the hour is written on it.»
+
+:::svg
+<svg viewBox="0 0 760 206">
+<g stroke-width="2.5"><g fill="var(--side)" stroke="var(--accent)"><rect x="60" y="52" width="136" height="92" rx="10"/><rect x="224" y="52" width="136" height="92" rx="10"/><rect x="552" y="52" width="136" height="92" rx="10"/></g><rect x="388" y="52" width="136" height="92" rx="10" fill="var(--on)" stroke="var(--live)" stroke-width="4"/></g>
+<g fill="var(--ink)" font-size="22" font-weight="600" text-anchor="middle"><text x="128" y="84">8</text><text x="292" y="84">11</text><text x="456" y="84">14</text><text x="620" y="84">17</text><text x="128" y="128">«18,5¦18.5»</text><text x="292" y="128">«23,0¦23.0»</text><text x="456" y="128">«27,5¦27.5»</text><text x="620" y="128">«24,5¦24.5»</text></g>
+<path d="M60 98H196M224 98H360M388 98H524M552 98H688" stroke="var(--line)" stroke-width="1.5"/>
+<g fill="var(--good)" font-size="15" text-anchor="middle" font-family="Consolas, monospace"><text x="128" y="170">[0]</text><text x="292" y="170">[1]</text><text x="456" y="170">[2]</text><text x="620" y="170">[3]</text></g>
+<g fill="var(--dim)" font-size="14" text-anchor="end"><text x="50" y="82">«saat¦hour»</text><text x="50" y="126">°C</text></g>
+<text x="456" y="38" text-anchor="middle" fill="var(--ink)" font-size="15" font-weight="600">«en sıcak kart¦the warmest card»</text>
+<text x="380" y="198" text-anchor="middle" fill="var(--dim)" font-size="14">«kart dizisi: her kutuda iki bölme birden durur¦an array of cards: every box holds two compartments»</text>
+</svg>
+:::
+
+:::run
+struct «Olcum¦Reading» {
+  int «saat¦hour»;
+  float «derece¦degrees»;
+};
+
+const «Olcum¦Reading» «gun¦day»[4] = {{8, 18.5}, {11, 23.0}, {14, 27.5}, {17, 24.5}};
+
+void setup() {
+  Serial.begin(9600);
+  «Olcum¦Reading» «enSicak¦warmest» = «gun¦day»[0];              // «ilk kartla başla¦start with the first card»
+  for (int i = 1; i < 4; i++) {
+    if («gun¦day»[i].«derece¦degrees» > «enSicak¦warmest».«derece¦degrees») «enSicak¦warmest» = «gun¦day»[i];  // «kartın tamamı kopyalanır¦the whole card is copied»
+  }
+  Serial.print("«En sicak¦Warmest»: «saat¦hour» ");
+  Serial.print(«enSicak¦warmest».«saat¦hour»);
+  Serial.print(", ");
+  Serial.println(«enSicak¦warmest».«derece¦degrees»);
+}
+
+void loop() {
+}
+:::
+
+:::task
+«Bazı ülkelerde yeşilden önce kırmızı ile sarı **birlikte** yanar. Listeye `KirmiziSari` diye bir seçenek ekle, plana 300 ms'lik bir adım yaz ve `yak` fonksiyonunu düzelt. Kaç yeri değiştirmen gerekti?¦In some countries red and yellow light up **together** before green. Add a choice `RedYellow` to the list, put a step of 300 ms into the plan and adjust the function `show`. How many places did you have to change?»
+:::
+
+## «Sık yapılan hatalar¦Common mistakes»
+| «Belirti¦What you see» | «Neden¦Cause» | «Çare¦Cure» |
+|---|
+| expected ';' after struct definition | «kapanan `}`'den sonra `;` yok¦no `;` behind the closing `}`» | `};` |
+| no match for 'operator==' | «`a == b` ile iki kart karşılaştırılmış; derleyici bölmeleri kendi karşılaştırmaz¦`a == b` compares two cards; the compiler does not compare the compartments by itself» | `a.ms == b.ms && …` |
+| no matching function for call to 'HardwareSerial::println(«Isik¦Light»)' | «`enum class` yazdırılmak istenmiş; adlar kartta yoktur, yalnız sayılar vardır¦an `enum class` was to be printed; the names do not exist on the board, only the numbers» | `Serial.println((int)«renk¦colour»);` |
+| «Kırmızı yanınca sarı da yanıyor¦With red, yellow lights up too» | «`switch` içinde `break;` unutulmuş¦a `break;` is missing in the `switch`» | «her `case`'i `break;` ile bitir¦end every `case` with `break;`» |
+
+:::quiz «Adim a = {Isik::Sari, 300}; Adim b = a; b.ms = 500; Şimdi a.ms kaçtır?¦Step a = {Light::Yellow, 300}; Step b = a; b.ms = 500; What is a.ms now?»
+- [x] 300 => «Evet. `=` bütün bölmeleri kopyalar; a ve b iki ayrı kutudur.¦Yes. `=` copies all compartments; a and b are two separate boxes.»
+- [ ] 500 => «b, a'nın takma adı değil kopyasıdır.¦b is not another name for a but a copy.»
+- [ ] «Hata; struct kopyalanamaz.¦An error; a struct cannot be copied.» => «Kopyalanır. Kopyalanamayan, `=` ile doğrudan atanan dizidir.¦It can be copied. What cannot be assigned with `=` is a plain array.»
+:::
+
+:::quiz «0, 1, 2 yerine enum class kullanmanın en büyük yararı nedir?¦What is the main benefit of enum class over 0, 1, 2?»
+- [ ] «Program hızlanır.¦The program gets faster.» => «Makine kodunda yine sayılar vardır; hız aynıdır.¦The machine code still contains numbers; the speed is the same.»
+- [ ] «Kart renkleri tanır.¦The board knows the colours.» => «Kart için bunlar yalnız ad verdiğin sayılardır.¦For the board they are only numbers that you gave names to.»
+- [x] «Kod okunur ve yanlış değer yazılamaz.¦The code can be read, and a wrong value cannot be written.» => «Doğru. `yak(7)` yazarsan derleyici durdurur.¦Right. The compiler stops you if you write `show(7)`.»
+:::
+
+## «Kısaca¦In short»
+- «`struct`, birbirine ait değerleri tek kutuda toplar; bölmeye nokta ile ulaşılır.¦A `struct` puts values that belong together into one box; a dot takes you to a compartment.»
+- «`=` bütün bölmeleri kopyalar; kopya ayrı bir kutudur.¦`=` copies all compartments; the copy is a separate box.»
+- «`enum class` seçeneklere ad verir, yanlış değeri derleyici durdurur.¦An `enum class` gives names to choices, and the compiler stops wrong values.»
+- «`struct` dizisi, küçük bir tablodur: her satır bir kart.¦An array of `struct` is a small table: every row is a card.»
+
+:::deep «Hizalama ve dolgu: aynı struct neden 6 bayt da 12 bayt da olur?¦Alignment and padding: why is the same struct 6 bytes here and 12 there?»
+«32 bitlik işlemci dört baytlık bir sayıyı en kolay 4'e bölünen adresten okur. Bu yüzden her türün bir **hizası** vardır ([basic.align]). Derleyici üyeleri yazılış sırasında tutmak zorundadır ama aralarına boş bayt, **dolgu**, koyabilir ([class.mem]).¦A 32-bit processor reads a four-byte number most easily from an address divisible by 4. So every type has an **alignment** ([basic.align]). The compiler must keep the members in the order you wrote them but may put empty bytes, **padding**, between them ([class.mem]).»
+
+```
+struct Reading {      struct Better {
+  uint8_t  id;          uint32_t time;
+  uint32_t time;        uint8_t  id;
+  uint8_t  ok;          uint8_t  ok;
+};                    };
+```
+
+:::svg
+<svg viewBox="0 0 760 236">
+<g fill="var(--ink)" font-size="14"><text x="16" y="46">Reading, Uno</text><text x="16" y="116">Reading, 32 bit</text><text x="16" y="186">Better, 32 bit</text></g>
+<g stroke="var(--line)" stroke-width="1.5"><g fill="var(--live)" fill-opacity="0.5"><rect x="150" y="24" width="46" height="36"/><rect x="150" y="94" width="46" height="36"/><rect x="334" y="164" width="46" height="36"/></g><g fill="var(--on)"><rect x="196" y="24" width="184" height="36"/><rect x="334" y="94" width="184" height="36"/><rect x="150" y="164" width="184" height="36"/></g><g fill="var(--good)" fill-opacity="0.4"><rect x="380" y="24" width="46" height="36"/><rect x="518" y="94" width="46" height="36"/><rect x="380" y="164" width="46" height="36"/></g></g>
+<g fill="none" stroke="var(--bad)" stroke-width="2" stroke-dasharray="4 4"><rect x="198" y="96" width="134" height="32"/><rect x="566" y="96" width="136" height="32"/><rect x="428" y="166" width="90" height="32"/></g>
+<g fill="var(--ink)" font-size="14" text-anchor="middle"><text x="173" y="47">id</text><text x="288" y="47">time</text><text x="403" y="47">ok</text><text x="173" y="117">id</text><text x="426" y="117">time</text><text x="541" y="117">ok</text><text x="242" y="187">time</text><text x="357" y="187">id</text><text x="403" y="187">ok</text></g>
+<g fill="var(--bad)" font-size="13" text-anchor="middle"><text x="265" y="117">«3 dolgu¦3 padding»</text><text x="634" y="117">«3 dolgu¦3 padding»</text><text x="473" y="187">«2 dolgu¦2 padd.»</text></g>
+<g fill="var(--ink)" font-size="15" font-weight="600"><text x="438" y="47">«6 bayt¦6 bytes»</text><text x="708" y="117">12</text><text x="530" y="187">«8 bayt¦8 bytes»</text></g>
+<text x="150" y="224" fill="var(--dim)" font-size="13">«adres 0¦address 0»</text>
+</svg>
+:::
+
+| `sizeof` | Uno (avr-gcc 7.3) | ESP32, RP2040 |
+|---|
+| `Reading` | 6 | 12 |
+| `Better` | 6 | 8 |
+| `Reading`, packed | 6 | 6 |
+
+:::math
+«üyenin yeri = hizasının katı olan ilk adres;   toplam boy = en büyük hizanın katı¦place of a member = next multiple of its alignment;   total size = multiple of the largest alignment»
+«1000 kayıtta kazanç: 1000 × (12 − 8) = 4000 bayt¦saving with 1000 records: 1000 × (12 − 8) = 4000 bytes»
+:::
+
+- «**Kural:** büyük üyeden küçüğe doğru yaz. AVR'de her türün hizası 1'dir; dolgu yoktur, bu yüzden sorun Uno'da görünmez, ESP32'ye geçince çıkar.¦**The rule:** write the members from large to small. On the AVR every type has alignment 1 and there is no padding, so the problem is invisible on an Uno and shows up when you move to an ESP32.»
+- «**Struct'ı bayt bayt gönderme.** Uno 6, ESP32 12 bayt yazar; `int` de birinde 2, öbüründe 4 bayttır. Haberleşmede her alanı belirlenmiş boy ve sırayla tek tek yaz; nasıl yapıldığı [paket ve CRC](lesson:05-04-packet-crc) dersindedir.¦**Do not send a struct as raw bytes.** The Uno writes 6 bytes, the ESP32 12; `int` has 2 bytes on one and 4 on the other. In communication write every field separately, with a fixed size and order; the lesson [packets and CRC](lesson:05-04-packet-crc) shows how.»
+- «**`packed` bedava değildir.** Cortex-M0+ hizasız erişimde HardFault verir; derleyici bu yüzden `time`'ı dört ayrı bayttan toplar: tek `ldr` yerine 10 komut. Paketli bir üyenin adresini sıradan bir işaretçiye verirsen hata çalışırken çıkar.¦**`packed` is not free.** A Cortex-M0+ raises a HardFault on an unaligned access, so the compiler puts `time` together from four single bytes: 10 instructions instead of one `ldr`. If you give the address of a packed member to an ordinary pointer, the fault appears at run time.»
+:::end
+
+:::deep «Bit alanı, enum'un türü ve derleyicinin yardımı¦Bit fields, the type of an enum and help from the compiler»
+«Bir üye bir bayttan küçük de olabilir. **Bit alanı** birkaç küçük değeri tek bayta sığdırır:¦A member can be smaller than a byte. A **bit field** packs several small values into one byte:»
+
+```
+struct Flags {
+  uint8_t on    : 1;    // 0 or 1
+  uint8_t mode  : 3;    // 0 to 7
+  uint8_t level : 4;    // 0 to 15
+};                      // sizeof(Flags) is 1
+```
+
+- «**Bedeli kodda ödenir.** `f.mode = 5;` tek bir yazma değildir: `lds`, `andi 0xF1`, `ori 0x0A`, `sts`. Dört komut, 6 darbe. Araya giren bir kesme aynı baytın başka alanını değiştirirse, değişiklik **kaybolur**.¦**The price is paid in code.** `f.mode = 5;` is not a single write: `lds`, `andi 0xF1`, `ori 0x0A`, `sts`. Four instructions, 6 cycles. If an interrupt in between changes another field of the same byte, that change is **lost**.»
+- «**Yerleşimi standart belirlemez** ([class.bit]): alanların sırası ve hizası derleyiciye kalır. Bu yüzden haberleşme çerçevesi ya da başka derleyiciyle paylaşılan dosya için kullanma; [bit paketlemeyi](lesson:02-13-bit-packing) elle yaz.¦**The standard does not fix the layout** ([class.bit]): the order and alignment of the fields are left to the compiler. So do not use them for a communication frame or a file shared with another compiler; write the [bit packing](lesson:02-13-bit-packing) by hand.»
+- «**`enum class`'ın türü `int`'tir**, yani Uno'da 2, ESP32'de 4 bayt. Çok saklanacaksa boyunu yaz: `enum class Light : uint8_t`.¦**The type of an `enum class` is `int`**, that is, 2 bytes on an Uno and 4 on an ESP32. If you store many, write the size: `enum class Light : uint8_t`.»
+- «**`switch` ile birlikte denetim kazanırsın.** `default` yazmazsan ve bir seçeneği unutursan GCC uyarır: “enumeration value 'G' not handled in switch” (`-Wswitch`). Listeye yeni seçenek eklediğinde derleyici sana değişecek yerleri gösterir.¦**With `switch` you gain a check.** If you write no `default` and forget a choice, GCC warns: “enumeration value 'G' not handled in switch” (`-Wswitch`). When you add a new choice to the list, the compiler shows you every place to change.»
+- «**Dışarıdan gelen sayıyı denetle.** `static_cast<Light>(x)` x listede olmasa da geçer; seri hattan gelen değeri önce sınırla.¦**Check numbers from outside.** `static_cast<Light>(x)` is accepted even when x is not in the list; limit a value from the serial line first.»
+:::end
+
+:::deep «Kart dizisi mi, dizi kartı mı?¦An array of cards or a card of arrays?»
+«100 kaydı iki biçimde saklayabilirsin. Kart dizisinde (AoS) her kaydın bölmeleri yan yanadır; dizi kartında (SoA) aynı bölmenin bütün değerleri yan yanadır.¦You can keep 100 records in two ways. In an array of cards (AoS) the compartments of each record lie side by side; in a card of arrays (SoA) all values of the same compartment do.»
+
+:::svg
+<svg viewBox="0 0 760 196">
+<g fill="var(--ink)" font-size="15"><text x="16" y="58">AoS</text><text x="16" y="138">SoA</text></g>
+<g stroke="var(--line)" stroke-width="1.5"><g fill="var(--on)"><rect x="70" y="34" width="112" height="38"/><rect x="294" y="34" width="112" height="38"/><rect x="518" y="34" width="112" height="38"/><rect x="70" y="114" width="112" height="38"/><rect x="182" y="114" width="112" height="38"/><rect x="294" y="114" width="112" height="38"/></g><g fill="var(--good)" fill-opacity="0.4"><rect x="182" y="34" width="28" height="38"/><rect x="406" y="34" width="28" height="38"/><rect x="630" y="34" width="28" height="38"/><rect x="430" y="114" width="28" height="38"/><rect x="458" y="114" width="28" height="38"/><rect x="486" y="114" width="28" height="38"/></g></g>
+<g fill="none" stroke="var(--bad)" stroke-width="2" stroke-dasharray="4 4"><rect x="212" y="36" width="80" height="34"/><rect x="436" y="36" width="80" height="34"/><rect x="660" y="36" width="80" height="34"/></g>
+<g fill="var(--ink)" font-size="14" text-anchor="middle"><text x="126" y="58">time</text><text x="350" y="58">time</text><text x="574" y="58">time</text><text x="196" y="58">v</text><text x="420" y="58">v</text><text x="644" y="58">v</text><text x="126" y="138">time</text><text x="238" y="138">time</text><text x="350" y="138">time</text><text x="444" y="138">v</text><text x="472" y="138">v</text><text x="500" y="138">v</text></g>
+<g fill="var(--bad)" font-size="13" text-anchor="middle"><text x="252" y="58">«3 dolgu¦3 padd.»</text><text x="476" y="58">«3 dolgu¦3 padd.»</text><text x="700" y="58">«3 dolgu¦3 padd.»</text></g>
+<text x="418" y="138" text-anchor="middle" fill="var(--dim)" font-size="15">…</text>
+<text x="380" y="184" text-anchor="middle" fill="var(--dim)" font-size="14">«32 bitlik kartta: AoS'ta dolgu her kayıtta yinelenir¦on a 32-bit board: with AoS the padding repeats in every record»</text>
+</svg>
+:::
+
+| «100 kayıt: `uint32_t` + `uint8_t`¦100 records: `uint32_t` + `uint8_t`» | AoS | SoA |
+|---|
+| «RAM, Uno¦RAM, Uno» | 500 | 500 |
+| «RAM, ESP32 ve RP2040¦RAM, ESP32 and RP2040» | 800 | 500 |
+| «Uno'da bütün `v`'leri toplamak¦Adding up all `v` on an Uno» | «1023 darbe¦1023 cycles» | «823 darbe¦823 cycles» |
+
+- «**AoS** yazması ve okuması en kolay olandır; kayıtlar birlikte taşınır, sıralanır, gönderilir. İlk seçim budur.¦**AoS** is the easiest to write and read; records are moved, sorted and sent as a whole. Make it your first choice.»
+- «**SoA** çok kayıt varsa ve hesap her seferinde tek bölmeyi geziyorsa kazandırır: dolgu kalmaz, adres küçük adımlarla ilerler. Karşılığı, bir kaydı taşırken her diziye ayrı dokunmaktır.¦**SoA** pays when there are many records and the calculation runs over one compartment at a time: no padding, and the address moves in small steps. The price is touching every array separately when you move one record.»
+- «Üçüncü yol: kaydın kendisini küçült. Zaman eşit aralıklıysa hiç saklama; [türler dersindeki](lesson:02-01-types) hava istasyonu örneğine bak.¦A third way: make the record itself smaller. If the times are evenly spaced, do not store them at all; see the weather station in the [lesson on types](lesson:02-01-types).»
+:::end
+
+:::deep «union: aynı yere sırayla başka türler¦union: different types in the same place, one at a time»
+«Bir olay ya bir tuş (`char`) ya da bir sürgü değeri (`int`) taşısın. İkisi aynı anda gerekmez. **`union`** üyelerini üst üste, aynı adrese koyar; boyu en büyük üyesi kadardır. Hangisinin geçerli olduğunu kendisi bilmez; bunu yanına koyduğun bir etiket (`enum`) söyler:¦An event carries either a key (`char`) or the value of a slider (`int`), never both. A **`union`** puts its members on top of each other, at the same address; it is as large as its largest member. It does not know which one is valid; a tag (`enum`) beside it tells you:»
+
+```
+enum class Kind : uint8_t { Key, Slider };
+
+struct Event {
+  Kind kind;                 // the tag: which member is valid?
+  union {
+    char key;
+    int  value;
+  };
+};                           // Uno: 3 bytes.  ESP32, RP2040: 8 bytes
+
+Event e;
+e.kind = Kind::Slider;
+e.value = 617;
+if (e.kind == Kind::Slider) Serial.println(e.value);
+```
+
+- «**Yanlış üyeyi okuma.** C++'ta bir anda en çok bir üye “canlıdır” ([class.union]); öbürünü okumak tanımsızdır. GCC buna izin verdiğini ayrıca yazar, ama taşınabilir kod baytlara `memcpy` ile bakar ([işaretçi dersi](lesson:02-08-reference-pointer)).¦**Do not read the wrong member.** In C++ at most one member is “alive” at a time ([class.union]); reading another one is undefined. GCC documents that it allows this, but portable code looks at the bytes with `memcpy` ([lesson on pointers](lesson:02-08-reference-pointer)).»
+- «**Etiketi tek yerde değiştir.** Etiket ile değer ayrı satırlarda yazılırsa biri unutulur. İki küçük fonksiyon yeter: `Event keyEvent(char k)` ve `Event sliderEvent(int v)`.¦**Change the tag in one place only.** If tag and value are written in separate lines, one gets forgotten. Two small functions are enough: `Event keyEvent(char k)` and `Event sliderEvent(int v)`.»
+- «**Kazanç ne zaman var?** [Kuyrukta](lesson:04-06-event-queue) 32 olay beklerken ve üyelerin boyu çok farklıyken. İki üç küçük üye için düz `struct` daha okunaklıdır.¦**When does it pay?** With 32 events waiting in a [queue](lesson:04-06-event-queue) and members of very different size. For two or three small members a plain `struct` is easier to read.»
+:::end
+
+:::deep «Kartı karşılaştırmak, döndürmek, saklamak¦Comparing, returning and storing a card»
+«**Karşılaştırmayı sen öğretirsin.** Derleyici `=`'yi kendisi yazar, `==`'yi yazmaz. İşleci bir kez tanımla, sonra her yerde kullan:¦**You teach it how to compare.** The compiler writes `=` by itself but not `==`. Define the operator once and use it everywhere:»
+
+```
+struct Step { char id; int ms; };
+bool operator==(const Step &a, const Step &b) { return a.id == b.id && a.ms == b.ms; }
+```
+
+«`memcmp` ile bayt bayt karşılaştırmak burada tuzaktır: ESP32'de aradaki dolgu baytlarının değeri belirsizdir, iki eşit kart farklı çıkabilir.¦Comparing byte by byte with `memcmp` is a trap here: on an ESP32 the padding bytes in between have no defined value, and two equal cards may come out as different.»
+
+- «**Döndürmek ucuzdur.** 8 bayta kadar olan kart Uno'da yazmaçlarla döner. Daha büyüğünde çağıran, sonucun konacağı yerin adresini gizli bir parametreyle verir; fonksiyon doğrudan oraya yazar. 12 baytlık bir kart AVR'de de Arm'da da böyle derlendi: arada ikinci bir kopya yoktur.¦**Returning is cheap.** A card of up to 8 bytes comes back in registers on an Uno. For a larger one the caller hands over the address of the place for the result as a hidden parameter, and the function writes straight to it. A card of 12 bytes was compiled like this on the AVR and on Arm: there is no second copy on the way.»
+- «**EEPROM'a kart hâlinde yaz**, ama başına bir sürüm numarası koy. Yarın `struct`'a bir üye eklersen eski baytlar yanlış bölmelere düşer; numara tutmuyorsa olağan ayarlara dön:¦**Write it to the EEPROM as one card**, but put a version number at its head. If you add a member to the `struct` tomorrow, the old bytes land in the wrong compartments; if the number does not match, go back to the default settings:»
+
+```
+struct Setting { byte version; byte volume; int limit; };
+const byte VERSION = 2;
+
+Setting load() {
+  Setting s;
+  EEPROM.get(0, s);
+  if (s.version != VERSION) s = {VERSION, 5, 300};      // never written, or an older layout
+  return s;
+}
+```
+:::end
+
+:::deep «Alıştırmalar ve yanıtları¦Exercises and answers»
+«**Orta.** Saat, dakika ve saniyeyi `Time` adlı bir kartta tut. Bir saniye ilerleten fonksiyonu yaz: 23:59:59'dan sonra 00:00:00 gelsin.¦**Middle.** Keep hours, minutes and seconds on a card called `Time`. Write the function that moves on by one second: after 23:59:59 comes 00:00:00.»
+
+:::run
+struct Time { byte h, m, s; };
+
+void addSecond(Time &t) {               // «& : kartın kendisi, kopyası değil¦& : the card itself, not a copy»
+  if (++t.s < 60) return;
+  t.s = 0;
+  if (++t.m < 60) return;
+  t.m = 0;
+  if (++t.h == 24) t.h = 0;
+}
+
+void two(byte x) {                      // «iki hane¦two digits»
+  if (x < 10) Serial.print('0');
+  Serial.print(x);
+}
+
+Time now = {23, 59, 57};
+
+void setup() {
+  Serial.begin(9600);
+}
+
+void loop() {
+  two(now.h); Serial.print(':'); two(now.m); Serial.print(':'); two(now.s);
+  Serial.println();
+  addSecond(now);
+  delay(500);
+}
+:::
+
+«Erken çıkan `return`'ler sayesinde her adımda en çok üç karşılaştırma yapılır; iç içe `if` gerekmez.¦Thanks to the early `return`s at most three comparisons are made in every step, and no nested `if` is needed.»
+
+«**Zor.** Bu kartın ESP32'de kaç bayt tuttuğunu kâğıtta hesapla (`double` 8 bayt ve 8'e hizalı). Sonra üyelerin yalnız **sırasını** değiştirerek olabildiğince küçült.¦**Hard.** Work out on paper how many bytes this card takes on an ESP32 (`double` has 8 bytes and is aligned to 8). Then make it as small as you can by changing only the **order** of the members.»
+
+```
+struct Log {
+  uint8_t  id;         //  0
+  double   warmth;     //  8 ... 15    7 bytes of padding before it
+  uint16_t minute;     // 16 ... 17
+  uint32_t serial;     // 20 ... 23    2 before it
+  uint8_t  ok;         // 24           7 after it: the size must be a multiple of 8
+};                     // 32 bytes
+```
+
+«**Yanıt.** Veri 8 + 4 + 2 + 1 + 1 = 16 bayttır. Büyükten küçüğe dizince (`warmth, serial, minute, id, ok`) hiç dolgu kalmaz: 32 yerine **16 bayt**. İki boy da ESP32 ve RP2040 derleyicisinde doğrulandı. Uno'da ikisi de 12 bayttır, çünkü orada `double` 4 bayttır ve hiza yoktur. Boyu koda yazarsan ileride biri sırayı bozunca 32 bitlik kartta derleme durur: `static_assert(sizeof(Log) == 16, "padding");` (Uno için sayı 12 olmalıdır).¦**Answer.** The data are 8 + 4 + 2 + 1 + 1 = 16 bytes. Ordered from large to small (`warmth, serial, minute, id, ok`) no padding is left: **16 bytes** instead of 32. Both sizes were confirmed with the compilers for ESP32 and RP2040. On an Uno both take 12 bytes, because `double` has 4 bytes there and nothing is aligned. Write the size into the code, and on a 32-bit board the build stops when somebody spoils the order later: `static_assert(sizeof(Log) == 16, "padding");` (for an Uno the number has to be 12).»
+:::end
+
+:::sources
+- ISO C++, *Working Draft*, [basic.align], «hizalama¦alignment» <https://eel.is/c++draft/basic.align>
+- ISO C++, *Working Draft*, [class.mem], «üyelerin sırası ve dolgu¦order of members and padding» <https://eel.is/c++draft/class.mem>
+- ISO C++, *Working Draft*, [class.bit], «bit alanları¦bit fields» <https://eel.is/c++draft/class.bit>
+- ISO C++, *Working Draft*, [class.union], «canlı üye¦active member» <https://eel.is/c++draft/class.union>
+- GCC, *Using the GNU Compiler Collection 7.3*, “Optimize Options”, -fstrict-aliasing, «union üzerinden tür değiştirme¦type punning through a union» <https://gcc.gnu.org/onlinedocs/gcc-7.3.0/gcc/Optimize-Options.html>
+- ISO C++, *Working Draft*, [dcl.enum], «enum'un altındaki tür¦underlying type» <https://eel.is/c++draft/dcl.enum>
+- B. Stroustrup, H. Sutter (ed.), *C++ Core Guidelines*, Enum.1 – Enum.8 <https://isocpp.github.io/CppCoreGuidelines/CppCoreGuidelines>
+- Raspberry Pi, *RP2040 Datasheet*, 2.4.8, «CCR yazmacı, UNALIGN_TRP¦CCR register, UNALIGN_TRP» <https://datasheets.raspberrypi.com/rp2040/rp2040-datasheet.pdf>
+:::

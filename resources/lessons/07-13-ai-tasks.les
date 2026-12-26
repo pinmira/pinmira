@@ -1,0 +1,439 @@
+track: signals
+title: «Bir modele ne sorulur?¦What can you ask a model?»
+goal: «Bir sorunun sınıflama mı, sayı bulma mı, yoksa sıra dışını bulma mı olduğunu söyleyebilir ve modele gerçekten gerek var mı, karar verebilirsin.¦You can tell whether a problem is about classes, numbers or the unusual, and decide whether it needs a model at all.»
+minutes: 24
+words: «Sınıflama¦Classification» = «Birkaç hazır cevaptan birini seçmek¦Choosing one of a few ready answers»; «Sayı bulma¦Regression» = «Cevabı bir sayı olan soru; kitaplarda adı regresyon¦A question whose answer is a number»; «Sıra dışını bulma¦Anomaly detection» = «Normali öğrenip ona benzemeyeni işaretlemek¦Learning what is normal and marking what is not like it»; «Pencere¦Window» = «Birlikte incelenen art arda ölçümler¦Readings in a row that are examined together»; «Temel çizgi¦Baseline» = «Modelin geçmesi gereken en basit çözüm¦The simplest solution, which a model has to beat»
+---
+«Odanda bir vantilatör dönüyor. Gözünü kapat ve dinle. “Bu ses tanıdık, her şey yolunda” dersin. Kanadına sakız yapışsa titrer. Kafese değse tıkırdar. Hiç duymadığın bir ses çıkarsa adını bilmezsin ama hemen dönüp bakarsın. Kulağın aynı sesten **üç ayrı soruya** cevap verdi.¦A fan is turning in your room. Close your eyes and listen. “I know this sound, all is well.” With chewing gum on a blade it shakes. If a blade touches the cage, it rattles. If it makes a sound you have never heard, you cannot name it, but you turn round at once. From one sound your ear has answered **three different questions**.»
+
+«[Makine öğrenmesinin](lesson:07-10-machine-learning) ne olduğunu biliyorsun: kuralı örneklerden bulmak. Bu derste modele **ne sorabileceğine** bakıyoruz. Vantilatör altı ders boyunca yanımızda kalacak.¦You know what [machine learning](lesson:07-10-machine-learning) is: finding the rule from examples. In this lesson we look at **what you can ask** a model. The fan stays with us for six lessons.»
+
+:::svg
+<svg viewBox="0 0 760 330"><rect x="8" y="8" width="178" height="314" rx="10" fill="var(--side)" stroke="var(--line)" stroke-width="1.5"/><text x="97" y="36" text-anchor="middle" fill="var(--ink)" font-size="17" font-weight="600">«Hangisi?¦Which one?»</text><text x="97" y="57" text-anchor="middle" fill="var(--dim)" font-size="13">«sınıflama¦classification»</text><text x="97" y="304" text-anchor="middle" fill="var(--accent)" font-size="14" font-weight="600">«“sakızlı”¦“gum”»</text><path d="M22 280L172 280" fill="none" stroke="var(--line)" stroke-width="1.5"/><rect x="197" y="8" width="178" height="314" rx="10" fill="var(--side)" stroke="var(--line)" stroke-width="1.5"/><text x="286" y="36" text-anchor="middle" fill="var(--ink)" font-size="17" font-weight="600">«Kaç?¦How many?»</text><text x="286" y="57" text-anchor="middle" fill="var(--dim)" font-size="13">«sayı bulma¦regression»</text><text x="286" y="304" text-anchor="middle" fill="var(--accent)" font-size="14" font-weight="600">«saniyede 19,5 tur¦19.5 turns/s»</text><path d="M211 280L361 280" fill="none" stroke="var(--line)" stroke-width="1.5"/><rect x="386" y="8" width="178" height="314" rx="10" fill="var(--side)" stroke="var(--line)" stroke-width="1.5"/><text x="475" y="36" text-anchor="middle" fill="var(--ink)" font-size="17" font-weight="600">«Alışılmadık mı?¦Unusual?»</text><text x="475" y="57" text-anchor="middle" fill="var(--dim)" font-size="13">«sıra dışını bulma¦anomaly detection»</text><text x="475" y="304" text-anchor="middle" fill="var(--bad)" font-size="14" font-weight="600">«“böylesini görmedim”¦“never seen this”»</text><path d="M400 280L550 280" fill="none" stroke="var(--line)" stroke-width="1.5"/><rect x="575" y="8" width="178" height="314" rx="10" fill="var(--side)" stroke="var(--line)" stroke-width="1.5"/><text x="664" y="36" text-anchor="middle" fill="var(--ink)" font-size="17" font-weight="600">«Ne, nerede?¦What, and where?»</text><text x="664" y="57" text-anchor="middle" fill="var(--dim)" font-size="13">«nesne bulma¦object detection»</text><text x="664" y="304" text-anchor="middle" fill="var(--accent)" font-size="14" font-weight="600">«2 kedi, 1 top + yerleri¦2 cats, 1 ball + places»</text><path d="M589 280L739 280" fill="none" stroke="var(--line)" stroke-width="1.5"/><rect x="82" y="110" width="92" height="36" rx="6" fill="var(--bg)" stroke="var(--good)" stroke-width="1.5"/><text x="128" y="133" text-anchor="middle" fill="var(--ink)" font-size="14">«sağlam¦good»</text><rect x="82" y="158" width="92" height="36" rx="6" fill="var(--on)" stroke="var(--accent)" stroke-width="2.5"/><text x="128" y="181" text-anchor="middle" fill="var(--ink)" font-size="14" font-weight="600">«sakızlı¦gum»</text><rect x="82" y="206" width="92" height="36" rx="6" fill="var(--bg)" stroke="var(--bad)" stroke-width="1.5"/><text x="128" y="229" text-anchor="middle" fill="var(--ink)" font-size="14">«sürtüyor¦rubbing»</text><path d="M22 176q5 -22 10 0t10 0t10 0" fill="none" stroke="var(--accent)" stroke-width="2.5"/><path d="M56 176L78 176" fill="none" stroke="var(--accent)" stroke-width="2.5"/><path d="M70.8 172.5L78 176L70.8 179.5" fill="none" stroke="var(--accent)" stroke-width="2.5"/><text x="97" y="88" text-anchor="middle" fill="var(--dim)" font-size="13">«bir tepsi seç¦choose one tray»</text><text x="286" y="88" text-anchor="middle" fill="var(--dim)" font-size="13">«bir çizgide yer¦a place on a line»</text><path d="M215 190L357 190" fill="none" stroke="var(--ink)" stroke-width="2"/><path d="M221 184L221 196" fill="none" stroke="var(--ink)" stroke-width="2"/><text x="221" y="216" text-anchor="middle" fill="var(--dim)" font-size="13">15</text><path d="M286 184L286 196" fill="none" stroke="var(--ink)" stroke-width="2"/><text x="286" y="216" text-anchor="middle" fill="var(--dim)" font-size="13">20</text><path d="M351 184L351 196" fill="none" stroke="var(--ink)" stroke-width="2"/><text x="351" y="216" text-anchor="middle" fill="var(--dim)" font-size="13">25</text><path d="M279.5 140L279.5 180" fill="none" stroke="var(--accent)" stroke-width="3"/><path d="M283.8 171L279.5 180L275.2 171" fill="none" stroke="var(--accent)" stroke-width="3"/><circle cx="279.5" cy="190" r="5" fill="var(--accent)"/><text x="475" y="88" text-anchor="middle" fill="var(--dim)" font-size="13">«yalnız sağlamı tanır¦knows only the healthy»</text><ellipse cx="450" cy="196" rx="50" ry="50" fill="none" stroke="var(--good)" stroke-width="2" stroke-dasharray="5 4"/><circle cx="486.8" cy="182.1" r="4" fill="var(--good)"/><circle cx="411.5" cy="193.3" r="4" fill="var(--good)"/><circle cx="466.7" cy="193.4" r="4" fill="var(--good)"/><circle cx="477.3" cy="211.2" r="4" fill="var(--good)"/><circle cx="423.7" cy="175.1" r="4" fill="var(--good)"/><circle cx="422.3" cy="223.2" r="4" fill="var(--good)"/><circle cx="460.4" cy="165.1" r="4" fill="var(--good)"/><circle cx="456.7" cy="209" r="4" fill="var(--good)"/><circle cx="469.5" cy="175.6" r="4" fill="var(--good)"/><circle cx="422.9" cy="188.4" r="4" fill="var(--good)"/><circle cx="473.1" cy="179.6" r="4" fill="var(--good)"/><circle cx="411.2" cy="201.7" r="4" fill="var(--good)"/><circle cx="428.6" cy="206" r="4" fill="var(--good)"/><circle cx="454.5" cy="177.6" r="4" fill="var(--good)"/><circle cx="478.7" cy="193" r="4" fill="var(--good)"/><circle cx="428.1" cy="219.4" r="4" fill="var(--good)"/><circle cx="531" cy="128" r="7" fill="var(--bad)"/><text x="531" y="114" text-anchor="middle" fill="var(--bad)" font-size="17" font-weight="600">?</text><text x="664" y="88" text-anchor="middle" fill="var(--dim)" font-size="13">«kutu çizer¦draws boxes»</text><rect x="587" y="104" width="154" height="160" rx="4" fill="var(--bg)" stroke="var(--line)" stroke-width="1.5"/><path d="M610 146.8l2.6 -15.6l7.8 7.8h5.2l7.8 -7.8l2.6 15.6a13 13 0 0 1 -26 0z" fill="var(--dim)" stroke="var(--dim)" stroke-width="1.5"/><path d="M678 199.2l3.4 -20.4l10.2 10.2h6.8l10.2 -10.2l3.4 20.4a17 17 0 0 1 -34 0z" fill="var(--dim)" stroke="var(--dim)" stroke-width="1.5"/><circle cx="619" cy="226" r="10" fill="var(--live)"/><rect x="604" y="124" width="40" height="44" rx="2" fill="none" stroke="var(--accent)" stroke-width="2.5"/><rect x="671" y="176" width="50" height="54" rx="2" fill="none" stroke="var(--accent)" stroke-width="2.5"/><rect x="605" y="212" width="28" height="28" rx="2" fill="none" stroke="var(--good)" stroke-width="2.5"/></svg>
+:::
+
+- «**Hangisi?** Cevap, önceden yazılmış birkaç kutudan biridir: sağlam, sakızlı, sürtüyor. Buna **sınıflama** denir.¦**Which one?** The answer is one of a few boxes written beforehand: good, gum, rubbing. This is called **classification**.»
+- «**Kaç?** Cevap bir sayıdır: saniyede 19,5 tur, yarınki sıcaklık, pilde kalan yüzde. Buna **sayı bulma** (regresyon) denir.¦**How many?** The answer is a number: 19.5 turns per second, tomorrow's temperature, the per cent left in a battery. This is called **regression**.»
+- «**Alışılmadık mı?** Model yalnız sağlamı tanır; ona benzemeyen her şeye “bu başka” der. Buna **sıra dışını bulma** denir.¦**Unusual?** The model knows only the healthy state and says “this is different” to everything else. This is called **anomaly detection**.»
+- «**Ne, nerede?** Kamera içindir: resimdeki her nesnenin çevresine kutu çizer ve adını yazar. Buna **nesne bulma** denir; çoğu zaman dördünün en çok hesap isteyeni budur.¦**What, and where?** This is for cameras: it draws a box around every object in the picture and names it. It is called **object detection** and usually needs the most calculation of the four.»
+
+## «Aynı pencereye üç soru¦Three questions to one window»
+«Vantilatörün üstünde bir **ivmeölçer** olduğunu düşün: titreşimi ölçen küçük bir algılayıcı. Kart onu saniyede 200 kez okuyor. 64 okumayı bir arada inceliyoruz; bu gruba **pencere** diyoruz, 0,32 saniye sürer.¦Imagine an **accelerometer** on the fan: a small sensor that measures shaking. The board reads it 200 times per second. We examine 64 readings together; this group is called a **window** and lasts 0.32 seconds.»
+
+«Sakızlı vantilatör her evde bulunmaz. Onun yerine programın başında **sanal bir vantilatör** var: titreşimi hesapla üretir. Sayıları bizim seçtiğimiz varsayımlardır; gerçek bir vantilatör daha dağınıktır. O bölümü okumadan geçebilirsin. `A0` sürgüsü durumu seçer.¦Not every home has a fan with gum on it. So the program starts with a **virtual fan** that calculates the shaking. Its numbers are assumptions of ours; a real fan is messier. You may skip that part. The slider `A0` chooses the state.»
+
+| `A0` | 0 | 1 | 2 | 3 | 4 |
+|---|
+| «Durum¦State» | «duruyor¦off» | «sağlam¦good» | «sakızlı¦gum» | «sürtüyor¦rubbing» | «vidası gevşek¦loose screw» |
+
+:::run A0
+// «--- sanal vantilatör: bu bölümü okumadan geçebilirsin ---¦--- the virtual fan: you may skip this part ---»
+const int N = 64;                          // «bir pencere: 0,32 saniyede 64 ölçüm¦one window: 64 readings in 0.32 seconds»
+int x[N], f[4];                            // «ölçümler ve onların özeti¦the readings and their summary»
+unsigned dice;
+enum { GOOD, GUM, RUB, OFF, LOOSE };
+
+int noise(int most) {                      // -most ... +most
+  dice ^= dice << 7;  dice ^= dice >> 9;  dice ^= dice << 8;
+  return (int)(dice % (2 * most + 1)) - most;
+}
+void roll(unsigned start) { dice = start ? start : 1;  noise(1);  noise(1); }
+int wave(unsigned turn) {                  // «dalga: 65536 = bir tur¦a wave: 65536 = one turn»
+  int t = turn >> 8, y = (t & 127) * (128 - (t & 127)) / 32;
+  return t < 128 ? y : -y;
+}
+
+float record(int fan, int state, int number) {      // «x'i doldurur, gerçek hızı döndürür¦fills x, returns the true speed»
+  roll(fan * 7919u + 1);
+  int gain = 100 + noise(40), tilt = noise(200), rest = 30 + noise(20), hiss = 50 + noise(30);
+  unsigned bell = 22000 + noise(7000);
+  roll(fan * 331u + state * 5003u + number * 97u + 7);
+  unsigned step = 6550 + noise(1600), turn = dice, slow = dice, ring = 0;
+  int gum = 55 + noise(30), knock = 75 + noise(50), hit = 0;
+  long swing = (long)(rest + (state == GUM ? gum : 0)) * (step / 32) * (step / 32) / 40000;
+  for (int n = 0; n < N; n++) {
+    unsigned before = turn;
+    turn += step;
+    if (state == RUB && turn < before) { hit = knock;  ring = 16384; }
+    else { hit -= hit / 4;  ring += bell; }
+    long v = swing * wave(turn) + rest / 2 * wave(3 * turn) + (long)hit * wave(ring);
+    slow += step / 2;
+    if (state == LOOSE) v += 90L * wave(slow);
+    x[n] = tilt + (state == OFF ? 0 : v / 32 * gain / 100) + noise(state == OFF ? 4 : hiss);
+  }
+  return step * 200.0 / 65536;
+}
+
+void features() {                          // «64 sayıdan 4 sayı¦4 numbers out of 64»
+  long sum = 0, squares = 0, jumps = 0;
+  for (int n = 0; n < N; n++) sum += x[n];
+  int mean = sum / N;
+  f[1] = f[3] = 0;
+  for (int n = 0; n < N; n++) {
+    int d = x[n] - mean;
+    squares += (long)d * d;
+    f[1] = max(f[1], abs(d));
+    if (n) { jumps += abs(x[n] - x[n - 1]);  f[3] += (d >= 0) != (x[n - 1] - mean >= 0); }
+  }
+  f[0] = sqrt(squares / N);
+  f[2] = jumps / (N - 1);
+}
+
+// «--- üç soru ---¦--- the three questions ---»
+const char *NAME[] = {"«SAGLAM  ¦GOOD   »", "«SAKIZLI ¦GUM    »", "«SURTUYOR¦RUBBING»"};
+const float W[3][5] = {                    // «bilgisayarda örneklerden öğrenildi¦learnt from examples on a computer»
+  {-0.003731, -0.0218, 0.03475, 0.02187, 3.234},
+  {0.04194, 0.005355, -0.06708, -0.2414, 2.942},
+  {-0.03924, 0.01877, 0.02923, 0.2413, -6.586}};
+const float R[2][5] = {                    // «yalnız sağlam vantilatörlerden öğrenildi¦learnt from healthy fans only»
+  {-0.03114, 0.03112, -0.01686, -0.01089, -0.6959},
+  {-0.03125, -0.008614, 0.06216, -0.02929, 0.1143}};
+
+float sum(const float *w) { return w[0] * f[0] + w[1] * f[1] + w[2] * f[2] + w[3] * f[3] + w[4]; }
+
+int which() {                              // «1. hangisi? (sınıflama)¦1. which one? (classification)»
+  int best = 0;
+  for (int k = 1; k < 3; k++) if (sum(W[k]) > sum(W[best])) best = k;
+  return best;
+}
+
+float howFast() {                          // «2. kaç tane? (sayı bulma)¦2. how many? (regression)»
+  float best = 0, answer = 0;
+  long mean = 0;
+  for (int n = 0; n < N; n++) mean += x[n];
+  mean /= N;
+  for (int half = 28; half <= 52; half++) {         // «14 … 26 tur/s dene¦try 14 ... 26 turns/s»
+    unsigned step = half * 16384L / 100, turn = 0;
+    long a = 0, b = 0;
+    for (int n = 0; n < N; n++) { a += (x[n] - mean) * wave(turn);  b += (x[n] - mean) * wave(turn + 16384);  turn += step; }
+    float power = (float)a * a + (float)b * b;
+    if (power > best) { best = power;  answer = half / 2.0; }
+  }
+  return answer;
+}
+
+float howStrange() {                       // «3. alışılmadık mı? (sıra dışını bulma)¦3. unusual? (anomaly detection)»
+  return sum(R[0]) * sum(R[0]) + sum(R[1]) * sum(R[1]);
+}
+
+void setup() { Serial.begin(9600); }
+
+void loop() {
+  static int number = 0;
+  const byte ORDER[] = {OFF, GOOD, GUM, RUB, LOOSE};
+  int choice = analogRead(A0) / 205;       // 0 ... 4
+  float truth = record(33, ORDER[choice], number++);
+  features();
+  Serial.print(choice);
+  if (f[0] < 10) { Serial.println("  «duruyor: bunun icin bir if yeter¦standing still: one if is enough for this»");  delay(700);  return; }
+  float odd = howStrange();
+  Serial.print("  «hangisi¦which»: ");      Serial.print(NAME[which()]);
+  Serial.print("  «tur/s¦turns/s»: ");      Serial.print(howFast(), 1);
+  Serial.print(" («gercek¦true» ");         Serial.print(truth, 1);
+  Serial.print(")  «tuhaflik¦strange»: ");  Serial.print(odd, 1);
+  Serial.println(odd > 1 ? "  «<-- alisilmadik¦<-- unusual»" : "");
+  delay(700);
+}
+:::
+
+- «**0:** Durduğunu anlamak için model gerekmez. Tek bir `if` yeter.¦**0:** You need no model to see that it stands still. One `if` is enough.»
+- «**1, 2, 3:** Model bazen yanılır. Sakız küçükse ya da sürtme hafifse “sağlam” der. Bilerek zor bir vantilatör seçtik; yeni vantilatörlerin ortalamasında 100 karardan 95'i doğru. Hata, işin parçasıdır; dersin sonunda sayacağız.¦**1, 2, 3:** The model is sometimes wrong. If the gum is small or the rubbing light, it says “good”. We chose a difficult fan on purpose; on average over new fans 95 of 100 decisions are right. Errors are part of the job; we count them at the end of this lesson.»
+- «**4:** Gevşek vidayı modele hiç göstermedik. Birinci soruya yine de cevap verir: “SAKIZLI!” Çünkü yalnız üç kutusu var. Üçüncü soru ise 25 dolayında bir tuhaflık gösterir; 1'in üstü “sağlama benzemiyor” demektir.¦**4:** We never showed the model a loose screw. It still answers the first question: “GUM!” It only has three boxes. The third question shows a strangeness of about 25; above 1 means “not like a healthy fan”.»
+
+:::task
+«Sürgüyü 2'ye getir ve yedi satır izle. Hangi satırlarda birinci soru yanılıyor? O satırlarda tuhaflık 1'in altında mı, üstünde mi? Sonra 3'te aynısını yap.¦Set the slider to 2 and watch seven lines. In which lines is the first question wrong? Is the strangeness below or above 1 in those lines? Then do the same at 3.»
+:::
+
+## «Kartta mı, uzakta mı?¦On the board or far away?»
+«Modeli çalıştıracak iki yer vardır: ölçümün yapıldığı kart ya da internetin öbür ucundaki büyük bilgisayarlar (**bulut**). Ölçülen yerde çalıştırmaya **uçta yapay zekâ** (edge AI), mikrodenetleyicideki hâline **TinyML** denir.¦There are two places to run the model: the board that measures, or large computers at the other end of the internet (the **cloud**). Running it where the data arise is called **edge AI**; on a microcontroller it is called **TinyML**.»
+
+:::svg
+<svg viewBox="0 0 760 250"><rect x="20" y="92" width="128" height="56" rx="7" fill="var(--side)" stroke="var(--live)" stroke-width="2"/><text x="84" y="117" text-anchor="middle" fill="var(--ink)" font-size="15" font-weight="600">«algılayıcı¦sensor»</text><text x="84" y="136" text-anchor="middle" fill="var(--dim)" font-size="13">«400 bayt/s¦400 bytes/s»</text><path d="M148 108C190 60 210 46 250 46" fill="none" stroke="var(--accent)" stroke-width="2.5"/><path d="M236 47L252 46" fill="none" stroke="var(--accent)" stroke-width="2.5"/><path d="M244.6 43L252 46L245 49.9" fill="none" stroke="var(--accent)" stroke-width="2.5"/><path d="M148 132C190 184 210 200 250 200" fill="none" stroke="var(--dim)" stroke-width="2.5"/><path d="M236 199L252 200" fill="none" stroke="var(--dim)" stroke-width="2.5"/><path d="M245 196.1L252 200L244.6 203" fill="none" stroke="var(--dim)" stroke-width="2.5"/><rect x="256" y="18" width="200" height="56" rx="7" fill="var(--on)" stroke="var(--accent)" stroke-width="2"/><text x="356" y="43" text-anchor="middle" fill="var(--ink)" font-size="15" font-weight="600">«model kartta¦model on the board»</text><text x="356" y="62" text-anchor="middle" fill="var(--dim)" font-size="13">«cevap: birkaç ms¦answer: a few ms»</text><path d="M458 46L560 46" fill="none" stroke="var(--accent)" stroke-width="2.5"/><path d="M552.8 42.5L560 46L552.8 49.5" fill="none" stroke="var(--accent)" stroke-width="2.5"/><text x="509" y="36" text-anchor="middle" fill="var(--dim)" font-size="13">«1 bayt¦1 byte»</text><rect x="566" y="18" width="174" height="56" rx="7" fill="var(--side)" stroke="var(--good)" stroke-width="2"/><text x="653" y="43" text-anchor="middle" fill="var(--ink)" font-size="15" font-weight="600">«fanı durdur¦stop the fan»</text><text x="653" y="62" text-anchor="middle" fill="var(--dim)" font-size="13">«internet yokken de¦works without internet»</text><rect x="256" y="172" width="110" height="56" rx="7" fill="var(--side)" stroke="var(--line)" stroke-width="2"/><text x="311" y="197" text-anchor="middle" fill="var(--ink)" font-size="15" font-weight="600">«internet¦internet»</text><text x="311" y="216" text-anchor="middle" fill="var(--dim)" font-size="13">«bazen kopar¦sometimes gone»</text><path d="M368 200L416 200" fill="none" stroke="var(--dim)" stroke-width="2.5"/><path d="M408.8 196.5L416 200L408.8 203.5" fill="none" stroke="var(--dim)" stroke-width="2.5"/><rect x="422" y="172" width="168" height="56" rx="7" fill="var(--side)" stroke="var(--line)" stroke-width="2"/><text x="506" y="197" text-anchor="middle" fill="var(--ink)" font-size="15" font-weight="600">«model uzakta¦model far away»</text><text x="506" y="216" text-anchor="middle" fill="var(--dim)" font-size="13">«istediği kadar büyük¦as large as it likes»</text><path d="M592 200L640 200" fill="none" stroke="var(--dim)" stroke-width="2.5"/><path d="M632.8 196.5L640 200L632.8 203.5" fill="none" stroke="var(--dim)" stroke-width="2.5"/><rect x="646" y="172" width="94" height="56" rx="7" fill="var(--side)" stroke="var(--line)" stroke-width="2"/><text x="693" y="197" text-anchor="middle" fill="var(--ink)" font-size="15" font-weight="600">«cevap¦answer»</text><text x="693" y="216" text-anchor="middle" fill="var(--dim)" font-size="12">«geç gelebilir¦may be late»</text><text x="500" y="100" text-anchor="middle" fill="var(--accent)" font-size="14" font-weight="600">«yakında: hızlı, gizli, küçük¦nearby: fast, private, small»</text><text x="500" y="154" text-anchor="middle" fill="var(--dim)" font-size="14" font-weight="600">«uzakta: güçlü, ama yola bağlı¦far away: powerful, but depends on the way»</text></svg>
+:::
+
+- «**Hız:** Kart cevabı hemen verir. Uzağa sorarsan yol, bekleme ve kopan bağlantı araya girer.¦**Speed:** the board answers at once. If you ask far away, the journey, the waiting and lost connections get in between.»
+- «**Gizlilik:** Ses ve görüntü evden çıkmaz.¦**Privacy:** sound and pictures do not leave the house.»
+- «**İnternetsiz:** Tarlada, asansörde, gemide de çalışır.¦**No internet:** it works in a field, in a lift, on a ship.»
+- «**Elektrik ve para:** Telsizle sürekli veri göndermek pili çabuk bitirir ve hattı doldurur.¦**Energy and money:** sending data by radio all the time drains the battery and fills the line.»
+- «**Ama:** Kartın belleği küçüktür. Büyük modeller sığmaz ve yeni sürümü her karta göndermen gerekir.¦**But:** the board has little memory. Large models do not fit, and a new version has to be sent to every board.»
+
+«İkisini birleştirebilirsin: model bilgisayarda eğitilir, karar kartta verilir, yalnız özet ve şüpheli örnekler uzağa gider.¦You can combine both: the model is trained on a computer, the decision is made on the board, and only summaries and doubtful examples travel.»
+
+## «Nerede işe yarar, nerede gerekmez?¦Where does it help, and where not?»
+| «İş¦Job» | «Soru¦Question» | «Algılayıcı¦Sensor» |
+|---|
+| «Fabrikada motor bakımı¦Motor care in a factory» | «alışılmadık mı?¦unusual?» | «titreşim, akım¦vibration, current» |
+| «Bileklikte yürüme ve koşma¦Walking or running on a wristband» | «hangisi?¦which one?» | «ivme¦acceleration» |
+| «“Işığı aç” sözü¦The words “light on”» | «hangisi?¦which one?» | «mikrofon¦microphone» |
+| «Pilde kalan süre¦Time left in a battery» | «kaç?¦how many?» | «gerilim, akım, sıcaklık¦voltage, current, temperature» |
+| «Rafta kaç şişe var?¦How many bottles on the shelf?» | «ne, nerede?¦what, and where?» | «kamera¦camera» |
+| «Serada toprak kurudu mu?¦Is the soil in the greenhouse dry?» | «hiçbiri: `if` yeter¦none: an `if` will do» | «nem¦moisture» |
+
+«Şu durumlarda model kullanma:¦Do not use a model in these cases:»
+
+1. «Kuralı zaten biliyorsun (“%20'nin altında sula”).¦You already know the rule (“water below 20%”).»
+2. «Örnek toplayamıyorsun.¦You cannot collect examples.»
+3. «Tek bir yanlış kararın bedeli çok ağır ve arkasında başka bir koruma yok.¦A single wrong decision costs too much and no other protection stands behind it.»
+4. «Her kararın nedenini açıklaman gerekiyor ama model bunu yapamıyor.¦You have to explain every decision, and the model cannot do that.»
+
+:::warn
+«Bir model yanılabilir. Can güvenliği için gerekli olan işi (acil durdurma düğmesi, sigorta, sıcaklık sınırı) ona bırakma; model yalnız ek bir göz olsun.¦A model can be wrong. Do not leave to it what protects lives (emergency stop, fuse, temperature limit); let the model be an extra eye only.»
+:::
+
+:::quiz «Yarın kaç derece olacağını tahmin eden model hangi soruya cevap verir?¦A model predicts how warm it will be tomorrow. Which question does it answer?»
+- [ ] «Hangisi? (sınıflama)¦Which one? (classification)» => «“Sıcak / soğuk” deseydi öyle olurdu. Burada cevap bir sayı.¦It would, if it said “warm / cold”. Here the answer is a number.»
+- [x] «Kaç? (sayı bulma)¦How many? (regression)» => «Evet. 21 yerine 22 demek küçük, 35 demek büyük hatadır; sınıflamada böyle bir uzaklık yoktur.¦Yes. Saying 22 instead of 21 is a small error, 35 a large one; classes have no such distance.»
+- [ ] «Alışılmadık mı? (sıra dışını bulma)¦Unusual? (anomaly detection)» => «O, “bugünkü hava bu mevsim için garip mi?” diye sorardı.¦That one would ask “is today's weather odd for this season?”»
+:::
+
+:::quiz «Vantilatörünün hangi arızaları yapacağını bilmiyorsun ama sağlam hâlinden bol kaydın var. Ne seçersin?¦You do not know which faults your fan will have, but you have many recordings of it in good order. What do you choose?»
+- [ ] «İki sınıflı sınıflama: sağlam ve bozuk¦Classification with two classes: good and faulty» => «“Bozuk” için örneğin yok; model o kutuyu öğrenemez.¦You have no examples of “faulty”; the model cannot learn that box.»
+- [x] «Yalnız sağlamı öğrenen, sıra dışını bulan model¦A model that learns only the healthy state and finds the unusual» => «Evet. Arızanın adını söyleyemez ama hiç görmediğin bir arızayı yakalayabilir.¦Yes. It cannot name the fault, but it can catch one you have never seen.»
+- [ ] «Nesne bulma¦Object detection» => «O, resimdeki nesnelerin yerini arar; burada resim yok.¦That looks for the places of objects in a picture; there is no picture here.»
+:::
+
+:::quiz «Sınıflama modeli gevşek vidaya neden “sakızlı” dedi?¦Why did the classification model call the loose screw “gum”?»
+- [ ] «Program hatalı.¦The program is wrong.» => «Program doğru çalıştı; modelin seçebileceği yalnız üç cevap var.¦The program worked correctly; the model only has three answers to choose from.»
+- [x] «“Bilmiyorum” kutusu yoktu, en yakın kutuyu seçti.¦It had no box “I do not know” and took the nearest one.» => «Evet. Bu yüzden sınıflamanın yanına bir “alışılmadık mı?” sorusu koymak iyi bir alışkanlıktır.¦Yes. That is why it is a good habit to put the question “unusual?” next to a classification.»
+- [ ] «Gevşek vida ile sakız aynı arızadır.¦A loose screw and gum are the same fault.» => «Titreşimleri farklıdır: sanal vantilatörümüzde gevşek vida yarı hızda sallar. Üçüncü soru farkı gördü.¦Their shaking differs: in our virtual fan the loose screw swings at half the speed. The third question saw it.»
+:::
+
+:::deep «Dört soru, dört ayrı ölçü¦Four questions, four measures»
+«Başarı, sorunun türüne göre ölçülür. **Sınıflamada** karışıklık matrisi, duyarlılık, kesinlik ve F1 kullanılır; onları [önceki bir derste](lesson:07-11-train-test) hesapladık.¦Success is measured according to the kind of question. For **classification** you use the confusion matrix, recall, precision and F1; we worked them out in [an earlier lesson](lesson:07-11-train-test).»
+
+«**Sayı bulmada** hatanın büyüklüğü önemlidir. t gerçek, y tahmin, n örnek sayısıysa:¦For **regression** the size of the error matters. With the truth t, the guess y and n examples:»
+
+:::math
+MAE = Σ|y − t| / n          MSE = Σ(y − t)² / n          RMSE = √MSE
+R² = 1 − Σ(y − t)² / Σ(t − t̄)²          («t̄: gerçeklerin ortalaması¦t̄: mean of the truths»)
+«sürgü 1'de, ilk üç satır¦slider at 1, first three lines»:   y = «20,0 / 18,5 / 16,0¦20.0 / 18.5 / 16.0»     t = «19,9 / 18,4 / 16,0¦19.9 / 18.4 / 16.0»
+MAE = («0,1 + 0,1 + 0,0¦0.1 + 0.1 + 0.0») / 3 = «0,07¦0.07» «tur/s¦turns/s»
+:::
+
+«MAE ölçülen şeyle aynı birimdedir ve okunması kolaydır. MSE hatanın karesini alır; tek bir büyük hata bütün sonucu şişirir. R², “hep ortalamayı söyleyen” tahminciyle karşılaştırır: 1 kusursuz, 0 ortalama kadar iyi, eksi ise ondan da kötü demektir. 16 yeni vantilatörün 960 penceresinde yukarıdaki yöntem MAE = 0,19 tur/s ve R² = 0,99 verdi; hep ortalama hızı (19,8) söylemek MAE = 2,4 verir.¦MAE has the unit of the measured thing and is easy to read. MSE squares the error, so a single large one inflates the result. R² compares with a guesser that always says the mean: 1 is perfect, 0 as good as the mean, negative worse than that. On 960 windows of 16 new fans the method above gave MAE = 0.19 turns/s and R² = 0.99; always saying the mean speed (19.8) gives MAE = 2.4.»
+
+«Dikkat: o hız **öğrenilmedi**. [Frekans dersindeki](lesson:07-07-frequency) “itme” yöntemiyle, formülle bulundu. Aynı işi örneklerden öğrenen doğrusal bir model (girdisi: sinyalin 1–13 örnek kaydırılmış hâliyle çarpımları) bizim denememizde MAE = 0,61 ve R² = 0,89'da kaldı. Fiziğini bildiğin şeyi hesapla, öğretme.¦Note that this speed was **not learnt**. A formula found it, the “pushing” of the [lesson on frequency](lesson:07-07-frequency). A linear model that learns the same job from examples (its inputs: products of the signal with itself shifted by 1 to 13 samples) only reached MAE = 0.61 and R² = 0.89 in our test. Calculate what you know the physics of; do not teach it.»
+
+«**Sıra dışını bulmada** iki oran vardır: arızaların yakalanan bölümü (TPR) ve sağlamların boş yere işaretlenen bölümü (FPR). Eşiği kaydırınca ikisi birlikte değişir; TPR'yi FPR'ye göre çizersen **ROC eğrisi** çıkar. Altındaki alan (AUC), rastgele bir arızanın rastgele bir sağlamdan daha yüksek puan alma olasılığıdır: 1 kusursuz, 0,5 yazı tura.¦**Anomaly detection** has two rates: the share of faults that are caught (TPR) and the share of healthy cases marked for nothing (FPR). Both change when you move the threshold; plotting TPR against FPR gives the **ROC curve**. The area under it (AUC) is the probability that a random fault gets a higher score than a random healthy case: 1 is perfect, 0.5 is tossing a coin.»
+
+«**Nesne bulmada** kutunun yeri de doğru olmalıdır. Ölçü, iki kutunun ortak alanının birleşik alana oranıdır (IoU):¦In **object detection** the place of the box has to be right as well. The measure is the shared area of two boxes divided by their joint area (IoU):»
+
+:::math
+IoU = «ortak alan / birleşik alan¦shared area / joint area»
+«40 × 40'lık kutu 10 piksel kaymışsa¦a box of 40 × 40, shifted by 10 pixels»:   30·40 / (2·1600 − 1200) = 1200 / 2000 = «0,6¦0.6»
+:::
+
+«PASCAL VOC yarışması 0,5'in üstünü “buldu” sayar. Nesne bulma neden pahalıdır? SSD adlı ağ, 300 × 300 piksellik resimde her sınıf için 8732 aday kutu üretir ve her kutunun dört kenar düzeltmesini de hesaplar; sınıflama ise resmin tamamı için sınıf başına tek puan verir.¦The PASCAL VOC challenge counts more than 0.5 as “found”. Why is object detection expensive? For a picture of 300 × 300 pixels the network SSD produces 8732 candidate boxes per class and works out four corrections for every box; classification gives one score per class for the whole picture.»
+:::end
+
+:::deep «Doğrusal model, ağaç, sinir ağı: sınırın şekli¦Linear model, tree, neural network: the shape of the border»
+«Her pencereyi iki sayıya indirelim: **salınım** (ne kadar sallanıyor) ve **sıçrama** (art arda iki okuma ortalama ne kadar farklı). Her nokta bir penceredir. Model, bu düzleme sınır çizen makinedir; türleri, çizebildikleri sınırla ayrılır.¦Let us reduce every window to two numbers: **swing** (how far it shakes) and **jump** (how different two readings in a row are on average). Every dot is a window. A model is a machine that draws borders on this plane; the kinds differ in the borders they can draw.»
+
+:::svg
+<svg viewBox="0 0 760 320"><text x="207" y="18" text-anchor="middle" fill="var(--ink)" font-size="15" font-weight="600">«doğrusal: 9 sayı¦linear: 9 numbers»</text><text x="207" y="37" text-anchor="middle" fill="var(--dim)" font-size="13">«eğik düz sınırlar¦slanted straight borders»</text><rect x="286.6" y="124.2" width="6" height="6" rx="0" fill="var(--accent)"/><rect x="239.8" y="140.2" width="6" height="6" rx="0" fill="var(--accent)"/><rect x="165.8" y="211.4" width="6" height="6" rx="0" fill="var(--accent)"/><path d="M156.6 128.5l6 6m0 -6l-6 6" fill="none" stroke="var(--bad)" stroke-width="2"/><rect x="118.4" y="220.5" width="6" height="6" rx="0" fill="var(--accent)"/><circle cx="103.6" cy="225.1" r="3.2" fill="var(--side)" stroke="var(--good)" stroke-width="1.6"/><path d="M110.7 190l6 6m0 -6l-6 6" fill="none" stroke="var(--bad)" stroke-width="2"/><path d="M101.5 208.7l6 6m0 -6l-6 6" fill="none" stroke="var(--bad)" stroke-width="2"/><rect x="219.5" y="162.7" width="6" height="6" rx="0" fill="var(--accent)"/><circle cx="80.8" cy="243.8" r="3.2" fill="var(--side)" stroke="var(--good)" stroke-width="1.6"/><rect x="215.6" y="167" width="6" height="6" rx="0" fill="var(--accent)"/><rect x="169.2" y="196.9" width="6" height="6" rx="0" fill="var(--accent)"/><path d="M110.7 202.3l6 6m0 -6l-6 6" fill="none" stroke="var(--bad)" stroke-width="2"/><rect x="201.1" y="186.8" width="6" height="6" rx="0" fill="var(--accent)"/><path d="M101 208.2l6 6m0 -6l-6 6" fill="none" stroke="var(--bad)" stroke-width="2"/><rect x="196.3" y="190" width="6" height="6" rx="0" fill="var(--accent)"/><path d="M120.9 188.4l6 6m0 -6l-6 6" fill="none" stroke="var(--bad)" stroke-width="2"/><rect x="160.5" y="205.5" width="6" height="6" rx="0" fill="var(--accent)"/><rect x="144.6" y="211.9" width="6" height="6" rx="0" fill="var(--accent)"/><circle cx="99.7" cy="229.4" r="3.2" fill="var(--side)" stroke="var(--good)" stroke-width="1.6"/><path d="M112.7 206.6l6 6m0 -6l-6 6" fill="none" stroke="var(--bad)" stroke-width="2"/><rect x="159.5" y="186.8" width="6" height="6" rx="0" fill="var(--accent)"/><rect x="178.4" y="192.7" width="6" height="6" rx="0" fill="var(--accent)"/><rect x="214.2" y="170.7" width="6" height="6" rx="0" fill="var(--accent)"/><path d="M117.5 186.8l6 6m0 -6l-6 6" fill="none" stroke="var(--bad)" stroke-width="2"/><path d="M176 127.9l6 6m0 -6l-6 6" fill="none" stroke="var(--bad)" stroke-width="2"/><circle cx="98.2" cy="229.9" r="3.2" fill="var(--side)" stroke="var(--good)" stroke-width="1.6"/><rect x="173.6" y="188.9" width="6" height="6" rx="0" fill="var(--accent)"/><rect x="154.2" y="206.6" width="6" height="6" rx="0" fill="var(--accent)"/><rect x="345.1" y="73.9" width="6" height="6" rx="0" fill="var(--accent)"/><circle cx="94.9" cy="226.7" r="3.2" fill="var(--side)" stroke="var(--good)" stroke-width="1.6"/><path d="M118 195.9l6 6m0 -6l-6 6" fill="none" stroke="var(--bad)" stroke-width="2"/><path d="M159.1 123.1l6 6m0 -6l-6 6" fill="none" stroke="var(--bad)" stroke-width="2"/><path d="M134.9 162.2l6 6m0 -6l-6 6" fill="none" stroke="var(--bad)" stroke-width="2"/><path d="M178.9 114.5l6 6m0 -6l-6 6" fill="none" stroke="var(--bad)" stroke-width="2"/><path d="M146 169.1l6 6m0 -6l-6 6" fill="none" stroke="var(--bad)" stroke-width="2"/><circle cx="121" cy="214.4" r="3.2" fill="var(--side)" stroke="var(--good)" stroke-width="1.6"/><rect x="219" y="168.1" width="6" height="6" rx="0" fill="var(--accent)"/><path d="M119.9 177.7l6 6m0 -6l-6 6" fill="none" stroke="var(--bad)" stroke-width="2"/><rect x="256.2" y="134.9" width="6" height="6" rx="0" fill="var(--accent)"/><circle cx="174.6" cy="172.1" r="3.2" fill="var(--side)" stroke="var(--good)" stroke-width="1.6"/><rect x="201.1" y="181.4" width="6" height="6" rx="0" fill="var(--accent)"/><circle cx="143.7" cy="193.5" r="3.2" fill="var(--side)" stroke="var(--good)" stroke-width="1.6"/><circle cx="95.8" cy="225.1" r="3.2" fill="var(--side)" stroke="var(--good)" stroke-width="1.6"/><circle cx="81.8" cy="238.5" r="3.2" fill="var(--side)" stroke="var(--good)" stroke-width="1.6"/><rect x="148.9" y="211.9" width="6" height="6" rx="0" fill="var(--accent)"/><circle cx="116.1" cy="217.6" r="3.2" fill="var(--side)" stroke="var(--good)" stroke-width="1.6"/><circle cx="103.1" cy="224" r="3.2" fill="var(--side)" stroke="var(--good)" stroke-width="1.6"/><circle cx="88.6" cy="238.5" r="3.2" fill="var(--side)" stroke="var(--good)" stroke-width="1.6"/><path d="M115.1 199.1l6 6m0 -6l-6 6" fill="none" stroke="var(--bad)" stroke-width="2"/><circle cx="88.1" cy="236.3" r="3.2" fill="var(--side)" stroke="var(--good)" stroke-width="1.6"/><path d="M126.2 177.7l6 6m0 -6l-6 6" fill="none" stroke="var(--bad)" stroke-width="2"/><path d="M98.2 206.6l6 6m0 -6l-6 6" fill="none" stroke="var(--bad)" stroke-width="2"/><path d="M105.4 206.6l6 6m0 -6l-6 6" fill="none" stroke="var(--bad)" stroke-width="2"/><circle cx="83.3" cy="240.1" r="3.2" fill="var(--side)" stroke="var(--good)" stroke-width="1.6"/><rect x="270.7" y="127.4" width="6" height="6" rx="0" fill="var(--accent)"/><path d="M205.9 84.6l6 6m0 -6l-6 6" fill="none" stroke="var(--bad)" stroke-width="2"/><circle cx="81.8" cy="241.7" r="3.2" fill="var(--side)" stroke="var(--good)" stroke-width="1.6"/><path d="M124.2 183.6l6 6m0 -6l-6 6" fill="none" stroke="var(--bad)" stroke-width="2"/><path d="M171.1 160.6l6 6m0 -6l-6 6" fill="none" stroke="var(--bad)" stroke-width="2"/><circle cx="102.6" cy="226.7" r="3.2" fill="var(--side)" stroke="var(--good)" stroke-width="1.6"/><path d="M196.8 88.9l6 6m0 -6l-6 6" fill="none" stroke="var(--bad)" stroke-width="2"/><path d="M133.9 173.4l6 6m0 -6l-6 6" fill="none" stroke="var(--bad)" stroke-width="2"/><path d="M151.3 157.9l6 6m0 -6l-6 6" fill="none" stroke="var(--bad)" stroke-width="2"/><rect x="114.6" y="225.8" width="6" height="6" rx="0" fill="var(--accent)"/><path d="M183.2 138.1l6 6m0 -6l-6 6" fill="none" stroke="var(--bad)" stroke-width="2"/><path d="M157.1 166.4l6 6m0 -6l-6 6" fill="none" stroke="var(--bad)" stroke-width="2"/><rect x="305" y="96.4" width="6" height="6" rx="0" fill="var(--accent)"/><circle cx="134" cy="197.8" r="3.2" fill="var(--side)" stroke="var(--good)" stroke-width="1.6"/><path d="M163.4 118.8l6 6m0 -6l-6 6" fill="none" stroke="var(--bad)" stroke-width="2"/><rect x="219.5" y="171.8" width="6" height="6" rx="0" fill="var(--accent)"/><circle cx="162.5" cy="181.8" r="3.2" fill="var(--side)" stroke="var(--good)" stroke-width="1.6"/><path d="M209.8 46.1l6 6m0 -6l-6 6" fill="none" stroke="var(--bad)" stroke-width="2"/><rect x="188.1" y="176.6" width="6" height="6" rx="0" fill="var(--accent)"/><rect x="182.7" y="182.5" width="6" height="6" rx="0" fill="var(--accent)"/><circle cx="103.1" cy="224.6" r="3.2" fill="var(--side)" stroke="var(--good)" stroke-width="1.6"/><circle cx="142.7" cy="197.3" r="3.2" fill="var(--side)" stroke="var(--good)" stroke-width="1.6"/><circle cx="96.3" cy="232.6" r="3.2" fill="var(--side)" stroke="var(--good)" stroke-width="1.6"/><rect x="190.5" y="175.5" width="6" height="6" rx="0" fill="var(--accent)"/><rect x="199.2" y="163.2" width="6" height="6" rx="0" fill="var(--accent)"/><path d="M101 216.7l6 6m0 -6l-6 6" fill="none" stroke="var(--bad)" stroke-width="2"/><path d="M105.9 197.5l6 6m0 -6l-6 6" fill="none" stroke="var(--bad)" stroke-width="2"/><circle cx="86.7" cy="233.6" r="3.2" fill="var(--side)" stroke="var(--good)" stroke-width="1.6"/><circle cx="114.2" cy="218.7" r="3.2" fill="var(--side)" stroke="var(--good)" stroke-width="1.6"/><rect x="137.3" y="211.4" width="6" height="6" rx="0" fill="var(--accent)"/><circle cx="92" cy="233.1" r="3.2" fill="var(--side)" stroke="var(--good)" stroke-width="1.6"/><path d="M165.8 156.3l6 6m0 -6l-6 6" fill="none" stroke="var(--bad)" stroke-width="2"/><circle cx="93.9" cy="233.6" r="3.2" fill="var(--side)" stroke="var(--good)" stroke-width="1.6"/><path d="M158.1 115.6l6 6m0 -6l-6 6" fill="none" stroke="var(--bad)" stroke-width="2"/><path d="M195.8 103.3l6 6m0 -6l-6 6" fill="none" stroke="var(--bad)" stroke-width="2"/><rect x="139.2" y="209.8" width="6" height="6" rx="0" fill="var(--accent)"/><path d="M96.2 213l6 6m0 -6l-6 6" fill="none" stroke="var(--bad)" stroke-width="2"/><rect x="210.8" y="163.8" width="6" height="6" rx="0" fill="var(--accent)"/><circle cx="90.5" cy="228.8" r="3.2" fill="var(--side)" stroke="var(--good)" stroke-width="1.6"/><circle cx="176.6" cy="168.9" r="3.2" fill="var(--side)" stroke="var(--good)" stroke-width="1.6"/><rect x="328.2" y="98" width="6" height="6" rx="0" fill="var(--accent)"/><path d="M133.4 167.5l6 6m0 -6l-6 6" fill="none" stroke="var(--bad)" stroke-width="2"/><path d="M177.9 103.3l6 6m0 -6l-6 6" fill="none" stroke="var(--bad)" stroke-width="2"/><path d="M181.3 91l6 6m0 -6l-6 6" fill="none" stroke="var(--bad)" stroke-width="2"/><rect x="178.4" y="191.6" width="6" height="6" rx="0" fill="var(--accent)"/><circle cx="124.8" cy="206.4" r="3.2" fill="var(--side)" stroke="var(--good)" stroke-width="1.6"/><circle cx="121" cy="209" r="3.2" fill="var(--side)" stroke="var(--good)" stroke-width="1.6"/><circle cx="154.8" cy="188.7" r="3.2" fill="var(--side)" stroke="var(--good)" stroke-width="1.6"/><rect x="249" y="159" width="6" height="6" rx="0" fill="var(--accent)"/><rect x="181.3" y="180.4" width="6" height="6" rx="0" fill="var(--accent)"/><path d="M114.6 182l6 6m0 -6l-6 6" fill="none" stroke="var(--bad)" stroke-width="2"/><path d="M131 180.9l6 6m0 -6l-6 6" fill="none" stroke="var(--bad)" stroke-width="2"/><path d="M207.9 85.1l6 6m0 -6l-6 6" fill="none" stroke="var(--bad)" stroke-width="2"/><path d="M113.1 196.4l6 6m0 -6l-6 6" fill="none" stroke="var(--bad)" stroke-width="2"/><rect x="283.3" y="102.8" width="6" height="6" rx="0" fill="var(--accent)"/><rect x="139.2" y="203.4" width="6" height="6" rx="0" fill="var(--accent)"/><circle cx="97.8" cy="230.4" r="3.2" fill="var(--side)" stroke="var(--good)" stroke-width="1.6"/><circle cx="116.6" cy="212.8" r="3.2" fill="var(--side)" stroke="var(--good)" stroke-width="1.6"/><circle cx="106" cy="226.2" r="3.2" fill="var(--side)" stroke="var(--good)" stroke-width="1.6"/><circle cx="140.3" cy="192.4" r="3.2" fill="var(--side)" stroke="var(--good)" stroke-width="1.6"/><path d="M183.2 87.8l6 6m0 -6l-6 6" fill="none" stroke="var(--bad)" stroke-width="2"/><path d="M109.3 203.9l6 6m0 -6l-6 6" fill="none" stroke="var(--bad)" stroke-width="2"/><circle cx="116.6" cy="213.8" r="3.2" fill="var(--side)" stroke="var(--good)" stroke-width="1.6"/><circle cx="117.1" cy="212.8" r="3.2" fill="var(--side)" stroke="var(--good)" stroke-width="1.6"/><rect x="173.1" y="183" width="6" height="6" rx="0" fill="var(--accent)"/><circle cx="150" cy="186.6" r="3.2" fill="var(--side)" stroke="var(--good)" stroke-width="1.6"/><path d="M147.4 137l6 6m0 -6l-6 6" fill="none" stroke="var(--bad)" stroke-width="2"/><rect x="218.5" y="172.3" width="6" height="6" rx="0" fill="var(--accent)"/><circle cx="179.4" cy="172.7" r="3.2" fill="var(--side)" stroke="var(--good)" stroke-width="1.6"/><circle cx="129.7" cy="204.8" r="3.2" fill="var(--side)" stroke="var(--good)" stroke-width="1.6"/><circle cx="142.7" cy="193.5" r="3.2" fill="var(--side)" stroke="var(--good)" stroke-width="1.6"/><circle cx="84.2" cy="236.9" r="3.2" fill="var(--side)" stroke="var(--good)" stroke-width="1.6"/><rect x="104.9" y="226.9" width="6" height="6" rx="0" fill="var(--accent)"/><rect x="146" y="215.7" width="6" height="6" rx="0" fill="var(--accent)"/><circle cx="198.3" cy="159.8" r="3.2" fill="var(--side)" stroke="var(--good)" stroke-width="1.6"/><circle cx="174.6" cy="171.1" r="3.2" fill="var(--side)" stroke="var(--good)" stroke-width="1.6"/><rect x="189.5" y="191.6" width="6" height="6" rx="0" fill="var(--accent)"/><circle cx="113.2" cy="222.9" r="3.2" fill="var(--side)" stroke="var(--good)" stroke-width="1.6"/><rect x="147.9" y="208.2" width="6" height="6" rx="0" fill="var(--accent)"/><rect x="191" y="186.8" width="6" height="6" rx="0" fill="var(--accent)"/><path d="M78.8 262.3L213.4 141.9" fill="none" stroke="var(--ink)" stroke-width="2.5"/><path d="M61.8 239.2L212.4 141.2" fill="none" stroke="var(--ink)" stroke-width="2.5"/><path d="M214.6 140L333.6 49.1" fill="none" stroke="var(--ink)" stroke-width="2.5"/><path d="M62 48L62 262L352 262" fill="none" stroke="var(--dim)" stroke-width="1.5"/><text x="352" y="280" text-anchor="end" fill="var(--dim)" font-size="13">«salınım (mg) →¦swing (mg) →»</text><text x="56" y="52" text-anchor="end" fill="var(--dim)" font-size="12">400</text><text x="56" y="266" text-anchor="end" fill="var(--dim)" font-size="12">0</text><text x="579" y="18" text-anchor="middle" fill="var(--ink)" font-size="15" font-weight="600">«ağaç: arka arkaya sorular¦tree: one question after another»</text><text x="579" y="37" text-anchor="middle" fill="var(--dim)" font-size="13">«hep yatay ya da dikey¦only level or upright»</text><rect x="658.6" y="124.2" width="6" height="6" rx="0" fill="var(--accent)"/><rect x="611.8" y="140.2" width="6" height="6" rx="0" fill="var(--accent)"/><rect x="537.8" y="211.4" width="6" height="6" rx="0" fill="var(--accent)"/><path d="M528.6 128.5l6 6m0 -6l-6 6" fill="none" stroke="var(--bad)" stroke-width="2"/><rect x="490.4" y="220.5" width="6" height="6" rx="0" fill="var(--accent)"/><circle cx="475.6" cy="225.1" r="3.2" fill="var(--side)" stroke="var(--good)" stroke-width="1.6"/><path d="M482.7 190l6 6m0 -6l-6 6" fill="none" stroke="var(--bad)" stroke-width="2"/><path d="M473.5 208.7l6 6m0 -6l-6 6" fill="none" stroke="var(--bad)" stroke-width="2"/><rect x="591.5" y="162.7" width="6" height="6" rx="0" fill="var(--accent)"/><circle cx="452.9" cy="243.8" r="3.2" fill="var(--side)" stroke="var(--good)" stroke-width="1.6"/><rect x="587.6" y="167" width="6" height="6" rx="0" fill="var(--accent)"/><rect x="541.2" y="196.9" width="6" height="6" rx="0" fill="var(--accent)"/><path d="M482.7 202.3l6 6m0 -6l-6 6" fill="none" stroke="var(--bad)" stroke-width="2"/><rect x="573.1" y="186.8" width="6" height="6" rx="0" fill="var(--accent)"/><path d="M473.1 208.2l6 6m0 -6l-6 6" fill="none" stroke="var(--bad)" stroke-width="2"/><rect x="568.3" y="190" width="6" height="6" rx="0" fill="var(--accent)"/><path d="M492.9 188.4l6 6m0 -6l-6 6" fill="none" stroke="var(--bad)" stroke-width="2"/><rect x="532.5" y="205.5" width="6" height="6" rx="0" fill="var(--accent)"/><rect x="516.5" y="211.9" width="6" height="6" rx="0" fill="var(--accent)"/><circle cx="471.7" cy="229.4" r="3.2" fill="var(--side)" stroke="var(--good)" stroke-width="1.6"/><path d="M484.6 206.6l6 6m0 -6l-6 6" fill="none" stroke="var(--bad)" stroke-width="2"/><rect x="531.5" y="186.8" width="6" height="6" rx="0" fill="var(--accent)"/><rect x="550.4" y="192.7" width="6" height="6" rx="0" fill="var(--accent)"/><rect x="586.1" y="170.7" width="6" height="6" rx="0" fill="var(--accent)"/><path d="M489.5 186.8l6 6m0 -6l-6 6" fill="none" stroke="var(--bad)" stroke-width="2"/><path d="M548 127.9l6 6m0 -6l-6 6" fill="none" stroke="var(--bad)" stroke-width="2"/><circle cx="470.2" cy="229.9" r="3.2" fill="var(--side)" stroke="var(--good)" stroke-width="1.6"/><rect x="545.5" y="188.9" width="6" height="6" rx="0" fill="var(--accent)"/><rect x="526.2" y="206.6" width="6" height="6" rx="0" fill="var(--accent)"/><rect x="717.1" y="73.9" width="6" height="6" rx="0" fill="var(--accent)"/><circle cx="466.9" cy="226.7" r="3.2" fill="var(--side)" stroke="var(--good)" stroke-width="1.6"/><path d="M490 195.9l6 6m0 -6l-6 6" fill="none" stroke="var(--bad)" stroke-width="2"/><path d="M531 123.1l6 6m0 -6l-6 6" fill="none" stroke="var(--bad)" stroke-width="2"/><path d="M506.9 162.2l6 6m0 -6l-6 6" fill="none" stroke="var(--bad)" stroke-width="2"/><path d="M550.9 114.5l6 6m0 -6l-6 6" fill="none" stroke="var(--bad)" stroke-width="2"/><path d="M518 169.1l6 6m0 -6l-6 6" fill="none" stroke="var(--bad)" stroke-width="2"/><circle cx="493" cy="214.4" r="3.2" fill="var(--side)" stroke="var(--good)" stroke-width="1.6"/><rect x="591" y="168.1" width="6" height="6" rx="0" fill="var(--accent)"/><path d="M491.9 177.7l6 6m0 -6l-6 6" fill="none" stroke="var(--bad)" stroke-width="2"/><rect x="628.2" y="134.9" width="6" height="6" rx="0" fill="var(--accent)"/><circle cx="546.6" cy="172.1" r="3.2" fill="var(--side)" stroke="var(--good)" stroke-width="1.6"/><rect x="573.1" y="181.4" width="6" height="6" rx="0" fill="var(--accent)"/><circle cx="515.7" cy="193.5" r="3.2" fill="var(--side)" stroke="var(--good)" stroke-width="1.6"/><circle cx="467.8" cy="225.1" r="3.2" fill="var(--side)" stroke="var(--good)" stroke-width="1.6"/><circle cx="453.8" cy="238.5" r="3.2" fill="var(--side)" stroke="var(--good)" stroke-width="1.6"/><rect x="520.9" y="211.9" width="6" height="6" rx="0" fill="var(--accent)"/><circle cx="488.1" cy="217.6" r="3.2" fill="var(--side)" stroke="var(--good)" stroke-width="1.6"/><circle cx="475.1" cy="224" r="3.2" fill="var(--side)" stroke="var(--good)" stroke-width="1.6"/><circle cx="460.6" cy="238.5" r="3.2" fill="var(--side)" stroke="var(--good)" stroke-width="1.6"/><path d="M487.1 199.1l6 6m0 -6l-6 6" fill="none" stroke="var(--bad)" stroke-width="2"/><circle cx="460.1" cy="236.3" r="3.2" fill="var(--side)" stroke="var(--good)" stroke-width="1.6"/><path d="M498.2 177.7l6 6m0 -6l-6 6" fill="none" stroke="var(--bad)" stroke-width="2"/><path d="M470.1 206.6l6 6m0 -6l-6 6" fill="none" stroke="var(--bad)" stroke-width="2"/><path d="M477.4 206.6l6 6m0 -6l-6 6" fill="none" stroke="var(--bad)" stroke-width="2"/><circle cx="455.3" cy="240.1" r="3.2" fill="var(--side)" stroke="var(--good)" stroke-width="1.6"/><rect x="642.7" y="127.4" width="6" height="6" rx="0" fill="var(--accent)"/><path d="M577.9 84.6l6 6m0 -6l-6 6" fill="none" stroke="var(--bad)" stroke-width="2"/><circle cx="453.8" cy="241.7" r="3.2" fill="var(--side)" stroke="var(--good)" stroke-width="1.6"/><path d="M496.2 183.6l6 6m0 -6l-6 6" fill="none" stroke="var(--bad)" stroke-width="2"/><path d="M543.1 160.6l6 6m0 -6l-6 6" fill="none" stroke="var(--bad)" stroke-width="2"/><circle cx="474.6" cy="226.7" r="3.2" fill="var(--side)" stroke="var(--good)" stroke-width="1.6"/><path d="M568.8 88.9l6 6m0 -6l-6 6" fill="none" stroke="var(--bad)" stroke-width="2"/><path d="M505.9 173.4l6 6m0 -6l-6 6" fill="none" stroke="var(--bad)" stroke-width="2"/><path d="M523.3 157.9l6 6m0 -6l-6 6" fill="none" stroke="var(--bad)" stroke-width="2"/><rect x="486.6" y="225.8" width="6" height="6" rx="0" fill="var(--accent)"/><path d="M555.2 138.1l6 6m0 -6l-6 6" fill="none" stroke="var(--bad)" stroke-width="2"/><path d="M529.1 166.4l6 6m0 -6l-6 6" fill="none" stroke="var(--bad)" stroke-width="2"/><rect x="677" y="96.4" width="6" height="6" rx="0" fill="var(--accent)"/><circle cx="506" cy="197.8" r="3.2" fill="var(--side)" stroke="var(--good)" stroke-width="1.6"/><path d="M535.4 118.8l6 6m0 -6l-6 6" fill="none" stroke="var(--bad)" stroke-width="2"/><rect x="591.5" y="171.8" width="6" height="6" rx="0" fill="var(--accent)"/><circle cx="534.5" cy="181.8" r="3.2" fill="var(--side)" stroke="var(--good)" stroke-width="1.6"/><path d="M581.8 46.1l6 6m0 -6l-6 6" fill="none" stroke="var(--bad)" stroke-width="2"/><rect x="560" y="176.6" width="6" height="6" rx="0" fill="var(--accent)"/><rect x="554.7" y="182.5" width="6" height="6" rx="0" fill="var(--accent)"/><circle cx="475.1" cy="224.6" r="3.2" fill="var(--side)" stroke="var(--good)" stroke-width="1.6"/><circle cx="514.7" cy="197.3" r="3.2" fill="var(--side)" stroke="var(--good)" stroke-width="1.6"/><circle cx="468.3" cy="232.6" r="3.2" fill="var(--side)" stroke="var(--good)" stroke-width="1.6"/><rect x="562.5" y="175.5" width="6" height="6" rx="0" fill="var(--accent)"/><rect x="571.2" y="163.2" width="6" height="6" rx="0" fill="var(--accent)"/><path d="M473.1 216.7l6 6m0 -6l-6 6" fill="none" stroke="var(--bad)" stroke-width="2"/><path d="M477.9 197.5l6 6m0 -6l-6 6" fill="none" stroke="var(--bad)" stroke-width="2"/><circle cx="458.6" cy="233.6" r="3.2" fill="var(--side)" stroke="var(--good)" stroke-width="1.6"/><circle cx="486.2" cy="218.7" r="3.2" fill="var(--side)" stroke="var(--good)" stroke-width="1.6"/><rect x="509.3" y="211.4" width="6" height="6" rx="0" fill="var(--accent)"/><circle cx="464" cy="233.1" r="3.2" fill="var(--side)" stroke="var(--good)" stroke-width="1.6"/><path d="M537.8 156.3l6 6m0 -6l-6 6" fill="none" stroke="var(--bad)" stroke-width="2"/><circle cx="465.9" cy="233.6" r="3.2" fill="var(--side)" stroke="var(--good)" stroke-width="1.6"/><path d="M530.1 115.6l6 6m0 -6l-6 6" fill="none" stroke="var(--bad)" stroke-width="2"/><path d="M567.8 103.3l6 6m0 -6l-6 6" fill="none" stroke="var(--bad)" stroke-width="2"/><rect x="511.2" y="209.8" width="6" height="6" rx="0" fill="var(--accent)"/><path d="M468.2 213l6 6m0 -6l-6 6" fill="none" stroke="var(--bad)" stroke-width="2"/><rect x="582.8" y="163.8" width="6" height="6" rx="0" fill="var(--accent)"/><circle cx="462.5" cy="228.8" r="3.2" fill="var(--side)" stroke="var(--good)" stroke-width="1.6"/><circle cx="548.5" cy="168.9" r="3.2" fill="var(--side)" stroke="var(--good)" stroke-width="1.6"/><rect x="700.2" y="98" width="6" height="6" rx="0" fill="var(--accent)"/><path d="M505.4 167.5l6 6m0 -6l-6 6" fill="none" stroke="var(--bad)" stroke-width="2"/><path d="M549.9 103.3l6 6m0 -6l-6 6" fill="none" stroke="var(--bad)" stroke-width="2"/><path d="M553.3 91l6 6m0 -6l-6 6" fill="none" stroke="var(--bad)" stroke-width="2"/><rect x="550.4" y="191.6" width="6" height="6" rx="0" fill="var(--accent)"/><circle cx="496.8" cy="206.4" r="3.2" fill="var(--side)" stroke="var(--good)" stroke-width="1.6"/><circle cx="493" cy="209" r="3.2" fill="var(--side)" stroke="var(--good)" stroke-width="1.6"/><circle cx="526.8" cy="188.7" r="3.2" fill="var(--side)" stroke="var(--good)" stroke-width="1.6"/><rect x="621" y="159" width="6" height="6" rx="0" fill="var(--accent)"/><rect x="553.3" y="180.4" width="6" height="6" rx="0" fill="var(--accent)"/><path d="M486.6 182l6 6m0 -6l-6 6" fill="none" stroke="var(--bad)" stroke-width="2"/><path d="M503 180.9l6 6m0 -6l-6 6" fill="none" stroke="var(--bad)" stroke-width="2"/><path d="M579.9 85.1l6 6m0 -6l-6 6" fill="none" stroke="var(--bad)" stroke-width="2"/><path d="M485.1 196.4l6 6m0 -6l-6 6" fill="none" stroke="var(--bad)" stroke-width="2"/><rect x="655.3" y="102.8" width="6" height="6" rx="0" fill="var(--accent)"/><rect x="511.2" y="203.4" width="6" height="6" rx="0" fill="var(--accent)"/><circle cx="469.8" cy="230.4" r="3.2" fill="var(--side)" stroke="var(--good)" stroke-width="1.6"/><circle cx="488.6" cy="212.8" r="3.2" fill="var(--side)" stroke="var(--good)" stroke-width="1.6"/><circle cx="478" cy="226.2" r="3.2" fill="var(--side)" stroke="var(--good)" stroke-width="1.6"/><circle cx="512.3" cy="192.4" r="3.2" fill="var(--side)" stroke="var(--good)" stroke-width="1.6"/><path d="M555.2 87.8l6 6m0 -6l-6 6" fill="none" stroke="var(--bad)" stroke-width="2"/><path d="M481.3 203.9l6 6m0 -6l-6 6" fill="none" stroke="var(--bad)" stroke-width="2"/><circle cx="488.6" cy="213.8" r="3.2" fill="var(--side)" stroke="var(--good)" stroke-width="1.6"/><circle cx="489.1" cy="212.8" r="3.2" fill="var(--side)" stroke="var(--good)" stroke-width="1.6"/><rect x="545.1" y="183" width="6" height="6" rx="0" fill="var(--accent)"/><circle cx="522" cy="186.6" r="3.2" fill="var(--side)" stroke="var(--good)" stroke-width="1.6"/><path d="M519.5 137l6 6m0 -6l-6 6" fill="none" stroke="var(--bad)" stroke-width="2"/><rect x="590.5" y="172.3" width="6" height="6" rx="0" fill="var(--accent)"/><circle cx="551.5" cy="172.7" r="3.2" fill="var(--side)" stroke="var(--good)" stroke-width="1.6"/><circle cx="501.7" cy="204.8" r="3.2" fill="var(--side)" stroke="var(--good)" stroke-width="1.6"/><circle cx="514.7" cy="193.5" r="3.2" fill="var(--side)" stroke="var(--good)" stroke-width="1.6"/><circle cx="456.2" cy="236.9" r="3.2" fill="var(--side)" stroke="var(--good)" stroke-width="1.6"/><rect x="476.9" y="226.9" width="6" height="6" rx="0" fill="var(--accent)"/><rect x="518" y="215.7" width="6" height="6" rx="0" fill="var(--accent)"/><circle cx="570.3" cy="159.8" r="3.2" fill="var(--side)" stroke="var(--good)" stroke-width="1.6"/><circle cx="546.6" cy="171.1" r="3.2" fill="var(--side)" stroke="var(--good)" stroke-width="1.6"/><rect x="561.5" y="191.6" width="6" height="6" rx="0" fill="var(--accent)"/><circle cx="485.2" cy="222.9" r="3.2" fill="var(--side)" stroke="var(--good)" stroke-width="1.6"/><rect x="519.9" y="208.2" width="6" height="6" rx="0" fill="var(--accent)"/><rect x="563" y="186.8" width="6" height="6" rx="0" fill="var(--accent)"/><path d="M434 209.5L491 209.5" fill="none" stroke="var(--ink)" stroke-width="2.5"/><path d="M494 176.5L587 176.5" fill="none" stroke="var(--ink)" stroke-width="2.5"/><path d="M492.5 208L492.5 178" fill="none" stroke="var(--ink)" stroke-width="2.5"/><path d="M534.5 262L534.5 178" fill="none" stroke="var(--ink)" stroke-width="2.5"/><path d="M588.5 175L588.5 49" fill="none" stroke="var(--ink)" stroke-width="2.5"/><path d="M434 48L434 262L724 262" fill="none" stroke="var(--dim)" stroke-width="1.5"/><text x="724" y="280" text-anchor="end" fill="var(--dim)" font-size="13">«salınım (mg) →¦swing (mg) →»</text><text x="428" y="52" text-anchor="end" fill="var(--dim)" font-size="12">400</text><text x="428" y="266" text-anchor="end" fill="var(--dim)" font-size="12">0</text><text x="20" y="160" text-anchor="middle" fill="var(--dim)" font-size="13" transform="rotate(-90 20 160)">«sıçrama (mg) →¦jump (mg) →»</text><circle cx="210" cy="301" r="4" fill="var(--side)" stroke="var(--good)" stroke-width="1.8"/><text x="222" y="306" fill="var(--ink)" font-size="14">«sağlam¦good»</text><rect x="326" y="297" width="8" height="8" rx="0" fill="var(--accent)"/><text x="342" y="306" fill="var(--ink)" font-size="14">«sakızlı¦gum»</text><path d="M446 297l8 8m0 -8l-8 8" fill="none" stroke="var(--bad)" stroke-width="2.5"/><text x="462" y="306" fill="var(--ink)" font-size="14">«sürtüyor¦rubbing»</text></svg>
+:::
+
+- «**Doğrusal model** ölçümlerin ağırlıklı toplamını alır; sınırları düzdür ama eğik olabilir. Burada sınıflar eğik şeritler hâlinde durduğu için iyi oturur (yeni vantilatörlerde %92, ağaç %69).¦A **linear model** takes a weighted sum of the readings; its borders are straight but may be slanted. It fits well here because the classes lie in slanted bands (92% on new fans, the tree 69%).»
+- «**Karar ağacı** art arda “şu ölçüm bundan küçük mü?” diye sorar. Kartta birkaç `if`'tir: çarpma yok, hızlı, okunabilir. Eğik bir sınırı ancak merdiven basamaklarıyla taklit eder. Birçok ağacın oylaması (rastgele orman) basamakları inceltir, belleği büyütür.¦A **decision tree** asks “is this reading smaller than that?” again and again. On the board it is a few `if`s: no multiplication, fast, readable. A slanted border it can only imitate with stairs. The vote of many trees (a random forest) makes the stairs finer and the memory larger.»
+- «**Sinir ağı** [birkaç doğruyu büküp birleştirir](lesson:07-10-machine-learning); eğri sınırlara da yaklaşabilir ama daha çok örnek ve bellek ister. Resim ve ses için, yan yana değerlere aynı küçük süzgeci uygulayan **evrişimli** ağlar kullanılır.¦A **neural network** [bends and joins several lines](lesson:07-10-machine-learning); it can approach curved borders too but wants more examples and memory. For pictures and sound, **convolutional** networks apply the same small filter to neighbouring values.»
+
+«Şimdi yarıştıralım; bu kez dört özet sayıyla. İlk makine **temel çizgidir**: hiçbir şeye bakmadan hep “sağlam” der. İkincisi, eğitim verisine bakıp elle yazdığımız iki `if`. Kalan üçü 24 vantilatörün 1440 penceresinden öğrendi. Sınama 16 **yeni** vantilatörle yapılıyor.¦Now let them race, this time with four summary numbers. The first machine is the **baseline**: it always says “good” without looking. The second is two `if`s we wrote by hand after looking at the training data. The other three have learnt from 1440 windows of 24 fans. The test uses 16 **new** fans.»
+
+:::run
+// «--- sanal vantilatör: bu bölümü okumadan geçebilirsin ---¦--- the virtual fan: you may skip this part ---»
+const int N = 64;                          // «bir pencere: 0,32 saniyede 64 ölçüm¦one window: 64 readings in 0.32 seconds»
+int x[N], f[4];                            // «ölçümler ve onların özeti¦the readings and their summary»
+unsigned dice;
+enum { GOOD, GUM, RUB };
+
+int noise(int most) {                      // -most ... +most
+  dice ^= dice << 7;  dice ^= dice >> 9;  dice ^= dice << 8;
+  return (int)(dice % (2 * most + 1)) - most;
+}
+void roll(unsigned start) { dice = start ? start : 1;  noise(1);  noise(1); }
+int wave(unsigned turn) {                  // «dalga: 65536 = bir tur¦a wave: 65536 = one turn»
+  int t = turn >> 8, y = (t & 127) * (128 - (t & 127)) / 32;
+  return t < 128 ? y : -y;
+}
+
+void record(int fan, int state, int number) {      // «x'i doldurur¦fills x»
+  roll(fan * 7919u + 1);
+  int gain = 100 + noise(40), tilt = noise(200), rest = 30 + noise(20), hiss = 50 + noise(30);
+  unsigned bell = 22000 + noise(7000);
+  roll(fan * 331u + state * 5003u + number * 97u + 7);
+  unsigned step = 6550 + noise(1600), turn = dice, ring = 0;
+  int gum = 55 + noise(30), knock = 75 + noise(50), hit = 0;
+  long swing = (long)(rest + (state == GUM ? gum : 0)) * (step / 32) * (step / 32) / 40000;
+  for (int n = 0; n < N; n++) {
+    unsigned before = turn;
+    turn += step;
+    if (state == RUB && turn < before) { hit = knock;  ring = 16384; }
+    else { hit -= hit / 4;  ring += bell; }
+    long v = swing * wave(turn) + rest / 2 * wave(3 * turn) + (long)hit * wave(ring);
+    x[n] = tilt + v / 32 * gain / 100 + noise(hiss);
+  }
+}
+
+void features() {                          // «64 sayıdan 4 sayı¦4 numbers out of 64»
+  long sum = 0, squares = 0, jumps = 0;
+  for (int n = 0; n < N; n++) sum += x[n];
+  int mean = sum / N;
+  f[1] = f[3] = 0;
+  for (int n = 0; n < N; n++) {
+    int d = x[n] - mean;
+    squares += (long)d * d;
+    f[1] = max(f[1], abs(d));
+    if (n) { jumps += abs(x[n] - x[n - 1]);  f[3] += (d >= 0) != (x[n - 1] - mean >= 0); }
+  }
+  f[0] = sqrt(squares / N);
+  f[2] = jumps / (N - 1);
+}
+
+// «--- beş makine, aynı soru ---¦--- five machines, the same question ---»
+const float L[3][5] = {                    // «doğrusal: 15 sayı¦linear: 15 numbers»
+  {-0.003731, -0.0218, 0.03475, 0.02187, 3.234},
+  {0.04194, 0.005355, -0.06708, -0.2414, 2.942},
+  {-0.03924, 0.01877, 0.02923, 0.2413, -6.586}};
+const float H[3][5] = {                    // «sinir ağı: 15 + 12 = 27 sayı¦neural network: 15 + 12 = 27 numbers»
+  {0.01694, -0.001367, -0.01061, -0.1083, 2.128},
+  {0.02102, 0.006403, -0.04419, -0.02422, 0.7547},
+  {-0.02383, 0.01257, 0.01827, -8.643e-05, -0.8055}};
+const float O[3][4] = {{0.5977, -3.132, -1.719, 3.162}, {1.238, 3.459, -1.672, -3.129}, {-1.88, -0.3431, 3.234, -1.314}};
+
+float sum(const float *w) { return w[0] * f[0] + w[1] * f[1] + w[2] * f[2] + w[3] * f[3] + w[4]; }
+int largest(const float *a) { int k = a[1] > a[0];  return a[2] > a[k] ? 2 : k; }
+
+int always() { return GOOD; }              // «hiç bakmaz¦does not even look»
+int byHand() { return f[2] * 10L > f[0] * 9L ? RUB : f[0] > 150 ? GUM : GOOD; }
+int tree()   { return f[3] < 20 ? (f[0] < 157 ? GOOD : GUM) : (f[1] < 160 ? GOOD : RUB); }
+int linear() { float z[3];  for (int k = 0; k < 3; k++) z[k] = sum(L[k]);  return largest(z); }
+int network() {
+  float h[3], z[3];
+  for (int i = 0; i < 3; i++) h[i] = max(sum(H[i]), 0.0f);
+  for (int k = 0; k < 3; k++) z[k] = O[k][0] * h[0] + O[k][1] * h[1] + O[k][2] * h[2] + O[k][3];
+  return largest(z);
+}
+
+int (*const MACHINE[])() = {always, byHand, tree, linear, network};
+const char *NAME[] = {"«hep saglam de  ¦always 'good'  »", "«elle yazilmis  ¦written by hand»", "«agac: 3 soru   ¦tree, 3 asks   »", "«dogrusal: 15   ¦linear: 15     »", "«sinir agi: 27  ¦network: 27    »"};
+int right[5];
+unsigned long time_[5];
+
+void setup() {
+  Serial.begin(9600);
+  Serial.println("«16 yeni vantilator, 240 pencere...¦16 new fans, 240 windows...»");
+  for (int fan = 33; fan <= 48; fan++) for (int state = GOOD; state <= RUB; state++) for (int number = 0; number < 5; number++) {
+    record(fan, state, number);
+    features();
+    for (int m = 0; m < 5; m++) {
+      unsigned long t = micros();
+      right[m] += MACHINE[m]() == state;
+      time_[m] += micros() - t;
+    }
+  }
+  for (int m = 0; m < 5; m++) {
+    Serial.print(NAME[m]);
+    Serial.print(right[m]);
+    Serial.print("/240  %");
+    Serial.print(right[m] / 2.4, 0);
+    Serial.print("   us ");
+    Serial.println(time_[m] / 240);
+  }
+}
+
+void loop() {}
+:::
+
+«Temel çizgi %33, elle yazılan kural %88, doğrusal model %96, sinir ağı %97. Bundan üç ders çıkar:¦The baseline gets 33%, the rule written by hand 88%, the linear model 96%, the neural network 97%. Three lessons follow:»
+
+1. «Asıl sıçrama 33'ten 88'e, yani bir insanın bakıp düşünmesiyle geldi. Önce onu yap; model ancak bunun **üstüne** ne eklediğiyle değerlidir.¦The biggest jump, from 33 to 88, came from a person looking and thinking. Do that first; a model is only worth what it adds **on top**.»
+2. «240 pencerede doğrusal model 230, ağ 233 bildi. İki modeli aynı sınamada karşılaştırırken yalnız [ayrıldıkları pencerelere](lesson:07-11-train-test) bak: burada 3 tane, üçünü de ağ bilmiş. Bu, üç yazı turada üç kez aynı yüzün gelmesi kadar olağandır (olasılığı 0,25); fark kanıtlanmış sayılmaz.¦In 240 windows the linear model got 230 right, the network 233. When you compare two models on the same test, look only at the [windows on which they differ](lesson:07-11-train-test): here there are 3, and the network got all of them right. That is as ordinary as the same side in all of three tosses of a coin (probability 0.25); the difference is not proven.»
+3. «960 pencerede 29 kez ayrılıyorlar ve 27'sini ağ biliyor; bu artık şans değildir. Başarıları %94,8 ve %97,4 (elle yazılan kural %85'e iner). Yani ağ biraz daha iyidir, ama 15 yerine 27 sayı ve 264 yerine 411 µs ister. Buna değip değmediğini işin belirler.¦On 960 windows they differ 29 times, and the network is right in 27 of them; that is no longer luck. They reach 94.8% and 97.4% (the rule written by hand falls to 85%). So the network is a little better, but it wants 27 numbers instead of 15 and 411 µs instead of 264. Whether that is worth it depends on the job.»
+:::end
+
+:::deep «Otokodlayıcı: yalnız sağlamı öğrenen makine¦The autoencoder: a machine that learns only the healthy state»
+«Arıza örneği bulmak zordur: seyrektir, pahalıdır, çeşidi bitmez. O zaman yalnız sağlam veriden öğreniriz. **Otokodlayıcı**, girdisini çıkışında aynen vermeye çalışan bir ağdır; ama ortasında **dar bir geçit** vardır. Dört sayı iki sayıdan geçmek zorundadır. Bu ancak dört sayı arasında bir düzen varsa olur, ağ da o düzeni öğrenir.¦Examples of faults are hard to get: they are rare, expensive and endless in kind. So we learn from healthy data only. An **autoencoder** is a network that tries to give back its input at its output, but has a **narrow gate** in the middle. Four numbers must pass through two. That only works if there is an order among the four, and this order is what the network learns.»
+
+:::svg
+<svg viewBox="0 0 760 262"><path d="M140 70L250 108" fill="none" stroke="var(--line)" stroke-width="1.5"/><path d="M250 108L360 70" fill="none" stroke="var(--line)" stroke-width="1.5"/><path d="M140 70L250 170" fill="none" stroke="var(--line)" stroke-width="1.5"/><path d="M250 170L360 70" fill="none" stroke="var(--line)" stroke-width="1.5"/><path d="M140 116L250 108" fill="none" stroke="var(--line)" stroke-width="1.5"/><path d="M250 108L360 116" fill="none" stroke="var(--line)" stroke-width="1.5"/><path d="M140 116L250 170" fill="none" stroke="var(--line)" stroke-width="1.5"/><path d="M250 170L360 116" fill="none" stroke="var(--line)" stroke-width="1.5"/><path d="M140 162L250 108" fill="none" stroke="var(--line)" stroke-width="1.5"/><path d="M250 108L360 162" fill="none" stroke="var(--line)" stroke-width="1.5"/><path d="M140 162L250 170" fill="none" stroke="var(--line)" stroke-width="1.5"/><path d="M250 170L360 162" fill="none" stroke="var(--line)" stroke-width="1.5"/><path d="M140 208L250 108" fill="none" stroke="var(--line)" stroke-width="1.5"/><path d="M250 108L360 208" fill="none" stroke="var(--line)" stroke-width="1.5"/><path d="M140 208L250 170" fill="none" stroke="var(--line)" stroke-width="1.5"/><path d="M250 170L360 208" fill="none" stroke="var(--line)" stroke-width="1.5"/><circle cx="140" cy="70" r="13" fill="var(--side)" stroke="var(--live)" stroke-width="2.5"/><text x="118" y="75" text-anchor="end" fill="var(--ink)" font-size="14">«salınım¦swing»</text><circle cx="360" cy="70" r="13" fill="var(--side)" stroke="var(--live)" stroke-width="2.5"/><circle cx="140" cy="116" r="13" fill="var(--side)" stroke="var(--live)" stroke-width="2.5"/><text x="118" y="121" text-anchor="end" fill="var(--ink)" font-size="14">«tepe¦peak»</text><circle cx="360" cy="116" r="13" fill="var(--side)" stroke="var(--live)" stroke-width="2.5"/><circle cx="140" cy="162" r="13" fill="var(--side)" stroke="var(--live)" stroke-width="2.5"/><text x="118" y="167" text-anchor="end" fill="var(--ink)" font-size="14">«sıçrama¦jump»</text><circle cx="360" cy="162" r="13" fill="var(--side)" stroke="var(--live)" stroke-width="2.5"/><circle cx="140" cy="208" r="13" fill="var(--side)" stroke="var(--live)" stroke-width="2.5"/><text x="118" y="213" text-anchor="end" fill="var(--ink)" font-size="14">«geçiş¦crossings»</text><circle cx="360" cy="208" r="13" fill="var(--side)" stroke="var(--live)" stroke-width="2.5"/><circle cx="250" cy="108" r="15" fill="var(--on)" stroke="var(--accent)" stroke-width="3"/><circle cx="250" cy="170" r="15" fill="var(--on)" stroke="var(--accent)" stroke-width="3"/><text x="140" y="42" text-anchor="middle" fill="var(--dim)" font-size="13">«4 sayı girer¦4 numbers in»</text><text x="250" y="72" text-anchor="middle" fill="var(--accent)" font-size="13" font-weight="600">«dar geçit: 2 sayı¦narrow gate: 2 numbers»</text><text x="360" y="42" text-anchor="middle" fill="var(--dim)" font-size="13">«4 sayı çıkar¦4 numbers out»</text><text x="250" y="246" text-anchor="middle" fill="var(--dim)" font-size="13">«görev: çıkan, girene benzesin¦the task: what comes out should equal what went in»</text><rect x="440" y="86" width="10" height="28" rx="1" fill="var(--live)"/><rect x="451" y="85.3" width="10" height="28.7" rx="1" fill="var(--accent)"/><rect x="466" y="70.6" width="10" height="43.4" rx="1" fill="var(--live)"/><rect x="477" y="71.3" width="10" height="42.7" rx="1" fill="var(--accent)"/><rect x="492" y="93" width="10" height="21" rx="1" fill="var(--live)"/><rect x="503" y="92.3" width="10" height="21.7" rx="1" fill="var(--accent)"/><rect x="518" y="100" width="10" height="14" rx="1" fill="var(--live)"/><rect x="529" y="100" width="10" height="14" rx="1" fill="var(--accent)"/><path d="M436 114L544 114" fill="none" stroke="var(--dim)" stroke-width="1.5"/><text x="562" y="88" fill="var(--good)" font-size="14" font-weight="600">«sağlam: aynısı çıktı¦healthy: it came back»</text><text x="562" y="108" fill="var(--dim)" font-size="13">«hata küçük¦small error»</text><rect x="440" y="177.4" width="10" height="40.6" rx="1" fill="var(--live)"/><rect x="451" y="192.8" width="10" height="25.2" rx="1" fill="var(--accent)"/><rect x="466" y="169" width="10" height="49" rx="1" fill="var(--live)"/><rect x="477" y="181.6" width="10" height="36.4" rx="1" fill="var(--accent)"/><rect x="492" y="208.2" width="10" height="9.8" rx="1" fill="var(--live)"/><rect x="503" y="199.1" width="10" height="18.9" rx="1" fill="var(--accent)"/><rect x="518" y="212.4" width="10" height="5.6" rx="1" fill="var(--live)"/><rect x="529" y="204" width="10" height="14" rx="1" fill="var(--accent)"/><path d="M436 218L544 218" fill="none" stroke="var(--dim)" stroke-width="1.5"/><text x="562" y="192" fill="var(--bad)" font-size="14" font-weight="600">«gevşek vida: çıkan başka¦loose screw: not the same»</text><text x="562" y="212" fill="var(--dim)" font-size="13">«hata büyük¦large error»</text><rect x="440" y="238" width="10" height="10" rx="1" fill="var(--live)"/><text x="456" y="248" fill="var(--dim)" font-size="13">«giren¦in»</text><rect x="520" y="238" width="10" height="10" rx="1" fill="var(--accent)"/><text x="536" y="248" fill="var(--dim)" font-size="13">«çıkan¦out»</text></svg>
+:::
+
+:::math
+z = «ortalaması çıkarılıp sapmasına bölünmüş 4 sayı¦4 numbers, mean subtracted and divided by the deviation»
+ẑ = Vᵀ·V·z   (V: 2 × 4)          «tuhaflık¦strangeness» = |z − ẑ|² / «eşik¦limit»
+:::
+
+«Sağlam vantilatörde salınım, tepe ve sıçrama **birlikte** büyür: hızlanınca hepsi artar. Bu yüzden iki sayı, değişimin %99'unu taşır. Sakız salınımı büyütür ama sıçramayı aynı oranda büyütmez; düzen bozulur, geri gelen sayılar tutmaz. Hiçbir ölçüm tek başına aşırı olmasa bile arıza böyle ortaya çıkar. Eğriliği olmayan (doğrusal) otokodlayıcı, istatistikteki temel bileşenlerle aynı alt uzayı bulur; bu yüzden V'yi burada doğrudan hesapladık. İlk programdaki `R` dizisi, z − ẑ'nin iki bileşenini verir.¦In a healthy fan swing, peak and jump grow **together**: they all rise with the speed. Two numbers therefore carry 99% of the variation. Gum raises the swing but not the jump in the same proportion; the order breaks and the numbers do not come back right. A fault shows up in this way even if no reading is extreme by itself. An autoencoder without curves (a linear one) finds the same subspace as the principal components of statistics, so we calculated V directly. The array `R` in the first program gives the two components of z − ẑ.»
+
+| «16 yeni vantilatör, durum başına 320 pencere¦16 new fans, 320 windows per state» | «Her ölçüme ayrı bakan¦Looking at each reading alone» | «Otokodlayıcı¦Autoencoder» |
+|---|
+| «sağlam: boş alarm¦good: false alarms» | «%0¦0%» | «%6¦6%» |
+| «sakızlı: yakalanan¦gum: caught» | «%34¦34%» | «%97¦97%» |
+| «sürtüyor: yakalanan¦rubbing: caught» | «%50¦50%» | «%97¦97%» |
+| «gevşek vida: yakalanan¦loose screw: caught» | «%81¦81%» | «%100¦100%» |
+
+«Orta sütun, her ölçümün sağlam ortalamasından kaç sapma uzakta olduğunu tek tek karesini alıp toplar (Σz²). İki yöntem de yalnız sağlam pencerelerle kuruldu; eşik, sekiz ayrı vantilatörün sağlam pencerelerinin %5'i boş alarm verecek yere kondu. Başka vantilatörlerde bunun %0 ve %6 çıkması olağandır: **eşik de bir ölçümden gelir, belirsizliği vardır**.¦The middle column squares and adds up how many deviations each reading is away from the healthy mean, one by one (Σz²). Both methods were built with healthy windows only; the limit was put where 5% of the healthy windows of eight other fans give a false alarm. That it comes out as 0% and 6% on yet other fans is normal: **a threshold comes from a measurement too and has an uncertainty**.»
+
+«**Daha yalın bir yol: K-ortalama (k-means).** Sağlam pencereleri K öbeğe ayırır ve her öbeğin yalnız **ortasını** saklar. Kartta yeni pencerenin en yakın ortaya uzaklığı ölçülür; öğrenirken görülen en büyük uzaklığı açıkça aşıyorsa alarm verilir. Örnek sayılarla, iki hızda çalışan bir vantilatör (salınım, sıçrama):¦**A simpler way: k-means.** It sorts the healthy windows into K groups and stores only the **centre** of each. The board measures the distance of a new window to the nearest centre and raises the alarm if it clearly exceeds the largest distance seen while learning. With example numbers, a fan that runs at two speeds (swing, jump):»
+
+:::math
+«ortalar: (10; 2) ve (30; 8)          öğrenirken en büyük uzaklık: 3¦centres: (10, 2) and (30, 8)          largest distance while learning: 3»
+«yeni pencere (29; 14):   √(19² + 12²) = 22,5   ve   √(1² + 6²) = 6,1   →   6,1 > 3: alarm¦new window (29, 14):   √(19² + 12²) = 22.5   and   √(1² + 6²) = 6.1   →   6.1 > 3: alarm»
+«bellek: K · ölçüm sayısı · 4 = 2 · 2 · 4 = 16 bayt¦memory: K · number of features · 4 = 2 · 2 · 4 = 16 bytes»
+:::
+
+«K'yi sen seçersin (burada çalışma hâli sayısı) ve ölçümler önce [aynı ölçeğe](lesson:07-15-features) getirilir; yoksa uzaklığı yalnız büyük sayılar belirler. Uzun ince öbeklerde zayıftır; orada yukarıdaki otokodlayıcı daha iyidir.¦You choose K yourself (here the number of operating states), and the features must first be [brought to the same scale](lesson:07-15-features); otherwise only the large numbers decide the distance. It is weak with long thin groups, where the autoencoder above does better.»
+
+«Büyük kardeşi: MLPerf Tiny ölçüm takımının “sıra dışını bulma” görevi, oyuncak arabaların sesinden 270 kB'lık bir otokodlayıcıyla arıza arar ve AUC ≥ 0,85 ister. Sınırını da bil: böyle bir model arızanın **adını** söylemez ve öğrenme verisine karışmış bir arızayı normal sayar.¦Its big brother: the “anomaly detection” task of the MLPerf Tiny benchmark looks for faults in the sound of toy cars with an autoencoder of 270 kB and asks for AUC ≥ 0.85. Know the limits too: such a model does not **name** the fault, and it takes a fault that slipped into the training data for normal.»
+:::end
+
+:::deep «Kartta mı, bulutta mı? Hesapla karar ver¦Board or cloud? Decide by calculation»
+«**Veri miktarı.** Ham veriyi göndermek ile kararı göndermek arasındaki oran bütün tartışmayı bitirebilir:¦**Amount of data.** The ratio between sending raw data and sending decisions can end the whole discussion:»
+
+:::math
+«titreşim¦vibration»:   200 · 2 B = 400 B/s = «34,6¦34.6» MB / «gün¦day»
+«ses¦sound»:   16 000 · 2 B = 32 kB/s = «2,8¦2.8» GB / «gün¦day»
+«gri resim¦grey picture»:   96 · 96 = 9216 B
+«karar¦decision»:   1 B / «0,32¦0.32» s = 270 kB / «gün¦day»          «yalnız alarm: birkaç bayt¦alarms only: a few bytes»
+:::
+
+«**Süre.** Kartta gecikme öngörülebilir: pencereyi doldurmak 320 ms, dört özet sayı 0,64 ms, doğrusal model 0,26 ms (Uno'da ölçüldü). Gecikmeyi yaratan model değil, **penceredir**. Ağ üzerinden sorarken ortalama süre yanıltır; önemli olan en kötü durum ve bağlantının koptuğu saattir.¦**Time.** On the board the delay is predictable: 320 ms to fill the window, 0.64 ms for the four summary numbers, 0.26 ms for the linear model (measured on the Uno). It is not the model that makes the delay but the **window**. When you ask over a network the average misleads; what counts is the worst case and the hour in which the connection is gone.»
+
+«**Bellek.** MLPerf Tiny'nin örnek modelleri: anahtar sözcük 52,5 kB, resim sınıflama 96 kB, “resimde insan var mı?” 325 kB. Hiçbiri Uno'nun 32 kB Flash'ına sığmaz; bizim doğrusal modelimiz 60 bayttır. Demek ki soru “kart yapay zekâ çalıştırır mı?” değil, “**hangi soruyu** çalıştırır?” olmalıdır.¦**Memory.** The reference models of MLPerf Tiny: keyword 52.5 kB, image classification 96 kB, “is there a person in the picture?” 325 kB. None of them fits into the 32 kB of Flash of an Uno; our linear model has 60 bytes. So do not ask “can the board run AI?” but “**which question** can it run?”.»
+
+| | «Kartta¦Board» | «Bulutta¦Cloud» | «Karma¦Both» |
+|---|
+| «Karar süresi¦Time to decide» | «öngörülebilir¦predictable» | «ağa bağlı¦depends on the network» | «kartta öngörülebilir¦predictable on the board» |
+| «Ham veri¦Raw data» | «kartta kalır¦stays» | «gider¦leaves» | «yalnız şüpheli örnek gider¦only doubtful examples leave» |
+| «Model boyu¦Model size» | «bayt – kB¦bytes to kB» | «kartınkinden kat kat büyük¦many times larger» | «kartta küçük, uzakta büyük¦small here, large there» |
+| «Güncelleme¦Update» | «[her karta yayılmalı](lesson:10-07-ota)¦[must reach every board](lesson:10-07-ota)» | «tek yerde¦in one place» | «ikisi de¦both» |
+| «Bağlantı yoksa¦No connection» | «çalışır¦works» | «durur¦stops» | «karar sürer¦keeps deciding» |
+
+- «**Karma düzenin** iyi bir biçimi: kart emin olduğunda kendi karar verir, kararsız kaldığı pencereyi saklayıp sonra gönderir. Bunlar yeni eğitim verisidir.¦A good form of **both**: the board decides when it is sure, and stores and later sends the windows it is unsure about. They are the new training data.»
+- «**Birleşik öğrenme** (federated learning) bir adım ileri gider: cihazlar ham veriyi değil, kendi verileriyle buldukları **model güncellemesini** gönderir; sunucu bunları birleştirir. Gizliliği artırır ama bitirmez: yöntemi tanıtan McMahan ve arkadaşları, sunucuya yine bir ölçüde güvenmek gerektiğini açıkça yazar.¦**Federated learning** goes one step further: devices do not send raw data but the **update of the model** they found with it; the server combines them. This improves privacy but does not complete it: McMahan et al., who introduced the method, state plainly that some trust in the server is still required.»
+- «**Hızlandırıcılar:** Bazı mikrodenetleyicilerde, bir sinir ağının başlıca işi olan çarp-topla için ayrı bir birim vardır. Kararı değiştirmez; süreyi ve enerjiyi değiştirir. Donanım seçimi [son adımın](lesson:07-18-deploy-model) konusudur.¦**Accelerators:** some microcontrollers have a separate unit for multiply-and-add, the main work of a neural network. It does not change the decision, only its time and energy. Choosing hardware belongs to the [last step](lesson:07-18-deploy-model).»
+
+«**Bir projenin yolu.** Sıradaki dersler aynı vantilatörle bu yolu yürür:¦**The path of a project.** The next lessons walk it with the same fan:»
+
+1. «**Soru:** Hangi karar verilecek, en az ne kadar doğru, en geç ne zaman, yanlışın bedeli ne? Temel çizgi kaç?¦**Question:** which decision, how right at least, how late at most, what does an error cost? What does the baseline reach?»
+2. «[Veri topla](lesson:07-14-collect-data).¦[Collect data](lesson:07-14-collect-data).»
+3. «[Temizle ve özetle](lesson:07-15-features).¦[Clean and summarise](lesson:07-15-features).»
+4. «[Eğit ve ayarla](lesson:07-16-training-knobs).¦[Train and tune](lesson:07-16-training-knobs).»
+5. «[Küçült](lesson:07-17-shrink-model).¦[Shrink](lesson:07-17-shrink-model).»
+6. «[Karta koy, izle, yenile](lesson:07-18-deploy-model). Buradan çoğu zaman 2. adıma dönülür.¦[Put it onto the board, watch it, renew it](lesson:07-18-deploy-model). From here you often go back to step 2.»
+:::end
+
+:::sources
+- I. Goodfellow, Y. Bengio, A. Courville, *Deep Learning*, MIT Press, 2016, «bölüm 5.1.1 (görev türleri)¦section 5.1.1 (kinds of tasks)» <https://www.deeplearningbook.org/contents/ml.html>
+- I. Goodfellow, Y. Bengio, A. Courville, *Deep Learning*, «bölüm 14.1 (dar geçitli otokodlayıcı)¦section 14.1 (undercomplete autoencoders)» <https://www.deeplearningbook.org/contents/autoencoders.html>
+- V. Chandola, A. Banerjee, V. Kumar, *Anomaly Detection: A Survey*, ACM Computing Surveys 41(3), 2009, «bölüm 2.3.2 (yalnız normal etiketle öğrenme)¦section 2.3.2 (learning with normal labels only)» <https://www.profsandhu.com/cs5323_s17/a15-chandola.pdf>
+- C. M. Bishop, *Pattern Recognition and Machine Learning*, Springer, 2006, «bölüm 12.4.2 (doğrusal otokodlayıcı) ve 14.4 (ağaçlar)¦sections 12.4.2 (linear autoencoder) and 14.4 (trees)» <https://www.microsoft.com/en-us/research/uploads/prod/2006/01/Bishop-Pattern-Recognition-and-Machine-Learning-2006.pdf>
+- scikit-learn, *User Guide*, «bölüm 3.4 (MAE, MSE, R², ROC)¦section 3.4 (MAE, MSE, R², ROC)» <https://scikit-learn.org/stable/modules/model_evaluation.html>
+- Google, *Machine Learning Crash Course*, “ROC and AUC” <https://developers.google.com/machine-learning/crash-course/classification/roc-and-auc>
+- M. Everingham et al., *The PASCAL Visual Object Classes (VOC) Challenge*, IJCV, 2010, «bölüm 4.2 (kutuların örtüşmesi)¦section 4.2 (overlap of boxes)» <https://homepages.inf.ed.ac.uk/ckiw/postscript/ijcv_voc09.pdf>
+- W. Liu et al., *SSD: Single Shot MultiBox Detector*, 2016, «bölüm 2.1 ve şekil 2¦section 2.1 and figure 2» <https://arxiv.org/abs/1512.02325>
+- scikit-learn, *User Guide*, 2.3.2 “K-means”, «ortalar, uzun öbeklerdeki zayıflık¦centroids, weakness with elongated clusters» <https://scikit-learn.org/stable/modules/clustering.html>
+- C. Banbury et al., *MLPerf Tiny Benchmark*, 2021, «tablo 1 ve bölüm 4.4¦table 1 and section 4.4» <https://arxiv.org/abs/2106.07597>
+- H. B. McMahan et al., *Communication-Efficient Learning of Deep Networks from Decentralized Data*, 2017, «bölüm 1¦section 1» <https://arxiv.org/abs/1602.05629>
+- Google, *LiteRT for Microcontrollers*, “Why microcontrollers are important” <https://ai.google.dev/edge/litert/microcontrollers/overview>
+:::

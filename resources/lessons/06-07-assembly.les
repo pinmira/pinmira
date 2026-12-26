@@ -1,0 +1,299 @@
+track: inside
+title: «Assembly okumak¦Reading assembly»
+goal: «Derleyicinin senin satırlarından ne ürettiğini okuyabilir ve bir kodun neden hızlı, yavaş ya da kaybolmuş olduğunu görebilirsin.¦You can read what the compiler made of your lines and see why code is fast, slow or gone.»
+minutes: 16
+words: «Makine kodu¦Machine code» = «İşlemcinin okuduğu sayılar¦The numbers a processor reads»; Assembly = «Makine kodunun insanın okuyabileceği yazılışı; her satır bir komut¦Machine code written so that people can read it; one line per instruction»; «Derleyici¦Compiler» = «C++ satırlarını makine koduna çeviren program¦The program that turns C++ lines into machine code»; «Eniyileme (optimizasyon)¦Optimisation» = «Derleyicinin aynı sonucu daha kısa ya da hızlı yoldan üretmesi¦The compiler reaching the same result by a shorter or faster way»
+---
+«Bir çevirmene uzun uzun konuşursun, o kısacık bir cümle söyler. Anlam aynıdır, gereksizler atılmıştır. Derleyici de böyle bir çevirmendir: senin yazdığını **kelimesi kelimesine** değil, **aynı sonucu** verecek en kısa biçimde çevirir. Bazen bir satırını tümden atar.¦You talk to an interpreter at length, and out comes one short sentence. The meaning is the same, the needless words are gone. A compiler is such an interpreter: it does not translate **word for word** but into the shortest form with the **same result**. Sometimes it drops one of your lines altogether.»
+
+:::svg
+<svg viewBox="0 0 760 250"><rect x="20" y="60" width="180" height="80" rx="8" fill="var(--side)" stroke="var(--accent)" stroke-width="2.5"/><text x="110" y="48" text-anchor="middle" fill="var(--accent)" font-size="15" font-weight="600">«senin satırın¦your line»</text><text x="110" y="106" text-anchor="middle" fill="var(--ink)" font-size="15" font-family="Consolas, monospace">PORTB |= _BV(5);</text><rect x="290" y="60" width="180" height="80" rx="8" fill="var(--side)" stroke="var(--live)" stroke-width="2.5"/><text x="380" y="48" text-anchor="middle" fill="var(--live)" font-size="15" font-weight="600">assembly</text><text x="380" y="106" text-anchor="middle" fill="var(--ink)" font-size="15" font-family="Consolas, monospace">sbi 0x05, 5</text><rect x="560" y="60" width="180" height="80" rx="8" fill="var(--side)" stroke="var(--good)" stroke-width="2.5"/><text x="650" y="48" text-anchor="middle" fill="var(--good)" font-size="15" font-weight="600">«makine kodu¦machine code»</text><text x="650" y="106" text-anchor="middle" fill="var(--ink)" font-size="15" font-family="Consolas, monospace">2D 9A</text><path d="M204 100L284 100" stroke="var(--ink)" stroke-width="2.5" fill="none" stroke-linejoin="round" stroke-linecap="round"/><path d="M276.98 103.84L284 100L276.98 96.16" stroke="var(--ink)" stroke-width="2.5" fill="none" stroke-linejoin="round" stroke-linecap="round"/><path d="M474 100L554 100" stroke="var(--ink)" stroke-width="2.5" fill="none" stroke-linejoin="round" stroke-linecap="round"/><path d="M546.98 103.84L554 100L546.98 96.16" stroke="var(--ink)" stroke-width="2.5" fill="none" stroke-linejoin="round" stroke-linecap="round"/><text x="244" y="88" text-anchor="middle" fill="var(--dim)" font-size="13">«derler¦compiles»</text><text x="514" y="88" text-anchor="middle" fill="var(--dim)" font-size="13">«sayıya¦to numbers»</text><text x="110" y="170" text-anchor="middle" fill="var(--dim)" font-size="14">«insan yazar¦people write it»</text><text x="380" y="170" text-anchor="middle" fill="var(--dim)" font-size="14">«insan okuyabilir¦people can read it»</text><text x="650" y="170" text-anchor="middle" fill="var(--dim)" font-size="14">«işlemci okur¦the processor reads it»</text><text x="380" y="216" text-anchor="middle" fill="var(--live)" font-size="15" font-family="Consolas, monospace">sbi = set bit in I/O</text><text x="380" y="240" text-anchor="middle" fill="var(--dim)" font-size="14">«5 numaralı yazmacın 5. bitini 1 yap¦make bit 5 of register number 5 a 1»</text></svg>
+:::
+
+## «Yedi kelime yeter¦Seven words are enough»
+«Assembly'nin yüzden çok komutu vardır ama okurken karşına çoğu zaman şunlar çıkar:¦Assembly has more than a hundred instructions, but when you read it you mostly meet these:»
+
+| «Komut¦Instruction» | «Türkçesi¦In plain words» |
+|---|
+| `ldi r24, 5` | «r24'e 5 yaz¦write 5 into r24» |
+| `lds` / `ld` | «bellekten al¦take from memory» |
+| `sts` / `st` | «belleğe koy¦put into memory» |
+| `add`, `sub`, `lsr` | «topla, çıkar, ikiye böl (sağa kaydır)¦add, subtract, halve (shift right)» |
+| `cp`, `cpi` | «karşılaştır¦compare» |
+| `breq`, `brne`, `rjmp` | «eşitse, eşit değilse, her durumda atla¦jump if equal, if not equal, always» |
+| `call`, `ret` | «fonksiyona git, geri dön¦go to a function, come back» |
+
+## «Örnek: bir satırı çözmek¦Example: decoding one line»
+«`if (x > 100) y++;` satırı derleyiciden böyle çıkar (x ve y birer `byte`):¦The line `if (x > 100) y++;` comes out of the compiler like this (x and y are of type `byte`):»
+
+:::svg
+<svg viewBox="0 0 760 300"><text x="170" y="26" text-anchor="middle" fill="var(--ink)" font-size="15" font-weight="600">«senin satırın¦your line»</text><text x="560" y="26" text-anchor="middle" fill="var(--ink)" font-size="15" font-weight="600">«derleyicinin satırları¦the lines of the compiler»</text><rect x="30" y="110" width="150" height="40" rx="8" fill="var(--on)" stroke="var(--accent)" stroke-width="2"/><text x="105" y="136" text-anchor="middle" fill="var(--ink)" font-size="15" font-family="Consolas, monospace">if (x > 100)</text><rect x="190" y="110" width="80" height="40" rx="8" fill="var(--side)" stroke="var(--good)" stroke-width="2"/><text x="230" y="136" text-anchor="middle" fill="var(--ink)" font-size="15" font-family="Consolas, monospace">y++;</text><rect x="370" y="44" width="160" height="30" rx="4" fill="var(--on)" stroke="var(--accent)" stroke-width="1.5"/><text x="382" y="64" fill="var(--ink)" font-size="15" font-family="Consolas, monospace">lds r24, x</text><text x="544" y="64" fill="var(--dim)" font-size="14">«x’i al¦take x»</text><rect x="370" y="81" width="160" height="30" rx="4" fill="var(--on)" stroke="var(--accent)" stroke-width="1.5"/><text x="382" y="101" fill="var(--ink)" font-size="15" font-family="Consolas, monospace">cpi r24, 101</text><text x="544" y="101" fill="var(--dim)" font-size="14">«101 ile karşılaştır¦compare with 101»</text><rect x="370" y="118" width="160" height="30" rx="4" fill="var(--on)" stroke="var(--accent)" stroke-width="1.5"/><text x="382" y="138" fill="var(--ink)" font-size="15" font-family="Consolas, monospace">brcs end</text><text x="544" y="138" fill="var(--dim)" font-size="14">«küçükse sona atla¦smaller: jump to the end»</text><rect x="370" y="155" width="160" height="30" rx="4" fill="var(--side)" stroke="var(--good)" stroke-width="1.5"/><text x="382" y="175" fill="var(--ink)" font-size="15" font-family="Consolas, monospace">lds r24, y</text><text x="544" y="175" fill="var(--dim)" font-size="14">«y’yi al¦take y»</text><rect x="370" y="192" width="160" height="30" rx="4" fill="var(--side)" stroke="var(--good)" stroke-width="1.5"/><text x="382" y="212" fill="var(--ink)" font-size="15" font-family="Consolas, monospace">subi r24, 255</text><text x="544" y="212" fill="var(--dim)" font-size="14">«255 çıkar = 1 ekle¦minus 255 = plus 1»</text><rect x="370" y="229" width="160" height="30" rx="4" fill="var(--side)" stroke="var(--good)" stroke-width="1.5"/><text x="382" y="249" fill="var(--ink)" font-size="15" font-family="Consolas, monospace">sts y, r24</text><text x="544" y="249" fill="var(--dim)" font-size="14">«y’ye koy¦put into y»</text><path d="M352 46L344 46L344 146L352 146" stroke="var(--accent)" stroke-width="2.5" fill="none" stroke-linejoin="round" stroke-linecap="round"/><path d="M352 157L344 157L344 258L352 258" stroke="var(--good)" stroke-width="2.5" fill="none" stroke-linejoin="round" stroke-linecap="round"/><path d="M105 108L105 84L330 84" stroke="var(--accent)" stroke-width="2" fill="none" stroke-linejoin="round" stroke-linecap="round"/><path d="M230 152L230 208L330 208" stroke="var(--good)" stroke-width="2" fill="none" stroke-linejoin="round" stroke-linecap="round"/><text x="380" y="288" text-anchor="middle" fill="var(--dim)" font-size="14">«İki kısa ifade, altı komut: her renk kendi parçasına ait.¦Two short expressions, six instructions: each colour belongs to its own part.»</text></svg>
+:::
+
+- «**Neden 101?** “100'den büyük” ile “101'den küçük değil” aynı şeydir. İşlemci “küçükse atla” der ve 101'i kullanır.¦**Why 101?** “Greater than 100” and “not less than 101” are the same. The processor says “jump if less”, so it uses 101.»
+- «**Neden 255 çıkarıyor?** Bu işlemcide tek bir yazmaca “sayı ekle” komutu yoktur, “sayı çıkar” vardır. Bir `byte`'ta 255 çıkarmak, bir turu bir eksik dönmektir: sonuç 1 eklemekle aynıdır. (Yalnız 1 ekleyen `inc` de aynı işi aynı sürede yapardı; derleyici öbürünü seçmiş.)¦**Why subtract 255?** For a single register this processor has no “add a number” instruction, only “subtract a number”. In a `byte`, subtracting 255 is one step short of a full turn: the result is the same as adding 1. (The instruction `inc`, which only adds 1, would do the job in the same time; the compiler chose the other one.)»
+
+## «Dene: kaybolan döngü¦Try it: the vanishing loop»
+«Aşağıda iki aynı döngü var; yüz bin kez hiçbir şey yapmazlar. Tek fark `volatile` kelimesidir. Süreleri tahmin et, sonra çalıştır.¦Below are two equal loops; they do nothing a hundred thousand times. The only difference is the word `volatile`. Guess the times, then run it.»
+
+:::run
+void setup() {
+  Serial.begin(9600);
+
+  unsigned long t0 = micros();
+  for (long i = 0; i < 100000; i++) {}            // «işe yaramaz: derleyici atar¦useless: the compiler drops it»
+  unsigned long t1 = micros();
+  for (volatile long i = 0; i < 100000; i++) {}   // «volatile: her adım gerçekten yapılır¦volatile: every step is really done»
+  unsigned long t2 = micros();
+
+  Serial.print("plain loop:    ");
+  Serial.print(t1 - t0);
+  Serial.println(" us");
+  Serial.print("volatile loop: ");
+  Serial.print(t2 - t1);
+  Serial.println(" us");
+}
+
+void loop() {}
+:::
+
+«Birinci döngü sıfıra yakın sürede “biter”, çünkü **yoktur**. Boş döngüyle bekletme yapmaya çalışanların programı bu yüzden bazen hiç beklemez.¦The first loop is “finished” in almost no time because it is **not there**. That is why programs that try to wait with an empty loop sometimes do not wait at all.»
+
+:::svg
+<svg viewBox="0 0 760 250"><text x="190" y="26" text-anchor="middle" fill="var(--ink)" font-size="17" font-weight="600">«sen yazdın¦you wrote»</text><text x="570" y="26" text-anchor="middle" fill="var(--ink)" font-size="17" font-weight="600">«derleyici bıraktı¦the compiler left»</text><rect x="40" y="48" width="300" height="48" rx="8" fill="var(--side)" stroke="var(--bad)" stroke-width="2"/><text x="190" y="77" text-anchor="middle" fill="var(--ink)" font-size="15" font-family="Consolas, monospace">for (long i …) {}</text><path d="M346 72L404 72" stroke="var(--ink)" stroke-width="2.5" fill="none" stroke-linejoin="round" stroke-linecap="round"/><path d="M396.98 75.84L404 72L396.98 68.16" stroke="var(--ink)" stroke-width="2.5" fill="none" stroke-linejoin="round" stroke-linecap="round"/><rect x="412" y="48" width="312" height="48" rx="8" fill="none" stroke="var(--line)" stroke-width="1.5" stroke-dasharray="6 5"/><text x="568" y="77" text-anchor="middle" fill="var(--bad)" font-size="14">«hiçbir şey: kimse sonucu görmüyor¦nothing: nobody sees a result»</text><rect x="40" y="143" width="300" height="48" rx="8" fill="var(--side)" stroke="var(--good)" stroke-width="2"/><text x="190" y="172" text-anchor="middle" fill="var(--ink)" font-size="15" font-family="Consolas, monospace">for (volatile long i …) {}</text><path d="M346 167L404 167" stroke="var(--ink)" stroke-width="2.5" fill="none" stroke-linejoin="round" stroke-linecap="round"/><path d="M396.98 170.84L404 167L396.98 163.16" stroke="var(--ink)" stroke-width="2.5" fill="none" stroke-linejoin="round" stroke-linecap="round"/><rect x="412" y="143" width="72" height="48" rx="8" fill="var(--side)" stroke="var(--good)" stroke-width="2"/><text x="448" y="172" text-anchor="middle" fill="var(--ink)" font-size="14" font-weight="600">«al¦load»</text><rect x="492" y="143" width="72" height="48" rx="8" fill="var(--side)" stroke="var(--good)" stroke-width="2"/><text x="528" y="172" text-anchor="middle" fill="var(--ink)" font-size="14" font-weight="600">«+1¦+1»</text><rect x="572" y="143" width="72" height="48" rx="8" fill="var(--side)" stroke="var(--good)" stroke-width="2"/><text x="608" y="172" text-anchor="middle" fill="var(--ink)" font-size="14" font-weight="600">«koy¦store»</text><rect x="652" y="143" width="72" height="48" rx="8" fill="var(--side)" stroke="var(--good)" stroke-width="2"/><text x="688" y="172" text-anchor="middle" fill="var(--ink)" font-size="14" font-weight="600">«kıyasla¦compare»</text><path d="M700 194V214H448V198" stroke="var(--good)" stroke-width="2.5" fill="none"/><path d="M448 206L448 194" stroke="var(--good)" stroke-width="2.5" fill="none" stroke-linejoin="round" stroke-linecap="round"/><path d="M451.84 201.02L448 194L444.16 201.02" stroke="var(--good)" stroke-width="2.5" fill="none" stroke-linejoin="round" stroke-linecap="round"/><text x="574" y="234" text-anchor="middle" fill="var(--dim)" font-size="14">«100 000 kez¦100,000 times»</text></svg>
+:::
+
+:::task
+«İlk döngünün içine `PORTB ^= 1;` yaz ve yeniden ölç. Şimdi neden kaybolmuyor? İpucu: derleyici, dışarıdan **görülebilen** etkileri asla atmaz.¦Put `PORTB ^= 1;` into the first loop and measure again. Why does it not vanish now? Hint: the compiler never drops an effect that can be **seen** from outside.»
+:::
+
+:::quiz «Derleyici x / 2 (x: byte) için ne üretir?¦What does the compiler produce for x / 2 (x is a byte)?»
+- [ ] «Bölme fonksiyonuna bir çağrı.¦A call to a division function.» => «İkiye bölmek için buna gerek yoktur; bitleri bir sağa kaydırmak aynı sonucu verir.¦Halving does not need that; moving the bits one place to the right gives the same result.»
+- [x] «Tek bir sağa kaydırma komutu (lsr).¦A single shift-right instruction (lsr).» => «Doğru. Bu yüzden `x >> 1` yazarak “hızlandırmana” gerek yoktur.¦Right. So there is no need to “speed it up” by writing `x >> 1`.»
+:::
+
+:::quiz «Hata ayıklarken bir değişkenin değeri “optimized out” görünüyor. Ne demektir?¦While debugging, a variable is shown as “optimized out”. What does that mean?»
+- [ ] «Bellek bozulmuş.¦The memory is corrupted.» => «Bellek sağlamdır; değişken orada hiç yer almamış.¦The memory is fine; the variable never had a place in it.»
+- [x] «Derleyici ona yer ayırmaya gerek görmemiş.¦The compiler saw no need to give it a place.» => «Doğru. Değeri önceden hesaplanmış ya da yalnız bir an yazmaçta durmuştur.¦Right. Its value was calculated beforehand or lived in a register for a moment.»
+- [ ] «Değişken adı yanlış.¦The name of the variable is wrong.» => «O zaman derleme hata verirdi.¦Then the build would have reported an error.»
+:::
+
+:::quiz «Assembly'yi ne zaman okumak gerekir?¦When do you need to read assembly?»
+- [ ] «Her programı yazarken.¦For every program you write.» => «Çoğu zaman C++ yeter. Assembly bir büyüteçtir, her gün takılan gözlük değil.¦Most of the time C++ is enough. Assembly is a magnifying glass, not everyday spectacles.»
+- [x] «Süre, boy ya da kesme sorununda, ölçüm bir şeyi açıklayamayınca.¦For questions of time, size or interrupts, when a measurement alone does not explain it.» => «Evet. Önce ölç, sonra büyütece uzan.¦Yes. Measure first, then reach for the magnifying glass.»
+:::
+
+## «Kısaca¦In short»
+- «Derleyici satırlarını değil, sonucunu korur.¦The compiler keeps your result, not your lines.»
+- «Kimsenin görmediği iş silinir; görülmesi gerekene `volatile` denir.¦Work that nobody sees is removed; what must be seen is called `volatile`.»
+- «Okurken önce `lds`/`sts` (bellek) ve atlamaları bul; gerisi aradadır.¦When you read, find `lds`/`sts` (memory) and the jumps first; the rest lies in between.»
+- «Hangisi hızlı? Tahmin etme, say ya da ölç.¦Which is faster? Do not guess; count or measure.»
+
+:::deep «Bir fonksiyonu satır satır oku; -O0, -Os, -O2¦Reading a function line by line; -O0, -Os, -O2»
+```
+byte sum(const byte *p, byte n) { byte s = 0; while (n--) s += *p++; return s; }
+```
+
+«avr-gcc 7.3, `-Os` çıktısı. İşaretçi r25:r24'te, `n` r22'de gelir; sonuç r24'te döner ([çağrı düzeni](lesson:02-03-functions)).¦Output of avr-gcc 7.3 with `-Os`. The pointer arrives in r25:r24, `n` in r22; the result goes back in r24 ([calling convention](lesson:02-03-functions)).»
+
+```
+ 0:  fc 01   movw r30, r24     ; «Z = p (dizi adresi)¦Z = p (address of the array)»
+ 2:  80 e0   ldi  r24, 0       ; s = 0
+ 4:  61 50   subi r22, 1       ; «n'yi 1 azalt¦n minus 1»
+ 6:  18 f0   brcs .+6          ; «n zaten 0 idiyse çık¦leave if n was 0 already»
+ 8:  91 91   ld   r25, Z+      ; «al ve işaretçiyi ilerlet¦take and move the pointer on»
+ a:  89 0f   add  r24, r25     ; s += ...
+ c:  fb cf   rjmp .-10         ; «4'e dön¦back to 4»
+ e:  08 95   ret
+```
+
+:::math
+«tur başına: subi 1 + brcs 1 + ld 2 + add 1 + rjmp 2 = 7 darbe¦per round: subi 1 + brcs 1 + ld 2 + add 1 + rjmp 2 = 7 cycles»
+:::
+
+| «Ayar¦Setting» | «Fonksiyonun boyu¦Size of the function» | «Öğe başına, ölçülen¦Per item, measured» | «Özelliği¦Character» |
+|---|
+| `-O0` | «82 bayt¦82 bytes» | «33 darbe¦33 cycles» | «her değişken bellekte; satır satır izlenir¦every variable in memory; follows your lines» |
+| `-Os` | «16 bayt¦16 bytes» | «7 darbe¦7 cycles» | «boyu küçültür; Arduino'nun ayarı¦makes it small; the Arduino setting» |
+| `-O2` | «38 bayt¦38 bytes» | «7 darbe¦7 cycles» | «hız için¦for speed» |
+
+:::svg
+<svg viewBox="0 0 760 210"><text x="60" y="64" text-anchor="end" fill="var(--ink)" font-size="15" font-weight="600" font-family="Consolas, monospace">-O0</text><rect x="80" y="44" width="246" height="28" rx="3" fill="var(--bad)" stroke="var(--bad)" stroke-width="1.5" fill-opacity="0.45"/><text x="334" y="64" fill="var(--ink)" font-size="14" font-weight="600">82</text><rect x="420" y="44" width="264" height="28" rx="3" fill="var(--bad)" stroke="var(--bad)" stroke-width="1.5" fill-opacity="0.45"/><text x="692" y="64" fill="var(--ink)" font-size="14" font-weight="600">33</text><text x="60" y="114" text-anchor="end" fill="var(--ink)" font-size="15" font-weight="600" font-family="Consolas, monospace">-Os</text><rect x="80" y="94" width="48" height="28" rx="3" fill="var(--good)" stroke="var(--good)" stroke-width="1.5" fill-opacity="0.45"/><text x="136" y="114" fill="var(--ink)" font-size="14" font-weight="600">16</text><rect x="420" y="94" width="56" height="28" rx="3" fill="var(--good)" stroke="var(--good)" stroke-width="1.5" fill-opacity="0.45"/><text x="484" y="114" fill="var(--ink)" font-size="14" font-weight="600">7</text><text x="60" y="164" text-anchor="end" fill="var(--ink)" font-size="15" font-weight="600" font-family="Consolas, monospace">-O2</text><rect x="80" y="144" width="114" height="28" rx="3" fill="var(--accent)" stroke="var(--accent)" stroke-width="1.5" fill-opacity="0.45"/><text x="202" y="164" fill="var(--ink)" font-size="14" font-weight="600">38</text><rect x="420" y="144" width="56" height="28" rx="3" fill="var(--accent)" stroke="var(--accent)" stroke-width="1.5" fill-opacity="0.45"/><text x="484" y="164" fill="var(--ink)" font-size="14" font-weight="600">7</text><text x="80" y="28" fill="var(--dim)" font-size="14" font-weight="600">«boy, bayt¦size, bytes»</text><text x="420" y="28" fill="var(--dim)" font-size="14" font-weight="600">«öğe başına darbe¦cycles per item»</text><text x="380" y="202" text-anchor="middle" fill="var(--dim)" font-size="14">«kısa çubuk iyidir¦shorter is better»</text></svg>
+:::
+
+«Süreler simülatörde 100 ve 200 baytlık dizilerin farkından bulundu; `-Os` için elle sayımla aynıdır. `-O2`'nin burada bir şey kazandırmaması öğreticidir: daha yüksek ayar daha hızlı kod **sözü** değildir, ölçülür.¦The times come from the difference between arrays of 100 and 200 bytes in the simulator; for `-Os` they agree with the count by hand. That `-O2` gains nothing here is instructive: a higher setting is no **promise** of faster code; you measure.»
+
+«**Bakmanın yolu:** `avr-objdump -d -S program.elf` assembly ile kaynak satırlarını karıştırarak yazar. Eniyileme satırları kaydırır; bir satırın komutları birkaç yere dağılmış olabilir.¦**How to look:** `avr-objdump -d -S program.elf` prints the assembly mixed with your source lines. Optimisation moves things around; the instructions of one line may be scattered over several places.»
+
+«Aşağıdaki program kendi makine kodunu Flash'tan okur ve ekrana yazar: birinci sayı `sbi`, ikincisi `ret`.¦The program below reads its own machine code from Flash and prints it: the first number is `sbi`, the second `ret`.»
+
+:::run
+__attribute__((noinline)) void lightOn() {
+  PORTB |= _BV(5);
+  asm volatile("");                       // «fonksiyon yerinde kalsın¦keeps the function in place»
+}
+
+void setup() {
+  Serial.begin(9600);
+  pinMode(13, OUTPUT);
+  lightOn();
+
+  unsigned int address = (unsigned int)lightOn * 2;   // «işlev adresi kelimedir: 2 ile çarp¦function addresses count words: times 2»
+  for (int i = 0; i < 2; i++) {
+    unsigned int code = pgm_read_word(address + i * 2);
+    Serial.print("0x");
+    Serial.print(address + i * 2, HEX);
+    Serial.print(":  ");
+    Serial.println(code, HEX);
+  }
+}
+
+void loop() {}
+:::
+:::end
+
+:::deep «Derleyicinin gözde numaraları ve “sanki” kuralı¦The compiler's favourite tricks and the “as if” rule»
+«Derleyici tek kurala bağlıdır: programın **gözlenebilir davranışı** (volatile erişimler, giriş-çıkış) yazıldığı gibi kalmalı. Bunun dışında her şeyi değiştirebilir.¦The compiler is bound by a single rule: the **observable behaviour** of the program (volatile accesses, input and output) must stay as written. Everything else it may change.»
+
+| «Numara¦Trick» | «Örnek¦Example» | «Ürettiği¦Result» |
+|---|
+| «Sabit katlama¦Constant folding» | `int a = 6, b = 7; return a * b;` | `ldi r24, 42` |
+| «Güç azaltma¦Strength reduction» | `x / 2` («byte¦byte») | `lsr r24` |
+| «Bölme yerine çarpma¦Multiply instead of divide» | `x / 10` («byte¦byte», `-O2`) | «× 205, sonra 11 bit sağa¦× 205, then 11 bits right» |
+| «Ölü kod atma¦Dead code removal» | `for (...) {}` | «hiçbir şey¦nothing» |
+| «Yerine koyma (inline)¦Inlining» | «kısa fonksiyon¦a short function» | «çağrı yok¦no call» |
+
+:::math
+«205 / 2048 = 0,100098   →   0–255 arasındaki her x için x × 205 >> 11 tam olarak x / 10'dur¦205 / 2048 = 0.100098   →   for every x from 0 to 255, x × 205 >> 11 is exactly x / 10»
+:::
+
+- «`-Os` aynı bölmede boyu küçük tutmak için bölme fonksiyonunu çağırır; hız mı boy mu sorusunun cevabı ayarda saklıdır. Sıcak bir fonksiyonda `__attribute__((optimize("O2")))` yerine çoğu zaman algoritmayı değiştirmek daha çok kazandırır.¦For the same division `-Os` calls the division routine to stay small; the setting answers the question “speed or size”. For a hot function, changing the algorithm usually gains more than `__attribute__((optimize("O2")))`.»
+- «**Tanımsız davranış** derleyiciye “bu hiç olmaz” der. İşaretli taşmaya ya da dizi sınırının dışına dayanan bir denetim, assembly'de iz bırakmadan silinebilir. Kod `-O0` ile çalışıp `-Os` ile bozuluyorsa önce burada ara.¦**Undefined behaviour** tells the compiler “this never happens”. A check that relies on signed overflow or on reading past an array may be removed without a trace. If code works with `-O0` and fails with `-Os`, look here first.»
+- «**Zamanlama kodda yazmaz:** aynı kaynak, başka derleyici sürümüyle başka darbe sayısı verir. Süresi önemli birkaç komut `_delay_us`, `__builtin_avr_delay_cycles` ya da bir [zamanlayıcıyla](lesson:04-05-timers) garanti edilir, boş döngüyle değil.¦**Timing is not in the source:** the same source gives another cycle count with another compiler version. A few cycles that matter are guaranteed by `_delay_us`, `__builtin_avr_delay_cycles` or a [timer](lesson:04-05-timers), never by an empty loop.»
+- «**Bağlama anı eniyilemesi** (`-flto`, Uno çekirdeğinde açık) dosya sınırlarını aşar; kütüphanedeki kısa fonksiyon da senin kodunun içine girebilir.¦**Link-time optimisation** (`-flto`, on in the Uno core) crosses file borders; a short library function can end up inside your own code.»
+:::end
+
+:::deep «Darbeleri ölçmek: sezgi neden yanılır¦Measuring cycles: why intuition fails»
+«Zamanlayıcı 1 her saat darbesinde bir artacak biçimde kurulursa, kısa bir kodun kaç darbe sürdüğü tam olarak okunur. Kesmeler ölçüm sırasında kapatılır:¦If Timer 1 counts every clock cycle, you can read exactly how many cycles a short piece of code takes. Interrupts are switched off during the measurement:»
+
+:::run
+volatile byte in = 200, out;            // «volatile: gerçekten oku ve yaz¦volatile: really read and write»
+
+template <typename Work>
+void show(const char *name, Work work) {
+  unsigned int most = 0;
+  for (byte k = 0; k < 8; k++) {        // «sekiz kez ölç, en büyüğünü al¦measure eight times, keep the largest»
+    noInterrupts();
+    TCNT1 = 0;
+    work();
+    unsigned int cycles = TCNT1;
+    interrupts();
+    if (cycles > most) most = cycles;
+  }
+  Serial.print(name);
+  Serial.println(most - 1);             // «sayacı okumak 1 darbe¦reading the counter costs 1»
+}
+
+void setup() {
+  Serial.begin(9600);
+  TCCR1A = 0;
+  TCCR1B = 1;                           // «bölücü yok: her darbede bir¦no prescaler: one per cycle»
+  show("copy            ", [] { out = in; });
+  show("in / 10         ", [] { out = in / 10; });
+  show("in * 205u >> 11 ", [] { out = in * 205u >> 11; });
+  show("in >> 3         ", [] { out = in >> 3; });
+  show("in / 8          ", [] { out = in / 8; });
+  show("PORTB |= 32     ", [] { PORTB |= 32; });
+  show("digitalWrite    ", [] { digitalWrite(13, HIGH); });
+}
+
+void loop() { }
+:::
+
+:::svg
+<svg viewBox="0 0 760 240"><text x="380" y="22" text-anchor="middle" fill="var(--ink)" font-size="15" font-weight="600">«Aynı iş, dört yazılış: darbe sayısı (okuma ve yazmayla)¦Four ways to write it: clock cycles (with load and store)»</text><text x="190" y="65" text-anchor="end" fill="var(--ink)" font-size="15" font-family="Consolas, monospace">in / 10</text><rect x="204" y="46" width="459" height="28" rx="3" fill="var(--bad)" stroke="none" stroke-width="1.5" fill-opacity="0.75"/><text x="673" y="65" fill="var(--ink)" font-size="15" font-weight="600">85</text><text x="190" y="109" text-anchor="end" fill="var(--ink)" font-size="15" font-family="Consolas, monospace">in * 205u >> 11</text><rect x="204" y="90" width="64.8" height="28" rx="3" fill="var(--good)" stroke="none" stroke-width="1.5" fill-opacity="0.75"/><text x="278.8" y="109" fill="var(--ink)" font-size="15" font-weight="600">12</text><text x="190" y="163" text-anchor="end" fill="var(--ink)" font-size="15" font-family="Consolas, monospace">in >> 3</text><rect x="204" y="144" width="108" height="28" rx="3" fill="var(--bad)" stroke="none" stroke-width="1.5" fill-opacity="0.75"/><text x="322" y="163" fill="var(--ink)" font-size="15" font-weight="600">20</text><text x="190" y="207" text-anchor="end" fill="var(--ink)" font-size="15" font-family="Consolas, monospace">in / 8</text><rect x="204" y="188" width="37.8" height="28" rx="3" fill="var(--good)" stroke="none" stroke-width="1.5" fill-opacity="0.75"/><text x="251.8" y="207" fill="var(--ink)" font-size="15" font-weight="600">7</text><text x="500" y="118" fill="var(--dim)" font-size="14">«sonuç aynı: x / 10¦same result: x / 10»</text><text x="500" y="200" fill="var(--dim)" font-size="14">«sonuç aynı: x / 8¦same result: x / 8»</text></svg>
+:::
+
+«Her satırda 4 darbe okuma ve yazmadır (`lds` 2, `sts` 2). Geriye kalan iki sürpriz öğreticidir:¦In every line 4 cycles are the load and the store (`lds` 2, `sts` 2). Two surprises are worth a look:»
+
+- «**`in / 10` 85 darbe.** ATmega'da bölme komutu yoktur; `-Os` boyu küçük tutmak için bölen bir fonksiyonu çağırır. Çarpıp kaydırmak yedi kat hızlıdır ama okunması zordur; yalnız ölçülmüş bir darboğazda yazılır.¦**`in / 10` takes 85 cycles.** The ATmega has no divide instruction; `-Os` calls a routine to stay small. Multiplying and shifting is seven times faster but hard to read; write it only for a bottleneck you have measured.»
+- «**`in >> 3`, `in / 8`'den yavaş.** C++ kaydırmadan önce `byte`'ı 16 bitlik `int`'e genişletir. `-Os` burada 16 biti üç turlu bir döngüyle (`asr`, `ror`, `dec`, `brne`) kaydırmış: 14 darbe. Bölmede ise sonucun 8 bite sığacağını görmüş ve üç `lsr` yazmış. “Kaydırma bölmeden hızlıdır” kuralı burada tersine döner.¦**`in >> 3` is slower than `in / 8`.** Before shifting, C++ widens the `byte` to a 16-bit `int`. Here `-Os` shifts all 16 bits in a loop of three rounds (`asr`, `ror`, `dec`, `brne`): 14 cycles. For the division it noticed that 8 bits are enough and wrote three `lsr`. The rule “shifting is faster than dividing” is turned upside down.»
+
+«Bu, avr-gcc 7.3 ve `-Os` için geçerlidir; başka sürüm başka karar verebilir. Kural değil, **yöntem** kalıcıdır: ölç, assembly'ye bak, sonra karar ver. (Simülatörde sayaç bazen birkaç darbe eksik okur; bu yüzden en büyük değer alınır.)¦This holds for avr-gcc 7.3 with `-Os`; another version may decide differently. What lasts is not the rule but the **method**: measure, look at the assembly, then decide. (In the simulator the counter sometimes reads a few cycles short, which is why the largest value is kept.)»
+:::end
+
+:::deep «Aynı kaynak, üç işlemci; ve kendi assembly satırın¦One source, three processors; and an assembly line of your own»
+«Aşağıdaki fonksiyonları aynı `-Os` ayarıyla üç derleyiciden geçirdik (avr-gcc 7.3, arm-none-eabi-gcc 16.1, xtensa-gcc 15.2):¦We passed the functions below through three compilers with the same `-Os` setting (avr-gcc 7.3, arm-none-eabi-gcc 16.1, xtensa-gcc 15.2):»
+
+| «Fonksiyon¦Function» | ATmega328P | RP2040 (Cortex-M0+) | ESP32 (Xtensa) |
+|---|
+| «32 bit toplama¦32-bit addition» | «4 komut: `add`, 3 × `adc`¦4 instructions: `add`, 3 × `adc`» | «1 komut: `adds`¦1 instruction: `adds`» | «1 komut: `add.n`¦1 instruction: `add.n`» |
+| «byte / 10¦byte / 10» | «bölme fonksiyonu¦division routine» | «bölme fonksiyonu¦division routine» | «sabitle çarpma ve kaydırma¦multiply by a constant and shift» |
+| «büyük olanı seç¦pick the larger» | `cp`, `brcc`, `mov` | `cmp`, `bcs`, … `uxtb` | `maxu` |
+| `sum(p, n)` | «16 bayt¦16 bytes» | «22 bayt¦22 bytes» | «33 bayt¦33 bytes» |
+
+«32 bitlik işlemcilerde `uxtb` ve `extui` adlı ek komutlar görünür: yazmaç 32 bit olduğu için her `byte` işleminden sonra üst bitleri temizlerler. Uno'da en hızlı tür `byte` iken orada `int` (32 bit) daha doğaldır. Taşınabilir kod için `uint_fast8_t` bu seçimi derleyiciye bırakır.¦On the 32-bit processors you find extra instructions called `uxtb` and `extui`: the register has 32 bits, so after each `byte` operation they clear the upper ones. On an Uno `byte` is the fastest type; over there `int` (32 bits) is more natural. In portable code `uint_fast8_t` leaves the choice to the compiler.»
+
+«**Kendi satırını yazmak.** C++'ta adı olmayan bir komut gerekirse satır içi assembly kullanılır. Derleyiciye yalnız metni değil, sözleşmeyi de verirsin: neyi okuyor, neyi değiştiriyorsun?¦**Writing a line of your own.** If you need an instruction that has no name in C++, there is inline assembly. You give the compiler not only the text but a contract: what do you read, what do you change?»
+
+```
+byte turn(byte b) {
+  asm("swap %0" : "+r"(b));   // «%0: b'nin yazmacı;  +r: hem okunur hem yazılır¦%0: the register of b;  +r: read and written»
+  return b;                   // 0x4A -> 0xA4
+}
+```
+
+- «`"r"` bir yazmaç, `"d"` r16–r31, `"I"` 0–63 arası bir sabit demektir. İkinci `:`'dan sonra yalnız okunanlar, üçüncüden sonra **bozulanlar** (`"r18"`, `"memory"`) yazılır.¦`"r"` means a register, `"d"` r16 to r31, `"I"` a constant from 0 to 63. After the second `:` come the values that are only read, after the third the ones you **destroy** (`"r18"`, `"memory"`).»
+- «Sözleşmeyi eksik yazmak en sinsi hatadır: kod derlenir, çalışır ve başka bir yere tek satır eklenince bozulur.¦An incomplete contract is the nastiest bug: the code builds, works, and breaks when you add one line somewhere else.»
+- «Çoğu zaman gerekmez: derleyici `(b << 4) | (b >> 4)` ifadesini kendiliğinden tek `swap` yapar.¦Mostly you do not need it: the compiler turns `(b << 4) | (b >> 4)` into a single `swap` by itself.»
+:::end
+
+:::deep «Sık yapılan hatalar, alıştırmalar ve yanıtları¦Common mistakes, exercises and answers»
+| «Belirti¦Symptom» | «Neden¦Cause» | «Çare¦Cure» |
+|---|
+| «Boş döngüyle bekleme çalışmıyor¦Waiting with an empty loop does not work» | «derleyici sildi¦the compiler removed it» | «`delayMicroseconds` ya da zamanlayıcı¦`delayMicroseconds` or a timer» |
+| «Kesmede değişen bayrak `loop`'ta hiç değişmiyor¦A flag changed in an interrupt never changes in `loop`» | «değer yazmaçta tutuluyor; bellek bir daha okunmuyor¦the value stays in a register; memory is not read again» | «değişkeni `volatile` yap¦make the variable `volatile`» |
+| «Satır eklemeden çalışmıyor, `Serial.print` ekleyince çalışıyor¦It fails, but works as soon as you add a `Serial.print`» | «tanımsız davranış ya da zamanlama yarışı; yazı yalnız gizliyor¦undefined behaviour or a race; the print only hides it» | «sınır ve paylaşılan değişkenleri denetle¦check limits and shared variables» |
+| «Ölçtüğüm fonksiyon 0 µs sürüyor¦The function I measure takes 0 µs» | «sonucu kullanılmıyor, silindi¦its result is not used, so it was removed» | «sonucu `volatile` bir değişkene yaz¦write the result into a `volatile` variable» |
+
+«**Orta.** Şu fonksiyon ne yapar? İki değer r24 ve r22'de gelir, sonuç r24'te döner. (`brcc`: “küçük değilse atla”.)¦**Middle.** What does this function do? Two values arrive in r24 and r22; the result goes back in r24. (`brcc`: “jump if not less”.)»
+
+```
+cp   r24, r22
+brcc .+2
+mov  r24, r22
+ret
+```
+
+«r24, r22'den küçük değilse `mov` atlanır ve r24 döner; küçükse r22 döner. Yani büyük olanı seçer: `return a > b ? a : b;`. İki değer eşitken hangisinin döndüğü fark etmez; derleyici bunu bildiği için `>` yerine “küçük değil” sorusunu sormuştur.¦If r24 is not less than r22, the `mov` is skipped and r24 is returned; otherwise r22 is. So it picks the larger one: `return a > b ? a : b;`. When both are equal it does not matter which one is returned; the compiler knows that and asks “not less” instead of `>`.»
+
+«**Zor.** Derin bölümdeki `sum` fonksiyonunun sayacını `byte n` yerine `int n` yapıp döngüyü `for (int i = 0; i < n; i++) s += p[i];` diye yazdın. Öğe başına 7 darbe kaça çıkar? Fonksiyon tek başına derlenince döngü şu hâle gelir:¦**Hard.** You change the counter of `sum` in the first deep part from `byte n` to `int n` and write the loop as `for (int i = 0; i < n; i++) s += p[i];`. What becomes of the 7 cycles per item? Compiled on its own, the loop turns into this:»
+
+```
+movw r20, r30     ; «i = Z - p (iki yazmaç birden)¦i = Z - p (two registers at once)»
+sub  r20, r18
+sbc  r21, r19
+cp   r20, r22     ; «16 bit karşılaştırma iki komut¦a 16-bit comparison takes two»
+cpc  r21, r23
+brge end
+ld   r25, Z+
+add  r24, r25
+rjmp loop
+```
+
+:::math
+«movw 1 + sub 1 + sbc 1 + cp 1 + cpc 1 + brge 1 + ld 2 + add 1 + rjmp 2 = 11 darbe¦movw 1 + sub 1 + sbc 1 + cp 1 + cpc 1 + brge 1 + ld 2 + add 1 + rjmp 2 = 11 cycles»
+«200 öğe:   200 × (11 − 7) / 16 MHz = 50 µs fark¦200 items:   200 × (11 − 7) / 16 MHz = 50 µs difference»
+:::
+
+«Şimdi asıl ders: aynı fonksiyonu gerçek bir programın içinde ölçtük ve yine **7,00** darbe çıktı. Bağlama anı eniyilemesi çağrıları gördü, `n`'nin hep 100 ya da 200 olduğunu anladı ve sayacı tümden atıp dizinin bitiş adresiyle karşılaştırdı (`cp r30, r22` · `cpc r31, r23` · `brne`). Çağrısı başka yazılmış ikinci bir programda aynı kaynaktan **10,00** darbe çıktı. Elle sayım o liste için doğrudur, her program için değil. Bir de sınır: 255'ten uzun dizide `byte` sayaç taşar ve sonuç **yanlış** olur. Önce doğruluk, sonra darbe.¦Now the real lesson: we measured the same function inside a real program and got **7.00** cycles again. Link-time optimisation saw the calls, noticed that `n` is always 100 or 200, dropped the counter and compared with the end address of the array instead (`cp r30, r22` · `cpc r31, r23` · `brne`). In a second program that calls it in another way the same source gave **10.00** cycles. The count by hand is right for that listing, not for every program. And one limit: with more than 255 items a `byte` counter overflows and the result is **wrong**. Correctness first, then cycles.»
+:::end
+
+:::sources
+- Microchip, *AVR Instruction Set Manual*, DS40002198 <https://ww1.microchip.com/downloads/en/DeviceDoc/AVR-InstructionSet-Manual-DS40002198.pdf>
+- GCC, *Using the GNU Compiler Collection 7.3*, 3.10 Options That Control Optimization <https://gcc.gnu.org/onlinedocs/gcc-7.3.0/gcc/Optimize-Options.html>
+- GCC, *Using the GNU Compiler Collection 7.3*, 6.44 Volatiles, «volatile nesneye erişim¦when is a volatile object accessed» <https://gcc.gnu.org/onlinedocs/gcc-7.3.0/gcc/Volatiles.html>
+- Arduino, *ArduinoCore-avr 1.8.8*, platform.txt, «derleyici bayrakları¦compiler flags» <https://github.com/arduino/ArduinoCore-avr/blob/master/platform.txt>
+- GCC, *Using the GNU Compiler Collection 7.3*, 6.45.2 Extended Asm <https://gcc.gnu.org/onlinedocs/gcc-7.3.0/gcc/Extended-Asm.html>
+- GCC, *Using the GNU Compiler Collection 7.3*, 6.45.3.4 Constraints for Particular Machines, «AVR harfleri¦the AVR letters» <https://gcc.gnu.org/onlinedocs/gcc-7.3.0/gcc/Machine-Constraints.html>
+:::

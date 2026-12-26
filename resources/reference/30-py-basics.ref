@@ -1,0 +1,325 @@
+group: «MicroPython: temel komutlar¦MicroPython: basic commands»
+lang: python
+---
+# print
+«Seri monitöre bir satır yazar.¦Writes a line to the serial monitor.»
+use: print(value, value)
+use: print(value, sep=", ", end="")
+param: value = «yazı, sayı, liste... her şey olur; virgülle birden çok¦text, number, list... anything; several with commas»
+param: sep = «değerlerin arasına konan yazı; olağan bir boşluk¦text between the values; normally one space»
+param: end = «en sona konan yazı; olağan satır sonu¦text at the end; normally a new line»
+code:
+speed = 42
+print("Speed:", speed)  # Speed: 42
+print(1, 2, 3, sep=";")  # 1;2;3
+print("same ", end="")
+print("line")  # same line
+print(f"Half: {speed / 2} km/h")  # Half: 21.0 km/h
+:end
+trap: «Virgül zaten boşluk koyar: `print("Hız: ", x)` iki boşluk verir.¦The comma already adds a space: `print("Speed: ", x)` gives two of them.»
+trap: «Donanım kesmesinde (`hard=True`) `print` kullanma: çoğu zaman bellek ister ve orada bellek ayrılamaz.¦Do not use `print` in a hard interrupt (`hard=True`): it often needs memory, and none can be set aside there.»
+see: f"" input str
+lesson: 14-03-values-flow
+# input
+«Seri monitörde bir satır yazılmasını bekler ve yazılanı verir.¦Waits for a line in the serial monitor and gives you what was typed.»
+use: input()
+use: input(question)
+param: question = «önce yazdırılacak soru¦question to print first»
+gives: «Yazılan satır, her zaman yazı (`str`) olarak¦The line that was typed, always as text (`str`)»
+code:
+name = input("Your name? ")
+print("Hello", name)
+try:
+    n = int(input("A number? "))
+    print("Twice that is", 2 * n)
+except ValueError:
+    print("That was no number")
+:end
+trap: «Sonuç sayı değil yazıdır: `input() + 1` hata verir. Önce `int()` ya da `float()` ile çevir.¦The result is text, not a number: `input() + 1` is an error. Convert it with `int()` or `float()` first.»
+trap: «Yazılana kadar program durur; LED de yanıp sönmez. Başka iş sürsün istiyorsan onu `Timer` ile yap.¦The program stands still until something is typed, and no LED blinks meanwhile. Use a `Timer` for work that has to go on.»
+see: print int Timer
+lesson: 14-01-first-program
+# len
+«Yazıda, listede ya da sözlükte kaç öge olduğunu verir.¦Tells how many items a text, list or dictionary has.»
+use: len(thing)
+param: thing = «yazı, bayt dizisi, liste, demet ya da sözlük¦text, bytes, list, tuple or dictionary»
+gives: «Öge sayısı¦The number of items»
+code:
+print(len("Hello"))  # 5
+print(len([10, 20, 30]))  # 3
+print(len({"a": 1, "b": 2}))  # 2
+print(len(""))  # 0
+:end
+trap: «Son ögenin sırası `len(x)` değil `len(x) - 1`'dir; `x[-1]` de sonuncuyu verir.¦The last item is at `len(x) - 1`, not at `len(x)`; `x[-1]` gives the last one too.»
+trap: «Yazıda harf, baytta bayt sayar: “ışık” 4 harftir ama `encode()` sonrası 7 bayttır.¦It counts letters in text and bytes in bytes: “café” has 4 letters but 5 bytes after `encode()`.»
+see: range str.encode
+lesson: 14-04-lists-text
+# range
+«Sırayla sayılar verir; en çok `for` ile kullanılır.¦Gives numbers one after another; mostly used with `for`.»
+use: range(stop)
+use: range(start, stop)
+use: range(start, stop, step)
+param: start = «ilk sayı; yazılmazsa 0¦first number; 0 when left out»
+param: stop = «durulacak yer; bu sayı **gelmez**¦where to stop; this number does **not** come»
+param: step = «adım; eksi olabilir¦step; may be negative»
+code:
+for i in range(3):
+    print(i, end=" ")
+print()  # 0 1 2
+print(list(range(10, 0, -3)))  # [10, 7, 4, 1]
+print(5 in range(10))  # True
+:end
+trap: «`range(1, 10)` 9'da biter. 10'u da istiyorsan `range(1, 11)` yaz.¦`range(1, 10)` ends at 9. Write `range(1, 11)` if you want the 10 as well.»
+trap: «Yalnız tam sayı alır: `range(0, 1, 0.1)` hata verir. `for i in range(10)` yazıp içeride `i / 10` hesapla.¦It takes whole numbers only: `range(0, 1, 0.1)` is an error. Use `for i in range(10)` and calculate `i / 10` inside.»
+see: len enumerate
+lesson: 14-03-values-flow
+# int
+«Yazıyı ya da ondalıklı sayıyı tam sayıya çevirir.¦Turns text or a number with decimals into a whole number.»
+use: int(value)
+use: int(text, base)
+param: value = «yazı ya da sayı¦text or number»
+param: base = «yazının sayı tabanı: 2, 16... 0 yazarsan `0x` ve `0b` ön ekine bakar¦base of the text: 2, 16... with 0 it looks at the prefix `0x` or `0b`»
+gives: «Tam sayı; ne kadar büyük olursa olsun taşmaz¦A whole number; it never overflows, however big»
+code:
+print(int("42") + 1)  # 43
+print(int(3.9))  # 3
+print(int("ff", 16))  # 255
+print(int("0b101", 0))  # 5
+print(2 ** 40)  # 1099511627776
+:end
+trap: «Yuvarlamaz, virgülden sonrasını atar: `int(3.9)` 3'tür. Yuvarlamak için `round` kullan.¦It does not round but cuts off: `int(3.9)` is 3. Use `round` to round.»
+trap: «`int("3.5")` ve `int("")` ValueError verir. Kullanıcıdan gelen yazıyı `try` içinde çevir; kesirli yazıda önce `float` kullan.¦`int("3.5")` and `int("")` raise a ValueError. Convert text from a user inside `try`, and use `float` first for text with decimals.»
+see: float round input
+lesson: 14-03-values-flow
+# float
+«Yazıyı ya da tam sayıyı ondalıklı sayıya çevirir.¦Turns text or a whole number into a number with decimals.»
+use: float(value)
+param: value = «yazı ya da sayı; ondalık ayırıcı noktadır¦text or number; the decimal sign is a point»
+gives: «Ondalıklı sayı¦A number with decimals»
+code:
+print(float("2.5") * 2)  # 5.0
+print(7 / 2)  # 3.5
+print(1 / 3)  # 0.33333334
+print(float(16777217))  # 16777216.0
+:end
+trap: «Kartta ondalıklı sayılar 32 bittir ve yaklaşık 7 basamak doğrudur. Büyük sayaçları ve paraları tam sayıyla tut.¦On these boards numbers with decimals have 32 bits, good for about 7 digits. Keep big counters and money in whole numbers.»
+trap: «`a == 0.3` gibi karşılaştırma küçük hatalar yüzünden tutmayabilir. `abs(a - 0.3) < 0.001` yaz.¦A comparison such as `a == 0.3` can fail because of tiny errors. Write `abs(a - 0.3) < 0.001`.»
+trap: «Virgüllü yazı çevrilmez: `float("2,5")` hata verir. Önce `replace(",", ".")` kullan.¦A decimal comma is not understood: `float("2,5")` is an error. Use `replace(",", ".")` first.»
+see: int round str.replace
+lesson: 14-03-values-flow
+# str
+«Herhangi bir değeri yazıya çevirir.¦Turns any value into text.»
+use: str(value)
+param: value = «sayı, liste ya da başka bir değer¦number, list or any other value»
+gives: «Yazı (`str`)¦Text (`str`)»
+code:
+n = 25
+print("Room " + str(n))  # Room 25
+print(str(3.5) + " V")  # 3.5 V
+print(str([1, 2]))  # [1, 2]
+print("Room", n)  # Room 25
+:end
+trap: «Yazı ile sayı toplanmaz: `"Oda " + 25` TypeError verir. `str()` kullan ya da f-string yaz: `f"Oda {n}"`.¦Text and number cannot be added: `"Room " + 25` is a TypeError. Use `str()`, or write an f-string: `f"Room {n}"`.»
+trap: «Baytları okunur yazıya çevirmez: `str(b"ab")` sonucu `b'ab'` yazısıdır. Bunun yolu `decode()`.¦It does not turn bytes into readable text: `str(b"ab")` gives the text `b'ab'`. Use `decode()` for that.»
+see: f"" int bytes.decode
+lesson: 14-04-lists-text
+# f""
+«Yazının içine değer yerleştirir; küme ayracının içi hesaplanır.¦Puts values into a text; what stands in braces is calculated.»
+use: f"text {value}"
+use: f"text {value:format}"
+param: value = «değişken ya da işlem¦variable or calculation»
+param: format = «`.2f`: iki ondalık, `5`: en az 5 karakter, `05`: başı sıfırlı, `x`: onaltılık, `,`: binlik ayırma¦`.2f`: two decimals, `5`: at least 5 characters, `05`: zeros in front, `x`: hexadecimal, `,`: groups of thousands»
+gives: «Yazı (`str`)¦Text (`str`)»
+code:
+volts = 3.14159
+print(f"{volts:.2f} V")  # 3.14 V
+print(f"{7:03}")  # 007
+print(f"0x{255:02X}")  # 0xFF
+print(f"{5:>4}|{5:<4}|")  #    5|5   |
+print(f"{0.256:.1%}")  # 25.6%
+:end
+trap: «Baştaki `f` unutulursa ayraçlar olduğu gibi yazılır: `{volts}`.¦Without the `f` in front the braces are printed as they are: `{volts}`.»
+trap: «Küme ayracının kendisini yazdırmak için iki kez yaz: `{{`.¦To print a brace itself, write it twice: `{{`.»
+see: print str
+lesson: 14-03-values-flow
+# round
+«Sayıyı en yakın tam sayıya ya da istenen basamağa yuvarlar.¦Rounds a number to the nearest whole number or to the digits you ask for.»
+use: round(value)
+use: round(value, digits)
+param: value = «yuvarlanacak sayı¦number to round»
+param: digits = «virgülden sonraki basamak; eksi olabilir¦digits after the point; may be negative»
+gives: «Basamak verilmezse tam sayı¦A whole number unless you give digits»
+code:
+print(round(7.6))  # 8
+print(round(3.14159, 2))  # 3.14
+print(round(1234, -2))  # 1200
+print(round(2.5), round(3.5))  # 2 4
+:end
+trap: «Tam ortadaki sayı çift olana gider: `round(2.5)` 2'dir. Hep yukarı istiyorsan `int(x + 0.5)` yaz (artı sayılarda).¦A number exactly in the middle goes to the even one: `round(2.5)` is 2. Write `int(x + 0.5)` to always round up (for positive numbers).»
+trap: «Ekranda iki basamak göstermek için `f"{x:.2f}"` daha iyidir: 2.5 yerine 2.50 yazar.¦To show two digits `f"{x:.2f}"` is better: it writes 2.50 instead of 2.5.»
+see: int f"" math.floor
+lesson: 14-03-values-flow
+# min
+«En küçük değeri bulur.¦Finds the smallest value.»
+use: min(a, b)
+use: min(list)
+use: min(list, key=function)
+param: list = «liste, demet ya da başka bir dizi¦list, tuple or any other sequence»
+param: key = «karşılaştırılacak değeri veren işlev¦function that gives the value to compare»
+gives: «En küçük öge¦The smallest item»
+code:
+temps = [21.5, 19.0, 23.2]
+print(min(temps))  # 19.0
+print(min(3, 7))  # 3
+x = 180
+print(max(0, min(100, x)))  # 100
+rooms = {"hall": 19, "bath": 24}
+print(min(rooms, key=lambda name: rooms[name]))  # hall
+:end
+trap: «Boş liste ValueError verir. Boş olabiliyorsa `min(liste, default=0)` yaz.¦An empty list raises a ValueError. Write `min(items, default=0)` when it may be empty.»
+see: max sorted
+lesson: 14-04-lists-text
+# max
+«En büyük değeri bulur.¦Finds the largest value.»
+use: max(a, b)
+use: max(list)
+use: max(list, key=function)
+param: list = «liste, demet ya da başka bir dizi¦list, tuple or any other sequence»
+param: key = «karşılaştırılacak değeri veren işlev¦function that gives the value to compare»
+gives: «En büyük öge¦The largest item»
+code:
+temps = [21.5, 19.0, 23.2]
+print(max(temps))  # 23.2
+print(round(max(temps) - min(temps), 1))  # 4.2
+words = ["red", "yellow", "green"]
+print(max(words, key=len))  # yellow
+:end
+trap: «Yazılar alfabeye göre karşılaştırılır: `max("9", "10")` sonucu `9`'dur. Sayı olarak istiyorsan önce `int` ile çevir.¦Texts are compared by the alphabet: `max("9", "10")` is `9`. Convert with `int` first if you mean numbers.»
+trap: «Boş liste ValueError verir. `max(liste, default=0)` bunu önler.¦An empty list raises a ValueError. `max(items, default=0)` avoids it.»
+see: min sorted
+lesson: 14-04-lists-text
+# sum
+«Bir dizideki sayıları toplar.¦Adds up the numbers in a sequence.»
+use: sum(list)
+use: sum(list, start)
+param: list = «sayılar; liste, demet ya da üreteç¦numbers; a list, tuple or generator»
+param: start = «toplamın başlangıcı; olağan 0¦where the sum starts; normally 0»
+gives: «Toplam¦The sum»
+code:
+readings = [512, 498, 505, 530]
+print(sum(readings))  # 2045
+print(sum(readings) / len(readings))  # 511.25
+print(sum(1 for r in readings if r > 500))  # 3
+:end
+trap: «Yazıları birleştirmez, TypeError verir. Bunun için `"".join(liste)` kullan.¦It does not join texts but raises a TypeError. Use `"".join(items)` for that.»
+trap: «Ortalamada boş listeye dikkat: `len` 0 olur ve sıfıra bölme hatası gelir.¦Mind an empty list when you calculate a mean: `len` is 0 and you divide by zero.»
+see: len str.join
+lesson: 14-04-lists-text
+# sorted
+«Bir dizinin sıralanmış kopyasını verir.¦Gives a sorted copy of a sequence.»
+use: sorted(list)
+use: sorted(list, key=function, reverse=True)
+param: list = «liste, demet, sözlük ya da yazı¦list, tuple, dictionary or text»
+param: key = «sıralamada bakılacak değeri veren işlev¦function that gives the value to sort by»
+param: reverse = «`True`: büyükten küçüğe¦`True`: from large to small»
+gives: «Yeni bir liste; asıl dizi değişmez¦A new list; the original stays as it is»
+code:
+values = [30, 10, 20]
+print(sorted(values))  # [10, 20, 30]
+print(sorted(values, reverse=True))  # [30, 20, 10]
+print(values)  # [30, 10, 20]
+rooms = {"hall": 19, "bath": 24}
+for name in sorted(rooms):
+    print(name, rooms[name])
+:end
+trap: «Yazı ile sayı karışık bir liste sıralanamaz, TypeError gelir.¦A list that mixes texts and numbers cannot be sorted; you get a TypeError.»
+trap: «Kopya bellek ister. Asıl listenin sırası önemli değilse `liste.sort()` yerinde sıralar.¦The copy needs memory. If you do not need the old order, `items.sort()` sorts in place.»
+see: list.sort min max
+lesson: 14-04-lists-text
+# enumerate
+«Döngüde her ögeyle birlikte sıra numarasını da verir.¦Gives the number of each item together with the item in a loop.»
+use: for i, item in enumerate(list):
+use: enumerate(list, start)
+param: list = «gezilecek dizi¦sequence to go through»
+param: start = «ilk numara; olağan 0¦first number; normally 0»
+code:
+colours = ["red", "green", "blue"]
+for i, colour in enumerate(colours):
+    print(i, colour)
+for no, colour in enumerate(colours, 1):
+    print(f"{no}. {colour}")
+:end
+trap: «Numara değişken adından önce gelir: `for i, renk in ...`. Tersini yazarsan ikisi yer değiştirir ve hata çıkmaz.¦The number comes first: `for i, colour in ...`. Written the other way round they swap, and there is no error.»
+see: range zip
+lesson: 14-04-lists-text
+# zip
+«İki ya da daha çok diziyi yan yana gezer.¦Goes through two or more sequences side by side.»
+use: for a, b in zip(list1, list2):
+param: list1 = «birinci dizi¦first sequence»
+param: list2 = «ikinci dizi¦second sequence»
+code:
+from machine import Pin
+names = ["red", "yellow", "green"]
+pins = [18, 19, 20]
+for name, number in zip(names, pins):
+    Pin(number, Pin.OUT).on()
+    print(name, "is on pin", number)
+print(dict(zip(["a", "b"], [1, 2]))["b"])  # 2
+:end
+trap: «En kısa dizide durur; uzun olanın kalanı sessizce atlanır.¦It stops at the shortest sequence; the rest of the longer one is skipped without a word.»
+see: enumerate
+# isinstance
+«Bir değerin verilen türden olup olmadığını söyler.¦Tells whether a value is of the given type.»
+use: isinstance(value, type)
+use: isinstance(value, (type1, type2))
+param: value = «bakılacak değer¦value to look at»
+param: type = «`int`, `float`, `str`, `list`... ya da kendi sınıfın¦`int`, `float`, `str`, `list`... or a class of your own»
+gives: «`True` ya da `False`¦`True` or `False`»
+code:
+def double(x):
+    if isinstance(x, (int, float)):
+        return 2 * x
+    raise TypeError("number expected")
+
+print(double(4))  # 8
+print(isinstance("4", str))  # True
+print(isinstance(4.0, int))  # False
+:end
+trap: «MicroPython'da `isinstance(True, int)` sonucu `False`'tur; bilgisayardaki Python `True` der.¦In MicroPython `isinstance(True, int)` is `False`; Python on a computer says `True`.»
+see: int str
+# bytes
+«Değişmeyen bayt dizisi: her öge 0-255 arasında bir sayıdır.¦A row of bytes that cannot change: every item is a number from 0 to 255.»
+use: b"text"
+use: bytes([1, 2, 3])
+use: bytes(count)
+param: count = «hepsi 0 olan bayt sayısı¦number of bytes, all 0»
+gives: «`bytes` nesnesi¦A `bytes` object»
+code:
+data = bytes([0x41, 0x42, 255])
+print(data)  # b'AB\xff'
+print(data[0])  # 65
+print(len(b"\x00\x01"))  # 2
+print(b"AB" + b"C")  # b'ABC'
+:end
+trap: «`bytes(5)` içinde 5 olan bir bayt değil, beş sıfırdır. Tek bayt için `bytes([5])` yaz.¦`bytes(5)` is five zeros, not one byte with a 5 in it. Write `bytes([5])` for one byte.»
+trap: «Değiştirilemez: `data[0] = 1` hata verir. Değişecekse `bytearray` kullan.¦It cannot be changed: `data[0] = 1` is an error. Use `bytearray` for data that changes.»
+see: bytearray bytes.decode struct.pack
+lesson: 14-04-lists-text
+# bytearray
+«Yerinde değiştirilebilen bayt dizisi; veri alıp göndermek için hazır yer olarak kullanılır.¦A row of bytes you can change in place; used as a ready buffer for sending and receiving.»
+use: bytearray(count)
+use: bytearray(b"text")
+param: count = «hepsi 0 olan bayt sayısı¦number of bytes, all 0»
+gives: «`bytearray` nesnesi¦A `bytearray` object»
+code:
+buffer = bytearray(4)
+buffer[0] = 0xFF
+buffer[3] = 7
+print(buffer)  # bytearray(b'\xff\x00\x00\x07')
+buffer.append(1)
+print(len(buffer))  # 5
+:end
+trap: «255'ten büyük değer hata vermez, yalnız alt 8 biti kalır: `buffer[0] = 300` sonucu 44'tür.¦A value above 255 gives no error, only its low 8 bits stay: `buffer[0] = 300` stores 44.»
+trap: «Döngüde her turda yeni bir dizi açma; bir kez aç ve `readinto` ile yeniden doldur. Bellek böyle parçalanmaz.¦Do not make a new one in every round of a loop; make it once and refill it with `readinto`. That keeps the memory in one piece.»
+see: bytes FrameBuffer
+lesson: 14-04-lists-text

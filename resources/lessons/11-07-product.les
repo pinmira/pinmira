@@ -1,0 +1,282 @@
+track: families
+title: «Karttan ürüne: kendi devreni kurmak¦From board to product: your own circuit»
+goal: «Geliştirme kartındaki hangi parçaların ürüne gerekli olduğunu sayar ve yeni bir kartı ilk kez güvenle çalıştırırsın.¦You can name the parts of a development board that a product really needs, and bring a new board to life safely.»
+minutes: 15
+words: «Baskı devre¦Circuit board» = «Parçaları taşıyan ve bakır yollarla bağlayan levha¦The plate that carries the parts and joins them with copper tracks»; «Kristal¦Crystal» = «Çipin saatini tutan küçük parça¦The small part that keeps the clock of the chip»; «İlk çalıştırma¦Bring-up» = «Yeni üretilmiş kartı adım adım denetleyerek açmak¦Switching on a newly made board step by step»
+---
+«Deneme tahtasında çalışan bir devreyi duvara asıp yıllarca bırakamazsın: teller çıkar, kart büyüktür, içinde kullanmadığın parçalar vardır. Ürün yapmak, maketten eve geçmektir. İyi haber: içindeki **program aynı kalır**.¦You cannot hang a breadboard on the wall for years: wires fall out, the board is big and holds parts you do not use. Making a product is like going from a model to a house. The good news: the **program stays the same**.»
+
+## «Hangi parça kalır, hangisi gider?¦What stays, what goes?»
+:::svg
+<svg viewBox="0 0 760 300"><rect x="16" y="40" width="430" height="246" rx="12" fill="none" stroke="var(--dim)" stroke-dasharray="6 5"/><rect x="236" y="62" width="196" height="206" rx="10" fill="var(--on)" stroke="var(--good)" stroke-width="2"/><g fill="var(--side)" stroke="var(--line)"><rect x="34" y="68" width="180" height="38" rx="7"/><rect x="34" y="118" width="180" height="38" rx="7"/><rect x="34" y="168" width="180" height="38" rx="7"/><rect x="34" y="218" width="180" height="38" rx="7"/></g><g font-size="15" fill="var(--dim)" text-anchor="middle"><text x="124" y="92">«USB çipi¦USB chip»</text><text x="124" y="142">«güç girişi, düzenleyici¦power jack, regulator»</text><text x="124" y="192">«pin yuvaları¦pin headers»</text><text x="124" y="242">«güç LED'i¦power LED»</text></g><g font-size="15" fill="var(--ink)" text-anchor="middle"><text x="334" y="96" font-weight="600">«Çip¦Chip»</text><text x="334" y="132">«saat: kristal, 2 kondansatör¦clock: crystal, 2 capacitors»</text><text x="334" y="168">«100 nF kondansatörler¦100 nF capacitors»</text><text x="334" y="204">«RESET direnci¦RESET resistor»</text><text x="334" y="240">«yükleme uçları¦upload contacts»</text></g><text x="231" y="28" text-anchor="middle" font-size="15" fill="var(--dim)">«Geliştirme kartı¦Development board»</text><path d="M448 165H522M515 158l8 7-8 7" stroke="var(--accent)" stroke-width="3" fill="none"/><rect x="536" y="62" width="208" height="206" rx="10" fill="var(--side)" stroke="var(--accent)" stroke-width="2"/><text x="640" y="28" text-anchor="middle" font-size="15" fill="var(--accent)">«Senin kartın¦Your own board»</text><rect x="552" y="76" width="176" height="60" rx="7" fill="var(--on)" stroke="var(--good)"/><text x="640" y="111" text-anchor="middle" font-size="15" fill="var(--ink)">«yeşil kutu¦the green box»</text><g font-size="15" fill="var(--ink)" text-anchor="middle"><text x="640" y="164">+ «sağlam bağlantı uçları¦solid connectors»</text><text x="640" y="196">+ «koruma¦protection»</text><text x="640" y="228">+ «ölçüm noktaları¦test points»</text></g></svg>
+:::
+
+«Yeşil kutudakiler olmadan çip çalışmaz. Soldakiler sana kolaylık içindir. Öğrenirken hazır kartı kullan, sonunda kendi devreni kur.¦Without the things in the green box the chip does not run. Those on the left are there for your comfort. Use a board while you learn, your own circuit at the end.»
+
+## «Yeni kart ilk kez açılırken¦Switching on a new board for the first time»
+1. «**Bak:** ters takılmış parça, birbirine değen lehim var mı?¦**Look:** is a part turned round, do two solder joints touch?»
+2. «**Ölç:** elektriği vermeden + ile GND arasında kısa devre var mı?¦**Measure:** without power, is there a short between + and GND?»
+3. «**Az akımla başla:** akımı sınırlanabilen bir kaynak kullan; ısınan parça varsa hemen kes.¦**Start with little current:** use a supply with a current limit; if a part gets hot, switch off at once.»
+4. «**Muayene programı yükle.** Asıl programı değil; kendini denetleyen küçük bir programı.¦**Upload a test program.** Not the real one but a small one that examines the board.»
+
+«Dördüncü adım aşağıda. Besleme gerilimini, saatin hızını ve pinlerin GND'ye ya da yanındaki pine kısa devre olup olmadığını denetler; 5 V'a değen bir pini bulamaz. **D4** düğmesi, o pinin yanlışlıkla GND'ye lehimlendiğini canlandırır. Program pinleri kısa süre çıkış yapar; kendi kartında yalnız başka bir parçanın sürmediği pinleri dene.¦Here is step four. It checks the supply voltage, the speed of the clock and whether a pin is shorted to GND or to its neighbour; it cannot find a pin that touches 5 V. The button **D4** acts as if that pin had been soldered to GND by mistake. The program makes the pins outputs for a moment; on your own board test only pins that no other part drives.»
+
+:::run D4
+#include <avr/wdt.h>
+volatile bool dogRang = false;
+ISR(WDT_vect) { dogRang = true; }
+
+void result(const __FlashStringHelper *what, bool ok, long value) {
+  Serial.print(ok ? F("[«TAMAM¦OK»]  ") : F("[«HATA¦FAULT»] "));
+  Serial.print(what);
+  Serial.println(value);
+}
+
+// «İçteki 1,1 V'luk sabit gerilimi beslemeye göre ölç; sonuçtan beslemeyi bul.¦Measure the built-in 1.1 V against the supply and calculate the supply from it.»
+long supplyMillivolts() {
+  ADMUX = _BV(REFS0) | 14;
+  delay(5);
+  long sum = 0;
+  for (byte i = 0; i < 16; i++) {
+    ADCSRA |= _BV(ADSC);
+    while (ADCSRA & _BV(ADSC)) {}
+    sum += ADC;
+  }
+  return 1100L * 1024 * 16 / sum;
+}
+
+// «Kristali, ondan bağımsız bekçi saatiyle karşılaştır (128 ms beklenir).¦Compare the crystal with the independent watchdog clock (128 ms expected).»
+long clockTestMs() {
+  cli();
+  wdt_reset();
+  WDTCSR = _BV(WDCE) | _BV(WDE);
+  WDTCSR = _BV(WDIE) | _BV(WDP1) | _BV(WDP0);
+  dogRang = false;
+  sei();
+  unsigned long start = millis();
+  while (!dogRang && millis() - start < 1500) {}
+  wdt_disable();
+  return millis() - start;
+}
+
+void examine() {
+  long mv = supplyMillivolts();
+  result(F("«besleme, mV: ¦supply, mV: »"), mv > 4500 && mv < 5500, mv);
+  long ms = clockTestMs();
+  result(F("«saat, 128 ms yerine: ¦clock, instead of 128 ms: »"), ms > 90 && ms < 180, ms);
+
+  int shorts = 0;
+  for (int p = 3; p <= 12; p++) pinMode(p, INPUT_PULLUP);
+  for (int p = 3; p <= 12; p++) if (digitalRead(p) == LOW) {
+    result(F("«GND'ye kisa devre, pin ¦shorted to GND, pin »"), false, p);
+    shorts++;
+  }
+  for (int p = 3; p < 12; p++) {              // «komşu pinler birbirine değiyor mu?¦do neighbours touch each other?»
+    bool before = digitalRead(p + 1);
+    digitalWrite(p, LOW);                     // «önce 0, sonra çıkış: pin bir an bile 5 V sürmesin¦first 0, then output: the pin must not drive 5 V even for a moment»
+    pinMode(p, OUTPUT);
+    delayMicroseconds(50);
+    if (before && digitalRead(p + 1) == LOW) { result(F("«komsuya kisa devre, pin ¦shorted to neighbour, pin »"), false, p); shorts++; }
+    pinMode(p, INPUT_PULLUP);
+  }
+  result(F("«kisa devre sayisi: ¦number of shorts: »"), shorts == 0, shorts);
+  Serial.println();
+  digitalWrite(13, shorts == 0);
+}
+
+void setup() {
+  Serial.begin(115200);
+  pinMode(13, OUTPUT);
+}
+
+void loop() {
+  examine();
+  delay(1500);
+}
+:::
+
+:::task
+«Programa bir madde ekle: `A0` boşta bırakılıp iç pull-up açıldığında (`pinMode(A0, INPUT_PULLUP)`) `analogRead(A0)` 1000'in üstünde olmalı. Altındaysa hangi üretim hatası olabilir? Yanıtını yaz.¦Add one item: with nothing connected and the pull-up on (`pinMode(A0, INPUT_PULLUP)`), `analogRead(A0)` should be above 1000. If it is lower, which fault in production could be the reason? Write down your answer.»
+:::
+
+## «Sık yapılan hatalar¦Common mistakes»
+| «Belirti¦What you see» | «Neden¦Reason» | «Çare¦Cure» |
+|---|
+| «Yeni kartta çip hiç yanıt vermiyor¦The chip on the new board does not answer at all» | «Besleme bacaklarından biri bağlanmamış¦One of the supply pins is not connected» | «Bütün VCC, AVCC ve GND bacaklarında gerilimi ölç¦Measure the voltage at every VCC, AVCC and GND pin» |
+| «Program 8 ya da 16 kat yavaş çalışıyor¦The program runs 8 or 16 times too slowly» | «Boş çip fabrikadan 1 MHz ayarıyla gelir¦An empty chip comes from the factory set to 1 MHz» | «Saat ayarını taşıyan sigorta bitlerini yaz¦Write the fuse bits that hold the clock setting» |
+| «Kart arada bir kendi kendine sıfırlanıyor¦The board resets by itself now and then» | «RESET bacağı boşta ya da uzun bir yolla dolaşıyor¦The RESET pin is left open or has a long track» | «10 kΩ ile yukarı çek, yolu kısalt¦Pull it up with 10 kΩ and shorten the track» |
+| «Kutuya girince WiFi kayboldu¦WiFi vanished when the board went into its case» | «Anten metalin ya da bakırın yanında¦The antenna is next to metal or copper» | «Anteni kartın kenarına al, çevresini boş bırak¦Move the antenna to the edge of the board and keep its surroundings free» |
+
+:::quiz «Neden önce asıl programı değil de muayene programını yüklüyoruz?¦Why do we upload the test program first and not the real one?»
+- [x] «Hata çıkarsa kartta mı programda mı diye aramayalım diye.¦So that a fault need not be searched in both board and program.» => «Evet. Bir seferde tek bilinmeyen bırakmak hata aramanın temelidir.¦Yes. Leaving only one unknown at a time is the basis of finding faults.»
+- [ ] «Asıl program yeni kartta çalışmaz.¦The real program does not run on a new board.» => «Çalışır; ama çalışmazsa nedenini bilemezsin.¦It would; but if it does not, you cannot tell why.»
+- [ ] «Çip ilk programı bozar.¦The chip destroys the first program.» => «Böyle bir şey yoktur; Flash binlerce kez yazılabilir.¦There is no such thing; the Flash can be written thousands of times.»
+:::
+
+:::quiz «100 nF'lık kondansatörü yer olmadığı için çipten 5 cm uzağa koydun. Ne olur?¦There was no room, so the 100 nF capacitor sits 5 cm away from the chip. What happens?»
+- [ ] «Bir şey olmaz; elektrik hızlıdır.¦Nothing; electricity is fast.» => «Çok kısa akım darbelerinde uzun bakır yol küçük bir bobin gibi direnir.¦For very short current pulses a long track resists like a small coil.»
+- [x] «Görevini yapamaz; devre rastgele aksayabilir ve çevreye parazit yayar.¦It cannot do its job; the circuit may fail at random and emits interference.» => «Doğru. Kondansatör, besleme ve GND bacaklarının hemen yanında olmalıdır.¦Right. It belongs right next to the supply and GND pins.»
+- [ ] «Çip daha az akım çeker.¦The chip draws less current.» => «Çektiği akım değişmez; akımın geldiği yol uzar.¦The current stays the same; only its path gets longer.»
+:::
+
+## «Kısaca¦In short»
+- «Geliştirme kartı öğrenmek içindir; ürün yalnız gerekli parçaları taşır.¦A development board is for learning; a product carries only the parts it needs.»
+- «Program aynı kalır, çevresindeki devre küçülür.¦The program stays the same, the circuit around it shrinks.»
+- «Önce bak, sonra ölç, sonra az akımla aç.¦First look, then measure, then switch on with little current.»
+- «İlk program muayene programıdır; bir seferde tek bilinmeyen.¦The first program is the test program; only one unknown at a time.»
+- «Kondansatör, beslediği bacağın hemen yanında durur.¦A capacitor sits right next to the pin it feeds.»
+
+:::deep «En küçük ATmega328P devresi, gerekçeleriyle¦The smallest ATmega328P circuit, with reasons»
+| «Parça¦Part» | «Değer¦Value» | «Neden¦Why» |
+|---|
+| «Ayırma kondansatörü¦Decoupling capacitor» | «her VCC–GND çiftine 100 nF, AVCC ve AREF'e ayrı 100 nF¦100 nF for every VCC–GND pair, separate 100 nF at AVCC and AREF» | «saat kenarlarındaki akım iğneleri; sekiz çıkış birlikte değişince yüzlerce mA¦current spikes at the clock edges; hundreds of mA when eight outputs switch» |
+| RESET | «10 kΩ yukarı; gürültülü yerde GND'ye 100 nF ve VCC'ye diyot¦10 kΩ up; in noisy places 100 nF to GND and a diode to VCC» | «iç direnç gürültülü ortamda yetmeyebilir; bu bacakta VCC'ye koruma diyodu yoktur¦the internal resistor may be too weak in noise; this pin has no protection diode to VCC» |
+| «Kristal¦Crystal» | «16 MHz ve iki kondansatör (12–22 pF)¦16 MHz and two capacitors (12–22 pF)» | «frekans, yük sığasına göre ayarlıdır¦its frequency is tuned to the load capacitance» |
+| BOD | «4,3¦4.3» V («en az¦min.» 4,1, «en çok¦max.» «4,5¦4.5») | «gerilim düşerken yanlış komut yürümesin, EEPROM bozulmasın¦no wrong instructions or damaged EEPROM while the voltage falls» |
+| ISP | «6 uç: MISO, MOSI, SCK, RESET, VCC, GND¦6 contacts: MISO, MOSI, SCK, RESET, VCC, GND» | «boş çipe ilk program ve ayar bitleri¦first program and fuse bits for an empty chip» |
+
+«Kristal kondansatörü, kristalin veri sayfasındaki yük sığasından (C_L) hesaplanır; C_s hattın, C_i bacağın sığasıdır. Genel uygulama notu 22–33 pF der ama çipin veri sayfasına bakılmasını ister; ATmega328P'nin veri sayfası 12–22 pF verir:¦The crystal capacitors follow from the load capacitance (C_L) in the data sheet of the crystal; C_s is the stray capacitance and C_i that of the pin. The general application note says 22–33 pF but refers to the data sheet of the chip; that of the ATmega328P gives 12–22 pF:»
+
+:::math
+C_e = 2 × C_L − C_s − C_i
+«Örnek¦Example»: C_L = 12 pF, C_s = 3 pF, C_i = 5 pF «(varsayım)¦(assumed)»  ⇒  C_e = 16 pF → 15 pF
+:::
+
+- «**Saat ve gerilim birlikte seçilir.** 16 MHz için en az 3,78 V gerekir; bu yüzden 5 V'luk kartta BOD 4,3 V'a kurulur. Üç voltla çalışacak kartta 8 MHz ve 2,7 V'luk BOD uygundur.¦**Clock and voltage belong together.** 16 MHz needs at least 3.78 V, so a 5 V board sets the BOD to 4.3 V. A 3 V board takes 8 MHz and the 2.7 V BOD.»
+- «**Önyükleyici şart değildir.** ISP ile yüklersen bootloader'ın Flash'ı ve açılıştaki beklemesi geri kazanılır. Bir şey daha değişir: Uno'nun önyükleyicisi (Optiboot) reset nedenini tutan `MCUSR`'yi okuyup sıfırlar; kendi kartında bu bilgi programına kalır.¦**A bootloader is not required.** With ISP you win back its Flash and its wait at the start. One more thing changes: the bootloader of the Uno (Optiboot) reads and clears `MCUSR`, the register that holds the reason of a reset; on your own board your program gets it.»
+- «**Bandgap ölçümünün sınırı:** 1,1 V'luk iç kaynak çipten çipe 1,0–1,2 V arasındadır, yani ayarsız ölçüm ±%9 yanılabilir. Üretimde her kartın gerçek değeri bir kez ölçülüp EEPROM'a yazılır.¦**Limit of the bandgap method:** the internal 1.1 V lies between 1.0 and 1.2 V from chip to chip, so an uncalibrated reading may be off by ±9 %. In production the true value of each board is measured once and stored in EEPROM.»
+:::end
+
+:::deep «Baştan sona örnek: boş bir çipi uyandırmak ve sigorta bitleri¦A full example: waking an empty chip, and the fuse bits»
+«Elinde yeni lehimlenmiş bir kart ve içi boş bir ATmega328P var. Her adımın **beklenen** sonucu yazılıysa hata, hangi adımda ayrıldığından belli olur:¦You have a freshly soldered board with an empty ATmega328P. If the **expected** result of every step is written down, a fault shows itself by the step at which things part:»
+
+| «Adım¦Step» | «Beklenen¦Expected» | «Değilse¦If not» |
+|---|
+| «1. Elektriksiz: + ile GND arası direnç¦1. No power: resistance between + and GND» | «kondansatörler dolarken yükselen bir değer¦a value that rises while the capacitors charge» | «sürekli 0 Ω'a yakın: kısa devre, elektrik verme¦always near 0 Ω: a short, do not switch on» |
+| «2. 5 V, akım sınırı 50 mA¦2. 5 V, current limit 50 mA» | «5 V ve birkaç mA¦5 V and a few mA» | «gerilim çöktüyse: ters parça, köprü¦if the voltage collapses: part turned round, solder bridge» |
+| «3. ISP ile imza oku¦3. Read the signature over ISP» | `1E 95 0F` | «`00 00 00`, `FF FF FF` ya da “yanıt yok”: tel, besleme, RESET ya da fazla hızlı ISP; sigortadan sonra kristal de¦`00 00 00`, `FF FF FF` or “no answer”: wires, supply, RESET or ISP too fast; after the fuses also the crystal» |
+| «4. Sigortaları oku, sonra yaz¦4. Read the fuses, then write them» | «önce `62 D9 FF`, sonra senin değerlerin¦first `62 D9 FF`, then your own values» | «önce oku: çip gerçekten yeni mi?¦read first: is the chip really new?» |
+| «5. Muayene programı¦5. The test program» | «bütün maddeler TAMAM¦every item says OK» | «program değil, kart suçludur¦the board is to blame, not the program» |
+
+```
+avrdude -c usbasp -B 10 -p m328p                                    # «imza¦signature»
+avrdude -c usbasp -B 10 -p m328p -U lfuse:r:-:h -U hfuse:r:-:h -U efuse:r:-:h
+avrdude -c usbasp -B 10 -p m328p -U lfuse:w:0xff:m -U hfuse:w:0xd1:m -U efuse:w:0xfc:m
+avrdude -c usbasp -p m328p -U flash:w:test.hex:i
+```
+
+«`-B 10`, ISP saatini 10 µs'ye (100 kHz) yavaşlatır. Boş çip 1 MHz'te çalışır ve ISP saatinin her düzeyi 2 çip vuruşundan uzun olmalıdır, yani en çok 250 kHz. Kristal ayarı yazıldıktan sonra bu yavaşlık gerekmez.¦`-B 10` slows the ISP clock down to 10 µs (100 kHz). An empty chip runs at 1 MHz, and each level of the ISP clock must last longer than 2 beats of the chip, so 250 kHz is the limit. Once the crystal setting is written, this is no longer needed.»
+
+«**Sigorta biti** (*fuse*), programdan ayrı duran ve çipin nasıl açılacağını söyleyen ayardır. Dikkat: okunan **0**, “seçili” demektir. (Komutlar burada bir çiple çalıştırılmadı; değerler veri sayfasından hesaplandı.)¦A **fuse bit** is a setting that lives apart from the program and tells the chip how to start. Careful: a bit that reads **0** is “selected”. (The commands were not run with a chip here; the values were worked out from the data sheet.)»
+
+:::run
+struct Fuses { const char *name; byte low, high, ext; };
+const Fuses SETS[] = {
+  { "«yeni cip       ¦new chip       »", 0x62, 0xD9, 0xFF },
+  { "«Uno karti      ¦Uno board      »", 0xFF, 0xDE, 0xFD },
+  { "«kendi kartimiz ¦our own board  »", 0xFF, 0xD1, 0xFC },
+};
+
+void explain(const Fuses &f) {
+  Serial.print(f.name);
+  Serial.print(f.low, HEX); Serial.print(' '); Serial.print(f.high, HEX); Serial.print(' '); Serial.println(f.ext, HEX);
+
+  byte clock = f.low & 0x0F;                       // «CKSEL: saat nereden?¦CKSEL: where does the clock come from?»
+  Serial.print("  «saat¦clock»: ");
+  if (clock == 2) Serial.print("«ic osilator, 8 MHz¦internal oscillator, 8 MHz»");
+  else if (clock >= 14) Serial.print("«disaridaki kristal, 8-16 MHz¦external crystal, 8-16 MHz»");
+  else Serial.print("«baska¦other»");
+  Serial.println(f.low & 0x80 ? "" : "«, 8'e bolunmus¦, divided by 8»");
+
+  static const char *const LEVEL[] = { "4.3 V", "2.7 V", "1.8 V", "«kapali¦off»" };
+  byte guard = f.ext & 7;                          // «BODLEVEL: 0-3 ayrılmış, kullanılmaz¦BODLEVEL: 0-3 are reserved, not used»
+  Serial.print("  «dusuk gerilim nobetcisi¦brown-out guard»: "); Serial.println(guard < 4 ? "?" : LEVEL[guard - 4]);
+  Serial.print("  «acilis¦starts with»: "); Serial.println(f.high & 0x01 ? "«program¦the program»" : "«onyukleyici¦the bootloader»");
+  Serial.print("  «silinince EEPROM¦EEPROM on chip erase»: "); Serial.println(f.high & 0x08 ? "«silinir¦erased»" : "«kalir¦kept»");
+  // «ilk üç bit RSTDISBL 1, DWEN 1, SPIEN 0 olmalı¦the first three bits must be RSTDISBL 1, DWEN 1, SPIEN 0»
+  if ((f.high & 0xE0) != 0xC0) Serial.println("  «DIKKAT: ISP ile bir daha ulasilamaz!¦CAREFUL: no more access over ISP!»");
+}
+
+void setup() {
+  Serial.begin(9600);
+  for (const Fuses &f : SETS) explain(f);
+}
+
+void loop() {}
+:::
+
+- «**Tehlikeli iki bit:** `RSTDISBL` ya da `DWEN` seçilirse RESET bacağı başka işe geçer (sıradan pin ya da hata ayıklama hattı) ve ISP bir daha bağlanamaz. `RSTDISBL`'den ancak 12 V'luk özel bir programlayıcı kurtarır, `DWEN`'den hata ayıklama hattını (debugWIRE) bilen bir araç da. ISP'yi açan `SPIEN` bitine ise ISP'den dokunulamaz. Programın son denetimi bunun içindir: yazmadan önce değerini orada dene.¦**Two dangerous bits:** if `RSTDISBL` or `DWEN` is selected, the RESET pin gets another job (ordinary pin or debug line), and ISP cannot connect any more. From `RSTDISBL` only a special 12 V programmer brings the chip back, from `DWEN` also a tool that speaks the debug line (debugWIRE). The bit `SPIEN`, which enables ISP, cannot be changed over ISP. That is what the last check of the program is for: try your value there before you write it.»
+- «**Kristalsiz karta “dış kristal” yazmak** çipi susturur, çünkü çalışacak saati kalmaz. Kristal takınca ya da XTAL1'e dışarıdan saat verince geri gelir.¦**Writing “external crystal” on a board without one** silences the chip, because it has no clock left. It comes back once a crystal is fitted or a clock is fed into XTAL1.»
+- «**Programlayıcın yoksa bir Uno o işi görür.** Uno'ya Arduino'nun hazır *ArduinoISP* programını yükle. Sonra Uno'nun 11, 12 ve 13 numaralı pinlerini hedef çipin MOSI, MISO ve SCK bacaklarına, **10 numaralı pinini RESET'ine**, 5 V ve GND'yi de kendi yerlerine bağla. En son Uno'nun RESET ile GND'si arasına 10 µF tak (+ ucu RESET'te): port açılınca Uno'nun kendini sıfırlayıp hedef yerine kendisini programlatmasını önler. Komutta `-c usbasp` yerine `-c stk500v1 -P COM5 -b 19200` yaz.¦**No programmer? An Uno can do the job.** Load the ready-made *ArduinoISP* program by Arduino onto the Uno. Then connect pins 11, 12 and 13 of the Uno to MOSI, MISO and SCK of the target chip, **pin 10 to its RESET**, and 5 V and GND to their places. Last of all put 10 µF between RESET and GND of the Uno (+ at RESET): it keeps the Uno from restarting when the port opens and getting itself programmed instead of the target. In the command, write `-c stk500v1 -P COM5 -b 19200` in place of `-c usbasp`.»
+- «**Uno'da nöbetçi 2,7 V'tadır,** 16 MHz için ise en az 3,78 V gerekir; arada kalan gerilimde çip kurallarının dışında çalışır. Kendi kartında `0xFC` (4,3 V) bu boşluğu kapatır.¦**On the Uno the guard is set to 2.7 V,** while 16 MHz need at least 3.78 V; in between the chip runs outside its rules. On your own board `0xFC` (4.3 V) closes this gap.»
+:::end
+
+:::deep «Üç yol: kartı tak, modülü lehimle, çipi kur¦Three ways: plug in the board, solder a module, build around the chip»
+| | «Hazır kart, taşıyıcıda¦Ready board on a carrier» | «Telsizli modül¦Radio module» | «Çıplak çip¦Bare chip» |
+|---|
+| «Senin çizdiğin¦What you draw» | «yalnız bağlantılar¦only connections» | «besleme, reset, düğmeler¦supply, reset, buttons» | «her şey, anten dahil¦everything, antenna included» |
+| «En zor yanı¦Hardest part» | «boyut, uyku akımı¦size, sleep current» | «antenin yeri¦the place of the antenna» | «50 Ω'luk telsiz hattı ve ölçümü¦the 50 Ω radio line and its measurement» |
+| «Uygun olduğu yer¦Where it fits» | «birkaç adet, deneme¦a few pieces, trials» | «çoğu küçük seri¦most small series» | «çok adet, çok dar yer¦large numbers, very little room» |
+
+«ESP32 modülünü kendi kartına koyarken Espressif'in tasarım kılavuzundan:¦If you put an ESP32 module on your own board, the design guidelines of Espressif say:»
+
+:::svg
+<svg viewBox="0 0 760 226"><text x="130" y="24" text-anchor="middle" fill="var(--good)" font-size="15" font-weight="600">«iyi: anten dışarıda¦good: antenna outside»</text><rect x="20" y="84" width="220" height="122" rx="4" fill="var(--side)" stroke="var(--good)" stroke-width="2"/><rect x="90" y="64" width="80" height="90" rx="3" fill="var(--on)" stroke="var(--accent)" stroke-width="1.5"/><path d="M90 86L170 86" stroke="var(--accent)" stroke-width="1.5" fill="none" stroke-linejoin="round" stroke-linecap="round"/><path d="M98 80L106 70L114 80L122 70L130 80L138 70L146 80L154 70L162 80" stroke="var(--live)" stroke-width="2.5" fill="none" stroke-linejoin="round" stroke-linecap="round"/><text x="130" y="126" text-anchor="middle" fill="var(--ink)" font-size="13">«modül¦module»</text><text x="380" y="24" text-anchor="middle" fill="var(--ink)" font-size="15" font-weight="600">«olur: kart kesik¦fine: board cut away»</text><path d="M270 60L330 60L330 108L430 108L430 60L490 60L490 206L270 206Z" stroke="var(--live)" stroke-width="2" fill="var(--side)" stroke-linejoin="round" stroke-linecap="round"/><rect x="340" y="64" width="80" height="90" rx="3" fill="var(--on)" stroke="var(--accent)" stroke-width="1.5"/><path d="M340 86L420 86" stroke="var(--accent)" stroke-width="1.5" fill="none" stroke-linejoin="round" stroke-linecap="round"/><path d="M348 80L356 70L364 80L372 70L380 80L388 70L396 80L404 70L412 80" stroke="var(--live)" stroke-width="2.5" fill="none" stroke-linejoin="round" stroke-linecap="round"/><text x="380" y="126" text-anchor="middle" fill="var(--ink)" font-size="13">«modül¦module»</text><text x="630" y="24" text-anchor="middle" fill="var(--bad)" font-size="15" font-weight="600">«kötü: ortada¦bad: in the middle»</text><rect x="520" y="60" width="220" height="146" rx="4" fill="var(--side)" stroke="var(--bad)" stroke-width="2"/><rect x="590" y="98" width="80" height="90" rx="3" fill="var(--on)" stroke="var(--accent)" stroke-width="1.5"/><path d="M590 120L670 120" stroke="var(--accent)" stroke-width="1.5" fill="none" stroke-linejoin="round" stroke-linecap="round"/><path d="M598 114L606 104L614 114L622 104L630 114L638 104L646 114L654 104L662 114" stroke="var(--live)" stroke-width="2.5" fill="none" stroke-linejoin="round" stroke-linecap="round"/><text x="630" y="160" text-anchor="middle" fill="var(--ink)" font-size="13">«modül¦module»</text><text x="380" y="222" text-anchor="middle" fill="var(--dim)" font-size="13">«sarı çizgi: anten¦yellow line: the antenna»</text></svg>
+:::
+
+- «**Besleme:** 3,3 V ve en az 500 mA; modülün girişinde 10 µF ve yanında küçük kondansatörler.¦**Supply:** 3.3 V and at least 500 mA; 10 µF at the input of the module with small capacitors next to it.»
+- «**EN (reset):** boşta bırakılmaz; 10 kΩ yukarı, 1 µF GND'ye. Bu ikili, besleme oturana kadar çipi bekletir.¦**EN (reset):** never left open; 10 kΩ up, 1 µF to GND. This pair makes the chip wait until the supply is steady.»
+- «**Açılış bacakları:** GPIO0, GPIO2, GPIO5, MTDI (GPIO12) ve MTDO (GPIO15) açılışta okunur ve kipi belirler. Buralara, açılış anında hattı çeken bir devre bağlama; “kart yalnız algılayıcı takılı değilken açılıyor” hatasının nedeni budur.¦**Strapping pins:** GPIO0, GPIO2, GPIO5, MTDI (GPIO12) and MTDO (GPIO15) are read at the start and set the mode. Do not connect anything there that pulls the line at that moment; this is behind the fault “the board only starts when the sensor is unplugged”.»
+- «**Anten:** kartın kenarından dışarı taşsın; olmuyorsa altındaki ve iki yanındaki kart kesilsin. Kutunun içinde her yönde en az 15 mm boşluk önerilir.¦**Antenna:** let it stick out over the edge of the board; if that is impossible, cut away the board below and on both sides of it. Inside the case a clearance of at least 15 mm in all directions is recommended.»
+- «**Kenarı yarım delikli modül** (Pico, birçok radyo modülü) kendi kartına düz konur ve kenarından lehimlenir; elle de olur. Fırında lehimlenecekse **nemden** korunur: plastik gövde nem çeker, fırında buhar gövdeyi çatlatabilir. ESP32-WROOM-32E'nin belgesi (nem düzeyi MSL 3), torba açıldıktan sonra 168 saat içinde lehimlemeyi, geçtiyse önce fırınlayıp kurutmayı ister.¦**A module with half holes along its edge** (Pico, many radio modules) lies flat on your board and is soldered at the edge; that works by hand too. If it goes through an oven it must be kept from **moisture**: plastic packages take up water, and in the oven the steam can crack them. The document of the ESP32-WROOM-32E (moisture level MSL 3) asks for soldering within 168 hours after the bag is opened, and for drying in an oven if that time has passed.»
+:::end
+
+:::deep «Kaç adetten sonra kendi kartın? Yasal yanı ne?¦From how many pieces on? And the legal side?»
+«Kendi kartının bir kerelik gideri G vardır (çizim, kalıp, deneme üretimi, uygunluk ölçümü); sonra parça fiyatı düşer (p). Başa baş adedi N:¦Your own board has a one-time cost G (drawing, tooling, trial run, compliance tests); after that the price p of a piece is lower. The break-even number N is:»
+
+:::math
+N = G / (p_«kart¦board» − p_«kendi¦own»)
+«Yalnız örnek sayılar¦Example numbers only»: G = 3000, p_«kart¦board» = 25, p_«kendi¦own» = 10  ⇒  N = 200
+:::
+
+«Buradaki paralar gerçek fiyat değil, hesabın nasıl yapıldığını gösteren **örneklerdir**; kendi teklifini koy. Az adette hazır modülü kendi taşıyıcı kartına takmak çoğu zaman en ucuz yoldur.¦The money here is not a real price but an **example** of the calculation; put in your own quotations. For small numbers a ready module on your own carrier board is usually the cheapest way.»
+
+- «**AB'de satış:** elektronik cihaz EMC yönergesine (2014/30/AB) uymalıdır: çevreyi rahatsız etmemeli ve çevreden etkilenmemelidir. İçinde telsiz (WiFi, Bluetooth) olan ürün bunun yerine radyo ekipmanı yönergesine (2014/53/AB) girer; o da EMC ister. Sorumluluk ürünü piyasaya sürendedir; geliştirme kartının belgesi senin ürünün yerine geçmez. Ağustos 2025'ten beri internete bağlanan telsizli ürünler siber güvenlik koşullarına da uymalıdır ([cihaz güvenliği](lesson:10-08-device-security)).¦**Selling in the EU:** electronic equipment has to meet the EMC Directive (2014/30/EU): it must not disturb its surroundings and must withstand them. A product with a radio (WiFi, Bluetooth) falls under the Radio Equipment Directive (2014/53/EU) instead, which asks for EMC as well. The one who puts the product on the market is responsible; the papers of a development board do not cover your product. Since August 2025 radio products that connect to the Internet must also meet cybersecurity requirements ([device security](lesson:10-08-device-security)).»
+- «**Belgeli telsiz modülü** işini azaltır ama bitirmez. Modül kendi başına telsiz ekipmanıdır ve kendi belgesiyle, kurulum talimatıyla gelir: hangi anten, hangi boşluk. Karta kalıcı olarak lehimlenince bütün ürün tek bir telsizli ürün sayılır. Talimatın dışına çıkarsan (başka anten, başka güç) modülün belgesine dayanamazsın.¦**A certified radio module** makes your work smaller but does not finish it. The module is radio equipment in its own right and comes with its own papers and instructions: which antenna, how much clearance. Once it is soldered in for good, the whole product counts as one radio product. If you depart from the instructions (another antenna, another power), you cannot rely on the papers of the module.»
+- «**Açık donanımın da lisansı vardır.** Arduino'nun ve başka birçok kartın çizimi yayımlanmıştır; alıp değiştirebilir ve satabilirsin, ama koşuluyla. CC BY-SA 4.0 üç şey ister: yapanı adıyla an, neyi değiştirdiğini belirt, değiştirdiğin çizimi **aynı lisansla** yayımla. İzin yalnız çizim içindir; marka adı ve logo ayrıdır, kendi kartına onları basamazsın.¦**Open hardware has a licence too.** The drawings of the Arduino boards and of many others are published; you may take them, change them and sell the result, but on conditions. CC BY-SA 4.0 asks for three things: name the author, say what you changed, and publish your changed drawing **under the same licence**. The permission covers the drawing only; name and logo are trademarks, and you may not print them on your own board.»
+- «**Ölçüm noktası koy.** Besleme, GND, reset ve seri çıkışa iğneyle dokunulabilen bakır noktalar bırakmak bedavadır; sonradan eklemek yeni kart çizmektir.¦**Add test points.** Copper pads for supply, GND, reset and serial output cost nothing; adding them later means a new board.»
+- «**Yedek parça planla.** Tek üreticinin tek çipine bağlı ürün, o çip bulunmadığında durur. Aynı ayak düzenine oturan ikinci bir parçayı baştan yaz.¦**Plan a second source.** A product that depends on one chip of one maker stops when that chip is not available. Note a second part with the same footprint from the start.»
+:::end
+
+:::deep «Alıştırmalar ve yanıtları¦Exercises and answers»
+«**Orta.** Kondansatör sorusunu sayılarla yanıtla. Sekiz çıkış birlikte değişince 100 mA'lik bir darbe 5 ns'de yükseliyor ve 20 ns sürüyor. (a) Gerilim en çok 50 mV düşsün diye kondansatör en az kaç nF olmalı? (b) Bakır yolun her milimetresi 1 nH bobin gibi davranırsa (yaklaşık kabul), 5 cm uzaktaki kondansatörün yolunda ne kadar gerilim kalır?¦**Medium.** Answer the question about the capacitor with numbers. When eight outputs change together, a pulse of 100 mA rises within 5 ns and lasts 20 ns. (a) How many nF are needed at least so that the voltage drops by no more than 50 mV? (b) If every millimetre of track acts like a coil of 1 nH (a rough assumption), how much voltage is lost along the way to a capacitor 5 cm away?»
+
+:::math
+«(a)   C = I · Δt / ΔV = 0,1 A · 20 ns / 0,05 V = 40 nF          100 nF yeter¦(a)   C = I · Δt / ΔV = 0.1 A · 20 ns / 0.05 V = 40 nF          100 nF is enough»
+«(b)   V = L · ΔI / Δt = 50 nH · 0,1 A / 5 ns = 1 V          3 mm uzakta: 0,06 V¦(b)   V = L · ΔI / Δt = 50 nH · 0.1 A / 5 ns = 1 V          at 3 mm: 0.06 V»
+:::
+
+«Yanıt: kondansatörün değeri doğru olsa da 5 cm uzaktayken çip, darbenin başında 1 V eksik görür. Uzaklık, değerden daha önemlidir. (Dönüş yolu da hesaba girer; gerçek değer daha da büyüktür.)¦Answer: even with the right value, a capacitor 5 cm away leaves the chip 1 V short at the start of the pulse. The distance matters more than the value. (The way back counts too, so the real figure is even larger.)»
+
+«**Zor.** 3,3 V'la çalışacak, pilli, önyükleyicisiz bir kart çiz: iç osilatör 8 MHz (bölünmeden), nöbetçi 2,7 V, program doğrudan açılsın, EEPROM silinmesin, ISP açık kalsın. Üç sigorta baytını hesapla ve yukarıdaki programa dördüncü satır olarak ekleyip denetle.¦**Hard.** Plan a battery board for 3.3 V without a bootloader: internal oscillator at 8 MHz (not divided), guard at 2.7 V, the program starts directly, EEPROM kept on erase, ISP stays on. Work out the three fuse bytes, add them to the program above as a fourth line and check them.»
+
+«Yanıt: alt bayt `0xE2` (1110 0010): bölme kapalı (7. bit 1), başlama süresi en uzun (10), saat 0010. Üst bayt `0xD1` (1101 0001): `RSTDISBL` ve `DWEN` seçili değil, `SPIEN` 0 yani açık, `EESAVE` 0 yani EEPROM kalır, `BOOTRST` 1 yani program açılır. Ek bayt `0xFD`: 101 = 2,7 V. Program “iç osilatör, 8 MHz; 2.7 V; program; kalır” yazar. 8 MHz için 2,7 V yeterli mi? Evet: veri sayfası 10 MHz'e kadar 2,7 V'a izin verir.¦Answer: low byte `0xE2` (1110 0010): division off (bit 7 is 1), longest start-up time (10), clock 0010. High byte `0xD1` (1101 0001): `RSTDISBL` and `DWEN` not selected, `SPIEN` 0 means on, `EESAVE` 0 means the EEPROM is kept, `BOOTRST` 1 means the program starts. Extended byte `0xFD`: 101 = 2.7 V. The program prints “internal oscillator, 8 MHz; 2.7 V; the program; kept”. Is 2.7 V enough for 8 MHz? Yes: the data sheet allows up to 10 MHz at 2.7 V.»
+:::end
+
+:::sources
+- Microchip, *AN2519 AVR Microcontroller Hardware Design Considerations*, DS00002519B, «bölüm 2, 3 ve 5¦chapters 2, 3 and 5» <https://ww1.microchip.com/downloads/en/Appnotes/AN2519-AVR-Microcontroller-Hardware-Design-Considerations-00002519B.pdf>
+- Microchip, *ATmega48A/PA/88A/PA/168A/PA/328/P Data Sheet*, DS40002061B, «bölüm 9.3, 9.4, 11.5, 24.9, 25.3 (DWEN), 28.2 (sigortalar, tablo 28-8 ve 28-9), 28.3 (imza), 28.8 (ISP saati) ve 29.5¦sections 9.3, 9.4, 11.5, 24.9, 25.3 (DWEN), 28.2 (fuses, tables 28-8 and 28-9), 28.3 (signature), 28.8 (ISP clock) and 29.5» <https://ww1.microchip.com/downloads/en/DeviceDoc/ATmega48A-PA-88A-PA-168A-PA-328-P-DS-DS40002061B.pdf>
+- Arduino, *ArduinoCore-avr*, optiboot.c <https://github.com/arduino/ArduinoCore-avr/blob/master/bootloaders/optiboot/optiboot.c>
+- «Avrupa Komisyonu¦European Commission», *Electromagnetic Compatibility (EMC) Directive* 2014/30/EU <https://single-market-economy.ec.europa.eu/sectors/electrical-and-electronic-engineering-industries-eei/electromagnetic-compatibility-emc-directive_en>
+- *Directive 2014/30/EU*, «madde 2 (kapsam)¦Article 2 (scope)» <https://www.legislation.gov.uk/eudr/2014/30/article/2>
+- «Avrupa Komisyonu¦European Commission», *Radio Equipment Directive (RED)* 2014/53/EU <https://single-market-economy.ec.europa.eu/sectors/electrical-and-electronic-engineering-industries-eei/radio-equipment-directive-red_en>
+- «Avrupa Komisyonu¦European Commission», *Guide to the Radio Equipment Directive*, «Ekim 2026, bölüm 1.7.4.1 ve 1.7.4.11 (modüller)¦October 2026, sections 1.7.4.1 and 1.7.4.11 (modules)» <https://webgate.ec.europa.eu/circabc-ewpp/d/d/workspace/SpacesStore/d2d68489-33b8-46c2-a167-8c042daebbb3/download>
+- *AVRDUDE User Manual*, "Command Line Options" («`-B`¦`-B`») <https://avrdudes.github.io/avrdude/8.0/avrdude_4.html>
+- Arduino, *ArduinoCore-avr*, boards.txt («Uno'nun sigortaları: FF DE FD¦fuses of the Uno: FF DE FD») <https://github.com/arduino/ArduinoCore-avr/blob/master/boards.txt>
+- Espressif, *ESP Hardware Design Guidelines (ESP32)*, "Schematic Checklist" («besleme, CHIP_PU, açılış bacakları¦supply, CHIP_PU, strapping pins») <https://docs.espressif.com/projects/esp-hardware-design-guidelines/en/latest/esp32/schematic-checklist.html>
+- Espressif, *ESP Hardware Design Guidelines (ESP32)*, "PCB Layout Design" («modülün yeri, 15 mm¦position of a module, 15 mm») <https://docs.espressif.com/projects/esp-hardware-design-guidelines/en/latest/esp32/pcb-layout-design.html>
+- Arduino, *Arduino as ISP and Arduino Bootloaders*, «D10 → RESET, 10 µF¦D10 → RESET, 10 µF» <https://docs.arduino.cc/built-in-examples/arduino-isp/ArduinoISP/>
+- Espressif, *ESP32-WROOM-32E & ESP32-WROOM-32UE Datasheet*, “Storage Conditions”, «MSL 3, 168 saat¦MSL 3, 168 hours» <https://www.espressif.com/sites/default/files/documentation/esp32-wroom-32e_esp32-wroom-32ue_datasheet_en.pdf>
+- Creative Commons, *Attribution-ShareAlike 4.0 International (CC BY-SA 4.0)*, «koşullar¦conditions» <https://creativecommons.org/licenses/by-sa/4.0/deed.en>
+- Open Source Hardware Association, *Open Source Hardware (OSHW) Definition* <https://www.oshwa.org/definition/>
+:::

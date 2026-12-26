@@ -1,0 +1,496 @@
+track: python
+title: «Kabloyla konuşan parçalar: I2C, SPI, UART ve sürücü¦Parts that talk on wires: I2C, SPI, UART and a driver»
+goal: «Bir algılayıcının baytlarını okuyan küçük bir sürücü sınıfı yazar, onu parça olmadan dener ve bir ekrana çizersin.¦You can write a small driver class that reads the bytes of a sensor, test it without the part, and draw on a display.»
+minutes: 18
+words: I2C = «İki telde birçok parça; her birinin adresi vardır¦Many parts on two wires; each has an address»; SPI = «Dört telde hızlı hat; her parçanın kendi seçme teli vardır¦A fast line on four wires; each part has its own select wire»; UART = «İki cihaz arasında sırayla giden harfler¦Letters going one after the other between two devices»; «Sürücü¦Driver» = «Parçanın dilini bilen kod; sana hazır değer verir¦Code that knows the language of a part and hands you a finished value»; class = «Bir nesnenin kalıbı: verisi ve işlevleri birlikte¦The pattern of an object: its data and its functions together»; «Yazmaç¦Register» = «Parçanın içindeki numaralı kutu¦A numbered box inside a part»
+---
+«Bir termometre çipine “kaç derece?” diye soramazsın. O yalnız şunu anlar: “72 numara, 0 numaralı kutundaki iki baytı ver.” Cevabı da `0x15 0x80` gibi iki bayttır (21 ile 128'in on altılık yazılışı). Arada bir **çevirmen** gerekir: parçanın dilini bilen, sana `21.5` diyen küçük bir program. Ona **sürücü** denir.¦You cannot ask a thermometer chip “how warm is it?”. It only understands this: “number 72, give me the two bytes in your box number 0.” Its answer is two bytes as well, such as `0x15 0x80` (21 and 128 written in hexadecimal). You need a **translator** in between: a small program that knows the language of the part and tells you `21.5`. It is called a **driver**.»
+
+:::svg
+<svg viewBox="0 0 760 236"><rect x="14" y="40" width="158" height="62" rx="8" fill="var(--side)" stroke="var(--line)" stroke-width="2.5"/><text x="93" y="67" text-anchor="middle" fill="var(--ink)" font-size="15" font-weight="600">«programın¦your program»</text><text x="93" y="88" text-anchor="middle" fill="var(--dim)" font-size="13">sensor.read()</text><path d="M176 71L210 71M203.2 66.8L210 71L203.2 75.2" fill="none" stroke="var(--accent)" stroke-width="2.5"/><rect x="214" y="40" width="170" height="62" rx="8" fill="var(--on)" stroke="var(--accent)" stroke-width="2.5"/><text x="299" y="67" text-anchor="middle" fill="var(--ink)" font-size="15" font-weight="600">«sürücü¦the driver»</text><text x="299" y="88" text-anchor="middle" fill="var(--dim)" font-size="13">class Thermometer</text><path d="M388 71L422 71M415.2 66.8L422 71L415.2 75.2" fill="none" stroke="var(--accent)" stroke-width="2.5"/><rect x="426" y="40" width="130" height="62" rx="8" fill="var(--side)" stroke="var(--good)" stroke-width="2.5"/><text x="491" y="67" text-anchor="middle" fill="var(--ink)" font-size="15" font-weight="600">«hat¦the bus»</text><text x="491" y="88" text-anchor="middle" fill="var(--dim)" font-size="13">I2C(0, ...)</text><path d="M560 71L594 71M587.2 66.8L594 71L587.2 75.2" fill="none" stroke="var(--accent)" stroke-width="2.5"/><rect x="598" y="40" width="148" height="62" rx="8" fill="var(--board)" stroke="var(--line)" stroke-width="2.5"/><text x="672" y="67" text-anchor="middle" fill="var(--ink)" font-size="15" font-weight="600">«gerçek parça¦the real part»</text><text x="672" y="88" text-anchor="middle" fill="var(--dim)" font-size="13">TMP102</text><text x="93" y="128" text-anchor="middle" fill="var(--good)" font-size="14">«“21,5 °C”¦“21.5 °C”»</text><text x="288" y="128" text-anchor="middle" fill="var(--dim)" font-size="13">«baytları dereceye çevirir¦turns bytes into degrees»</text><text x="577" y="128" text-anchor="middle" fill="var(--live)" font-size="14">0x15 0x80</text><rect x="426" y="158" width="320" height="62" rx="8" fill="var(--side)" stroke="var(--live)" stroke-width="2.5"/><text x="586" y="185" text-anchor="middle" fill="var(--ink)" font-size="15" font-weight="600">«alıştırma hattı¦the practice bus»</text><text x="586" y="206" text-anchor="middle" fill="var(--dim)" font-size="13">«aynı komutlar, içinde sahte bir algılayıcı¦same commands, with a make-believe sensor inside»</text><path d="M377 106V189H414" fill="none" stroke="var(--dim)" stroke-width="2" stroke-dasharray="5 4"/><path d="M406 189L420 189M414 185.3L420 189L414 192.7" fill="none" stroke="var(--dim)" stroke-width="2"/><text x="366" y="194" text-anchor="end" fill="var(--dim)" font-size="14">«ya da¦or»</text></svg>
+:::
+
+:::note
+«Simüle edilen Pico'nun kablolarında parça yoktur. Bu yüzden bir **alıştırma hattı** kurarız: gerçek hatla aynı komutları bilen, içinde sahte bir algılayıcı olan bir sınıf. Sürücü aradaki farkı anlamaz. Profesyoneller de sürücülerini böyle sınar: parça masaya gelmeden.¦There are no parts on the wires of the simulated Pico. So we build a **practice bus**: a class that knows the same commands as the real one and has a make-believe sensor inside. The driver cannot tell the difference. Professionals test their drivers the same way, before the part is on the desk.»
+:::
+
+## «Dene: bir termometre sürücüsü¦Try it: a driver for a thermometer»
+«**A0** kaydırıcısı sahte algılayıcının sıcaklığıdır. Çalıştır ve kaydır.¦The slider **A0** is the temperature of the make-believe sensor. Run it and move the slider.»
+
+:::py A0
+from machine import ADC, Pin
+import time
+
+class PracticeBus:                                    # «gerçek hattın yerine¦in place of the real bus»
+    def __init__(self):
+        self.knob = ADC(Pin(26))
+    def scan(self):
+        return [72]
+    def readfrom_mem(self, address, register, count):
+        if address != 72:
+            raise OSError(5)                          # «bu adreste kimse yok¦nobody at this address»
+        sixteenths = self.knob.read_u16() * 800 // 65535 - 160      # −10 … 40 C
+        return (sixteenths << 4 & 0xFFFF).to_bytes(count, "big")
+
+class Thermometer:                                    # «sürücü¦the driver»
+    def __init__(self, bus, address=72):
+        self.bus = bus
+        self.address = address
+    def read(self):                                   # «iki bayt → derece¦two bytes → degrees»
+        high, low = self.bus.readfrom_mem(self.address, 0, 2)
+        number = (high << 8 | low) >> 4               # «12 bitlik sayı¦the number of 12 bits»
+        if number >= 2048:                            # «en üst bit 1: sıfırın altında¦top bit is 1: below zero»
+            number -= 4096
+        return number / 16                            # «bir adım 1/16 derece¦one step is 1/16 degree»
+
+bus = PracticeBus()          # «gerçek kartta¦on a real board»: I2C(0, scl=Pin(5), sda=Pin(4), freq=400_000)
+print("«hatta kim var?¦who is on the bus?»", bus.scan())
+outside = Thermometer(bus)
+
+while True:
+    print(f"{outside.read():.2f} C")
+    time.sleep(0.4)
+:::
+
+- «`class` bir **kalıptır**; `Thermometer(bus)` o kalıptan bir nesne yapar. `__init__` nesne kurulurken bir kez çalışır, `self` nesnenin kendisidir ([daha fazlası](lesson:02-09-class)).¦`class` is a **pattern**; `Thermometer(bus)` makes an object from it. `__init__` runs once while the object is made, and `self` is the object itself ([more about it](lesson:02-09-class)).»
+- «Sürücü hattı kendisi kurmaz, **ona verilir**. Bu yüzden aynı hatta iki termometre olabilir ve alıştırma hattıyla denenebilir.¦The driver does not make the bus itself, it is **given** one. So two thermometers can share a bus, and it can be tried on a practice bus.»
+- «Sayılar gerçek bir çipin, TMP102'nin belgesindendir: adres 72 (`0x48`), kutu 0, 12 bit, adım 0,0625 °C.¦The numbers come from the document of a real chip, the TMP102: address 72 (`0x48`), box 0, 12 bits, steps of 0.0625 °C.»
+
+:::task
+«İkinci bir termometre ekle: `inside = Thermometer(bus, 73)` ve onu da yazdır. Ne oluyor? Sonra `PracticeBus` içindeki `address != 72` yerine `address not in (72, 73)` yaz.¦Add a second thermometer: `inside = Thermometer(bus, 73)`, and print it too. What happens? Then write `address not in (72, 73)` instead of `address != 72` in `PracticeBus`.»
+:::
+
+## «Gerçek kartta bağla¦Connect it on a real board»
+:::svg
+<svg viewBox="0 0 760 262"><rect x="20" y="22" width="190" height="218" rx="12" fill="var(--board)" stroke="var(--line)" stroke-width="2"/><text x="36" y="46" fill="var(--dim)" font-size="15">Pico</text><rect x="560" y="22" width="180" height="218" rx="12" fill="var(--side)" stroke="var(--good)" stroke-width="2"/><text x="650" y="46" text-anchor="middle" fill="var(--dim)" font-size="15">«algılayıcı¦sensor»</text><rect x="203" y="69" width="14" height="14" rx="2" fill="var(--bad)"/><text x="196" y="81" text-anchor="end" fill="var(--ink)" font-size="14">3V3</text><rect x="203" y="119" width="14" height="14" rx="2" fill="var(--accent)"/><text x="196" y="131" text-anchor="end" fill="var(--ink)" font-size="14">GP5  SCL</text><rect x="203" y="165" width="14" height="14" rx="2" fill="var(--live)"/><text x="196" y="177" text-anchor="end" fill="var(--ink)" font-size="14">GP4  SDA</text><rect x="203" y="211" width="14" height="14" rx="2" fill="var(--dim)"/><text x="196" y="223" text-anchor="end" fill="var(--ink)" font-size="14">GND</text><rect x="553" y="69" width="14" height="14" rx="2" fill="var(--bad)"/><text x="576" y="81" fill="var(--ink)" font-size="14">VCC</text><rect x="553" y="119" width="14" height="14" rx="2" fill="var(--accent)"/><text x="576" y="131" fill="var(--ink)" font-size="14">SCL</text><rect x="553" y="165" width="14" height="14" rx="2" fill="var(--live)"/><text x="576" y="177" fill="var(--ink)" font-size="14">SDA</text><rect x="553" y="211" width="14" height="14" rx="2" fill="var(--dim)"/><text x="576" y="223" fill="var(--ink)" font-size="14">GND</text><path d="M217 76H553" fill="none" stroke="var(--bad)" stroke-width="3"/><path d="M217 126H553" fill="none" stroke="var(--accent)" stroke-width="3"/><path d="M217 172H553" fill="none" stroke="var(--live)" stroke-width="3"/><path d="M217 218H553" fill="none" stroke="var(--dim)" stroke-width="3"/><path d="M330 76V84M330 112V126" fill="none" stroke="var(--bad)" stroke-width="2.5"/><rect x="322" y="84" width="16" height="28" rx="2" fill="var(--bg)" stroke="var(--ink)" stroke-width="2"/><circle cx="330" cy="76" r="4" fill="var(--bad)"/><circle cx="330" cy="126" r="4" fill="var(--accent)"/><path d="M430 76V138M430 166V172" fill="none" stroke="var(--bad)" stroke-width="2.5"/><rect x="422" y="138" width="16" height="28" rx="2" fill="var(--bg)" stroke="var(--ink)" stroke-width="2"/><circle cx="430" cy="76" r="4" fill="var(--bad)"/><circle cx="430" cy="172" r="4" fill="var(--live)"/><text x="346" y="103" fill="var(--dim)" font-size="13">«4,7 kΩ¦4.7 kΩ»</text><text x="446" y="157" fill="var(--dim)" font-size="13">«4,7 kΩ¦4.7 kΩ»</text><text x="385" y="60" text-anchor="middle" fill="var(--dim)" font-size="14">«iki yay: birçok modülde hazırdır¦two springs: many modules have them»</text></svg>
+:::
+
+```
+from machine import I2C, Pin
+
+bus = I2C(0, scl=Pin(5), sda=Pin(4), freq=400_000)
+print(bus.scan())                  # «[72]: algılayıcı orada. []: kabloya bak¦[72]: the sensor is there. []: check the wires»
+outside = Thermometer(bus)         # «sürücü aynı kalır¦the driver stays the same»
+```
+
+:::warn
+«Kabloları kartın beslemesi **kapalıyken** tak. Algılayıcıyı 3V3'e bağla, 5 V'a değil: 5 V ile çalışan bir modül kabloları da 5 V'a çeker ve Pico'nun pinlerini bozar.¦Connect the wires while the board is **switched off**. Connect the sensor to 3V3, not to 5 V: a module that runs on 5 V pulls the wires up to 5 V as well and damages the pins of the Pico.»
+:::
+
+## «Üç yol, üç satır¦Three ways, three lines»
+| | I2C | SPI | UART |
+|---|
+| «Teller¦Wires» | «2, bütün parçalara ortak¦2, shared by all parts» | «3 ortak + parça başına 1¦3 shared + 1 per part» | «2, yalnız iki cihaz¦2, only two devices» |
+| «Kiminle konuşur?¦Who is meant?» | «adresle¦by address» | «seçme teli 0 yapılır¦its select wire goes to 0» | «karşıdakiyle¦the one at the other end» |
+| «İyi olduğu iş¦Good for» | «algılayıcılar¦sensors» | «ekran, hafıza kartı¦displays, memory cards» | «GPS, modem, başka kart¦GPS, modem, another board» |
+| «Pico'da¦On a Pico» | `I2C(0, scl=Pin(5), sda=Pin(4))` | `SPI(0, sck=Pin(18), mosi=Pin(19), miso=Pin(16))` | `UART(1, 9600, tx=Pin(8), rx=Pin(9))` |
+| «Nasıl çalışır?¦How it works» | [I2C](lesson:05-02-i2c) | [SPI](lesson:05-03-spi) | [«seri hat¦serial line»](lesson:05-01-serial-line) |
+
+## «Ekrana çiz: framebuf¦Draw on a display: framebuf»
+«Küçük ekranlar da kabloyla konuşur. Önce resim kartın belleğinde çizilir, sonra hepsi birden yollanır. `framebuf` bellekteki kâğıttır: yazı, çizgi, kutu çizer. Aşağıda kâğıdı ekrana değil, seri monitöre basıyoruz.¦Small displays talk on wires too. First the picture is drawn in the memory of the board, then all of it is sent at once. `framebuf` is the paper in the memory: it draws text, lines and boxes. Below we print the paper not on a display but on the serial monitor.»
+
+:::py
+import framebuf, time
+
+WIDTH, HEIGHT = 48, 16
+paper = bytearray(WIDTH * HEIGHT // 8)                # «nokta başına 1 bit: 96 bayt¦1 bit per dot: 96 bytes»
+fb = framebuf.FrameBuffer(paper, WIDTH, HEIGHT, framebuf.MONO_HLSB)
+
+def show():
+    for y in range(HEIGHT):
+        print("".join("#" if fb.pixel(x, y) else "." for x in range(WIDTH)))
+    print()
+
+for degrees in (18, 24, 30):
+    fb.fill(0)                                        # «kâğıdı sil¦clear the paper»
+    fb.text(str(degrees) + " C", 0, 0)                # «harf 8 × 8 nokta¦a letter has 8 × 8 dots»
+    fb.rect(0, 10, WIDTH, 6, 1)                       # «çerçeve¦a frame»
+    fb.rect(0, 10, degrees * WIDTH // 40, 6, 1, True) # «dolu kutu: 0 … 40 derece¦a filled box: 0 … 40 degrees»
+    show()
+    time.sleep(0.6)
+:::
+
+:::quiz «bus.scan() boş liste [] verdi. İlk neye bakarsın?¦bus.scan() gives an empty list []. What do you check first?»
+- [ ] «Sürücünün hesabına.¦The calculation in the driver.» => «Sürücü daha çağrılmadı bile; hatta kimse cevap vermiyor.¦The driver has not even been called; nobody answers on the bus.»
+- [x] «Kablolara ve beslemeye: SDA ile SCL yer mi değiştirmiş, GND bağlı mı?¦The wires and the supply: are SDA and SCL swapped, is GND connected?» => «Doğru. Sonra iki yaya (direnç) ve pin numaralarına bak.¦Right. Then the two springs (resistors) and the numbers of the pins.»
+- [ ] «Programdaki adrese.¦The address in the program.» => «`scan` bütün adreslere sorar; yanlış adres burada fark etmez.¦`scan` asks at every address; a wrong address makes no difference here.»
+:::
+
+:::quiz «Sürücü neden hattı kendi içinde kurmaz, dışarıdan alır?¦Why does the driver get the bus from outside instead of making it itself?»
+- [x] «Aynı hattı başka parçalar da kullansın ve sürücü parça olmadan denenebilsin.¦So that other parts can use the same bus and the driver can be tested without the part.» => «Evet. Pin numaraları da tek yerde, ana programda kalır.¦Yes. The numbers of the pins also stay in one place, the main program.»
+- [ ] «Hat bir sınıfın içinde kurulamaz.¦A bus cannot be made inside a class.» => «Kurulabilir; ama her sürücü kendi hattını kurarsa ikinci parça birincinin ayarını bozar.¦It can; but if every driver makes its own, the second part spoils the settings of the first.»
+- [ ] «Böyle daha hızlıdır.¦It is faster this way.» => «Hız değişmez; kazanç düzendedir.¦The speed is the same; the gain is order.»
+:::
+
+:::quiz «Aynı SPI hattında bir ekran ve bir hafıza kartı var. Her birine neden ayrı bir pin gerekir?¦A display and a memory card share an SPI line. Why does each one need a pin of its own?»
+- [ ] «Veri hızlansın diye.¦To make the data faster.» => «Seçme teli veri taşımaz.¦The select wire carries no data.»
+- [x] «SPI'da adres yoktur; seçme teli 0 olan dinler.¦SPI has no addresses; the one whose select wire is 0 listens.» => «Doğru. İkisi birden 0 olursa ikisi de cevap verir ve veri bozulur.¦Right. If both are 0, both answer and the data is spoiled.»
+- [ ] «Her parçaya ayrı besleme gerekir.¦Each part needs its own supply.» => «Besleme ortaktır; bu telin adı CS'dir (chip select).¦The supply is shared; this wire is called CS (chip select).»
+:::
+
+## «Sık yapılan hatalar¦Common mistakes»
+| «Ne görüyorsun?¦What do you see?» | «Neden?¦Why?» | «Çare¦Cure» |
+|---|
+| `OSError: [Errno 5] EIO` | «Parça cevap vermedi: kablo, besleme, adres.¦The part did not answer: wires, supply, address.» | «`print(bus.scan())` ile başla.¦Start with `print(bus.scan())`.» |
+| `ValueError: bad SCL pin` | «O pin seçilen hattın saat pini olamaz.¦That pin cannot be the clock of the bus you chose.» | «Pin haritasına bak ya da her pinle çalışan `SoftI2C` kullan.¦Look at the pin map, or use `SoftI2C`, which works on any pin.» |
+| «21,5 yerine −127,9 okunuyor¦It reads −127.9 instead of 21.5» | «İki bayt ters sırada birleştirilmiş: `0x8015`.¦The two bytes were joined in the wrong order: `0x8015`.» | «Belgede hangisinin önce geldiğine bak.¦Look in the document which one comes first.» |
+| «Sıfırın altına inince 255 derece okunuyor¦Just below zero it shows 255 degrees» | «Eksi işaretli sayı düz sayı gibi okunmuş.¦A number with a sign was read as one without.» | «12 bitte 2048 ve üstünden 4096 çıkar.¦With 12 bits subtract 4096 from 2048 on.» |
+| «UART'tan yarım satır geliyor¦Half a line arrives from the UART» | «Harfler parça parça gelir; `read()` geleni verir.¦Letters arrive in pieces; `read()` gives what is there.» | «Satır sonunu görene kadar biriktir (aşağıda).¦Collect until you see the end of the line (see below).» |
+
+## «Kısaca¦In short»
+- «Parça bayt konuşur, sürücü onu değere çevirir.¦A part speaks in bytes; the driver turns them into a value.»
+- «Sürücü bir sınıftır ve hattı dışarıdan alır.¦A driver is a class and gets its bus from outside.»
+- «Önce `scan()`: orada kim var?¦First `scan()`: who is there?»
+- «Alıştırma hattıyla sürücüyü parça gelmeden dene.¦With a practice bus you test the driver before the part arrives.»
+- «Ekran için önce `framebuf`'a çiz, sonra yolla.¦For a display draw into a `framebuf` first, then send it.»
+
+:::deep «Bir okumada telden ne geçer, cevap gelmezse ne olur?¦What passes on the wire in one reading, and what if no answer comes?»
+:::svg
+<svg viewBox="0 0 760 174"><text x="14" y="26" fill="var(--ink)" font-size="15" font-weight="600">readfrom_mem(72, 0, 2)</text><rect x="14" y="46" width="40" height="40" rx="4" fill="var(--on)" stroke="var(--accent)" stroke-width="2"/><text x="34" y="71" text-anchor="middle" fill="var(--ink)" font-size="14">S</text><rect x="58" y="46" width="124" height="40" rx="4" fill="var(--side)" stroke="var(--accent)" stroke-width="2"/><text x="120" y="63" text-anchor="middle" fill="var(--ink)" font-size="13">0x90</text><text x="120" y="79" text-anchor="middle" fill="var(--dim)" font-size="12">«adres, yaz¦address, write»</text><rect x="186" y="46" width="110" height="40" rx="4" fill="var(--side)" stroke="var(--accent)" stroke-width="2"/><text x="241" y="63" text-anchor="middle" fill="var(--ink)" font-size="13">0x00</text><text x="241" y="79" text-anchor="middle" fill="var(--dim)" font-size="12">«yazmaç 0¦register 0»</text><rect x="300" y="46" width="40" height="40" rx="4" fill="var(--on)" stroke="var(--accent)" stroke-width="2"/><text x="320" y="71" text-anchor="middle" fill="var(--ink)" font-size="14">Sr</text><rect x="344" y="46" width="124" height="40" rx="4" fill="var(--side)" stroke="var(--accent)" stroke-width="2"/><text x="406" y="63" text-anchor="middle" fill="var(--ink)" font-size="13">0x91</text><text x="406" y="79" text-anchor="middle" fill="var(--dim)" font-size="12">«adres, oku¦address, read»</text><rect x="472" y="46" width="110" height="40" rx="4" fill="var(--side)" stroke="var(--good)" stroke-width="2"/><text x="527" y="63" text-anchor="middle" fill="var(--ink)" font-size="13">0x15</text><text x="527" y="79" text-anchor="middle" fill="var(--dim)" font-size="12">«büyük bayt¦high byte»</text><rect x="586" y="46" width="110" height="40" rx="4" fill="var(--side)" stroke="var(--good)" stroke-width="2"/><text x="641" y="63" text-anchor="middle" fill="var(--ink)" font-size="13">0x80</text><text x="641" y="79" text-anchor="middle" fill="var(--dim)" font-size="12">«küçük bayt¦low byte»</text><rect x="700" y="46" width="40" height="40" rx="4" fill="var(--on)" stroke="var(--accent)" stroke-width="2"/><text x="720" y="71" text-anchor="middle" fill="var(--ink)" font-size="14">P</text><path d="M58 96V104H468V96" fill="none" stroke="var(--accent)" stroke-width="2"/><text x="263" y="124" text-anchor="middle" fill="var(--accent)" font-size="14">«Pico konuşur¦the Pico talks»</text><path d="M472 96V104H696V96" fill="none" stroke="var(--good)" stroke-width="2"/><text x="584" y="124" text-anchor="middle" fill="var(--good)" font-size="14">«algılayıcı konuşur¦the sensor talks»</text><text x="380" y="160" text-anchor="middle" fill="var(--dim)" font-size="14">«5 bayt × 9 saat = 45 bit   →   100 kHz’te 0,45 ms¦5 bytes × 9 clocks = 45 bits   →   0.45 ms at 100 kHz»</text></svg>
+:::
+
+«S konuşmayı başlatır, Sr bırakmadan yeniden başlatır (artık okunacak), P bitirir. Her baytın ardından dinleyen taraf bir onay biti verir; bu yüzden bayt başına 9 saat gerekir. 400 kHz'te aynı okuma 45 / 400 000 = 0,11 ms sürer. Belgelerde adres bazen `0x90` diye yazılır: o, 7 bitlik adresin bir yer kaymış hâlidir. MicroPython **7 bitlik** adres ister: 72.¦S starts the talk, Sr starts it again without letting go (now it is about reading), P ends it. After every byte the listener gives one bit of acknowledgement, so a byte takes 9 clocks. At 400 kHz the same reading takes 45 / 400,000 = 0.11 ms. Documents sometimes write the address as `0x90`: that is the 7-bit address shifted by one place. MicroPython wants the **7-bit** address: 72.»
+
+| «Kimse cevap vermezse¦If nobody answers» | `I2C` (Pico) | `SoftI2C` |
+|---|
+| `scan()` | `[]` | `[]` |
+| `readfrom_mem`, `readfrom` | `OSError` 5 (EIO) | `OSError` 19 (ENODEV) |
+| «saat teli 0'da takılı¦clock wire stuck at 0» | `OSError` 110 (ETIMEDOUT) | `OSError` 110 |
+| «saat teli 0'da takılıyken `scan()`¦`scan()` while the clock wire is stuck at 0» | «`[]`, ama 112 adres × 50 ms = 5,6 s sonra¦`[]`, but after 112 addresses × 50 ms = 5.6 s» | «aynı¦the same» |
+
+- «**Yay unutulursa?** Pico'da `I2C(...)` çipin iç yaylarını (50 – 80 kΩ) kendisi açar. Kısa kabloda bu yetebilir, ama yaylar zayıftır; belge çoğunlukla 1 – 10 kΩ'luk dış dirençler ister ([neden?](lesson:05-02-i2c)). `SoftI2C` hiç yay açmaz: simülatörde teller 0'da kaldı, `scan()` 5,6 s sonra boş döndü.¦**Springs forgotten?** On a Pico `I2C(...)` switches on the inner springs of the chip (50 to 80 kΩ) by itself. On a short cable that may do, but they are weak; the documentation asks for external resistors, usually 1 to 10 kΩ ([why?](lesson:05-02-i2c)). `SoftI2C` switches on none: in the simulator the wires stayed at 0, and `scan()` came back empty after 5.6 s.»
+- «**Başka kartta:** ESP32'nin de 0 ve 1 numaralı iki I2C birimi vardır; çıkış olabilen her pin seçilebilir. ESP8266'da `I2C` yazılımla çalışır ve numara istemez: `I2C(scl=Pin(5), sda=Pin(4))`.¦**On another board:** an ESP32 has two I2C units, 0 and 1, as well; any pin that can be an output may be chosen. On an ESP8266 `I2C` is done by software and wants no number: `I2C(scl=Pin(5), sda=Pin(4))`.»
+
+«Simülatörün I2C birimi, yazmayla başlayan bir konuşmada (`readfrom_mem` de öyledir) cevap alamayınca 5 yerine 110 verir; gerçek Pico'nun kodu 5 verir. İkisi de `OSError`'dır. Bir okuma ara sıra başarısız olur; tek hata bütün programı durdurmamalıdır:¦When a talk starts with writing (as `readfrom_mem` does) and nobody answers, the I2C unit of the simulator reports 110 instead of 5; the code for a real Pico reports 5. Both are an `OSError`. A reading fails now and then; a single error must not stop the whole program:»
+
+:::py GP14
+from machine import Pin
+import time
+
+cable = Pin(14, Pin.IN, Pin.PULL_UP)          # «GP14'e bas: kablo çıktı¦press GP14: the cable is out»
+
+class PracticeBus:
+    calls = 0
+    def readfrom_mem(self, address, register, count):
+        self.calls += 1
+        if cable.value() == 0 or self.calls % 5 == 0:     # «ara sıra kendiliğinden de olur¦now and then it happens by itself»
+            raise OSError(5)
+        return b"\x15\x80"
+
+class Thermometer:
+    def __init__(self, bus, address=72):
+        self.bus, self.address = bus, address
+        self.errors = 0
+    def read(self, tries=3):                  # «değer ya da None¦a value or None»
+        for i in range(tries):
+            try:
+                high, low = self.bus.readfrom_mem(self.address, 0, 2)
+                return ((high << 8 | low) ^ 0x8000) / 256 - 128        # «işaretli sayının kısa yolu¦a short way for signed numbers»
+            except OSError:
+                self.errors += 1
+                time.sleep_ms(2)
+        return None
+
+sensor = Thermometer(PracticeBus())
+while True:
+    value = sensor.read()
+    print("--  «cevap yok¦no answer»" if value is None else f"{value:.2f} C", "   «hata¦errors»:", sensor.errors)
+    time.sleep(0.3)
+:::
+
+«`None` ile `0.0` farklı şeylerdir. Cevap yokken 0 döndüren bir sürücü, sıcak bir seraya “0 derece” der ve ısıtıcıyı çalıştırır.¦`None` and `0.0` are different things. A driver that returns 0 when there is no answer tells you “0 degrees” about a warm greenhouse and starts the heater.»
+:::end
+
+:::deep «İyi bir sürücü nasıl yazılır? Ayrılan bellek ve altı kural¦How to write a good driver: memory taken and six rules»
+«İlk sürücümüz her okumada yeni nesneler bırakır: baytlar, küsurlu sayı. Saniyede yüz okumada çöp toplayıcı sık sık çalışır. Aynı işi baştan ayrılmış bir tamponla da yapabilirsin:¦Our first driver leaves new objects at every reading: the bytes and a fraction. With a hundred readings per second the garbage collector has to work often. You can do the same job with a buffer made beforehand:»
+
+:::py
+from micropython import const
+import gc
+
+_TEMPERATURE = const(0)                        # «yazmaç numarası: derlerken yerine konur¦number of the register: put in place while compiling»
+_CONFIG = const(1)
+
+class PracticeBus:
+    box = {0: (0x19, 0x80), 1: (0x60, 0xA0)}
+    def readfrom_mem(self, address, register, count):
+        return bytes(self.box[register])
+    def readfrom_mem_into(self, address, register, buffer):
+        buffer[0], buffer[1] = self.box[register]
+
+class Simple:
+    def __init__(self, bus, address=72):
+        self.bus, self.address = bus, address
+    def read(self):
+        high, low = self.bus.readfrom_mem(self.address, _TEMPERATURE, 2)
+        return (high << 8 | low) / 256
+
+class Careful:
+    def __init__(self, bus, address=72):
+        self.bus, self.address = bus, address
+        self._buffer = bytearray(2)            # «bir kez ayrılır¦made once»
+        self.bus.readfrom_mem_into(address, _CONFIG, self._buffer)
+        if self._buffer[0] & 0x60 != 0x60:     # «çözünürlük bitleri hep 11'dir: doğru parça mı?¦the resolution bits are always 11: is it the right part?»
+            raise RuntimeError("no TMP102 at %d" % address)
+    def sixteenths(self):                      # «küsurlu sayı yok: derecenin 1/16'sı¦no fraction: 1/16 of a degree»
+        b = self._buffer
+        self.bus.readfrom_mem_into(self.address, _TEMPERATURE, b)
+        n = b[0] << 4 | b[1] >> 4
+        return n - 4096 if n & 0x800 else n
+
+simple, careful = Simple(PracticeBus()), Careful(PracticeBus())
+for name, job in (("Simple", simple.read), ("Careful", careful.sixteenths)):
+    job()
+    gc.collect()
+    before = gc.mem_alloc()
+    for i in range(100): job()
+    print(name, "«100 okuma¦100 readings»:", gc.mem_alloc() - before, "B    «deger¦value»:", job())
+:::
+
+1. «**Hattı dışarıdan al**, adresi varsayılan değerle ver.¦**Take the bus from outside** and give the address a default value.»
+2. «**Kurarken parçayı tanı.** Kimlik ya da sabit bir bit oku; yanlış parça hemen belli olsun.¦**Check the part when you start.** Read an identity or a fixed bit, so that a wrong part shows at once.»
+3. «**Sayılara ad ver.** `_CONFIG = const(1)`; alt çizgi “dışarıdan kullanma” demektir ve RAM de harcamaz.¦**Name the numbers.** `_CONFIG = const(1)`; the underscore says “not for use from outside”, and it costs no RAM either.»
+4. «**Tamponu bir kez ayır**, `..._into` işlevlerini kullan.¦**Make the buffer once** and use the functions ending in `..._into`.»
+5. «**Birimi söyle:** `celsius()`, `sixteenths()`. `read()` tek başına bir şey anlatmaz.¦**Name the unit:** `celsius()`, `sixteenths()`. `read()` alone says little.»
+6. «**Programı bekletme.** Ölçmesi uzun süren parçada `start()` ve `ready()` ayrı olsun; beklemeyi çağıran seçsin.¦**Do not make the program wait.** For a part that takes long to measure, keep `start()` and `ready()` apart and let the caller decide how to wait.»
+:::end
+
+:::deep «SPI: aynı anda verip almak, bir ADC çipinden üç bayt¦SPI: giving and taking at the same time, three bytes from an ADC chip»
+«SPI'da her bayt bir **takastır**: bir bayt gönderirken bir bayt gelir. MCP3008 sekiz girişli bir ADC'dir ve [üç baytlık bir takasla](lesson:05-03-spi) okunur. Seçme teli her zaman geri 1 yapılmalıdır, hata çıksa bile; bunu `try … finally` sağlar.¦On SPI every byte is a **swap**: while you send one, one arrives. The MCP3008 is an ADC with eight inputs and is read with [a swap of three bytes](lesson:05-03-spi). The select wire must always go back to 1, even after an error; `try … finally` takes care of that.»
+
+:::py A0
+from machine import ADC, Pin
+import time
+
+class PracticeSPI:                                   # «içinde MCP3008 gibi davranan bir parça¦with a part inside that behaves like an MCP3008»
+    def __init__(self, select):
+        self.select, self.knob = select, ADC(Pin(26))
+    def write_readinto(self, out, back):
+        if self.select.value():                      # «seçilmedi: kimse konuşmaz¦not selected: nobody talks»
+            back[0] = back[1] = back[2] = 255
+            return
+        channel = out[1] >> 4 & 7
+        value = self.knob.read_u16() >> 6 if channel == 0 else 100 * channel
+        back[0], back[1], back[2] = 0, value >> 8, value & 255
+
+class MCP3008:
+    def __init__(self, spi, select):
+        self.spi, self.select = spi, select
+        select.value(1)
+        self._out, self._back = bytearray(3), bytearray(3)
+        self._out[0] = 1                             # «başla biti¦the start bit»
+    def read(self, channel):                         # 0 … 1023
+        self._out[1] = 0x80 | channel << 4           # «tek uçlu + kanal¦single-ended + channel»
+        self.select.value(0)
+        try:
+            self.spi.write_readinto(self._out, self._back)
+        finally:
+            self.select.value(1)                     # «hata olsa da bırak¦let go even after an error»
+        return (self._back[1] & 3) << 8 | self._back[2]
+
+cs = Pin(17, Pin.OUT, value=1)
+adc = MCP3008(PracticeSPI(cs), cs)       # «gerçekte¦for real»: SPI(0, baudrate=1_000_000, sck=Pin(18), mosi=Pin(19), miso=Pin(16))
+while True:
+    print("CH0", adc.read(0), f"= {adc.read(0) * 3.3 / 1024:.2f} V", "   CH3", adc.read(3))
+    time.sleep(0.4)
+:::
+
+«**İstediğin hız çıkan hız değildir.** `print(spi)` gerçek hızı söyler. Pico'nun SPI birimi varsayılan ayarda 48 MHz'lik saatten bölünür:¦**The speed you ask for is not the speed you get.** `print(spi)` tells the real one. By default the SPI unit of the Pico is divided from a clock of 48 MHz:»
+
+| `baudrate=` | «Çıkan¦What you get» |
+|---|
+| 1 000 000 | 1 000 000 |
+| 1 350 000 | «1 333 333 (48 / 36)¦1,333,333 (48 / 36)» |
+| 10 000 000 | «8 000 000 (48 / 6)¦8,000,000 (48 / 6)» |
+| 40 000 000 | «24 000 000 (48 / 2): tavan¦24,000,000 (48 / 2): the ceiling» |
+
+- «**Kip:** `polarity` saat telinin boştaki düzeyini, `phase` okumanın birinci mi ikinci kenarda mı yapıldığını söyler. İkisi de yazılmazsa 0'dır (kip 0). MCP3008 kip 0 ve kip 3'ü anlar. Başka bir parçada belgesine bak; yanlış kipte bitler bir yer kayabilir ([dört kip](lesson:05-03-spi)).¦**Mode:** `polarity` is the level of the clock wire at rest, `phase` says whether the first or the second edge is used for reading. If you write neither, both are 0 (mode 0). The MCP3008 understands mode 0 and mode 3. For another part look into its document; in the wrong mode the bits may shift by one place ([four modes](lesson:05-03-spi)).»
+- «MCP3008 3,3 V'a yakın beslemede yavaş kalmak ister: belge 2,7 V için en çok 1,35 MHz, 5 V için 3,6 MHz verir. 1 MHz iki sınırın da altındadır.¦Near 3.3 V the MCP3008 wants to be slow: its document allows 1.35 MHz at 2.7 V and 3.6 MHz at 5 V. 1 MHz is below both.»
+- «Daha hızlı ekranlar için birimin saati yükseltilebilir: `machine.freq(125_000_000, 125_000_000)`. Belgeye göre açık olan UART ve SPI'ların hızı da o anda değişir; onları yeniden kur.¦For fast displays the clock of the unit can be raised: `machine.freq(125_000_000, 125_000_000)`. According to the documentation every UART and SPI that is already open changes its speed too; set them up again.»
+:::end
+
+:::deep «UART: harfler parça parça gelir¦UART: letters arrive in pieces»
+«UART'ta saat teli yoktur; iki taraf aynı hızı (**baud**) önceden bilir ([seri hat](lesson:05-01-serial-line)). Pico'nun verdiği uç (TX) karşının aldığı uca (RX) gider, karşının TX'i Pico'nun RX'ine. 9600 baud'da bir harf 10 bit tutar, 10 / 9600 = 1,04 ms sürer. Program bundan çok hızlıdır: baktığında satırın çoğu zaman yalnız bir **parçası** gelmiştir.¦A UART has no clock wire; both sides know the speed (**baud**) beforehand ([serial line](lesson:05-01-serial-line)). The contact where the Pico talks (TX) goes to the one where the other side listens (RX), and the TX of the other side to the RX of the Pico. At 9600 baud a letter has 10 bits and takes 10 / 9600 = 1.04 ms. A program is much faster than that: when it looks, mostly only a **piece** of the line has arrived.»
+
+:::svg
+<svg viewBox="0 0 760 222"><rect x="20" y="14" width="190" height="196" rx="12" fill="var(--board)" stroke="var(--line)" stroke-width="2"/><text x="36" y="40" fill="var(--dim)" font-size="15">Pico</text><rect x="550" y="14" width="190" height="196" rx="12" fill="var(--side)" stroke="var(--good)" stroke-width="2"/><text x="650" y="40" text-anchor="middle" fill="var(--dim)" font-size="15">«öteki cihaz¦the other device»</text><rect x="203" y="65" width="14" height="14" rx="2" fill="var(--accent)"/><text x="194" y="77" text-anchor="end" fill="var(--ink)" font-size="14">GP0  TX</text><rect x="203" y="121" width="14" height="14" rx="2" fill="var(--live)"/><text x="194" y="133" text-anchor="end" fill="var(--ink)" font-size="14">GP1  RX</text><rect x="203" y="181" width="14" height="14" rx="2" fill="var(--dim)"/><text x="194" y="193" text-anchor="end" fill="var(--ink)" font-size="14">GND</text><rect x="543" y="65" width="14" height="14" rx="2" fill="var(--accent)"/><text x="566" y="77" fill="var(--ink)" font-size="14">RX</text><rect x="543" y="121" width="14" height="14" rx="2" fill="var(--live)"/><text x="566" y="133" fill="var(--ink)" font-size="14">TX</text><rect x="543" y="181" width="14" height="14" rx="2" fill="var(--dim)"/><text x="566" y="193" fill="var(--ink)" font-size="14">GND</text><path d="M217 72L538 72M531.2 67.8L538 72L531.2 76.2" fill="none" stroke="var(--accent)" stroke-width="3"/><text x="380" y="60" text-anchor="middle" fill="var(--accent)" font-size="14">link.write()</text><path d="M543 128L222 128M228.8 123.8L222 128L228.8 132.2" fill="none" stroke="var(--live)" stroke-width="3"/><path d="M217 188H543" fill="none" stroke="var(--dim)" stroke-width="3"/><rect x="262" y="113" width="30" height="30" rx="4" fill="var(--on)" stroke="var(--live)" stroke-width="2"/><text x="277" y="134" text-anchor="middle" fill="var(--ink)" font-size="15">T</text><rect x="318" y="113" width="30" height="30" rx="4" fill="var(--on)" stroke="var(--live)" stroke-width="2"/><text x="333" y="134" text-anchor="middle" fill="var(--ink)" font-size="15">=</text><rect x="374" y="113" width="30" height="30" rx="4" fill="var(--on)" stroke="var(--live)" stroke-width="2"/><text x="389" y="134" text-anchor="middle" fill="var(--ink)" font-size="15">2</text><rect x="430" y="113" width="30" height="30" rx="4" fill="var(--on)" stroke="var(--live)" stroke-width="2"/><text x="445" y="134" text-anchor="middle" fill="var(--ink)" font-size="15">1</text><path d="M277 154H333M277 149V159M333 149V159" fill="none" stroke="var(--dim)" stroke-width="1.5"/><text x="346" y="159" fill="var(--dim)" font-size="13">«9600 baud: harf başına 1,04 ms¦9600 baud: 1.04 ms per letter»</text></svg>
+:::
+
+«Aşağıdaki program gerçek `UART` birimini kullanır. Simülatörde UART0'ın öteki ucunda **sen** varsın: `link.write` ile giden harfler alttaki pencereye düşer, kutudan gönderdiğin satır GP1'e gelir. Önce `T=21.5;H=48` gönder, sonra bozuk bir satır: `T=2?;H`.¦The program below uses the real `UART` unit. In the simulator the other end of UART0 is **you**: letters sent with `link.write` land in the window below, and the line you send from the box arrives at GP1. First send `T=21.5;H=48`, then a damaged line: `T=2?;H`.»
+
+:::py
+from machine import UART, Pin
+import time
+
+link = UART(0, 9600, tx=Pin(0), rx=Pin(1))
+link.read()                                          # «hatta bekleyen eski baytları at¦throw away old bytes that are waiting»
+
+class LineReader:                                    # «baytları biriktirir, bütün satırları verir¦collects bytes and hands out whole lines»
+    def __init__(self, stream, longest=40):
+        self.stream, self.longest = stream, longest
+        self.rest = b""
+    def lines(self):
+        piece = self.stream.read(5)                  # «en çok 5 bayt; hiç yoksa None¦at most 5 bytes; None if there are none»
+        if piece:
+            print("   +", piece)
+            self.rest += piece.replace(b"\r", b"\n") # «satır \r, \n ya da ikisiyle bitebilir¦a line may end with \r, \n or both»
+        while b"\n" in self.rest:
+            one, self.rest = self.rest.split(b"\n", 1)
+            if one:
+                yield one
+        if len(self.rest) > self.longest:            # «satır sonu hiç gelmezse bellek dolmasın¦if no end of line comes, do not fill the memory»
+            self.rest = b""
+
+def values(line):                                    # «b"T=21.5;H=48" → sözlük, bozuksa None¦b"T=21.5;H=48" → dictionary, None if damaged»
+    try:
+        return {k: float(v) for k, v in (part.split("=") for part in line.decode().split(";"))}
+    except ValueError:
+        return None
+
+reader = LineReader(link)
+link.write("«deger yolla, ornek¦send values, for example»: T=21.5;H=48\r\n")
+while True:
+    for line in reader.lines():                      # «kutuya yazdığını input() değil, link okur¦what you type is read by link, not by input()»
+        print(line, "->", values(line))
+        time.sleep_ms(20)                            # «print ile link pencerede karışmasın¦so that print and link do not mix in the window»
+        link.write("ok\r\n")
+    time.sleep_ms(20)
+:::
+
+- «**Simülatörün sınırı:** parçaları görebilesin diye program her turda en çok 5 bayt okur. Simülatör telin bitlerini ve süresini hesaplamaz: baytlar bir anda geçer, yanlış baud harfleri bozmaz. Bir seferde en çok 32 bayt alır, kısa satır yolla. Program iki gerçek kart arasında denenmedi.¦**Limits of the simulator:** the program reads at most 5 bytes per round so that you can see the pieces. The simulator does not work out the bits and the time on the wire: bytes pass at once, and a wrong baud does not spoil the letters. It takes at most 32 bytes at a time, so send short lines. The program was not tried between two real boards.»
+- «**Bağlarken:** TX ile RX karşılıklı, GND ile GND. Pico'nun RX ucuna 5 V verme; 5 V'luk cihaz için araya [gerilim bölücü](lesson:03-05-voltage-divider) koy. Gerçek Pico'da `print` USB'den, `link.write` GP0'dan çıkar.¦**Connecting:** TX to RX both ways, GND to GND. Never give 5 V to the RX contact of the Pico; for a 5 V device put a [voltage divider](lesson:03-05-voltage-divider) in between. On a real Pico `print` leaves through USB and `link.write` through GP0.»
+- «**Bozuk satır** `None` olur ve program sürer. `decode()` bu yüzden `try` içindedir: parazit ya da yanlış baud, harf olmayan baytlar üretir; o zaman gelen `UnicodeError` da bir `ValueError`'dır. Önemli veride satırın sonuna [sağlama](lesson:05-04-packet-crc) ekle.¦**A damaged line** becomes `None`, and the program goes on. That is why `decode()` stands inside `try`: noise or a wrong baud makes bytes that are no letters, and the `UnicodeError` that follows is a `ValueError` too. For important data add a [checksum](lesson:05-04-packet-crc) to the end of the line.»
+- «**Kablosuz dene:** `micropython.RingIO(64)` de `read()` ve `write()` bilir. `LineReader`'a onu verip içine istediğin baytları yazabilirsin; okuyucu bu yüzden hattı dışarıdan alır.¦**Test without a wire:** a `micropython.RingIO(64)` knows `read()` and `write()` too. Give it to the `LineReader` and write any bytes you like into it; that is why the reader gets its line from outside.»
+- «UART'ın tamponu Pico'da 256 bayttır (`rxbuf`). 9600 baud'da 256 × 10 / 9600 = 0,27 s'de dolar. Çip 32 bayt daha tutar (0,03 s); sonra gelen harfler kaybolur.¦The buffer of a UART on a Pico has 256 bytes (`rxbuf`). At 9600 baud it is full after 256 × 10 / 9600 = 0.27 s. The chip holds another 32 bytes (0.03 s); letters after that are lost.»
+- «Pinler: UART0 GP0/1, 12/13 ya da 16/17; UART1 GP4/5 ya da 8/9. ESP32'de hemen her pin olur, yalnız 1 ve 3 REPL'indir.¦Pins: UART0 on GP0/1, 12/13 or 16/17; UART1 on GP4/5 or 8/9. An ESP32 can use almost any pin, but 1 and 3 belong to the REPL.»
+:::end
+
+:::deep «Bir OLED ekranın sürücüsü: 1024 bayt ve on dört komut¦A driver for an OLED display: 1024 bytes and fourteen commands»
+«SSD1306'nın 128 × 64 noktası sekiz **sayfaya** bölünür; bir bayt alt alta sekiz noktadır ([resmi](lesson:03-11-displays)). `framebuf.MONO_VLSB` tam bu düzendir. Sürücü, `FrameBuffer`'dan türetilir: çizim işlevlerinin hepsi hazır gelir, yalnız `show()` eklenir. Telde her yazmanın ilk baytı ne geldiğini söyler: `0x00` komut, `0x40` görüntü.¦The 128 × 64 dots of the SSD1306 are divided into eight **pages**; one byte is eight dots on top of each other ([picture](lesson:03-11-displays)). `framebuf.MONO_VLSB` is exactly this layout. The driver is derived from `FrameBuffer`: all drawing functions come with it, and only `show()` is added. The first byte of every write tells what follows: `0x00` commands, `0x40` picture.»
+
+:::py
+import framebuf
+
+class PracticeOLED:                                  # «hattın öbür ucundaki ekran: kendi belleği ve imleci var¦the display at the other end: it has a memory and a cursor of its own»
+    def __init__(self):
+        self.ram, self.at, self.sent = bytearray(1024), 0, 0
+    def writevto(self, address, parts):
+        self.sent += 1 + sum(len(p) for p in parts)  # «adres baytı da sayılır¦the address byte counts too»
+        if parts[0] == b"\x00":
+            if parts[1][:1] == b"\x21":
+                self.at = 0                          # «sütun ayarı: imleci başa al¦column setting: cursor to the start»
+        else:
+            for byte in parts[1]:
+                self.ram[self.at] = byte
+                self.at = (self.at + 1) % 1024
+    def picture(self, rows, columns):
+        for y in range(rows):
+            print("".join("#" if self.ram[y // 8 * 128 + x] >> (y % 8) & 1 else "." for x in range(columns)))
+
+class SSD1306(framebuf.FrameBuffer):
+    START = bytes((0xAE, 0xA8, 0x3F, 0xD3, 0x00, 0x40, 0xA1, 0xC8, 0xDA, 0x12, 0x81, 0x7F, 0xA4, 0xA6,
+                   0xD5, 0x80, 0x8D, 0x14, 0x20, 0x00, 0xAF))
+    def __init__(self, bus, address=0x3C):
+        self.bus, self.address = bus, address
+        self.buffer = bytearray(1024)
+        super().__init__(self.buffer, 128, 64, framebuf.MONO_VLSB)
+        self.bus.writevto(address, (b"\x00", self.START))
+    def show(self):
+        self.bus.writevto(self.address, (b"\x00", b"\x21\x00\x7f\x22\x00\x07"))    # «bütün ekran¦the whole display»
+        self.bus.writevto(self.address, (b"\x40", self.buffer))
+
+bus = PracticeOLED()                                 # «gerçekte¦for real»: I2C(0, scl=Pin(5), sda=Pin(4), freq=400_000)
+oled = SSD1306(bus)
+oled.text("21.5 C", 0, 0)
+oled.ellipse(58, 9, 5, 5, 1)
+before = bus.sent
+oled.show()
+bus.picture(16, 66)
+count = bus.sent - before
+print(count, "«bayt¦bytes» ->", round(count * 9 / 400), "ms (400 kHz)")
+:::
+
+- «Bu sürücü alıştırma ekranında denendi, gerçek bir ekranda **denenmedi**. Açılış komutları üreticinin belgesindendir. `0xA1` ile `0xC8` resmi 180° çevirir; ekranın ters durursa `0xA0` ve `0xC0` yaz.¦This driver was tested on the practice display, **not** on a real one. The start-up commands come from the document of the maker. `0xA1` and `0xC8` turn the picture by 180°; if yours is upside down, write `0xA0` and `0xC0`.»
+- «Bütün resim 400 kHz'te 23 ms sürer ve o sırada program bekler. Yalnız değişeni yollamak alıştırmadadır.¦The whole picture takes 23 ms at 400 kHz, and the program waits meanwhile. Sending only what has changed is the exercise below.»
+
+:::math
+«renkli ekran, 240 × 320, RGB565:   240 · 320 · 2 = 153 600 bayt   =   Pico öbeğinin %66’sı¦colour display, 240 × 320, RGB565:   240 · 320 · 2 = 153,600 bytes   =   66 % of the heap of a Pico»
+«24 satırlık şerit:                  240 · 24 · 2 = 11 520 bayt,   14 kez çiz ve yolla¦a strip of 24 lines:                240 · 24 · 2 = 11,520 bytes,   draw and send it 14 times»
+:::
+
+«Büyük tek parça bellek yalnız program başında kolay bulunur; öbek parçalandıktan sonra `MemoryError` gelir. Tamponu en başta ayır ([neden?](lesson:14-11-memory-speed)).¦A large piece of memory in one block is easy to get only at the start of a program; once the heap has broken into pieces you get a `MemoryError`. Make the buffer first of all ([why?](lesson:14-11-memory-speed)).»
+:::end
+
+:::deep «Alıştırmalar ve yanıtları¦Exercises and answers»
+«**Orta.** Hatta ne olduğunu bulan bir program yaz: `scan()` sonucundaki her adresi hem ondalık hem on altılık yazsın, bildiği parçaların adını yanına koysun. Adres neden parçayı kesin söylemez?¦**Middle.** Write a program that finds out what is on the bus: print every address from `scan()` in decimal and hexadecimal, with the names of the parts you know. Why does an address not prove which part it is?»
+
+:::py
+KNOWN = {0x3C: "SSD1306 («ekran¦display»)", 0x3D: "SSD1306 («ekran¦display»)", 0x48: "TMP102 «ya da¦or» ADS1115", 0x49: "TMP102 «ya da¦or» ADS1115"}
+
+class PracticeBus:
+    def scan(self):
+        return [0x3C, 0x48, 0x51]
+
+for address in PracticeBus().scan():             # «gerçekte: bus.scan()¦for real: bus.scan()»
+    print(f"{address:3d}  0x{address:02X}  {KNOWN.get(address, '?')}")
+:::
+
+«*Yanıt.* Yalnız 112 adres vardır ve aynı adres başka başka çiplerde kullanılır: 0x48 hem bir termometre (TMP102) hem bir ADC (ADS1115) olabilir. Kesin olmak için parçanın kimlik yazmacını oku; sürücünün 2. kuralı budur.¦*Answer.* There are only 112 addresses, and different chips use the same one: 0x48 may be a thermometer (TMP102) or an ADC (ADS1115). To be sure, read the identity register of the part; that is rule 2 for drivers.»
+
+«**Zor.** OLED sürücüsünün `show()` işlevi her seferinde 1024 bayt yolluyor. Saat ekranında ise yalnız birkaç rakam değişir. Yalnız **değişen sayfaları** yollayan bir `show()` yaz. Ne kazanırsın, bedeli nedir?¦**Hard.** The function `show()` of the OLED driver sends 1024 bytes every time. On a clock only a few digits change. Write a `show()` that sends only **the pages that changed**. What do you gain, and what does it cost?»
+
+:::py
+import framebuf
+
+class CountingBus:
+    def __init__(self): self.sent = 0
+    def writevto(self, address, parts): self.sent += 1 + sum(len(p) for p in parts)
+
+class Display(framebuf.FrameBuffer):
+    def __init__(self, bus, address=0x3C):
+        self.bus, self.address = bus, address
+        self.buffer, self.old = bytearray(1024), bytearray(b"\xff" * 1024)   # «ekrandaki hâl; ilk seferde hepsi farklı¦what the display shows; at first all differs»
+        super().__init__(self.buffer, 128, 64, framebuf.MONO_VLSB)
+        self.new_view, self.old_view = memoryview(self.buffer), memoryview(self.old)
+        self.where = bytearray(b"\x21\x00\x7f\x22\x00\x00")
+    def show(self):
+        pages = 0
+        for page in range(8):
+            new, old = self.new_view[page * 128:page * 128 + 128], self.old_view[page * 128:page * 128 + 128]
+            if new == old:
+                continue
+            self.where[4] = self.where[5] = page                 # «yalnız bu sayfa¦only this page»
+            self.bus.writevto(self.address, (b"\x00", self.where))
+            self.bus.writevto(self.address, (b"\x40", new))
+            old[:] = new
+            pages += 1
+        return pages
+
+bus = CountingBus()
+screen = Display(bus)
+for second in range(57, 63):
+    screen.fill(0)
+    screen.text("%02d:%02d" % (12 + second // 60, second % 60), 40, 28)
+    before = bus.sent
+    pages = screen.show()
+    count = bus.sent - before
+    print("%02d:%02d" % (12 + second // 60, second % 60), " ", pages, "«sayfa¦pages»,", count, "«bayt¦bytes»,", round(count * 9 / 400, 1), "ms")
+:::
+
+«*Yanıt.* İlk resim 24,8 ms, sonrakiler 6,2 ms sürer. Yazı 28. satırda başladığı için iki sayfaya taşar; 24. satıra koyarsan tek sayfa, 3,1 ms olur. Bedeli ikinci bir 1024 baytlık kopyadır. Kopya, ekranın gerçekten gösterdiğiyle aynı sanılır: ekranın beslemesi gidip gelirse her şeyi baştan yollaman gerekir.¦*Answer.* The first picture takes 24.8 ms, the next ones 6.2 ms. The text starts at line 28 and so touches two pages; put it at line 24 and it is one page, 3.1 ms. The price is a second copy of 1024 bytes. The copy is believed to be what the display shows: if the display loses its power for a moment, you have to send everything again.»
+:::end
+
+:::sources
+- MicroPython, *Documentation* v1.29.0, “class I2C – a two-wire serial protocol” <https://docs.micropython.org/en/v1.29.0/library/machine.I2C.html>
+- MicroPython, *Documentation* v1.29.0, “class SPI – a Serial Peripheral Interface bus protocol” <https://docs.micropython.org/en/v1.29.0/library/machine.SPI.html>
+- MicroPython, *Documentation* v1.29.0, “class UART – duplex serial communication bus” <https://docs.micropython.org/en/v1.29.0/library/machine.UART.html>
+- MicroPython, *Documentation* v1.29.0, “framebuf — frame buffer manipulation”, «MONO_VLSB, RGB565¦MONO_VLSB, RGB565» <https://docs.micropython.org/en/v1.29.0/library/framebuf.html>
+- MicroPython, *Documentation* v1.29.0, “Quick reference for the RP2”, “for the ESP32”, “for the ESP8266”, «UART, SPI ve I2C pinleri, birim saati¦pins of UART, SPI and I2C, clock of the units» <https://docs.micropython.org/en/v1.29.0/rp2/quickref.html>
+- MicroPython, *Documentation* v1.29.0, “micropython – access and control MicroPython internals”, RingIO <https://docs.micropython.org/en/v1.29.0/library/micropython.html>
+- MicroPython, *micropython* v1.29.0, ports/rp2/machine_i2c.c, ports/rp2/machine_uart.c, «hata kodları, iç yaylar, 256 baytlık tampon ve çipteki 32 bayt¦error codes, inner springs, buffer of 256 bytes and the 32 bytes in the chip» <https://github.com/micropython/micropython/blob/v1.29.0/ports/rp2/machine_i2c.c>
+- Raspberry Pi, *RP2040 Datasheet*, «Tablo 646 (iç dirençler 50 – 80 kΩ)¦Table 646 (inner resistors 50 to 80 kΩ)» <https://datasheets.raspberrypi.com/rp2040/rp2040-datasheet.pdf>
+- Texas Instruments, *TMP102 Low-Power Digital Temperature Sensor*, SBOS397I, 2024, «bölüm 6.3.1 (sayının biçimi), 6.3.4 (adresler), 6.5 (yazmaçlar)¦sections 6.3.1 (format of the number), 6.3.4 (addresses), 6.5 (registers)» <https://www.ti.com/lit/ds/symlink/tmp102.pdf>
+- Texas Instruments, *ADS111x 16-Bit ADC with I2C*, SBAS444E, 2024, «adres tablosu (1001000b)¦address table (1001000b)» <https://www.ti.com/lit/ds/symlink/ads1115.pdf>
+- Microchip, *MCP3004/3008 10-Bit A/D Converters with SPI*, DS21295D, «bölüm 6.1 (üç baytlık takas, kip 0 ve 3) ve saat sınırı¦section 6.1 (swap of three bytes, modes 0 and 3) and the clock limit» <https://ww1.microchip.com/downloads/en/DeviceDoc/21295d.pdf>
+- Solomon Systech, *SSD1306*, Rev 1.1, «bölüm 8.1.5 (I2C yazma), 10.1 (komutlar) ve ekindeki uygulama notu, Şekil 2 (açılış sırası)¦sections 8.1.5 (writing over I2C), 10.1 (commands) and the application note at the end, Figure 2 (start-up order)» <https://cdn-shop.adafruit.com/datasheets/SSD1306.pdf>
+:::

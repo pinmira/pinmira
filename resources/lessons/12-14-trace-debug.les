@@ -1,0 +1,345 @@
+track: professional
+title: «İz bırakarak hata ayıklama¦Debugging by leaving traces»
+goal: «Programına kara kutu koyar, takıldığı satırı adresinden bulur ve bir hata için izleme, benzetici ya da sonda arasında seçim yaparsın.¦You can give your program a black box, find the line it hangs on from an address, and choose between tracing, a simulator and a debug probe.»
+minutes: 24
+words: «İz (trace)¦Trace» = «Programın yaparken bıraktığı kısa notlar¦Short notes a program leaves while it works»; «Halka tampon¦Ring buffer» = «Dolunca en eski notun üstüne yazan, sabit boyda defter¦A notebook of fixed size that writes over the oldest note when full»; «Adres¦Address» = «Bir komutun program belleğindeki yeri¦The place of an instruction in program memory»; «Sonda (debug probe)¦Debug probe» = «Bilgisayarla çipin içindeki ayıklama birimi arasında duran küçük alet¦A small tool between the computer and the debug unit inside the chip»; «Benzetici¦Simulator» = «Çipi bilgisayarda taklit eden program¦A program that imitates the chip on a computer»
+---
+«Uçakta bir **kara kutu** vardır. Uçuş boyunca sessizce son dakikaları yazar; kimse bakmaz. Bir şey ters giderse kutu açılır ve “önce ne oldu, sonra ne oldu?” sorusu yanıtlanır. Arada bir çıkan hatalar için programına da böyle bir kutu koyabilirsin: hata olduğunda sen başında olmasan da not tutulmuştur.¦An aeroplane carries a **black box**. It silently writes down the last minutes of the flight, and nobody looks at it. If something goes wrong, it is opened and answers the question “what came first, what came next?”. For faults that come only now and then you can put such a box into your program: the notes are there even if you were not.»
+
+:::svg
+<svg viewBox="0 0 760 262"><g fill="var(--on)" stroke="var(--accent)" stroke-width="2"><rect x="40" y="84" width="80" height="54" rx="6"/><rect x="126" y="84" width="80" height="54" rx="6"/><rect x="212" y="84" width="80" height="54" rx="6"/><rect x="384" y="84" width="80" height="54" rx="6"/><rect x="470" y="84" width="80" height="54" rx="6"/><rect x="556" y="84" width="80" height="54" rx="6"/><rect x="642" y="84" width="80" height="54" rx="6"/></g><rect x="298" y="84" width="80" height="54" rx="6" fill="var(--side)" stroke="var(--live)" stroke-width="3"/><g font-size="15" fill="var(--ink)" text-anchor="middle"><text x="80" y="116">«9.¦9th»</text><text x="166" y="116">«10.¦10th»</text><text x="252" y="116">«11.¦11th»</text><text x="338" y="116">«4.¦4th»</text><text x="424" y="116">«5.¦5th»</text><text x="510" y="116">«6.¦6th»</text><text x="596" y="116">«7.¦7th»</text><text x="682" y="116">«8.¦8th»</text></g><path d="M338 40V78M332 71l6 7 6-7" stroke="var(--live)" stroke-width="3" fill="none"/><text x="338" y="30" font-size="13" fill="var(--ink)" text-anchor="middle">«sıradaki not (12.) buraya: en eskinin üstüne¦the next note (12th) goes here: over the oldest»</text><path d="M682 142V178H80V146M74 153l6-7 6 7" stroke="var(--accent)" stroke-width="2.5" fill="none"/><text x="380" y="200" font-size="13" fill="var(--dim)" text-anchor="middle">«sondan başa döner¦from the end back to the start»</text><text x="380" y="240" font-size="13" fill="var(--dim)" text-anchor="middle">«8 gözlü halka: ne kadar uzun çalışırsa çalışsın son 8 notu tutar¦a ring of 8 cells: however long it runs, it keeps the last 8 notes»</text></svg>
+:::
+
+## «Kutuyu aç¦Open the box»
+«Aşağıdaki program bir ısıtıcıyı 20 ile 24 derece arasında tutar (sıcaklığı kendisi canlandırır). D13 ısıtıcıdır. Seri ekrana bir şey yazmaz, yalnız kutuya not alır. **D2**'yi bir iki saniye basılı tut: sensörün kablosu çıkar. Oda aşırı ısınınca program durur ve kutuyu açar. Notları oku: **ilk** ters giden neydi?¦The program below keeps a heater between 20 and 24 degrees (it plays the temperature itself). D13 is the heater. It prints nothing and only writes notes into the box. Hold **D2** for a second or two: the cable of the sensor comes off. When the room gets too hot, the program stops and opens the box. Read the notes: what went wrong **first**?»
+
+:::run D2
+struct Event { unsigned int ms; char what; int value; };
+Event box[8];                              // «kara kutu¦the black box»
+byte next = 0;
+unsigned int written = 0;
+
+void note(char what, int value) {
+  box[next] = { (unsigned int)millis(), what, value };
+  next = (next + 1) % 8;                   // «sondan başa dön¦from the end back to the start»
+  written++;
+}
+
+void openBox() {
+  Serial.print(F("\n«--- kara kutu, toplam not¦--- black box, notes in all»: ")); Serial.println(written);
+  Serial.println(F("«H = isitici, J = sicaklik sicradi, ! = cok sicak¦H = heater, J = reading jumped, ! = too hot»"));
+  for (byte i = 0; i < 8; i++) {
+    const Event &e = box[(next + i) % 8];  // «en eskiden başla¦begin with the oldest»
+    if (!e.what) continue;                 // «hiç yazılmamış göz¦a cell never written»
+    Serial.print(e.ms); Serial.print(F(" ms  "));
+    Serial.print(e.what); Serial.print(' ');
+    Serial.println(e.value);
+  }
+}
+
+bool heating = false, stopped = false;
+int room = 20, last = 20;
+
+void setup() {
+  Serial.begin(9600);
+  pinMode(2, INPUT_PULLUP);
+  pinMode(13, OUTPUT);
+  Serial.println(F("«calisiyor; kutu sessizce yaziyor¦running; the box writes silently»"));
+}
+
+void loop() {
+  bool cableOff = digitalRead(2) == LOW;
+  if (stopped) {
+    if (!cableOff) { stopped = false; Serial.println(F("«yeniden calisiyor¦running again»")); }
+    return;
+  }
+  room += heating ? 1 : -1;
+  int reading = cableOff ? -127 : room;    // «kablo çıkınca saçma bir sayı gelir¦without the cable a silly number arrives»
+  if (abs(reading - last) > 5) note('J', reading);
+  last = reading;
+  if (reading < 20 && !heating) { heating = true;  note('H', 1); }
+  if (reading > 24 && heating)  { heating = false; note('H', 0); }
+  if (room > 30) {
+    note('!', room);
+    heating = false;
+    digitalWrite(13, LOW);                 // «önce kapat, sonra yaz¦switch off first, then print»
+    stopped = true;
+    room = 22;
+    openBox();
+  }
+  digitalWrite(13, heating);
+  delay(100);
+}
+:::
+
+:::task
+«Isıtıcı neden kapanmadı? Kutudaki sırayı kullanarak açıkla. Sonra programı düzelt: okuma 0'ın altındaysa ısıtıcı hiç açılmasın. (İpucu: `J -127`, ısıtıcının açılmasından **önce** yazılır. Kabloyu ısıtma sırasında çıkardıysan `H 1` ondan önce durur; ama ısıtıcı bu kez `J -127` yüzünden hiç kapanmaz. Çözüm: `heating = true` satırının koşuluna `reading > 0 &&` ekle, ayrıca `if (reading <= 0) heating = false;` yaz. Yalnız ilkini yaparsan, kablo ısıtma sırasında çıkınca oda yine kaynar.)¦Why did the heater not switch off? Explain it with the order of the notes. Then repair the program: with a reading below 0 the heater must never be on. (Hint: `J -127` is written **before** the heater goes on. If the cable came off during heating, `H 1` stands before it; but then it is `J -127` that keeps the heater from ever switching off. Solution: add `reading > 0 &&` to the condition of the line with `heating = true`, and also write `if (reading <= 0) heating = false;`. With only the first one the room still boils if the cable comes off during heating.)»
+:::
+
+## «Bir pin de tanık olabilir¦A pin can be a witness too»
+«Yazı yazmak bile çok yavaşsa bir pini konuştur. İş başlarken pini yükselt, biterken indir. [Mantık çözümleyici](lesson:12-13-instruments) işin ne kadar sürdüğünü ve ne kadar oynadığını gösterir; program neredeyse hiç yavaşlamaz.¦If even writing text is too slow, let a pin speak. Raise it when a job begins and lower it when the job ends. A [logic analyser](lesson:12-13-instruments) shows how long the job takes and how much that varies; the program hardly slows down.»
+
+```
+digitalWrite(7, HIGH);     // «iş başladı¦the job begins»
+readSensor();
+digitalWrite(7, LOW);      // «iş bitti¦the job is done»
+```
+
+## «Hangi hata, hangi yol?¦Which fault, which way?»
+| «Gördüğün¦What you see» | «Önce bunu dene¦Try this first» |
+|---|
+| «Program derlenmiyor ya da yüklenmiyor¦It does not build or upload» | «iletinin ilk satırı, kablo, port, kart seçimi (aşağıda)¦the first line of the message, cable, port, board (see below)» |
+| «Her seferinde aynı yanlış sonuç¦The same wrong result every time» | «[ortaya bakmak](lesson:01-09-find-the-fault) ve yazdırmak¦[looking at the middle](lesson:01-09-find-the-fault) and printing» |
+| «Yalnız hesap ya da karar yanlış¦Only a calculation or decision is wrong» | «benzetici ya da [birim testi](lesson:12-03-unit-test)¦a simulator or a [unit test](lesson:12-03-unit-test)» |
+| «Arada bir oluyor¦It happens now and then» | «kara kutu¦the black box» |
+| «Zamanlama bozuk, iş gecikiyor¦The timing is off, a job comes late» | «pin + mantık çözümleyici¦a pin + a logic analyser» |
+| «Takılıyor ya da yeniden başlıyor¦It hangs or restarts» | «çökme adresi¦the crash address» |
+| «Bir değişken kendiliğinden bozuluyor¦A variable changes by itself» | «sonda ve veri izleme noktası¦a debug probe with a watchpoint» |
+| «Yalnız gerçek motorla, gerçek hatla oluyor¦It needs the real motor or the real line» | «benzetici yetmez: kart, iz ve ölçü aletleri¦a simulator is not enough: board, traces and instruments» |
+
+:::quiz «Kutuda şu sıra var: `J -127`, `H 1`, `! 31`. İlk neden hangisi?¦The box shows this order: `J -127`, `H 1`, `! 31`. Which is the first cause?»
+- [ ] «Isıtıcı bozuk, kapanmadı.¦The heater is broken and did not switch off.» => «Isıtıcı söyleneni yaptı: `H 1`, okuma çok düşük olduğu için geldi.¦The heater did as it was told: `H 1` came because the reading was very low.»
+- [x] «Sensörün okuması birden saçmaladı.¦The reading of the sensor suddenly became silly.» => «Evet. Sonraki iki olay ondan doğdu. Kara kutunun değeri, olayların **sırasını** saklamasıdır.¦Yes. The other two followed from it. The value of the black box is that it keeps the **order**.»
+- [ ] «Oda 31 derece oldu.¦The room reached 31 degrees.» => «O sonuçtur; listede en sonda.¦That is the result; it comes last in the list.»
+:::
+
+:::quiz «Halka tampon 8 not tutuyor ve hata yaklaşık her 3 günde bir çıkıyor. Yeterli mi?¦The ring holds 8 notes and the fault comes about every 3 days. Is that enough?»
+- [ ] «Hayır, 3 günlük not sığmalı.¦No, 3 days of notes have to fit.» => «Hatanın nedeni çoğu kez hemen öncesindedir; üç günün tamamı gerekmez.¦The cause usually lies just before the fault; the whole three days are not needed.»
+- [x] «Olabilir; kutu hata anında durdurulursa son olaylar içindedir.¦It can be; if the box stops at the fault, the last events are in it.» => «Doğru. Önemli olan, yalnız değişiklikleri yazmak ve hata olunca kaydı dondurmaktır.¦Right. What matters is to write only changes and to freeze the recording when the fault happens.»
+:::
+
+:::quiz «Program benzeticide kusursuz, kartta takılıyor. Ne öğrendin?¦The program is perfect in the simulator but hangs on the board. What have you learned?»
+- [ ] «Kart bozuk.¦The board is broken.» => «Olabilir ama henüz kanıt yok; daha olası nedenler var.¦Perhaps, but there is no proof yet, and there are more likely causes.»
+- [x] «Neden büyük olasılıkla benzeticide olmayan bir şeyde: bağlı parça, besleme, zamanlama.¦The cause is probably in something the simulator does not have: a connected part, the supply, timing.» => «Evet. Bu da bir daraltmadır: hesap ve karar kısmı büyük ölçüde aklandı.¦Yes. That narrows it down too: the calculations and decisions are mostly cleared.»
+- [ ] «Benzetici yanlış çalışıyor.¦The simulator is wrong.» => «Benzetici yalnız kendisine öğretilen parçaları taklit eder. Eksik olmak, yanlış olmak değildir.¦A simulator imitates only the parts it was taught. Being incomplete is not being wrong.»
+:::
+
+:::deep «Derleme ve yükleme takılınca; nasıl yardım istenir¦When building or uploading fails; how to ask for help»
+«**Derleyicinin iletisi** bir adrestir: `dosya:satır:sütun: error: açıklama`. Tek bir eksik `}` yüz hata üretebilir, çünkü derleyici yolunu kaybeder. Yalnız **ilk** iletiye güven, onu düzelt, yeniden derle. Uyarıları da oku; `=` ile `==` karışıklığını çoğu kez onlar söyler. Sık görülen iletiler [ilk derslerdedir](lesson:01-02-output).¦**A compiler message** is an address: `file:line:column: error: explanation`. One missing `}` can produce a hundred errors, because the compiler loses its way. Trust only the **first** message, repair it, build again. Read the warnings too; they often point out `=` in place of `==`. The most common messages are in the [first lessons](lesson:01-02-output).»
+
+«**Yükleme** beş halkalı bir zincirdir. Baştan sona bak:¦**Uploading** is a chain with five links. Go through it from the start:»
+
+1. «**Kablo ve kart:** güç ışığı yanıyor mu? Kablo veri taşıyor mu? ([USB dersi](lesson:05-09-usb))¦**Cable and board:** is the power light on? Does the cable carry data? ([USB lesson](lesson:05-09-usb))»
+2. «**Port:** kartı çıkar, listeye bak, tak, yeniden bak; yeni gelen odur. Windows'ta `COM5` gibi, Linux'ta `/dev/ttyACM0` ya da `/dev/ttyUSB0`, macOS'ta `/dev/tty.usb…` diye görünür.¦**Port:** unplug the board, look at the list, plug it in, look again; the new one is it. It is called something like `COM5` on Windows, `/dev/ttyACM0` or `/dev/ttyUSB0` on Linux and `/dev/tty.usb…` on macOS.»
+3. «**Sürücü ve izin:** port hiç çıkmıyorsa USB çevirici çipin sürücüsü eksik olabilir. Linux'ta “permission denied” görürsen kullanıcını seri port grubuna ekle, sonra oturumu kapatıp aç: `sudo usermod -a -G dialout $USER`.¦**Driver and permission:** if no port appears at all, the driver of the USB converter chip may be missing. If Linux says “permission denied”, add your user to the group of the serial ports, then log out and in again: `sudo usermod -a -G dialout $USER`.»
+4. «**Kart seçimi:** yanlış kart seçiliyse yükleyici başka bir dil konuşur ve yanıt alamaz.¦**Selected board:** with the wrong board the uploader speaks another language and gets no answer.»
+5. «**Meşgul hat:** portu başka bir pencere tutuyor olabilir; Uno'da 0 ve 1 numaralı pinlere takılı bir parça da yüklemeyi bozabilir. Çıkar, yükle, geri tak.¦**A busy line:** another window may hold the port; on the Uno a part connected to pins 0 and 1 can also spoil the upload. Take it off, upload, put it back.»
+
+«Yükleme oldu ama hiçbir şey olmuyorsa zincir bitmiştir, sorun artık programda ya da devrededir. Bunu kesinleştirmek için karttaki LED'i yakıp söndüren en kısa programı yükle.¦If the upload worked but nothing happens, the chain is done and the trouble is in the program or the circuit. To be sure, upload the shortest program that blinks the LED on the board.»
+
+«**Yardım isterken** karşındaki senin masanı göremez. Şunları yaz: ne bekledin ve ne gördün; kart, işletim sistemi; hatayı hâlâ gösteren **en kısa** program (metin olarak, resim değil); iletinin **tamamı** (ayrıntılı çıktı açıkken); bağlantının şeması ya da net bir fotoğrafı; daha önce çalışıyor muydu, o günden beri ne değişti; neleri denedin. Bu listeyi yazarken hatayı kendin bulman sık olur.¦**When you ask for help**, the other person cannot see your desk. Write: what you expected and what you saw; the board and the operating system; the **shortest** program that still shows the fault (as text, not as a picture); the **whole** message (with detailed output switched on); a schematic or a clear photo of the wiring; whether it ever worked and what has changed since; what you have tried. People often find the fault themselves while writing this list.»
+:::end
+
+:::deep «İzlemenin bedeli ve iyi bir günlük¦The price of tracing, and a good log»
+«[Bakmanın programı değiştirdiğini](lesson:12-04-debugging) biliyorsun. Soru şu: ne kadar? Program aynı olayı üç yolla kaydeder ve süresini ölçer. Her ölçümden önce hattın boşalması beklenir; yani burada hattın yavaşlığı yok, yalnız işlemcinin emeği vardır.¦You know that [looking changes the program](lesson:12-04-debugging). The question is by how much. The program records the same event in three ways and measures the time. Before every measurement it waits until the line is empty, so this shows only the work of the processor, not the slowness of the line.»
+
+:::run
+struct Event { unsigned int us; byte what; byte value; };   // «4 bayt¦4 bytes»
+Event ring[16];
+byte head = 0;
+int temperature = 25;
+
+void byRing() {
+  ring[head++ & 15] = { (unsigned int)micros(), 'T', (byte)temperature };
+}
+void byPrint() {
+  Serial.print(micros());
+  Serial.print(F(" temperature "));
+  Serial.println(temperature);
+}
+void byFormat() {
+  char line[32];
+  snprintf(line, sizeof line, "%lu temperature %d\r\n", micros(), temperature);
+  Serial.write(line);
+}
+
+float cost(void (*trace)()) {
+  unsigned long sum = 0;
+  for (byte i = 0; i < 10; i++) {
+    Serial.flush();                        // «hat boşalsın¦let the line become empty»
+    unsigned long start = micros();
+    trace();
+    sum += micros() - start;
+  }
+  return sum / 10.0;
+}
+
+void report(const __FlashStringHelper *name, float us) {
+  Serial.print(name);
+  Serial.print(us, 1);
+  Serial.println(F(" us"));
+}
+
+void setup() {
+  Serial.begin(115200);
+  float a = cost(byRing), b = cost(byPrint), c = cost(byFormat);
+  Serial.println();
+  report(F("«halkaya 4 bayt ¦4 bytes to ring»: "), a);
+  report(F("print          : "), b);
+  report(F("snprintf       : "), c);
+}
+
+void loop() {}
+:::
+
+«Benzetilen Uno'da halka yaklaşık 7 µs, yazdırma 400 µs'den fazla sürdü: 60 kat. Fark hattan gelmez, iki işten gelir: sayıyı **yazıya çevirmek** (her basamak için 32 bitlik bir bölme) ve 22 harfi tek tek kuyruğa koymak. Bu yüzden hızlı izde çip ham sayıyı saklar, yazıya bilgisayar çevirir.¦On the simulated Uno the ring took about 7 µs and printing more than 400 µs: 60 times as long. The difference does not come from the line but from two jobs: **turning the number into text** (a 32-bit division for every digit) and putting 22 letters into the queue one by one. So for fast tracing the chip stores raw numbers, and the computer turns them into text.»
+
+:::math
+115 200 baud  =  11 520 «bayt/s¦bytes/s»
+«yazı¦text»: "12345 temperature 25\r\n" = 22 «bayt¦bytes»   →   «en çok¦at most» 523 «olay/s¦events/s»
+«ham¦raw»: 4 «bayt¦bytes»   →   2880 «olay/s¦events/s»
+«halka¦ring»: 64 «olay¦events» × 4 = 256 «bayt¦bytes»;   1000 «olay/s¦events/s»   →   «son 64 ms¦the last 64 ms»
+:::
+
+- «**Zaman damgası:** 16 bitlik mikrosaniye 65,5 ms'de başa döner. İki not arasındaki fark, araları bundan kısa kaldıkça doğrudur; daha uzun aralıklar için milisaniye yaz (65,5 s).¦**Time stamp:** 16 bits of microseconds start again after 65.5 ms. The difference between two notes is right as long as they are closer than that; for longer gaps store milliseconds (65.5 s).»
+- «**Kesme de not alıyorsa** `head` iki yerden değişir; bu bir [yarıştır](lesson:09-06-race). Notu kesmeler kapalıyken al ya da her tarafa ayrı halka ver.¦**If an interrupt writes notes too**, `head` is changed from two places, which is a [race](lesson:09-06-race). Write the note with interrupts off, or give each side a ring of its own.»
+- «**Dondur:** hata anında hemen değil, birkaç not sonra dur; böylece hem öncesini hem hemen sonrasını görürsün. Osiloskobun tetiği de böyle çalışır.¦**Freeze:** do not stop at the fault itself but a few notes later; then you see what came before and right after. The trigger of an oscilloscope works the same way.»
+
+«**Düzeyler.** Geliştirirken çok, üründe az not istersin. Karar derleme sırasında verilirse kapalı satır ne yer ne süre tutar:¦**Levels.** You want many notes while developing and few in the product. If this is decided while building, a line that is switched off costs neither room nor time:»
+
+```
+#define LOG_LEVEL 1      // «0: hiç, 1: hatalar, 2: + notlar, 3: + ayrıntı¦0: none, 1: errors, 2: + notes, 3: + details»
+#define LOG(level, text) do { if (level <= LOG_LEVEL) Serial.println(F(text)); } while (0)
+
+LOG(1, "error: sensor does not answer");
+LOG(2, "note: second attempt started");
+LOG(2, "note: settings read from EEPROM");
+LOG(3, "detail: entering the measuring part");
+LOG(3, "detail: leaving the measuring part");
+```
+
+| `LOG_LEVEL` | 0 | 1 | 2 | 3 |
+|---|
+| «Flash'ta program, bayt (Uno için derlendi)¦Program in Flash, bytes (built for the Uno)» | 1438 | 1514 | 1630 | 1716 |
+
+«İyi bir satır tek başına anlaşılır: zaman, nerede, ne, hangi değer. “hata!” yazan bir satır, üç ay sonra kimseye bir şey söylemez. Parola ve kişisel bilgi günlüğe yazılmaz.¦A good line can be understood by itself: time, where, what, which value. A line that says “error!” tells nobody anything three months later. Passwords and personal data do not belong in a log.»
+:::end
+
+:::deep «Çökme adresini satıra çevirmek¦Turning a crash address into a line»
+«Takılan bir programın nerede olduğunu **program sayacı** bilir. [Watchdog](lesson:12-07-watchdog) süresi dolunca önce bir kesme verebilir; kesme, program sayacını dönüş adresi olarak yığına koymuştur. O sayıyı reset'te silinmeyen belleğe yazar, kart yeniden başlayınca okuruz.¦The **program counter** knows where a hanging program is. When its time is up, the [watchdog](lesson:12-07-watchdog) can first give an interrupt; the interrupt has put the program counter on the stack as its return address. We write that number into memory that a reset does not clear and read it after the restart.»
+
+:::svg
+<svg viewBox="0 0 760 236"><g fill="var(--side)" stroke="var(--line)" stroke-width="2"><rect x="40" y="36" width="190" height="34"/><rect x="40" y="114" width="190" height="34"/><rect x="40" y="148" width="190" height="34"/><rect x="40" y="182" width="190" height="34"/></g><rect x="40" y="70" width="190" height="44" fill="var(--on)" stroke="var(--bad)" stroke-width="3"/><g font-size="14" fill="var(--ink)" text-anchor="middle"><text x="135" y="58">…</text><text x="135" y="97">waitForSensor</text><text x="135" y="136">measure</text><text x="135" y="170">loop</text><text x="135" y="204">setup</text></g><text x="135" y="24" font-size="13" fill="var(--dim)" text-anchor="middle">«Flash: işlevler adres sırasıyla¦Flash: functions in order of address»</text><path d="M330 92H236M243 86l-7 6 7 6" stroke="var(--bad)" stroke-width="2.5" fill="none"/><rect x="332" y="70" width="130" height="44" rx="8" fill="var(--on)" stroke="var(--bad)" stroke-width="2"/><text x="397" y="90" font-size="13" fill="var(--dim)" text-anchor="middle">«program sayacı¦program counter»</text><text x="397" y="107" font-size="14" fill="var(--ink)" text-anchor="middle">0x03E2</text><path d="M464 92H536M529 86l7 6-7 6" stroke="var(--accent)" stroke-width="2.5" fill="none"/><rect x="540" y="62" width="190" height="60" rx="8" fill="var(--on)" stroke="var(--good)" stroke-width="2"/><g font-size="14" fill="var(--ink)" text-anchor="middle"><text x="635" y="88">waitForSensor</text><text x="635" y="109">«satır 16¦line 16»</text></g><text x="500" y="82" font-size="13" fill="var(--ink)" text-anchor="middle">addr2line</text><path d="M500 184V100M494 107l6-7 6 7" stroke="var(--accent)" stroke-width="2" stroke-dasharray="6 4" fill="none"/><rect x="400" y="186" width="200" height="34" rx="8" fill="var(--side)" stroke="var(--accent)"/><text x="500" y="208" font-size="14" fill="var(--ink)" text-anchor="middle">«aynı derlemenin .elf dosyası¦.elf file of the same build»</text></svg>
+:::
+
+«**D2**'yi basılı tut: “sensör” susar ve program onu sonsuza dek bekler. Yarım saniye sonra kesme, bir saniye sonra reset gelir. Açılışta program adresi kendi küçük haritasında arar: kural, **adresi aşmayan en büyük başlangıç**.¦Hold **D2**: the “sensor” falls silent and the program waits for it for ever. The interrupt comes after half a second, the reset after one. At the start the program looks the address up in its own small map; the rule is **the largest start that is not above the address**.»
+
+:::run D2
+#include <avr/wdt.h>
+unsigned int mark __attribute__((section(".noinit")));     // «reset bunları silmez¦a reset does not clear these»
+unsigned int hungAt __attribute__((section(".noinit")));
+volatile bool sensorReady = true;
+
+ISR(WDT_vect) {                            // «ilk süre dolunca: son sözler¦first time-out: the last words»
+  hungAt = 2 * (unsigned int)__builtin_return_address(0);  // «AVR komutları ikişer baytlık sayar¦AVR counts in units of two bytes»
+  mark = 0xB0B0;
+}
+
+void __attribute__((noinline)) measure() {
+  digitalWrite(13, millis() / 250 % 2);
+}
+
+void __attribute__((noinline)) waitForSensor() {
+  while (!sensorReady) {                   // «hata: çıkış yolu yok¦the fault: no way out»
+  }
+}
+
+struct Place { void (*start)(); const char *name; };
+const Place MAP[] = { {setup, "setup"}, {loop, "loop"}, {measure, "measure"}, {waitForSensor, "waitForSensor"} };
+
+void explain(unsigned int address) {
+  const Place *best = nullptr;
+  unsigned int bestStart = 0;
+  for (const Place &p : MAP) {
+    unsigned int start = 2 * (unsigned int)p.start;
+    if (start <= address && start >= bestStart) { best = &p; bestStart = start; }
+  }
+  Serial.print(F("0x")); Serial.print(address, HEX);
+  Serial.print(F(" = ")); Serial.print(best ? best->name : "?");
+  Serial.print(F(" + ")); Serial.println(address - bestStart);
+}
+
+void setup() {
+  MCUSR = 0;
+  wdt_disable();
+  Serial.begin(9600);
+  pinMode(2, INPUT_PULLUP);
+  pinMode(13, OUTPUT);
+  if (mark == 0xB0B0) { Serial.print(F("«takildigi yer¦it hung at» ")); explain(hungAt); }
+  else Serial.println(F("«temiz acilis¦clean start»"));
+  mark = 0;
+  Serial.flush();
+  noInterrupts();                          // «0,5 s: önce kesme, sonra reset¦0.5 s: first the interrupt, then the reset»
+  wdt_reset();
+  WDTCSR = _BV(WDCE) | _BV(WDE);
+  WDTCSR = _BV(WDIE) | _BV(WDE) | _BV(WDP2) | _BV(WDP0);
+  interrupts();
+}
+
+void loop() {
+  sensorReady = digitalRead(2) == HIGH;
+  measure();
+  waitForSensor();
+  wdt_reset();
+}
+:::
+
+«Haritayı elle yazmak gerekmez: derleyici her komutun hangi satırdan geldiğini **.elf** dosyasına koyar. `addr2line` oradan okur. Yukarıdaki programı derledik, benzeticide takılmasını sağladık ve yazdığı adresi sorduk:¦You do not have to write the map by hand: the compiler puts the source line of every instruction into the **.elf** file, and `addr2line` reads it. We built the program above, let it hang in the simulator and asked for the address it printed:»
+
+```
+avr-addr2line -e hang.ino.elf -f -p -s 0x3E2
+waitForSensor at hang.ino:16
+```
+
+- «**Dosya aynı derlemeden olmalı.** Tek harf değişse adresler kayar ve araç inandırıcı ama yanlış bir satır söyler. Sahaya giden her sürümün .elf dosyasını [sürüm numarasıyla](lesson:12-08-versions) sakla.¦**The file must come from the same build.** Change one letter and the addresses move; the tool then names a believable but wrong line. Keep the .elf file of every version you ship, together with its [version number](lesson:12-08-versions).»
+- «Adres bir kitaplığın içindeyse seni çağıran yer ilginçtir: yığındaki öteki dönüş adreslerine bakılır (**backtrace**).¦If the address lies inside a library, the place that called it is interesting: one looks at the other return addresses on the stack (a **backtrace**).»
+- «**ESP32** bunu kendisi yapar: çökünce yazmaçları ve `Backtrace:` satırını basar. Satır `PC:SP` çiftlerinden oluşur; ilk çift hatanın yeri, sonrakiler çağıranlardır. PC değerleri aynı araçla (ESP32 için `xtensa-esp32-elf-addr2line`) satıra çevrilir. **Core dump** açıksa bütün görevlerin yığını Flash'a yazılır ve sonradan hata ayıklayıcıda incelenir.¦The **ESP32** does this by itself: after a crash it prints the registers and a line `Backtrace:`. The line is made of pairs `PC:SP`; the first pair is the place of the fault, the next ones are the callers. The same tool (for the ESP32 `xtensa-esp32-elf-addr2line`) turns the PC values into lines. With a **core dump** switched on, the stacks of all tasks are written to Flash and can be examined later in a debugger.»
+:::end
+
+:::deep «Sonda, benzetici ve uzaktaki kart¦Probe, simulator, and a board far away»
+«Hata ayıklayıcı iki parçadır. **Ön uç** (GDB ve onu saran düzenleyici) bilgisayarda çalışır: kaynak satırları, değişken adları ondadır. **Arka uç** çipin dilini bilir: durdurur, bellek okur. Aralarında yazılı bir anlaşma, GDB'nin uzak protokolü vardır; bu yüzden aynı ön uç çok farklı çiplerle konuşur.¦A debugger has two parts. The **front end** (GDB and the editor around it) runs on the computer and knows the source lines and the names of variables. The **back end** knows the language of the chip: it stops the core and reads memory. Between them there is a written agreement, the remote protocol of GDB; that is why one front end can talk to very different chips.»
+
+:::svg
+<svg viewBox="0 0 760 200"><g fill="var(--on)" stroke="var(--accent)" stroke-width="2"><rect x="20" y="50" width="150" height="70" rx="9"/><rect x="220" y="50" width="140" height="70" rx="9"/><rect x="410" y="50" width="120" height="70" rx="9"/></g><rect x="580" y="30" width="160" height="110" rx="9" fill="var(--side)" stroke="var(--good)" stroke-width="2"/><rect x="598" y="76" width="124" height="48" rx="6" fill="var(--on)" stroke="var(--good)" stroke-width="2"/><g font-size="15" font-weight="600" fill="var(--ink)" text-anchor="middle"><text x="95" y="82">«GDB, düzenleyici¦GDB, editor»</text><text x="290" y="82">OpenOCD</text><text x="470" y="82">«sonda¦probe»</text><text x="660" y="58">«çip¦chip»</text></g><g font-size="13" fill="var(--dim)" text-anchor="middle"><text x="95" y="103">«ön uç¦front end»</text><text x="290" y="103">«arka uç¦back end»</text><text x="470" y="103">USB → SWD</text><text x="660" y="97">«ayıklama¦debug»</text><text x="660" y="114">«birimi¦unit»</text></g><g stroke="var(--accent)" stroke-width="2.5" fill="none"><path d="M174 85H216M181 79l-7 6 7 6M209 79l7 6-7 6"/><path d="M364 85H406M371 79l-7 6 7 6M399 79l7 6-7 6"/><path d="M534 85H594M541 79l-7 6 7 6M587 79l7 6-7 6"/></g><g font-size="13" fill="var(--ink)" text-anchor="middle"><text x="195" y="40">«ağ, port 3333¦network, port 3333»</text><text x="385" y="146">USB</text><text x="555" y="172">«2 tel + GND¦2 wires + GND»</text></g><path d="M195 46V74M385 132V96M555 158V96" stroke="var(--dim)" stroke-width="1.5" stroke-dasharray="3 3" fill="none"/></svg>
+:::
+
+```
+target extended-remote localhost:3333    # «arka uca bağlan¦connect to the back end»
+break readSensor                         # «bu işlevde dur¦stop in this function»
+continue
+backtrace                                # «buraya kim çağırdı?¦who called this?»
+info locals                              # «yerel değişkenler¦local variables»
+watch total                              # «total değişince dur¦stop when total changes»
+```
+
+| | «Nasıl çalışır?¦How it works» | «İyi yanı¦Good at» | «Sınırı¦Limit» |
+|---|
+| «Benzetici¦Simulator» | «çip bilgisayarda taklit edilir¦the chip is imitated on the computer» | «kart gerekmez; her denemede aynı sonuç¦no board; the same result every time» | «yalnız öğretilen parçaları bilir; gürültü, besleme, gerçek zaman yoktur¦knows only the parts it was taught; no noise, supply or real time» |
+| «Sonda (in-circuit debugger)¦Probe (in-circuit debugger)» | «gerçek çipin içindeki birim kullanılır¦uses a unit inside the real chip» | «gerçek devre, bütün bellek¦real circuit, all memory» | «iki pin gider; durma noktası az; durunca [dünya durmaz](lesson:12-04-debugging)¦costs two pins; few breakpoints; the [world does not stop](lesson:12-04-debugging)» |
+| «Yazılım vekili (GDB stub)¦Software agent (GDB stub)» | «programın içine konan küçük arka uç¦a small back end inside the program» | «yalnız seri hat ister¦needs only a serial line» | «program çok bozulursa o da ölür¦dies with the program if the damage is great» |
+| «Devre içi öykünücü (ICE)¦In-circuit emulator (ICE)» | «çipin yerine geçen özel alet¦a special tool that takes the place of the chip» | «çipin kendi kaynağını kullanmaz¦uses none of the chip's resources» | «pahalı, bugün seyrek¦expensive, rare today» |
+
+- «**`watch` ucuz mu?** Çipte karşılaştırıcı varsa evet. Yoksa GDB programı tek tek adımlar ve her adımda değere bakar; program yüzlerce kat yavaşlar.¦**Is `watch` cheap?** Yes, if the chip has a comparator for it. If not, GDB single-steps the program and looks at the value each time; the program becomes hundreds of times slower.»
+- «**En iyi ikisi birlikte:** hatayı iz ile yakala, küçük bir programa indir, benzeticide yinele, düzelt, testini yaz.¦**Best together:** catch the fault with a trace, shrink it to a small program, repeat it in the simulator, repair it, write the test.»
+
+«**Kart kilometrelerce uzaktaysa** kablo yoktur; kart kendisi konuşmalıdır:¦**If the board is kilometres away** there is no cable; it has to speak for itself:»
+
+1. «Açılışta bir satır yollar: sürüm, reset nedeni, kaçıncı açılış, varsa son çökme adresi.¦At every start it sends one line: version, reason of the reset, number of starts, the last crash address if there is one.»
+2. «Sayaç tutar: yollanan, onaylanan, zaman aşımı, yeniden deneme. Telsizde hatanın yerini çoğu kez bu dört sayı söyler: **yollanan artıyor, onaylanan duruyorsa** ya gidiş ya dönüş kopuktur; karşı tarafın kaydındaki sıra numarası hangisi olduğunu gösterir.¦It keeps counters: sent, acknowledged, timed out, tried again. With radio these four numbers often tell where the fault is: **if “sent” grows and “acknowledged” stands still**, either the way there or the way back is broken; the sequence numbers in the log of the other side show which.»
+3. «Günlük düzeyi uzaktan, sınırlı bir süre için yükseltilebilir; süre dolunca kendisi iner. Yoksa hat ve pil günlükle dolar.¦The log level can be raised from afar for a limited time and goes down by itself. Otherwise the log eats up the line and the battery.»
+4. «Bu kapı saldırgana da açıktır: ayıklama hattını ve uzak komutları üründe [kapat ya da koru](lesson:10-08-device-security).¦This door is open to attackers too: in the product [close or protect](lesson:10-08-device-security) the debug port and the remote commands.»
+:::end
+
+:::sources
+- GNU, *Debugging with GDB*, «bölüm 20 (uzaktan ayıklama, stub) ve 5.1.2 (izleme noktaları)¦chapters 20 (remote debugging, stub) and 5.1.2 (watchpoints)» <https://sourceware.org/gdb/current/onlinedocs/gdb.html/Remote-Debugging.html>
+- GNU Binutils, *addr2line* <https://sourceware.org/binutils/docs/binutils/addr2line.html>
+- GCC, *Getting the Return or Frame Address of a Function* <https://gcc.gnu.org/onlinedocs/gcc/Return-Address.html>
+- OpenOCD, *User's Guide*, “GDB and OpenOCD” <https://openocd.org/doc/html/GDB-and-OpenOCD.html>
+- Espressif, *ESP-IDF Programming Guide (ESP32)*, “Fatal Errors” <https://docs.espressif.com/projects/esp-idf/en/stable/esp32/api-guides/fatal-errors.html>
+- Espressif, *ESP-IDF Programming Guide (ESP32)*, “Core Dump” <https://docs.espressif.com/projects/esp-idf/en/stable/esp32/api-guides/core_dump.html>
+- Espressif, *ESP-IDF Programming Guide (ESP32)*, “IDF Monitor” («`addr2line` komutu¦the `addr2line` command») <https://docs.espressif.com/projects/esp-idf/en/stable/esp32/api-guides/tools/idf-monitor.html>
+- Microchip, *ATmega48A/PA/88A/PA/168A/PA/328/P Data Sheet*, DS40002061B, «bölüm 11.8 (watchdog: önce kesme, sonra reset)¦section 11.8 (watchdog: interrupt first, then reset)» <https://ww1.microchip.com/downloads/en/DeviceDoc/ATmega48A-PA-88A-PA-168A-PA-328-P-DS-DS40002061B.pdf>
+- avr8js, *README* («benzeticinin sınırı: yalnız çekirdek¦limit of a simulator: only the core») <https://github.com/wokwi/avr8js>
+- Arduino, *Troubleshooting Sketches* («port adları, sürücü, Linux izni¦port names, drivers, permission on Linux») <https://docs.arduino.cc/learn/starting-guide/troubleshooting-sketches/>
+- Arduino, *Debugging Fundamentals* («ICE ile ICD farkı¦difference between ICE and ICD») <https://docs.arduino.cc/learn/microcontrollers/debugging/>
+:::

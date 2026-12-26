@@ -1,0 +1,294 @@
+track: projects
+title: «Sera 5: işler ters gidince¦Greenhouse 5: when things go wrong»
+goal: «Kopuk teli, boş bidonu ve takılan programı fark eden, her birinde pompayı kapatan bir sürüm yazarsın.¦You write a version that notices a broken wire, an empty can and a hanging program, and switches the pump off each time.»
+minutes: 18
+words: «Arıza durumu¦Fault state» = «Programın “ben karar veremem, insan gelsin” dediği kilitli durum¦A locked state in which the program says: I cannot decide, a person must come»; «Arıza sokmak¦Fault injection» = «Korumayı denemek için bir arızayı bilerek yapmak¦Causing a fault on purpose to try the protection»; «Kalan risk¦Remaining risk» = «Bütün önlemlerden sonra geriye kalan tehlike¦The danger that is left after all measures»
+---
+«Güzel havada araba kullanmak kolaydır; iyi araba, freni **patlayınca** da duran arabadır. Seramız dördüncü derste güzel havada çalışıyordu. Şimdi teli koparacağız, bidonu boşaltacağız, programı takacağız; her seferinde ev **kuru** kalacak.¦Driving in fine weather is easy; a good car also stops when a brake **fails**. In lesson four our greenhouse worked in fine weather. Now we break the wire, empty the can and hang the program, and each time the house stays **dry**.»
+
+:::svg
+<svg viewBox="0 0 760 244"><g stroke-width="2.5" fill="var(--on)"><rect x="150" y="30" width="96" height="150" rx="10" stroke="var(--accent)"/><rect x="286" y="30" width="96" height="150" rx="10" stroke="var(--live)"/><rect x="422" y="30" width="96" height="150" rx="10" stroke="var(--good)"/><rect x="558" y="30" width="96" height="150" rx="10" stroke="var(--dim)"/></g><g font-size="14" font-weight="600" fill="var(--ink)" text-anchor="middle"><text x="198" y="56">G5</text><text x="334" y="56">G6, G3</text><text x="470" y="56">G8</text><text x="606" y="56">«su miktarı¦water»</text></g><g font-size="13" fill="var(--dim)" text-anchor="middle"><text x="198" y="164">«ölçüm saçma¦reading absurd»</text><text x="334" y="164">«nem artmıyor¦no rise»</text><text x="470" y="164">«bekçi¦watchdog»</text><text x="606" y="164">«az su¦little water»</text></g><g stroke="var(--bad)" stroke-width="3" fill="none"><path d="M16 84H190M183 78l8 6-8 6"/><path d="M16 106H326M319 100l8 6-8 6"/><path d="M16 128H462M455 122l8 6-8 6"/><path d="M16 146H598" stroke-dasharray="8 5"/></g><g font-size="13" fill="var(--bad)"><text x="16" y="76">«tel koptu¦broken wire»</text><text x="16" y="100">«su bitti¦no water»</text><text x="16" y="122">«program takıldı¦program hangs»</text><text x="16" y="164">«MOSFET yapıştı¦MOSFET stuck»</text></g><text x="700" y="110" font-size="15" fill="var(--ink)" text-anchor="middle">«ev¦house»</text><text x="380" y="222" text-anchor="middle" font-size="14" fill="var(--dim)">«Her tehlike için onu durduran bir duvar olmalı; sonuncusu yazılım değildir.¦Every danger needs a wall that stops it; the last one is not software.»</text></svg>
+:::
+
+## «Sürüm 0.5: üç arıza dene¦Version 0.5: try three faults»
+1. «**Tel koptu:** kaydırıcıyı 0 V'a ya da 5 V'a çek. Pompa anında durur, ışık hızlı yanıp söner.¦**Broken wire:** pull the slider to 0 V or 5 V. The pump stops at once and the lamp blinks fast.»
+2. «**Bidon boş:** kaydırıcıyı 2,5 V'ta bırak ve dokunma. Üç atımda nem yükselmeyince sistem kilitlenir (yaklaşık 25 saniye).¦**Empty can:** leave the slider at 2.5 V and do not touch it. After three shots without a rise the system locks (about 25 seconds).»
+3. «**Program takıldı:** kutuya `x` yazıp gönder. Program sonsuz döngüye girer; iki saniye sonra [bekçi köpeği](lesson:12-07-watchdog) kartı yeniden başlatır, pompa kapalı açılır.¦**Program hangs:** type `x` into the box and send it. The program enters an endless loop; two seconds later the [watchdog](lesson:12-07-watchdog) restarts the board with the pump off.»
+
+«Arızayı **D2** siler; ama tel hâlâ kopuksa silmez. Boş bidonu ise kart göremez: su koymadan basarsan üç atım sonra yeniden kilitlenir. RESET ya da elektrik kesintisi de arızayı siler, çünkü kilit RAM'dedir; neden sürüyorsa sera en çok üç atım sonra yine kilitlenir.¦**D2** clears a fault, but not while the wire is still broken. An empty can is invisible to the board: press without adding water, and it locks again after three shots. RESET or a power cut clears a fault too, because the lock is kept in RAM; if the cause is still there, the greenhouse locks again after three shots at most.»
+
+:::run A0 D2
+// «Sera 0.5: arıza durumları ve bekçi köpeği¦Greenhouse 0.5: fault states and watchdog»
+#include <avr/wdt.h>
+// «---- 1. PIN PLANI ----¦---- 1. PIN PLAN ----»
+const byte SENSOR = A0, BUTTON = 2, PUMP = 8, LAMP = 13;
+
+// «---- 2. AYARLAR ----¦---- 2. SETTINGS ----»
+const int DRY_RAW = 560, WET_RAW = 260, LOWEST_RAW = 100, HIGHEST_RAW = 700;
+const unsigned long SHOT_MS = 3000, SOAK_MS = 4000;   // «G3, G4 (gerçekte 10 dakika)¦G3, G4 (10 minutes in reality)»
+const byte MAX_SHOTS = 3, MIN_RISE = 3;               // G6
+struct Settings { byte dryBelow, wetAbove; } settings = { 30, 50 };
+
+// «---- 3. ALGILAYICI KATMANI ----¦---- 3. SENSOR LAYER ----»
+int toPercent(int raw) {
+  if (raw < LOWEST_RAW || raw > HIGHEST_RAW) return -1;
+  long p = (DRY_RAW - raw) * 100L / (DRY_RAW - WET_RAW);
+  return p < 0 ? 0 : p > 100 ? 100 : p;
+}
+
+int readSoil() {
+  int v[5];
+  for (byte i = 0; i < 5; i++) {                      // «okurken sırala, ortadakini al¦sort while reading, take the middle one»
+    int x = analogRead(SENSOR);
+    byte k = i;
+    while (k > 0 && v[k - 1] > x) { v[k] = v[k - 1]; k--; }
+    v[k] = x;
+  }
+  return toPercent(v[2]);
+}
+
+// «---- 4. KARAR KATMANI ----¦---- 4. DECISION LAYER ----»
+enum State : byte { WAIT, WATER, SOAK, FAULT };
+enum Cause : byte { NONE, BAD_SENSOR, NO_RISE };
+const char *const STATE_NAME[] = { "«bekle¦wait»", "«sula¦water»", "«dinlen¦soak»", "«ARIZA¦FAULT»" };
+const char *const CAUSE_NAME[] = { "-", "«algilayici¦sensor»", "«su yok¦no water»" };
+
+struct Control {
+  State state = WAIT;
+  Cause cause = NONE;
+  unsigned long since = 0;
+  byte shots = 0;                                     // «nem yükselmeden verilen atımlar¦shots without a rise»
+  int before = 0;                                     // «ilk atımdan önceki nem¦moisture before the first shot»
+  void go(State s, unsigned long now) { state = s; since = now; }
+  void shot(int percent, unsigned long now) { if (shots == 0) before = percent; shots++; go(WATER, now); }
+  void fail(Cause c, unsigned long now) { cause = c; go(FAULT, now); }
+  bool pump() const { return state == WATER; }
+
+  void step(int percent, bool button, unsigned long now, const Settings &s) {
+    if (percent < 0 && state != FAULT) { fail(BAD_SENSOR, now); return; }       // G5
+    switch (state) {
+      case WAIT: {                                                              // G1, G7
+        bool rested = now - since >= SOAK_MS;         // «açılıştan sonra da bir dinlenme bekle¦wait one pause after a start as well»
+        if ((rested && percent < s.dryBelow) || (button && percent < s.wetAbove)) shot(percent, now);
+        break;
+      }
+      case WATER:
+        if (percent >= s.wetAbove || now - since >= SHOT_MS) go(SOAK, now);     // G2, G3
+        break;
+      case SOAK:
+        if (now - since < SOAK_MS) break;                                       // G4
+        if (percent >= before + MIN_RISE || percent >= s.wetAbove) shots = 0;
+        if (percent >= s.wetAbove) go(WAIT, now);
+        else if (shots >= MAX_SHOTS) fail(NO_RISE, now);                        // G6
+        else shot(percent, now);
+        break;
+      case FAULT:
+        if (button && percent >= 0) { cause = NONE; shots = 0; go(WAIT, now); } // G7
+        break;
+    }
+  }
+};
+Control control;
+
+// «---- 7. ANA PROGRAM ----¦---- 7. MAIN PROGRAM ----»
+void report(int percent) {
+  Serial.print(millis() / 1000);
+  Serial.print(F(" s  % "));
+  Serial.print(percent);
+  Serial.print(' ');
+  Serial.print(STATE_NAME[control.state]);
+  Serial.print(' ');
+  Serial.println(CAUSE_NAME[control.cause]);
+}
+
+void setup() {
+  digitalWrite(PUMP, LOW);                            // «güvenli durum her şeyden önce¦safe state before anything else»
+  pinMode(PUMP, OUTPUT);
+  MCUSR = 0;
+  wdt_disable();
+  pinMode(LAMP, OUTPUT);
+  pinMode(BUTTON, INPUT_PULLUP);
+  Serial.begin(115200);
+  Serial.println(F("«Sera 0.5 basladi, pompa kapali¦Greenhouse 0.5 started, pump off»"));
+  wdt_enable(WDTO_2S);                                // G8
+}
+
+void loop() {
+  static unsigned long lastReport = 0;
+  static bool buttonBefore = true;                    // «basılı açılırsa önce bırakılsın¦if held at the start, it must be released first»
+  unsigned long now = millis();
+
+  int percent = readSoil();
+  bool button = digitalRead(BUTTON) == LOW, pressed = button && !buttonBefore;
+  buttonBefore = button;
+
+  State old = control.state;
+  control.step(percent, pressed, now, settings);
+  digitalWrite(PUMP, control.pump());
+  if (control.state != old || now - lastReport >= 1900) { lastReport = now; report(percent); }
+  unsigned int period = control.state == FAULT ? 200 : 1000;   // «arızada hızlı¦fast in a fault»
+  digitalWrite(LAMP, control.state != WAIT && now % period < period / 2);
+
+  if (Serial.read() == 'x') while (true) {}           // «yalnız deneme için; sürüm 1.0'da yok¦for testing only; not in version 1.0»
+  wdt_reset();
+}
+:::
+
+:::task
+«Bekçiyi asıl anlamlı olduğu yerde dene: pompa **açıkken** `x` gönder. D8 ışığı kaç saniye daha yanıyor? İstek G8 “en geç 3 s” diyordu; tutuyor mu? Sonra `wdt_enable` satırını yorum yap ve aynı denemeyi yinele.¦Try the watchdog where it matters: send `x` **while the pump runs**. For how many more seconds is the lamp of D8 on? G8 said “within 3 s”: does it hold? Then comment out the line `wdt_enable` and repeat.»
+:::
+
+:::quiz «Arıza geçince sistem neden kendiliğinden devam etmiyor da düğme bekliyor?¦When the fault is over, why does the system wait for the button and not go on by itself?»
+- [ ] «Düğme boşuna konmuş olmasın diye¦So that the button is not useless» => «Düğmenin görevi bir insanın durumu **gördüğünü** kesinleştirmektir.¦The button makes sure that a person has **seen** the situation.»
+- [x] «Gidip gelen bir temassızlıkta pompa her “düzelme”de yeniden çalışırdı.¦With a loose wire the pump would start again at every short “recovery”.» => «Evet. Kilitli arıza, aralıklı hataları da güvenli tutar.¦Yes. A locked fault keeps intermittent errors safe as well.»
+- [ ] «Program kendiliğinden devam edemez.¦A program cannot go on by itself.» => «Edebilir; bilerek yaptırmıyoruz.¦It could; we chose not to let it.»
+:::
+
+:::quiz «G6 kilitlendi. Aşağıdakilerden hangisi neden **olamaz**?¦G6 has locked. Which of these can **not** be the reason?»
+- [ ] «Bidonda su kalmamıştır.¦The can is empty.» => «Olabilir: pompa döner ama su gelmez.¦Possible: the pump turns but no water comes.»
+- [ ] «Algılayıcı topraktan çıkmıştır.¦The sensor has fallen out of the soil.» => «Olabilir: havada “kuru” ölçer ve hiç yükselmez.¦Possible: in the air it reads “dry” and never rises.»
+- [x] «Toprak zaten ıslaktır.¦The soil is wet already.» => «Doğru. Islaksa sulama hiç başlamaz, atım da sayılmaz.¦Right. If it is wet, watering never starts and no shot is counted.»
+:::
+
+:::quiz «Işık hızlı yanıp sönüyor. Bidona su koydun ve düğmeye bastın, ama arıza silinmedi. En olası neden?¦The lamp blinks fast. You filled the can and pressed the button, but the fault does not clear. What is the most likely reason?»
+- [ ] «Düğmeye daha uzun basmak gerekir.¦The button must be held longer.» => «Kısa bir basış yeter; program basışın başladığı anı yakalar.¦A short press is enough; the program catches the moment it begins.»
+- [x] «Algılayıcı hâlâ “ölçemedim” diyor.¦The sensor still says “could not measure”.» => «Evet. Tel kopukken arıza bilerek silinmez. Ekrandaki neden yazısına bak: “algilayici” mı, “su yok” mu?¦Yes. While the wire is broken the fault is kept on purpose. Look at the cause on the screen: “sensor” or “no water”?»
+- [ ] «Bidona çok su koydun.¦You put in too much water.» => «Bidondaki suyu kart göremez; çok ya da az, program için fark etmez.¦The board cannot see the water in the can; for the program it makes no difference.»
+:::
+
+## «Sık yapılan hatalar¦Common mistakes»
+| «Ne yapılıyor?¦What people do» | «Ne olur?¦What happens» | «Doğrusu¦Better» |
+|---|
+| «Arızada yalnız yazı yazdırmak¦Only printing a message in a fault» | «Kimse okumaz, pompa çalışır.¦Nobody reads it and the pump runs on.» | «Önce pompayı kapat, sonra yaz.¦First switch the pump off, then write.» |
+| «Arızayı kendiliğinden silmek¦Clearing a fault automatically» | «Gevşek tel, pompayı yüzlerce kez çalıştırır.¦A loose wire starts the pump hundreds of times.» | «Kilitle; insan gelsin.¦Lock it; let a person come.» |
+| «`wdt_reset()` satırını her yere koymak¦Putting `wdt_reset()` everywhere» | «Takılan döngü de köpeği besler.¦A hanging loop feeds the dog as well.» | «Tek yerde, `loop`'un sonunda.¦In one place, at the end of `loop`.» |
+| «Korumayı yazıp denememek¦Writing a protection and never trying it» | «Bozuk koruma sessizdir.¦A broken protection is silent.» | «Her arızayı bilerek yap ve bak.¦Cause every fault on purpose and watch.» |
+
+## «Kısaca¦In short»
+- «Her tehlike için onu durduran bir duvar kur.¦Build a wall for every danger.»
+- «Kararsız kalınca güvenli taraf pompanın kapalı olmasıdır.¦When in doubt, the safe side is: pump off.»
+- «Kilitli arıza kendiliğinden açılmaz: insan gelir, bakar, siler.¦A locked fault does not clear by itself: a person comes, looks and clears it.»
+- «Son duvar yazılım değildir: bidona az su koy.¦The last wall is not software: little water in the can.»
+
+:::deep «Seranın FMEA tablosu ve kalan risk¦The FMEA of the greenhouse, and the remaining risk»
+«Yöntem için bkz. [FMEA dersi](lesson:12-06-fmea). Zarar sırası: evi su basması > bitkinin kuruması > boşa su.¦For the method see the lesson on [FMEA](lesson:12-06-fmea). Order of damage: flooded house > dried-out plant > wasted water.»
+
+| «Arıza türü¦Failure mode» | «Önlemsiz son etki¦End effect without measure» | «Ne yakalar?¦What catches it?» | «Sonra¦Then» |
+|---|
+| «algılayıcı teli koptu / kısa devre¦sensor wire broken / shorted» | «sürekli sulama: su basar¦constant watering: flood» | «G5, bir döngüde¦G5, within one loop» | «kilitli, ışık¦locked, lamp» |
+| «algılayıcı havada kaldı¦sensor out of the soil» | «sürekli sulama¦constant watering» | «G6, üç atımda¦G6, in three shots» | «kilitli¦locked» |
+| «bidon boş, hortum çıktı¦can empty, hose off» | «bitki kurur, pompa kuru döner¦plant dries out, pump runs dry» | G6 | «kilitli¦locked» |
+| «program takıldı¦program hangs» | «pompa açık kalabilir¦pump may stay on» | «G8, bekçi¦G8, watchdog» | «kapalı açılış¦starts with pump off» |
+| «kart açılırken pin boşta¦pin open during the start» | «kısa bir çalışma¦a short run» | «kapıdaki 10 kΩ¦the 10 kΩ at the gate» | – |
+| «MOSFET kısa devre oldu¦MOSFET failed short» | «pompa durmaz: su basar¦pump never stops: flood» | «**yazılım göremez**¦**software cannot see it**» | «bidondaki su sınırı¦limit of water in the can» |
+
+«Son satır en öğreticisidir. Kapalı komutu verilmiş bir MOSFET'in iletip iletmediğini program bilmez. Üç çözüm vardır: bidona az su koymak (bedava), seri ikinci bir anahtar koymak ya da pompa akımını ölçmek. Önlem alınmasa bile bu satır tabloda **durur**; kalan risk budur ve kullanıcıya yazılır. (Fazla akıma ve gerilim sıçramasına karşı parçalar, örneğin sigorta: [koruma](lesson:03-13-protection).)¦The last line teaches most. The program cannot know whether a MOSFET that was told “off” still conducts. There are three ways: little water in the can (free), a second switch in series, or measuring the pump current. Even if no measure is taken, the line **stays** in the table; it is the remaining risk, and the user is told. (Parts against too much current and voltage spikes, such as a fuse: [protection](lesson:03-13-protection).)»
+
+:::math
+«en kötü taşma¦worst flood» = «bidondaki su¦water in the can» = 2 L    («sınırsız musluk yerine bidon seçmenin gerekçesi¦the reason to choose a can and not a tap»)
+:::
+:::end
+
+:::deep «Arıza sokarak sınama: ölçülen tepkiler¦Tests by fault injection: measured responses»
+«Bir koruma, tetiklendiği görülmeden var sayılmaz. Sürüm 0.5 simülatörde, dışarıdan pinleri süren bir sınama programıyla denendi (zaman çözünürlüğü 1 ms):¦A protection does not count until it has been seen to act. Version 0.5 was tried in the simulator by a test program that drives the pins from outside (time resolution 1 ms):»
+
+| «Sokulan arıza¦Injected fault» | «Sınır¦Limit» | «Ölçülen¦Measured» |
+|---|
+| «pompa açıkken A0 = 5 V¦A0 = 5 V while the pump runs» | 1 s | «1 ms sonra kapalı¦off after 1 ms» |
+| «pompa açıkken A0 = 0 V¦A0 = 0 V while the pump runs» | 1 s | «1 ms sonra kapalı¦off after 1 ms» |
+| «nem sabit %20¦moisture stays at 20 %» | «3 atım¦3 shots» | «3 atım, açılıştan 25 s sonra kilit¦3 shots, locked 25 s after the start» |
+| «pompa açıkken sonsuz döngü¦endless loop while the pump runs» | 3 s | «2,05 s sonra kapalı; yeniden açılıştan sonra 3,5 s boyunca hiç çalışmadı¦off after 2.05 s; not on again during 3.5 s after the restart» |
+| «tel kopukken düğme¦button while the wire is broken» | «kilitli kalmalı¦stays locked» | «kilitli kaldı¦stayed locked» |
+
+- «**Simülatör gerçeğin yerine geçmez.** Gerçek çipte bekçi saati gerilim ve sıcaklıkla oynar; “2 s” anma değeridir. Bu yüzden istekte 3 s yazar. Son ölçüm gerçek devrede yapılır.¦**A simulator does not replace reality.** In a real chip the watchdog clock drifts with voltage and temperature; “2 s” is a nominal value. That is why the requirement says 3 s. The final measurement is made on the real circuit.»
+- «**Gizli arıza:** bekçi bozulsa bunu normal çalışmada kimse fark etmez. Böyle korumalar açılışta ya da bakımda bilerek tetiklenir; “yılda bir `x` denemesi” (bu sürümü bir kez yeniden yükleyerek) bakım planına girer (yedinci ders).¦**Hidden failures:** nobody would notice a broken watchdog in normal use. Such protections are triggered on purpose at the start or during maintenance; “the `x` test once a year” (by loading this version once more) goes into the maintenance plan (lesson seven).»
+- «**G6 neden üç atımın toplamına bakar?** Birinci dersteki saksıda ölçeğin tamamı 0,68 L, bir atım 50 mL'dir: nem atım başına yaklaşık 50 / 680 = 7 puan artar. Üç kat büyük bir saksıda aynı atım yalnız 2,5 puan eder; her atımdan tek başına 3 puan bekleseydik orada sağlam sistem “su yok” deyip kilitlenirdi. Bu yüzden artış, serinin ilk atımından önceki nemden ölçülür.¦**Why does G6 look at three shots together?** In the pot of lesson one the whole scale is 0.68 L and a shot is 50 mL: moisture rises by about 50 / 680 = 7 points per shot. In a pot three times as large the same shot makes only 2.5 points; had we asked for 3 points from every single shot, a healthy system would lock there with “no water”. So the rise is measured from the moisture before the first shot of the series.»
+- «**Sınama gerçek bir hata buldu.** İlk yazılışta bekçi kartı 2 saniyede yeniden başlatıyor, ama program açılır açılmaz “toprak kuru” deyip hemen yeni bir atım veriyordu: pompa toplam **5 saniye** açık kaldı. Koddaki `rested` satırı bu yüzden var: her açılıştan sonra bir dinlenme süresi beklenir. Açılır açılmaz takılan bir program böylece hiç sulayamaz; daha geç takılan da her yeni atımdan önce bir dinlenme bekler. İstek listesi de güncellendi: G8'e “ve her açılıştan sonra G4 kadar beklenmelidir” eklendi.¦**The test found a real bug.** As first written, the watchdog restarted the board after 2 seconds, but the program at once said “the soil is dry” and gave another shot: the pump was on for **5 seconds** in all. That is why the line `rested` exists: after every start one pause has to pass. A program that hangs right after each start therefore never waters at all; one that hangs later gets a pause before every new shot. The list of requirements was updated too: G8 now adds “and after every start wait as long as in G4”.»
+:::end
+
+:::deep «“2 saniye” kaç saniyedir? G8'in gerçek çipteki payı¦How long are “2 seconds”? The margin of G8 on a real chip»
+«Bekçinin kendi saati vardır; ana saat dursa bile işler. Adı “128 kHz osilatör”dür ve `WDTO_2S` onun 256K = 262 144 vuruşunu sayar. Simülatör tam 128 kHz ile çalışır: 262 144 / 128 000 = 2,05 s. Ama veri sayfasının ölçülmüş eğrilerinde ATmega328P'nin bu osilatörü −40 ile 105 °C ve 2,7 ile 5,5 V arasında yaklaşık **107 – 118 kHz** arasındadır:¦The watchdog has a clock of its own that runs even if the main clock stops. It is called the “128 kHz oscillator”, and `WDTO_2S` counts 256K = 262,144 of its beats. The simulator runs it at exactly 128 kHz: 262,144 / 128,000 = 2.05 s. But in the measured curves of the data sheet this oscillator of the ATmega328P lies between about **107 and 118 kHz** from −40 to 105 °C and 2.7 to 5.5 V:»
+
+:::math
+«118 kHz:  262 144 / 118 000 = 2,22 s        107 kHz:  262 144 / 107 000 = 2,45 s¦118 kHz:  262,144 / 118,000 = 2.22 s        107 kHz:  262,144 / 107,000 = 2.45 s»
+«G8 sınırı 3 s:   pay = 3 − 2,45 = 0,55 s¦the limit of G8 is 3 s:   margin = 3 − 2.45 = 0.55 s»
+:::
+
+:::svg
+<svg viewBox="0 0 760 232">
+<path d="M70 150H736" stroke="var(--dim)" stroke-width="2"/>
+<rect x="70" y="100" width="222" height="44" fill="var(--live)" fill-opacity="0.45"/><rect x="292" y="100" width="180" height="44" fill="var(--bad)" fill-opacity="0.45"/><rect x="472" y="100" width="240" height="44" fill="var(--good)" fill-opacity="0.3"/>
+<g stroke="var(--ink)" stroke-width="2"><path d="M70 92V158M292 92V158M472 92V158"/></g><path d="M514 60V158" stroke="var(--bad)" stroke-width="2" stroke-dasharray="6 5"/>
+<g fill="var(--ink)" font-size="14" text-anchor="middle"><text x="181" y="127">«atım: en çok 3 s¦shot: 3 s at most»</text><text x="382" y="127">«takıldı: 2,45 s¦hangs: 2.45 s»</text><text x="600" y="127">«kapalı, dinlenme¦off, pause»</text></g>
+<g fill="var(--dim)" font-size="14" text-anchor="middle"><text x="70" y="176">0</text><text x="292" y="176">3 s</text><text x="472" y="176">«5,45 s¦5.45 s»</text></g>
+<text x="514" y="50" text-anchor="middle" fill="var(--bad)" font-size="14">«G8 sınırı: takılmadan 3 s sonra¦limit of G8: 3 s after the hang»</text>
+<path d="M78 200H464M86 194l-8 6 8 6M456 194l8 6-8 6" stroke="var(--dim)" stroke-width="1.5" fill="none"/><text x="271" y="222" text-anchor="middle" fill="var(--ink)" font-size="14">«pompa en kötü durumda açık: 5,45 s ≈ 90 mL¦pump on in the worst case: 5.45 s ≈ 90 mL»</text>
+</svg>
+:::
+
+- «**En kötü an**, atımın tam sonunda takılmaktır: 3 s atım + 2,45 s bekçi = 5,45 s. Dakikada 1 L'lik pompada (varsayım) bu 90 mL'dir; saksı taşmaz.¦**The worst moment** is to hang at the very end of a shot: 3 s of shot + 2.45 s of watchdog = 5.45 s. With a pump of 1 L per minute (assumed) that is 90 mL; the pot does not overflow.»
+- «**Eğriler söz değildir.** Veri sayfası osilatör için bir en az / en çok vermez; “yüksek doğruluk için tasarlanmamıştır” der. Güvenlik süresini bekçiye göre değil, bekçinin **iki katı** sürede bile zarar olmayacak biçimde seç: 3 + 2 × 2,05 = 7,1 s, yani 118 mL.¦**Curves are no promise.** The data sheet gives no minimum and maximum for this oscillator; it says that it “is not designed for high accuracy”. Do not build the safety on the watchdog being exact, but so that even **twice** its time does no harm: 3 + 2 × 2.05 = 7.1 s, or 118 mL.»
+- «**Neden 1 s değil?** Kısa süre erken durdurur, ama en uzun turun üstünde kalmalıdır. Yedinci derste en uzun tur 11,9 ms ölçülecek; 1 s de yeterdi. 2 s, ileride eklenecek yavaş bir işe yer bırakır.¦**Why not 1 s?** A shorter time stops the pump sooner, but it must stay above the longest round. Lesson seven will measure 11.9 ms for that, so 1 s would do as well. 2 s leave room for a slow job added later.»
+:::end
+
+:::deep «Hata ağacı: evi ıslatmaya kaç arıza yeter?¦The fault tree: how many failures does it take to wet the house?»
+«FMEA parçadan sonuca gider. **Hata ağacı** ters yönden başlar: “pompa durmuyor” olayını yaz ve “bunun olması için ne gerekir?” diye sor. Yan yana nedenler “veya” ile, birlikte gerekenler “ve” ile bağlanır:¦An FMEA goes from the part to the result. A **fault tree** starts at the other end: write down the event “the pump does not stop” and ask “what does it take?”. Causes that are enough by themselves are joined by “or”, those that are needed together by “and”:»
+
+:::svg
+<svg viewBox="0 0 760 292">
+<rect x="270" y="14" width="220" height="42" rx="8" fill="var(--on)" stroke="var(--bad)" stroke-width="2.5"/><text x="380" y="40" text-anchor="middle" fill="var(--ink)" font-size="15" font-weight="600">«pompa durmuyor¦the pump does not stop»</text>
+<g stroke="var(--dim)" stroke-width="2.5" fill="none"><path d="M380 56V72M380 104V122H120V140M380 122V140M380 122H640V140"/><path d="M380 172V190H305V208M380 190H455V208"/><path d="M640 172V190H565V208M640 190H715V208"/></g>
+<g fill="var(--side)" stroke="var(--accent)" stroke-width="2"><rect x="344" y="72" width="72" height="32" rx="16"/><rect x="344" y="140" width="72" height="32" rx="16"/><rect x="604" y="140" width="72" height="32" rx="16"/></g>
+<g fill="var(--ink)" font-size="14" font-weight="600" text-anchor="middle"><text x="380" y="93">«VEYA¦OR»</text><text x="380" y="161">«VE¦AND»</text><text x="640" y="161">«VE¦AND»</text></g>
+<g fill="var(--side)" stroke="var(--line)" stroke-width="2"><rect x="40" y="140" width="160" height="50" rx="8"/><rect x="240" y="208" width="130" height="50" rx="8"/><rect x="390" y="208" width="130" height="50" rx="8"/><rect x="530" y="208" width="100" height="50" rx="8"/><rect x="640" y="208" width="112" height="50" rx="8"/></g><rect x="40" y="140" width="160" height="50" rx="8" fill="none" stroke="var(--bad)" stroke-width="2.5"/>
+<g fill="var(--ink)" font-size="13" text-anchor="middle"><text x="120" y="162">MOSFET</text><text x="120" y="180">«kısa devre¦shorted»</text><text x="305" y="230">«program¦program»</text><text x="305" y="248">«takıldı¦hangs»</text><text x="455" y="230">«bekçi¦watchdog»</text><text x="455" y="248">«çalışmıyor¦dead»</text><text x="580" y="230">«ölçüm¦reading»</text><text x="580" y="248">«yanlış¦wrong»</text><text x="696" y="230">«G3 ya da G6¦G3 or G6»</text><text x="696" y="248">«çalışmıyor¦fails»</text></g>
+<text x="380" y="284" text-anchor="middle" fill="var(--dim)" font-size="13">«Kırmızı kutu tek başına yeter: zayıf halka odur.¦The red box is enough by itself: it is the weak link.»</text>
+</svg>
+:::
+
+«Ağaca bir bakışta görünen: iki dal **iki** arızanın birlikte olmasını ister, biri ise yalnız **bir** parçanın bozulmasını. (Sağ alt kutuda neden “ya da”? G6'ya sıra ancak G3 atımı bitirince gelir; ikisinden birinin bozulması yeter.) Sayılarla (hepsi örnek, yılda olasılık):¦One look at the tree shows it: two branches need **two** failures at once, but one needs only **one** broken part. (Why “or” in the box at the bottom right? G6 gets its turn only after G3 has ended a shot, so the failure of either is enough.) In numbers (all of them examples, probability per year):»
+
+:::math
+«P = P(MOSFET) + P(takılma) × P(bekçi bozuk) + …¦P = P(MOSFET) + P(hang) × P(watchdog dead) + …»
+«10⁻³ + 10⁻¹ × 10⁻³ = 1,1 × 10⁻³   →   %91'i MOSFET'ten¦10⁻³ + 10⁻¹ × 10⁻³ = 1.1 × 10⁻³   →   91 % of it from the MOSFET»
+«seri ikinci anahtar:   10⁻³ × 10⁻³ + 10⁻¹ × 10⁻³ = 10⁻⁶ + 10⁻⁴ ≈ 10⁻⁴   →   11 kat daha iyi¦second switch in series:   10⁻³ × 10⁻³ + 10⁻¹ × 10⁻³ = 10⁻⁶ + 10⁻⁴ ≈ 10⁻⁴   →   11 times better»
+:::
+
+- «**Emeği doğru yere koy.** Programı on kat iyileştirmek toplamı ancak %8 düşürürdü; ikinci bir anahtar 11 kat düşürür.¦**Put the effort where it counts.** Making the program ten times better would lower the total by only 8 %; a second switch lowers it by a factor of 11.»
+- «**“Ve” yalnız bağımsız arızalarda çarpılır.** İki MOSFET'i de aynı pin sürüyorsa ya da ikisi de aynı suyla ıslanıyorsa tek bir neden ikisini birden bozar. İkinci anahtarı ayrı pine bağla ya da pompanın hattına, suya girince açılan bir şamandıra koy.¦**“And” may be multiplied only for independent failures.** If the same pin drives both MOSFETs, or the same water wets both, one cause breaks the two together. Put the second switch on another pin, or a float in the line of the pump that opens when there is water where none should be.»
+- «Biz bu projede üçüncü yolu seçtik: bidondaki suyu sınırlamak. O, ağacın tepesindeki olayı **önlemez**, ama zararı küçültür.¦In this project we chose a third way: limiting the water in the can. It does **not prevent** the event at the top of the tree, but it makes the damage small.»
+:::end
+
+:::deep «Alıştırmalar ve yanıtları¦Exercises and answers»
+«**Orta: görevin yanıtı.** Pompa çalışırken `x` gönderince D8 simülatörde 2,05 s daha açık kalır; G8 (3 s) tutar. `wdt_enable` yorum olunca D8 **hiç sönmez**. Tek satır, evin ıslanıp ıslanmayacağını belirler.¦**Middle: the answer to the task.** When you send `x` while the pump runs, D8 stays on for 2.05 s more in the simulator; G8 (3 s) holds. With `wdt_enable` commented out D8 **never goes off**. One line decides whether the house gets wet.»
+
+«**Zor.** Bir hata, programı **her** atımın başında takıyor. Bekçi kartı kurtarır, program yeniden sular, yeniden takılır… Bunu sına ve üç kurtarmadan sonra kilitlenen bir önlem yaz. İpucu: `.noinit` bölümündeki değişken reset'te silinmez.¦**Hard.** A bug makes the program hang at the start of **every** shot. The watchdog rescues the board, the program waters again and hangs again… Test this, and write a measure that locks after three rescues. Hint: a variable in the section `.noinit` is not cleared by a reset.»
+
+```
+enum Cause : byte { NONE, BAD_SENSOR, NO_RISE, HANGS };                    // four causes need four names, or report() reads past the end:
+const char *const CAUSE_NAME[] = { "-", "«algilayici¦sensor»", "«su yok¦no water»", "«takiliyor¦hangs»" };
+struct Rescue { unsigned int magic; byte count; } rescue __attribute__((section(".noinit")));
+
+// in setup, before wdt_enable
+if (rescue.magic != 0xC0DE) { rescue.magic = 0xC0DE; rescue.count = 0; }   // first start after power-on
+else if (++rescue.count >= 3) control.fail(HANGS, millis());               // three restarts in a row: lock
+
+// in loop
+if (now > 60000UL && control.state != FAULT) rescue.count = 0;             // one healthy minute: forget them
+```
+
+| «40 saniyede, simülatörde¦In 40 seconds, in the simulator» | «Pompa kaç kez¦Pump runs» | «Toplam açık¦Total time on» |
+|---|
+| «sayaçsız¦without the counter» | «6, sonu yok¦6, without end» | «12,3 s¦12.3 s» |
+| «sayaçla¦with the counter» | «3, sonra kilit¦3, then locked» | «6,1 s¦6.1 s» |
+
+- «`magic` neden gerekli? Elektrik ilk verildiğinde `.noinit` rastgele değer taşır; sayacın gerçek olup olmadığını o söyler.¦Why `magic`? When the power comes on, `.noinit` holds random values; it tells whether the counter is real.»
+- «Bedeli: RESET düğmesine bir dakika içinde üç kez basan kullanıcı da kilitlenir. D2 siler; bunu kullanma sayfasına yazmak gerekir.¦The price: a user who presses RESET three times within a minute gets locked too. D2 clears it; that belongs on the user page.»
+- «Bu satırlar sürüm 1.0'a **girmedi**, çünkü istek listesinde karşılığı yok. Eklemek istersen sıra bellidir: önce yeni bir istek, sonra test, en son kod.¦These lines did **not** go into version 1.0, because no requirement asks for them. If you want them, the order is clear: first a new requirement, then the test, the code last.»
+:::end
+
+:::sources
+- NASA, *Software Engineering Handbook*, «konu 8.05, SW Failure Modes and Effects Analysis¦topic 8.05, SW Failure Modes and Effects Analysis» <https://swehb.nasa.gov/display/SWEHBVD/8.05+-+SW+Failure+Modes+and+Effects+Analysis>
+- Microchip, *ATmega48A/PA/88A/PA/168A/PA/328/P Data Sheet*, DS40002061B, «bölüm 9.7, 11.8, Tablo 11-2, Şekil 35-35 ve 35-36 (bekçi osilatörü)¦sections 9.7 and 11.8, Table 11-2, Figures 35-35 and 35-36 (watchdog oscillator)» <https://ww1.microchip.com/downloads/en/DeviceDoc/ATmega48A-PA-88A-PA-168A-PA-328-P-DS-DS40002061B.pdf>
+- J. Ganssle, *Great Watchdog Timers for Embedded Systems*, 2011–2016 <https://web.archive.org/web/20240101000000/https://www.ganssle.com/watchdogs.htm>
+:::

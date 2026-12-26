@@ -1,0 +1,489 @@
+track: signals
+title: «Modeli küçültmenin dört yolu¦Four ways to make a model smaller»
+goal: «Bir ağı budayabilir, bilgisini daha küçüğüne aktarabilir, niceleme türünü ve aracını seçebilir, karta sığıp sığmayacağını önceden hesaplayabilirsin.¦You can prune a network, pass its knowledge to a smaller one, choose a kind of quantization and a tool, and work out beforehand whether it fits onto the board.»
+minutes: 25
+words: «Budama¦Pruning» = «Az işe yarayan ağırlıkları ya da birimleri kesmek¦Cutting weights or units that do little»; «Damıtma¦Distillation» = «Büyük bir modelin bilgisini küçüğüne öğretmek¦Teaching a small model what a large one knows»; «Seyrek¦Sparse» = «Sayılarının çoğu sıfır olan¦With most of its numbers zero»; «Evrişim¦Convolution» = «Aynı küçük süzgeci sinyalin ya da resmin her yerine uygulamak¦Applying the same small filter all over a signal or picture»
+---
+«Bahçıvan her kış meyve ağacını budar. Zayıf dalları keser, ağaç gücünü kalanlara verir; ertesi yıl daha az dalla aynı meyveyi verir. Sinir ağları da budanabilir. Bu, bir modeli küçültmenin dört yolundan biridir.¦Every winter the gardener prunes the fruit tree. The weak branches go, the tree puts its strength into the others, and next year it bears the same fruit on fewer branches. Neural networks can be pruned as well. This is one of four ways to make a model smaller.»
+
+:::svg
+<svg viewBox="0 0 760 290"><rect x="6" y="8" width="180" height="274" rx="10" fill="var(--side)" stroke="var(--line)" stroke-width="1.5"/><text x="96" y="36" text-anchor="middle" fill="var(--good)" font-size="17" font-weight="600">«Küçük başla¦Start small»</text><text x="96" y="57" text-anchor="middle" fill="var(--dim)" font-size="13">«en az birimle dene¦try the fewest units»</text><rect x="195" y="8" width="180" height="274" rx="10" fill="var(--side)" stroke="var(--line)" stroke-width="1.5"/><text x="285" y="36" text-anchor="middle" fill="var(--bad)" font-size="17" font-weight="600">«Buda¦Prune»</text><text x="285" y="57" text-anchor="middle" fill="var(--dim)" font-size="13">«zayıf bağları kes¦cut weak links»</text><rect x="384" y="8" width="180" height="274" rx="10" fill="var(--side)" stroke="var(--line)" stroke-width="1.5"/><text x="474" y="36" text-anchor="middle" fill="var(--live)" font-size="17" font-weight="600">«Damıt¦Distil»</text><text x="474" y="57" text-anchor="middle" fill="var(--dim)" font-size="13">«usta çırağa öğretir¦a master teaches»</text><rect x="573" y="8" width="180" height="274" rx="10" fill="var(--side)" stroke="var(--line)" stroke-width="1.5"/><text x="663" y="36" text-anchor="middle" fill="var(--accent)" font-size="17" font-weight="600">«Yuvarla¦Round»</text><text x="663" y="57" text-anchor="middle" fill="var(--dim)" font-size="13">«32 bitten 8 bite¦from 32 bits to 8»</text><path d="M44 117L96 147" fill="none" stroke="var(--dim)" stroke-width="1.6"/><path d="M44 117L96 177" fill="none" stroke="var(--dim)" stroke-width="1.6"/><path d="M44 147L96 147" fill="none" stroke="var(--dim)" stroke-width="1.6"/><path d="M44 147L96 177" fill="none" stroke="var(--dim)" stroke-width="1.6"/><path d="M44 177L96 147" fill="none" stroke="var(--dim)" stroke-width="1.6"/><path d="M44 177L96 177" fill="none" stroke="var(--dim)" stroke-width="1.6"/><path d="M44 207L96 147" fill="none" stroke="var(--dim)" stroke-width="1.6"/><path d="M44 207L96 177" fill="none" stroke="var(--dim)" stroke-width="1.6"/><path d="M96 147L148 132" fill="none" stroke="var(--dim)" stroke-width="1.6"/><path d="M96 147L148 162" fill="none" stroke="var(--dim)" stroke-width="1.6"/><path d="M96 147L148 192" fill="none" stroke="var(--dim)" stroke-width="1.6"/><path d="M96 177L148 132" fill="none" stroke="var(--dim)" stroke-width="1.6"/><path d="M96 177L148 162" fill="none" stroke="var(--dim)" stroke-width="1.6"/><path d="M96 177L148 192" fill="none" stroke="var(--dim)" stroke-width="1.6"/><circle cx="44" cy="117" r="8" fill="var(--on)" stroke="var(--accent)" stroke-width="2"/><circle cx="44" cy="147" r="8" fill="var(--on)" stroke="var(--accent)" stroke-width="2"/><circle cx="44" cy="177" r="8" fill="var(--on)" stroke="var(--accent)" stroke-width="2"/><circle cx="44" cy="207" r="8" fill="var(--on)" stroke="var(--accent)" stroke-width="2"/><circle cx="96" cy="147" r="8" fill="var(--on)" stroke="var(--accent)" stroke-width="2"/><circle cx="96" cy="177" r="8" fill="var(--on)" stroke="var(--accent)" stroke-width="2"/><circle cx="148" cy="132" r="8" fill="var(--on)" stroke="var(--accent)" stroke-width="2"/><circle cx="148" cy="162" r="8" fill="var(--on)" stroke="var(--accent)" stroke-width="2"/><circle cx="148" cy="192" r="8" fill="var(--on)" stroke="var(--accent)" stroke-width="2"/><text x="96" y="262" text-anchor="middle" fill="var(--good)" font-size="14" font-weight="600">«19 sayı¦19 numbers»</text><path d="M233 117L285 117" fill="none" stroke="var(--dim)" stroke-width="1.6"/><path d="M233 117L285 147" fill="none" stroke="var(--bad)" stroke-width="1.2" stroke-dasharray="3 5"/><path d="M233 117L285 177" fill="none" stroke="var(--dim)" stroke-width="1.6"/><path d="M233 117L285 207" fill="none" stroke="var(--bad)" stroke-width="1.2" stroke-dasharray="3 5"/><path d="M233 147L285 117" fill="none" stroke="var(--bad)" stroke-width="1.2" stroke-dasharray="3 5"/><path d="M233 147L285 147" fill="none" stroke="var(--bad)" stroke-width="1.2" stroke-dasharray="3 5"/><path d="M233 147L285 177" fill="none" stroke="var(--bad)" stroke-width="1.2" stroke-dasharray="3 5"/><path d="M233 147L285 207" fill="none" stroke="var(--dim)" stroke-width="1.6"/><path d="M233 177L285 117" fill="none" stroke="var(--dim)" stroke-width="1.6"/><path d="M233 177L285 147" fill="none" stroke="var(--bad)" stroke-width="1.2" stroke-dasharray="3 5"/><path d="M233 177L285 177" fill="none" stroke="var(--dim)" stroke-width="1.6"/><path d="M233 177L285 207" fill="none" stroke="var(--bad)" stroke-width="1.2" stroke-dasharray="3 5"/><path d="M233 207L285 117" fill="none" stroke="var(--bad)" stroke-width="1.2" stroke-dasharray="3 5"/><path d="M233 207L285 147" fill="none" stroke="var(--dim)" stroke-width="1.6"/><path d="M233 207L285 177" fill="none" stroke="var(--bad)" stroke-width="1.2" stroke-dasharray="3 5"/><path d="M233 207L285 207" fill="none" stroke="var(--dim)" stroke-width="1.6"/><path d="M285 117L337 132" fill="none" stroke="var(--dim)" stroke-width="1.6"/><path d="M285 117L337 162" fill="none" stroke="var(--bad)" stroke-width="1.2" stroke-dasharray="3 5"/><path d="M285 117L337 192" fill="none" stroke="var(--dim)" stroke-width="1.6"/><path d="M285 147L337 132" fill="none" stroke="var(--dim)" stroke-width="1.6"/><path d="M285 147L337 162" fill="none" stroke="var(--dim)" stroke-width="1.6"/><path d="M285 147L337 192" fill="none" stroke="var(--bad)" stroke-width="1.2" stroke-dasharray="3 5"/><path d="M285 177L337 132" fill="none" stroke="var(--bad)" stroke-width="1.2" stroke-dasharray="3 5"/><path d="M285 177L337 162" fill="none" stroke="var(--dim)" stroke-width="1.6"/><path d="M285 177L337 192" fill="none" stroke="var(--dim)" stroke-width="1.6"/><path d="M285 207L337 132" fill="none" stroke="var(--bad)" stroke-width="1.2" stroke-dasharray="3 5"/><path d="M285 207L337 162" fill="none" stroke="var(--bad)" stroke-width="1.2" stroke-dasharray="3 5"/><path d="M285 207L337 192" fill="none" stroke="var(--dim)" stroke-width="1.6"/><circle cx="233" cy="117" r="8" fill="var(--on)" stroke="var(--accent)" stroke-width="2"/><circle cx="233" cy="147" r="8" fill="var(--on)" stroke="var(--accent)" stroke-width="2"/><circle cx="233" cy="177" r="8" fill="var(--on)" stroke="var(--accent)" stroke-width="2"/><circle cx="233" cy="207" r="8" fill="var(--on)" stroke="var(--accent)" stroke-width="2"/><circle cx="285" cy="117" r="8" fill="var(--on)" stroke="var(--accent)" stroke-width="2"/><circle cx="285" cy="147" r="8" fill="var(--on)" stroke="var(--accent)" stroke-width="2"/><circle cx="285" cy="177" r="8" fill="var(--on)" stroke="var(--accent)" stroke-width="2"/><circle cx="285" cy="207" r="8" fill="var(--on)" stroke="var(--accent)" stroke-width="2"/><circle cx="337" cy="132" r="8" fill="var(--on)" stroke="var(--accent)" stroke-width="2"/><circle cx="337" cy="162" r="8" fill="var(--on)" stroke="var(--accent)" stroke-width="2"/><circle cx="337" cy="192" r="8" fill="var(--on)" stroke="var(--accent)" stroke-width="2"/><text x="285" y="262" text-anchor="middle" fill="var(--dim)" font-size="13">«kesik çizgi = 0¦dashed = 0»</text><rect x="398" y="78" width="152" height="62" rx="7" fill="var(--on)" stroke="var(--live)" stroke-width="2"/><text x="474" y="106" text-anchor="middle" fill="var(--ink)" font-size="14" font-weight="600">«büyük ağ¦large network»</text><text x="474" y="125" text-anchor="middle" fill="var(--dim)" font-size="13">«403 sayı¦403 numbers»</text><path d="M474 144L474 186" fill="none" stroke="var(--live)" stroke-width="3"/><path d="M478.3 177L474 186L469.7 177" fill="none" stroke="var(--live)" stroke-width="3"/><text x="486" y="170" fill="var(--dim)" font-size="13">«“belki…”¦“maybe…”»</text><rect x="424" y="192" width="100" height="50" rx="7" fill="var(--bg)" stroke="var(--good)" stroke-width="2"/><text x="474" y="214" text-anchor="middle" fill="var(--ink)" font-size="14" font-weight="600">«küçük¦small»</text><text x="474" y="233" text-anchor="middle" fill="var(--dim)" font-size="13">«27 sayı¦27 numbers»</text><rect x="587" y="96" width="152" height="34" rx="3" fill="var(--bg)" stroke="var(--bad)" stroke-width="2"/><text x="663" y="118" text-anchor="middle" fill="var(--ink)" font-size="13">«−0,4371 (float)¦−0.4371 (float)»</text><path d="M663 134L663 170" fill="none" stroke="var(--accent)" stroke-width="3"/><path d="M667.3 161L663 170L658.7 161" fill="none" stroke="var(--accent)" stroke-width="3"/><rect x="644" y="176" width="38" height="34" rx="3" fill="var(--bg)" stroke="var(--good)" stroke-width="2"/><text x="663" y="198" text-anchor="middle" fill="var(--ink)" font-size="14" font-weight="600">−56</text><text x="663" y="236" text-anchor="middle" fill="var(--dim)" font-size="13">«4 bayt → 1 bayt¦4 bytes → 1 byte»</text><text x="663" y="262" text-anchor="middle" fill="var(--dim)" font-size="13">«bir çentik = 0,0078¦one notch = 0.0078»</text></svg>
+:::
+
+1. «**Küçük başla.** En ucuz küçültme, hiç büyütmemektir.¦**Start small.** The cheapest way to shrink is never to grow.»
+2. «**Buda.** Büyük eğit, sonra zayıf bağları kes.¦**Prune.** Train a large one, then cut the weak links.»
+3. «**Damıt.** Büyük ağ, küçük ağa öğretmenlik yapar.¦**Distil.** The large network teaches a small one.»
+4. «**Yuvarla.** Her sayıyı 4 bayttan 1 bayta indir. Bunu [niceleme dersinde](lesson:07-12-quantize) yaptık.¦**Round.** Bring every number from 4 bytes down to 1. We did this in the [lesson on quantization](lesson:07-12-quantize).»
+
+## «Kes, kes… ne zaman bozulur?¦Cut and cut… when does it break?»
+«Bilerek fazla büyük bir ağ eğittik: 368 bağ ağırlığı, üstüne 35 sabit. İşi, [sanal vantilatörün](lesson:07-13-ai-tasks) durumunu bulmak. `A0` sürgüsü her katmanın en küçük ağırlıklarından yüzde kaçının sıfırlanacağını seçer. Sürgüyü yavaşça sağa götür.¦We trained a network that is too large on purpose: 368 weights on its links plus 35 constants. Its job is to find the state of the [virtual fan](lesson:07-13-ai-tasks). The slider `A0` chooses what per cent of the smallest weights in each layer become zero. Move it slowly to the right.»
+
+:::run A0
+// «--- sanal vantilatör: bu bölümü okumadan geçebilirsin ---¦--- the virtual fan: you may skip this part ---»
+const int N = 64;                          // «bir pencere: 0,32 saniyede 64 ölçüm¦one window: 64 readings in 0.32 seconds»
+int x[N], f[4];                            // «ölçümler ve onların özeti¦the readings and their summary»
+unsigned dice;
+enum { GOOD, GUM, RUB };
+
+int noise(int most) {                      // -most ... +most
+  dice ^= dice << 7;  dice ^= dice >> 9;  dice ^= dice << 8;
+  return (int)(dice % (2 * most + 1)) - most;
+}
+void roll(unsigned start) { dice = start ? start : 1;  noise(1);  noise(1); }
+int wave(unsigned turn) {                  // «dalga: 65536 = bir tur¦a wave: 65536 = one turn»
+  int t = turn >> 8, y = (t & 127) * (128 - (t & 127)) / 32;
+  return t < 128 ? y : -y;
+}
+
+void record(int fan, int state, int number) {      // «x'i doldurur¦fills x»
+  roll(fan * 7919u + 1);
+  int gain = 100 + noise(40), tilt = noise(200), rest = 30 + noise(20), hiss = 50 + noise(30);
+  unsigned bell = 22000 + noise(7000);
+  roll(fan * 331u + state * 5003u + number * 97u + 7);
+  unsigned step = 6550 + noise(1600), turn = dice, ring = 0;
+  int gum = 55 + noise(30), knock = 75 + noise(50), hit = 0;
+  long swing = (long)(rest + (state == GUM ? gum : 0)) * (step / 32) * (step / 32) / 40000;
+  for (int n = 0; n < N; n++) {
+    unsigned before = turn;
+    turn += step;
+    if (state == RUB && turn < before) { hit = knock;  ring = 16384; }
+    else { hit -= hit / 4;  ring += bell; }
+    long v = swing * wave(turn) + rest / 2 * wave(3 * turn) + (long)hit * wave(ring);
+    x[n] = tilt + v / 32 * gain / 100 + noise(hiss);
+  }
+}
+
+void features() {                          // «64 sayıdan 4 sayı¦4 numbers out of 64»
+  long sum = 0, squares = 0, jumps = 0;
+  for (int n = 0; n < N; n++) sum += x[n];
+  int mean = sum / N;
+  f[1] = f[3] = 0;
+  for (int n = 0; n < N; n++) {
+    int d = x[n] - mean;
+    squares += (long)d * d;
+    f[1] = max(f[1], abs(d));
+    if (n) { jumps += abs(x[n] - x[n - 1]);  f[3] += (d >= 0) != (x[n - 1] - mean >= 0); }
+  }
+  f[0] = sqrt(squares / N);
+  f[2] = jumps / (N - 1);
+}
+
+// «--- 368 ağırlıklı ağ, 8 bit ---¦--- a network of 368 weights, 8 bits ---»
+const int8_t BIG_W[] PROGMEM = {
+  56, 31, -28, -79, 78, 53, -38, 25, 27, 30, -4, 31, -61, -23, -6, 48, 43, -14, -78, -10, -32, 9, 83, 27,
+  -111, -79, 17, 6, -5, -18, 127, -73, -95, 100, 25, 5, -7, -79, 0, 48, -73, -54, -11, -61, 22, 10, -13, -40,
+  45, 40, -38, -49, 19, -63, 48, -57, 90, -2, -92, -29, -33, 44, -1, -62, 4, -13, -8, 11, -39, 12, 29, 40,
+  16, 14, 8, 16, -13, -10, -13, -13, 65, 55, 7, -47, 77, 14, -23, -19, -15, -2, 36, 47, 35, 19, 100, -21,
+  3, -17, -35, 15, -33, 41, 13, 21, 63, -1, 8, -14, 31, -12, -67, 57, 16, 50, 18, 0, 27, 0, -2, 16,
+  -5, 2, -53, 29, 74, -15, 6, 24, -7, -39, -24, 21, -41, 31, 19, 47, 84, -27, 20, -5, -33, 33, -81, 36,
+  0, 0, 0, 0, 0, 0, 8, 0, 0, -6, -7, 0, 0, 0, -2, 0, 18, -19, -23, 0, -1, 34, 50, 33,
+  16, -8, -4, 4, -15, 12, -70, 10, -41, -74, -30, 52, -12, -2, 11, 127, 39, 23, 11, -8, -61, 30, -62, -10,
+  44, -46, 1, -42, -9, 39, 14, 15, 102, 39, -36, 16, -17, -14, -85, 50, 0, 0, 0, 0, 0, 0, 0, 0,
+  0, 0, 0, 0, 0, 0, 0, 0, 5, -9, -31, -34, -43, -51, -6, 48, -69, -47, 9, 25, -33, 58, -7, -29,
+  -1, -2, 0, 0, 0, 0, 0, 7, -3, 0, -1, 0, 1, -11, 3, -3, 5, -10, 2, 14, -26, 43, -4, -1,
+  64, -28, 37, 27, 0, -32, -105, 86, -47, 54, -1, 0, -6, 26, -8, 20, 77, -6, 27, 22, -42, -14, -82, 82,
+  -56, -6, -23, 62, 4, 16, 29, 70, -55, 64, 60, -25, -11, 24, -27, -60, 3, -61, -24, -31, -18, 28, -5, 83,
+  53, -16, 5, 10, -64, 28, -71, 22, 6, -21, -41, -27, -13, -12, -12, 30, -44, 0, 68, 0, -52, -73, 41, 48,
+  -18, 82, -48, 19, -127, 1, -61, -73, -11, 0, -37, -1, -28, 15, -19, -115, 13, -63, 38, -10, 62, -16, 13, 5,
+  49, 0, -47, -1, 58, 54, -11, -5};
+const int BIG_B[] PROGMEM = {
+  405, 413, -453, -243, 233, 909, -645, 1084, 1266, 46, 413, 85, -292, 1088, 960, -215, -46, 1257, 690, -649, 1648, -387, 155, 1230,
+  -192, -77, 660, -282, 1492, 670, 1512, 1856, 452, 257, -498};
+const int SETS = 96;
+int8_t w[368];                             // «kesilecek kopya¦the copy we cut»
+byte label[SETS];
+int8_t in[SETS][4];                        // «ölçeklenmiş özetler: 32 = bir sapma¦scaled summaries: 32 = one deviation»
+
+void collect() {                           // «16 yeni vantilatör, 96 pencere¦16 new fans, 96 windows»
+  const int MEAN[] = {199, 357, 151, 18}, GAIN[] = {71, 43, 99, 1170};
+  for (int i = 0; i < SETS; i++) {
+    label[i] = i / 2 % 3;
+    record(33 + i / 6, label[i], i % 2);
+    features();
+    for (int j = 0; j < 4; j++) in[i][j] = constrain((long)(f[j] - MEAN[j]) * GAIN[j] >> 8, -127, 127);
+  }
+}
+
+int cut(int from, int many, int share) {   // «katmanın en küçük %share ağırlığını sıfırla¦set the smallest share% of a layer to zero»
+  int gone = 0, target = (long)many * share / 100, left = 0;
+  for (int limit = 0; gone < target; limit++) for (int i = from; i < from + many; i++) {
+    if (abs((int8_t)pgm_read_byte(&BIG_W[i])) == limit) { w[i] = 0;  gone++; }
+  }
+  for (int i = from; i < from + many; i++) left += w[i] != 0;
+  return left;
+}
+
+void layer(const int8_t *&v, const int *&b, const byte *x, int ins, long *y, int outs) {
+  for (int k = 0; k < outs; k++) {
+    y[k] = (int)pgm_read_word(b++);
+    for (int j = 0; j < ins; j++, v++) if (*v) y[k] += *v * x[j];       // «sıfırsa atla¦skip zeros»
+  }
+}
+
+byte decide(const int8_t *x) {
+  const int8_t *v = w;
+  const int *b = BIG_B;
+  long y[16];
+  byte h[16];
+  for (int k = 0; k < 16; k++) {           // «ilk katman: girdi işaretli¦first layer: signed input»
+    y[k] = (int)pgm_read_word(b++);
+    for (int j = 0; j < 4; j++, v++) if (*v) y[k] += *v * x[j];
+    h[k] = y[k] > 0 ? min((y[k] * 1525 + 32768) >> 16, 255L) : 0;
+  }
+  layer(v, b, h, 16, y, 16);
+  for (int k = 0; k < 16; k++) h[k] = y[k] > 0 ? min((y[k] * 422 + 32768) >> 16, 255L) : 0;
+  layer(v, b, h, 16, y, 3);
+  byte best = y[1] > y[0];
+  return y[2] > y[best] ? 2 : best;
+}
+
+void setup() {
+  Serial.begin(9600);
+  Serial.println("«kesilen  kalan agirlik  dogru¦cut  weights left  right»");
+  collect();
+}
+
+void loop() {
+  static int before = -1;
+  int share = analogRead(A0) / 100 * 10;   // 0, 10 ... 100
+  if (share == before) return;
+  before = share;
+  memcpy_P(w, BIG_W, sizeof w);
+  int left = cut(0, 64, share) + cut(64, 256, share) + cut(320, 48, share), right = 0;
+  unsigned long t = micros();
+  for (int i = 0; i < SETS; i++) right += decide(in[i]) == label[i];
+  t = (micros() - t) / SETS;
+  Serial.print('%');
+  Serial.print(share);
+  Serial.print('\t');
+  Serial.print(left);
+  Serial.print('\t');
+  for (int i = 0; i < right / 4; i++) Serial.print('#');
+  Serial.print(' ');
+  Serial.print(right);
+  Serial.print("/96  ");
+  Serial.print(t);
+  Serial.println(" us");
+}
+:::
+
+«Ağırlıkların **yarısını** kesiyorsun ve neredeyse hiçbir şey olmuyor. Sonra birden yıkılıyor. Demek ki ağın büyük bölümü gereksizdi, ama hangi bölümü olduğu önemliydi. (%0'da 368 yerine 323 yazar, çünkü 45 ağırlık 8 bite yuvarlanırken zaten sıfır olmuştu.)¦You cut **half** of the weights and almost nothing happens. Then it suddenly collapses. So a large part of the network was not needed, but it mattered which part. (At 0% it says 323 and not 368, because 45 weights had already become zero when they were rounded to 8 bits.)»
+
+:::task
+«`limit = 0; … limit++` ile en küçükten başlıyoruz. Tersini dene: `limit = 127; … limit--` yaz, yani en **büyük** ağırlıkları önce kes. %10'da kaç doğru kalıyor? (Bizde 96'da 49.)¦With `limit = 0; … limit++` we begin with the smallest. Try the opposite: write `limit = 127; … limit--` and cut the **largest** weights first. How many answers are still right at 10%? (We got 49 of 96.)»
+:::
+
+## «Budadıktan sonra eğitime devam¦Go on training after the pruning»
+«Bahçıvan budayıp gitmez; ağacın toparlanmasını bekler. Ağ da böyledir. Kestikten sonra kalan ağırlıkları **biraz daha eğitirsek**, kesilenlerin işini üstlenirler:¦A gardener does not prune and walk away, but lets the tree recover. It is the same with a network. If we **train the remaining weights a little more** after the cut, they take over the work of the ones that are gone:»
+
+:::svg
+<svg viewBox="0 0 760 292"><path d="M62 232L532 232" fill="none" stroke="var(--line)" stroke-width="1"/><text x="54" y="237" text-anchor="end" fill="var(--dim)" font-size="13">«%40¦40%»</text><path d="M62 165.3L532 165.3" fill="none" stroke="var(--line)" stroke-width="1"/><text x="54" y="170.3" text-anchor="end" fill="var(--dim)" font-size="13">«%60¦60%»</text><path d="M62 98.7L532 98.7" fill="none" stroke="var(--line)" stroke-width="1"/><text x="54" y="103.7" text-anchor="end" fill="var(--dim)" font-size="13">«%80¦80%»</text><path d="M62 32L532 32" fill="none" stroke="var(--line)" stroke-width="1"/><text x="54" y="37" text-anchor="end" fill="var(--dim)" font-size="13">«%100¦100%»</text><text x="62" y="252" text-anchor="middle" fill="var(--dim)" font-size="13">«%0¦0%»</text><text x="179.5" y="252" text-anchor="middle" fill="var(--dim)" font-size="13">«%25¦25%»</text><text x="297" y="252" text-anchor="middle" fill="var(--dim)" font-size="13">«%50¦50%»</text><text x="414.5" y="252" text-anchor="middle" fill="var(--dim)" font-size="13">«%75¦75%»</text><text x="532" y="252" text-anchor="middle" fill="var(--dim)" font-size="13">«%100¦100%»</text><path d="M62 45.3L203 45.3L297 49L391 45L438 134.7L485 186.3L508.5 206.3" fill="none" stroke="var(--bad)" stroke-width="3"/><path d="M62 45.3L203 43.7L297 43.3L391 43.7L438 40.7L485 46.3L508.5 145.3" fill="none" stroke="var(--good)" stroke-width="3"/><circle cx="62" cy="45.3" r="4.5" fill="var(--bad)"/><circle cx="62" cy="45.3" r="4.5" fill="var(--good)"/><circle cx="203" cy="45.3" r="4.5" fill="var(--bad)"/><circle cx="203" cy="43.7" r="4.5" fill="var(--good)"/><circle cx="297" cy="49" r="4.5" fill="var(--bad)"/><circle cx="297" cy="43.3" r="4.5" fill="var(--good)"/><circle cx="391" cy="45" r="4.5" fill="var(--bad)"/><circle cx="391" cy="43.7" r="4.5" fill="var(--good)"/><circle cx="438" cy="134.7" r="4.5" fill="var(--bad)"/><circle cx="438" cy="40.7" r="4.5" fill="var(--good)"/><circle cx="485" cy="186.3" r="4.5" fill="var(--bad)"/><circle cx="485" cy="46.3" r="4.5" fill="var(--good)"/><circle cx="508.5" cy="206.3" r="4.5" fill="var(--bad)"/><circle cx="508.5" cy="145.3" r="4.5" fill="var(--good)"/><text x="297" y="278" text-anchor="middle" fill="var(--dim)" font-size="13">«kesilen ağırlıkların payı¦share of the weights that were cut»</text><text x="552" y="49.3" fill="var(--good)" font-size="14" font-weight="600">«kes, sonra biraz daha eğit¦cut, then train a little more»</text><text x="552" y="169.3" fill="var(--bad)" font-size="14" font-weight="600">«yalnız kes¦cut only»</text><text x="552" y="116" fill="var(--dim)" font-size="13">«%80’de: %69 yerine %97¦at 80%: 97% instead of 69%»</text></svg>
+:::
+
+«%80'i kesilmiş ağ önce %69'a düştü, 60 tur ek eğitimle %97'ye çıktı. %95'te ise kalan 19 ağırlık yetmedi. (Bu eğri 960 pencereyle, bilgisayarda ölçüldü; bütün ağın en küçükleri kesildi.)¦With 80% cut the network first fell to 69%, and 60 more rounds of training brought it to 97%. At 95% the 19 weights left were not enough. (This curve was measured on a computer with 960 windows; the smallest of the whole network were cut.)»
+
+## «Usta ve çırak¦The master and the apprentice»
+«Bir usta sana yalnız “bu sağlam” demez. “Bu sağlam, **ama biraz sürtmeye benziyor**” der. Bu ikinci cümle çok şey öğretir. Büyük ağın verdiği olasılıklar da böyledir. Küçük ağı kuru etiketlerle değil, ustanın bu yumuşak cevaplarıyla eğitmeye **damıtma** denir.¦A master does not only tell you “this one is good”. He says “good, **but it sounds a bit like rubbing**”. The second part teaches a lot. The probabilities of a large network are like that. Training the small network with these soft answers of the master instead of bare labels is called **distillation**.»
+
+:::quiz «Ağırlıkların %80'ini kestin, başarı %69'a düştü. Sırada ne var?¦You cut 80% of the weights and success fell to 69%. What comes next?»
+- [ ] «Kesmeyi geri alırım, budama işe yaramıyor.¦I undo the cut; pruning does not work.» => «Erken karar. Kalan ağırlıklar henüz yeni duruma uyum sağlamadı.¦Too early. The remaining weights have not adapted yet.»
+- [x] «Kalan ağırlıkları biraz daha eğitirim.¦I train the remaining weights a little more.» => «Evet. Bizde %97'ye çıktı; kesilenler sıfırda kalır.¦Yes. In our case it rose to 97%; the cut ones stay at zero.»
+- [ ] «Kesilenleri 8 bite indiririm.¦I reduce the cut ones to 8 bits.» => «Sıfırı yuvarlamak bir şey değiştirmez.¦Rounding a zero changes nothing.»
+:::
+
+:::quiz «Küçük ağ (27 sayı) %97, büyük ağ (403 sayı) %96 veriyor. Hangisini karta koyarsın?¦The small network (27 numbers) gets 97%, the large one (403) 96%. Which one goes onto the board?»
+- [ ] «Büyüğü; zor durumlarda daha akıllıdır.¦The large one; it is cleverer in difficult cases.» => «Sınama böyle demiyor. Fazla ağırlık, [ezber](lesson:07-16-training-knobs) için fazla yer demektir.¦The test does not say so. More weights mean more room for [learning by heart](lesson:07-16-training-knobs).»
+- [x] «Küçüğü¦The small one» => «Evet. Aynı iş, daha az bellek, zaman ve pil.¦Yes. The same job with less memory, time and battery.»
+- [ ] «İkisini birden¦Both» => «İki kat bellek ve süre; önce buna gerçekten gerek olduğunu göstermelisin.¦Twice the memory and time; first show that this is really needed.»
+:::
+
+:::quiz «Ustanın yumuşak cevabı neden etiketten daha öğreticidir?¦Why does the soft answer of the master teach more than the label?»
+- [ ] «Usta hiç yanılmaz.¦The master is never wrong.» => «Yanılır; yanlışını da öğretir.¦It can be, and it teaches its mistakes too.»
+- [x] «Hangi durumların birbirine benzediğini de söyler.¦It also tells which states resemble each other.» => «Doğru. “0,66 sağlam, 0,33 sürtüyor” bilgisi “sağlam” sözünde yoktur.¦Right. “0.66 good, 0.33 rubbing” is not contained in the word “good”.»
+- [ ] «Yumuşak sayılar daha az yer kaplar.¦Soft numbers need less space.» => «Tersine; ama onlar yalnız eğitimde gerekir, karta gitmez.¦On the contrary; but they are only needed for training and never go to the board.»
+:::
+
+:::deep «Budama: tek ağırlık mı, bütün birim mi?¦Pruning: single weights or whole units?»
+«**Yapısız** budama tek tek ağırlıkları sıfırlar. En çok ağırlığı atan odur; ama sıfır da 1 bayt yer tutar. Yer kazanmak için yalnız sıfır olmayanları “hangi girdi, kaç” çiftleri hâlinde yazarsın:¦**Unstructured** pruning sets single weights to zero. It removes the most weights; but a zero takes 1 byte too. To save space you store only the others, as pairs “which input, what weight”:»
+
+:::math
+«dolu¦dense» = n·m «bayt¦bytes»          «seyrek¦sparse» = 2·z + m «bayt¦bytes»          («z: sıfır olmayanlar¦z: non-zeros»)
+«seyrek daha küçükse¦sparse is smaller if»:   z < (n·m − m) / 2     →     «ağırlıkların kabaca yarısından çoğu kesilmeli¦roughly more than half of the weights must be cut»
+«bizim ağ, %80¦our network, 80%»:   2·74 + 35 = 183 B «yerine¦instead of» 368 B
+:::
+
+«8 bite yuvarlarken 15 ağırlık daha sıfıra indi; aşağıdaki programda çiftler bu yüzden 153 bayttır (70 bayt sabitle 223). **Yapılı** budama ise bütün birimi, yani matrisin satırını ve sonraki katmanın sütununu siler. Geriye küçük ama **dolu** bir ağ kalır; özel biçim gerekmez, olağan bir ağ gibi çalışır.¦Rounding to 8 bits turned 15 more weights into zeros, so in the program below the pairs take 153 bytes (223 with 70 bytes of constants). **Structured** pruning removes whole units, that is a row of the matrix and the column of the next layer. What remains is a small but **dense** network; it needs no special format and runs like any ordinary network.»
+
+| «Her gizli katmanda kalan birim¦Units kept in each hidden layer» | 16 | 12 | 8 | 4 | 2 |
+|---|
+| «Sayı¦Numbers» | 403 | 255 | 139 | 55 | 25 |
+| «Yalnız kesince¦After cutting only» | «%96¦96%» | «%95¦95%» | «%71¦71%» | «%57¦57%» | «%61¦61%» |
+| «Ek eğitimle¦With further training» | – | «%97¦97%» | «%97¦97%» | «%97¦97%» | «%97¦97%» |
+
+«Yani 403 sayının 25'i yetiyor. Baştan küçük eğitilen ağlarla karşılaştır: 4–3–3 (27 sayı) beş başlangıcın ortalamasında %97, 4–2–3 (19 sayı) %93 verdi; iki birimli beş ağdan biri kötü bir başlangıçta takılıp %75'te kaldı. Büyük ağı sekiz ayrı başlangıçla eğitip ikişer birime indirdiğimizde ise hiçbiri %95'in altına düşmedi. Büyük başlayıp kesmenin faydası burada: çok sayıda birimden iyi olanları kalır.¦So 25 of the 403 numbers are enough. Compare networks trained small from the start: 4–3–3 (27 numbers) gave 97% as the mean of five starts, 4–2–3 (19 numbers) 93%; one of the five two-unit networks got stuck after a bad start and stayed at 75%. When we trained the large network from eight different starts and cut it to two units each, none fell below 95%. That is what starting large and cutting is good for: of many units the good ones survive.»
+
+«Dört ağı aynı kartta, aynı 96 pencerede yarıştır. Hepsi 8 bit:¦Let four networks race on the same board with the same 96 windows. All have 8 bits:»
+
+:::run
+struct Net { const int8_t *w;  const int *b;  bool pairs;  byte layers, size[4];  int m[2], bytes; };     // «bir ağın tarifi¦the description of a network»
+
+// «--- sanal vantilatör: bu bölümü okumadan geçebilirsin ---¦--- the virtual fan: you may skip this part ---»
+const int N = 64;                          // «bir pencere: 0,32 saniyede 64 ölçüm¦one window: 64 readings in 0.32 seconds»
+int x[N], f[4];                            // «ölçümler ve onların özeti¦the readings and their summary»
+unsigned dice;
+enum { GOOD, GUM, RUB };
+
+int noise(int most) {                      // -most ... +most
+  dice ^= dice << 7;  dice ^= dice >> 9;  dice ^= dice << 8;
+  return (int)(dice % (2 * most + 1)) - most;
+}
+void roll(unsigned start) { dice = start ? start : 1;  noise(1);  noise(1); }
+int wave(unsigned turn) {                  // «dalga: 65536 = bir tur¦a wave: 65536 = one turn»
+  int t = turn >> 8, y = (t & 127) * (128 - (t & 127)) / 32;
+  return t < 128 ? y : -y;
+}
+
+void record(int fan, int state, int number) {      // «x'i doldurur¦fills x»
+  roll(fan * 7919u + 1);
+  int gain = 100 + noise(40), tilt = noise(200), rest = 30 + noise(20), hiss = 50 + noise(30);
+  unsigned bell = 22000 + noise(7000);
+  roll(fan * 331u + state * 5003u + number * 97u + 7);
+  unsigned step = 6550 + noise(1600), turn = dice, ring = 0;
+  int gum = 55 + noise(30), knock = 75 + noise(50), hit = 0;
+  long swing = (long)(rest + (state == GUM ? gum : 0)) * (step / 32) * (step / 32) / 40000;
+  for (int n = 0; n < N; n++) {
+    unsigned before = turn;
+    turn += step;
+    if (state == RUB && turn < before) { hit = knock;  ring = 16384; }
+    else { hit -= hit / 4;  ring += bell; }
+    long v = swing * wave(turn) + rest / 2 * wave(3 * turn) + (long)hit * wave(ring);
+    x[n] = tilt + v / 32 * gain / 100 + noise(hiss);
+  }
+}
+
+void features() {                          // «64 sayıdan 4 sayı¦4 numbers out of 64»
+  long sum = 0, squares = 0, jumps = 0;
+  for (int n = 0; n < N; n++) sum += x[n];
+  int mean = sum / N;
+  f[1] = f[3] = 0;
+  for (int n = 0; n < N; n++) {
+    int d = x[n] - mean;
+    squares += (long)d * d;
+    f[1] = max(f[1], abs(d));
+    if (n) { jumps += abs(x[n] - x[n - 1]);  f[3] += (d >= 0) != (x[n - 1] - mean >= 0); }
+  }
+  f[0] = sqrt(squares / N);
+  f[2] = jumps / (N - 1);
+}
+
+// «--- aynı işi yapan dört ağ, 8 bit ---¦--- four networks for the same job, 8 bits ---»
+const int8_t BIG_W[] PROGMEM = {
+  56, 31, -28, -79, 78, 53, -38, 25, 27, 30, -4, 31, -61, -23, -6, 48, 43, -14, -78, -10, -32, 9, 83, 27,
+  -111, -79, 17, 6, -5, -18, 127, -73, -95, 100, 25, 5, -7, -79, 0, 48, -73, -54, -11, -61, 22, 10, -13, -40,
+  45, 40, -38, -49, 19, -63, 48, -57, 90, -2, -92, -29, -33, 44, -1, -62, 4, -13, -8, 11, -39, 12, 29, 40,
+  16, 14, 8, 16, -13, -10, -13, -13, 65, 55, 7, -47, 77, 14, -23, -19, -15, -2, 36, 47, 35, 19, 100, -21,
+  3, -17, -35, 15, -33, 41, 13, 21, 63, -1, 8, -14, 31, -12, -67, 57, 16, 50, 18, 0, 27, 0, -2, 16,
+  -5, 2, -53, 29, 74, -15, 6, 24, -7, -39, -24, 21, -41, 31, 19, 47, 84, -27, 20, -5, -33, 33, -81, 36,
+  0, 0, 0, 0, 0, 0, 8, 0, 0, -6, -7, 0, 0, 0, -2, 0, 18, -19, -23, 0, -1, 34, 50, 33,
+  16, -8, -4, 4, -15, 12, -70, 10, -41, -74, -30, 52, -12, -2, 11, 127, 39, 23, 11, -8, -61, 30, -62, -10,
+  44, -46, 1, -42, -9, 39, 14, 15, 102, 39, -36, 16, -17, -14, -85, 50, 0, 0, 0, 0, 0, 0, 0, 0,
+  0, 0, 0, 0, 0, 0, 0, 0, 5, -9, -31, -34, -43, -51, -6, 48, -69, -47, 9, 25, -33, 58, -7, -29,
+  -1, -2, 0, 0, 0, 0, 0, 7, -3, 0, -1, 0, 1, -11, 3, -3, 5, -10, 2, 14, -26, 43, -4, -1,
+  64, -28, 37, 27, 0, -32, -105, 86, -47, 54, -1, 0, -6, 26, -8, 20, 77, -6, 27, 22, -42, -14, -82, 82,
+  -56, -6, -23, 62, 4, 16, 29, 70, -55, 64, 60, -25, -11, 24, -27, -60, 3, -61, -24, -31, -18, 28, -5, 83,
+  53, -16, 5, 10, -64, 28, -71, 22, 6, -21, -41, -27, -13, -12, -12, 30, -44, 0, 68, 0, -52, -73, 41, 48,
+  -18, 82, -48, 19, -127, 1, -61, -73, -11, 0, -37, -1, -28, 15, -19, -115, 13, -63, 38, -10, 62, -16, 13, 5,
+  49, 0, -47, -1, 58, 54, -11, -5};
+const int BIG_B[] PROGMEM = {
+  405, 413, -453, -243, 233, 909, -645, 1084, 1266, 46, 413, 85, -292, 1088, 960, -215, -46, 1257, 690, -649, 1648, -387, 155, 1230,
+  -192, -77, 660, -282, 1492, 670, 1512, 1856, 452, 257, -498};
+// «%80'i kesilmiş ve eğitimi sürdürülmüş hâli: "kaç tane", sonra çiftler: girdi, ağırlık¦80% cut, then trained further: "how many", then pairs: input, weight»
+const int8_t THIN_W[] PROGMEM = {
+  2, 0, 66, 3, -92, 2, 0, 68, 1, 60, 0, 0, 1, 2, -61, 0, 0, 2, 2, 127, 3, -53, 2, 0,
+  -79, 1, 103, 0, 0, 0, 1, 3, -38, 2, 1, -77, 3, -34, 2, 0, 98, 2, -93, 1, 3, -41, 0, 3,
+  0, 85, 4, 58, 14, 127, 3, 8, 22, 14, -73, 15, 54, 0, 2, 8, 49, 14, -77, 0, 1, 14, -61, 4,
+  1, -59, 7, 108, 12, -43, 14, -66, 2, 8, 91, 14, -85, 0, 2, 8, -55, 13, 56, 0, 3, 8, 57, 14,
+  -104, 15, 42, 3, 8, 68, 14, -81, 15, 44, 0, 4, 1, -55, 7, 66, 12, -39, 14, -71, 5, 8, -40, 10,
+  53, 12, -28, 13, -43, 15, 34, 6, 1, 68, 2, -48, 4, -100, 6, -96, 7, -77, 15, -127, 6, 1, -37, 4,
+  53, 8, 47, 10, -27, 12, 49, 13, 43};
+const int THIN_B[] PROGMEM = {
+  603, 920, -437, -235, 877, 876, -622, 1162, 1548, 44, 399, 82, -654, 1323, 944, -269, -33, 400, 1277, -460, 2476, -274, 2399, 2600,
+  425, -55, 818, -200, 794, 237, 1072, 2758, 304, 88, -181};
+const int8_t SMALL_W[] PROGMEM = {
+  6, -58, 28, 4, 96, 27, -127, -8, -111, 66, 63, 7, 48, -93, -84, -26, 127, -33, -14, -30, 114};
+const int SMALL_B[] PROGMEM = {
+  1069, 24, 961, 1812, -779, -1556};
+const int8_t LINE_W[] PROGMEM = {
+  -9, -95, 65, 4, 111, 25, -127, -40, -104, 80, 56, 39};
+const int LINE_B[] PROGMEM = {
+  256, -943, 792};
+const int SETS = 96;
+byte label[SETS];
+int8_t in[SETS][4];                        // «ölçeklenmiş özetler: 32 = bir sapma¦scaled summaries: 32 = one deviation»
+
+void collect() {                           // «16 yeni vantilatör, 96 pencere¦16 new fans, 96 windows»
+  const int MEAN[] = {199, 357, 151, 18}, GAIN[] = {71, 43, 99, 1170};
+  for (int i = 0; i < SETS; i++) {
+    label[i] = i / 2 % 3;
+    record(33 + i / 6, label[i], i % 2);
+    features();
+    for (int j = 0; j < 4; j++) in[i][j] = constrain((long)(f[j] - MEAN[j]) * GAIN[j] >> 8, -127, 127);
+  }
+}
+
+const Net NETS[] = {
+  {BIG_W, BIG_B, false, 3, {4, 16, 16, 3}, {1525, 422}, sizeof BIG_W + sizeof BIG_B},
+  {THIN_W, THIN_B, true, 3, {4, 16, 16, 3}, {1328, 615}, sizeof THIN_W + sizeof THIN_B},
+  {SMALL_W, SMALL_B, false, 2, {4, 3, 3, 0}, {1891, 0}, sizeof SMALL_W + sizeof SMALL_B},
+  {LINE_W, LINE_B, false, 1, {4, 3, 0, 0}, {0, 0}, sizeof LINE_W + sizeof LINE_B}};
+const char *NAME[] = {"«buyuk 4-16-16-3 ¦large 4-16-16-3 »", "«budanmis        ¦pruned          »", "«kucuk 4-3-3     ¦small 4-3-3     »", "«dogrusal 4-3    ¦linear 4-3      »"};
+
+byte decide(const Net &n, const int8_t *x) {
+  const int8_t *w = n.w;
+  const int *b = n.b;
+  int h[16];
+  long y[16];
+  for (int j = 0; j < 4; j++) h[j] = x[j];
+  for (byte l = 0; l < n.layers; l++) {
+    for (byte k = 0; k < n.size[l + 1]; k++) {
+      long s = (int)pgm_read_word(b++);
+      if (n.pairs) for (int8_t many = pgm_read_byte(w++); many > 0; many--) {
+        byte j = pgm_read_byte(w++);
+        s += (int8_t)pgm_read_byte(w++) * h[j];
+      }
+      else for (byte j = 0; j < n.size[l]; j++) s += (int8_t)pgm_read_byte(w++) * h[j];
+      y[k] = s;
+    }
+    if (l < n.layers - 1) for (byte k = 0; k < n.size[l + 1]; k++) h[k] = y[k] > 0 ? min((y[k] * n.m[l] + 32768) >> 16, 255L) : 0;
+  }
+  byte best = y[1] > y[0];
+  return y[2] > y[best] ? 2 : best;
+}
+
+void setup() {
+  Serial.begin(9600);
+  Serial.println("«ag               dogru  bayt   us¦network          right  bytes  us»");
+  collect();
+  for (int k = 0; k < 4; k++) {
+    int right = 0;
+    unsigned long t = micros();
+    for (int i = 0; i < SETS; i++) right += decide(NETS[k], in[i]) == label[i];
+    t = (micros() - t) / SETS;
+    Serial.print(NAME[k]);
+    Serial.print(right);
+    Serial.print("/96  ");
+    Serial.print(NETS[k].bytes);
+    Serial.print("\t");
+    Serial.println(t);
+  }
+}
+
+void loop() {}
+:::
+
+«Dördü de 96 pencerenin 95'ini biliyor. Fark bedelde: 438 bayt ve 1123 µs, 223 ve 587, 33 ve 121, 18 ve 64. (960 pencerede başarıları sırayla %96, %97, %97, %95.) Budanmış ağ büyüğün yarısı kadar, ama baştan küçük kurulanın yedi katı yer tutuyor. Küçük bir soruda en büyük kazanç **mimaridedir**; budama, küçültmenin zor olduğu büyük ağların aracıdır.¦All four get 95 of the 96 windows right. The difference is the price: 438 bytes and 1123 µs, 223 and 587, 33 and 121, 18 and 64. (On 960 windows they reach 96%, 97%, 97% and 95%.) The pruned network takes half the space of the large one but seven times that of the one built small. For a small problem the largest gain is in the **architecture**; pruning is a tool for large networks that are hard to design smaller.»
+
+«Han ve arkadaşları aynı üç adımla (eğit, kes, yeniden eğit) resim ağlarında parametreleri 9–13 kat azalttı ve hata artmadı. O ağların en büyük ikisinin 61 ve 138 milyon ağırlığı vardı. Kural değil, ölçülecek bir olasılık say: ne kadar kesilebileceği ağın işe göre ne kadar büyük olduğuna bağlıdır.¦With the same three steps (train, cut, train again) Han et al. reduced the parameters of picture networks 9 to 13 times without more errors. The two largest of them had 61 and 138 million weights. Take it not as a rule but as a possibility to be measured: how much can be cut depends on how oversized the network is for its job.»
+:::end
+
+:::deep «Damıtma: sıcaklık ne işe yarar?¦Distillation: what is the temperature for?»
+«İyi eğitilmiş usta çoğu pencerede “0,99” der; bu, etiketten farksızdır. Hinton ve arkadaşları softmax'ı bir **sıcaklıkla** (T) yumuşatır. Usta da çırak da eğitimde aynı T'yi kullanır, kartta T = 1'dir:¦A well-trained master says “0.99” for most windows, which is no better than the label. Hinton et al. soften the softmax with a **temperature** (T). Master and apprentice use the same T in training; on the board T = 1:»
+
+:::math
+pᵢ = e^(zᵢ/T) / Σ e^(zⱼ/T)          «çırağın yanılgısı¦loss of the apprentice» = −T² · Σ pᵢ(«usta¦master») · ln pᵢ(«çırak¦apprentice»)
+z = («4,5;  −11,2;  1,7¦4.5,  −11.2,  1.7»):          T = 1:  «0,94;  0,00;  0,06¦0.94,  0.00,  0.06»          T = 4:  «0,66;  0,01;  0,33¦0.66,  0.01,  0.33»
+:::
+
+:::svg
+<svg viewBox="0 0 760 236"><text x="125" y="24" text-anchor="middle" fill="var(--ink)" font-size="16" font-weight="600">«Etiket¦Label»</text><path d="M20 176L230 176" fill="none" stroke="var(--dim)" stroke-width="1.5"/><rect x="34" y="58" width="42" height="118" rx="2" fill="var(--good)"/><text x="55" y="52" text-anchor="middle" fill="var(--ink)" font-size="13">«1,00¦1.00»</text><text x="55" y="195" text-anchor="middle" fill="var(--dim)" font-size="13">«sağlam¦good»</text><rect x="104" y="174.5" width="42" height="1.5" rx="2" fill="var(--accent)"/><text x="125" y="168.5" text-anchor="middle" fill="var(--ink)" font-size="13">«0,00¦0.00»</text><text x="125" y="195" text-anchor="middle" fill="var(--dim)" font-size="13">«sakızlı¦gum»</text><rect x="174" y="174.5" width="42" height="1.5" rx="2" fill="var(--bad)"/><text x="195" y="168.5" text-anchor="middle" fill="var(--ink)" font-size="13">«0,00¦0.00»</text><text x="195" y="195" text-anchor="middle" fill="var(--dim)" font-size="13">«sürtüyor¦rubbing»</text><text x="125" y="224" text-anchor="middle" fill="var(--dim)" font-size="13">«“sağlam”¦“good”»</text><text x="375" y="24" text-anchor="middle" fill="var(--ink)" font-size="16" font-weight="600">«Usta, T = 1¦Master, T = 1»</text><path d="M270 176L480 176" fill="none" stroke="var(--dim)" stroke-width="1.5"/><rect x="284" y="65.1" width="42" height="110.9" rx="2" fill="var(--good)"/><text x="305" y="59.1" text-anchor="middle" fill="var(--ink)" font-size="13">«0,94¦0.94»</text><text x="305" y="195" text-anchor="middle" fill="var(--dim)" font-size="13">«sağlam¦good»</text><rect x="354" y="174.5" width="42" height="1.5" rx="2" fill="var(--accent)"/><text x="375" y="168.5" text-anchor="middle" fill="var(--ink)" font-size="13">«0,00¦0.00»</text><text x="375" y="195" text-anchor="middle" fill="var(--dim)" font-size="13">«sakızlı¦gum»</text><rect x="424" y="168.9" width="42" height="7.1" rx="2" fill="var(--bad)"/><text x="445" y="162.9" text-anchor="middle" fill="var(--ink)" font-size="13">«0,06¦0.06»</text><text x="445" y="195" text-anchor="middle" fill="var(--dim)" font-size="13">«sürtüyor¦rubbing»</text><text x="375" y="224" text-anchor="middle" fill="var(--dim)" font-size="13">«neredeyse aynı¦almost the same»</text><text x="625" y="24" text-anchor="middle" fill="var(--accent)" font-size="16" font-weight="600">«Usta, T = 4¦Master, T = 4»</text><path d="M520 176L730 176" fill="none" stroke="var(--dim)" stroke-width="1.5"/><rect x="534" y="98.1" width="42" height="77.9" rx="2" fill="var(--good)"/><text x="555" y="92.1" text-anchor="middle" fill="var(--ink)" font-size="13">«0,66¦0.66»</text><text x="555" y="195" text-anchor="middle" fill="var(--dim)" font-size="13">«sağlam¦good»</text><rect x="604" y="174.5" width="42" height="1.5" rx="2" fill="var(--accent)"/><text x="625" y="168.5" text-anchor="middle" fill="var(--ink)" font-size="13">«0,01¦0.01»</text><text x="625" y="195" text-anchor="middle" fill="var(--dim)" font-size="13">«sakızlı¦gum»</text><rect x="674" y="137.1" width="42" height="38.9" rx="2" fill="var(--bad)"/><text x="695" y="131.1" text-anchor="middle" fill="var(--ink)" font-size="13">«0,33¦0.33»</text><text x="695" y="195" text-anchor="middle" fill="var(--dim)" font-size="13">«sürtüyor¦rubbing»</text><text x="625" y="224" text-anchor="middle" fill="var(--accent)" font-size="13">«“sağlam, ama sürtmeye benziyor”¦“good, but a bit like rubbing”»</text></svg>
+:::
+
+«Deney: Çırak 4–3–3 boyunda ve yalnız **iki** vantilatörün 60 penceresini görüyor. Bir kez etiketlerle, bir kez aynı 60 pencerenin usta cevaplarıyla eğitildi. Usta (403 sayı) 24 vantilatörle eğitilmişti. 16 yeni vantilatörde, altı ikilinin ortalaması:¦Experiment: the apprentice is a 4–3–3 network and sees only 60 windows of **two** fans. It was trained once with the labels, once with the master's answers for the same 60 windows. The master (403 numbers) had been trained with 24 fans. On 16 new fans, mean of six pairs:»
+
+| | «etiketle¦labels» | «usta, T = 1¦master, T = 1» | T = 2 | T = 4 | T = 8 |
+|---|
+| «Doğru¦Right» | «%90¦90%» | «%92¦92%» | «%94¦94%» | «%96¦96%» | «%96¦96%» |
+
+«Aynı pencereler, aynı ağ; yalnız cevaplar daha dolu. Usta, 22 başka vantilatörden öğrendiğini bu iki vantilatörün üstünden aktardı. Damıtma asıl burada kazandırır: etiketli verin az ama iyi bir ustan ve bol **etiketsiz** kaydın varsa, usta onları senin yerine etiketler. Veri zaten bolsa kazanç azalır: bütün pencerelerle eğitilen 4–3–3 ağı kendi başına da %97'ye ulaşıyordu.¦The same windows, the same network; only the answers are richer. The master passed on, by way of these two fans, what it had learnt from 22 others. This is where distillation pays most: if you have few labels but a good master and plenty of **unlabelled** recordings, the master labels them for you. With plenty of data the gain shrinks: a 4–3–3 network trained with all windows reached 97% on its own.»
+:::end
+
+:::deep «Niceleme türleri¦Kinds of quantization»
+«[8 bitlik hesabın nasıl yapıldığını](lesson:07-12-quantize) biliyorsun. Seçenekler, **kaç bit** ve **ne zaman** sorularının cevabıdır.¦You know [how the 8-bit calculation works](lesson:07-12-quantize). The options are answers to the questions **how many bits** and **when**.»
+
+| «Tür¦Type» | «Aralık¦Range» | «403 sayı¦403 numbers» | «Not¦Note» |
+|---|
+| `float32` | ±«3,4¦3.4»·10³⁸ | «1612 bayt¦1612 bytes» | «eğitimdeki biçim¦the format used in training» |
+| `float16` | «±65 504¦±65,504» | «806 bayt¦806 bytes» | «donanımı destekleyen işlemcide¦on processors that support it» |
+| `int8` | −128 … 127 | «403 bayt¦403 bytes» | «aşağıdaki araçların desteklediği¦supported by the tools below» |
+| `int4` | −8 … 7 | «202 bayt¦202 bytes» | «açma işi süre ister¦unpacking takes time» |
+
+«(Sabitler için genellikle 16 ya da 32 bit kalınır; gerçek boy biraz büyüktür.)¦(Constants usually keep 16 or 32 bits, so the real size is slightly larger.)»
+
+- «**Eğitimden sonra** (post-training): Hazır ağırlıklar yuvarlanır. Ara değerlerin aralığını bulmak için küçük bir örnek kümesi ağdan geçirilir. En kolayı budur; önce bunu dene. Bizim büyük ağda 960 kararın %99,8'i float ile aynı kaldı.¦**After training** (post-training): the finished weights are rounded. A small set of examples is passed through the network to find the range of the values in between. This is the easiest; try it first. In our large network 99.8% of 960 decisions stayed the same as in float.»
+- «**Eğitim sırasında** (quantization-aware training): İleri hesapta sayılar yuvarlanmış gibi yapılır, geri hesapta yuvarlama yok sayılır; çünkü basamağın eğimi hemen her yerde 0'dır ve öğrenmeyi durdururdu. Ağ yuvarlanmaya dayanıklı ağırlıklar bulur. Eğitim uzar; genellikle 4 bit ve altında ya da sonradan nicelemede başarı düşerse gerekir.¦**During training** (quantization-aware training): the forward calculation pretends the numbers are rounded, the backward one ignores the rounding, because the slope of a staircase is 0 almost everywhere and would stop the learning. The network finds weights that stand the rounding. Training takes longer; you usually need it for 4 bits and fewer, or when success drops with the first method.»
+- «**Dinamik:** Ağırlıklar önceden yuvarlanır, ara değerlerin ölçeği her girdide yeniden hesaplanır. Doğruluğa iyi gelir, ama her girdide en küçük ve en büyüğü aramak ek iştir. **Durağan** olanda ölçekler sabittir; mikrodenetleyicide yaygın olan budur.¦**Dynamic:** the weights are rounded beforehand, the scale of the values in between is worked out anew for every input. This helps accuracy, but searching smallest and largest for every input is extra work. In the **static** kind the scales are fixed; this is the usual one on microcontrollers.»
+- «**Kanal başına ölçek:** Her süzgece ayrı S verilir. Evrişimli ağlarda yaygındır, çünkü süzgeçlerin büyüklükleri çok farklı olabilir.¦**One scale per channel:** every filter gets its own S. This is common in convolutional networks because filters can differ greatly in size.»
+
+«Sıra önemlidir: önce küçük mimari, sonra budama ve ek eğitim, en son niceleme. Her adımdan sonra **aynı doğrulama verisinde** ölç; sınama verisi en sona kalır.¦The order matters: first a small architecture, then pruning with further training, quantization last. After each step measure on the **same validation data**; the test data wait until the end.»
+:::end
+
+:::deep «Mimari seçimi: aynı işi daha az çarpmayla¦Choosing the architecture: the same job with fewer multiplications»
+«Resimde ve seste tam bağlı katman savurgandır: 96 × 96 noktayı 64 birime bağlamak 589 824 ağırlık eder. **Evrişim** aynı küçük süzgeci her yerde kullanır; ağırlık azalır, ama çarpma sayısı büyür. **Derinlik ayrılmış evrişim** (MobileNet'in temeli) işi ikiye böler: önce her kanalı kendi 3 × 3 süzgecinden geçirir, sonra 1 × 1'lik süzgeçlerle kanalları karıştırır.¦For pictures and sound a fully connected layer is wasteful: linking 96 × 96 dots to 64 units takes 589,824 weights. A **convolution** uses the same small filter everywhere; the weights shrink, but the number of multiplications grows. The **depthwise separable convolution** (the basis of MobileNet) splits the work: first every channel goes through its own 3 × 3 filter, then filters of 1 × 1 mix the channels.»
+
+:::svg
+<svg viewBox="0 0 760 276"><text x="12" y="24" fill="var(--bad)" font-size="15" font-weight="600">«Sıradan evrişim¦Ordinary convolution»</text><text x="12" y="150" fill="var(--good)" font-size="15" font-weight="600">«Derinlik ayrılmış evrişim¦Depthwise separable convolution»</text><path d="M16 66h44v44h-44z" fill="var(--side)" stroke="var(--live)" stroke-width="2"/><path d="M16 66l40 -24.0h44l-40 24.0z" fill="var(--side)" stroke="var(--live)" stroke-width="2"/><path d="M60 66l40 -24.0v44l-40 24.0z" fill="var(--side)" stroke="var(--live)" stroke-width="2"/><text x="118" y="88" text-anchor="middle" fill="var(--ink)" font-size="22" font-weight="600">×</text><path d="M140 74h26v26h-26z" fill="var(--side)" stroke="var(--bad)" stroke-width="2"/><path d="M140 74l40 -24.0h26l-40 24.0z" fill="var(--side)" stroke="var(--bad)" stroke-width="2"/><path d="M166 74l40 -24.0v26l-40 24.0z" fill="var(--side)" stroke="var(--bad)" stroke-width="2"/><text x="236" y="92" fill="var(--ink)" font-size="14">«× 64 süzgeç¦× 64 filters»</text><text x="236" y="112" fill="var(--dim)" font-size="13">«her biri 3 × 3 × 64¦each 3 × 3 × 64»</text><text x="744" y="84" text-anchor="end" fill="var(--bad)" font-size="16" font-weight="600">«21,2 milyon çarpma¦21.2 million multiplications»</text><text x="744" y="106" text-anchor="end" fill="var(--dim)" font-size="13">3·3·64·64·24·24</text><path d="M16 192h44v44h-44z" fill="var(--side)" stroke="var(--live)" stroke-width="2"/><path d="M16 192l40 -24.0h44l-40 24.0z" fill="var(--side)" stroke="var(--live)" stroke-width="2"/><path d="M60 192l40 -24.0v44l-40 24.0z" fill="var(--side)" stroke="var(--live)" stroke-width="2"/><text x="118" y="214" text-anchor="middle" fill="var(--ink)" font-size="22" font-weight="600">×</text><path d="M140 200h26v26h-26z" fill="var(--side)" stroke="var(--good)" stroke-width="2"/><path d="M140 200l6 -3.6h26l-6 3.6z" fill="var(--side)" stroke="var(--good)" stroke-width="2"/><path d="M166 200l6 -3.6v26l-6 3.6z" fill="var(--side)" stroke="var(--good)" stroke-width="2"/><text x="190" y="212" fill="var(--dim)" font-size="13">«64 ince¦64 thin»</text><text x="190" y="230" fill="var(--dim)" font-size="13">3 × 3</text><path d="M248 214L278 214" fill="none" stroke="var(--good)" stroke-width="2.5"/><path d="M270.8 210.5L278 214L270.8 217.5" fill="none" stroke="var(--good)" stroke-width="2.5"/><path d="M294 208h12v12h-12z" fill="var(--side)" stroke="var(--good)" stroke-width="2"/><path d="M294 208l30 -18h12l-30 18z" fill="var(--side)" stroke="var(--good)" stroke-width="2"/><path d="M306 208l30 -18v12l-30 18z" fill="var(--side)" stroke="var(--good)" stroke-width="2"/><text x="350" y="212" fill="var(--dim)" font-size="13">«64 çubuk¦64 rods»</text><text x="350" y="230" fill="var(--dim)" font-size="13">1 × 1 × 64</text><text x="744" y="208" text-anchor="end" fill="var(--good)" font-size="16" font-weight="600">«2,7 milyon çarpma¦2.7 million multiplications»</text><text x="744" y="230" text-anchor="end" fill="var(--dim)" font-size="13">3·3·64·24·24 + 64·64·24·24</text><text x="16" y="266" fill="var(--dim)" font-size="13">«iki resimde de girdi 24 × 24 × 64, çıktı 24 × 24 × 64¦in both pictures the input is 24 × 24 × 64 and the output 24 × 24 × 64»</text></svg>
+:::
+
+:::math
+«sıradan¦ordinary»:   D_K² · M · N · D_F²          «ayrılmış¦separable»:   D_K² · M · D_F² + M · N · D_F²
+«oran¦ratio» = 1/N + 1/D_K² = 1/64 + 1/9 = «0,127¦0.127»     →     «7,9 kat daha az çarpma¦7.9 times fewer multiplications»
+:::
+
+- «**Kanal azalt:** bütün katmanlarda kanalları α = 0,5 ile çarparsan çarpma yaklaşık dörtte bire iner (M ve N ikisi de yarılanır).¦**Fewer channels:** multiplying the channels of all layers by α = 0.5 cuts the multiplications to about a quarter (both M and N are halved).»
+- «**Çözünürlük azalt:** kenarı yarıya indirmek D_F²'yi, yani hem çarpmayı hem ara belleği dörtte bire indirir. RAM'i yetmeyen projede ilk bakılacak yer burasıdır: yukarıdaki katmanın girdisi ile çıktısı değer başına 1 bayttan 2 · 24·24·64 = 73 728 bayt RAM ister.¦**Less resolution:** halving the side makes D_F², and with it multiplications and working memory, a quarter. If RAM is short, look here first: at 1 byte per value, input and output of the layer above take 2 · 24·24·64 = 73,728 bytes of RAM.»
+
+| «Veri¦Data» | «Önce bunu dene¦Try this first» | «Yetmezse¦If that is not enough» |
+|---|
+| «Titreşim, hareket, ortam¦Vibration, motion, surroundings» | «özellikler + doğrusal model, ağaç ya da 1 gizli katman¦features + linear model, tree or 1 hidden layer» | «ham pencere üstünde tek boyutlu evrişim¦one-dimensional convolution on the raw window» |
+| «Ses¦Sound» | «[MFCC](lesson:07-15-features) + küçük tam bağlı ağ¦[MFCC](lesson:07-15-features) + small fully connected network» | «MFCC + derinlik ayrılmış evrişim¦MFCC + depthwise separable convolution» |
+| «Görüntü¦Pictures» | «küçük gri girdi + 2–3 evrişim katmanı¦small grey input + 2 to 3 convolution layers» | «MobileNet türü ağ, [hazır ağırlıklarla](lesson:07-16-training-knobs)¦a MobileNet type, [starting from trained weights](lesson:07-16-training-knobs)» |
+
+«Ölçülmüş bir örnek: “Hello Edge” çalışmasında anahtar sözcük tanıma için 80 kB ve 6 milyon işlem sınırı içinde tam bağlı ağ %84,6, derinlik ayrılmış evrişim %94,4 verdi; üstelik ikincisi yalnız 38,6 kB tuttu.¦A measured example: for keyword spotting within 80 kB and 6 million operations, the study “Hello Edge” got 84.6% with a fully connected network and 94.4% with a depthwise separable one, and the latter took only 38.6 kB.»
+:::end
+
+:::deep «Araçlar ve sığma hesabı¦Tools, and working out whether it fits»
+«Dört tür araç vardır; beşinci yol araçsızdır. Hangisi “en iyi” değil, hangisi **senin kartına ve verine** uyuyor diye sor.¦There are four kinds of tools, and a fifth way without any. Do not ask which is “best” but which one suits **your board and your data**.»
+
+| «Tür¦Kind» | «Ne yapar?¦What it does» | «Örnek ve belgesinde yazan¦Example, and what its documents say» |
+|---|
+| «Yorumlayıcı¦Interpreter» | «Model bir veri dosyasıdır, kartta bir motor okur. Model değişince kod değişmez.¦The model is a data file read by an engine on the board. The code stays when the model changes.» | «LiteRT for Microcontrollers (eski adı TensorFlow Lite Micro): çekirdeği Cortex-M3'te 16 kB; 32 bit kart ve C++17 ister; TensorFlow işlemlerinin bir bölümünü destekler¦LiteRT for Microcontrollers (formerly TensorFlow Lite Micro): core of 16 kB on a Cortex-M3; needs a 32-bit board and C++17; supports a part of the TensorFlow operations» |
+| «Kod üretici¦Code generator» | «Eğitilmiş modeli C koduna çevirir.¦Turns the trained model into C code.» | «emlearn: ağaçlar, küçük ağlar, sıra dışını bulma; C99, 8 bit AVR dahil; açık kaynak (MIT)¦emlearn: trees, small networks, anomaly detection; C99, 8-bit AVR included; open source (MIT)» |
+| «Çekirdek kitaplığı¦Kernel library» | «Katman hesaplarını işlemciye göre hızlandırır.¦Speeds up the layers for one processor.» | «CMSIS-NN: Arm Cortex-M için; makalesinde 4,6 kat hız¦CMSIS-NN: for Arm Cortex-M; 4.6 times faster in its paper» |
+| «Bütünleşik platform¦Complete platform» | «Kayıt, özellik, eğitim, sınama ve karta paketleme tek yerde.¦Recording, features, training, testing and packing for the board in one place.» | «Edge Impulse: çıktısı C++ kitaplığı, Arduino kitaplığı ve başkaları; int8 ya da float seçilir¦Edge Impulse: gives a C++ library, an Arduino library and others; int8 or float» |
+| «Elle yazılan döngü¦Loops by hand» | «Birkaç yüz ağırlığa kadar en küçük ve en açık çözüm.¦For up to a few hundred weights the smallest and clearest solution.» | «bu derslerin programları¦the programs of these lessons» |
+
+«Seçmeden önce sor: Verim nereye gidiyor? Modeli dışarı alabiliyor muyum, yoksa araca bağlı mı kalıyorum? Lisansı ürünüme uyuyor mu? Ağımdaki her işlemi destekliyor mu? Özellik hesabı kartta ve bilgisayarda **aynı kod** mu? Aynı girdiyle iki yerde aynı cevabı sınayabiliyor muyum?¦Ask before you choose: Where do my data go? Can I take the model with me, or am I tied to the tool? Does the licence suit my product? Does it support every operation in my network? Are the features worked out by the **same code** on board and computer? Can I check that the same input gives the same answer in both places?»
+
+«**Sığar mı?** Üç sayıyı baştan hesapla. Örnek: ses için 490 girdili (49 × 10), 64 birimli, 4 sözcüklü tam bağlı ağ:¦**Does it fit?** Work out three numbers beforehand. Example: a fully connected network for sound with 490 inputs (49 × 10), 64 units, 4 words:»
+
+:::math
+Flash = 490·64 + 64·4 + 4·(64 + 4) = 31 360 + 256 + 272 = «31,9¦31.9» kB
+RAM = 490 + 64 + 4 = 558 B  +  «ses tamponu ve MFCC¦sound buffer and MFCC»
+«süre¦time» = 31 616 MAC · 39 «çevrim¦cycles» / 16 MHz = 77 ms   («Uno, düz döngü¦Uno, plain loops»)
+:::
+
+«Uno'nun 32 256 baytlık program belleğine bu ağırlıklar tek başına sığar, programla birlikte sığmaz. 64 yerine 16 birimle 8,0 kB olur. 39 çevrim [niceleme dersinde](lesson:07-12-quantize) ölçülen değerdir; 32 bitlik bir çekirdekte ve hızlandırılmış kitaplıkla kat kat küçüktür. Programın kalanını da [küçültebilirsin](lesson:06-12-save-memory). Tahmin, projeye başlamadan “olmaz”ı görmek içindir; “olur”u ancak kartta ölçerek söyleyebilirsin.¦The weights alone fit into the 32,256 bytes of program memory of an Uno, together with the program they do not. With 16 units instead of 64 they take 8.0 kB. The 39 cycles were measured in the [lesson on quantization](lesson:07-12-quantize); on a 32-bit core with an optimised library the figure is many times smaller. You can [shrink the rest of the program](lesson:06-12-save-memory) as well. An estimate is there to see a “no” before you start; a “yes” only comes from measuring on the board.»
+:::end
+
+:::sources
+- S. Han, J. Pool, J. Tran, W. J. Dally, *Learning both Weights and Connections for Efficient Neural Networks*, NIPS 2015, «bölüm 3 ve tablo 1¦section 3 and table 1» <https://arxiv.org/abs/1506.02626>
+- G. Hinton, O. Vinyals, J. Dean, *Distilling the Knowledge in a Neural Network*, 2015, «bölüm 2 (sıcaklık)¦section 2 (temperature)» <https://arxiv.org/abs/1503.02531>
+- A. Gholami et al., *A Survey of Quantization Methods for Efficient Neural Network Inference*, 2021, «bölüm III (durağan ve dinamik, kanal başına, QAT ve PTQ)¦section III (static and dynamic, per channel, QAT and PTQ)» <https://arxiv.org/abs/2103.13630>
+- A. G. Howard et al., *MobileNets: Efficient Convolutional Neural Networks for Mobile Vision Applications*, 2017, «bölüm 3 (denklem 2–7)¦section 3 (equations 2–7)» <https://arxiv.org/abs/1704.04861>
+- Y. Zhang et al., *Hello Edge: Keyword Spotting on Microcontrollers*, 2017, «tablo 5¦table 5» <https://arxiv.org/abs/1711.07128>
+- Google, *LiteRT for Microcontrollers*, “Supported platforms”, “Limitations” <https://ai.google.dev/edge/litert/microcontrollers/overview>
+- emlearn, *Documentation*, “Tree-based models” <https://emlearn.readthedocs.io/en/latest/tree_based_models.html>
+- emlearn, *Python Package Index* («özellikler, lisans, denenen işlemciler¦features, licence, tested processors») <https://pypi.org/project/emlearn/>
+- L. Lai, N. Suda, V. Chandra, *CMSIS-NN: Efficient Neural Network Kernels for Arm Cortex-M CPUs*, 2018, «özet¦abstract» <https://arxiv.org/abs/1801.06601>
+- Edge Impulse, *Deployment* <https://docs.edgeimpulse.com/studio/projects/deployment>
+:::

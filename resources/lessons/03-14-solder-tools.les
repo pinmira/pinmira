@@ -1,0 +1,214 @@
+track: electronics
+title: «Lehim takımı: uç seçimi, tel ekleme, sökme¦Soldering tools: choosing a tip, joining wires, taking apart»
+goal: «İşe uyan havya ucunu seçebilir, iki teli sağlam birleştirebilir ve yanlış yere giden lehimi zarar vermeden sökebilirsin.¦You can choose the right tip for a job, join two wires soundly, and remove solder that went to the wrong place without doing damage.»
+minutes: 17
+words: «Uç¦Tip» = «Havyanın sökülüp takılan, işe değen parçası¦The exchangeable part of the iron that touches the work»; «Kalaylamak¦Tinning» = «Ucu ya da teli önceden ince bir lehimle kaplamak¦Covering a tip or a wire with a thin coat of solder beforehand»; «Lehim fitili¦Solder wick» = «Erimiş lehimi emen örgülü bakır şerit¦A braided copper ribbon that soaks up molten solder»; «Makaron¦Heat shrink» = «Isınınca daralıp eki saran boru¦A tube that shrinks when heated and wraps the joint»
+---
+«Mumun alevi çok sıcaktır ama onunla bir tencere çorba kaynatamazsın. **Sıcaklık** yeter, **ısı** yetmez. Havya ucu da böyledir: ince uç mum gibidir, geniş uç ocak gibi. İkisi de 350 °C olabilir, ama büyük bir pedi ancak geniş olan ısıtır. (Bu ders, [lehimleme dersinin](lesson:03-10-soldering) devamıdır.)¦The flame of a candle is very hot, yet you cannot boil a pot of soup with it. There is enough **temperature** but not enough **heat**. A soldering tip is the same: a thin tip is a candle, a wide tip a stove. Both may be at 350 °C, but only the wide one heats a large pad. (This continues the [lesson on soldering](lesson:03-10-soldering).)»
+
+:::svg
+<svg viewBox="0 0 760 226">
+<g fill="var(--good)" fill-opacity="0.35" stroke="var(--good)" stroke-width="1.5"><rect x="40" y="160" width="300" height="24"/><rect x="420" y="160" width="300" height="24"/></g>
+<g fill="var(--accent)"><rect x="100" y="150" width="180" height="10"/><rect x="480" y="150" width="180" height="10"/></g>
+<g fill="var(--dim)"><path d="M170 38H210V78L193 149H187L170 78Z"/><path d="M550 38H590V96L606 149H534L550 96Z"/></g>
+<g fill="none" stroke="var(--bad)" stroke-width="3"><path d="M190 120V145M185 139l5 7 5-7"/></g>
+<g fill="none" stroke="var(--bad)" stroke-width="5"><path d="M550 112V144M543 136l7 8 7-8"/><path d="M570 106V144M563 136l7 8 7-8"/><path d="M590 112V144M583 136l7 8 7-8"/></g>
+<g font-size="16" font-weight="600" text-anchor="middle"><text x="190" y="24" fill="var(--bad)">«ince uç¦thin tip»</text><text x="570" y="24" fill="var(--good)">«geniş uç¦wide tip»</text></g>
+<g font-size="14" fill="var(--ink)"><text x="224" y="70">350 °C</text><text x="606" y="70">350 °C</text></g>
+<g font-size="14" fill="var(--dim)" text-anchor="middle"><text x="190" y="206">«nokta kadar değiyor: ısı damla damla¦touches in one point: heat drips»</text><text x="570" y="206">«yüzeyle değiyor: ısı akıyor¦touches with a face: heat flows»</text></g>
+</svg>
+:::
+
+## «Dene: hangi uç eritir?¦Try it: which tip melts it?»
+«Bu program bir havya ile bir ek yerini hesapla canlandırır. **A0** ucun genişliğidir. **D2**'yi basılı tut: uç eke değer. **D3** de basılıysa ped büyük bir bakır alana (GND) bağlıdır ve ısıyı kaçırır. Lehim eriyince **D13** yanar.¦This program imitates an iron and a joint by calculation. **A0** is the width of the tip. Hold **D2**: the tip touches the joint. If **D3** is held too, the pad is connected to a large copper area (GND) that leads the heat away. **D13** lights when the solder melts.»
+
+:::run A0 D2 D3
+const float SET = 350, MELTS = 217;          // «°C: ayar, SAC305'in erimesi¦degrees: setting, melting of SAC305»
+float tip = SET, joint = 25;
+
+void setup() {
+  Serial.begin(9600);
+  pinMode(2, INPUT_PULLUP);
+  pinMode(3, INPUT_PULLUP);
+  pinMode(13, OUTPUT);
+}
+
+void loop() {
+  float width = analogRead(A0) / 1023.0;     // «0 ince, 1 geniş¦0 thin, 1 wide»
+  bool touches = digitalRead(2) == LOW;
+  bool plane   = digitalRead(3) == LOW;      // «büyük bakır alan¦large copper area»
+
+  float contact = touches ? 0.02 + 0.13 * width : 0;   // «geçen ısı, W/°C (varsayım)¦heat passed, W per degree (assumed)»
+  float tipHolds = 0.15 + 0.30 * width;                // «ucun ısı deposu, J/°C¦heat stored in the tip, J per degree»
+  float jointHolds = plane ? 0.30 : 0.05;
+  float leak       = plane ? 0.08 : 0.01;              // «bakırın kaçırdığı, W/°C¦led away by the copper»
+
+  for (int i = 0; i < 25; i++) {                       // «25 küçük adım, 10 ms¦25 small steps of 10 ms»
+    float flow = contact * (tip - joint);
+    float heater = constrain((SET - tip) * 2, 0, 40);  // «en çok 40 W¦40 W at most»
+    tip   += (heater - flow) * 0.01 / tipHolds;
+    joint += (flow - leak * (joint - 25)) * 0.01 / jointHolds;
+    delay(10);
+  }
+
+  digitalWrite(13, joint > MELTS);
+  Serial.print(F("«uc¦tip» "));
+  Serial.print(tip, 0);
+  Serial.print(F(" C | «ek¦joint» "));
+  Serial.print(joint, 0);
+  Serial.println(joint > MELTS ? F(" C  «ERIDI¦MELTED»") : F(" C"));
+}
+:::
+
+:::task
+«1) En ince uçla D2'yi basılı tut: kaç satırda eridi? 2) D3'ü de bas: hiç eriyor mu? 3) `SET` değerini 450 yapıp yine ince uçla dene. 4) 350'ye dön ve ucu genişlet. Hangisi işe yaradı: daha **sıcak** uç mu, daha **geniş** uç mu?¦1) With the thinnest tip hold D2: after how many lines does it melt? 2) Hold D3 as well: does it ever melt? 3) Change `SET` to 450 and try the thin tip again. 4) Go back to 350 and make the tip wider. What helped: a **hotter** tip or a **wider** one?»
+:::
+
+## «Uç bakımı: üç kural¦Care of the tip: three rules»
+- «**Silmeyi lehimden hemen önce yap**, sonra değil. Pirinç tel yumağı ya da nemli sünger kullan.¦**Wipe right before you solder**, not afterwards. Use a ball of brass wire or a damp sponge.»
+- «**İş bitince ucu lehimle kapla**, öyle bırak. Bu örtü, ucu havadan korur; örtüsüz uç kararır ve lehim tutmaz.¦**Cover the tip with solder when you finish** and leave it there. The coat keeps the air away; a bare tip turns black and takes no solder.»
+- «**Gerektiği kadar sıcak:** 330 – 350 °C ile başla. Ucu eğeleme, zımparalama; üstündeki ince demir kaplama gider.¦**No hotter than needed:** start at 330 to 350 °C. Never file or sand a tip; that removes its thin iron coat.»
+
+## «İki teli birleştir¦Join two wires»
+
+:::svg
+<svg viewBox="0 0 760 236">
+<g fill="var(--ink)" font-size="15" font-weight="600" text-anchor="middle"><text x="95" y="24">«1. soy, boruyu geçir¦1. strip, slide tube on»</text><text x="285" y="24">«2. ikisini kalayla¦2. tin both»</text><text x="475" y="24">«3. yan yana, ısıt¦3. side by side, heat»</text><text x="665" y="24">«4. boruyu daralt¦4. shrink the tube»</text></g>
+<g stroke="var(--accent)" stroke-width="12"><path d="M10 100H70"/><path d="M130 130H180"/><path d="M200 100H250"/><path d="M320 130H370"/><path d="M390 108H438"/><path d="M512 118H562"/><path d="M580 113H618"/><path d="M712 113H752"/></g>
+<g stroke="var(--dim)" stroke-width="5"><path d="M70 100H104"/><path d="M96 130H130"/></g>
+<g stroke="var(--live)" stroke-width="7"><path d="M250 100H288"/><path d="M282 130H320"/></g>
+<path d="M438 108H506M444 118H512" stroke="var(--live)" stroke-width="8" fill="none"/>
+<rect x="18" y="86" width="42" height="28" rx="4" fill="none" stroke="var(--good)" stroke-width="2.5"/><rect x="208" y="86" width="36" height="28" rx="4" fill="none" stroke="var(--good)" stroke-width="2.5"/><rect x="396" y="94" width="34" height="28" rx="4" fill="none" stroke="var(--good)" stroke-width="2.5"/>
+<path d="M602 103Q606 101 618 101H712Q724 101 730 103V123Q724 126 712 126H618Q606 126 602 123Z" fill="var(--good)" fill-opacity="0.45" stroke="var(--good)" stroke-width="2.5"/>
+<path d="M470 172L476 128L492 128L506 172Z" fill="var(--bad)"/>
+<g fill="var(--dim)" font-size="14" text-anchor="middle"><text x="95" y="166">«önce boru!¦tube first!»</text><text x="285" y="166">«teller hafif parlar¦wires get shiny»</text><text x="488" y="196">«havya¦iron»</text><text x="665" y="166">«sıcak havayla¦with hot air»</text></g>
+<text x="380" y="226" text-anchor="middle" fill="var(--dim)" font-size="14">«Yeşil: makaron. Lehim soğuyana kadar telleri kıpırdatma.¦Green: heat shrink. Do not move the wires until the solder is cold.»</text>
+</svg>
+:::
+
+## «Fazlasını geri al¦Take it back»
+«İki yol vardır. **Fitil** az lehim ve köprüler içindir: lehimin üstüne koy, ucu **fitilin üstüne** bastır; lehim örgüye tırmanır. Sonra fitil ile ucu **birlikte** kaldır; soğuyup yapışan fitil pedi koparır. **Lehim pompası** çok lehim içindir: erit, ucu çek, düğmeye bas.¦There are two ways. **Wick** is for a little solder and for bridges: lay it on the solder and press the tip **on the wick**; the solder climbs into the braid. Then lift wick and tip **together**; a wick that has cooled and stuck tears the pad off. A **solder sucker** is for a lot of solder: melt it, take the tip away, press the button.»
+
+:::note
+«Eski lehim akmıyorsa önce üstüne biraz **taze lehim** ya da akı (flux) ver. Kuru, kararmış lehim fitile tırmanmaz.¦If old solder does not flow, first add a little **fresh solder** or flux. Dry, dull solder does not climb into the wick.»
+:::
+
+:::warn
+«Havyayı **yanında bir büyük varken** kullan. **Yanık:** hemen 20 dakika serin akan suyun altında tut; büyük, derin ya da yüzdeki yanıkta acile git. **Duman:** lehim dumanı astım yapabilir; yüzünü uzak tut, küçük bir emici ya da pencereye üfleyen bir fan kullan. **Kurşunlu lehim:** iş sırasında bir şey yeme, sonra ellerini yıka; çocuklar kurşunsuz tel kullansın. **Göz:** bacak keserken parça fırlar, gözlük tak. Fişi takılı bir alete, elektrikli devreye ve **pile havya değdirme**: ısınan pil akabilir, patlayabilir.¦Use the iron only **with an adult beside you**. **Burn:** hold it under cool running water for 20 minutes at once; with a large or deep burn, or one in the face, go to the emergency room. **Fumes:** solder fumes can cause asthma; keep your face away, and use a small extractor or a fan that blows out of the window. **Leaded solder:** do not eat while you work and wash your hands afterwards; children should use lead-free wire. **Eyes:** cut-off legs fly, so wear glasses. Never put the iron on anything plugged into the mains, on a live circuit or **on a battery**: a heated cell may leak or burst.»
+:::
+
+:::quiz «Fitili lehimin üstüne koydun, ucu yanındaki bakıra değdiriyorsun. Hiçbir şey emilmiyor. Neden?¦You lay the wick on the solder and hold the tip on the copper beside it. Nothing is soaked up. Why?»
+- [ ] «Fitil yanlış renkte.¦The wick has the wrong colour.» => «Kararmış fitil gerçekten kötü emer, ama burada asıl sorun ucun yeridir.¦A dull wick does soak badly, but the main problem here is where the tip is.»
+- [x] «Fitil soğuk kalıyor; uç fitilin üstüne bastırılmalı.¦The wick stays cold; the tip must press on the wick.» => «Doğru. Lehim yalnız sıcak metale yayılır; fitil de bir metaldir.¦Right. Solder spreads only over hot metal, and the wick is metal too.»
+- [ ] «Daha çok bastırmak gerekir.¦You have to press harder.» => «Kuvvet ısının yerini tutmaz; pedi karttan koparırsın.¦Force does not replace heat; you will tear the pad off the board.»
+:::
+
+:::quiz «Ucu neden lehimden önce siler, sonra silmezsin?¦Why do you wipe the tip before soldering and not afterwards?»
+- [x] «Üstünde kalan lehim, havya dururken ucu paslanmaktan korur.¦The solder left on it protects the tip from oxidising while the iron rests.» => «Evet. Çıplak ve sıcak metal havada çabucak oksitlenir.¦Yes. Bare, hot metal oxidises quickly in air.»
+- [ ] «Sonra silmek ucu fazla soğutur.¦Wiping afterwards cools the tip too much.» => «Her silme biraz soğutur, ama birkaç saniyede geri ısınır.¦Every wipe cools it a little, but it is hot again in seconds.»
+- [ ] «Fark etmez.¦It makes no difference.» => «Çıplak bırakılan uç her ısınışta biraz daha kararır ve sonunda lehim tutmaz.¦A tip that is left bare gets a little darker with every heating and in the end takes no solder.»
+:::
+
+:::quiz «GND alanına bağlı bir bacak bir türlü erimiyor. İlk ne denersin?¦A leg connected to the GND area just will not melt. What do you try first?»
+- [ ] «Havyayı 450 °C'ye çıkarmak¦Turning the iron up to 450 °C» => «Programda denedin: ince uç 450 °C'de de yetişemiyor. Üstelik akı hemen yanar, uç çabuk ölür.¦You tried it in the program: even at 450 °C a thin tip cannot keep up. Besides, the flux burns at once and the tip dies early.»
+- [x] «Daha geniş bir uç takmak ve biraz taze lehimle teması büyütmek¦A wider tip, and a little fresh solder to enlarge the contact» => «Doğru. Akan ısı, değen yüzeyle artar.¦Right. The heat that flows grows with the area in contact.»
+- [ ] «Bacağı çekerek zorlamak¦Pulling at the leg» => «Delik kaplaması ya da ped bacakla birlikte çıkabilir.¦The metal lining of the hole or the pad may come out with the leg.»
+:::
+
+:::deep «Uçtaki ısı: depo, temas, ısıtıcı¦Heat in the tip: store, contact, heater»
+«Üç şey belirler: ucun taşıdığı ısı deposu (C = m·c), eke geçen ısı (temas yüzeyiyle artar) ve ısıtıcının ucu ne kadar çabuk doldurduğu. Bakır için c = 387 J/(kg·K), k = 390 W/(m·K). Örnek uçlar ve ek **varsayılmıştır**:¦Three things decide: the heat stored in the tip (C = m·c), the heat that passes into the joint (it grows with the contact area), and how fast the heater fills the tip up again. For copper c = 387 J/(kg·K) and k = 390 W/(m·K). The tips and the joint in this example are **assumed**:»
+
+:::math
+«sivri uç (koni, Ø4 × 10 mm):  0,38 g → C = 0,145 J/K¦pointed tip (cone, Ø4 × 10 mm):  0.38 g → C = 0.145 J/K»
+«keski uç (Ø4 × 10 mm):  1,13 g → C = 0,44 J/K¦chisel tip (Ø4 × 10 mm):  1.13 g → C = 0.44 J/K»
+«ek: 0,03 J/K, 25 → 250 °C:  E = 0,03 × 225 = 6,8 J¦joint: 0.03 J/K, 25 → 250 °C:  E = 0.03 × 225 = 6.8 J»
+«ısıtıcı yetişmezse uç düşer:  6,8 / 0,145 = 47 °C      6,8 / 0,44 = 15 °C¦without help from the heater the tip drops by:  6.8 / 0.145 = 47 °C      6.8 / 0.44 = 15 °C»
+P = k·A·ΔT / L      «Ø0,4 mm nokta: 1,6 W      2,4 × 0,8 mm yüz: 25 W   (L = 3 mm, ΔT = 100 °C)¦Ø0.4 mm point: 1.6 W      2.4 × 0.8 mm face: 25 W   (L = 3 mm, ΔT = 100 °C)»
+:::
+
+«Son satır asıl nedeni gösterir: temas yüzeyi 15 kat büyürse geçebilen ısı da 15 kat büyür. Gerçekte demir kaplama ve arada kalan hava bunu düşürür; ucun üstündeki **taze lehim damlası** havayı doldurduğu için bu kadar işe yarar (“ısı köprüsü”).¦The last line shows the real reason: with 15 times the contact area, 15 times the heat can pass. In practice the iron coat and trapped air reduce it; a **fresh drop of solder** on the tip helps so much because it fills the air gap (a “heat bridge”).»
+
+| «Uç¦Tip» | «İyi olduğu iş¦Good for» | «Zayıf yanı¦Weak point» |
+|---|
+| «Keski (düz ağızlı)¦Chisel» | «delikli bacaklar, teller, çoğu iş¦legs in holes, wires, most work» | «sık bacaklarda iri kalır¦too large between fine pins» |
+| «Eğik kesik, çukur yüzlü¦Bevel, hollow bevel» | «sıra bacağı lehimi sürükleyerek yapmak¦rows of pins by dragging the solder» | «dar yere girmez¦does not reach into gaps» |
+| «Koni¦Conical» | «küçük, tek tek noktalar; yan yüzüyle kullan¦small single spots; use its side» | «ucu en soğuk yeridir¦its point is the coolest part» |
+| «Bıçak¦Knife» | «köprü açmak, uzun kenar¦opening bridges, long edges» | «bacak bükmesi kolay¦bends pins easily» |
+| «İğne¦Needle» | «mikroskop altında tamir¦repairs under a microscope» | «neredeyse hiç ısı taşımaz¦carries hardly any heat» |
+
+«**İstasyon mu, kalem havya mı?** Sıcaklığı ölçüp ayarlayan bir istasyon, ucu ek boyunca yakın değerde tutar. Ayarsız kalem havya boşta çok ısınır, büyük işte çok düşer. NASA standardı, boşta duran ucun ayardan en çok ±5,5 °C sapmasını ister.¦**Station or simple iron?** A station measures and regulates, so the tip stays near its setting through the joint. An iron without regulation gets too hot when idle and drops too far on a big job. The NASA standard allows the idling tip to be off its setting by ±5.5 °C at most.»
+:::end
+
+:::deep «Akı (flux): etiketteki kod ne diyor?¦Flux: what does the code on the label say?»
+«Akı, oksidi söker ve lehimin [ıslatmasını](lesson:03-10-soldering) sağlar. IPC J-STD-004 her akıya dört karakterlik bir ad verir: ilk iki harf malzeme, üçüncüsü etkinlik, rakam halojenür. Örnek: **ROL0**.¦Flux dissolves oxide and lets the solder [wet](lesson:03-10-soldering). IPC J-STD-004 names every flux with four characters: two letters for the material, one for the activity, one digit for halides. Example: **ROL0**.»
+
+| «Yer¦Position» | «Seçenek¦Choice» | «Anlamı¦Meaning» |
+|---|
+| 1 – 2 | RO, RE, OR, IN | «reçine (çam), yapay reçine, organik, inorganik¦rosin (pine), resin, organic, inorganic» |
+| 3 | L, M, H | «düşük, orta, yüksek etkinlik¦low, moderate, high activity» |
+| 4 | 0, 1 | «halojenür yok sayılır (ağırlıkça %0,05'in altı) ya da var¦counted as halide-free (below 0.05% by weight), or present» |
+
+- «**L0 türü** elektronik için ilk seçimdir; kalıntısı çoğu kez kartta kalabilir (“no-clean”). Bacakların arasına yayılan fazlayı yine de izopropil alkolle silmek iyi alışkanlıktır; toz ve nem tutar.¦An **L0 type** is the first choice for electronics; its residue may usually stay on the board (“no-clean”). It is still a good habit to wipe off what has spread between the legs with isopropyl alcohol; it holds dust and moisture.»
+- «**OR ve H türleri** güçlüdür ve iş bitince **yıkanmalıdır**. Yüksek sıcaklık görmeyen bölümü etkin kalır; kalıntı nemle birlikte bakırı yer, iki hat arasında akım kaçağı yapar.¦**OR and H types** are strong and must be **washed off**. The part that never got really hot stays active; with moisture the residue eats copper and leaks current between tracks.»
+- «**IN (inorganik asit)** türü, su borusu ve sac için satılan asitli pastalardadır. Elektronikte kullanılmaz: kalıntısı metali yemeyi sürdürür. Çok telli kabloda tellerin arasına da girer; NASA standardı, sonradan iyi temizlenemeyen yerde yalnız en ılımlı reçineli akıya (tür R) izin verir.¦**IN (inorganic acid)** is found in the acid pastes sold for water pipes and sheet metal. It is not used in electronics: its residue goes on eating the metal. In a stranded wire it also creeps between the strands; where you cannot clean properly afterwards, the NASA standard allows only the mildest rosin flux (type R).»
+- «Telin içindeki akı azdır ve birkaç saniyede biter. Fitille sökerken ve küçük parçada ayrıca akı kalemi kullan; akı biterse lehim değil, oksit gezdirirsin.¦The flux inside the wire is little and is used up in seconds. For work with wick and for small parts use a flux pen as well; without flux you push oxide around, not solder.»
+:::end
+
+:::deep «SMD parça ve sıcak hava¦SMD parts and hot air»
+«Yüzeye oturan parçayı fırın lehimler: bütün kart aynı eğriyi izler. Sıcak hava kalemiyle yaptığın, bu eğrinin elle taklididir. Bir seramik kondansatörün veri sayfasındaki kurşunsuz eğri (J-STD-020 koşulları):¦Parts that sit on the surface are soldered in an oven: the whole board follows the same curve. With a hot-air pencil you imitate this curve by hand. The lead-free curve in the data sheet of a ceramic capacitor (conditions of J-STD-020):»
+
+:::svg
+<svg viewBox="0 0 760 250">
+<path d="M78 20V210H740" stroke="var(--dim)" stroke-width="1.5" fill="none"/>
+<path d="M78 74H730" stroke="var(--live)" stroke-width="2" stroke-dasharray="7 5"/>
+<path d="M78 196L210 116L390 84L440 74L500 46Q520 42 540 46L596 74L720 170" stroke="var(--good)" stroke-width="3.5" fill="none"/>
+<g stroke="var(--dim)" stroke-width="1.5" stroke-dasharray="3 5"><path d="M210 116V210"/><path d="M390 84V210"/><path d="M440 74V210"/><path d="M596 74V210"/></g>
+<g font-size="14" fill="var(--ink)" text-anchor="middle"><text x="300" y="156">«ön ısıtma¦preheat»</text><text x="300" y="176">150 → 200 °C</text><text x="300" y="196">60 – 120 s</text><text x="518" y="156">«sıvı¦liquid»</text><text x="518" y="176">60 – 150 s</text></g>
+<text x="556" y="38" fill="var(--bad)" font-size="14">«tepe: en çok 260 °C¦peak: 260 °C at most»</text><text x="90" y="66" fill="var(--ink)" font-size="14">«217 °C: lehim erir¦217 °C: solder melts»</text>
+<text x="70" y="30" text-anchor="end" fill="var(--dim)" font-size="14">°C</text><text x="740" y="232" text-anchor="end" fill="var(--dim)" font-size="14">«zaman¦time»</text><text x="462" y="52" text-anchor="end" fill="var(--dim)" font-size="13">«217'den tepeye en çok 3 °C/s¦from 217 to the peak 3 °C/s at most»</text><text x="660" y="104" fill="var(--dim)" font-size="13">«en çok 6 °C/s¦6 °C/s at most»</text>
+</svg>
+:::
+
+1. «**İki uçlu küçük parça (0805, 0603):** bir pedi kalayla, parçayı cımbızla tutup o pede oturt, soğut; sonra öbür pedi lehimle, ilkine dönüp tazele.¦**Small part with two ends (0805, 0603):** tin one pad, hold the part with tweezers and settle it into that pad, let it cool; then solder the other pad and go back to refresh the first.»
+2. «**Bacaklı çip (SOIC):** köşegen iki bacağı tuttur, akı sür. Çukur yüzlü ucun üçte birini lehimle kapla ve sıra boyunca neredeyse hiç bastırmadan sürükle. Köprüyü fitille al.¦**Chip with legs (SOIC):** fix two diagonal legs and add flux. Cover a third of a hollow bevel tip with solder and drag it along the row with hardly any pressure. Take bridges away with wick.»
+3. «**Sökmek:** çevreyi ısıya dayanıklı bantla ört, akı sür, havayı parçanın üstünde **gezdirerek** ısıt. Parça lehim eriyince kendiliğinden oynar; oynamadan çekme, ped kalkar.¦**Removing:** cover the surroundings with heat-proof tape, add flux, and keep the air **moving** over the part. It floats by itself when the solder melts; do not pull before that, or a pad comes off.»
+
+- «**Ped kalkar.** NASA'nın yüzey montaj standardı fitille sökerken ucu 315 ± 20 °C'de tutar ve uyarır: ısıtırken fitili fazla oynatmak pedi çoğu kez gevşetir ya da koparır. Aynı belge seramik kondansatörde ve dirençte fitile izin vermez; onları sıcak havayla sök.¦**Pads come off.** For work with wick the surface mount standard of NASA keeps the heat at 315 ± 20 °C and warns: moving the braid too much while it is hot will in most cases loosen or remove the pad. The same document does not allow wick on ceramic capacitors and resistors; take those off with hot air.»
+- «**Seramik kondansatör çatlar.** Bir üretici ucun 350 °C'nin altında kalmasını, parçaya **değdirilmemesini** ve 150 °C'ye ön ısıtmayı ister; başka biri sıcak havanın ön ısıtmasız da çatlamayı önleyebildiğini yazar. Çatlak çoğu kez dışarıdan görünmez ve parçanın yalıtımını bozar: söktüğün seramiği yeniden kullanma.¦**Ceramic capacitors crack.** One maker wants the tip below 350 °C, **not touching** the part, and a preheat to 150 °C; another writes that hot air can prevent cracks even without preheating. A crack often does not show on the outside, and it spoils the insulation of the part: do not reuse a ceramic part you removed.»
+- «Kendi hâlinde soğut, üfleme. Aynı veri sayfası parçaya en çok **üç** fırın geçişi tanır; elle tamir de bunlardan sayılır diye düşün.¦Let it cool by itself, do not blow. The same data sheet allows a part at most **three** passes through the oven; count your repairs as such passes.»
+:::end
+
+:::deep «Tel ekinin ölçütleri ve dumanın sayıları¦What makes a good wire joint, and the fumes in numbers»
+«NASA'nın kablo standardı (NASA-STD-8739.4A, madde 19) yan yana ek için şunları ister. Bunlar evdeki iş için de iyi bir denetim listesidir:¦The cable standard of NASA (NASA-STD-8739.4A, section 19) demands the following of a lap splice. It makes a good check list at home too:»
+
+- «Teller önceden kalaylanır, **burulmadan** yan yana konur; değdikleri boy tel çapının 3 – 6 katıdır. Ø1 mm'lik telde 3 – 6 mm.¦The wires are tinned first and laid side by side **without twisting**; they touch over 3 to 6 wire diameters. For a wire of 1 mm that is 3 to 6 mm.»
+- «İki yanda da kesintisiz lehim eteği olur, tellerin biçimi lehimin altından **seçilir**; dışarı çıkan kıl tel yoktur.¦There is an unbroken fillet of solder on both sides, the shape of the wires **can be seen** under it, and no strand sticks out.»
+- «Boru, ekin iki yanında yalıtkanın üstüne en az 2 tel çapı taşar.¦The tube reaches over the insulation on both sides by at least 2 wire diameters.»
+- «Ek, kablonun **büküldüğü yere** konmaz. Lehim telin içine yürür ve orayı sertleştirir; tel tam sertliğin bittiği yerden kırılır.¦A splice is never placed **where the cable bends**. Solder creeps into the strands and makes them stiff; the wire breaks exactly where the stiff part ends.»
+
+«**Duman.** Gördüğün duman kurşun değil, yanan akıdır. İngiliz iş güvenliği kurumu (HSE), dumanın 250 ile 400 °C arasında **üç katına** çıkabildiğini yazar; düşük ayar bu yüzden sağlık önlemidir. Kaynağı reçineyse her lehimde, başka akıysa günde birkaç dakikayı geçince emici önerir. **Kurşun:** MIT'nin iş güvenliği rehberine göre elektronik lehiminde kurşun buharı beklenmez (buharlaşma 1750 °C dolayındadır); asıl yol, eldeki tozun ağza gitmesidir. En çok işe yarayan önlem **el yıkamak** ve çalışma masasında yememektir.¦**Fumes.** What you see is not lead but burning flux. The British safety authority HSE writes that the fumes can **triple** between 250 and 400 °C; a low setting is therefore a health measure. It recommends extraction for every use of rosin flux, and for other fluxes when you work more than a few minutes a day. **Lead:** according to the safety guide of MIT no lead vapour is expected in electronic soldering (it boils at about 1750 °C); the real way in is dust from the hands to the mouth. What helps most is **washing your hands** and not eating at the bench.»
+
+«**Pile tel lehimlemek:** üreticiler düğme pillere doğrudan lehimi yasaklar. Bacaklı ya da kaynaklı şeritli pil al; tel, şeride lehimlenir. 18650 hücrede de yol aynıdır: yuva ya da nokta kaynağı.¦**Wires on batteries:** makers forbid soldering directly to coin cells. Buy cells with legs or welded tabs; the wire is soldered to the tab. For 18650 cells it is the same: use a holder or spot welding.»
+:::end
+
+:::sources
+- HAKKO, *How to keep the soldering tip in good condition while soldering* <https://www.hakko.com/english/support/maintenance/detail.php?seq=183>
+- iFixit, *Soldering Iron Tips*, «uç biçimleri, demir kaplama¦tip shapes, iron plating» <https://www.ifixit.com/Wiki/Soldering_Iron_Tips>
+- Rapid Electronics, *Soldering iron tips guide*, «zımpara ucun kaplamasını yok eder¦abrasives destroy the plating of the tip» <https://www.rapidonline.com/news/soldering-iron-tips-guide>
+- NASA, *Soldered Electrical Connections*, NASA-STD-8739.3, «havya sıcaklığı; madde 6.12, akı¦temperature of the iron; section 6.12, flux» <https://nepp.nasa.gov/DocUploads/06AA01BA-FC7E-4094-AE829CE371A7B05D/NASA-STD-8739.3.pdf>
+- NASA, *Workmanship Standard for Surface Mount Technology*, NASA-STD-8739.2, 1999, «madde 13.4 (fitil, sıcak hava)¦section 13.4 (wick, hot air)» <https://s3vi.ndc.nasa.gov/ssri-kb/static/resources/NASA-STD-8739-2.pdf>
+- Chemtronics, *How To Use Soder-Wick* <https://chemtronics.com/how-to-use-soder-wick>
+- N. Bell, *Soldering for QFPs and Other Gull Wing Leaded Parts*, SMT007 Magazine, 2022 <https://iconnect007.com/article/132887/knocking-down-the-bone-pile-soldering-for-qfps-and-other-gull-wing-leaded-parts/132890/smt>
+- NASA, *Workmanship Standard for Crimping, Interconnecting Cables, Harnesses, and Wiring*, NASA-STD-8739.4A, «bölüm 7.2 ve 19.2 – 19.4¦sections 7.2 and 19.2 to 19.4» <https://nepp.nasa.gov/files/27631/NSTD87394A.pdf>
+- AIM Solder, *Solder Flux Classification: How to Decode “ROL0” and More* <https://www.aimsolder.com/blog/solder-flux-classification-how-to-decode-rol0-and-more/>
+- KEMET, *Surface Mount Multilayer Ceramic Chip Capacitors, X7R*, C1002, «“Recommended Reflow Soldering Profile”¦“Recommended Reflow Soldering Profile”» <https://content.kemet.com/datasheets/KEM_C1002_X7R_SMD.pdf>
+- Kyocera, *MLCC Handling: Mounting*, «havya ile lehim¦soldering with an iron» <https://ele.kyocera.com/en/product/capacitor/ceramic/mlcc-handling/mounting-10>
+- Murata, *Capacitor FAQ*, «elle lehimde çatlak, işlem sırası¦cracks in hand soldering, order of the steps» <https://www.murata.com/support/faqs/capacitor/ceramiccapacitor/mnt/0001>
+- HSE, *Controlling health risks from rosin (colophony)-based solder fluxes*, INDG249 <https://www.hse.gov.uk/pubns/indg249.pdf>
+- HSE, *Solder fume and you*, INDG248 <https://www.hse.gov.uk/pubns/indg248.pdf>
+- HSE, *Lead and you*, INDG305 <https://www.hse.gov.uk/pubns/indg305.pdf>
+- MIT, *Soldering Safety and Health Guidelines*, EHS-0167 <https://ehs.mit.edu/wp-content/uploads/EHS-0167.pdf>
+- NHS, *Burns and scalds: treatment* <https://www.nhs.uk/conditions/burns-and-scalds/treatment/>
+- Panasonic Energy, *FAQ: soldering of coin-type lithium batteries* <https://energy.panasonic.com/eu/business/inquiry/faq/008>
+- OpenStax, *University Physics Volume 2*, «Tablo 1.3 ve 1.5 (bakır)¦Tables 1.3 and 1.5 (copper)» <https://openstax.org/books/university-physics-volume-2/pages/1-4-heat-transfer-specific-heat-and-calorimetry>
+:::

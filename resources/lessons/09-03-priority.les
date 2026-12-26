@@ -1,0 +1,226 @@
+track: rtos
+title: «Görev ve öncelik: önce kim?¦Tasks and priority: who goes first?»
+goal: «Görevlere öncelik verebilir ve hepsinin zamanında yetişip yetişmeyeceğini hesaplayabilirsin.¦You can give priorities to tasks and calculate whether all of them will be in time.»
+minutes: 15
+words: «Öncelik¦Priority» = «İki görev birden hazırsa hangisinin çalışacağını söyleyen sayı¦The number that says which task runs if two are ready»; «Son an¦Deadline» = «İşin en geç bitmesi gereken an¦The latest moment by which the work must be done»; «Kullanım¦Utilization» = «İşlemcinin dolu olduğu sürenin payı¦The share of time in which the processor is busy»
+---
+«Ödev yapıyorsun, yangın alarmı çalıyor. Ödevin bitmesini bekler misin? Hayır: kalemi bırakır, dışarı çıkarsın; tehlike geçince kaldığın satırdan devam edersin. RTOS da böyle davranır. Her göreve bir **öncelik** verirsin; önceliği yüksek olan hazır olur olmaz düşük olan yarıda kesilir.¦You are doing your homework and the fire alarm rings. Do you finish first? No: you drop the pencil and go outside; when the danger is over you go on at the same line. An RTOS does the same. You give every task a **priority**; as soon as the one with the higher priority is ready, the lower one is interrupted.»
+
+:::svg
+<svg viewBox="0 0 760 228"><rect x="340" y="40" width="100" height="116" rx="0" fill="var(--on)"/><text x="178" y="72" text-anchor="end" fill="var(--ink)" font-size="14">«yangın alarmı¦fire alarm»</text><text x="178" y="90" text-anchor="end" fill="var(--dim)" font-size="13">«(yüksek öncelik)¦(high priority)»</text><text x="178" y="134" text-anchor="end" fill="var(--ink)" font-size="14">«ödev¦homework»</text><text x="178" y="152" text-anchor="end" fill="var(--dim)" font-size="13">«(düşük öncelik)¦(low priority)»</text><path d="M190 96 720 96" stroke="var(--line)" stroke-width="1.5" fill="none" stroke-linejoin="round"/><path d="M190 156 720 156" stroke="var(--line)" stroke-width="1.5" fill="none" stroke-linejoin="round"/><rect x="340" y="58" width="98" height="36" rx="3" fill="var(--bad)"/><rect x="210" y="118" width="128" height="36" rx="3" fill="var(--accent)"/><rect x="440" y="118" width="180" height="36" rx="3" fill="var(--accent)"/><text x="390" y="30" text-anchor="middle" fill="var(--bad)" font-size="14">«alarm çaldı¦the alarm rings»</text><text x="530" y="178" text-anchor="middle" fill="var(--dim)" font-size="13">«ödev kaldığı yerden sürer¦homework goes on where it stopped»</text><path d="M190 200 714 200" stroke="var(--dim)" stroke-width="1.5" fill="none" stroke-linejoin="round"/><path d="M720 200L711 204.5L711 195.5Z" fill="var(--dim)"/><text x="720" y="220" text-anchor="end" fill="var(--dim)" font-size="13">«zaman¦time»</text></svg>
+:::
+
+## «Önceliği neye göre vereyim?¦How do I choose the priorities?»
+«İlk akla gelen “önemli olan önde” kuralıdır ama tek başına yetmez. Önemli bir iş saatte bir gelip bir saniye sürüyorsa, her 10 milisaniyede bir gelen küçük işi boğar. Kanıtlanmış kural daha basittir: **daha sık gelen iş daha yüksek öncelik alır.**¦The first idea is “the important one first”, but that alone is not enough. If an important job comes once an hour and takes a second, it chokes a small job that comes every 10 milliseconds. The proven rule is simpler: **the job that comes more often gets the higher priority.**»
+
+:::svg
+<svg viewBox="0 0 760 220"><text x="24" y="26" text-anchor="start" fill="var(--ink)" font-size="15" font-weight="600">«Sık gelen iş önde: herkes yetişir¦Frequent work first: everybody is in time»</text><text x="136" y="72" text-anchor="end" fill="var(--ink)" font-size="14">«1 dilim, 4’te bir¦1 slice every 4»</text><path d="M150 78 726 78" stroke="var(--line)" stroke-width="1.5" fill="none" stroke-linejoin="round"/><path d="M150 80 150 52" stroke="var(--dim)" stroke-width="1.5" fill="none" stroke-linejoin="round"/><path d="M150 46L154.5 55L145.5 55Z" fill="var(--dim)"/><path d="M246 80 246 52" stroke="var(--dim)" stroke-width="1.5" fill="none" stroke-linejoin="round"/><path d="M246 46L250.5 55L241.5 55Z" fill="var(--dim)"/><path d="M342 80 342 52" stroke="var(--dim)" stroke-width="1.5" fill="none" stroke-linejoin="round"/><path d="M342 46L346.5 55L337.5 55Z" fill="var(--dim)"/><path d="M438 80 438 52" stroke="var(--dim)" stroke-width="1.5" fill="none" stroke-linejoin="round"/><path d="M438 46L442.5 55L433.5 55Z" fill="var(--dim)"/><path d="M534 80 534 52" stroke="var(--dim)" stroke-width="1.5" fill="none" stroke-linejoin="round"/><path d="M534 46L538.5 55L529.5 55Z" fill="var(--dim)"/><path d="M630 80 630 52" stroke="var(--dim)" stroke-width="1.5" fill="none" stroke-linejoin="round"/><path d="M630 46L634.5 55L625.5 55Z" fill="var(--dim)"/><path d="M726 80 726 52" stroke="var(--dim)" stroke-width="1.5" fill="none" stroke-linejoin="round"/><path d="M726 46L730.5 55L721.5 55Z" fill="var(--dim)"/><rect x="151" y="54" width="22" height="24" rx="2" fill="var(--accent)"/><rect x="247" y="54" width="22" height="24" rx="2" fill="var(--accent)"/><rect x="343" y="54" width="22" height="24" rx="2" fill="var(--accent)"/><rect x="439" y="54" width="22" height="24" rx="2" fill="var(--accent)"/><rect x="535" y="54" width="22" height="24" rx="2" fill="var(--accent)"/><rect x="631" y="54" width="22" height="24" rx="2" fill="var(--accent)"/><text x="136" y="116" text-anchor="end" fill="var(--ink)" font-size="14">«2 dilim, 6’da bir¦2 slices every 6»</text><path d="M150 122 726 122" stroke="var(--line)" stroke-width="1.5" fill="none" stroke-linejoin="round"/><path d="M150 124 150 96" stroke="var(--dim)" stroke-width="1.5" fill="none" stroke-linejoin="round"/><path d="M150 90L154.5 99L145.5 99Z" fill="var(--dim)"/><path d="M294 124 294 96" stroke="var(--dim)" stroke-width="1.5" fill="none" stroke-linejoin="round"/><path d="M294 90L298.5 99L289.5 99Z" fill="var(--dim)"/><path d="M438 124 438 96" stroke="var(--dim)" stroke-width="1.5" fill="none" stroke-linejoin="round"/><path d="M438 90L442.5 99L433.5 99Z" fill="var(--dim)"/><path d="M582 124 582 96" stroke="var(--dim)" stroke-width="1.5" fill="none" stroke-linejoin="round"/><path d="M582 90L586.5 99L577.5 99Z" fill="var(--dim)"/><path d="M726 124 726 96" stroke="var(--dim)" stroke-width="1.5" fill="none" stroke-linejoin="round"/><path d="M726 90L730.5 99L721.5 99Z" fill="var(--dim)"/><rect x="175" y="98" width="22" height="24" rx="2" fill="var(--good)"/><rect x="199" y="98" width="22" height="24" rx="2" fill="var(--good)"/><rect x="295" y="98" width="22" height="24" rx="2" fill="var(--good)"/><rect x="319" y="98" width="22" height="24" rx="2" fill="var(--good)"/><rect x="463" y="98" width="22" height="24" rx="2" fill="var(--good)"/><rect x="487" y="98" width="22" height="24" rx="2" fill="var(--good)"/><rect x="583" y="98" width="22" height="24" rx="2" fill="var(--good)"/><rect x="607" y="98" width="22" height="24" rx="2" fill="var(--good)"/><text x="136" y="160" text-anchor="end" fill="var(--ink)" font-size="14">«4 dilim, 12’de bir¦4 slices every 12»</text><path d="M150 166 726 166" stroke="var(--line)" stroke-width="1.5" fill="none" stroke-linejoin="round"/><path d="M150 168 150 140" stroke="var(--dim)" stroke-width="1.5" fill="none" stroke-linejoin="round"/><path d="M150 134L154.5 143L145.5 143Z" fill="var(--dim)"/><path d="M438 168 438 140" stroke="var(--dim)" stroke-width="1.5" fill="none" stroke-linejoin="round"/><path d="M438 134L442.5 143L433.5 143Z" fill="var(--dim)"/><path d="M726 168 726 140" stroke="var(--dim)" stroke-width="1.5" fill="none" stroke-linejoin="round"/><path d="M726 134L730.5 143L721.5 143Z" fill="var(--dim)"/><rect x="223" y="142" width="22" height="24" rx="2" fill="var(--live)"/><rect x="271" y="142" width="22" height="24" rx="2" fill="var(--live)"/><rect x="367" y="142" width="22" height="24" rx="2" fill="var(--live)"/><rect x="391" y="142" width="22" height="24" rx="2" fill="var(--live)"/><rect x="511" y="142" width="22" height="24" rx="2" fill="var(--live)"/><rect x="559" y="142" width="22" height="24" rx="2" fill="var(--live)"/><rect x="655" y="142" width="22" height="24" rx="2" fill="var(--live)"/><rect x="679" y="142" width="22" height="24" rx="2" fill="var(--live)"/><text x="150" y="204" text-anchor="start" fill="var(--dim)" font-size="13">«oklar: işin yeniden geldiği an, aynı zamanda bir öncekinin son anı¦arrows: new work arrives, and it is also the deadline of the one before»</text></svg>
+:::
+
+## «Dene: planı kendin boz¦Try it: spoil the plan yourself»
+«Program üç görevin planını çizer; her işaret bir zaman dilimidir. **A0** üçüncü işin uzunluğunu değiştirir. **D2**'yi basılı tutunca öncelikler tersine döner: en seyrek iş öne geçer. `X`, zamanında bitmeyen iştir.¦The program draws the plan of three tasks; every mark is one slice of time. **A0** changes the length of the third job. While you hold **D2**, the priorities are reversed: the rarest job comes first. `X` is work that was not finished in time.»
+
+:::run A0 D2
+struct «Gorev¦Task» { byte «sure¦length»; byte «aralik¦period»; byte «kalan¦left»; };   // «kaç dilim sürer, kaç dilimde bir gelir¦how many slices it takes, how often it comes»
+«Gorev¦Task» «gorev¦tasks»[3] = { {1, 4, 0}, {2, 6, 0}, {4, 12, 0} };  // «önce gelen satır daha öncelikli¦the earlier line has the higher priority»
+const byte «SON¦END» = 36;
+char «cizgi¦chart»[3][«SON¦END» + 1];
+
+void setup() {
+  Serial.begin(9600);
+  pinMode(2, INPUT_PULLUP);
+}
+
+void loop() {
+  bool «ters¦reversed» = digitalRead(2) == LOW;
+  «gorev¦tasks»[2].«sure¦length» = map(analogRead(A0), 0, 1023, 1, 7);
+  int «gec¦missed» = 0;
+  for («Gorev¦Task» &g : «gorev¦tasks») g.«kalan¦left» = 0;
+
+  for (byte «dilim¦slot» = 0; «dilim¦slot» < «SON¦END»; «dilim¦slot»++) {
+    for (byte i = 0; i < 3; i++) {
+      «cizgi¦chart»[i][«dilim¦slot»] = '.';
+      if («dilim¦slot» % «gorev¦tasks»[i].«aralik¦period» == 0) {               // «yeni iş geldi¦new work has arrived»
+        if («gorev¦tasks»[i].«kalan¦left» > 0) { «cizgi¦chart»[i][«dilim¦slot»] = 'X'; «gec¦missed»++; }   // «eskisi bitmemiş¦the old one is not done»
+        «gorev¦tasks»[i].«kalan¦left» = «gorev¦tasks»[i].«sure¦length»;
+      }
+    }
+    for (byte k = 0; k < 3; k++) {                      // «en öncelikli hazır görev çalışır¦the ready task with the highest priority runs»
+      byte i = «ters¦reversed» ? 2 - k : k;
+      if («gorev¦tasks»[i].«kalan¦left» == 0) continue;
+      «gorev¦tasks»[i].«kalan¦left»--;
+      if («cizgi¦chart»[i][«dilim¦slot»] == '.') «cizgi¦chart»[i][«dilim¦slot»] = '#';
+      break;
+    }
+  }
+
+  float «yuk¦load» = 0;
+  for (byte i = 0; i < 3; i++) {
+    «cizgi¦chart»[i][«SON¦END»] = 0;
+    «yuk¦load» += 100.0 * «gorev¦tasks»[i].«sure¦length» / «gorev¦tasks»[i].«aralik¦period»;
+    Serial.print(«gorev¦tasks»[i].«sure¦length»); Serial.print('/'); Serial.print(«gorev¦tasks»[i].«aralik¦period»);
+    Serial.print('\t'); Serial.println(«cizgi¦chart»[i]);
+  }
+  Serial.print("«yuk¦load» % "); Serial.print(«yuk¦load», 0);
+  if («gec¦missed») { Serial.print("   «gec kalan is¦late jobs» "); Serial.println(«gec¦missed»); }
+  else Serial.println("   «herkes yetisti¦all in time»");
+  Serial.println();
+  delay(1200);
+}
+:::
+
+:::task
+«A0'ı yavaşça sağa çek ve ilk `X`'in hangi yükte çıktığını not et. Sonra ortaya getirip D2'ye bas. Yük aynı kaldığı hâlde neden geç kalanlar oldu?¦Move A0 slowly to the right and note at which load the first `X` appears. Then put it back in the middle and hold D2. The load is the same, so why are there late jobs now?»
+:::
+
+## «Sık yapılan hatalar¦Common mistakes»
+
+| «Ne görürsün?¦What you see» | «Neden?¦Why?» | «Çare¦Cure» |
+|---|
+| «her görev ayrı öncelikte, yine de motor takılıyor¦every task has its own priority, and still the motor stutters» | «öncelik “önem” sırasına göre verilmiş; uzun iş önde¦priorities follow “importance”; the long job is in front» | «kısa aralıklı iş önde olsun¦put the job with the short period in front» |
+| «FreeRTOS'ta öncelikler ters çalışıyor¦in FreeRTOS the priorities work backwards» | «1 en yüksek sanılmış; orada **büyük** sayı öndedir¦1 was taken for the highest; there the **larger** number goes first» | «acil göreve büyük sayı ver¦give the urgent task the larger number» |
+| «laboratuvarda çalışıyor, sahada ara sıra takılıyor¦it works in the laboratory and hangs now and then in the field» | «hesap ortalama süreyle yapılmış; nadir uzun durum unutulmuş¦the calculation used average times; the rare long case was forgotten» | «en uzun süreyi ölç, pay koy¦measure the longest time and add a margin» |
+
+:::quiz «A görevi 5 ms'de bir gelir ve 1 ms sürer. B görevi 100 ms'de bir gelir ve 30 ms sürer. Hangisi daha öncelikli olmalı?¦Task A comes every 5 ms and takes 1 ms. Task B comes every 100 ms and takes 30 ms. Which one should have the higher priority?»
+- [x] «A, çünkü daha sık geliyor.¦A, because it comes more often.» => «Doğru. A, B'yi her seferinde yalnız 1 ms keser. Tersi olsaydı A, B'nin 30 ms'si bitene kadar hiç çalışamaz, art arda son an kaçırırdı.¦Right. A interrupts B for only 1 ms each time. The other way round, A could not run during the 30 ms of B and would miss one deadline after another.»
+- [ ] «B, çünkü daha uzun sürüyor.¦B, because it takes longer.» => «Uzun iş öne geçerse kısa aralıklı iş son anını kaçırır.¦If the long job goes first, the frequent one misses its deadline.»
+- [ ] «İkisi eşit olmalı.¦Both should be equal.» => «Eşit öncelikte sıra dilimlerle değişir; A'nın son anını tutturması şansa kalır.¦With equal priority they take turns in slices; whether A meets its deadline becomes a matter of luck.»
+:::
+
+:::quiz «Tek çekirdekli bir kartta en yüksek öncelikli görev hiç beklemeden sonsuza dek döner. Ne olur?¦On a board with one core, the task with the highest priority loops for ever without waiting. What happens?»
+- [ ] «Çekirdek onu bir dilim sonra durdurur.¦The kernel stops it after one slice.» => «Dilimler yalnız eşit öncelikliler arasında paylaştırılır.¦Slices are shared only between tasks of equal priority.»
+- [x] «Ondan düşük öncelikli görevler hiç çalışamaz.¦Tasks with lower priority never run.» => «Evet, buna aç bırakma denir. Yüksek öncelikli görev kısa sürmeli ve beklemelidir.¦Yes, this is called starvation. A high-priority task must be short and must wait.»
+- [ ] «Öteki görevler yavaşlar.¦The other tasks get slower.» => «Yavaşlamaz, tamamen dururlar.¦They do not slow down, they stop completely.»
+:::
+
+## «Kısaca¦In short»
+- «Hazır görevler arasında önceliği en yüksek olan çalışır.¦Of the ready tasks the one with the highest priority runs.»
+- «Sık gelen iş öne geçer; önemli olan değil.¦The job that comes more often goes first, not the most important one.»
+- «Yüksek öncelikli görev kısa sürmeli ve beklemelidir; yoksa ötekiler aç kalır.¦A high-priority task must be short and must wait, or the others starve.»
+- «İşlemci %100 dolmadan da geç kalınabilir: hesapla.¦You can be late before the processor is 100 % full: calculate.»
+
+:::deep «Oran tekdüze zamanlama ve kullanım sınırı¦Rate monotonic scheduling and the utilization bound»
+«Liu ve Layland 1973'te şunu kanıtladı: sabit öncelikli, periyodik ve bağımsız görevlerde önceliği **periyoda göre** vermek (kısa periyot önde, *rate monotonic*) en iyisidir. Bu düzenle yetişmeyen bir görev kümesi, başka hiçbir sabit öncelikle yetişmez. Ayrıca bir sınır verdiler:¦In 1973 Liu and Layland proved: for periodic, independent tasks with fixed priorities, choosing the priority **by the period** (short period first, *rate monotonic*) is optimal. A set of tasks that is not in time this way is not in time with any other fixed priorities. They also gave a bound:»
+
+:::math
+U = C₁/T₁ + C₂/T₂ + … + Cₙ/Tₙ  ≤  n · (2^(1/n) − 1)
+«n = 1: 1      n = 2: 0,828      n = 3: 0,780      n = 5: 0,743      n → ∞: ln 2 = 0,693¦n = 1: 1      n = 2: 0.828      n = 3: 0.780      n = 5: 0.743      n → ∞: ln 2 = 0.693»
+:::
+
+:::svg
+<svg viewBox="0 0 760 265"><path d="M80 214 80 52 95.3 82.4 110.7 99.7 126 110.9 141.3 118.7 156.7 124.4 172 128.9 187.3 132.4 202.7 135.2 218 137.6 233.3 139.5 248.7 141.2 264 142.7 279.3 144 294.7 145.1 310 146.1 325.3 146.9 340.7 147.7 356 148.5 371.3 149.1 386.7 149.7 402 150.2 417.3 150.7 432.7 151.2 448 151.6 463.3 152 478.7 152.4 494 152.7 509.3 153 524.7 153.3 540 153.6 540 214Z" fill="var(--on)"/><path d="M80 162.5 540 162.5" stroke="var(--line)" stroke-width="1" fill="none" stroke-linejoin="round"/><text x="72" y="167.5" text-anchor="end" fill="var(--dim)" font-size="13">«0,693¦0.693»</text><path d="M80 124 540 124" stroke="var(--line)" stroke-width="1" fill="none" stroke-linejoin="round"/><text x="72" y="129" text-anchor="end" fill="var(--dim)" font-size="13">«0,8¦0.8»</text><path d="M80 52 540 52" stroke="var(--line)" stroke-width="1" fill="none" stroke-linejoin="round"/><text x="72" y="57" text-anchor="end" fill="var(--dim)" font-size="13">1</text><path d="M80 214 80 219" stroke="var(--dim)" stroke-width="1.5" fill="none" stroke-linejoin="round"/><text x="80" y="234" text-anchor="middle" fill="var(--dim)" font-size="13">1</text><path d="M131.1 214 131.1 219" stroke="var(--dim)" stroke-width="1.5" fill="none" stroke-linejoin="round"/><text x="131.1" y="234" text-anchor="middle" fill="var(--dim)" font-size="13">2</text><path d="M182.2 214 182.2 219" stroke="var(--dim)" stroke-width="1.5" fill="none" stroke-linejoin="round"/><text x="182.2" y="234" text-anchor="middle" fill="var(--dim)" font-size="13">3</text><path d="M284.4 214 284.4 219" stroke="var(--dim)" stroke-width="1.5" fill="none" stroke-linejoin="round"/><text x="284.4" y="234" text-anchor="middle" fill="var(--dim)" font-size="13">5</text><path d="M540 214 540 219" stroke="var(--dim)" stroke-width="1.5" fill="none" stroke-linejoin="round"/><text x="540" y="234" text-anchor="middle" fill="var(--dim)" font-size="13">10</text><path d="M80 34 80 214 540 214" stroke="var(--dim)" stroke-width="1.5" fill="none" stroke-linejoin="round"/><text x="540" y="252" text-anchor="end" fill="var(--dim)" font-size="13">«görev sayısı¦number of tasks»</text><text x="80" y="25" text-anchor="start" fill="var(--dim)" font-size="13">«işlemci kullanımı U¦processor use U»</text><path d="M80 52 87.7 69.6 95.3 82.4 105.6 94.8 115.8 103.9 128.6 112.4 143.9 119.8 161.8 126 182.2 131.3 207.8 136 235.9 139.8 269.1 143.1 307.4 145.9 404.6 150.3 540 153.6" stroke="var(--accent)" stroke-width="3" fill="none" stroke-linejoin="round"/><path d="M80 52 540 52" stroke="var(--bad)" stroke-width="1.5" fill="none" stroke-linejoin="round" stroke-dasharray="6 5"/><circle cx="80" cy="52" r="4.5" fill="var(--accent)"/><circle cx="131.1" cy="113.8" r="4.5" fill="var(--accent)"/><circle cx="182.2" cy="131.3" r="4.5" fill="var(--accent)"/><circle cx="233.3" cy="139.5" r="4.5" fill="var(--accent)"/><circle cx="284.4" cy="144.3" r="4.5" fill="var(--accent)"/><circle cx="335.6" cy="147.5" r="4.5" fill="var(--accent)"/><circle cx="386.7" cy="149.7" r="4.5" fill="var(--accent)"/><circle cx="437.8" cy="151.3" r="4.5" fill="var(--accent)"/><circle cx="488.9" cy="152.6" r="4.5" fill="var(--accent)"/><circle cx="540" cy="153.6" r="4.5" fill="var(--accent)"/><text x="555" y="57" text-anchor="start" fill="var(--bad)" font-size="14">«1’in üstü: imkânsız¦above 1: impossible»</text><text x="555" y="102.4" text-anchor="start" fill="var(--ink)" font-size="14">«arası: hesapla¦between: calculate»</text><text x="310" y="192.4" text-anchor="middle" fill="var(--good)" font-size="14" font-weight="600">«altı: her zaman yetişir¦below: always in time»</text></svg>
+:::
+
+«Sınır **yeterlidir ama gerekli değildir**. Yukarıdaki örnekte U = 1/4 + 2/6 + 4/12 = 0,917 sınırı aşar, yine de herkes yetişir. Kesin yanıt için en kötü an hesaplanır: bütün görevlerin aynı anda geldiği an (teorem 1). i görevinin yanıt süresi R, kendi süresi ile o sırada araya girenlerin toplamıdır:¦The bound is **sufficient, not necessary**. In the example above U = 1/4 + 2/6 + 4/12 = 0.917 is beyond the bound, and still everybody is in time. For an exact answer, calculate the worst moment: when all tasks arrive at once (theorem 1). The response time R of task i is its own time plus all that comes in between:»
+
+:::math
+R = Cᵢ + Σ ⌈R/Tⱼ⌉ · Cⱼ        «(j: i'den öncelikli görevler)¦(j: tasks with higher priority than i)»
+
+«üçüncü görev, C = 4:   4 → 4+1+2 = 7 → 4+2+4 = 10 → 4+3+4 = 11 → 4+3+4 = 11   ≤ 12  ✓¦third task, C = 4:   4 → 4+1+2 = 7 → 4+2+4 = 10 → 4+3+4 = 11 → 4+3+4 = 11   ≤ 12  ✓»
+:::
+
+«Son anı en yakın olanı öne alan **EDF** (*earliest deadline first*) düzeninde sınır tam 1'dir: U ≤ 1 ise herkes yetişir (teorem 7). Örnek: (C, T) = (2, 5) ve (4, 7) için U = 0,97; oran tekdüze düzende ikinci görev 8. dilimde biter ve 7'yi kaçırır, EDF'de yetişir.¦With **EDF** (*earliest deadline first*), where the closest deadline goes first, the bound is exactly 1: if U ≤ 1, everybody is in time (theorem 7). Example: for (C, T) = (2, 5) and (4, 7), U = 0.97; with rate monotonic priorities the second task ends at slice 8 and misses 7, with EDF it is in time.»
+:::end
+
+:::deep «Sınırın üstünde ne olur? Yanıt süresini karta hesaplat¦Above the bound? Let the board calculate the response time»
+«Sınır ihtiyatlıdır. Gerçekte ne kadar? Dönemleri 10 ile 1000 ms arasında rastgele seçilen binlerce görev kümesi ürettik ve her birini yanıt süresi formülüyle sınadık:¦The bound is cautious. How cautious? We made thousands of task sets with random periods between 10 and 1000 ms and checked each with the response time formula:»
+
+:::svg
+<svg viewBox="0 0 760 276"><rect x="96" y="34" width="114.7" height="190" rx="0" fill="var(--on)"/><path d="M96 224 526 224" stroke="var(--line)" stroke-width="1" fill="none" stroke-linejoin="round"/><text x="88" y="229" text-anchor="end" fill="var(--dim)" font-size="13">0</text><path d="M96 133.5 526 133.5" stroke="var(--line)" stroke-width="1" fill="none" stroke-linejoin="round"/><text x="88" y="138.5" text-anchor="end" fill="var(--dim)" font-size="13">«%50¦50 %»</text><path d="M96 43 526 43" stroke="var(--line)" stroke-width="1" fill="none" stroke-linejoin="round"/><text x="88" y="48" text-anchor="end" fill="var(--dim)" font-size="13">«%100¦100 %»</text><path d="M96 224 96 229" stroke="var(--dim)" stroke-width="1.5" fill="none" stroke-linejoin="round"/><text x="96" y="244" text-anchor="middle" fill="var(--dim)" font-size="13">«%70¦70 %»</text><path d="M239.3 224 239.3 229" stroke="var(--dim)" stroke-width="1.5" fill="none" stroke-linejoin="round"/><text x="239.3" y="244" text-anchor="middle" fill="var(--dim)" font-size="13">«%80¦80 %»</text><path d="M382.7 224 382.7 229" stroke="var(--dim)" stroke-width="1.5" fill="none" stroke-linejoin="round"/><text x="382.7" y="244" text-anchor="middle" fill="var(--dim)" font-size="13">«%90¦90 %»</text><path d="M526 224 526 229" stroke="var(--dim)" stroke-width="1.5" fill="none" stroke-linejoin="round"/><text x="526" y="244" text-anchor="middle" fill="var(--dim)" font-size="13">«%100¦100 %»</text><path d="M96 34 96 224 526 224" stroke="var(--dim)" stroke-width="1.5" fill="none" stroke-linejoin="round"/><text x="96" y="25" text-anchor="start" fill="var(--dim)" font-size="13">«yetişen kümeler¦sets in time»</text><path d="M96 43 268 43.4 296.7 44.3 325.3 46.7 354 51.7 382.7 58.2 411.3 69.3 440 84.8 468.7 107.6 497.3 150.9 526 224" stroke="var(--accent)" stroke-width="3" fill="none" stroke-linejoin="round"/><path d="M96 43 239.3 43 268 43.4 296.7 44.7 325.3 47.4 354 52.3 382.7 61.5 411.3 75.4 440 101.9 468.7 132.6 497.3 181.5 526 224" stroke="var(--good)" stroke-width="3" fill="none" stroke-linejoin="round"/><text x="153.3" y="130" text-anchor="middle" fill="var(--ink)" font-size="13">«sınırın altı¦below the»</text><text x="153.3" y="147" text-anchor="middle" fill="var(--ink)" font-size="13">«(3 görev): kesin¦bound (3 tasks)»</text><text x="311" y="264" text-anchor="middle" fill="var(--dim)" font-size="13">«işlemcinin doluluğu¦load of the processor»</text><path d="M546 60 574 60" stroke="var(--accent)" stroke-width="4" fill="none" stroke-linejoin="round"/><text x="584" y="65" text-anchor="start" fill="var(--ink)" font-size="14" font-weight="600">«3 görev¦3 tasks»</text><path d="M546 92 574 92" stroke="var(--good)" stroke-width="4" fill="none" stroke-linejoin="round"/><text x="584" y="97" text-anchor="start" fill="var(--ink)" font-size="14" font-weight="600">«5 görev¦5 tasks»</text><text x="546" y="134" text-anchor="start" fill="var(--dim)" font-size="13">«%90 dolulukta bile¦even at a load of 90 %»</text><text x="546" y="153" text-anchor="start" fill="var(--dim)" font-size="13">«on kümeden dokuzu yetişir¦nine of ten sets are in time»</text></svg>
+:::
+
+«%80 dolulukta hepsi, %90'da onda dokuzu, %95'te yaklaşık üçte ikisi yetişti. Yani sınırı aşan plan çoğu zaman kötü değildir, yalnız **kanıtsızdır**; kanıtı R verir. Program bu hesabı yapar. **A0** ekran işinin süresini 1 ile 6 ms arasında değiştirir; oklar tekrarın adımlarıdır.¦At a load of 80 % all of them were in time, at 90 % nine out of ten, at 95 % about two thirds. So a plan above the bound is mostly not bad, it is only **unproven**; the proof comes from R. The program does this calculation. **A0** changes the length of the display job from 1 to 6 ms; the arrows are the steps of the iteration.»
+
+:::run A0
+struct «Gorev¦Task» { const char *«ad¦name»; int «sure¦length», «aralik¦period»; };          // «ms; önceki satır daha öncelikli¦in ms; the earlier line has the higher priority»
+«Gorev¦Task» «gorevler¦tasks»[] = { {"«motor ¦motor  »", 1, 4}, {"«olcum ¦sensor »", 2, 6}, {"«ekran ¦display»", 4, 12} };
+const byte «ADET¦COUNT» = sizeof(«gorevler¦tasks») / sizeof(«gorevler¦tasks»[0]);
+
+int «yanit¦response»(byte i) {                                // «adımları yazar; yetişmezse -1¦prints the steps; -1 if too late»
+  int R = «gorevler¦tasks»[i].«sure¦length»;
+  for (;;) {
+    int «sonraki¦next» = «gorevler¦tasks»[i].«sure¦length»;
+    for (byte j = 0; j < i; j++)                   // «R/T yukarı yuvarlanır, ondalık sayı gerekmez¦R/T is rounded up without decimal numbers»
+      «sonraki¦next» += (R + «gorevler¦tasks»[j].«aralik¦period» - 1) / «gorevler¦tasks»[j].«aralik¦period» * «gorevler¦tasks»[j].«sure¦length»;
+    if («sonraki¦next» == R) return R;                    // «artık değişmiyor: bulundu¦it no longer changes: found»
+    Serial.print(R);
+    Serial.print(" > ");
+    if («sonraki¦next» > «gorevler¦tasks»[i].«aralik¦period») { Serial.print(«sonraki¦next»); return -1; }
+    R = «sonraki¦next»;
+  }
+}
+
+void setup() { Serial.begin(9600); }
+
+void loop() {
+  «gorevler¦tasks»[2].«sure¦length» = 1 + analogRead(A0) / 171;     // 1 ... 6 ms
+  float «yuk¦load» = 0;
+  for (byte i = 0; i < «ADET¦COUNT»; i++) {
+    «yuk¦load» += 100.0 * «gorevler¦tasks»[i].«sure¦length» / «gorevler¦tasks»[i].«aralik¦period»;
+    Serial.print(«gorevler¦tasks»[i].«ad¦name»);
+    Serial.print(' ');
+    Serial.print(«gorevler¦tasks»[i].«sure¦length»);
+    Serial.print('/');
+    Serial.print(«gorevler¦tasks»[i].«aralik¦period»);
+    Serial.print("   R: ");
+    int R = «yanit¦response»(i);
+    if (R < 0) Serial.println("«   GEC KALIR¦   TOO LATE»");
+    else { Serial.print(R); Serial.println("«   yetisir¦   in time»"); }
+  }
+  Serial.print("«yuk¦load» % ");
+  Serial.println(«yuk¦load», 0);
+  Serial.println();
+  delay(1500);
+}
+:::
+
+«Bu kümede ekran işi 5 ms'ye kadar uzayabilir: yük tam %100'dür ve R = 12 yine yetişir. 6 ms'de %108 olur ve hiçbir düzen kurtaramaz. Hesabı, dilim dilim yürüyen ayrı bir benzetimle de karşılaştırdık; R'ler aynı çıktı.¦In this set the display job may grow to 5 ms: the load is exactly 100 %, and R = 12 is still in time. At 6 ms it is 108 %, and no order can save it. We compared the calculation with a separate simulation that walks slice by slice; the values of R were the same.»
+:::end
+
+:::deep «Teori ile kart arasındaki farklar¦Where practice differs from theory»
+- «**Varsayımlar:** görevler periyodik, bağımsız, süreleri sabit, son an bir sonraki geliştir ve hiçbir görev işinin ortasında kendi isteğiyle beklemez. Ortak bir mutex bağımsızlığı bozar; bekleme süresi B, R'ye eklenir.¦**Assumptions:** the tasks are periodic, independent, have constant run times, the deadline is the next arrival, and no task waits of its own accord in the middle of its job. A shared mutex breaks the independence; its blocking time B is added to R.»
+- «**C en kötü süredir**, ortalama değil. Ölçtüğün en büyük değer de en kötü değildir; üstüne pay koy.¦**C is the worst time**, not the average. Even the largest value you measured is not the worst; add a margin.»
+- «**Geçiş bedeli:** her iş en az iki bağlam değişimi ister. 183 saatlik geçişle (önceki ders) 1 kHz'lik bir görev Uno'nun %2'sini yalnız geçişe harcar.¦**Cost of switching:** every job needs at least two context switches. With 183 clocks per switch (last lesson), a task at 1 kHz spends 2 % of the Uno on switching alone.»
+- «**FreeRTOS'ta** büyük sayı yüksek önceliktir ve 0 *Idle* görevinindir. Az sayıda ayrı düzey kullan: her göreve başka öncelik vermek, gereksiz geçiş üretir.¦**In FreeRTOS** a larger number is a higher priority, and 0 belongs to the *Idle* task. Use few levels: a separate priority for every task causes needless switches.»
+- «**İki çekirdekli ESP32'de** en yüksek öncelikli iki hazır görev birden çalışmaya çalışır; ama göreve çekirdek atanmışsa (`xTaskCreatePinnedToCore`) bu her zaman mümkün olmaz. Tek işlemci için yazılmış yukarıdaki kanıtlar doğrudan taşınamaz.¦**On the ESP32 with two cores** the scheduler tries to run the two highest ready tasks at once; if tasks are pinned to a core (`xTaskCreatePinnedToCore`), this is not always possible. The proofs above are for one processor and cannot simply be carried over.»
+:::end
+
+:::deep «Baştan sona örnek: bir robotun planı¦A worked example: the plan of a robot»
+«Ölçülen en uzun süreler ve gereken dönemler:¦The longest times measured and the periods needed:»
+
+| «Görev¦Task» | C | T | «doluluk¦load» | R | «Yetişir mi?¦In time?» |
+|---|
+| «motor akımı¦motor current» | «0,5 ms¦0.5 ms» | 2 ms | «%25¦25 %» | «0,5 ms¦0.5 ms» | ✓ |
+| «algılayıcı¦sensor» | 1 ms | 10 ms | «%10¦10 %» | «1,5 ms¦1.5 ms» | ✓ |
+| «telsiz¦radio» | 3 ms | 20 ms | «%15¦15 %» | «5,5 ms¦5.5 ms» | ✓ |
+| «ekran¦display» | 15 ms | 100 ms | «%15¦15 %» | «33,5 ms¦33.5 ms» | ✓ |
+| «kayıt (sonradan eklendi)¦log (added later)» | 40 ms | 200 ms | «%20¦20 %» | 140 ms | ✓ |
+
+1. «**İlk dört görev:** toplam %65. Dört görev için sınır %75,7; hesap burada biter, herkes yetişir.¦**The first four tasks:** 65 % together. The bound for four tasks is 75.7 %; the calculation ends here, everybody is in time.»
+2. «**Kayıt eklenince** toplam %85 olur ve beş görevin sınırı olan %74,3 aşılır. Artık R'ye bakılır: en uzun yanıt 140 ms, son an 200 ms. Yetişir.¦**With the log** the total is 85 %, above the bound of 74.3 % for five tasks. Now R is needed: the longest response is 140 ms, the deadline 200 ms. In time.»
+3. «**Önemli diye kaydı ekranın önüne koyarsan** ekranın R'si 100 ms'yi aşar ve benzetimde iki kareden biri geç kaldı. Aynı işler, aynı işlemci; yalnız sıra değişti.¦**If you put the log in front of the display because it is “important”**, R of the display passes 100 ms, and in the simulation every second frame was late. The same jobs, the same processor; only the order has changed.»
+4. «**Ne kadar pay var?** Bütün süreleri aynı oranda büyütüp R'yi yeniden hesapladık: %17'ye kadar hepsi yetişiyor, sonra kayıt görevi 200 ms'yi aşıyor. Bu sayı planın rezervidir; ölçülmemiş nadir bir uzun yol onu yiyebilir.¦**How much reserve is there?** We let all times grow by the same factor and calculated R again: up to 17 % everybody is in time, then the log task passes 200 ms. This number is the reserve of the plan; a rare long path that nobody measured can eat it up.»
+
+«**Son an, dönemden kısaysa** öncelik döneme değil son ana göre verilir. A: 10 ms'de bir, 3 ms sürer, son anı 10 ms. B: 12 ms'de bir, 3 ms sürer, ama 4 ms içinde bitmeli (gelen veri silinmeden okunmalı). Döneme göre A önde olur ve B 6. ms'de biter: geç. B öne alınınca B 3. ms'de, A 6. ms'de biter ve ikisi de yetişir.¦**If the deadline is shorter than the period**, the priority follows the deadline, not the period. A: every 10 ms, takes 3 ms, deadline 10 ms. B: every 12 ms, takes 3 ms, but must be done within 4 ms (incoming data has to be read before it is overwritten). By period, A goes first and B ends at 6 ms: too late. With B in front, B ends at 3 ms and A at 6 ms, and both are in time.»
+:::end
+
+:::deep «Alıştırmalar ve yanıtları¦Exercises and answers»
+«**Orta.** Üç görev: (2, 10), (4, 15), (10, 40) ms. Sınır ne der? Üçüncünün en geç bitişi nedir?¦**Medium.** Three tasks: (2, 10), (4, 15), (10, 40) ms. What does the bound say? When does the third one end at the latest?»
+
+:::math
+«U = 0,20 + 0,267 + 0,25 = 0,717 ≤ 0,780   →   hepsi yetişir¦U = 0.20 + 0.267 + 0.25 = 0.717 ≤ 0.780   →   all in time»
+R₃:   10 → 10 + 2 + 4 = 16 → 10 + 4 + 8 = 22 → 10 + 6 + 8 = 24 → 24
+:::
+
+«*Yanıt:* Sınır tek başına yeter; R yine de işe yarar: üçüncü iş en geç 24. ms'de biter, demek ki 16 ms boşluk vardır. Yeni bir özellik eklemeden önce bakacağın sayı budur.¦*Answer:* The bound alone is enough, but R is still useful: the third job ends at 24 ms at the latest, so there are 16 ms to spare. That is the number to look at before you add a new feature.»
+
+«**Zor.** İki çekirdekli bir kartta üç eşit görev var; her biri 10 ms'de bir gelir ve 6 ms sürer. Toplam yük %180, iki çekirdeğin gücü %200. Üçüne farklı öncelik verdin. Yetişirler mi?¦**Hard.** A board with two cores has three equal tasks; each comes every 10 ms and takes 6 ms. The total load is 180 %, two cores offer 200 %. You gave them three different priorities. Are they in time?»
+
+«*Yanıt:* Hayır. Görevler çekirdeklere sabitlenirse iki görev aynı çekirdeğe düşer: %120. Serbest bırakılırsa öncelikli ikisi 0-6 ms arasında iki çekirdeği doldurur; üçüncüye 6-10 arası kalır ve **tek bir görev aynı anda iki çekirdekte çalışamaz**: 4 ms alır, 6 gerekir (benzetim her turda bir geç kalma gösterdi). Kesin çare, işlerden birini 3 ms'lik iki bağımsız göreve bölmektir: çekirdek başına 6 + 3 = 9 ms ≤ 10. Eşit öncelik verip 1 ms'lik dilimlerle dönüşümlü çalıştırınca da üçü 9 ms'de bitti (benzetim), ama ESP-IDF eşit bölüşmeye söz vermez. Çok çekirdekte yük toplamı tek başına hiçbir şey kanıtlamaz.¦*Answer:* No. If the tasks are pinned to cores, two of them share one: 120 %. If they are free, the two with the higher priority fill both cores from 0 to 6 ms; the third is left with 6 to 10, and **one task cannot run on two cores at once**: it gets 4 ms and needs 6 (the simulation showed one miss in every round). The certain cure is to split one of the jobs into two independent tasks of 3 ms: 6 + 3 = 9 ms ≤ 10 per core. With equal priorities, taking turns in slices of 1 ms, all three were done after 9 ms too (simulation), but ESP-IDF does not promise equal sharing. With several cores the sum of the load proves nothing by itself.»
+:::end
+
+:::sources
+- C. L. Liu, J. W. Layland, *Scheduling Algorithms for Multiprogramming in a Hard-Real-Time Environment*, «Journal of the ACM 20 (1), 1973, s. 46-61, teorem 1, 2, 5 ve 7¦Journal of the ACM 20 (1), 1973, pp. 46-61, theorems 1, 2, 5 and 7» <https://www.cs.ru.nl/~hooman/DES/liu-layland.pdf>
+- FreeRTOS, *Mastering the FreeRTOS Real Time Kernel*, «bölüm 4.5 "Task Priorities" ve 4.12 "Scheduling Algorithms"¦sections 4.5 "Task Priorities" and 4.12 "Scheduling Algorithms"» <https://github.com/FreeRTOS/FreeRTOS-Kernel-Book/blob/main/ch04.md>
+- Espressif, *ESP-IDF Programming Guide*, "FreeRTOS (IDF)" («SMP zamanlayıcı¦SMP scheduler») <https://docs.espressif.com/projects/esp-idf/en/stable/esp32/api-reference/system/freertos_idf.html>
+:::

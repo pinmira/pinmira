@@ -1,0 +1,237 @@
+track: professional
+title: «Kendi kartını çizmek: şemadan baskı devreye¦Drawing your own board: from schematic to PCB»
+goal: «Çalışan bir devreyi üretilebilir bir karta çevirmenin altı adımını bilir ve yol genişliğini hesaplarsın.¦You know the six steps from a working circuit to a board that can be made, and calculate the width of a track.»
+minutes: 16
+words: «Şema¦Schematic» = «Hangi ucun nereye bağlandığını gösteren çizim; yeri göstermez¦A drawing of which contact goes to which; it does not show places»; «Ayak izi¦Footprint» = «Parçanın karta oturacağı bakır adacıklar¦The copper pads a part sits on»; «Yol¦Track» = «Kart üstündeki bakır tel¦A copper wire on the board»; «Geçiş deliği (via)¦Via» = «Bir yüzdeki yolu öteki yüze bağlayan, içi bakır kaplı delik¦A hole lined with copper that joins a track to the other side»
+---
+«Bir kasaba kurduğunu düşün. Önce kimin kiminle görüşeceğini yazarsın (**şema**, bkz. [şema okuma](lesson:03-08-schematic)), sonra evleri yerleştirirsin (**yerleşim**), en son yolları çizersin (**yol çekme**). Yolları evlerden önce çizen, evi yolun ortasına koyar. Kalabalık caddeler geniş, sokaklar dar olur.¦Imagine founding a town. First you write down who needs to meet whom (the **schematic**, see [reading a schematic](lesson:03-08-schematic)), then you place the houses (**placement**), and only then you draw the roads (**routing**). Draw the roads first and a house ends up in the middle of one. Busy avenues are wide, small streets narrow.»
+
+:::svg
+<svg viewBox="0 0 760 224"><g fill="var(--on)" stroke="var(--accent)" stroke-width="2"><rect x="16" y="26" width="220" height="68" rx="9"/><rect x="270" y="26" width="220" height="68" rx="9"/><rect x="524" y="26" width="220" height="68" rx="9"/><rect x="524" y="134" width="220" height="68" rx="9"/><rect x="270" y="134" width="220" height="68" rx="9"/></g><rect x="16" y="134" width="220" height="68" rx="9" fill="var(--side)" stroke="var(--good)" stroke-width="2"/><g font-size="15" font-weight="600" fill="var(--ink)" text-anchor="middle"><text x="126" y="55">«1. Şema¦1. Schematic»</text><text x="380" y="55">«2. Ayak izleri¦2. Footprints»</text><text x="634" y="55">«3. Yerleşim¦3. Placement»</text><text x="634" y="163">«4. Yollar¦4. Routing»</text><text x="380" y="163">«5. Denetim¦5. Checks»</text><text x="126" y="163">«6. Üretim dosyaları¦6. Files for production»</text></g><g font-size="13" fill="var(--dim)" text-anchor="middle"><text x="126" y="77">«kim kime bağlı? (ERC)¦who meets whom? (ERC)»</text><text x="380" y="77">«gerçek parçanın ölçüsü¦size of the real part»</text><text x="634" y="77">«önce komşular¦neighbours first»</text><text x="634" y="185">«önce besleme ve GND¦supply and GND first»</text><text x="380" y="185">«aralık, delik (DRC), göz¦gaps, holes (DRC), eyes»</text><text x="126" y="185">Gerber, «delik, liste¦drill, parts list»</text></g><g stroke="var(--accent)" stroke-width="2.5" fill="none"><path d="M238 60H264M258 54l7 6-7 6"/><path d="M492 60H518M512 54l7 6-7 6"/><path d="M634 96V128M628 121l6 8 6-8"/><path d="M522 168H496M502 162l-7 6 7 6"/><path d="M268 168H242M248 162l-7 6 7 6"/></g></svg>
+:::
+
+## «Yol ne kadar geniş olmalı?¦How wide must a track be?»
+«Akım bakırı ısıtır. Dar yol çok ısınır ve gerilim kaybettirir. Program, seçtiğin akım için gereken genişliği hesaplar: **A0** ile akımı 0,1 ile 5 A arasında değiştir. **D2** basılıyken yol kartın **içindedir**; yaygın formül orada temkinli davranır ve iki kattan fazla bakır ister.¦Current heats copper. A narrow track gets hot and loses voltage. The program calculates the width for the current you choose: change it with **A0** between 0.1 and 5 A. While **D2** is held, the track lies **inside** the board; there the common formula is cautious and asks for more than twice the copper.»
+
+:::run A0 D2
+// «IPC-2221 eğrilerine uydurulan formül: I = k * dT^0.44 * A^0.725 (A: mil kare)¦Formula fitted to the curves of IPC-2221: I = k * dT^0.44 * A^0.725 (A in square mils)»
+const float RISE = 10.0;              // «izin verilen ısınma, derece¦allowed rise of temperature, degrees»
+const float COPPER_MIL = 1.378;       // «1 oz bakır: 35 mikrometre¦1 oz copper: 35 micrometres»
+const float LENGTH_MM = 50.0;
+const float THINNEST_MM = 0.15;       // «üretebildikleri en dar yol (örnek)¦the narrowest they can make (example)»
+
+float widthMm(float amps, bool inside) {
+  float k = inside ? 0.024 : 0.048;
+  float area = pow(amps / (k * pow(RISE, 0.44)), 1 / 0.725);
+  return area / COPPER_MIL * 0.0254;
+}
+
+void setup() {
+  Serial.begin(9600);
+  pinMode(2, INPUT_PULLUP);
+  pinMode(13, OUTPUT);
+}
+
+void loop() {
+  float amps = 0.1 + analogRead(A0) * 4.9 / 1023;
+  bool inside = digitalRead(2) == LOW;
+  float needed = widthMm(amps, inside);
+  float width = needed < THINNEST_MM ? THINNEST_MM : needed;
+  float ohms = 0.0000172 * LENGTH_MM / (width * 0.035);   // «bakırın direnci¦resistance of copper»
+
+  Serial.print(amps, 2);
+  Serial.print(inside ? F(" A «ic ¦inner »") : F(" A «dis ¦outer »"));
+  Serial.print(width, 2);
+  Serial.print(F(" mm  "));
+  for (float w = 0; w < width; w += 0.15) Serial.print('=');
+  Serial.print(F("  50 mm: "));
+  Serial.print(amps * ohms * 1000, 0);
+  Serial.println(F(" mV «kayip¦lost»"));
+  digitalWrite(13, needed > 1.0);                         // «ışık: “yol değil, bakır alan kullan”¦lamp: “use a copper area, not a track”»
+  delay(700);
+}
+:::
+
+## «Yerleşim: üç altın kural¦Placement: three golden rules»
+1. «**Kenardan başla:** bağlantı uçları, düğme ve ışık kutuya göre yerini bulur.¦**Start at the edge:** connectors, button and lamp get their place from the box.»
+2. «**Komşuları yan yana koy:** 100 nF'lık kondansatör ve kristal, çipin hemen dibine.¦**Keep neighbours together:** the 100 nF capacitors and the crystal right next to the chip.»
+3. «**Kartın bir yüzünü GND'ye ver:** kesintisiz bakır, hem en iyi dönüş yolu hem kalkandır.¦**Give one side of the board to GND:** unbroken copper is the best way back and a shield.»
+
+:::task
+«Kâğıda 5 cm × 5 cm bir kart çiz ve üstüne kâğıttan kesilmiş parçaları koy: çip, kristal, iki kondansatör, USB ucu, düğme. Şemadaki bağlantıları kurşun kalemle çek. Hangi yerleşimde çizgiler en az **kesişiyor**? Fotoğrafını çek; işte ilk yerleşimin.¦Draw a board of 5 cm × 5 cm on paper and lay out parts cut from paper: chip, crystal, two capacitors, USB connector, button. Draw the connections in pencil. In which arrangement do the lines **cross** least? Take a photo; this is your first placement.»
+:::
+
+## «Sık yapılan hatalar¦Common mistakes»
+| «Belirti¦Symptom» | «Neden¦Cause» | «Çare¦Cure» |
+|---|
+| «Çip yuvasına ters oturuyor, 1. bacak karşı köşede.¦The chip sits the wrong way round; pin 1 is in the opposite corner.» | «Ayak izi, bacakların **alttan** görünüşüne göre çizilmiş.¦The footprint was drawn from the view **from below**.» | «Kartı kâğıda 1:1 bas, gerçek parçayı üstüne koy.¦Print the board on paper at 1:1 and put the real part on it.» |
+| «USB kablosu takılmıyor.¦The USB cable does not fit in.» | «Uç, kart kenarından içeride kalmış.¦The connector sits too far inside the edge.» | «Yerleşime uçlardan ve kutudan başla.¦Begin the placement with connectors and the box.» |
+| «Kart çalışmıyor ama ölçecek yer yok.¦The board does not work, and there is nowhere to measure.» | «Besleme ve seri hat için ölçüm noktası konmamış.¦There are no test points for supply and serial line.» | «Her besleme, GND, RESET ve TX için bir bakır nokta bırak.¦Leave a copper dot for each supply, GND, RESET and TX.» |
+
+:::quiz «DRC (kural denetimi) hatasız geçti. Kart kesin çalışır mı?¦The DRC (rule check) passes. Will the board work for certain?»
+- [ ] «Evet, program her şeyi denetledi.¦Yes, the program has checked everything.» => «DRC yalnız ölçülere ve şemayla eşleşmeye bakar; şema yanlışsa kart da aynı biçimde yanlıştır.¦The DRC looks only at dimensions and at agreement with the schematic; if that is wrong, the board is wrong in the same way.»
+- [x] «Hayır; şema doğru mu, ayak izi gerçek parçaya uyuyor mu, ayrıca bakılır.¦No; whether the schematic is right and the footprint fits the real part must be checked separately.» => «Evet. En ucuz sınama: 1:1 ölçekte kâğıda bas, parçaları üstüne koy.¦Yes. The cheapest test: print it on paper at 1:1 and put the parts on it.»
+:::
+
+:::quiz «Alt yüzdeki GND bakırını, tek bir yolu geçirmek için ortadan ikiye kestin. Ne oldu?¦To pass one track you cut the GND copper on the bottom in two. What have you done?»
+- [ ] «Hiçbir şey, bakır hâlâ yerinde.¦Nothing, the copper is still there.» => «Bakır var ama akımın yolu kapandı.¦The copper is there, but the way of the current is blocked.»
+- [x] «Üstünden geçen sinyallerin dönüş akımı yarığın çevresinden dolanır; halka büyür.¦The return current of the signals above has to go round the slot; the loop grows.» => «Doğru. Büyük halka parazit yayar ve toplar.¦Right. A large loop sends and picks up interference.»
+- [ ] «Kart hafifledi.¦The board got lighter.» => «Ağırlık önemsiz; önemli olan dönüş yolu.¦The weight does not matter; the way back does.»
+:::
+
+## «Kısaca¦In short»
+- «Önce şema, sonra yerleşim, en son yollar.¦First the schematic, then the placement, the tracks last.»
+- «Çok akım geniş yol ister.¦A lot of current needs a wide track.»
+- «Komşular yan yana: kondansatör çipin dibinde.¦Neighbours side by side: the capacitor right at the chip.»
+- «Bir yüz GND olsun, ortasından kesme.¦Let one side be GND, and do not cut it in the middle.»
+- «Göndermeden önce kâğıda bas ve parçaları üstüne koy.¦Before you send it, print it on paper and lay the parts on it.»
+
+:::deep «Akım taşıma: ısınma, gerilim kaybı, via¦Carrying current: heating, voltage drop, vias»
+«IPC-2221'in eğrilerine uydurulan yaygın formülde I akım (A), ΔT ısınma (°C), A bakırın kesiti (mil²), k dış katmanda 0,048, iç katmanda 0,024'tür:¦In the common formula fitted to the curves of IPC-2221, I is the current (A), ΔT the rise (°C), A the cross-section of the copper (mil²) and k = 0.048 for outer, 0.024 for inner layers:»
+
+:::math
+I = k × ΔT^«0,44¦0.44» × A^«0,725¦0.725»     ⇒     A = (I / (k × ΔT^«0,44¦0.44»))^(1/«0,725¦0.725»)
+1 A, 10 °C, «dış¦outer» :  A = «16,3¦16.3» mil²  →  w = «16,3¦16.3» / «1,378¦1.378» = «11,8¦11.8» mil = «0,30¦0.30» mm   (1 oz = 35 µm)
+:::
+
+| «Akım¦Current» | «Genişlik (dış, 10 °C)¦Width (outer, 10 °C)» | «50 mm'de direnç¦Resistance of 50 mm» | «Kayıp¦Drop» |
+|---|
+| «0,5¦0.5» A | «0,12¦0.12» mm | 213 mΩ | 106 mV |
+| 1 A | «0,30¦0.30» mm | 82 mΩ | 82 mV |
+| 2 A | «0,78¦0.78» mm | 31 mΩ | 63 mV |
+| 5 A | «2,8¦2.8» mm | 9 mΩ | 44 mV |
+
+- «**Isı değil, gerilim kaybı sınırlayabilir.** 0,5 A'lik 3,3 V hattında 106 mV gidiş ve bir o kadar dönüş, izin verilen %5'i (165 mV) aşar. Beslemeyi hesabın gösterdiğinden geniş çek; bakır bedavadır.¦**The voltage drop may be the limit, not the heat.** On a 3.3 V line with 0.5 A, 106 mV on the way out and as much on the way back exceed an allowed 5 % (165 mV). Make supply tracks wider than the formula says; copper is free.»
+- «**Formülün sınırı:** eğriler 10–100 °C ısınma, 0,5–3 oz bakır, en çok 35 A ve yaklaşık 10 mm (0,4 inç) genişlik içindir; dışına çıkarsan formül yalnız uzatır. Yolu tek başına havada varsayar. Yanında sıcak parça ya da altında geniş bakır varsa sonuç değişir. Bu bir başlangıç değeridir; güçlü kartta ısıl ölçüm yapılır. İç katmanın yarıya inen k'si ölçüm değil, eski bir varsayımdır (“içeride hava yok, daha çok ısınır”). IPC-2152'nin ölçümlerinde aynı akımı taşıyan aynı boydaki iç yol daha serin çıktı: taşıyıcı ısıyı havadan iyi uzaklaştırır. Formül içeride bu yüzden güvenli taraftadır.¦**Limits of the formula:** the curves cover a rise of 10–100 °C, copper of 0.5–3 oz, at most 35 A and a width of about 10 mm (0.4 inch); beyond that the formula only extrapolates. It assumes a track alone in air. A hot part beside it or wide copper below changes the result. It is a starting value; power boards are measured with a thermal camera. The halved k of inner layers is not a measurement but an old assumption (“no air inside, so it gets hotter”). In the measurements of IPC-2152 an inner track of the same size and current stayed cooler: the core carries heat away better than air does. So inside the board the formula errs on the safe side.»
+- «**Via:** 0,3 mm delik, 25 µm kaplama ile kesit π × 0,325 × 0,025 = 0,026 mm²; bu, dış katmanda 0,73 mm genişliğinde bir yolun kesitidir. Güç geçerken birden çok via yan yana konur; yalnız ısı için değil, biri kötü kaplanırsa kart ölmesin diye de.¦**Via:** a hole of 0.3 mm with 25 µm of plating has a cross-section of π × 0.325 × 0.025 = 0.026 mm², the same as a track 0.73 mm wide. For power use several vias side by side: not only for heat but so that one badly plated hole does not kill the board.»
+:::end
+
+:::deep «Dönüş yolu, katmanlar ve yerleşim sırası¦Return path, layers and the order of placement»
+:::svg
+<svg viewBox="0 0 760 250"><g font-size="14" font-weight="600" fill="var(--ink)" text-anchor="middle"><text x="190" y="22">«Kesit: iki katlı kart¦Cross-section: two-layer board»</text><text x="580" y="22">«Üstten: dönüş akımı¦From above: return current»</text></g><rect x="30" y="56" width="320" height="10" fill="var(--good)" opacity="0.7"/><rect x="60" y="66" width="90" height="12" fill="var(--accent)"/><rect x="230" y="66" width="90" height="12" fill="var(--accent)"/><rect x="30" y="78" width="320" height="60" fill="var(--side)" stroke="var(--line)"/><rect x="30" y="138" width="320" height="12" fill="var(--accent)"/><rect x="30" y="150" width="320" height="10" fill="var(--good)" opacity="0.7"/><rect x="262" y="66" width="8" height="84" fill="var(--accent)"/><rect x="284" y="66" width="8" height="84" fill="var(--accent)"/><g font-size="13" fill="var(--dim)"><text x="105" y="48" text-anchor="middle">«yol¦track»</text><text x="277" y="48" text-anchor="middle">via</text><text x="140" y="113" text-anchor="middle">«taşıyıcı, 1,5 mm¦core, 1.5 mm»</text><text x="190" y="180" text-anchor="middle">«alt yüz: GND bakırı¦bottom: GND copper»</text><text x="190" y="204" text-anchor="middle">«yeşil: lehim maskesi¦green: solder mask»</text></g><rect x="430" y="40" width="300" height="80" rx="6" fill="var(--on)" stroke="var(--line)"/><rect x="430" y="146" width="300" height="80" rx="6" fill="var(--on)" stroke="var(--line)"/><rect x="574" y="146" width="12" height="56" fill="var(--bg)" stroke="var(--bad)"/><path d="M450 70H710" stroke="var(--accent)" stroke-width="4" fill="none"/><path d="M710 82H454M461 76l-8 6 8 6" stroke="var(--good)" stroke-width="2.5" stroke-dasharray="7 4" fill="none"/><path d="M450 170H710" stroke="var(--accent)" stroke-width="4" fill="none"/><path d="M710 182H598V214H562V182H454M461 176l-8 6 8 6" stroke="var(--bad)" stroke-width="2.5" stroke-dasharray="7 4" fill="none"/><g font-size="13" text-anchor="middle"><text x="580" y="108" fill="var(--good)">«düzlem tam: yolun hemen altından¦whole plane: right below the track»</text><text x="580" y="243" fill="var(--bad)">«düzlem yarık: çevresinden dolanır¦slot in the plane: it goes round»</text></g></svg>
+:::
+
+- «**Sıra:** 1) dış uçlar ve vida delikleri, 2) çip, 3) çipin dibine ayırma kondansatörleri ve kristal, 4) güç katı kendi köşesine, 5) analog giriş gürültüden uzağa, 6) kalanlar. Yerleşim iyi olunca yollar kendiliğinden kısalır.¦**Order:** 1) connectors and screw holes, 2) the chip, 3) decoupling capacitors and crystal right next to it, 4) the power stage in its own corner, 5) analog inputs away from the noise, 6) the rest. After a good placement the tracks are short by themselves.»
+- «**Kondansatörün yolu:** besleme önce kondansatöre, sonra bacağa uğrasın. Kondansatör 5 cm ötedeyse düzlemde büyük bir akım halkası oluşur ve bütün kart anten olur.¦**The way through the capacitor:** the supply reaches the capacitor first and then the pin. With the capacitor 5 cm away, a large current loop runs through the planes and the whole board becomes an antenna.»
+- «**Kristalin altından ve yanından sinyal geçirme;** iki kondansatörü kristale simetrik ve kısa bağla.¦**No signals under or beside the crystal;** connect its two capacitors symmetrically and short.»
+- «**Güç halkası küçük olsun:** pompa akımı kaynak → pompa → MOSFET → GND → kaynak yolunda döner. Bu halkayı kapalı bir köşede tut; algılayıcının GND'sini o yolun **başına**, kaynağın yanına bağla.¦**Keep the power loop small:** pump current runs supply → pump → MOSFET → GND → supply. Keep this loop in one corner and connect the GND of the sensor at the **start** of it, next to the supply.»
+- «**Dört kat ne zaman?** Hızlı sinyal, çok bacaklı çip ya da telsiz varsa. İç katların GND ve besleme olması hem çizimi kolaylaştırır hem paraziti azaltır.¦**When four layers?** With fast signals, chips with many pins or a radio. Inner layers for GND and supply make routing easier and lower the interference.»
+:::end
+
+:::deep «Denetim ve üretim dosyaları¦Checks and files for production»
+«Üreticinin yapabildiği en küçük ölçüler, **çizmeye başlamadan** programa girilir. Bir üreticinin iki katlı kart için yayımladığı sınırlar örnek olarak:¦The smallest dimensions the manufacturer can make go into the program **before you start drawing**. As an example, the limits one manufacturer publishes for two-layer boards:»
+
+| «Ölçü¦Dimension» | «Sınır¦Limit» | «Senin kartında öneri¦Advice for your board» |
+|---|
+| «yol ve aralık¦track and gap» | «0,15¦0.15» mm (6 mil) | «0,2 mm ve üstü¦0.2 mm or more» |
+| «en küçük delik¦smallest drill» | «0,25¦0.25» mm (10 mil) | «0,3¦0.3» mm |
+| «delik çevresindeki bakır¦copper ring around a hole» | «0,13¦0.13» mm (5 mil) | «0,2¦0.2» mm |
+| «bakır kalınlığı, taşıyıcı¦copper, core» | «35 µm, 1,5 mm¦35 µm, 1.5 mm» | – |
+
+«**Gönderilenler:** her katman için bir Gerber dosyası (bakır, lehim maskesi, yazı, kart sınırı), delik dosyası, parça listesi ve dizdireceksen parça yerleri. Gerber bir **resim** biçimidir: üretici şemanı bilmez, yalnız çizdiğini üretir. Bu yüzden dosyaları göndermeden önce ayrı bir görüntüleyicide aç.¦**What you send:** one Gerber file for each layer (copper, solder mask, print, outline), the drill file, the parts list, and the positions of the parts if they do the assembly. Gerber is an **image** format: the manufacturer does not know your schematic and makes only what you drew. So open the files in a separate viewer before you send them.»
+
+- «**Şemada:** her çipin her VCC'sinde 100 nF, RESET direnci, açılışta kapalı kalması gereken çıkışlara direnç, boşta giriş yok, ERC temiz.¦**Schematic:** 100 nF at each VCC of each chip, a RESET resistor, resistors on outputs that must stay off during the start, no open inputs, ERC clean.»
+- «**Ayak izinde:** 1 numaralı bacak, ölçü birimi (mil / mm) ve bacakların **üstten** görünüşü veri sayfasıyla karşılaştırıldı.¦**Footprint:** pin 1, units (mil / mm) and the pin order seen **from above** compared with the data sheet.»
+- «**Kartta:** ölçüm noktaları, programlama ucu, sürüm numarası ve tarih yazılı, vida deliklerinin çevresi boş.¦**Board:** test points, programming connector, version number and date printed on it, free space around the screw holes.»
+- «**İlk siparişte az adet.** İlk sürümde hata çıkması olağandır; ölçüm noktaları ve kesilebilir yollar onu masada onarmanı sağlar. İlk açılışın sırası [karttan ürüne](lesson:11-07-product) dersindedir.¦**Order few at first.** A mistake in the first version is normal; test points and tracks you can cut let you repair it on the bench. The order of the first start is in [from board to product](lesson:11-07-product).»
+:::end
+
+:::deep «Baştan sona bir örnek: sera kartı¦An example from start to end: the greenhouse board»
+«Kartta 12 V giriş, 1,5 A çeken bir pompa, 5 V'ta 150 mA çeken bir çip bölümü ve bir analog nem algılayıcısı var. Çizmeden önce **akım listesi** yapılır:¦The board has a 12 V input, a pump that draws 1.5 A, a chip section that takes 150 mA at 5 V and an analog moisture sensor. Before drawing, make a **list of currents**:»
+
+| «Yol¦Track» | «Akım¦Current» | «Isı için gereken¦Needed for heat» | «Çizilen¦Drawn» |
+|---|
+| «12 V giriş → pompa → MOSFET → GND¦12 V input → pump → MOSFET → GND» | «1,5¦1.5» A | «0,53¦0.53» mm | 2 mm |
+| «5 V¦5 V» | «0,15¦0.15» A | «0,02¦0.02» mm | «0,5¦0.5» mm |
+| «sinyaller¦signals» | «birkaç mA¦a few mA» | – | «0,2¦0.2» mm |
+
+«Pompa yolu neden 0,53 değil 2 mm? Çünkü asıl sorun ısı değil, **ortak yoldur**. Algılayıcının GND'si pompanın dönüş yolunu 40 mm boyunca paylaşsın:¦Why 2 mm for the pump and not 0.53? Because the real problem is not heat but a **shared way**. Suppose the GND of the sensor shares the return track of the pump for 40 mm:»
+
+:::math
+«1 mm genişlik¦1 mm wide»:  R = «0,0000172¦0.0000172» × 40 / (1 × «0,035¦0.035») = «19,7¦19.7» mΩ   →   «1,5¦1.5» A × «19,7¦19.7» mΩ = «29,5¦29.5» mV
+ADC, 10 bit:  5 V / 1024 = «4,9¦4.9» mV   →   «29,5¦29.5» / «4,9¦4.9» = 6 «basamak hata¦steps of error»
+«aynı akım düzlemde, 2 kare boyunca¦same current in a plane, over 2 squares»:  2 × «0,49¦0.49» mΩ × «1,5¦1.5» A = «1,5¦1.5» mV
+:::
+
+«Pompa her çalıştığında nem altı basamak kayar ve bunu hiçbir yazılım süzgeci düzeltmez. Çözüm yerleşimdedir: güç bir köşede kendi içinde döner, algılayıcı karşı kenarda, GND'leri kaynağın yanında birleşir:¦Every time the pump runs, the moisture shifts by six steps, and no software filter repairs that. The cure is in the placement: power runs in a circle of its own in one corner, the sensor is at the opposite edge, and their GNDs meet next to the supply:»
+
+:::svg
+<svg viewBox="0 0 760 262"><rect x="110" y="14" width="540" height="214" rx="10" fill="var(--side)" stroke="var(--line)" stroke-width="2"/><rect x="122" y="26" width="150" height="190" rx="8" fill="none" stroke="var(--bad)" stroke-width="2" stroke-dasharray="6 4"/><g fill="var(--on)" stroke="var(--accent)" stroke-width="1.5"><rect x="134" y="40" width="96" height="36" rx="5"/><rect x="134" y="102" width="96" height="36" rx="5"/><rect x="134" y="166" width="96" height="36" rx="5"/><rect x="300" y="40" width="110" height="36" rx="5"/></g><rect x="350" y="112" width="120" height="70" rx="6" fill="var(--on)" stroke="var(--good)" stroke-width="2"/><g fill="var(--live)"><rect x="326" y="118" width="14" height="20" rx="2"/><rect x="326" y="156" width="14" height="20" rx="2"/></g><rect x="486" y="132" width="62" height="28" rx="5" fill="var(--on)" stroke="var(--accent)" stroke-width="1.5"/><rect x="544" y="40" width="94" height="36" rx="5" fill="var(--on)" stroke="var(--accent)" stroke-width="1.5"/><rect x="544" y="182" width="94" height="36" rx="5" fill="var(--on)" stroke="var(--good)" stroke-width="1.5"/><path d="M246 58H256V184H242M249 178l-7 6 7 6" stroke="var(--bad)" stroke-width="2.5" fill="none"/><g font-size="14" fill="var(--ink)" text-anchor="middle"><text x="182" y="63">12 V</text><text x="182" y="125">MOSFET</text><text x="182" y="189">«pompa ucu¦pump»</text><text x="355" y="63">«5 V düzenleyici¦5 V regulator»</text><text x="410" y="152">«çip¦chip»</text><text x="517" y="151">«kristal¦crystal»</text><text x="591" y="63">USB</text><text x="591" y="205">«nem¦sensor»</text></g><g font-size="13" fill="var(--dim)"><text x="104" y="122" text-anchor="end">«güç köşesi¦power corner»</text><text x="333" y="202" text-anchor="middle">100 nF</text><text x="660" y="205">«sessiz kenar¦quiet edge»</text><text x="380" y="252" text-anchor="middle">«Alt yüz bütünüyle GND: her parça en yakın via ile iner.¦The bottom is all GND: every part goes down through the nearest via.»</text></g></svg>
+:::
+
+- «**5 V'u nasıl yaparsın?** Doğrusal düzenleyici (12 − 5) × 0,15 = 1,05 W ısı üretir; küçük kılıf bunu zor atar. Anahtarlamalı bir modül burada doğru seçimdir: [besleme bacakları](lesson:03-12-supply-pins).¦**How do you make the 5 V?** A linear regulator turns (12 − 5) × 0.15 = 1.05 W into heat, which a small package hardly gets rid of. A switching module is the right choice here: [supply pins](lesson:03-12-supply-pins).»
+- «**Çip mi, modül mü?** İlk kartta hazır modülü (Nano boyunda bir kart ya da telsizli modül) kendi **taşıyıcı** kartına oturt: USB, kristal ve anten çözülmüş gelir; sen uçları, güç katını ve algılayıcıyı çizersin. Modülün veri sayfasında üç şeye bak: besleme girişinin en az ve en çok gerilimi, pinlerin gerilimi (3,3 ya da 5 V), antenin altında ve yanında istenen boş alan.¦**Chip or module?** For the first board put a ready module (a board of Nano size or a radio module) on a **carrier** board of your own: USB, crystal and antenna come solved, and you draw connectors, power stage and sensor. Look up three things in the data sheet of the module: the lowest and highest supply voltage, the voltage of the pins (3.3 or 5 V), and the free space wanted below and beside the antenna.»
+- «**Via sayısı:** 0,3 mm'lik tek via, 0,73 mm'lik yola denktir ve formülle yaklaşık 1,9 A taşır; pompa yolu alt yüze inecekse yine de üç via koy.¦**Number of vias:** a single 0.3 mm via equals a track of 0.73 mm and carries about 1.9 A by the formula; if the pump track goes to the bottom, still use three.»
+:::end
+
+:::deep «Hızlı yollar, alıştırmalar ve yanıtları¦Fast tracks, exercises and answers»
+«Sinyal yolda ışığın yaklaşık yarısı hızıyla gider: milimetrede 6 ps. Yolun ucunda yansıyıp döner. Gidip gelmesi kenarın yükselme süresinden kısaysa yansıma kenarın içinde kaybolur; uzunsa hat “çınlar”. Sınır buradan çıkar:¦A signal travels along a track at about half the speed of light: 6 ps per millimetre. At the end it is reflected and comes back. If there and back takes less than the rise time, the reflection is lost inside the edge; if it takes longer, the line “rings”. This gives the limit:»
+
+:::math
+L_«sınır¦limit» = t_r / (2 × t_pd)        t_r = 1 ns:  1000 / (2 × 6) ≈ 83 mm        t_r = 5 ns:  ≈ 420 mm
+:::
+
+«Daha uzun yolda, yolun **empedansı** (dalganın gördüğü direnç) kaynağa ya da yüke uydurulur. Program onu Hammerstad'ın yaygın formülüyle hesaplar: **A0** genişlik, **D2** basılıyken GND 0,2 mm altta (dört katlı kart), değilken 1,5 mm:¦On a longer track, its **impedance** (the resistance a wave sees) is matched to the source or the load. The program calculates it with the common formula of Hammerstad: **A0** is the width; while **D2** is held GND is 0.2 mm below (a four-layer board), otherwise 1.5 mm:»
+
+:::run A0 D2
+const float ER = 4.5;                       // «FR4 tasiyicinin yalitkan sabiti (varsayim)¦dielectric constant of the FR4 core (assumed)»
+
+void setup() {
+  Serial.begin(9600);
+  pinMode(2, INPUT_PULLUP);
+}
+
+void loop() {
+  float w = 0.15 + analogRead(A0) * 3.85 / 1023;
+  float h = digitalRead(2) == LOW ? 0.2 : 1.5;
+  float u = w / h;
+  float q = 1 / sqrt(1 + 12 / u) + (u < 1 ? 0.04 * (1 - u) * (1 - u) : 0);
+  float e = (ER + 1) / 2 + (ER - 1) / 2 * q;               // «hava ile tasiyicinin ortalamasi¦average of air and core»
+  float z = u <= 1 ? 60 / sqrt(e) * log(8 / u + u / 4)
+                   : 376.7 / sqrt(e) / (u + 1.393 + 0.667 * log(u + 1.444));
+  float ps = sqrt(e) / 0.2998;                              // «milimetrede gecikme¦delay per millimetre»
+
+  Serial.print(w, 2);
+  Serial.print(F(" mm, GND "));
+  Serial.print(h, 1);
+  Serial.print(F(" mm: "));
+  Serial.print(z, 0);
+  Serial.print(F(" ohm, "));
+  Serial.print(ps, 1);
+  Serial.println(F(" ps/mm"));
+  delay(700);
+}
+:::
+
+«50 Ω için iki katlı 1,5 mm'lik kartta 2,8 mm genişlik gerekir; dört katlıda 0,38 mm yeter. Telsizli ve hızlı kartların dört katlı olmasının bir nedeni budur. Formül bakırı sonsuz ince sayar; bir ders kitabındaki daha ayrıntılı formülden programın aralığında binde 4'ten az sapar. Bir üreticinin notundaki örnek (0,5 mm yol, 1,5 mm yükseklik, yalıtkan sabiti 4,6, 35 µm kalın bakır) 105 Ω'dur; formül 108 verir. Yol daraldıkça kalınlığın payı büyür; üretimde son sözü bu yüzden kart üreticisinin hesabı söyler.¦On a two-layer board of 1.5 mm, 50 Ω need a width of 2.8 mm; with four layers 0.38 mm are enough. That is one reason why boards with a radio or fast signals have four. The formula takes the copper as infinitely thin; over the range of the program it differs by less than 0.4 % from the more detailed one in a textbook. The example in the note of a maker (0.5 mm track, 1.5 mm height, dielectric constant 4.6, copper 35 µm thick) has 105 Ω; the formula gives 108. The narrower the track, the more its thickness counts, so in production the calculation of the board manufacturer has the last word.»
+
+«**Orta.** Bir motor yolu 3 A taşıyacak ve en çok 20 °C ısınabilir. Dış katmanda kaç mm gerekir? 10 °C istenirse?¦**Middle.** A motor track carries 3 A and may get 20 °C warmer. How many mm on an outer layer? And for 10 °C?»
+
+:::math
+20 °C:  A = (3 / («0,048¦0.048» × 20^«0,44¦0.44»))^(1/«0,725¦0.725») = «48,7¦48.7» mil²  →  «0,90¦0.90» mm        10 °C:  «74,2¦74.2» mil²  →  «1,37¦1.37» mm
+:::
+
+«**Yanıt.** 0,9 mm ya da 1,4 mm. İkisi de asgari değerdir; yer varsa 2–3 mm çiz ya da bakır alan kullan: yarı direnç, yarı kayıp demektir.¦**Answer.** 0.9 mm or 1.4 mm. Both are minimum values; if there is room draw 2–3 mm or use a copper area: half the resistance is half the loss.»
+
+«**Zor.** 10 MHz'lik SPI, 300 mm'lik bir yolla (ya da kabloyla) bir ekrana gidiyor; çipin kenarı 2 ns. Hat uzun mu? Yolun empedansı 105 Ω, çıkışın iç direnci 25 Ω (varsayım) ise ne eklersin?¦**Hard.** SPI at 10 MHz runs 300 mm along a track (or cable) to a display; the edge of the chip takes 2 ns. Is the line long? With an impedance of 105 Ω and an output resistance of 25 Ω (assumed), what do you add?»
+
+:::math
+L_«sınır¦limit» = 2000 ps / (2 × «5,9¦5.9» ps/mm) = 169 mm  <  300 mm        R_«seri¦series» = 105 − 25 = 80 Ω  →  82 Ω
+:::
+
+«**Yanıt.** Evet, uzun; saatin 10 MHz olması değil, kenarın 2 ns olması belirler. 82 Ω'luk direnç **kaynağın dibine** konur: dalga yarı yükseklikte yola çıkar, uçta yansıyarak tamamlanır ve dönüşte direnç onu yutar. Öteki yol kenarı yavaşlatmaktır: 2 × 300 × 5,9 = 3,5 ns'den yavaş bir kenarla hat “kısa” olur ([parazit](lesson:12-09-emc) dersindeki hesap da aynı yönü gösterir). Direnci hattın ucuna, ekranın yanına koyarsan bu yöntem çalışmaz.¦**Answer.** Yes, it is long; what decides is the edge of 2 ns, not the clock of 10 MHz. The 82 Ω go **right at the source**: the wave starts at half height, is completed by the reflection at the end, and the resistor swallows it when it returns. The other way is a slower edge: with more than 2 × 300 × 5.9 = 3.5 ns the line becomes “short” (the calculation in the lesson on [interference](lesson:12-09-emc) points the same way). If you put the resistor at the far end, beside the display, this method does not work.»
+:::end
+
+:::sources
+- Advanced Circuits, *PCB Trace Width Calculator* («IPC-2221 katsayıları ve geçerlilik sınırları¦constants of IPC-2221 and their limits») <https://www.4pcb.com/trace-width-calculator.html>
+- D. Brooks, J. Adam, *Internal Trace Temperatures—More Complicated Than You Think*, iConnect007, 2018 («IPC-2152 ve iç yollar¦IPC-2152 and inner tracks») <https://iconnect007.com/article/114225/brooks-bits-internal-trace-temperaturesmore-complicated-than-you-think/114228/pcb>
+- Microchip (Atmel), *AVR040: EMC Design Considerations*, Atmel-1619E, «bölüm 4.6–4.9¦sections 4.6–4.9» <https://ww1.microchip.com/downloads/en/AppNotes/Atmel-1619-EMC-Design-Considerations_ApplicationNote_AVR040.pdf>
+- Microchip, *AN2519 AVR Microcontroller Hardware Design Considerations*, DS00002519B, «bölüm 2 ve 5¦chapters 2 and 5» <https://ww1.microchip.com/downloads/en/Appnotes/AN2519-AVR-Microcontroller-Hardware-Design-Considerations-00002519B.pdf>
+- Texas Instruments, *Best Practices for Board Layout of Motor Drivers*, SLVA959B, «bölüm 6¦chapter 6» <https://www.ti.com/lit/an/slva959b/slva959b.pdf>
+- Texas Instruments, *High-Speed Layout Guidelines*, SCAA082A, «bölüm 1.3 (hız, empedans, yansıma)¦section 1.3 (speed, impedance, reflections)» <https://www.ti.com/lit/an/scaa082a/scaa082a.pdf>
+- M. Steer, *Microwave and RF Design II: Transmission Lines*, LibreTexts, «bölüm 3.5.3 (etkin yalıtkan sabiti ve empedans)¦section 3.5.3 (effective permittivity and characteristic impedance)» <https://eng.libretexts.org/Bookshelves/Electrical_Engineering/Electronics/Microwave_and_RF_Design_II_-_Transmission_Lines_(Steer)/03%3A_Planar_Transmission_Lines/3.05%3A_Microstrip_Transmission_Lines>
+- Wikipedia, *Microstrip*, «“Characteristic impedance” (Hammerstad'ın programda kullanılan kısa formülü)¦“Characteristic impedance” (the short formula of Hammerstad used in the program)» <https://en.wikipedia.org/wiki/Microstrip>
+- KiCad, *Getting Started in KiCad* 9.0, «“Fabrication Outputs”¦“Fabrication Outputs”» <https://docs.kicad.org/9.0/en/getting_started_in_kicad/getting_started_in_kicad.html>
+- OSH Park, *2 Layer Services*, «“Drill Specifications” ve yol sınırları¦“Drill Specifications” and trace limits» <https://docs.oshpark.com/services/two-layer/>
+- Ucamco, *Gerber Layer Format Specification*, 2024.05 <https://www.ucamco.com/files/downloads/file_en/456/gerber-layer-format-specification-revision-2024-05_en.pdf>
+:::

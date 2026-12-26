@@ -1,0 +1,353 @@
+track: connected
+title: «Uzaktan güncelleme: çatıdaki kartı evden yenilemek¦Remote update: renewing a board on the roof from your desk»
+goal: «Bir güncellemenin yarıda kesilse bile kartı bozmadan nasıl yapıldığını anlatabilir, imzalı ve geri dönüşlü güncelleme kurabilirsin.¦You can explain how an update works without breaking the board even if it is cut off, and set up a signed update that can roll back.»
+minutes: 17
+words: OTA = «Havadan (kablosuz) güncelleme¦Over the air: an update without a cable»; «Bölme (slot)¦Slot» = «Flash'ta bir programın durduğu raf¦The shelf in Flash where one program lives»; «İmza¦Signature» = «Programı gerçekten senin yaptığını kanıtlayan sayı¦A number that proves the program was really made by you»; «Bekçi (watchdog)¦Watchdog» = «Program donarsa kartı yeniden başlatan sayaç¦A timer that restarts the board when the program freezes»; «Geri dönüş¦Rollback» = «Yeni sürüm bozuksa eskisine geçmek¦Going back to the old version if the new one is broken»
+---
+«Sınıfta tahtadaki yazıyı değiştireceksin. Önce eskisini silip sonra yenisini yazarsan ve tam o anda zil çalarsa, tahta **boş kalır**. Akıllı yol başkadır: yeni yazıyı **ikinci tahtaya** yazarsın, okur kontrol edersin, sonra sınıfı o tahtaya çevirirsin. Yanlış çıkarsa eskisi hâlâ duruyordur.¦You want to change the text on the blackboard. If you wipe the old one first and the bell rings right then, the board **stays empty**. There is a smarter way: write the new text on a **second board**, read it and check it, then turn the class towards it. If it is wrong, the old one is still there.»
+
+:::svg
+<svg viewBox="0 0 760 195"><text x="134" y="24" text-anchor="middle" fill="var(--ink)" font-size="14" font-weight="600">«1. Yeniyi boş rafa indir¦1. Download to the free shelf»</text><rect x="64" y="44" width="170" height="50" rx="6" fill="var(--on)" stroke="var(--good)" stroke-width="2.5"/><text x="149" y="75" text-anchor="middle" fill="var(--ink)" font-size="15" font-weight="600">v1</text><text x="56" y="75" text-anchor="end" fill="var(--dim)" font-size="14">A</text><rect x="64" y="106" width="170" height="50" rx="6" fill="var(--side)" stroke="var(--line)" stroke-width="1.5"/><text x="149" y="137" text-anchor="middle" fill="var(--ink)" font-size="15">«v2 iniyor…¦v2 arriving…»</text><text x="56" y="137" text-anchor="end" fill="var(--dim)" font-size="14">B</text><path d="M260 69 244 69" stroke="var(--good)" stroke-width="4" fill="none" stroke-linejoin="round"/><path d="M238 69L247 64.5L247 73.5Z" fill="var(--good)"/><text x="379" y="24" text-anchor="middle" fill="var(--ink)" font-size="14" font-weight="600">«2. İmza doğruysa işareti çevir¦2. Signature right: turn the pointer»</text><rect x="309" y="44" width="170" height="50" rx="6" fill="var(--side)" stroke="var(--line)" stroke-width="1.5"/><text x="394" y="75" text-anchor="middle" fill="var(--ink)" font-size="15">v1</text><text x="301" y="75" text-anchor="end" fill="var(--dim)" font-size="14">A</text><rect x="309" y="106" width="170" height="50" rx="6" fill="var(--on)" stroke="var(--good)" stroke-width="2.5"/><text x="394" y="137" text-anchor="middle" fill="var(--ink)" font-size="15" font-weight="600">v2</text><text x="301" y="137" text-anchor="end" fill="var(--dim)" font-size="14">B</text><path d="M505 131 489 131" stroke="var(--good)" stroke-width="4" fill="none" stroke-linejoin="round"/><path d="M483 131L492 126.5L492 135.5Z" fill="var(--good)"/><text x="624" y="24" text-anchor="middle" fill="var(--ink)" font-size="14" font-weight="600">«3. Çalışmazsa geri dön¦3. If it fails, go back»</text><rect x="554" y="44" width="170" height="50" rx="6" fill="var(--on)" stroke="var(--good)" stroke-width="2.5"/><text x="639" y="75" text-anchor="middle" fill="var(--ink)" font-size="15" font-weight="600">v1</text><text x="546" y="75" text-anchor="end" fill="var(--dim)" font-size="14">A</text><rect x="554" y="106" width="170" height="50" rx="6" fill="var(--side)" stroke="var(--line)" stroke-width="1.5"/><text x="639" y="137" text-anchor="middle" fill="var(--bad)" font-size="15">«v2 ✕¦v2 ✕»</text><text x="546" y="137" text-anchor="end" fill="var(--dim)" font-size="14">B</text><path d="M750 69 734 69" stroke="var(--good)" stroke-width="4" fill="none" stroke-linejoin="round"/><path d="M728 69L737 64.5L737 73.5Z" fill="var(--good)"/><text x="380" y="188" text-anchor="middle" fill="var(--dim)" font-size="13">«yeşil ok: açılışta hangi raftaki program çalışacak?¦green arrow: from which shelf does the board start?»</text></svg>
+:::
+
+«Kartlar çatıya, tarlaya, asansöre takılır; hepsine kabloyla gidemezsin. Üç kural, uzaktan güncellemeyi güvenli yapar: **çalışan programın üstüne yazma**, **imzası olmayanı çalıştırma**, **çalıştığını kanıtlamayanı geri al**.¦Boards end up on roofs, in fields and in lifts; you cannot go to all of them with a cable. Three rules make remote updates safe: **never write over the running program**, **never run anything without the right signature**, **take back what has not proved that it works**.»
+
+## «Dene: dört güncelleme, dört kader¦Try it: four updates, four fates»
+«Program sırayla dört yeni sürüm “indirir”: iyi, sahte imzalı, açılışta donan ve yine iyi. İndirme sürerken ya da ilk açılışta **D2**'ye bas: elektriği kesmiş olursun. Hangi raf çalışmaya devam ediyor?¦The program “downloads” four new versions in turn: a good one, one with a false signature, one that freezes at its start, and a good one again. Press **D2** during a download or a first start: that cuts the power. Which shelf goes on running?»
+
+:::run D2
+enum «Tur¦Kind» { «IYI¦GOOD», «SAHTE¦FAKE», «DONAN¦FREEZES» };
+struct «Raf¦Slot» { int «surum¦version»; bool «gecerli¦valid»; «Tur¦Kind» «tur¦kind»; };
+«Raf¦Slot» «raf¦slot»[2] = { {1, true, «IYI¦GOOD»}, {0, false, «IYI¦GOOD»} };
+byte «isaret¦pointer» = 0;                       // «açılışta hangi raf? (kalıcı bellekte durur)¦which shelf at start? (kept in lasting memory)»
+bool «deneme¦onTrial» = false;                   // «yeni sürüm henüz “çalışıyorum” demedi¦the new version has not yet said “I work”»
+int «siradaki¦next» = 2;
+
+void «yaz¦show»(const char *s) {
+  Serial.print("[A: v"); Serial.print(«raf¦slot»[0].«surum¦version»); Serial.print(«isaret¦pointer» == 0 ? " <=] " : "   ] ");
+  Serial.print("[B: v"); Serial.print(«raf¦slot»[1].«surum¦version»); Serial.print(«isaret¦pointer» == 1 ? " <=]  " : "   ]  ");
+  Serial.println(s);
+}
+
+bool «kesildi¦powerCut»() {                       // «D2: elektriği kes¦D2: cut the power»
+  if (digitalRead(2) == HIGH) return false;
+  «yaz¦show»("«!! ELEKTRIK GITTI¦!! POWER LOST»");
+  return true;
+}
+
+void «aciliyor¦boot»() {
+  if («deneme¦onTrial») {                        // «önceki açılışta onay gelmemiş: geri dön¦no confirmation after the last start: go back»
+    «deneme¦onTrial» = false;
+    «raf¦slot»[«isaret¦pointer»].«gecerli¦valid» = false;
+    «isaret¦pointer» = 1 - «isaret¦pointer»;
+    «yaz¦show»("«geri donus: eski surum calisiyor¦rollback: the old version runs»");
+  } else «yaz¦show»("«acildi¦started»");
+}
+
+void «indir¦download»(«Tur¦Kind» «tur¦kind») {
+  byte «hedef¦target» = 1 - «isaret¦pointer»;             // «her zaman BOŞTAKİ rafa¦always to the FREE shelf»
+  «raf¦slot»[«hedef¦target»] = { «siradaki¦next», false, «tur¦kind» };
+  for (int y = 25; y <= 100; y += 25) {
+    delay(150);
+    if («kesildi¦powerCut»()) { «aciliyor¦boot»(); return; }
+    Serial.print("   v"); Serial.print(«siradaki¦next»); Serial.print(" «iniyor¦downloading» %"); Serial.println(y);
+  }
+  if («tur¦kind» == «SAHTE¦FAKE») { «yaz¦show»("«imza tutmadi, reddedildi¦signature wrong, rejected»"); return; }
+  «raf¦slot»[«hedef¦target»].«gecerli¦valid» = true;
+  «isaret¦pointer» = «hedef¦target»;                      // «tek küçük yazma: işareti çevir¦one small write: turn the pointer»
+  «deneme¦onTrial» = true;                       // «gerçekte işaretle aynı kayıttadır, birlikte yazılır¦in reality part of the same record, written together with the pointer»
+  «yaz¦show»("«imza dogru, yeniden basliyor (deneme)¦signature right, restarting (on trial)»");
+  delay(300);
+  if («raf¦slot»[«isaret¦pointer»].«tur¦kind» == «DONAN¦FREEZES») { «yaz¦show»("«... dondu, bekci sifirladi¦... frozen, watchdog reset»"); «aciliyor¦boot»(); return; }
+  if («kesildi¦powerCut»()) { «aciliyor¦boot»(); return; }
+  «deneme¦onTrial» = false;                      // «öz sınama geçti: kalıcı yap¦self-test passed: make it permanent»
+  «yaz¦show»("«kendini sinadi: calisiyorum!¦self-test done: I work!»");
+}
+
+void setup() { Serial.begin(9600); pinMode(2, INPUT_PULLUP); «aciliyor¦boot»(); }
+
+void loop() {
+  const «Tur¦Kind» plan[] = { «IYI¦GOOD», «SAHTE¦FAKE», «DONAN¦FREEZES», «IYI¦GOOD» };
+  «indir¦download»(plan[(«siradaki¦next» - 2) % 4]);
+  «siradaki¦next»++;
+  Serial.println();
+  delay(900);
+}
+:::
+
+:::task
+«Programı oku ve şunu yanıtla: elektrik, `isaret = hedef` satırından hemen önce kesilirse hangi sürüm açılır? Hemen sonra kesilirse?¦Read the program and answer: which version starts if the power fails right before the line `pointer = target`? And right after it?»
+:::
+
+## «Sık yapılan hatalar¦Common mistakes»
+| «Belirti¦What you see» | «Neden¦Reason» | «Çare¦Cure» |
+|---|
+| «Güncelleme başlar başlamaz reddediliyor¦The update is refused at once» | «Dosya, boştaki raftan büyük¦The file is larger than the free shelf» | «Programı küçült ya da daha büyük raflı bir düzen seç¦Make the program smaller or choose a layout with larger shelves» |
+| «İmza hiç tutmuyor¦The signature never matches» | «Sunucuya imzasız dosya kondu ya da başka anahtarla imzalandı¦The file on the server is unsigned or was signed with another key» | «Koymadan önce imzayı bilgisayarında açık anahtarla denetle¦Check the signature with the public key on your computer before uploading» |
+| «Kart hep eski sürüme dönüyor¦The board always goes back to the old version» | «Yeni sürüm “çalışıyorum” demiyor ya da öz sınaması kalıyor¦The new version never says “I work”, or its self-test fails» | «Sınamayı tek tek yazdır; hangisi kalıyor, bak¦Print each test and see which one fails» |
+| «Donan sürüm kalıcı oldu¦A version that freezes became permanent» | «Onay, sınamadan önce verildi¦It was confirmed before the test» | «Onayı en sona koy (derinine bölümündeki tuzak)¦Confirm last (see the trap in the in-depth part)» |
+| «Güncellemeden sonra ayarlar saçma¦After the update the settings are nonsense» | «Yeni sürüm eski ayarı yeni biçimde okuyor¦The new version reads old settings in its new format» | «Ayarların başına bir biçim numarası yaz¦Begin the settings with a format number» |
+
+:::quiz «İndirilen dosyanın özeti (SHA-256: dosyadan hesaplanan kısa parmak izi) sunucudaki özetle aynı. Güncelleme güvenli mi?¦The digest (SHA-256: a short fingerprint calculated from the file) of the downloaded file matches the one on the server. Is the update safe?»
+- [ ] «Evet, dosya bozulmamış.¦Yes, the file is intact.» => «Bozulmamış ama kimin? Sunucuyu ele geçiren, sahte dosyanın özetini de koyar.¦Intact, but whose? Whoever takes over the server also puts the digest of the false file there.»
+- [x] «Hayır; özet yalnız bozulmayı yakalar, kimin yaptığını kanıtlamaz.¦No; a digest only detects damage, it does not prove who made the file.» => «Doğru. Bunun için imza gerekir: gizli anahtar sunucuda bile durmaz.¦Right. That takes a signature: the private key is not even on the server.»
+- [ ] «Hayır, SHA-256 kırılmıştır.¦No, SHA-256 has been broken.» => «Kırılmadı; sorun yanlış soruyu yanıtlamasıdır.¦It has not; the problem is that it answers the wrong question.»
+:::
+
+:::quiz «Yeni sürümün öz sınamasında mutlaka ne bulunmalıdır?¦What must be part of the self-test of a new version?»
+- [ ] «LED'in yanması¦That the LED lights up» => «LED yanabilir ama ağ bozuksa karta bir daha güncelleme yollayamazsın.¦The LED may work, but if the network is broken you can never send an update again.»
+- [x] «Ağa ve güncelleme sunucusuna ulaşabilmesi¦That it reaches the network and the update server» => «Evet. Bir sonraki güncellemeyi alamayan sürüm, çalışıyor görünse de geri alınmalıdır.¦Yes. A version that cannot receive the next update must be taken back, even if it seems to work.»
+- [ ] «Bir saat boyunca hatasız çalışması¦That it runs for an hour without a fault» => «Bu sürede elektrik kesilirse iyi sürüm de geri alınır. Sınama kısa olmalıdır.¦If the power fails during that hour, a good version is rolled back too. The test should be short.»
+:::
+
+## «Kısaca¦In short»
+- «Yeni programı boş rafa yaz, çalışanın üstüne asla.¦Write the new program to the free shelf, never over the running one.»
+- «İmzası tutmayanı çalıştırma.¦Do not run what has no valid signature.»
+- «Geçiş tek küçük yazmadır; yarıda kalamaz.¦The switch is one small write; it cannot stop halfway.»
+- «Yeni sürüm kendini sınar; geçemezse eskisi geri gelir.¦The new version tests itself; if it fails, the old one comes back.»
+- «Önce birkaç cihaz, sonra hepsi.¦A few devices first, then all.»
+
+:::deep «İki bölmeli düzen ve atomik geçiş¦The two-slot layout and the atomic switch»
+:::svg
+<svg viewBox="0 0 760 190"><text x="24" y="26" text-anchor="start" fill="var(--ink)" font-size="15" font-weight="600">«4 MB Flash, varsayılan bölüm düzeni¦4 MB of Flash, default layout»</text><rect x="30" y="44" width="40" height="56" rx="3" fill="var(--side)" stroke="var(--dim)" stroke-width="1.5"/><rect x="70" y="44" width="40" height="56" rx="3" fill="var(--live)" stroke="var(--dim)" stroke-width="1.5"/><rect x="110" y="44" width="210" height="56" rx="3" fill="var(--on)" stroke="var(--accent)" stroke-width="1.5"/><text x="215" y="69" text-anchor="middle" fill="var(--ink)" font-size="14" font-weight="600">app0 (ota_0)</text><text x="215" y="88" text-anchor="middle" fill="var(--dim)" font-size="13">«1,25 MB¦1.25 MB»</text><rect x="320" y="44" width="210" height="56" rx="3" fill="var(--on)" stroke="var(--accent)" stroke-width="1.5"/><text x="425" y="69" text-anchor="middle" fill="var(--ink)" font-size="14" font-weight="600">app1 (ota_1)</text><text x="425" y="88" text-anchor="middle" fill="var(--dim)" font-size="13">«1,25 MB¦1.25 MB»</text><rect x="530" y="44" width="150" height="56" rx="3" fill="var(--side)" stroke="var(--dim)" stroke-width="1.5"/><text x="605" y="69" text-anchor="middle" fill="var(--ink)" font-size="14" font-weight="600">spiffs</text><text x="605" y="88" text-anchor="middle" fill="var(--dim)" font-size="13">«1,375 MB¦1.375 MB»</text><rect x="680" y="44" width="50" height="56" rx="3" fill="var(--side)" stroke="var(--dim)" stroke-width="1.5"/><path d="M90 132 90 110" stroke="var(--live)" stroke-width="2" fill="none" stroke-linejoin="round"/><path d="M90 104L94.5 113L85.5 113Z" fill="var(--live)"/><text x="82" y="150" text-anchor="start" fill="var(--ink)" font-size="13">«otadata: işaret burada (8 KB)¦otadata: the pointer lives here (8 KB)»</text><path d="M50 176 50 110" stroke="var(--dim)" stroke-width="1.5" fill="none" stroke-linejoin="round"/><path d="M50 104L54.5 113L45.5 113Z" fill="var(--dim)"/><text x="60" y="180" text-anchor="start" fill="var(--ink)" font-size="13">«nvs: ayarlar ve şifreler (20 KB), güncellemede korunur¦nvs: settings and passwords (20 KB), kept during updates»</text></svg>
+:::
+
+«Hangi bölmenin açılacağı `otadata` bölümünde yazar. O da iki sektördür (8 KB): ayrı ayrı silinip yazılır ve bir sayaç taşır; yazarken elektrik kesilirse bozulmamış olanı geçerlidir. Yani geçişin kendisi de yarıda kalamaz.¦Which slot starts is written in the `otadata` partition. It has two sectors (8 KB) that are erased and written separately and carry a counter; if the power fails while writing, the intact one is valid. So the switch itself cannot stop halfway.»
+
+:::math
+«bölme = 0x140000 = 1 310 720 B          iki bölme = Flash'ın %62,5'i: OTA'nın bedeli¦slot = 0x140000 = 1,310,720 B          two slots = 62.5 % of the Flash: the price of OTA»
+«1,2 MB'lık imge, 500 kb/s hat:   1,2·10⁶ · 8 / 5·10⁵ ≈ 19 s indirme¦image of 1.2 MB, line of 500 kbit/s:   1.2·10⁶ · 8 / 5·10⁵ ≈ 19 s of download»
+:::
+
+- «**Ayarların biçimi de sürümlüdür.** `nvs` güncellemede korunur; yeni sürüm eski ayarı okuyabilmeli, geri dönülürse eski sürüm de yenisinin bıraktığını okuyabilmelidir.¦**Settings have a version too.** `nvs` survives an update; the new version must be able to read old settings, and after a rollback the old one must cope with what the new one left.»
+- «**Her kart aynı yolu izlemez.** İki raf ve kendiliğinden geri dönüş ESP32'nin düzenidir:¦**Not every board goes the same way.** Two shelves and an automatic rollback are the layout of the ESP32:»
+
+| «Kart¦Board» | «Yeni program nereye yazılır?¦Where is the new program written?» | «Eskisi kalır mı?¦Does the old one stay?» |
+|---|
+| ESP32 | «öteki rafa; önyükleyici işareti çevirir¦to the other shelf; the bootloader turns the pointer» | «evet, geri dönülebilir¦yes, a rollback is possible» |
+| ESP8266 | «boş alana; açılışta önyükleyici onu eskisinin **üstüne** kopyalar¦to the free space; at the start the bootloader copies it **over** the old one» | «hayır¦no» |
+| «Pico W (yaygın Arduino paketi)¦Pico W (common Arduino package)» | «dosya sistemine; önyükleyici oradan kopyalar, elektrik kesilirse baştan alır¦to the file system; the bootloader copies it from there and starts again after a power cut» | «hayır¦no» |
+| Uno | «yalnız seri port ya da ISP ile; kendi başına ağdan güncellenemez¦only over the serial port or ISP; it cannot update itself from a network» | «hayır¦no» |
+
+- «**Önyükleyici ve bölüm tablosu** bu yolla güvenli güncellenmez; tek kopyadır. Bölüm düzenini ürünü teslim etmeden önce doğru seç.¦**Bootloader and partition table** cannot be updated safely this way, there is only one copy. Choose the layout before you ship.»
+:::end
+
+:::deep «Geri dönüş: Arduino'daki gizli tuzak¦Rollback: the hidden trap in Arduino»
+:::svg
+<svg viewBox="0 0 760 236"><rect x="20" y="90" width="130" height="56" rx="8" fill="var(--side)" stroke="var(--dim)" stroke-width="1.5"/><text x="85" y="115" text-anchor="middle" fill="var(--ink)" font-size="14" font-weight="600">NEW</text><text x="85" y="134" text-anchor="middle" fill="var(--dim)" font-size="13">«yazıldı¦written»</text><rect x="226" y="90" width="176" height="56" rx="8" fill="var(--on)" stroke="var(--live)" stroke-width="1.5"/><text x="314" y="115" text-anchor="middle" fill="var(--ink)" font-size="14" font-weight="600">PENDING_VERIFY</text><text x="314" y="134" text-anchor="middle" fill="var(--dim)" font-size="13">«ilk açılış: deneme¦first start: on trial»</text><rect x="560" y="24" width="170" height="56" rx="8" fill="var(--side)" stroke="var(--good)" stroke-width="1.5"/><text x="645" y="49" text-anchor="middle" fill="var(--ink)" font-size="14" font-weight="600">VALID</text><text x="645" y="68" text-anchor="middle" fill="var(--dim)" font-size="13">«kalıcı¦stays»</text><rect x="560" y="156" width="170" height="56" rx="8" fill="var(--side)" stroke="var(--bad)" stroke-width="1.5"/><text x="645" y="181" text-anchor="middle" fill="var(--ink)" font-size="14" font-weight="600">ABORTED</text><text x="645" y="200" text-anchor="middle" fill="var(--dim)" font-size="13">«eski sürüme dönülür¦back to the old one»</text><path d="M154 118 216 118" stroke="var(--dim)" stroke-width="2.5" fill="none" stroke-linejoin="round"/><path d="M222 118L213 122.5L213 113.5Z" fill="var(--dim)"/><text x="188" y="108" text-anchor="middle" fill="var(--ink)" font-size="13">«açılış¦start»</text><path d="M406 106 550.3 57.9" stroke="var(--good)" stroke-width="2.5" fill="none" stroke-linejoin="round"/><path d="M556 56L548.9 63.1L546 54.6Z" fill="var(--good)"/><text x="466" y="56" text-anchor="middle" fill="var(--good)" font-size="14">«“çalışıyorum” dedi¦says “I work”»</text><path d="M406 130 550.3 178.1" stroke="var(--bad)" stroke-width="2.5" fill="none" stroke-linejoin="round"/><path d="M556 180L546 181.4L548.9 172.9Z" fill="var(--bad)"/><text x="466" y="192" text-anchor="middle" fill="var(--bad)" font-size="14">«sustu ve sıfırlandı¦silent, then reset»</text></svg>
+:::
+
+«Yeni imge ilk açılışta `PENDING_VERIFY` durumundadır ve tek şansı vardır. `esp_ota_mark_app_valid_cancel_rollback()` çağrılmadan sıfırlanırsa önyükleyici onu `ABORTED` yapar ve eskisini açar.¦At its first start a new image is in the state `PENDING_VERIFY` and has one chance. If a reset comes before `esp_ota_mark_app_valid_cancel_rollback()`, the bootloader marks it `ABORTED` and starts the old one.»
+
+:::warn
+«Arduino-ESP32 4.0.0, yeni imgeyi `setup()`'tan **önce** kendiliğinden geçerli sayar; donan bir sürüm böylece kalıcı olur. Sınamayı kendin yapmak için `verifyRollbackLater()` işlevini `true` döndürecek biçimde yeniden yaz. Bu da yetmez: donan sürümü geri aldıran şey **sıfırlamadır**, `setup` ve `loop`'u izleyen [bekçi](lesson:12-07-watchdog) ise bu pakette kapalı gelir. Deneme süresince `enableLoopWDT()` ile aç; yoksa donan kart, elektriği kesilene kadar öyle kalır.¦Arduino-ESP32 4.0.0 marks a new image valid by itself **before** `setup()`, so a version that freezes becomes permanent. To do the test yourself, override the function `verifyRollbackLater()` so that it returns `true`. That alone is not enough: a frozen version is taken back only by a **reset**, and the [watchdog](lesson:12-07-watchdog) for `setup` and `loop` is off by default in this package. Switch it on with `enableLoopWDT()` during the trial; otherwise a frozen board stays frozen until its power is cut.»
+:::
+
+```
+// ESP32 (Arduino-ESP32 4.0.0)   build_opt.h: -DUPDATE_SIGN
+#include <WiFi.h>
+#include <HTTPClient.h>
+#include <NetworkClientSecure.h>
+#include <Update.h>
+#include <esp_ota_ops.h>
+#include "public_key.h"                          // «yalnız AÇIK anahtar; gizli olan hiçbir karta girmez¦only the PUBLIC key; the private one never goes into a board»
+const char *«ADRES¦URL» = "https://example.com/firmware-signed.bin";
+
+extern "C" bool verifyRollbackLater() { return true; }   // «kendim onaylayacağım¦I will confirm it myself»
+
+bool «sinama¦selfTest»() { return WiFi.isConnected(); }     // «gerçekte: algılayıcılar + güncelleme sunucusu¦in reality: sensors + update server»
+
+void «denetle¦confirm»() {
+  esp_ota_img_states_t «durum¦state»;
+  if (esp_ota_get_state_partition(esp_ota_get_running_partition(), &«durum¦state») != ESP_OK || «durum¦state» != ESP_OTA_IMG_PENDING_VERIFY) return;
+  for (int i = 0; i < 30 && !«sinama¦selfTest»(); i++) { delay(1000); feedLoopWDT(); }   // «bekçi 5 saniyede bir ses bekler¦the watchdog expects a sign every 5 seconds»
+  if («sinama¦selfTest»()) esp_ota_mark_app_valid_cancel_rollback();
+  else esp_ota_mark_app_invalid_rollback_and_reboot();
+}
+
+bool «guncelle¦doUpdate»() {
+  NetworkClientSecure «ag¦net»;
+  «ag¦net».useBuiltinCACertBundle();
+  HTTPClient http;
+  if (!http.begin(«ag¦net», «ADRES¦URL») || http.GET() != 200) return false;
+  UpdaterRSAVerifier «imza¦signature»(PUBLIC_KEY, PUBLIC_KEY_LEN);   // RSA + SHA-256
+  int «boy¦size» = http.getSize();
+  bool «tamam¦ok» = «boy¦size» > 0 && Update.installSignature(&«imza¦signature») && Update.begin(«boy¦size») && Update.writeStream(*http.getStreamPtr()) == (size_t)«boy¦size» && Update.end();
+  if (!«tamam¦ok») Serial.println(Update.errorString());      // «imza tutmazsa işaret çevrilmez¦with a wrong signature the pointer is not turned»
+  http.end();
+  return «tamam¦ok»;
+}
+
+void setup() {
+  enableLoopWDT();                               // «donarsa sıfırla; sıfırlama eski sürümü geri getirir¦reset if it freezes; the reset brings the old version back»
+  Serial.begin(115200);
+  WiFi.begin("network-name", "password");
+  «denetle¦confirm»();
+  disableLoopWDT();                              // «indirme 5 saniyeden uzun sürer¦a download takes longer than 5 seconds»
+}
+
+void loop() {
+  static uint32_t «son¦last» = 0;
+  if (WiFi.isConnected() && millis() - «son¦last» > 3600000UL) {   // «saatte bir (gerçekte: yalnız yeni sürüm varsa)¦once an hour (in reality: only if there is a new version)»
+    «son¦last» = millis();
+    if («guncelle¦doUpdate»()) ESP.restart();
+  }
+  delay(100);
+}
+```
+
+«Bu dersteki ESP32 programları Arduino-ESP32 4.0.0 için derlendi, ama gerçek kartta denenmedi. Geri dönüşü ürününde kendin sına: bilerek donan bir sürüm yükle.¦The ESP32 programs in this lesson were compiled for Arduino-ESP32 4.0.0, but not tried on a real board. Test the rollback in your own product: load a version that freezes on purpose.»
+:::end
+
+:::deep «İmza, eski sürüm saldırısı ve yayma¦Signature, the old-version attack, and roll-out»
+| «Önlem¦Measure» | «Yakaladığı¦Catches» | «Kaçırdığı¦Misses» |
+|---|
+| «Özet (SHA-256)¦Digest (SHA-256)» | «iletim bozulması¦damage on the way» | «sahte dosya + sahte özet¦false file with false digest» |
+| [TLS](lesson:10-06-tls) | «yolda değiştirme¦changes on the way» | «ele geçirilmiş sunucu¦a captured server» |
+| «İmza¦Signature» | «senin yapmadığın her imge¦every image you did not make» | «eski ama gerçek imge; fiziksel erişim¦old but genuine images; physical access» |
+| «Sürüm denetimi (anti-rollback)¦Version check (anti-rollback)» | «açığı bilinen eski imge¦an old image with a known hole» | «gizli anahtarın çalınması¦theft of the private key» |
+| Secure Boot v2 | «Flash'a doğrudan yazılan imge¦an image written straight into Flash» | «imzalı ama hatalı kod¦signed code with bugs» |
+
+- «**İmza nasıl çalışır?** İmgenin özeti gizli anahtarla işlenir; açık anahtarı bilen herkes sonucu denetler ama üretemez. ESP32'de Secure Boot v2 RSA-3072 PSS kullanır (yonga sürümü 3.0 ve sonrası); açık anahtarın özeti eFuse'a **geri dönüşsüz** yazılır. Anahtarı kaybeden bir daha güncelleme yapamaz.¦**How does a signature work?** The digest of the image is processed with the private key; anyone with the public key can check the result but not make one. On the ESP32, Secure Boot v2 uses RSA-3072 PSS (chip revision 3.0 and later); the digest of the public key is burnt into eFuses and **cannot be undone**. Whoever loses the key can never update again.»
+- «Yukarıdaki kod imzayı **güncelleme sırasında** denetler; Secure Boot kapalıysa karta kabloyla erişen yine istediğini yazar. Uzaktan saldırıya karşı yeterlidir, eline alana karşı değildir.¦The code above checks the signature **during the update**; without Secure Boot, somebody with a cable can still write anything. That is enough against remote attacks, not against somebody who holds the device.»
+- «**Gizli anahtar** derleme bilgisayarında açık dosya olarak durmaz: donanım anahtarı ya da çevrimdışı imzalama kullan, yedeğini ayrı yerde sakla.¦**The private key** does not lie around as a file on the build computer: use a hardware key or sign offline, and keep a backup in another place.»
+- «**Kademeli yay:** önce 10 cihaz, bir gün sonra %1, sonra %10... Her adımda geri dönüş ve çökme sayısını izle; yükselirse durdur. Cihazların sorma anına rastgele pay ekle. Karttaki bir yapay zekâ modelini yenilemek de aynı kurallara uyar: [modeli işe koymak](lesson:07-18-deploy-model).¦**Roll out in stages:** first 10 devices, a day later 1 %, then 10 %... Watch rollbacks and crashes at each step and stop if they rise. Add a random share to the moment at which devices ask. Renewing an AI model on the boards follows the same rules: [putting the model to work](lesson:07-18-deploy-model).»
+:::end
+
+:::deep «Baştan sona örnek: 8. sürümü yayımlamak¦A full example: releasing version 8»
+:::svg
+<svg viewBox="0 0 760 210"><rect x="20" y="40" width="124" height="60" rx="8" fill="var(--side)" stroke="var(--line)" stroke-width="2"/><text x="82" y="66" text-anchor="middle" fill="var(--ink)" font-size="15" font-weight="600">«1. Derle¦1. Build»</text><text x="82" y="87" text-anchor="middle" fill="var(--dim)" font-size="13">«sürüm 8¦version 8»</text><path d="M148 70L168 70" stroke="var(--dim)" stroke-width="2" fill="none" stroke-linejoin="round" stroke-linecap="round"/><path d="M162.73 72.88L168 70L162.73 67.12" stroke="var(--dim)" stroke-width="2" fill="none" stroke-linejoin="round" stroke-linecap="round"/><rect x="172" y="40" width="124" height="60" rx="8" fill="var(--side)" stroke="var(--accent)" stroke-width="2"/><text x="234" y="66" text-anchor="middle" fill="var(--ink)" font-size="15" font-weight="600">«2. İmzala¦2. Sign»</text><text x="234" y="87" text-anchor="middle" fill="var(--dim)" font-size="13">«gizli anahtar¦private key»</text><path d="M300 70L320 70" stroke="var(--dim)" stroke-width="2" fill="none" stroke-linejoin="round" stroke-linecap="round"/><path d="M314.73 72.88L320 70L314.73 67.12" stroke="var(--dim)" stroke-width="2" fill="none" stroke-linejoin="round" stroke-linecap="round"/><rect x="324" y="40" width="124" height="60" rx="8" fill="var(--side)" stroke="var(--live)" stroke-width="2"/><text x="386" y="66" text-anchor="middle" fill="var(--ink)" font-size="15" font-weight="600">«3. Sunucu¦3. Server»</text><text x="386" y="87" text-anchor="middle" fill="var(--dim)" font-size="13">«imge + numara¦image + number»</text><path d="M452 70L478 70" stroke="var(--dim)" stroke-width="2" fill="none" stroke-linejoin="round" stroke-linecap="round"/><path d="M472.73 72.88L478 70L472.73 67.12" stroke="var(--dim)" stroke-width="2" fill="none" stroke-linejoin="round" stroke-linecap="round"/><rect x="482" y="40" width="56" height="60" rx="8" fill="var(--on)" stroke="var(--good)" stroke-width="2"/><text x="510" y="66" text-anchor="middle" fill="var(--ink)" font-size="15" font-weight="600">10</text><text x="510" y="87" text-anchor="middle" fill="var(--dim)" font-size="13">«cihaz¦units»</text><rect x="562" y="40" width="70" height="60" rx="8" fill="var(--on)" stroke="var(--good)" stroke-width="2"/><text x="597" y="66" text-anchor="middle" fill="var(--ink)" font-size="15" font-weight="600">«%1¦1 %»</text><text x="597" y="87" text-anchor="middle" fill="var(--dim)" font-size="13">«bir gün¦one day»</text><rect x="656" y="40" width="86" height="60" rx="8" fill="var(--on)" stroke="var(--good)" stroke-width="2"/><text x="699" y="66" text-anchor="middle" fill="var(--ink)" font-size="15" font-weight="600">«hepsi¦all»</text><text x="699" y="87" text-anchor="middle" fill="var(--dim)" font-size="13">«kademeyle¦in stages»</text><path d="M482 124L742 124" stroke="var(--good)" stroke-width="2" fill="none" stroke-linejoin="round" stroke-linecap="round"/><path d="M482 118L482 130" stroke="var(--good)" stroke-width="2" fill="none" stroke-linejoin="round" stroke-linecap="round"/><path d="M742 118L742 130" stroke="var(--good)" stroke-width="2" fill="none" stroke-linejoin="round" stroke-linecap="round"/><text x="612" y="146" text-anchor="middle" fill="var(--ink)" font-size="13">«her adımda: çökme ve geri dönüş say¦at each step: count crashes and rollbacks»</text><path d="M612 156L612 182L386 182L386 106" stroke="var(--bad)" stroke-width="2" fill="none" stroke-dasharray="6 5" stroke-linejoin="round" stroke-linecap="round"/><path d="M389.84 113.02L386 106L382.16 113.02" stroke="var(--bad)" stroke-width="2" fill="none" stroke-linejoin="round" stroke-linecap="round"/><text x="400" y="174" fill="var(--bad)" font-size="13">«sayı artarsa: dur¦if they rise: stop»</text></svg>
+:::
+
+- «**1. Numarayı artır.** Programda `SURUM = 8`. Numara imgenin **içinde** durur; böylece imza onu da korur.¦**1. Raise the number.** `VERSION = 8` in the program. The number is **inside** the image, so the signature protects it as well.»
+- «**2. Derle ve imzala.** ESP32 paketinin `tools` klasöründeki araç anahtar üretir ve imzalar (Python ve `cryptography` paketi ister):¦**2. Build and sign.** The tool in the `tools` folder of the ESP32 package makes the keys and the signature (it needs Python with the package `cryptography`):»
+
+```
+bin_signing.py --generate-key ecdsa-p256 --out private_key.pem      # «yalnız bir kez¦only once»
+bin_signing.py --extract-pubkey private_key.pem --out public_key.pem   # «public_key.h de çıkar: programa konur¦also makes public_key.h for the program»
+bin_signing.py --bin firmware.bin --key private_key.pem --out firmware-signed.bin
+bin_signing.py --verify firmware-signed.bin --pubkey public_key.pem
+```
+
+«Bu ders için 100 000 baytlık bir deneme dosyasıyla çalıştırıldı: imzalı dosya 100 512 bayt oldu (72 baytlık imza, 512'ye doldurulur) ve denetimden geçti. İçindeki **tek bir baytı** değiştirince denetim başarısız oldu. ECDSA anahtarı kullanırsan karttaki sınıf `UpdaterECDSAVerifier` olur.¦For this lesson it was run on a test file of 100,000 bytes: the signed file had 100,512 bytes (a signature of 72 bytes, padded to 512) and passed the check. After changing **one single byte** in it the check failed. With an ECDSA key the class on the board is `UpdaterECDSAVerifier`.»
+
+- «**3. Sunucuya koy,** önce imgeyi, **sonra** içinde yalnız `8` yazan `latest.txt` dosyasını. Sıra önemlidir: kart numarayı görüp olmayan dosyayı istemesin.¦**3. Upload** the image first and **then** the file `latest.txt`, which holds only `8`. The order matters: a board must not see the number and ask for a file that is not there yet.»
+- «**4. Kart sorar:** numara büyükse indirir, imzayı denetler, işareti çevirir, yeniden başlar, kendini sınar. İndirme yarıda kesilirse HTTP'nin `Range` başlığıyla kaldığı bayttan sürebilir; imza yine **bütün** dosya üzerinden hesaplanır.¦**4. The board asks:** if the number is larger, it downloads, checks the signature, turns the pointer, restarts and tests itself. If the download breaks off, the HTTP header `Range` allows it to go on at the same byte; the signature is still calculated over the **whole** file.»
+
+```
+// ESP32 (Arduino-ESP32 4.0.0)
+#include <HTTPClient.h>
+#include <NetworkClientSecure.h>
+#include <Preferences.h>
+const uint32_t «SURUM¦VERSION» = 8;
+
+uint32_t «sunucudaki¦latestVersion»(const char *«adres¦url») {         // «latest.txt: yalnız bir sayı; 0 = öğrenilemedi¦latest.txt: just a number; 0 = could not find out»
+  NetworkClientSecure «ag¦net»;
+  «ag¦net».useBuiltinCACertBundle();
+  HTTPClient http;
+  http.setTimeout(5000);
+  uint32_t v = 0;
+  if (http.begin(«ag¦net», «adres¦url») && http.GET() == 200 && http.getSize() > 0 && http.getSize() < 12) v = http.getString().toInt();
+  http.end();
+  return v;
+}
+
+// «Öz sınamanın SON adımı: imzalı ama eski bir imge kalıcı olamasın¦The LAST step of the self-test: a signed but old image must not become permanent»
+bool «surumUygun¦versionAllowed»() {
+  Preferences «kayit¦store»;
+  «kayit¦store».begin("ota", false);
+  uint32_t «enYuksek¦highest» = «kayit¦store».getUInt("max", 0);
+  if («SURUM¦VERSION» > «enYuksek¦highest») «kayit¦store».putUInt("max", «SURUM¦VERSION»);
+  «kayit¦store».end();
+  return «SURUM¦VERSION» >= «enYuksek¦highest»;                      // «hayırsa: geri dön¦if not: roll back»
+}
+```
+
+«**Neden sunucudaki numaraya güvenmiyoruz?** `latest.txt` imzalı değildir. Sunucuyu ele geçiren, oraya 9 yazıp açığı bilinen eski 5. sürümü verebilir; o da gerçekten **senin** imzanı taşır. Kart, imgenin içindeki numarayı gördüğü en yüksek numarayla karşılaştırınca bu oyun bozulur. (ESP-IDF aynı işi geri alınamayan eFuse'larla da yapabilir; hazır Arduino paketinde bu kapalıdır.)
+
+**Bu denetimin sınırı:** imge kendini denetler. Denetim bu yüzden ilk sürümden beri her sürümde bulunmalıdır; onu içermeyen eski bir imge kendini geri çevirmez. Daha sağlamı, **çalışan** sürümün, inen imgedeki numarayı işareti çevirmeden önce okumasıdır.¦**Why not trust the number on the server?** `latest.txt` is not signed. Whoever takes over the server can write 9 into it and hand out the old version 5 with its known hole; that one really carries **your** signature. When the board compares the number inside the image with the highest it has ever seen, the trick fails. (ESP-IDF can do the same with eFuses that cannot be undone; the ready-made Arduino package has this switched off.)
+
+**The limit of this check:** the image checks itself. So the check has to be in every version from the first one on; an old image without it does not turn itself away. More robust: the **running** version reads the number in the downloaded image before it turns the pointer.»
+:::end
+
+:::deep «Alıştırmalar ve yanıtları¦Exercises and answers»
+«**Orta.** Yeni sürümde, cihazların %1'inde ortaya çıkan bir hata var. İlk adımda 10 cihaza yayıyorsun. Hatayı görme olasılığın nedir? %95 olasılıkla görmek için kaç cihaz gerekir?¦**Medium.** The new version has a fault that shows up on 1 % of the devices. Your first step goes to 10 devices. What is the chance of seeing the fault? How many devices do you need to see it with a probability of 95 %?»
+
+:::math
+«en az biri:   1 − (1 − p)ⁿ          n = 10:   1 − 0,99¹⁰ = %9,6¦at least one:   1 − (1 − p)ⁿ          n = 10:   1 − 0.99¹⁰ = 9.6 %»
+«%95 için:   n = ln 0,05 / ln 0,99 ≈ 298          kural:   n ≈ 3 / p¦for 95 %:   n = ln 0.05 / ln 0.99 ≈ 298          rule of thumb:   n ≈ 3 / p»
+:::
+
+«Yanıt: 10 cihaz yalnız kaba hatayı yakalar: %95 olasılıkla ancak yaklaşık her dört cihazdan birinde görüleni. Seyrek hata için ikinci adım yüzlerce cihaz olmalı ve yeterince beklemelidir. Az cihazın varsa bu ölçüm elinde yoktur; o zaman geri dönüşün gerçekten çalıştığını sınamak daha da önemlidir.¦Answer: 10 devices only catch a gross fault: with a probability of 95 %, only one that shows up on about every fourth device. For a rare one, the second step must be hundreds of devices, with enough time to watch. If you have few devices, you do not get this measurement; then it is all the more important to test that the rollback really works.»
+
+«**Zor.** “Elektrik her an kesilebilir” sözünü sına: güncellemeyi tek tek küçük yazmalara böl, elektriği sırayla **her birinden önce** kes ve kartın yine açılıp açılmadığına bak. İki düzeni karşılaştır: işaret tek kayıtta mı, iki kayıtta mı?¦**Hard.** Test the claim “the power may fail at any time”: split the update into single small writes, cut the power **before each one** in turn, and see whether the board still starts. Compare two layouts: is the pointer kept in one record or in two?»
+
+:::run
+struct «Kayit¦Record» { uint16_t «sira¦seq»; bool «saglam¦valid»; };    // «sira tek: A rafı, çift: B rafı¦seq odd: shelf A, even: shelf B»
+int «raf¦slot»[2][3];                                   // «her raf 3 sayfa, 0: silinmiş¦3 pages per shelf, 0: erased»
+«Kayit¦Record» «kayit¦record»[2];
+int «adim¦step», «kesik¦cutAt»;
+
+bool «calis¦power»() { return «adim¦step»++ != «kesik¦cutAt»; }         // «false: elektrik gitti¦false: the power is gone»
+
+int «gecerli¦current»() {                                  // «sağlam kayıtların en yenisi¦the newest of the valid records»
+  int en = -1;
+  for (int i = 0; i < 2; i++) if («kayit¦record»[i].«saglam¦valid» && (en < 0 || «kayit¦record»[i].«sira¦seq» > «kayit¦record»[en].«sira¦seq»)) en = i;
+  return en;
+}
+
+void «guncelle¦update»(int «surum¦version», bool «iki¦two») {
+  int k = «gecerli¦current»();
+  uint16_t «yeni¦newest» = «kayit¦record»[k].«sira¦seq» + 1;
+  int *«hedef¦target» = «raf¦slot»[(«yeni¦newest» + 1) % 2];
+  for (int i = 0; i < 3; i++) { if (!«calis¦power»()) return; «hedef¦target»[i] = 0; }
+  for (int i = 0; i < 3; i++) { if (!«calis¦power»()) return; «hedef¦target»[i] = «surum¦version»; }
+  if («iki¦two») k = 1 - k;                            // «eskisi durur, öteki kayda yaz¦keep the old record, write the other one»
+  if (!«calis¦power»()) return; «kayit¦record»[k].«saglam¦valid» = false; // «sil¦erase»
+  if (!«calis¦power»()) return; «kayit¦record»[k] = { «yeni¦newest», true }; // «yaz (sağlaması tutar)¦write (its checksum fits)»
+}
+
+int «acilan¦boots»() {                                   // «önyükleyici: hangi sürüm açılır, 0: hiçbiri¦bootloader: which version starts, 0: none»
+  int k = «gecerli¦current»();
+  if (k < 0) return 0;
+  int *r = «raf¦slot»[(«kayit¦record»[k].«sira¦seq» + 1) % 2];
+  return r[0] == r[1] && r[1] == r[2] ? r[0] : 0;
+}
+
+void «dene¦tryAll»(bool «iki¦two») {
+  for («kesik¦cutAt» = 0; «kesik¦cutAt» <= 8; «kesik¦cutAt»++) {
+    for (int i = 0; i < 3; i++) { «raf¦slot»[0][i] = 1; «raf¦slot»[1][i] = 0; }
+    «kayit¦record»[0] = { 1, true }; «kayit¦record»[1] = { 0, false };
+    «adim¦step» = 0;
+    «guncelle¦update»(2, «iki¦two»);
+    int v = «acilan¦boots»();
+    if (v) { Serial.print(" v"); Serial.print(v); } else Serial.print(" --");
+  }
+  Serial.println();
+}
+
+void setup() {
+  Serial.begin(9600);
+  Serial.println("«kesilen adim ¦cut at step   »: 0  1  2  3  4  5  6  7  -");
+  Serial.print("«tek kayit    ¦one record    »:"); «dene¦tryAll»(false);
+  Serial.print("«iki kayit    ¦two records   »:"); «dene¦tryAll»(true);
+}
+
+void loop() {}
+:::
+
+«Yanıt: sayfalar silinip yazılırken (0-5) iki düzen de güvenlidir, çünkü yalnız boş rafa dokunulur. Fark 7. adımdadır: tek kayıt silinmiş ama henüz yazılmamıştır ve kart hangi rafı açacağını bilemez (`--`). İki kayıtlı düzen her adımda ya 1. ya 2. sürümü açar. Gerçek bir güncelleyici de böyle sınanır: elektriği rastgele değil, **her adımda** kesersin.¦Answer: while pages are erased and written (0-5) both layouts are safe, because only the free shelf is touched. The difference is step 7: the only record is erased but not yet written, and the board does not know which shelf to start (`--`). With two records either version 1 or version 2 starts at every step. A real updater is tested the same way: you cut the power not at random but **at every step**.»
+:::end
+
+:::sources
+- Espressif, *ESP-IDF Programming Guide*, "Over The Air Updates (OTA)" («güvenli kip, otadata, geri dönüş, anti-rollback¦safe mode, otadata, rollback, anti-rollback») <https://docs.espressif.com/projects/esp-idf/en/stable/esp32/api-reference/system/ota.html>
+- Espressif, *ESP-IDF Programming Guide*, "Secure Boot v2" <https://docs.espressif.com/projects/esp-idf/en/stable/esp32/security/secure-boot-v2.html>
+- Espressif, *ESP-IDF Programming Guide*, "Partition Tables" <https://docs.espressif.com/projects/esp-idf/en/stable/esp32/api-guides/partition-tables.html>
+- Espressif, *arduino-esp32 4.0.0*, cores/esp32/esp32-hal-misc.c («verifyRollbackLater¦verifyRollbackLater») <https://github.com/espressif/arduino-esp32/blob/master/cores/esp32/esp32-hal-misc.c>
+- Espressif, *esp32-libs 4.0.0*, sdkconfig («bekçi: 5 s, çekirdek 1 izlenmez¦watchdog: 5 s, core 1 is not watched») <https://github.com/espressif/esp32-arduino-lib-builder>
+- Espressif, *arduino-esp32 4.0.0*, libraries/Update (Updater_Signing.h) <https://github.com/espressif/arduino-esp32/tree/master/libraries/Update>
+- Espressif, *arduino-esp32 4.0.0*, libraries/Update/examples/Signed_OTA_Update/README.md, tools/bin_signing.py <https://github.com/espressif/arduino-esp32/tree/master/libraries/Update/examples/Signed_OTA_Update>
+- *ESP8266 Arduino Core*, "OTA Updates", «“Update process - memory view”¦“Update process - memory view”» <https://github.com/esp8266/Arduino/blob/master/doc/ota_updates/readme.rst>
+- *Arduino-Pico*, "OTA Updates", «“Power Fail Safety”¦“Power Fail Safety”» <https://github.com/earlephilhower/arduino-pico/blob/master/docs/ota.rst>
+- IETF, *RFC 9110 HTTP Semantics*, «bölüm 14.2 (Range)¦section 14.2 (Range)» <https://www.rfc-editor.org/rfc/rfc9110>
+:::

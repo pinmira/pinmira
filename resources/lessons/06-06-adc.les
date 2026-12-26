@@ -1,0 +1,252 @@
+track: inside
+title: «ADC'nin içi: gerilimi tahmin oyunuyla ölçmek¦Inside the ADC: measuring a voltage with a guessing game»
+goal: «Gerilimin on adımda nasıl sayıya çevrildiğini anlatabilir ve ölçümü bozan iki şeyi tanıyabilirsin.¦You can explain how a voltage becomes a number in ten steps and recognise two things that spoil a reading.»
+minutes: 15
+words: ADC = «Gerilimi sayıya çeviren birim¦The unit that turns a voltage into a number»; «Karşılaştırıcı¦Comparator» = «İki gerilimden hangisinin büyük olduğunu söyleyen parça¦A part that says which of two voltages is higher»; «Örnekle ve tut¦Sample and hold» = «Ölçüm sürerken gerilimi küçük bir kondansatörde sabit tutmak¦Keeping the voltage still in a small capacitor during the measurement»; «Referans¦Reference» = «Ölçümün karşılaştırıldığı “en büyük” gerilim¦The “full scale” voltage everything is compared with»
+---
+«Bir arkadaşın 0 ile 15 arasında bir sayı tuttu. Sen soruyorsun, o yalnız “büyük” ya da “küçük” diyor. En akıllı yol hep **ortadan** sormaktır: 8 mi? Büyük. 12 mi? Küçük. 10 mu? Dört soruda kesin bulursun. [`analogRead`](lesson:01-08-analog) dediğinde çalışan ADC de gerilimi böyle bulur; on soru sorar.¦A friend thinks of a number from 0 to 15. You ask, and the answer is only “higher” or “lower”. The cleverest way is always to ask for the **middle**: 8? Higher. 12? Lower. 10? Four questions are always enough. The ADC behind [`analogRead`](lesson:01-08-analog) finds a voltage in the same way; it asks ten questions.»
+
+:::svg
+<svg viewBox="0 0 760 290"><path d="M90 240L90 20" stroke="var(--dim)" stroke-width="1.5" fill="none" stroke-linejoin="round" stroke-linecap="round"/><path d="M92.88 25.27L90 20L87.12 25.27" stroke="var(--dim)" stroke-width="1.5" fill="none" stroke-linejoin="round" stroke-linecap="round"/><path d="M90 240L662 240" stroke="var(--dim)" stroke-width="1.5" fill="none" stroke-linejoin="round" stroke-linecap="round"/><path d="M656.73 242.88L662 240L656.73 237.12" stroke="var(--dim)" stroke-width="1.5" fill="none" stroke-linejoin="round" stroke-linecap="round"/><path d="M84 240L90 240" stroke="var(--dim)" stroke-width="1.5" fill="none" stroke-linejoin="round" stroke-linecap="round"/><text x="78" y="245" text-anchor="end" fill="var(--dim)" font-size="14">0</text><path d="M84 190L90 190" stroke="var(--dim)" stroke-width="1.5" fill="none" stroke-linejoin="round" stroke-linecap="round"/><text x="78" y="195" text-anchor="end" fill="var(--dim)" font-size="14">4</text><path d="M84 140L90 140" stroke="var(--dim)" stroke-width="1.5" fill="none" stroke-linejoin="round" stroke-linecap="round"/><text x="78" y="145" text-anchor="end" fill="var(--dim)" font-size="14">8</text><path d="M84 90L90 90" stroke="var(--dim)" stroke-width="1.5" fill="none" stroke-linejoin="round" stroke-linecap="round"/><text x="78" y="95" text-anchor="end" fill="var(--dim)" font-size="14">12</text><path d="M84 40L90 40" stroke="var(--dim)" stroke-width="1.5" fill="none" stroke-linejoin="round" stroke-linecap="round"/><text x="78" y="45" text-anchor="end" fill="var(--dim)" font-size="14">16</text><path d="M90 98.75L650 98.75" stroke="var(--live)" stroke-width="2.5" fill="none" stroke-dasharray="8 5" stroke-linejoin="round" stroke-linecap="round"/><text x="660" y="104" fill="var(--live)" font-size="14" font-weight="600">«ölçülen¦measured»</text><path d="M90 140L230 140L230 90L370 90L370 115L510 115L510 102.5L650 102.5" stroke="var(--accent)" stroke-width="3.5" fill="none" stroke-linejoin="round" stroke-linecap="round"/><text x="160" y="162" text-anchor="middle" fill="var(--ink)" font-size="15" font-weight="600">8?</text><text x="160" y="180" text-anchor="middle" fill="var(--good)" font-size="14">«büyük → 1¦higher → 1»</text><text x="300" y="62" text-anchor="middle" fill="var(--ink)" font-size="15" font-weight="600">12?</text><text x="300" y="78" text-anchor="middle" fill="var(--bad)" font-size="14">«küçük → 0¦lower → 0»</text><text x="440" y="137" text-anchor="middle" fill="var(--ink)" font-size="15" font-weight="600">10?</text><text x="440" y="155" text-anchor="middle" fill="var(--good)" font-size="14">«büyük → 1¦higher → 1»</text><text x="580" y="137" text-anchor="middle" fill="var(--ink)" font-size="15" font-weight="600">11?</text><text x="580" y="155" text-anchor="middle" fill="var(--good)" font-size="14">«büyük → 1¦higher → 1»</text><text x="160" y="226" text-anchor="middle" fill="var(--good)" font-size="20" font-weight="600">1</text><text x="300" y="226" text-anchor="middle" fill="var(--bad)" font-size="20" font-weight="600">0</text><text x="440" y="226" text-anchor="middle" fill="var(--good)" font-size="20" font-weight="600">1</text><text x="580" y="226" text-anchor="middle" fill="var(--good)" font-size="20" font-weight="600">1</text><text x="380" y="276" text-anchor="middle" fill="var(--ink)" font-size="14" font-weight="600">«Cevaplar yan yana sonucu verir: 1011 = 11¦The answers side by side are the result: 1011 = 11»</text></svg>
+:::
+
+«Her sorunun cevabı bir **bit**tir. On soru on bit eder; 0 ile 1023 arasında bir sayı. Soruyu soran birim gerilimi kendisi üretir, bir **karşılaştırıcı** cevap verir.¦The answer to each question is one **bit**. Ten questions make ten bits, a number from 0 to 1023. The unit that asks produces the test voltage itself, and a **comparator** answers.»
+
+## «Dene: on soruyu kendin sor¦Try it: ask the ten questions yourself»
+«Sürgüyü bir yere koy. Program bu gerilimi bilmiyormuş gibi davranır ve ADC'nin yaptığını adım adım yapar.¦Set the slider somewhere. The program pretends not to know the voltage and does step by step what the ADC does.»
+
+:::run A0
+void setup() {
+  Serial.begin(9600);
+}
+
+void loop() {
+  int secret = analogRead(A0);              // «arkadaşın tuttuğu sayı¦the number your friend thinks of»
+  int result = 0;
+
+  for (int bit = 9; bit >= 0; bit--) {
+    int question = result + (1 << bit);     // «512, 256, 128 ... ekleyerek sor¦ask by adding 512, 256, 128 ...»
+    bool higher = secret >= question;
+    if (higher) result = question;          // «büyükse bu biti tut¦higher: keep this bit»
+
+    Serial.print(question);
+    Serial.println(higher ? "?  higher  1" : "?  lower   0");
+  }
+  Serial.print("result ");
+  Serial.print(result);
+  Serial.print(" = ");
+  Serial.print(result * 5.0 / 1024);
+  Serial.println(" V");
+  Serial.println();
+  delay(1500);
+}
+:::
+
+## «Örnek: 2 volt hangi sayı olur?¦Example: which number does 2 volts become?»
+1. «5 volt 1024 basamağa bölünür: bir basamak 5 ÷ 1024 = 0,00488 volt, yaklaşık 5 milivolt.¦5 volts are divided into 1024 steps: one step is 5 ÷ 1024 = 0.00488 volts, about 5 millivolts.»
+2. «2 volt, 2 ÷ 0,00488 = 409,6 basamak eder. Yarım basamak yoktur; kesri atarız: **409**. (Gerçek bir çip, komşusu 410'u da verebilir.)¦2 volts are 2 ÷ 0.00488 = 409.6 steps. There are no half steps; we drop the fraction: **409**. (A real chip may also give its neighbour 410.)»
+3. «Geri çevirince 409 × 0,00488 = 1,997 volt bulursun. 3 milivolt kayboldu ve geri gelmez.¦Turned back, 409 × 0.00488 = 1.997 volts. 3 millivolts are lost and do not come back.»
+
+«Bu yüzden 1,997 ile 2,001 volt arasındaki her gerilim aynı sayıyı verir. Daha ince ölçmek için ya soru sayısını (bit) artırırsın ya da referansı küçültürsün.¦So every voltage from 1.997 to 2.001 volts gives the same number. To measure finer, you either ask more questions (bits) or use a smaller reference.»
+
+## «Oyun sırasında sayı değişirse?¦What if the number changes during the game?»
+«Arkadaşın sorular sürerken sayıyı değiştirirse sonuç saçma çıkar. Bu yüzden ADC önce gerilimi küçük bir kovaya doldurur ve kapağı kapatır. Sorular **kovadaki** gerilime sorulur. Bunun için kovanın çabuk dolması gerekir.¦If your friend changes the number while you ask, the result is nonsense. So the ADC first fills a tiny bucket with the voltage and closes the lid. The questions are put to the voltage **in the bucket**. For that the bucket must fill quickly.»
+
+:::svg
+<svg viewBox="0 0 760 270"><text x="185" y="24" text-anchor="middle" fill="var(--ink)" font-size="15" font-weight="600">«1. örnekle: kapak açık¦1. sample: lid open»</text><text x="28" y="115" fill="var(--ink)" font-size="15" font-weight="600">A0</text><circle cx="56" cy="110" r="5" fill="var(--accent)" stroke="none" stroke-width="1.5"/><path d="M56 110L80 110" stroke="var(--ink)" stroke-width="2" fill="none" stroke-linejoin="round" stroke-linecap="round"/><g transform="translate(80 110)"><path d="M0 0L10 0" stroke="var(--good)" stroke-width="2" fill="none" stroke-linejoin="round" stroke-linecap="round"/><rect x="10" y="-8" width="40" height="16" rx="2" fill="var(--bg)" stroke="var(--good)" stroke-width="2"/><path d="M50 0L60 0" stroke="var(--good)" stroke-width="2" fill="none" stroke-linejoin="round" stroke-linecap="round"/></g><g transform="translate(140 110)"><path d="M0 0L14 0" stroke="var(--ink)" stroke-width="2" fill="none" stroke-linejoin="round" stroke-linecap="round"/><circle cx="16" cy="0" r="3" fill="var(--ink)" stroke="none" stroke-width="1.5"/><circle cx="44" cy="0" r="3" fill="var(--ink)" stroke="none" stroke-width="1.5"/><path d="M46 0L60 0" stroke="var(--ink)" stroke-width="2" fill="none" stroke-linejoin="round" stroke-linecap="round"/><path d="M16 0L44 0" stroke="var(--ink)" stroke-width="2.5" fill="none" stroke-linejoin="round" stroke-linecap="round"/></g><path d="M200 110L270 110" stroke="var(--ink)" stroke-width="2" fill="none" stroke-linejoin="round" stroke-linecap="round"/><circle cx="220" cy="110" r="4" fill="var(--ink)" stroke="none" stroke-width="1.5"/><g transform="translate(220 122) rotate(90)"><path d="M0 0L26 0" stroke="var(--ink)" stroke-width="2" fill="none" stroke-linejoin="round" stroke-linecap="round"/><path d="M26 -13L26 13" stroke="var(--ink)" stroke-width="3" fill="none" stroke-linejoin="round" stroke-linecap="round"/><path d="M34 -13L34 13" stroke="var(--ink)" stroke-width="3" fill="none" stroke-linejoin="round" stroke-linecap="round"/><path d="M34 0L60 0" stroke="var(--ink)" stroke-width="2" fill="none" stroke-linejoin="round" stroke-linecap="round"/></g><path d="M220 110L220 122" stroke="var(--ink)" stroke-width="2" fill="none" stroke-linejoin="round" stroke-linecap="round"/><path d="M220 182L220 190" stroke="var(--ink)" stroke-width="2" fill="none" stroke-linejoin="round" stroke-linecap="round"/><path d="M208 190L232 190" stroke="var(--ink)" stroke-width="2.5" fill="none" stroke-linejoin="round" stroke-linecap="round"/><path d="M213 195L227 195" stroke="var(--ink)" stroke-width="2.5" fill="none" stroke-linejoin="round" stroke-linecap="round"/><path d="M217 200L223 200" stroke="var(--ink)" stroke-width="2.5" fill="none" stroke-linejoin="round" stroke-linecap="round"/><text x="240" y="158" fill="var(--accent)" font-size="15" font-weight="600">14 pF</text><text x="110" y="90" text-anchor="middle" fill="var(--good)" font-size="13">«kaynak direnci¦source resistance»</text><rect x="270" y="82" width="84" height="56" rx="8" fill="var(--on)" stroke="var(--live)" stroke-width="2"/><text x="312" y="106" text-anchor="middle" fill="var(--ink)" font-size="14" font-weight="600">«sorular¦questions»</text><text x="312" y="126" text-anchor="middle" fill="var(--dim)" font-size="14">«bekler¦wait»</text><path d="M86 136L196 136" stroke="var(--live)" stroke-width="2.5" fill="none" stroke-linejoin="round" stroke-linecap="round"/><path d="M188.98 139.84L196 136L188.98 132.16" stroke="var(--live)" stroke-width="2.5" fill="none" stroke-linejoin="round" stroke-linecap="round"/><text x="575" y="24" text-anchor="middle" fill="var(--ink)" font-size="15" font-weight="600">«2. tut: kapak kapalı¦2. hold: lid closed»</text><text x="418" y="115" fill="var(--ink)" font-size="15" font-weight="600">A0</text><circle cx="446" cy="110" r="5" fill="var(--accent)" stroke="none" stroke-width="1.5"/><path d="M446 110L470 110" stroke="var(--ink)" stroke-width="2" fill="none" stroke-linejoin="round" stroke-linecap="round"/><g transform="translate(470 110)"><path d="M0 0L10 0" stroke="var(--good)" stroke-width="2" fill="none" stroke-linejoin="round" stroke-linecap="round"/><rect x="10" y="-8" width="40" height="16" rx="2" fill="var(--bg)" stroke="var(--good)" stroke-width="2"/><path d="M50 0L60 0" stroke="var(--good)" stroke-width="2" fill="none" stroke-linejoin="round" stroke-linecap="round"/></g><g transform="translate(530 110)"><path d="M0 0L14 0" stroke="var(--ink)" stroke-width="2" fill="none" stroke-linejoin="round" stroke-linecap="round"/><circle cx="16" cy="0" r="3" fill="var(--ink)" stroke="none" stroke-width="1.5"/><circle cx="44" cy="0" r="3" fill="var(--ink)" stroke="none" stroke-width="1.5"/><path d="M46 0L60 0" stroke="var(--ink)" stroke-width="2" fill="none" stroke-linejoin="round" stroke-linecap="round"/><path d="M16 -1L42 -15" stroke="var(--ink)" stroke-width="2.5" fill="none" stroke-linejoin="round" stroke-linecap="round"/></g><path d="M590 110L660 110" stroke="var(--ink)" stroke-width="2" fill="none" stroke-linejoin="round" stroke-linecap="round"/><circle cx="610" cy="110" r="4" fill="var(--ink)" stroke="none" stroke-width="1.5"/><g transform="translate(610 122) rotate(90)"><path d="M0 0L26 0" stroke="var(--ink)" stroke-width="2" fill="none" stroke-linejoin="round" stroke-linecap="round"/><path d="M26 -13L26 13" stroke="var(--ink)" stroke-width="3" fill="none" stroke-linejoin="round" stroke-linecap="round"/><path d="M34 -13L34 13" stroke="var(--ink)" stroke-width="3" fill="none" stroke-linejoin="round" stroke-linecap="round"/><path d="M34 0L60 0" stroke="var(--ink)" stroke-width="2" fill="none" stroke-linejoin="round" stroke-linecap="round"/></g><path d="M610 110L610 122" stroke="var(--ink)" stroke-width="2" fill="none" stroke-linejoin="round" stroke-linecap="round"/><path d="M610 182L610 190" stroke="var(--ink)" stroke-width="2" fill="none" stroke-linejoin="round" stroke-linecap="round"/><path d="M598 190L622 190" stroke="var(--ink)" stroke-width="2.5" fill="none" stroke-linejoin="round" stroke-linecap="round"/><path d="M603 195L617 195" stroke="var(--ink)" stroke-width="2.5" fill="none" stroke-linejoin="round" stroke-linecap="round"/><path d="M607 200L613 200" stroke="var(--ink)" stroke-width="2.5" fill="none" stroke-linejoin="round" stroke-linecap="round"/><text x="630" y="158" fill="var(--accent)" font-size="15" font-weight="600">14 pF</text><text x="500" y="90" text-anchor="middle" fill="var(--good)" font-size="13">«kaynak direnci¦source resistance»</text><rect x="660" y="82" width="84" height="56" rx="8" fill="var(--on)" stroke="var(--live)" stroke-width="2"/><text x="702" y="106" text-anchor="middle" fill="var(--ink)" font-size="14" font-weight="600">«sorular¦questions»</text><text x="702" y="126" text-anchor="middle" fill="var(--live)" font-size="14">«sorulur¦asked»</text><text x="380" y="232" text-anchor="middle" fill="var(--ink)" font-size="14" font-weight="600">«Kaynak direnci büyükse kova dolmadan kapak kapanır ve sayı küçük çıkar.¦With a large source resistance the lid closes before the bucket is full and the number is too low.»</text><text x="380" y="256" text-anchor="middle" fill="var(--dim)" font-size="14">«önerilen: 10 kΩ ya da daha az¦recommended: 10 kΩ or less»</text></svg>
+:::
+
+:::task
+«Kâğıtta oyna: 0–15 arası, tutulan sayı 6. Hangi dört soruyu sorarsın ve hangi dört bit çıkar? Sonra düşün: 12 bitlik bir ADC kaç soru sorar, 16 bitlik kaç?¦Play on paper: 0 to 15, the secret number is 6. Which four questions do you ask, and which four bits come out? Then think: how many questions does a 12-bit ADC ask, and a 16-bit one?»
+:::
+
+:::quiz «10 bitlik bir ADC gerilimi bulmak için kaç karşılaştırma yapar?¦How many comparisons does a 10-bit ADC need to find the voltage?»
+- [ ] «1024; her basamağı dener.¦1024; it tries every step.» => «Hep ortadan sorarak her seferinde yarısını eler.¦By always asking for the middle it rules out half each time.»
+- [x] «10; her bit için bir.¦10; one for each bit.» => «Doğru: 2 × 2 × … on kez 1024 eder.¦Right: 2 × 2 × … ten times makes 1024.»
+- [ ] «1; karşılaştırıcı gerilimi okur.¦1; the comparator reads the voltage.» => «Karşılaştırıcı volt söylemez, yalnız “büyük” ya da “küçük” der.¦The comparator gives no volts, only “higher” or “lower”.»
+:::
+
+:::quiz «Referans 5 V yerine gerçekte 4,8 V. Ölçümler nasıl etkilenir?¦The reference is really 4.8 V instead of 5 V. What happens to the readings?»
+- [x] «Hepsi aynı oranda büyük çıkar.¦All of them come out too high by the same factor.» => «Evet. ADC volt değil, referansın **kaçta kaçı** olduğunu ölçer.¦Yes. The ADC does not measure volts but the **fraction** of the reference.»
+- [ ] «Etkilenmez, 5 V programda yazıyor.¦Nothing; the program says 5 V.» => «Programdaki 5.0 yalnız senin varsayımındır.¦The 5.0 in the program is only your assumption.»
+:::
+
+:::quiz «1 MΩ'luk bir bölücüden okuduğun değer kararsız ve düşük. En basit çare?¦A reading from a 1 MΩ divider is unstable and too low. What is the simplest cure?»
+- [ ] «analogRead'i döngüde daha hızlı çağırmak¦Calling analogRead faster» => «Kova daha da az dolar.¦The bucket fills even less.»
+- [x] «Pine 100 nF kondansatör koymak¦A 100 nF capacitor at the pin» => «Doğru. Büyük kova küçüğü anında doldurur.¦Right. The large bucket fills the small one at once.»
+- [ ] «Dirençleri 10 MΩ yapmak¦Using 10 MΩ resistors» => «Kaynak direnci büyür, sorun artar.¦The source resistance grows and so does the problem.»
+:::
+
+## «Kısaca¦In short»
+- «ADC gerilimi, hep ortadan sorarak on soruda bulur.¦The ADC finds the voltage with ten questions, always asking for the middle.»
+- «Her cevap bir bittir; on bit 0 ile 1023 arasında bir sayıdır.¦Every answer is a bit; ten bits are a number from 0 to 1023.»
+- «Önce örnek alınır, kapak kapanır, sonra sorulur.¦First it takes a sample, then the lid closes, then it asks.»
+- «Sonuç her zaman referansa göredir: referans yanlışsa sayı da yanlıştır.¦The result is always relative to the reference: a wrong reference means a wrong number.»
+
+:::deep «SAR zamanlaması ve kaynak direnci¦SAR timing and source resistance»
+«Bu yönteme **ardışık yaklaşım** (SAR) denir. Uno çekirdeği ADC saatini 16 MHz / 128 = 125 kHz'e kurar; tam çözünürlük için önerilen aralık 50–200 kHz'tir. Olağan bir çevrim 13 ADC darbesidir:¦This method is called **successive approximation** (SAR). The Uno core sets the ADC clock to 16 MHz / 128 = 125 kHz; for full resolution 50 to 200 kHz are recommended. A normal conversion takes 13 ADC cycles:»
+
+:::math
+«t = 13 / 125 kHz = 104 µs   →   en çok 9 615 örnek/s;   ilk çevrim 25 darbe = 200 µs¦t = 13 / 125 kHz = 104 µs   →   at most 9,615 samples/s;   first conversion 25 cycles = 200 µs»
+«kodun anlamı:  ADC = V_in × 1024 / V_REF        1 LSB = 5 V / 1024 = 4,88 mV¦meaning of the code:  ADC = V_in × 1024 / V_REF        1 LSB = 5 V / 1024 = 4.88 mV»
+:::
+
+«Örnekleme, çevrim başladıktan 1,5 darbe (12 µs) sonra biter. 14 pF'lık kondansatör, kaynak direnci R_S ve iç direnç R_i (veri sayfasında 1–100 kΩ) üzerinden bu sürede ½ LSB'ye kadar dolmalıdır:¦Sampling ends 1.5 cycles (12 µs) after the start. In that time the 14 pF capacitor must charge to within ½ LSB through the source resistance R_S and the inner resistance R_i (1 to 100 kΩ in the data sheet):»
+
+:::math
+«(R_S + R_i) × C × ln(2^(10+1)) ≤ 12 µs   →   R_S + R_i ≤ 12 µs / (14 pF × 7,62) = 112 kΩ¦(R_S + R_i) × C × ln(2^(10+1)) ≤ 12 µs   →   R_S + R_i ≤ 12 µs / (14 pF × 7.62) = 112 kΩ»
+«en kötü R_i = 100 kΩ için kalan:  R_S ≤ 12 kΩ¦left for the worst R_i = 100 kΩ:  R_S ≤ 12 kΩ»
+:::
+
+«Veri sayfasının “yaklaşık 10 kΩ” öğüdü buradan çıkar. Dış kondansatörün işi de hesaplanır: 100 nF, 14 pF'ı doldururken gerilimi 14 pF / 100 nF = %0,014 düşürür; ½ LSB (%0,049) altında kalır. Bedeli yeni bir süzgeçtir: 1 MΩ × 100 nF = 0,1 s'den hızlı değişim görünmez.¦This is where the “approximately 10 kΩ” of the data sheet comes from. The external capacitor can be checked too: while charging 14 pF, 100 nF lose 14 pF / 100 nF = 0.014 % of the voltage, which is below ½ LSB (0.049 %). The price is a new filter: changes faster than 1 MΩ × 100 nF = 0.1 s disappear.»
+
+«**Kanal değişince ilk okuma şüphelidir.** Kondansatörde önceki kanalın gerilimi durur. Yüksek dirençli kaynaklarda her kanalı iki kez oku, birinciyi at. Referansı değiştirdikten sonra da ilk sonucu atmak veri sayfasının önerisidir.¦**The first reading after a change of channel is suspect.** The capacitor still holds the voltage of the previous one. With high-resistance sources read each channel twice and discard the first. After changing the reference, discarding the first result is what the data sheet recommends.»
+:::end
+
+:::deep «Hatalar, oranlı ölçüm ve bit kazanmak¦Errors, ratiometric measurement and gaining bits»
+| «Hata¦Error» | «Görünüşü¦What it looks like» | «Çaresi¦Cure» |
+|---|
+| «Sıfır kayması (offset)¦Offset» | «hep +3¦always +3» | «0 V'ta ölç, çıkar¦measure at 0 V and subtract» |
+| «Kazanç¦Gain» | «hep %1 büyük¦always 1 % too high» | «bilinen bir gerilimle katsayı bul¦find a factor with a known voltage» |
+| «INL (0,5 LSB)¦INL (0.5 LSB)» | «eğri, doğrudan sapar¦the curve leaves the straight line» | «tablo ya da daha iyi ADC¦a table or a better ADC» |
+| «DNL (0,25 LSB)¦DNL (0.25 LSB)» | «bazı basamaklar dar, bazısı geniş¦some steps narrow, some wide» | «yok; 1 LSB'yi aşarsa kod kaybolur¦none; above 1 LSB codes go missing» |
+
+- «**Oranlı ölçüm:** Potansiyometre, termistör gibi 5 V'tan beslenen bir algılayıcıyı 5 V referansla ölçersen beslemenin sapması **kendiliğinden** götürür: ikisi de aynı oranda değişir. Mutlak gerilim için ise bilinen bir referans gerekir. İçteki 1,1 V referans parçadan parçaya 1,0–1,2 V olabilir, ama bir kez ölçülürse kararlıdır.¦**Ratiometric measurement:** if a sensor fed from 5 V (a potentiometer, a thermistor) is measured against the 5 V reference, an error of the supply cancels **by itself**: both change by the same factor. For an absolute voltage you need a known reference. The internal 1.1 V may be anywhere from 1.0 to 1.2 V from part to part, but once measured it is stable.»
+- «**Sessizken ölç:** ADC Noise Reduction uykusu işlemciyi ölçüm boyunca durdurur ve sayısal gürültüyü keser. Komşu pinler de sussun: A0 – A3'ten birini çıkış yaptıysan, veri sayfası ölçüm sürerken onu değiştirmemeni ister.¦**Measure in silence:** the ADC Noise Reduction sleep mode stops the processor during the conversion and removes its digital noise. The neighbours should keep still too: if one of A0 to A3 is an output, the data sheet asks you not to switch it while a conversion runs.»
+
+«**Fazladan örnekleyerek bit kazanmak** (AVR121): 4ⁿ örneği topla, sonucu n bit **sağa kaydır**; n bit kazanırsın. Bölmek değil, n bit kaydırmak gerekir; tam ortalama almak yalnız gürültüyü azaltır, bit eklemez.¦**Gaining bits by oversampling** (AVR121): add up 4ⁿ samples and **shift the sum right** by n bits; you gain n bits. Shift by n, do not divide by 4ⁿ: a plain average only lowers the noise and adds no bits.»
+
+:::math
+«n = 2:   16 örnek, toplam en çok 16 368, >> 2 → 0…4092 (12 bit)   süre 16 × 104 µs = 1,7 ms¦n = 2:   16 samples, sum at most 16,368, >> 2 → 0…4092 (12 bits)   time 16 × 104 µs = 1.7 ms»
+:::
+
+«Koşulu vardır: işarette en az 1–2 LSB gürültü bulunmalı ve ölçüm sırasında değer değişmemelidir. Tertemiz bir gerilimde 16 örnek hep aynı sayıyı verir ve yeni bilgi oluşmaz. INL de düzelmez: 12 bit **çözünürlük**, 12 bit doğruluk değildir. Bunun canlı örneği RP2040'tır: 12 bitlik ADC'si 2 µs'de çevirir ama etkin bit sayısı 8,7'dir.¦There is a condition: the signal must carry at least 1 to 2 LSB of noise, and the value must not change meanwhile. With a perfectly clean voltage 16 samples give the same number and no new information. INL is not improved either: 12 bits of **resolution** are not 12 bits of accuracy. The RP2040 is a living example: its 12-bit ADC converts in 2 µs, but its effective number of bits is 8.7.»
+:::end
+
+:::deep «Daha hızlı ölçmek: ön bölücü ve bedeli¦Measuring faster: the prescaler and its price»
+«ADC saatini `ADCSRA`'nın alt üç biti (ADPS) seçer. Çekirdek 128'e böler; veri sayfası 1 MHz'e kadar izin verir. Hızın bedeli de aynı sayfada yazar:¦The three lowest bits of `ADCSRA` (ADPS) choose the ADC clock. The core divides by 128; the data sheet allows up to 1 MHz. The price of speed is on the same page:»
+
+| «Bölücü¦Divider» | «ADC saati¦ADC clock» | «Çevrim (13 darbe)¦Conversion (13 cycles)» | «Mutlak doğruluk (tipik)¦Absolute accuracy (typical)» |
+|---|
+| 128 | 125 kHz | 104 µs | «2 LSB (200 kHz'te verilir)¦2 LSB (given at 200 kHz)» |
+| 64 | 250 kHz | 52 µs | «verilmez¦not given» |
+| 32 | 500 kHz | 26 µs | «verilmez¦not given» |
+| 16 | 1 MHz | 13 µs | «4,5 LSB¦4.5 LSB» |
+
+:::run A0
+void setup() {
+  Serial.begin(9600);
+  for (byte p = 7; p >= 4; p--) {            // «2^7 = 128 ... 2^4 = 16¦2^7 = 128 ... 2^4 = 16»
+    ADCSRA = (ADCSRA & 0xF8) | p;            // «ön bölücü: son üç bit¦prescaler: the last three bits»
+    analogRead(A0);                          // «ilk ölçümü at¦throw the first reading away»
+    unsigned long t = micros();
+    for (int i = 0; i < 100; i++) analogRead(A0);
+    t = micros() - t;
+    Serial.print("clock / ");
+    Serial.print(1 << p);
+    Serial.print(": ");
+    Serial.print(t / 100);
+    Serial.println(" us per reading");
+  }
+}
+
+void loop() { }
+:::
+
+«Program burada 104 yerine 105, 13 yerine 14 µs yazar. Fazladan 1–2 µs, `analogRead`'in çevrimi başlatıp beklemesi, sayıyı iki yazmaçtan toplamasıdır. Bölücü küçüldükçe bu sabit bedel öne çıkar. **Gerçek kartta** bir bekleme daha vardır ve benzetim onu göstermez: yeni çevrim, ADC saatinin bir sonraki yükselen kenarında başlar. Art arda okumaların arası bu yüzden tam ADC darbesi olur; 128'e bölerken 13 değil 14 darbe, yani 14 × 8 = 112 µs görürsün.¦Here the program prints 105 instead of 104 and 14 instead of 13 µs. The extra 1 to 2 µs are `analogRead` starting the conversion, waiting for it and putting the number together from two registers. The smaller the divider, the more this fixed cost shows. **On a real board** there is one more wait, which the simulation does not show: a new conversion starts at the next rising edge of the ADC clock. The distance between two readings is therefore a whole number of ADC cycles; when dividing by 128 you see 14 cycles instead of 13, that is 14 × 8 = 112 µs.»
+
+- «**Örnekleme süresi de kısalır.** 1 MHz'te 1,5 darbe yalnız 1,5 µs'dir. Yukarıdaki hesap yinelenirse R_S + R_i ≤ 14 kΩ çıkar; yüksek dirençli kaynak artık yetişemez.¦**The sampling time shrinks as well.** At 1 MHz, 1.5 cycles are only 1.5 µs. Repeating the sum above gives R_S + R_i ≤ 14 kΩ; a high-resistance source no longer keeps up.»
+- «**Serbest çalışma** (ADATE biti): ADC bir çevrimi bitirince ötekini kendisi başlatır ve her sonuçta kesme verir. Örnekler tam 13 darbe arayla gelir; `analogRead` ile kurulan bir döngüde ise aralık, döngünün kalan işine göre oynar. Frekans çözümlemesinde (FFT) bu fark sonucu belirler.¦**Free running** (bit ADATE): when a conversion ends the ADC starts the next one itself and raises an interrupt with every result. The samples come exactly 13 cycles apart; in a loop around `analogRead` the distance varies with whatever else the loop does. For frequency analysis (FFT) this makes all the difference.»
+:::end
+
+:::deep «Başka çipler, başka yöntemler¦Other chips, other methods»
+| «Çip¦Chip» | «Bit, süre¦Bits, time» | «Veri sayfasının uyarısı¦What the data sheet warns of» |
+|---|
+| ATmega328P | 10, 104 µs | «kaynak ≤ 10 kΩ¦source ≤ 10 kΩ» |
+| STM32F103 | 12, 1 µs | «en kısa örneklemede kaynak yalnız 0,4 kΩ; 13,5 darbede 11,4 kΩ. Ayarlanmış hâlde ±2 LSB¦with the shortest sampling only 0.4 kΩ of source; 11.4 kΩ at 13.5 cycles. ±2 LSB after calibration» |
+| RP2040 | 12, 2 µs | «etkin bit 8,7: 3,3 V / 2^8,7 = 7,9 mV¦8.7 effective bits: 3.3 V / 2^8.7 = 7.9 mV» |
+| ESP32 | «12; en çok 200 000 örnek/s (RTC denetleyicisi) ya da 2 000 000 (DIG denetleyicisi)¦12; at most 200,000 samples/s (RTC controller) or 2,000,000 (DIG controller)» | «en geniş ayarda 150–2450 mV; ADC2, WiFi açıkken kullanılamaz¦150 to 2450 mV at the widest setting; ADC2 cannot be used while WiFi is on» |
+
+«“12 bit” yazan üç çipten hiçbiri 12 bit doğruluk vermez; en yakını, ayarlanmış STM32'dir.¦None of the three chips that say “12 bits” gives 12 bits of accuracy; the calibrated STM32 comes closest.»
+
+«SAR tek yöntem değildir. Aranan şey hız mı, incelik mi? Yöntem buna göre seçilir:¦SAR is not the only method. Do you need speed or fine steps? That decides which one to take:»
+
+| «Yöntem¦Method» | «Nasıl¦How» | «Nerede¦Where» |
+|---|
+| SAR | «ikiye bölerek arar; birkaç MHz'e kadar, 8–18 bit¦searches by halving; up to a few MHz, 8 to 18 bits» | «mikrodenetleyiciler, veri toplama¦microcontrollers, data loggers» |
+| Delta-sigma | «çok hızlı tek bitler üretir, ortalamasını alır; yavaş, 24 bite kadar¦makes very fast single bits and averages them; slow, up to 24 bits» | «tartı, sıcaklık, ses¦scales, temperature, sound» |
+| Pipeline | «birkaç kaba ADC'yi art arda dizer; 5–100 MHz ve üstü¦several coarse ADCs in a chain; 5 to 100 MHz and more» | «radyo, görüntü, osiloskop¦radio, imaging, oscilloscopes» |
+| Flash | «bütün soruları aynı anda sorar: n bit için 2ⁿ − 1 karşılaştırıcı (8 bit: 255)¦asks all questions at once: 2ⁿ − 1 comparators for n bits (8 bits: 255)» | «en hızlı, az bitli işler¦the fastest jobs with few bits» |
+
+:::svg
+<svg viewBox="0 0 760 290"><text x="380" y="22" text-anchor="middle" fill="var(--ink)" font-size="15" font-weight="600">«Delta-sigma: 3 volt, yalnız 0 ve 1’lerle¦Delta-sigma: 3 volts, told with nothing but 0 and 1»</text><text x="86" y="66" text-anchor="end" fill="var(--dim)" font-size="13">5 V</text><text x="86" y="166" text-anchor="end" fill="var(--dim)" font-size="13">0 V</text><path d="M96 101L700 101" stroke="var(--accent)" stroke-width="2.5" fill="none" stroke-dasharray="6 5" stroke-linejoin="round" stroke-linecap="round"/><text x="708" y="106" fill="var(--accent)" font-size="15" font-weight="600">3 V</text><path d="M96 61L126.2 61L126.2 161L156.4 161L156.4 61L186.6 61L186.6 161L216.8 161L216.8 61L247 61L247 61L277.2 61L277.2 161L307.4 161L307.4 61L337.6 61L337.6 161L367.8 161L367.8 61L398 61L398 61L428.2 61L428.2 161L458.4 161L458.4 61L488.6 61L488.6 161L518.8 161L518.8 61L549 61L549 61L579.2 61L579.2 161L609.4 161L609.4 61L639.6 61L639.6 161L669.8 161L669.8 61L700 61" stroke="var(--live)" stroke-width="2.5" fill="none" stroke-linejoin="round" stroke-linecap="round"/><text x="111" y="190" text-anchor="middle" fill="var(--live)" font-size="15" font-weight="600" font-family="Consolas, monospace">1</text><text x="141.2" y="190" text-anchor="middle" fill="var(--dim)" font-size="15" font-weight="600" font-family="Consolas, monospace">0</text><text x="171.4" y="190" text-anchor="middle" fill="var(--live)" font-size="15" font-weight="600" font-family="Consolas, monospace">1</text><text x="201.6" y="190" text-anchor="middle" fill="var(--dim)" font-size="15" font-weight="600" font-family="Consolas, monospace">0</text><text x="231.8" y="190" text-anchor="middle" fill="var(--live)" font-size="15" font-weight="600" font-family="Consolas, monospace">1</text><text x="262" y="190" text-anchor="middle" fill="var(--live)" font-size="15" font-weight="600" font-family="Consolas, monospace">1</text><text x="292.2" y="190" text-anchor="middle" fill="var(--dim)" font-size="15" font-weight="600" font-family="Consolas, monospace">0</text><text x="322.4" y="190" text-anchor="middle" fill="var(--live)" font-size="15" font-weight="600" font-family="Consolas, monospace">1</text><text x="352.6" y="190" text-anchor="middle" fill="var(--dim)" font-size="15" font-weight="600" font-family="Consolas, monospace">0</text><text x="382.8" y="190" text-anchor="middle" fill="var(--live)" font-size="15" font-weight="600" font-family="Consolas, monospace">1</text><text x="413" y="190" text-anchor="middle" fill="var(--live)" font-size="15" font-weight="600" font-family="Consolas, monospace">1</text><text x="443.2" y="190" text-anchor="middle" fill="var(--dim)" font-size="15" font-weight="600" font-family="Consolas, monospace">0</text><text x="473.4" y="190" text-anchor="middle" fill="var(--live)" font-size="15" font-weight="600" font-family="Consolas, monospace">1</text><text x="503.6" y="190" text-anchor="middle" fill="var(--dim)" font-size="15" font-weight="600" font-family="Consolas, monospace">0</text><text x="533.8" y="190" text-anchor="middle" fill="var(--live)" font-size="15" font-weight="600" font-family="Consolas, monospace">1</text><text x="564" y="190" text-anchor="middle" fill="var(--live)" font-size="15" font-weight="600" font-family="Consolas, monospace">1</text><text x="594.2" y="190" text-anchor="middle" fill="var(--dim)" font-size="15" font-weight="600" font-family="Consolas, monospace">0</text><text x="624.4" y="190" text-anchor="middle" fill="var(--live)" font-size="15" font-weight="600" font-family="Consolas, monospace">1</text><text x="654.6" y="190" text-anchor="middle" fill="var(--dim)" font-size="15" font-weight="600" font-family="Consolas, monospace">0</text><text x="684.8" y="190" text-anchor="middle" fill="var(--live)" font-size="15" font-weight="600" font-family="Consolas, monospace">1</text><rect x="96" y="206" width="604" height="34" rx="6" fill="var(--on)" stroke="var(--good)" stroke-width="1.5"/><text x="398" y="228" text-anchor="middle" fill="var(--ink)" font-size="15" font-weight="600">«20 bitin 12’si bir: 12 / 20 × 5 V = 3,0 V¦12 of 20 bits are one: 12 / 20 × 5 V = 3.0 V»</text><text x="380" y="272" text-anchor="middle" fill="var(--dim)" font-size="14">«Tek bitler kaba, ortalamaları ince: ne kadar uzun sayarsan o kadar kesin.¦Single bits are coarse, their average is fine: the longer you count, the finer it gets.»</text></svg>
+:::
+
+«Delta-sigma'nın kalbi üç satırdır: hatayı topla, toplam eksi değilse 1 de, 1 dediysen tam gerilimi hatadan çıkar. Aşağıdaki program bunu yazılımla yapar; sürgüyü oynat ve birlerin nasıl sıklaştığını izle.¦The heart of delta-sigma is three lines: add up the error, say 1 if the sum is not negative, and if you said 1, subtract the full voltage from the error. The program below does it in software; move the slider and watch the ones become denser.»
+
+:::run A0
+void setup() {
+  Serial.begin(9600);
+}
+
+void loop() {
+  int input = analogRead(A0);
+  long error = 0;
+  int ones = 0;
+  for (int i = 0; i < 64; i++) {
+    bool bit = error >= 0;                   // «1 bitlik karar¦a decision of one bit»
+    error += input - (bit ? 1023 : 0);       // «hatayı biriktir¦collect the error»
+    ones += bit;
+    if (i < 32) Serial.print(bit ? '1' : '0');
+  }
+  Serial.print("  ");
+  Serial.print(ones);
+  Serial.print("/64 = ");
+  Serial.print(ones * 5.0 / 64);
+  Serial.println(" V");
+  delay(600);
+}
+:::
+
+«64 bit saymak 6 bitlik incelik verir; düz sayımda her ek bit süreyi ikiye katlar. Gerçek çipler bunun yerine ikinci, üçüncü dereceden toplayıcılar ve sayısal süzgeç kullanır: gürültüyü yüksek frekanslara iter, orada süzer. Sonuç geç gelir (*latency*); hızla kanal değiştiren bir tasarımda bu yüzden SAR seçilir.¦Counting 64 bits gives a fineness of 6 bits; with plain counting every further bit doubles the time. Real chips use second- and third-order integrators and a digital filter instead: they push the noise to high frequencies and filter it there. The result arrives late (*latency*); a design that switches quickly between channels therefore takes a SAR.»
+:::end
+
+:::deep «Sık yapılan hatalar, alıştırmalar ve yanıtları¦Common mistakes, exercises and answers»
+| «Belirti¦Symptom» | «Neden¦Cause» | «Çare¦Cure» |
+|---|
+| «Hiçbir şey bağlı değilken de bir sayı okunuyor¦A number appears even with nothing connected» | «giriş boşta; önceki kanaldan ya da havadan kalan değer¦the input floats; a value left from the last channel or the air» | «kablo ve GND; boş pini ölçme¦cable and GND; do not measure an open pin» |
+| «`INTERNAL` seçtim, ilk okumalar yanlış¦After choosing `INTERNAL` the first readings are wrong» | «referans kondansatörü yeni gerilime oturuyor¦the reference capacitor is settling to the new voltage» | «birkaç ms bekle, ilk sonuçları at¦wait some ms, discard the first results» |
+| «Dışarıdan AREF'e gerilim verdim, kart garip davranıyor¦I fed a voltage into AREF and the board behaves oddly» | «`analogReference(EXTERNAL)` unutuldu; iç ve dış kaynak birbirine bağlandı¦`analogReference(EXTERNAL)` was forgotten; the inner and outer sources are joined» | «**önce** programı yükle, sonra gerilimi bağla¦upload the program **first**, then connect the voltage» |
+| «Ortalama aldım, tam sayı hep aynı¦I average, but the whole number never changes» | «sinyal bir basamağın içinde ve gürültüsüz¦the signal stays within one step and carries no noise» | «referansı küçült ya da yükselt¦smaller reference, or amplify» |
+
+«**Orta.** Derece başına 10 mV veren bir algılayıcıyı 5 V referansla okuyorsun. Bir basamak kaç derecedir? 1,1 V iç referansla ne olur ve en çok kaç dereceyi ölçebilirsin?¦**Middle.** You read a sensor of 10 mV per degree with the 5 V reference. How many degrees is one step? What changes with the internal 1.1 V, and what is the highest temperature you can measure?»
+
+:::math
+«5 V:     4,88 mV / 10 mV = 0,49 °C        1,1 V:   1,07 mV / 10 mV = 0,11 °C¦5 V:     4.88 mV / 10 mV = 0.49 °C        1.1 V:   1.07 mV / 10 mV = 0.11 °C»
+«en çok:   1,1 V / 10 mV = 110 °C¦highest:   1.1 V / 10 mV = 110 °C»
+:::
+
+«Bedava 4,5 kat incelik; tek koşul, 1,1 V'un gerçek değerini bir kez ölçüp programa yazmaktır.¦A step 4.5 times finer for nothing; the only condition is to measure the true value of the 1.1 V once and write it into the program.»
+
+«**Zor.** Bir STM32F103 ADC'si 14 MHz ile çalışıyor (R_ADC = 1 kΩ, C_ADC = 8 pF). Kaynak direncin 10 kΩ. Örnekleme süresi olarak 1,5 / 7,5 / 13,5 / 28,5 darbeden hangisini seçersin? Bir çevrim ne kadar sürer? (Hata ¼ LSB'nin altında kalsın.)¦**Hard.** The ADC of an STM32F103 runs at 14 MHz (R_ADC = 1 kΩ, C_ADC = 8 pF). Your source has 10 kΩ. Which sampling time do you choose: 1.5, 7.5, 13.5 or 28.5 cycles? How long does a conversion take? (The error should stay below ¼ LSB.)»
+
+:::math
+«t_s ≥ (R_S + R_ADC) × C × ln(2^(12+2)) = 11 kΩ × 8 pF × 9,70 = 0,854 µs¦t_s ≥ (R_S + R_ADC) × C × ln(2^(12+2)) = 11 kΩ × 8 pF × 9.70 = 0.854 µs»
+«0,854 µs × 14 MHz = 11,95 darbe   →   13,5 darbe¦0.854 µs × 14 MHz = 11.95 cycles   →   13.5 cycles»
+«çevrim: (13,5 + 12,5) / 14 MHz = 1,86 µs   →   saniyede 538 000 örnek¦conversion: (13.5 + 12.5) / 14 MHz = 1.86 µs   →   538,000 samples per second»
+:::
+
+«Sağlama: veri sayfasının tablosu 13,5 darbe için en çok 11,4 kΩ der; 10 kΩ sığar. 7,5 darbe seçilseydi sınır 5,9 kΩ olurdu ve okuma, önceki kanala doğru kayardı.¦Check: the table in the data sheet allows 11.4 kΩ for 13.5 cycles, so 10 kΩ fits. With 7.5 cycles the limit would be 5.9 kΩ, and the reading would lean towards the previous channel.»
+:::end
+
+:::sources
+- Microchip, *ATmega48A/PA/88A/PA/168A/PA/328/P Data Sheet*, DS40002061B, «bölüm 24.3–24.7 (zamanlama, Tablo 24-1, giriş devresi Şekil 24-8, hata tanımları), Tablo 29-11 (1,1 V), Tablo 29-15¦sections 24.3–24.7 (timing, Table 24-1, input circuit Figure 24-8, error definitions), Table 29-11 (1.1 V), Table 29-15» <https://ww1.microchip.com/downloads/en/DeviceDoc/ATmega48A-PA-88A-PA-168A-PA-328-P-DS-DS40002061B.pdf>
+- N. Gammon, *ADC conversion on the Arduino (analogRead)*, «bölücü başına ölçülen süre: 128'de 4000 okuma 448 108 µs¦measured time per prescaler: 4000 readings at 128 in 448,108 µs» <https://www.gammon.com.au/adc>
+- Atmel, *AVR121: Enhancing ADC resolution by oversampling*, 8003A, «bölüm 3¦section 3» <https://ww1.microchip.com/downloads/en/AppNotes/doc8003.pdf>
+- Raspberry Pi, *RP2040 Datasheet*, «bölüm 4.9 (ADC, ENOB)¦section 4.9 (ADC, ENOB)» <https://datasheets.raspberrypi.com/rp2040/rp2040-datasheet.pdf>
+- Espressif, *ESP Hardware Design Guidelines, ESP32*, «ADC: WiFi açıkken ADC2 kullanılamaz¦ADC: ADC2 cannot be used while Wi-Fi is on» <https://docs.espressif.com/projects/esp-hardware-design-guidelines/en/latest/esp32/schematic-checklist.html>
+- STMicroelectronics, *STM32F103x8/xB*, DS5319 Rev 20, «Tablo 47–49 ve Denklem 1 (ADC)¦Tables 47–49 and Equation 1 (ADC)» <https://www.st.com/resource/en/datasheet/stm32f103c8.pdf>
+- Espressif, *ESP32 Series Datasheet*, v5.3, «Tablo 4-3 ve 4-4 (ADC)¦Tables 4-3 and 4-4 (ADC)» <https://www.espressif.com/sites/default/files/documentation/esp32_datasheet_en.pdf>
+- Texas Instruments, B. Baker, *ADC: Delta-Sigma, SAR vs. Pipeline ADCs*, SPRP570, «yöntemlerin bit ve hız aralıkları¦range of bits and speed of the methods» <https://www.ti.com/lit/pdf/sprp570>
+- Texas Instruments, B. Baker, *How delta-sigma ADCs work, Part 1*, SLYT423, «modülatör ve süzgeç¦modulator and filter» <https://www.ti.com/lit/an/slyt423a/slyt423a.pdf>
+:::

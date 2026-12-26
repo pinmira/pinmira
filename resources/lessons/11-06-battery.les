@@ -1,0 +1,286 @@
+track: families
+title: «Pille aylarca: uyuyan kart¦Months on a battery: the sleeping board»
+goal: «Bir pilin ne kadar süreceğini hesaplar ve en çok elektriği kimin harcadığını bulursun.¦You can calculate how long a battery lasts and find out who uses most of the electricity.»
+minutes: 15
+words: mAh = «Pilin deposu: 1000 mAh, 1000 mA'i bir saat ya da 1 mA'i 1000 saat verir¦The tank of a battery: 1000 mAh give 1000 mA for one hour or 1 mA for 1000 hours»; µA = «Mikroamper: miliamperin binde biri¦Microampere: a thousandth of a milliampere»; «Uyku kipi¦Sleep mode» = «Çipin saatini durdurup beklediği hâl¦The state in which the chip stops its clock and waits»
+---
+«Bir su deposunun altında küçük bir delik olsun. Depoyu iki şey boşaltır: arada bir açtığın büyük musluk ve hiç kapanmayan küçük delik. Pilli bir kartta büyük musluk **ölçüm anı**, küçük delik **uyku akımıdır**. Aylarca beklerken kazanan çoğu zaman küçük deliktir.¦Imagine a water tank with a tiny hole. Two things empty it: the big tap you open now and then, and the hole that is never closed. On a board with a battery the big tap is the **moment of measuring**, the hole is the **sleep current**. Over months it is usually the hole that wins.»
+
+:::svg
+<svg viewBox="0 0 760 246"><path d="M80 20V190H740" stroke="var(--dim)" fill="none"/><path d="M80 184H160V44H178V184H330V44H348V184H500V44H518V184H670V44H688V184H740" stroke="var(--live)" stroke-width="3" fill="none"/><path d="M80 158H740" stroke="var(--accent)" stroke-width="2.5" stroke-dasharray="8 5"/><g font-size="14" fill="var(--ink)"><text x="190" y="54">«uyanık: ölç, kaydet¦awake: measure, save»</text><text x="254" y="212" text-anchor="middle">«uyku¦asleep»</text><text x="424" y="212" text-anchor="middle">«uyku¦asleep»</text><text x="594" y="212" text-anchor="middle">«uyku¦asleep»</text></g><text x="424" y="148" text-anchor="middle" font-size="14" fill="var(--accent)">«ortalama akım¦average current»</text><text x="70" y="48" text-anchor="end" font-size="14" fill="var(--dim)">«akım¦current»</text><text x="740" y="238" text-anchor="end" font-size="14" fill="var(--dim)">«zaman¦time»</text></svg>
+:::
+
+## «Ömrü kendin hesapla¦Work out the life yourself»
+«Program her 10 dakikada bir 2 saniyeliğine uyanan bir nem ölçeri hesaplar. **A0** ile uyku süresini değiştir. Sonra **D2**'yi basılı tut: karta, sürekli 5 mA harcayan eski tip bir gerilim düzenleyici takılmış olur.¦The program works out a moisture meter that wakes every 10 minutes for 2 seconds. Change the length of its sleep with **A0**. Then hold **D2**: now the board has an old type of voltage regulator that uses 5 mA all the time.»
+
+:::run A0 D2
+const float TANK_MAH    = 2600 * 0.8;    // «2 AA pil (seri): 2600 mAh, güvenlik payıyla %80'i¦2 AA cells in series: 2600 mAh, 80 % of it to be safe»
+const float AWAKE_MA    = 1.7 + 5.0;     // «çip (4 MHz, 3 V) + algılayıcı¦chip (4 MHz, 3 V) + sensor»
+const float AWAKE_S     = 2.0;
+const float ASLEEP_MA   = 0.0042;        // «çip uykuda, bekçi saati açık¦chip asleep, watchdog clock on»
+const float REGULATOR_MA = 5.0;          // «hiç uyumaz¦never sleeps»
+const int   SLEEPS[]    = { 10, 60, 300, 600, 1800, 3600 };
+
+void setup() {
+  Serial.begin(9600);
+  pinMode(2, INPUT_PULLUP);
+  pinMode(13, OUTPUT);
+}
+
+void loop() {
+  int asleep = SLEEPS[analogRead(A0) * 6L / 1024];
+  float always = digitalRead(2) == LOW ? REGULATOR_MA : 0;
+
+  float average = (AWAKE_MA * AWAKE_S + ASLEEP_MA * asleep) / (AWAKE_S + asleep) + always;
+  float days = TANK_MAH / average / 24;
+
+  Serial.print(F("«uyku¦sleep» "));
+  Serial.print(asleep);
+  Serial.print(F(" s | «ortalama¦average» "));
+  Serial.print(average * 1000, 0);
+  Serial.print(F(" uA | «omur¦life» "));
+  if (days > 1825) Serial.println(F("«5 yildan uzun: pil once raf omrunu doldurur¦over 5 years: the cell gets old first»"));
+  else { Serial.print(days, 0); Serial.println(F(" «gun¦days»")); }
+
+  digitalWrite(13, HIGH);                // «“uyanık”¦“awake”»
+  delay(100);
+  digitalWrite(13, LOW);                 // «“uykuda”¦“asleep”»
+  delay(900);
+}
+:::
+
+:::note
+«Düzenleyici eklenince ömür yıllardan iki buçuk haftaya düşer ve uyku süresini uzatmak artık neredeyse hiçbir şey kazandırmaz. **Önce hiç uyumayanı bul.** Hazır kartlarda bu, düzenleyici, USB çipi ve güç LED'idir.¦With the regulator the life falls from years to two and a half weeks, and longer sleep gains almost nothing. **First find the one that never sleeps.** On ready-made boards these are the regulator, the USB chip and the power LED.»
+:::
+
+:::task
+«`AWAKE_S` değerini 2'den 0.2'ye indir ve uykuyu 10 saniyeye getir. Ömür kaç kat uzadı? Aynı değişikliği 3600 saniyelik uykuda dene ve ortalama akıma bak. Kazanç neden bu kadar küçüldü?¦Lower `AWAKE_S` from 2 to 0.2 and set the sleep to 10 seconds. How many times longer is the life? Try the same with a sleep of 3600 seconds and look at the average current. Why is the gain so much smaller?»
+:::
+
+## «Sık yapılan hatalar¦Common mistakes»
+| «Belirti¦What you see» | «Neden¦Reason» | «Çare¦Cure» |
+|---|
+| «Uyku ekledim, ömür neredeyse aynı¦I added sleep, and the life is almost the same» | «Algılayıcı ya da düzenleyici hâlâ çalışıyor¦The sensor or the regulator is still running» | «Uyumayan parçayı bul ve beslemesini kes¦Find the part that does not sleep and cut its supply» |
+| «Hesapta 3 yıl, gerçekte 3 ay¦3 years by calculation, 3 months in reality» | «Veri sayfasının “tipik” değeri kullanıldı; pinler, nem ve yanıt bekleyen telsiz hesapta yok¦“Typical” values from the data sheet; pins, moisture and a radio waiting for an answer are missing» | «Bütün bir turun ortalama akımını [ölç](lesson:11-10-measure-current)¦[Measure](lesson:11-10-measure-current) the average current over a whole round» |
+| «Ağ kesilince pil birkaç günde bitti¦When the network failed, the battery was empty in days» | «Kart bağlanana kadar uyumadan denedi¦The board kept trying without sleeping» | «Denemeye süre sınırı koy, olmazsa uyu¦Limit the time for trying, then go to sleep» |
+| «Güç LED'i söküldü, akım hâlâ yüksek¦The power LED is gone, the current is still high» | «USB çipi ve düzenleyici kartta duruyor¦The USB chip and the regulator are still there» | «Pilli iş için sade modül ya da kendi kartını kullan¦For battery jobs use a bare module or your own board» |
+
+:::quiz «Pilli bir ölçüm kartın bir hafta dayandı; aylarca dayanmalıydı. İlk ne yaparsın?¦Your battery-powered meter lasted one week instead of months. What do you do first?»
+- [ ] «Daha büyük pil takarım.¦I take a bigger battery.» => «Delik duruyorsa iki kat depo yalnız iki kat süre verir: iki hafta.¦If the hole stays, twice the tank gives only twice the time: two weeks.»
+- [x] «Kart uyurken çektiği akımı ölçerim.¦I measure the current while the board sleeps.» => «Evet. Sürekli harcayanı ancak ölçerek bulursun.¦Yes. Only a measurement shows who uses current all the time.»
+- [ ] «Ölçümü daha seyrek yaparım.¦I measure less often.» => «Uyku akımı yüksekse seyrek ölçmek neredeyse hiçbir şey kazandırmaz.¦If the sleep current is high, measuring less often gains almost nothing.»
+:::
+
+:::quiz «`delay(600000)` ile 10 dakika beklemek uyku sayılır mı?¦Is waiting 10 minutes with `delay(600000)` the same as sleeping?»
+- [x] «Hayır; çip beklerken de tam hızda çalışır.¦No; the chip keeps running at full speed while it waits.» => «Doğru. `delay` bir döngüde saate bakar; akım düşmez.¦Right. `delay` looks at the clock in a loop; the current does not fall.»
+- [ ] «Evet; program bir şey yapmıyor.¦Yes; the program does nothing.» => «Programın sonucu yok ama işlemci her saat darbesinde komut yürütüyor.¦It has no result, but the processor carries out an instruction at every clock pulse.»
+:::
+
+## «Uygulamada dene¦Try it in the app»
+«Bu hesabı uygulama da yapar: solda **Simülatör ve testler**, en altta **Pil ömrü**. Şu sayıları gir: 1000 mAh, kullanılabilen %100, kendi kaybı 0; çalışma 10 mA ve 1 s, uyku 0,5 mA ve 9 s.¦The app does this calculation, too: **Simulator and tests** on the left, **Battery life** at the end. Enter: 1000 mAh, usable part 100 %, own loss 0; working 10 mA for 1 s, sleep 0.5 mA for 9 s.»
+
+:::math
+«(10 · 1 + 0,5 · 9) / 10 = 1,45 mA          1000 / 1,45 = 690 saat ≈ 29 gün¦(10 · 1 + 0.5 · 9) / 10 = 1.45 mA          1000 / 1.45 = 690 hours ≈ 29 days»
+:::
+
+«Renkli çubuk pili kimin bitirdiğini gösterir: burada 1 saniyelik çalışma yükün %69'unu alır. Şimdi uyku akımını 0,01 mA yap ve çubuğun nasıl değiştiğine bak.¦The coloured bar shows what empties the battery: here one second of work takes 69 % of the charge. Now set the sleep current to 0.01 mA and watch how the bar changes.»
+
+## «Kısaca¦In short»
+- «Ömür = pilin deposu ÷ **ortalama** akım.¦Life = tank of the battery ÷ **average** current.»
+- «Önce hiç uyumayanı bul; en büyük delik odur.¦First find what never sleeps; that is the largest hole.»
+- «`delay` uyku değildir; kartın nasıl uyuyup uyandığı [uyku kipleri](lesson:11-09-sleep-modes) dersindedir.¦`delay` is not sleep; how a board sleeps and wakes up is in the lesson on [sleep modes](lesson:11-09-sleep-modes).»
+- «Sonra uyanık kalma süresini kısalt.¦Then shorten the time awake.»
+- «Pilin kendisi de boşalır; belli bir noktadan sonra uğraşma.¦The cell loses charge by itself too; beyond a certain point, stop.»
+
+:::deep «Enerji bütçesi: formül, sınırlar, pilin kendisi¦The energy budget: formula, limits and the cell itself»
+:::math
+I_«ort¦avg» = (I_a × t_a + I_u × t_u) / (t_a + t_u) + I_s        L = η × C / I_«ort¦avg»
+:::
+
+«I_a, t_a uyanık; I_u, t_u uykuda; I_s sürekli; η kullanılabilir pay. Örnekteki sayılarla (6,7 mA, 2 s; 4,2 µA, 600 s):¦I_a, t_a awake; I_u, t_u asleep; I_s always; η is the usable share. With the numbers of the example (6.7 mA, 2 s; 4.2 µA, 600 s):»
+
+| «Pay¦Part» | mA·s | «Oran¦Share» |
+|---|
+| «uyanık¦awake» | «6,7¦6.7» × 2 = «13,4¦13.4» | «%84¦84 %» |
+| «uyku¦asleep» | «0,0042¦0.0042» × 600 = «2,52¦2.52» | «%16¦16 %» |
+| «toplam / 602 s¦total / 602 s» | «0,0264¦0.0264» mA | 2080 / «0,0264¦0.0264» = 78 700 h ≈ 9 «yıl¦years» |
+| «+ 5 mA düzenleyici¦+ 5 mA regulator» | «5,03¦5.03» mA | 2080 / «5,03¦5.03» = 414 h ≈ 17 «gün¦days» |
+
+«**Dokuz yıl gerçekçi değildir.** Bir alkalin LR6'nın şartnamesi 20 °C'de 12 ay beklemeden sonra kapasitenin %90'ını, 60 ay sonra %80'ini verir. Bu kayıp şu akıma eşdeğerdir:¦**Nine years are not realistic.** The specification of an alkaline LR6 cell gives 90 % of the capacity after 12 months of storage at 20 °C and 80 % after 60 months. This loss equals a current of:»
+
+:::math
+«ilk yıl:   I = 0,1 × 2600 mAh / 8760 h ≈ 30 µA¦first year:   I = 0.1 × 2600 mAh / 8760 h ≈ 30 µA»
+«5 yılın ortalaması:   I = 0,2 × 2600 mAh / 43 800 h ≈ 12 µA¦mean of 5 years:   I = 0.2 × 2600 mAh / 43,800 h ≈ 12 µA»
+:::
+
+«Yani 26 µA'e indirdiğin bir devrede ilk yıl pilin kendi kaybı devreden büyüktür. Bundan sonra uykuyu 4 µA'den 1 µA'e indirmek ömre ancak %9 katar. Durma noktasını bu sayı verir. (Başka bir üreticinin pili daha az kaybedebilir: [hangi pil?](lesson:11-11-battery-choice))¦So in a circuit brought down to 26 µA the cell loses more by itself in the first year than the circuit uses. Going from 4 µA to 1 µA of sleep then adds only 9 % to the life. This number tells you when to stop. (A cell of another maker may lose less: [which battery?](lesson:11-11-battery-choice))»
+
+- «**Kapasite akıma bağlıdır.** Başka bir AA'nın şartnamesi 75 Ω yükte (≈ 20 mA'den az) 2600 mAh, 1000 mA'de yalnız 700 mAh verir.¦**Capacity depends on the current.** Another AA cell is specified with 2600 mAh into 75 Ω (less than about 20 mA) but only 700 mAh at 1000 mA.»
+- «**Bitiş gerilimi:** o değerler 0,8 V'a kadar boşaltmayla geçerlidir; iki pil o zaman 1,6 V verir. ATmega328P ise en az 1,8 V ister; 4 MHz üstünde bu sınır daha da yüksektir. 2 × 1,0 V'ta bırakıyorsan kapasitenin bir bölümü pilde kalır; η = 0,8 bunun içindir ve bir **varsayımdır**, kendi piliyle ölçülmelidir.¦**End voltage:** those values hold for a discharge down to 0.8 V, where two cells give 1.6 V. The ATmega328P is specified down to 1.8 V, and with a clock above 4 MHz the limit is higher still. If you stop at 2 × 1.0 V, part of the capacity stays in the cells; η = 0.8 stands for that. It is an **assumption** and must be measured with the real cell.»
+- «**Düğme pil (CR2032):** 225 mAh, ama anma sürekli akımı 0,2 mA'dir. ESP32'nin 240 mA'lik telsiz darbesini kaldıramaz; kısa darbeler için paralel bir kondansatör ya da başka pil gerekir.¦**Coin cell (CR2032):** 225 mAh, but its rated continuous current is 0.2 mA. It cannot carry the 240 mA radio pulse of an ESP32; short pulses need a capacitor in parallel or another cell.»
+:::end
+
+:::deep «ATmega328P'yi gerçekten uyutmak¦Really putting an ATmega328P to sleep»
+«Derin uykuda (Power-down) ana saat durur; yalnız bekçi köpeğinin 128 kHz'lik kendi saati çalışır ve en çok 8 saniyede bir kesme verir. On dakika için 75 tur gerekir. Öteki kipler ve düğmeyle uyandırma [uyku kipleri](lesson:11-09-sleep-modes) dersindedir. Kod Uno için derlendi; ders içindeki simülatör uykuyu canlandırmaz, akımı ancak gerçek devrede ölçebilirsin.¦In power-down the main clock stops; only the watchdog runs from its own 128 kHz clock and gives an interrupt after at most 8 seconds. Ten minutes take 75 rounds. The other modes and waking by a button are in the lesson on [sleep modes](lesson:11-09-sleep-modes). The code was compiled for the Uno; the simulator in this lesson does not model sleep, and only a real circuit shows the current.»
+
+```
+#include <avr/sleep.h>
+#include <avr/wdt.h>
+
+ISR(WDT_vect) {}                       // «uyandırmak yeter¦waking up is enough»
+
+void sleep8s() {
+  cli();
+  wdt_reset();                         // «saymaya baştan başla, yoksa ilk tur kısa sürer¦start counting anew, or the first round is too short»
+  MCUSR &= ~_BV(WDRF);
+  WDTCSR = _BV(WDCE) | _BV(WDE);       // «4 darbe içinde ayar değiştir¦change the setting within 4 cycles»
+  WDTCSR = _BV(WDIE) | _BV(WDP3) | _BV(WDP0);   // «8 s, reset yok, yalnız kesme¦8 s, no reset, interrupt only»
+  set_sleep_mode(SLEEP_MODE_PWR_DOWN);
+  sleep_enable();
+  sleep_bod_disable();                 // «düşük gerilim denetçisi de uyusun¦let the brown-out detector sleep too»
+  sei();                               // «sei'den sonraki komut kesilmeden yürür¦the instruction after sei runs before any interrupt»
+  sleep_cpu();
+  sleep_disable();
+}
+
+void setup() { pinMode(7, OUTPUT); }
+
+void loop() {
+  digitalWrite(7, HIGH);               // «algılayıcının beslemesi¦supply of the sensor»
+  delay(50);
+  int raw = analogRead(A0);
+  digitalWrite(7, LOW);
+  (void)raw;                           // «burada kaydet ya da gönder¦save or send it here»
+  ADCSRA &= ~_BV(ADEN);                // «ADC uykuda da akım çeker: kapat¦the ADC draws current in sleep too: off»
+  for (byte i = 0; i < 75; i++) sleep8s();
+  ADCSRA |= _BV(ADEN);
+}
+```
+
+| «Unutulan¦Often forgotten» | «Neden akım çeker¦Why it draws current» |
+|---|
+| «Açıkta kalan giriş pini¦Input pin left open» | «orta gerilimde giriş katı sürekli iletir; pull-up ver ya da çıkış yap¦near half the supply the input stage conducts; use the pull-up or make it an output» |
+| «Pull-up'lı ve yere çekilen giriş¦Input with pull-up held low» | 5 V / (20–50 kΩ) = «0,1¦0.1»–«0,25¦0.25» mA |
+| «Hep beslenen algılayıcı¦Sensor that is always powered» | «bir pinle ya da MOSFET'le kes¦switch it with a pin or a MOSFET» |
+| «ADC, BOD¦ADC, BOD» | «uykudan önce kapatılmazsa çalışır kalır¦stay on unless switched off before sleep» |
+
+«Bekçi saatinin süresi gerilim ve sıcaklıkla oynar; saat gibi kullanma. Doğru zaman gerekiyorsa 32,768 kHz kristalle Power-save kipi (tipik 0,9 µA, 3 V) ya da dış bir saat çipi kullan. Bu kristal, ana kristalin bacaklarına bağlanır; çip o zaman kendi iç saatiyle çalışır (Uno kartında yapılamaz).¦The time of the watchdog clock drifts with voltage and temperature; do not use it as a clock. For correct time take power-save mode with a 32.768 kHz crystal (typically 0.9 µA at 3 V) or an external clock chip. That crystal uses the pins of the main crystal, so the chip then runs from its internal clock (not possible on an Uno board).»
+:::end
+
+:::deep «Baştan sona örnek: 7 günden yıllara, adım adım¦A full example: from 7 days to years, step by step»
+«Nem ölçerin ilk sürümü hazır bir kartta çalışıyor: çip hiç uyumuyor, algılayıcı hep açık, düzenleyici eski tip. Sayılar yukarıdaki programla aynı. (Eski tip düzenleyici, çıkışından 1 V kadar fazlasını ister; 0-2. adımlarda bu yüzden daha çok pil art arda bağlıdır. mAh bununla değişmez.) Her adımda **yalnız bir şeyi** değiştirelim:¦The first version of the moisture meter runs on a ready-made board: the chip never sleeps, the sensor is always on, the regulator is the old type. The numbers are those of the program above. (The old type of regulator needs about 1 V more than it gives, so in steps 0 to 2 more cells are connected in series. That does not change the mAh.) Let us change **only one thing** at each step:»
+
+| «Adım¦Step» | «Ortalama akım¦Average current» | «2080 mAh ile¦with 2080 mAh» |
+|---|
+| «0. `delay` ile bekliyor¦0. waits with `delay`» | «1,7 + 5 + 5 = 11,7 mA¦1.7 + 5 + 5 = 11.7 mA» | «7 gün¦7 days» |
+| «1. çip uyuyor¦1. the chip sleeps» | «≈ 0,01 + 5 + 5 = 10 mA¦≈ 0.01 + 5 + 5 = 10 mA» | «9 gün¦9 days» |
+| «2. algılayıcının beslemesi pinle kesiliyor¦2. the supply of the sensor is switched by a pin» | «0,026 + 5 = 5,03 mA¦0.026 + 5 = 5.03 mA» | «17 gün¦17 days» |
+| «3. düzenleyici kalktı, iki AA pil çipi doğrudan besliyor¦3. no regulator, two AA cells feed the chip directly» | «0,026 mA¦0.026 mA» | «9 yıl (kâğıtta)¦9 years (on paper)» |
+| «4. pilin kendi kaybı eklendi (5 yılın ortalaması, 12 µA)¦4. with the loss of the cell itself (mean of 5 years, 12 µA)» | «0,038 mA¦0.038 mA» | «≈ 6 yıl¦≈ 6 years» |
+
+:::svg
+<svg viewBox="0 0 760 214"><text x="20" y="24" fill="var(--ink)" font-size="15" font-weight="600">«Ömür (gün), her adımda tek değişiklik¦Life (days), one change per step»</text><text x="56" y="57" text-anchor="end" fill="var(--ink)" font-size="15" font-weight="600">0</text><rect x="68" y="42" width="126.76" height="22" rx="3" fill="var(--bad)" stroke="var(--bad)" stroke-width="1.5"/><text x="204.76" y="58" fill="var(--ink)" font-size="14" font-weight="600">7</text><text x="56" y="89" text-anchor="end" fill="var(--ink)" font-size="15" font-weight="600">1</text><rect x="68" y="74" width="143.14" height="22" rx="3" fill="var(--bad)" stroke="var(--bad)" stroke-width="1.5"/><text x="221.14" y="90" fill="var(--ink)" font-size="14" font-weight="600">9</text><text x="56" y="121" text-anchor="end" fill="var(--ink)" font-size="15" font-weight="600">2</text><rect x="68" y="106" width="184.57" height="22" rx="3" fill="var(--live)" stroke="var(--live)" stroke-width="1.5"/><text x="262.57" y="122" fill="var(--ink)" font-size="14" font-weight="600">17</text><text x="56" y="153" text-anchor="end" fill="var(--ink)" font-size="15" font-weight="600">3</text><rect x="68" y="138" width="527.78" height="22" rx="3" fill="var(--line)" stroke="var(--line)" stroke-width="1.5"/><text x="605.78" y="154" fill="var(--dim)" font-size="14">3300«: yalnız kâğıtta¦: only on paper»</text><text x="56" y="185" text-anchor="end" fill="var(--ink)" font-size="15" font-weight="600">4</text><rect x="68" y="170" width="503.1" height="22" rx="3" fill="var(--good)" stroke="var(--good)" stroke-width="1.5"/><text x="581.1" y="186" fill="var(--ink)" font-size="14" font-weight="600">2260</text><path d="M68 198L68 204" stroke="var(--dim)" stroke-width="1.5" fill="none" stroke-linejoin="round" stroke-linecap="round"/><path d="M218 198L218 204" stroke="var(--dim)" stroke-width="1.5" fill="none" stroke-linejoin="round" stroke-linecap="round"/><path d="M368 198L368 204" stroke="var(--dim)" stroke-width="1.5" fill="none" stroke-linejoin="round" stroke-linecap="round"/><path d="M518 198L518 204" stroke="var(--dim)" stroke-width="1.5" fill="none" stroke-linejoin="round" stroke-linecap="round"/><path d="M68 201L620 201" stroke="var(--dim)" stroke-width="1.5" fill="none" stroke-linejoin="round" stroke-linecap="round"/><text x="740" y="205" text-anchor="end" fill="var(--dim)" font-size="13">«×10 adımlar¦steps of ×10»</text></svg>
+:::
+
+- «**Doğru işi yapmak yetmez, doğru sırada yapmak gerekir.** 1. adım en çok emek isteyen koddur ama tek başına yalnız bir gün kadar kazandırır; çünkü ötekiler akımı çekmeyi sürdürür. Zincirin en kalın deliğini kapatmadan ince olanlarla uğraşma.¦**The right work must also come in the right order.** Step 1 takes the most code and gains only about one day on its own, because the others go on drawing current. Do not work on the thin holes before the thickest one is closed.»
+- «**Kural:** toplam I₁ + I₂ + … ise, birini tümüyle yok etmek ömrü en çok toplam / (toplam − I₁) kat artırır. 11,7 mA'in 1,7'sini sıfırlamak en çok 11,7 / 10 = 1,17 kattır.¦**The rule:** if the total is I₁ + I₂ + …, removing one part completely makes the life at most total / (total − I₁) times longer. Bringing 1.7 of 11.7 mA to zero gives a factor of 11.7 / 10 = 1.17 at best.»
+- «**3. adımın koşulu:** çip iki pilin geriliminde çalışabilmelidir (4 MHz'te 1,8 V'a kadar). ESP32 gibi en az 3,0 V isteyen bir kartta bunun yerine uykuda birkaç µA çeken bir düzenleyici seçilir ([hangi pil?](lesson:11-11-battery-choice)).¦**Condition for step 3:** the chip must run from the voltage of two cells (down to 1.8 V at 4 MHz). A board that needs at least 3.0 V, such as the ESP32, takes a regulator that draws only a few µA instead ([which battery?](lesson:11-11-battery-choice)).»
+:::end
+
+:::deep «Güneşle denge: panel ne kadar büyük olmalı?¦Balance with the sun: how large must the panel be?»
+«Pili değiştirmek istemiyorsan depoya giren bir musluk eklersin: güneş paneli. Soru hiçbir zaman “yazın yeter mi?” değildir, **en karanlık ay** hesabıdır. NASA POWER veri tabanının 25 yıllık ortalaması, yatay bir yüzeye günde düşen enerji:¦If you do not want to change the battery, add a tap that fills the tank: a solar panel. The question is never “is it enough in summer?”; the **darkest month** decides. The 25-year mean of the NASA POWER database, energy per day on a horizontal surface:»
+
+| | «Aralık¦December» | «Temmuz¦July» |
+|---|
+| Ankara | «1,7 kWh/m²¦1.7 kWh/m²» | «7,7 kWh/m²¦7.7 kWh/m²» |
+| Berlin | «0,48 kWh/m²¦0.48 kWh/m²» | «4,9 kWh/m²¦4.9 kWh/m²» |
+
+«Panelin gücü 1 kW/m² ışıkta yazılır. Bu yüzden tablodaki sayı, “panelin tam güçte çalıştığı saat” gibi okunur:¦The power of a panel is given for light of 1 kW/m². So the number in the table reads like “hours at full power”:»
+
+:::math
+«E = P_panel · H · η          η = 0,5: yön, toz, şarj kaybı (varsayım)¦E = P_panel · H · η          η = 0.5: direction, dust, losses in charging (assumed)»
+«P_panel = E_gün / (H · η)¦P_panel = E_day / (H · η)»
+:::
+
+| «Cihaz¦Device» | «günde¦per day» | Ankara | Berlin |
+|---|
+| «15 dakikada bir WiFi'ye çıkan ESP32, 6,3 mAh · 3,7 V¦ESP32 that uses WiFi every 15 minutes, 6.3 mAh · 3.7 V» | «0,023 Wh¦0.023 Wh» | «0,03 W¦0.03 W» | «0,1 W¦0.1 W» |
+| «WiFi'si hep açık ESP32, 100 mA · 3,3 V¦ESP32 with WiFi always on, 100 mA · 3.3 V» | «7,9 Wh¦7.9 Wh» | 9 W | 33 W |
+
+- «**6,3 mAh nereden?** [WiFi dersinin](lesson:10-01-wifi) hesabından: 2,26 s bağlantı ve derin uyku; açılış ve gönderme darbeleri hariç. [Ölçüm dersinin](lesson:11-10-measure-current) örneği aynı iş için günde 12,5 mAh varsayar, panel de iki katına çıkar. Doğrusu, kendi ölçtüğün sayıdır.¦**Where do the 6.3 mAh come from?** From the calculation in the [WiFi lesson](lesson:10-01-wifi): 2.26 s of connecting and deep sleep, without the start of the chip and the pulses of sending. The example in the [lesson on measuring](lesson:11-10-measure-current) assumes 12.5 mAh a day for the same job, which doubles the panel. The right number is the one you measure.»
+- «**Uykuyu unutan panelle ödeyemez:** aynı kart, yalnız yazılımı yüzünden 300 kat büyük panel ister.¦**Whoever forgets to sleep cannot make up for it with a panel:** the same board needs one 300 times as large, only because of its software.»
+- «**Pil karanlık günler içindir.** Hiç güneş görmeyen 10 gün için ilk cihaz 0,23 Wh, yani 63 mAh ister. Sonra panele en az iki kat pay ver; gölge bir panelin verimini birden düşürür.¦**The battery is for dark days.** For 10 days without sun the first device needs 0.23 Wh, that is 63 mAh. Then make the panel at least twice as large; shade cuts its output sharply.»
+
+:::warn
+«Lityum pil panele doğrudan bağlanmaz: 4,20 V'ta duran bir şarj devresi gerekir ve 0 °C'nin altında şarj edilmemelidir ([hangi pil?](lesson:11-11-battery-choice)).¦Never connect a lithium cell to a panel directly: it needs a charging circuit that stops at 4.20 V, and it must not be charged below 0 °C ([which battery?](lesson:11-11-battery-choice)).»
+:::
+:::end
+
+:::deep «Alıştırmalar ve yanıtları¦Exercises and answers»
+«**Orta.** Bir kapı algılayıcısı uykuda 5 µA çekiyor ve kapı her açıldığında 0,3 s boyunca 80 mA ile ileti yolluyor. Kapı günde 40 kez açılıyor. 225 mAh'lik (kullanılabilir %80) pille kaç gün dayanır? Akımı kim yer? Bu pil bir CR2032 olabilir mi?¦**Medium.** A door sensor draws 5 µA asleep and sends a message with 80 mA for 0.3 s whenever the door opens, 40 times a day. How many days does it last on 225 mAh (80 % usable)? Who uses the charge? Can this battery be a CR2032?»
+
+:::math
+«uyku:   0,005 mA · 24 h = 0,12 mAh          ileti:   40 · 0,3 s · 80 mA / 3600 = 0,27 mAh¦sleep:   0.005 mA · 24 h = 0.12 mAh          messages:   40 · 0.3 s · 80 mA / 3600 = 0.27 mAh»
+«180 / 0,39 ≈ 460 gün¦180 / 0.39 ≈ 460 days»
+:::
+
+«Yanıt: enerjinin %70'i iletilerdedir; burada uykuyu 5'ten 1 µA'e indirmek 460 günü ancak 620 yapar, iletiyi kısaltmak daha çok kazandırır. Kapasite yetse de CR2032 80 mA'lik darbeyi veremez (anma sürekli akımı 0,2 mA). Darbeyi bir kondansatör verseydi, 0,3 V düşmeyle bile 80 mA · 0,3 s / 0,3 V = 80 000 µF isterdi; burada başka bir pil gerekir.¦Answer: 70 % of the energy goes into the messages; lowering the sleep current from 5 to 1 µA only turns 460 days into 620, and a shorter message gains more. Although the capacity would do, a CR2032 cannot give a pulse of 80 mA (its rated continuous current is 0.2 mA). A capacitor that supplies the pulse would need 80 mA · 0.3 s / 0.3 V = 80,000 µF even with a drop of 0.3 V; this job takes another cell.»
+
+«**Zor.** Kart, kendi harcamasını **kendisi** hesaplasın. Her birim açılıp kapanırken geçen süreyi topla, bilinen akımla çarp ve en çok yiyeni yaz. **D2**'ye basılı tutunca WiFi'nin yanıt vermediğini ve telsizin 20 saniye açık kaldığını düşün.¦**Hard.** Let the board work out its **own** consumption. Add up the time for which every unit is on, multiply by the known current, and print which one uses most. While **D2** is held, the WiFi does not answer and the radio stays on for 20 seconds.»
+
+:::run D2
+enum { SLEEP_, CPU_, SENSOR, RADIO, UNITS };
+const char *const NAME[UNITS] = { "«uyku      ¦sleep     »", "«islemci   ¦processor »", "«algilayici¦sensor    »", "«telsiz    ¦radio     »" };
+const float MA[UNITS] = { 0.0042, 1.7, 5.0, 100.0 };   // «veri sayfasından ya da ölçümden¦from the data sheet or measured»
+unsigned long onMs[UNITS];                             // «her birimin açık kaldığı süre¦how long each unit was on»
+unsigned long clockMs = 0;                             // «hızlandırılmış saat¦clock in fast motion»
+
+void wait(unsigned long ms) { clockMs += ms; }         // «gerçekte: delay ya da uyku¦in reality: delay or sleep»
+
+void run(byte unit, unsigned long ms) {                // «gerçekte: aç, iş yap, kapat; süreyi millis ile ölç¦in reality: switch on, work, switch off; take the time with millis»
+  unsigned long start = clockMs;
+  wait(ms);
+  onMs[unit] += clockMs - start;
+}
+
+void setup() { Serial.begin(9600); pinMode(2, INPUT_PULLUP); }
+
+void loop() {
+  memset(onMs, 0, sizeof onMs);
+  clockMs = 0;
+  bool noAnswer = digitalRead(2) == LOW;
+  while (clockMs < 86400000UL) {                       // «bir gün¦one day»
+    run(SENSOR, 2000);
+    run(RADIO, noAnswer ? 20000 : 2000);
+    run(SLEEP_, 600000);
+    onMs[CPU_] = onMs[SENSOR] + onMs[RADIO];           // «ikisi sırasında da uyanık¦awake during both»
+  }
+
+  float total = 0;
+  byte worst = 0;
+  for (byte i = 0; i < UNITS; i++) { total += onMs[i] * MA[i]; if (onMs[i] * MA[i] > onMs[worst] * MA[worst]) worst = i; }
+  for (byte i = 0; i < UNITS; i++) {
+    Serial.print(NAME[i]); Serial.print(" %");
+    Serial.println(100.0 * onMs[i] * MA[i] / total, 1);
+  }
+  float average = total / clockMs;
+  Serial.print("«ortalama¦average» "); Serial.print(average, 3);
+  Serial.print(" mA, 2080 mAh: "); Serial.print(2080 / average / 24, 0);
+  Serial.print(" «gun, en cok yiyen: ¦days, uses most: »"); Serial.println(NAME[worst]);
+  Serial.println();
+  delay(1500);
+}
+:::
+
+«Yanıt: telsiz harcamanın %90'ından çoğunu yapar ve yanıt gelmeyince ömür yaklaşık onda bire düşer. Bu yöntemin adı yazılımla enerji kestirimidir; algılayıcı ağları için yazılmış Contiki-NG işletim sisteminde hazır bir parçası vardır (Energest). Sahadaki bir cihaz bu sayıları yollarsa, pili bitmeden önce hangisinin neden daha çok harcadığını görürsün.¦Answer: the radio uses more than 90 % of the energy, and without an answer the life falls to about a tenth. This method is called energy estimation in software; Contiki-NG, an operating system for sensor networks, has a ready-made part for it (Energest). If a device in the field sends these numbers, you see which one uses more, and why, before its battery is empty.»
+:::end
+
+:::sources
+- Microchip, *ATmega48A/PA/88A/PA/168A/PA/328/P Data Sheet*, DS40002061B, «bölüm 9.10, 10 (Power Management), 11.8 (Watchdog), Tablo 29-8¦sections 9.10, 10 (Power Management), 11.8 (Watchdog), table 29-8» <https://ww1.microchip.com/downloads/en/DeviceDoc/ATmega48A-PA-88A-PA-168A-PA-328-P-DS-DS40002061B.pdf>
+- Texas Instruments, *TLV1117 Adjustable and Fixed Low-Dropout Voltage Regulator*, «“Quiescent current”, eski çip: tipik 5 mA¦“Quiescent current”, legacy chip: 5 mA typical» <https://www.ti.com/lit/ds/symlink/tlv1117.pdf>
+- MMD, *Product Specification Power Alkaline AA LR6*, MMD202004, «madde 8 ve 9¦items 8 and 9» <https://www.kvelektro.cz/api/products/1163225/images/O/power_alkaline_lr6.pdf>
+- Ansmann, *Specifications for model/type: Standard Alkaline size AA*, 5015262 <https://www.farnell.com/datasheets/86310.pdf>
+- Panasonic, *CR2032 Coin-type Lithium Battery* <https://energy.panasonic.com/dam/master/pdf/en/datasheet/lithium/CR2032_Datasheet_EN.pdf>
+- NASA Langley, *POWER Project, Climatology API* («ALLSKY_SFC_SW_DWN, 2001-2025; Ankara 39,93 K 32,86 D, Berlin 52,52 K 13,40 D¦ALLSKY_SFC_SW_DWN, 2001-2025; Ankara 39.93 N 32.86 E, Berlin 52.52 N 13.40 E») <https://power.larc.nasa.gov/>
+- *Contiki-NG Documentation*, "Energest" <https://docs.contiki-ng.org/en/develop/doc/programming/Energest.html>
+:::

@@ -1,0 +1,322 @@
+track: python
+title: «MicroPython: kartla doğrudan konuş¦MicroPython: talk to the board directly»
+goal: «MicroPython'un ne olduğunu anlatır, ilk programını çalıştırır ve kartla satır satır konuşursun.¦You can explain what MicroPython is, run a first program and talk to the board line by line.»
+minutes: 14
+words: MicroPython = «Kartın içinde duran, Python yazısını okuyup yapan program¦The program inside the board that reads Python text and does what it says»; «Yorumlayıcı¦Interpreter» = «Yazıyı okuyup hemen yapan program¦A program that reads text and does it at once»; REPL = «Yazdığın satırı hemen yapıp cevabı gösteren yer; satır >>> ile başlar¦The place that does your line at once and shows the answer; the line starts with >>>»; «Girinti¦Indentation» = «Satır başındaki boşluk; hangi satırların birlikte olduğunu söyler¦The space at the start of a line; it tells which lines belong together»; RAM = «Kartın çalışırken kullandığı bellek; elektrik gidince boşalır¦The memory a board uses while it works; it is empty when the power goes»; main.py = «Kartın her açılışta kendi başlattığı dosya¦The file a board starts by itself every time it is switched on»
+---
+«Senin dilini bilmeyen bir arkadaşına bir şey anlatacaksın. İki yol var. Mektubunu evde baştan sona **çevirtirsin**, arkadaşın hazır çeviriyi okur. Ya da yanına bir **tercüman** oturur: sen bir cümle söylersin, o hemen çevirir. Senin ile kart arasında da böyledir: **C++** adlı programlama dili birinci yolu kullanır, **MicroPython** ikincisini.¦You want to tell something to a friend who does not speak your language. There are two ways. You have your letter **translated** at home from start to end, and your friend reads the finished translation. Or an **interpreter** sits next to your friend: you say a sentence, and it is translated at once. It is the same between you and a board: the programming language **C++** uses the first way, **MicroPython** the second.»
+
+:::svg
+<svg viewBox="0 0 760 268"><text x="20" y="24" fill="var(--ink)" font-size="16" font-weight="600">C++</text><rect x="20" y="36" width="130" height="72" rx="8" fill="var(--side)" stroke="var(--line)" stroke-width="2"/><text x="85" y="68" text-anchor="middle" fill="var(--ink)" font-size="14">«yazdığın metin¦your text»</text><text x="85" y="90" text-anchor="middle" fill="var(--dim)" font-size="13">C++</text><path d="M154 72L204 72M197.2 67.8L204 72L197.2 76.2" fill="none" stroke="var(--accent)" stroke-width="2.5"/><rect x="210" y="36" width="190" height="72" rx="8" fill="var(--on)" stroke="var(--accent)" stroke-width="2"/><text x="305" y="68" text-anchor="middle" fill="var(--ink)" font-size="14">«derleyici çevirir¦the compiler translates»</text><text x="305" y="90" text-anchor="middle" fill="var(--dim)" font-size="13">«bilgisayarda¦on the computer»</text><path d="M404 72L464 72M457.2 67.8L464 72L457.2 76.2" fill="none" stroke="var(--accent)" stroke-width="2.5"/><rect x="470" y="36" width="270" height="72" rx="8" fill="var(--board)" stroke="var(--good)" stroke-width="2"/><text x="605" y="68" text-anchor="middle" fill="var(--ink)" font-size="14">«kart hazır çeviriyi yapar¦the board runs the translation»</text><text x="605" y="90" text-anchor="middle" fill="var(--dim)" font-size="13">«kart¦board»</text><path d="M20 134H740" fill="none" stroke="var(--line)" stroke-width="1.5" stroke-dasharray="6 5"/><text x="20" y="166" fill="var(--ink)" font-size="16" font-weight="600">MicroPython</text><rect x="20" y="178" width="130" height="72" rx="8" fill="var(--side)" stroke="var(--line)" stroke-width="2"/><text x="85" y="210" text-anchor="middle" fill="var(--ink)" font-size="14">«yazdığın metin¦your text»</text><text x="85" y="232" text-anchor="middle" fill="var(--dim)" font-size="13">Python</text><path d="M154 214L464 214M457.2 209.8L464 214L457.2 218.2" fill="none" stroke="var(--accent)" stroke-width="2.5"/><text x="309" y="204" text-anchor="middle" fill="var(--dim)" font-size="13">«metin olduğu gibi gider¦the text goes as it is»</text><rect x="470" y="178" width="270" height="72" rx="8" fill="var(--board)" stroke="var(--good)" stroke-width="2"/><rect x="482" y="190" width="118" height="48" rx="6" fill="var(--on)" stroke="var(--accent)" stroke-width="2"/><text x="541" y="211" text-anchor="middle" fill="var(--ink)" font-size="13">«tercüman¦interpreter»</text><text x="541" y="229" text-anchor="middle" fill="var(--dim)" font-size="12">MicroPython</text><path d="M604 214L634 214M627.2 209.8L634 214L627.2 218.2" fill="none" stroke="var(--live)" stroke-width="2.5"/><text x="686" y="211" text-anchor="middle" fill="var(--ink)" font-size="13">«okur ve¦reads and»</text><text x="686" y="229" text-anchor="middle" fill="var(--ink)" font-size="13">«hemen yapar¦does it at once»</text></svg>
+:::
+
+«**MicroPython** kartın içinde duran bir programdır. **Python** dilinde yazdığın metni alır, okur ve yapar. Böyle bir programa **yorumlayıcı** denir. Kartta yer ister: kendisi için 256 KB, çalışırken kullandığı not kâğıdı için 16 KB. Bu not kâğıdına **RAM** denir; 1 KB yaklaşık bin harflik yerdir. Arduino Uno'da 32 KB ve 2 KB vardır; oraya sığmaz. Pico'ya ve ESP32'ye sığar.¦**MicroPython** is a program inside the board. It takes the text you wrote in the language **Python**, reads it and does it. Such a program is called an **interpreter**. It needs room on the board: 256 KB for itself and 16 KB for the scrap paper it uses while it works. This scrap paper is called **RAM**; 1 KB is room for about a thousand letters. An Arduino Uno has 32 KB and 2 KB, so it does not fit there. It fits on a Pico and on an ESP32.»
+
+:::note
+«Buradan mı başlıyorsun? Üç sözcük yeter. **Kart**, üstünde küçük bir bilgisayar (çip) olan plakadır. **Program**, kartın sırayla yaptığı satırlardır. **Pin**, çipin dışarıya açılan ucudur: program oradan bir lambayı yakar ya da bir düğmeyi okur. Daha yavaş anlatımı [Kart nedir?](lesson:01-01-board) dersindedir.¦Are you starting here? Three words are enough. A **board** is a plate with a small computer (a chip) on it. A **program** is the lines the board carries out one after the other. A **pin** is a contact of the chip to the outside: through it the program lights a lamp or reads a button. The lesson [What is a board?](lesson:01-01-board) tells it more slowly.»
+:::
+
+## «İlk programın¦Your first program»
+«`Çalıştır` düğmesine bas. Kart gerekmez: program, simüle edilen bir **Raspberry Pi Pico**'da gerçek MicroPython ile çalışır. Düğmenin yanında **GP25** yanıp söner; Pico'nun üstündeki ışık odur.¦Press `Run`. You need no board: the program runs on a simulated **Raspberry Pi Pico** with the real MicroPython. **GP25** blinks next to the button; that is the light on the Pico.»
+
+:::py
+from machine import Pin        # «pinler “machine” adlı kutudan gelir¦the pins come out of the box called “machine”»
+import time                    # «zaman işleri de “time” kutusundan¦and the time functions from the box “time”»
+
+led = Pin("LED", Pin.OUT)      # «karttaki ışık bir çıkış olsun¦the light on the board shall be an output»
+
+while True:                    # «hiç durmadan yinele:¦repeat for ever:»
+    led.on()
+    print("«acik¦on»")
+    time.sleep(0.5)            # «yarım saniye bekle¦wait for half a second»
+    led.off()
+    print("«kapali¦off»")
+    time.sleep(0.5)
+:::
+
+- «`import` hazır bir kutuyu açar. `machine` kutusunda kartın parçaları, `time` kutusunda beklemek ve süre ölçmek için komutlar vardır.¦`import` opens a ready-made box. The box `machine` holds the parts of the board, the box `time` holds commands for waiting and for measuring time.»
+- «`Pin("LED", Pin.OUT)` karttaki ışığa bağlı pini **çıkış** yapar: oraya elektrik verip vermemeye artık program karar verir. `led` ona verdiğin addır. Kendi kartın bir ESP32 ise `"LED"` yerine ışığın pin **numarasını** yaz; numara kartın belgesindedir.¦`Pin("LED", Pin.OUT)` makes the pin of the light an **output**: from now on the program decides whether it gives electricity there. `led` is the name you give it. If your own board is an ESP32, write the **number** of the pin instead of `"LED"`; it is in the document of the board.»
+- «`while True:` “sonsuza kadar” demektir. Altındaki satırlar **içeriden** başlar: bu boşluğa **girinti** denir ve “bu satırlar döngünün içinde” der. Dört boşluk yaz.¦`while True:` means “for ever”. The lines below it start **further in**: this space is called **indentation**, and it says “these lines belong to the loop”. Type four spaces.»
+- «`#` işaretinden sonrası sana nottur, kart onu atlar.¦What follows `#` is a note for you; the board skips it.»
+
+:::note
+«C++ derslerinden mi geliyorsun? Burada `setup` ve `loop` yoktur. `while True:` satırının üstü bir kez çalışır, altı durmadan. `;` ve `{ }` de gerekmez; onların işini satır sonu ile girinti görür.¦Do you come from the C++ lessons? There is no `setup` and no `loop` here. What stands above `while True:` runs once, what stands below runs again and again. You need no `;` and no `{ }` either; the end of the line and the indentation do their job.»
+:::
+
+:::task
+«Işığı “kalp atışı” yap: 0,1 saniye açık, 0,1 saniye kapalı, 0,1 saniye açık, sonra 0,7 saniye kapalı. Kesirli sayıyı virgülle değil **noktayla** yaz: `0.1`.¦Turn it into a “heartbeat”: on for 0.1 seconds, off for 0.1, on for 0.1, then off for 0.7. A fraction is written with a **point**: `0.1`.»
+:::
+
+## «Kartla konuş: REPL¦Talk to the board: the REPL»
+«Tercümanın en güzel yanı şudur: bütün mektubu beklemez. Tek satır yazarsın, o anda yapar ve cevabı söyler. Bu konuşma yerine **REPL** denir; satır başında `>>>` durur.¦The best thing about an interpreter: it does not wait for the whole letter. You type one line, it does it at once and tells you the answer. The place for this talk is called the **REPL**; its lines start with `>>>`.»
+
+«Adı dört İngilizce sözcükten gelir: oku (**R**ead), yap (**E**valuate), yaz (**P**rint), başa dön (**L**oop). Aşağıda bu dört adımı kendimiz yazdık. Çalıştır, sonra alttaki kutuya `2 + 3 * 4` yaz ve gönder. Ardından `2 ** 100` ve `led.on()` dene.¦The name is made of four words: **R**ead, **E**valuate, **P**rint, **L**oop. Below we wrote these four steps ourselves. Run it, then type `2 + 3 * 4` into the box underneath and send it. Then try `2 ** 100` and `led.on()`.»
+
+:::py
+from machine import Pin
+
+led = Pin("LED", Pin.OUT)
+print("«bana bir satir yaz¦type a line for me»")
+
+while True:
+    line = input(">>> ")       # «oku: bir satır bekle¦read: wait for a line»
+    try:                       # «dene; hata çıkarsa aşağıya atla¦try; on a mistake jump down»
+        answer = eval(line)    # «yap¦evaluate»
+        if answer is not None:
+            print(answer)      # «cevabı yaz¦print the answer»
+    except Exception as error:
+        print("«olmadi:¦no:»", error)
+                               # «ve başa dön¦and loop back»
+:::
+
+«Gerçek kartta bunu yazman gerekmez, REPL hazırdır. Bizim uygulamada **Seri monitör**'ü aç; bir program çalışıyorsa `Durdur`'a bas. `>>>` görünce yaz. Yeni bir parçayı denemenin en hızlı yolu budur.¦On a real board you need not write this; the REPL is already there. In our app open the **Serial monitor**, and press `Stop` if a program is running. When you see `>>>`, type. It is the fastest way to try out a new part.»
+
+## «Çalıştır mı, Karta yaz mı?¦Run, or Write to board?»
+:::svg
+<svg viewBox="0 0 760 262"><rect x="300" y="16" width="440" height="230" rx="12" fill="var(--board)" stroke="var(--line)" stroke-width="2"/><text x="316" y="38" fill="var(--dim)" font-size="13">«kart¦board»</text><rect x="320" y="52" width="400" height="76" rx="8" fill="var(--side)" stroke="var(--live)" stroke-width="2"/><text x="338" y="80" fill="var(--ink)" font-size="16" font-weight="600">RAM</text><text x="338" y="104" fill="var(--ink)" font-size="14">«unutkan: elektrik gidince boşalır¦forgets: empty when the power goes»</text><rect x="320" y="152" width="400" height="76" rx="8" fill="var(--side)" stroke="var(--good)" stroke-width="2"/><text x="338" y="180" fill="var(--ink)" font-size="16" font-weight="600">«Flash (dosyalar)¦Flash (files)»</text><text x="338" y="204" fill="var(--ink)" font-size="14">«elektriksiz de saklar; açılışta main.py çalışır¦keeps without power; main.py runs at start»</text><rect x="16" y="58" width="170" height="62" rx="8" fill="var(--on)" stroke="var(--accent)" stroke-width="2"/><text x="101" y="84" text-anchor="middle" fill="var(--ink)" font-size="16" font-weight="600">«Çalıştır¦Run»</text><text x="101" y="105" text-anchor="middle" fill="var(--dim)" font-size="13">«açık dosya¦the open file»</text><rect x="16" y="158" width="170" height="62" rx="8" fill="var(--on)" stroke="var(--accent)" stroke-width="2"/><text x="101" y="184" text-anchor="middle" fill="var(--ink)" font-size="16" font-weight="600">«Karta yaz¦Write to board»</text><text x="101" y="205" text-anchor="middle" fill="var(--dim)" font-size="13">«bütün proje¦the whole project»</text><path d="M192 89L312 89M305.2 84.8L312 89L305.2 93.2" fill="none" stroke="var(--live)" stroke-width="3"/><path d="M192 189L312 189M305.2 184.8L312 189L305.2 193.2" fill="none" stroke="var(--good)" stroke-width="3"/></svg>
+:::
+
+| | «`Çalıştır` (Ctrl+R)¦`Run` (Ctrl+R)» | «`Karta yaz` (Ctrl+U)¦`Write to board` (Ctrl+U)» |
+|---|
+| «Ne gider?¦What is sent?» | «yalnız açık dosya¦only the open file» | «projenin bütün dosyaları¦all files of the project» |
+| «Nereye?¦Where to?» | «RAM'e¦to RAM» | «Flash'a, dosya olarak¦to Flash, as files» |
+| «Elektrik gidip gelince?¦After power off and on?» | «program yoktur¦the program is gone» | «`main.py` kendi başlar¦`main.py` starts by itself» |
+| «Ne zaman?¦When?» | «denerken¦while you are trying» | «iş bitince; kendi dosyalarını `import` ediyorsan denemeden önce de¦when it is ready; also before `Run` if you `import` files of your own» |
+
+## «Karta MicroPython kurmak¦Putting MicroPython on a board»
+1. «`Yeni MicroPython projesi` ile bir proje aç.¦Open a project with `New MicroPython project`.»
+2. «Kartı USB kablosuyla bilgisayara tak. ESP32 ise önce **portunu** seç. Port, kartın bilgisayardaki adıdır, örneğin COM5. Pico'da bu adım gerekmez.¦Connect the board to the computer with its USB cable. For an ESP32 select its **port** first. The port is the name of the board on the computer, COM5 for example. A Pico does not need this step.»
+3. «`Dosyalar` bölümünde `Karttaki dosyalar` satırını aç ve `MicroPython kur`'a bas.¦In `Files` open the line `Files on the board` and press `Install MicroPython`.»
+4. «Kartını listeden seç ve kur. Pico bulunmazsa kabloyu çıkar, **BOOTSEL** düğmesine basılı tutarak yeniden tak. ESP32'de kurulum başlamazsa **BOOT** düğmesini basılı tut.¦Choose your board from the list and install. If a Pico is not found, unplug it and plug it in again while you hold its **BOOTSEL** button. If the installation does not start on an ESP32, hold its **BOOT** button.»
+5. «Port seçili değilse şimdi seç. **Seri monitör**'ü aç ve `>>>` satırına `print("merhaba")` yaz.¦If no port is selected, select it now. Open the **Serial monitor** and type `print("hello")` at the `>>>`.»
+
+:::warn
+«Kurulum karttaki programı siler. ESP32'de **bütün dosyalar da silinir**; Pico'da eski dosyalar kalabilir, ama buna güvenme. Önce onları yedekle: `Karttaki dosyalar` listesinde `Projeye kopyala`. Kendi kartının adını seç; başka bir kartın dosyası pinleri yanlış bilir ya da hiç açılmaz. C++'a dönmek istersen karta bir C++ programı yüklemen yeter; MicroPython o zaman gider.¦Installing erases the program on the board. On an ESP32 **all files are erased too**; on a Pico old files may survive, but do not rely on it. Save them first: `Copy to project` in the list `Files on the board`. Choose the name of your own board; the file of another one has the wrong pins or does not start at all. To go back to C++ simply upload a C++ program; MicroPython is gone then.»
+:::
+
+## «Hangi iş için hangisi?¦Which one for which job?»
+| «İşin¦Your job» | «İyi seçim¦Good choice» | «Neden?¦Why?» |
+|---|
+| «yeni bir parçayı tanımak¦getting to know a new part» | MicroPython | «tek satır dene, cevabı hemen gör¦try one line and see the answer at once» |
+| «dakikada bir ölç, ağdan yolla¦measure once a minute and send it over the network» | MicroPython | «kısa yazılır, hız gerekmez¦short to write, and no speed is needed» |
+| «Uno, Nano ya da küçük bir çip¦an Uno, a Nano or another small chip» | C++ | «MicroPython sığmaz¦MicroPython does not fit» |
+| «saniyenin milyonda biri önemli¦when millionths of a second matter» | «C++ ya da çipin kendi birimleri¦C++, or a unit of the chip itself» | «tercüman daha yavaştır ve bazen durup belleği toplar¦an interpreter is slower, and sometimes it stops to tidy up its memory» |
+
+:::quiz «Programı Çalıştır ile başlattın, LED yanıp sönüyor. USB kablosunu çekip taktın. Ne olur?¦You started the program with Run, and the LED blinks. You unplug the USB cable and plug it in again. What happens?»
+- [ ] «LED yanıp sönmeye devam eder.¦The LED goes on blinking.» => «Bunun için programın Flash'ta `main.py` adıyla durması gerekir. Çalıştır oraya bir şey yazmaz.¦For that the program must be in Flash as `main.py`. Run writes nothing there.»
+- [x] «Kart açılır ama LED yanıp sönmez.¦The board starts, but the LED does not blink.» => «Doğru. Program yalnız RAM'deydi, RAM elektriksiz unutur.¦Right. The program was only in RAM, and RAM forgets without power.»
+- [ ] «MicroPython silinmiş olur, yeniden kurmak gerekir.¦MicroPython is gone and has to be installed again.» => «MicroPython Flash'ta durur; elektrik kesilince silinmez.¦MicroPython is in Flash; losing the power does not erase it.»
+:::
+
+:::quiz «İlk programda en alttaki time.sleep(0.5) satırının girintisini sildin. Ne görürsün?¦In the first program you delete the indentation of the last line, time.sleep(0.5). What do you see?»
+- [ ] «Hiçbir şey değişmez; boşluk yalnız süstür.¦Nothing changes; spaces are only decoration.» => «Python'da girinti süs değildir, hangi satırın döngüde olduğunu o söyler.¦In Python the indentation is no decoration; it says which lines belong to the loop.»
+- [x] «Işık hep yanıyor gibi görünür.¦The light seems to be on all the time.» => «Evet. Satır döngüden çıktı ve hiç sırası gelmiyor. Işık söner sönmez yeniden yanıyor.¦Yes. The line has left the loop, and its turn never comes. The light goes on again as soon as it is off.»
+- [ ] «Kart hata verir.¦The board reports an error.» => «Program kurala uygundur, yalnız başka bir şey yapar. Böyle hatalar bu yüzden sinsidir.¦The program follows the rules; it only does something else. That is what makes such mistakes sly.»
+:::
+
+:::quiz «MicroPython neden Uno'da çalışmaz?¦Why does MicroPython not run on an Uno?»
+- [ ] «Python yalnız bilgisayarlar içindir.¦Python is only for computers.» => «MicroPython tam da küçük kartlar için yazılmıştır.¦MicroPython was written exactly for small boards.»
+- [x] «Uno'nun belleği ona yetmez.¦The memory of the Uno is too small for it.» => «Doğru. 16 KB RAM ister, Uno'da 2 KB vardır.¦Right. It wants 16 KB of RAM, and the Uno has 2 KB.»
+- [ ] «Uno'nun LED'i yanlış pindedir.¦The LED of the Uno is on the wrong pin.» => «Pin numarası programda bir satırdır, engel olmaz.¦The number of a pin is one line in a program and stops nothing.»
+:::
+
+## «Sık yapılan hatalar¦Common mistakes»
+| «Ne görüyorsun?¦What do you see?» | «Neden?¦Why?» | «Çare¦Cure» |
+|---|
+| `SyntaxError: invalid syntax` | «Satır sonunda `:` yok ya da bir parantez, bir tırnak açık kalmış.¦The `:` at the end of a line is missing, or a bracket or a quote is still open.» | «Gösterilen satıra ve **bir üstüne** bak.¦Look at the line shown and at the one **above** it.» |
+| `IndentationError: unexpected indent` | «Satır gereksiz yere içeriden başlıyor.¦A line starts further in for no reason.» | «Aynı bloktaki satırları alt alta hizala, dört boşluk kullan.¦Line up the lines of one block and use four spaces.» |
+| `NameError: name 'Pin' isn't defined` | «Baştaki `import` satırı yok ya da ad yanlış yazılmış; büyük harf önemlidir.¦The `import` line at the top is missing, or the name is misspelled; capital letters matter.» | `from machine import Pin` |
+| «`>>>` görünmüyor¦No `>>>` appears» | «Bir program çalışıyor.¦A program is running.» | «`Durdur`'a bas (Ctrl+C).¦Press `Stop` (Ctrl+C).» |
+| «Kart açılınca hiçbir şey olmuyor¦Nothing happens after power-up» | «Dosyanın adı `main.py` değil.¦The file is not called `main.py`.» | «Adını değiştir ve `Karta yaz`.¦Rename it and use `Write to board`.» |
+
+## «Uygulamada dene¦Try it in the app»
+«Programın tamamını yeniden çalıştırmadan birkaç satırı deneyebilirsin. Satırları seç, **Shift + Enter**'a bas: yalnız onlar kartta çalışır. Son çalışan programın değişkenleri durduğu için, örneğin `print(led.value())` yazıp ışığın durumunu sorabilirsin.¦You can try a few lines without running the whole program again. Select them and press **Shift + Enter**: only these lines run on the board. The variables of the last program are still there, so you can ask for the state of the lamp with `print(led.value())`.»
+
+## «Kısaca¦In short»
+- «MicroPython kartın içindeki tercümandır: metni okur, hemen yapar.¦MicroPython is the interpreter inside the board: it reads text and does it at once.»
+- «Girinti, hangi satırların birlikte olduğunu söyler.¦The indentation tells which lines belong together.»
+- «`>>>` satırında kartla konuşur, tek satır denersin.¦At `>>>` you talk to the board and try single lines.»
+- «Çalıştır dener, Karta yaz saklar; açılışta `main.py` başlar.¦Run tries, Write to board stores; at power-up `main.py` starts.»
+
+:::deep «Metinden harekete: derleyici, bayt kodu, sanal makine¦From text to action: compiler, bytecode, virtual machine»
+«“Okur ve hemen yapar” kolay bir resimdir; gerçekte araya bir adım girer. MicroPython dosyanın tamamını önce **bayt koduna** çevirir: birkaç baytlık kısa komutlar. Sonra bir **sanal makine** bu komutları tek tek yürütür. Yani o da derler, ama işlemcinin komutlarına değil, kendi küçük makinesinin komutlarına.¦“It reads and does it at once” is an easy picture; in truth there is a step in between. MicroPython first turns the whole file into **bytecode**: short instructions of a few bytes. A **virtual machine** then carries them out one by one. So it does compile, only not into instructions of the processor but into those of its own small machine.»
+
+:::svg
+<svg viewBox="0 0 760 214"><rect x="10" y="52" width="126" height="134" rx="8" fill="var(--side)" stroke="var(--line)" stroke-width="2"/><text x="73" y="38" text-anchor="middle" fill="var(--ink)" font-size="14" font-weight="600">«1 harfler¦1 letters»</text><text x="73" y="78" text-anchor="middle" fill="var(--ink)" font-size="13">total = total</text><text x="73" y="100" text-anchor="middle" fill="var(--ink)" font-size="13">+ v</text><path d="M140 119L164 119M157.2 114.8L164 119L157.2 123.2" fill="none" stroke="var(--accent)" stroke-width="2.5"/><rect x="168" y="52" width="138" height="134" rx="8" fill="var(--side)" stroke="var(--accent)" stroke-width="2"/><text x="237" y="38" text-anchor="middle" fill="var(--ink)" font-size="14" font-weight="600">«2 sözcükler¦2 words»</text><text x="237" y="78" text-anchor="middle" fill="var(--ink)" font-size="13">«ad: total¦name: total»</text><text x="237" y="100" text-anchor="middle" fill="var(--ink)" font-size="13">=</text><text x="237" y="122" text-anchor="middle" fill="var(--ink)" font-size="13">«ad: total¦name: total»</text><text x="237" y="144" text-anchor="middle" fill="var(--ink)" font-size="13">+</text><text x="237" y="166" text-anchor="middle" fill="var(--ink)" font-size="13">«ad: v¦name: v»</text><path d="M310 119L334 119M327.2 114.8L334 119L327.2 123.2" fill="none" stroke="var(--accent)" stroke-width="2.5"/><rect x="338" y="52" width="180" height="134" rx="8" fill="var(--side)" stroke="var(--good)" stroke-width="2"/><text x="428" y="38" text-anchor="middle" fill="var(--ink)" font-size="14" font-weight="600">«3 bayt kodu¦3 bytecode»</text><text x="428" y="78" text-anchor="middle" fill="var(--ink)" font-size="13">B1  LOAD_FAST total</text><text x="428" y="100" text-anchor="middle" fill="var(--ink)" font-size="13">B0  LOAD_FAST v</text><text x="428" y="122" text-anchor="middle" fill="var(--ink)" font-size="13">F2  BINARY_OP +</text><text x="428" y="144" text-anchor="middle" fill="var(--ink)" font-size="13">C1  STORE_FAST total</text><path d="M522 119L546 119M539.2 114.8L546 119L539.2 123.2" fill="none" stroke="var(--accent)" stroke-width="2.5"/><rect x="550" y="52" width="200" height="134" rx="8" fill="var(--side)" stroke="var(--live)" stroke-width="2"/><text x="650" y="38" text-anchor="middle" fill="var(--ink)" font-size="14" font-weight="600">«4 sanal makine¦4 virtual machine»</text><text x="650" y="78" text-anchor="middle" fill="var(--ink)" font-size="13">«komutu al¦take an instruction»</text><text x="650" y="100" text-anchor="middle" fill="var(--ink)" font-size="13">«türlere bak¦look at the types»</text><text x="650" y="122" text-anchor="middle" fill="var(--ink)" font-size="13">«işi yap¦do the work»</text><text x="650" y="144" text-anchor="middle" fill="var(--ink)" font-size="13">«başa dön¦go back»</text><text x="264" y="210" text-anchor="middle" fill="var(--dim)" font-size="13">«bir kez, dosya yüklenirken¦once, while the file is loaded»</text><text x="650" y="210" text-anchor="middle" fill="var(--dim)" font-size="13">«her turda yeniden¦again in every round»</text></svg>
+:::
+
+«Aşağıdaki program kendi bayt kodunu RAM'den okuyup yazdırır. `id(f)` işlevin bellekteki adresidir; bayt kodunun yeri oradan 12 bayt sonra yazar. Bu, 1.29 sürümünde RP2040 için bulduğumuz yerdir, söz verilmiş bir arayüz değildir.¦The program below reads its own bytecode from RAM and prints it. `id(f)` is the address of the function in memory; 12 bytes further on stands where the bytecode is. We found this place for version 1.29 on the RP2040; it is not a promised interface.»
+
+:::py
+from machine import mem8, mem32
+import gc, time
+
+def f(v):
+    total = 0
+    total = total + v
+    return total
+
+at = mem32[id(f) + 12]                 # «bayt kodunun adresi¦address of the bytecode»
+print("«bayt kodu¦bytecode»:", " ".join("%02X" % mem8[at + i] for i in range(16)))
+
+text = "def mean(v):\n    s = 0\n    for x in v:\n        s = s + x\n    return s / len(v)\n"
+gc.collect()                           # «çöpü topla ki sayı temiz olsun¦collect the garbage for a clean number»
+before = gc.mem_alloc()
+start = time.ticks_us()
+code = compile(text, "mean", "exec")
+took = time.ticks_diff(time.ticks_us(), start)
+gc.collect()
+print(len(text), "«harf¦letters»:", took, "us,", gc.mem_alloc() - before, "«bayt RAM¦bytes of RAM»")
+
+def empty(n):
+    for i in range(n): pass
+def adding(n):
+    s = 0
+    for i in range(n): s = s + i
+def stopwatch(job):
+    start = time.ticks_us()
+    job(1000)
+    return time.ticks_diff(time.ticks_us(), start) / 1000
+
+base = stopwatch(empty)
+print("«bos tur¦empty round»:", base, "us    s = s + i:", stopwatch(adding) - base, "us")
+:::
+
+«Çıktıda `80 C1` “0'ı yükle, total'e koy”, `B1 B0 F2 C1` çizimdeki dört komut, `B1 63` ise “total'i yükle ve geri ver” demektir. Baştaki sekiz bayt işlevin künyesidir: ne kadar yer istediği, adlar, satır numaraları. Bir satır metin dört bayt oldu.¦In the output, `80 C1` means “load 0 and put it into total”, `B1 B0 F2 C1` are the four instructions of the drawing, and `B1 63` means “load total and return it”. The first eight bytes describe the function: the room it needs, names, line numbers. One line of text became four bytes.»
+
+:::math
+«s = s + i:   1,51 µs × 125 MHz ≈ 189 saat darbesi   /  4 komut  ≈  47 darbe¦s = s + i:   1.51 µs × 125 MHz ≈ 189 clock cycles   /  4 instructions  ≈  47 cycles»
+«boş tur:     3,38 µs × 125 MHz ≈ 423 saat darbesi¦empty round:   3.38 µs × 125 MHz ≈ 423 clock cycles»
+:::
+
+- «47 darbe nereye gider? Baytı oku, komutu seç, sayıların türüne bak (`+` yazıları da birleştirir), topla, sonucu sakla. İşlemcinin kendi toplama komutu bunların içinde küçük bir paydır.¦Where do 47 cycles go? Read the byte, choose the instruction, look at the types of the numbers (`+` also joins texts), add, store the result. The add instruction of the processor itself is a small part of it.»
+- «Sayılar simülatörde ölçüldü. Simülatör, Flash'tan kod beklerken geçen süreyi saymaz; gerçek Pico bu yüzden daha yavaş olabilir.¦The numbers were measured in the simulator. It does not count the time a real chip spends waiting for code from its Flash, so a real Pico may be slower.»
+- «Daha hızlı yollar vardır: `native`, `viper` ve PIO. Onları [bellek ve hız](lesson:14-11-memory-speed) dersi ölçer.¦There are faster ways: `native`, `viper` and PIO. The lesson on [memory and speed](lesson:14-11-memory-speed) measures them.»
+:::end
+
+:::deep «Çalıştır düğmesinin arkası: raw REPL¦Behind the Run button: the raw REPL»
+«Uygulamanın kartla gizli bir dili yoktur. İnsanlar için olan `>>>` satırının yanında programlar için ikinci bir kip vardır: **raw REPL**. O, yazdığını geri göstermez ve girintiye karışmaz. Kiplerin arasında tek bir denetim karakteriyle geçilir:¦The app has no secret language for the board. Beside the `>>>` line for people there is a second mode for programs: the **raw REPL**. It does not echo what is sent and does not touch the indentation. Single control characters switch between the modes:»
+
+| «Tuş¦Key» | «Bayt¦Byte» | «İnsan kipinde (`>>>`)¦In the mode for people (`>>>`)» | «Raw kipte¦In raw mode» |
+|---|
+| Ctrl+A | 01 | «raw kipe geç¦go to raw mode» | – |
+| Ctrl+B | 02 | – | «insan kipine dön¦back to the mode for people» |
+| Ctrl+C | 03 | «çalışan programı kes (`KeyboardInterrupt`)¦interrupt the program (`KeyboardInterrupt`)» | «aynı¦the same» |
+| Ctrl+D | 04 | «yumuşak yeniden başlatma¦soft reset» | «metin bitti, çalıştır; hiç metin yoksa yumuşak yeniden başlatma¦end of text, run it; without any text a soft reset» |
+| Ctrl+E | 05 | «yapıştırma kipi¦paste mode» | «`A` ve 01 ile: akışlı gönderim¦with `A` and 01: sending with flow control» |
+
+«`Çalıştır`'a basınca sırayla şunlar olur:¦This is what happens when you press `Run`:»
+
+1. «Ctrl+C iki kez: çalışan program durur.¦Ctrl+C twice: the running program stops.»
+2. «Ctrl+A: raw kip. Ardından metinsiz bir 04: yumuşak yeniden başlatma. Önceki çalıştırmanın değişkenleri ve modülleri gider; `main.py` bu kipte başlamaz.¦Ctrl+A: raw mode. Then a 04 without any text: a soft reset. The variables and modules of the last run are gone; `main.py` does not start in this mode.»
+3. «05 `A` 01: kart “parça parça gönder, yer açıldıkça haber veririm” der. Metin geldikçe derlenir; RAM'de hiçbir an bütünüyle durmaz.¦05 `A` 01: the board says “send it in pieces, I will tell you when there is room”. The text is compiled as it arrives; it never lies in RAM as a whole.»
+4. «04: metin bitti. Program çalışır, `print` ile yazdıkları geri gelir.¦04: end of text. The program runs, and what it prints comes back.»
+5. «Program bitince kart bir 04, varsa hata raporunu ve bir 04 daha yollar. Uygulama hatanın satırını böyle bulur.¦When the program ends, the board sends one 04, the error report if there is one, and another 04. That is how the app finds the line of an error.»
+
+- «**Ctrl+C her zaman yetmez.** Program `except:` ile her hatayı yakalıyorsa kesmeyi de yakalar. `except Exception:` yaz; `KeyboardInterrupt` onun dışındadır.¦**Ctrl+C is not always enough.** A program that catches everything with `except:` also catches the interruption. Write `except Exception:`; `KeyboardInterrupt` is not part of it.»
+- «**Ctrl+D RAM'i boşaltır, pinleri değil.** Değişkenler ve modüller gider, ama çoğu kartta çıkış olan bir pin çıkış, yüksek olan yüksek kalır. `Çalıştır`'ın 2. adımı da böyledir. Bir motoru durdurmanın yolu bu değildir.¦**Ctrl+D empties the RAM, not the pins.** Variables and modules are gone, but on most boards an output stays an output and a high pin stays high. Step 2 of `Run` is no different. This is not a way to stop a motor.»
+:::end
+
+:::deep «Çipin içinde ne nerede durur?¦What is where inside the chip?»
+«Simüle edilen Pico'da ölçtük. Flash'ın bir bölümü MicroPython'a ayrılmıştır; kalanı küçük bir **dosya sistemidir**.¦We measured the simulated Pico. One part of the Flash is set aside for MicroPython; the rest is a small **file system**.»
+
+:::svg
+<svg viewBox="0 0 760 214"><text x="20" y="26" fill="var(--ink)" font-size="15" font-weight="600">«Flash, 2048 KB: elektriksiz de durur¦Flash, 2048 KB: stays without power»</text><rect x="20" y="38" width="225" height="54" rx="4" fill="var(--on)" stroke="var(--accent)" stroke-width="2"/><text x="132.5" y="62" text-anchor="middle" fill="var(--ink)" font-size="14">«MicroPython için ayrılan¦set aside for MicroPython»</text><text x="132.5" y="81" text-anchor="middle" fill="var(--dim)" font-size="13">640 KB</text><rect x="245" y="38" width="495" height="54" rx="4" fill="var(--side)" stroke="var(--good)" stroke-width="2"/><text x="492.5" y="62" text-anchor="middle" fill="var(--ink)" font-size="14">«dosyaların: main.py, lib, kayıtlar¦your files: main.py, lib, logs»</text><text x="492.5" y="81" text-anchor="middle" fill="var(--dim)" font-size="13">1408 KB</text><text x="20" y="130" fill="var(--ink)" font-size="15" font-weight="600">«RAM, 264 KB: elektrik gidince boşalır¦RAM, 264 KB: empty when the power goes»</text><rect x="20" y="142" width="97.5" height="54" rx="4" fill="var(--on)" stroke="var(--accent)" stroke-width="2"/><text x="68.8" y="166" text-anchor="middle" fill="var(--ink)" font-size="14">«sistem¦system»</text><text x="68.8" y="185" text-anchor="middle" fill="var(--dim)" font-size="13">36 KB</text><rect x="117.5" y="142" width="622.5" height="54" rx="4" fill="var(--side)" stroke="var(--live)" stroke-width="2"/><text x="428.8" y="166" text-anchor="middle" fill="var(--ink)" font-size="14">«öbek: programın ve değişkenlerin¦heap: your program and your values»</text><text x="428.8" y="185" text-anchor="middle" fill="var(--dim)" font-size="13">228 KB</text></svg>
+:::
+
+:::math
+«dosya sistemi = 352 blok × 4096 bayt = 1 441 792 bayt = 1408 KB¦file system = 352 blocks × 4096 bytes = 1,441,792 bytes = 1408 KB»
+«MicroPython 1.29.0 dosyasının içeriği = 340 480 bayt ≈ 333 KB   (ayrılan yer 640 KB)¦contents of the MicroPython 1.29.0 file = 340,480 bytes ≈ 333 KB   (640 KB are set aside)»
+«öbek (heap) = 233 728 bayt ≈ 228 KB   (264 KB RAM'in %86'sı)¦heap = 233,728 bytes ≈ 228 KB   (86% of the 264 KB of RAM)»
+:::
+
+- «`os.statvfs('/')` dosya yerini, `gc.mem_free()` ile `gc.mem_alloc()` öbeği söyler. İkisi de `>>>` satırında denenebilir.¦`os.statvfs('/')` tells you about the file space, `gc.mem_free()` and `gc.mem_alloc()` about the heap. Try them at `>>>`.»
+- «Aynı program iki yerde durur: metni Flash'ta, bayt kodu RAM'de. Büyük projelerde metnin yerine hazır derlenmiş `.mpy` dosyası yazılır; kart derlemekle uğraşmaz.¦The same program lies in two places: its text in Flash and its bytecode in RAM. Large projects put a precompiled `.mpy` file on the board instead of the text, and the board is spared the compiling.»
+- «Açılışta sıra şudur: çipin açılış kodu, MicroPython, `boot.py`, `main.py`, en sonda `>>>`. Ayrıntısı [dosyalar](lesson:14-08-files) dersinde.¦At power-up the order is: start-up code of the chip, MicroPython, `boot.py`, `main.py`, and at the end `>>>`. The details are in the lesson on [files](lesson:14-08-files).»
+:::end
+
+:::deep «Hangi Python? Bilgisayardakiyle farkları¦Which Python? The differences to the one on a computer»
+«Python'un bilgisayardaki asıl uygulamasına **CPython** denir. MicroPython aynı dili konuşur, ama küçük belleğe göre yazılmıştır. Aşağıdaki satırların hepsi iki tarafta da denendi: CPython 3.11 bilgisayarda, MicroPython 1.29 simüle edilen Pico'da.¦The main Python for computers is called **CPython**. MicroPython speaks the same language, but it was written for small memories. Every line below was tried on both sides: CPython 3.11 on a computer, MicroPython 1.29 on the simulated Pico.»
+
+| «Satır¦Line» | CPython | MicroPython |
+|---|
+| `1 / 3` | `0.3333333333333333` | `0.33333334` |
+| `16777216.0 + 1` | `16777217.0` | `16777216.0` |
+| `print({'b': 1, 'a': 2, 'c': 3, 'd': 4})` | «yazdığın sırayla¦in the order you wrote» | «başka bir sırayla¦in another order» |
+| `'abcd'[::-1]` | `dcba` | `NotImplementedError` |
+| `'a'.ljust(5)` | «5 harfe doldurur¦pads to 5 letters» | `AttributeError` |
+| `(5).bit_length()` | `3` | `AttributeError` |
+
+- «Küsurlu sayılar bu kartta 32 bittir; ne demek olduğunu [değer, karar, döngü](lesson:14-03-values-flow) dersi anlatır.¦Fractions have 32 bits on this board; the lesson on [values, decisions and loops](lesson:14-03-values-flow) tells what that means.»
+- «`pip install` yoktur. Kartın karşılığı `mip`'tir ve MicroPython için yazılmış modülleri kurar. Bilgisayarın büyük kitaplıkları kartta yoktur.¦There is no `pip install`. The board has `mip` instead, which installs modules written for MicroPython. The big libraries of the computer do not exist on the board.»
+- «`help('modules')` kartında hangi modüllerin hazır olduğunu listeler; karttan karta değişir. `network`, Pico'da yoktur, Pico W'de vardır.¦`help('modules')` lists the modules that are ready on your board; it differs from board to board. `network` is missing on a Pico and present on a Pico W.»
+- «**Ters yön de tuzaktır.** Bilgisayarda `machine` modülü yoktur. Pine dokunmayan işlevleri ayrı dosyaya yazarsan onları bilgisayarda da deneyebilirsin: [hata bulma](lesson:14-12-faults).¦**The other direction is a trap as well.** A computer has no module `machine`. If you keep functions that touch no pin in a file of their own, you can test them on the computer too: [finding faults](lesson:14-12-faults).»
+:::end
+
+:::deep «Alıştırmalar ve yanıtları¦Exercises and answers»
+«**Orta.** Bir televizyon kumandası ışığını saniyede 38 000 kez yakıp söndürür. Bunu `while True:` içinde `led.on()` ve `led.off()` ile yapabilir misin? Önce bir turun simülatörde ne kadar sürdüğünü ölç, sonra karar ver.¦**Middle.** A TV remote control switches its light on and off 38,000 times a second. Can you do that with `led.on()` and `led.off()` inside `while True:`? First measure how long one round takes in the simulator, then decide.»
+
+:::py
+from machine import Pin
+import time, gc
+
+def pairs(n):
+    pin = Pin(15, Pin.OUT)
+    for i in range(n):
+        pin.on()
+        pin.off()
+
+start = time.ticks_us()
+pairs(1000)
+took = time.ticks_diff(time.ticks_us(), start) / 1000
+print("«bir tur¦one round»:", took, "us =", round(1e6 / took), "Hz")
+
+start = time.ticks_us()
+gc.collect()
+print("«bellek toplama¦tidying up memory»:", time.ticks_diff(time.ticks_us(), start), "us")
+:::
+
+:::math
+«gereken tur: 1 / 38 000 s = 26,3 µs     ölçülen tur: 11,8 µs¦needed: 1 / 38,000 s = 26.3 µs     measured: 11.8 µs»
+«bellek toplama: 0,66 ms / 26,3 µs ≈ 25 eksik darbe¦tidying up memory: 0.66 ms / 26.3 µs ≈ 25 missing pulses»
+:::
+
+«*Yanıt.* Hız yeter, düzen yetmez. MicroPython ara sıra belleği toplamak için durur (**çöp toplama**); o sırada, neredeyse boş bir bellekte bile, 25 darbe eksik kalır. Bu iş `PWM`'indir: çipin kendi birimi darbeyi işlemci olmadan üretir. Onu [gerilim ve ışık](lesson:14-05-adc-pwm) dersinde kuracaksın.¦*Answer.* The speed is enough, the regularity is not. Now and then MicroPython stops to tidy up its memory (**garbage collection**); meanwhile 25 pulses are missing, even with an almost empty memory. This is a job for `PWM`: a unit of the chip makes the pulses without the processor. You will set it up in the lesson on [voltage and light](lesson:14-05-adc-pwm).»
+
+«**Zor.** Küçük REPL'imiz `x = 5` yazınca “olmadı” der, gerçek REPL demez. Neden? Düzelt.¦**Hard.** Type `x = 5` and our little REPL says “no”; the real one does not. Why? Repair it.»
+
+«*Yanıt.* `eval` yalnız **değeri olan** bir ifadeyi hesaplar: `2 + 3` gibi. `x = 5` ise bir iştir, değeri yoktur; onu `exec` yapar. Önce `eval` denenir, dil hatası çıkarsa `exec`:¦*Answer.* `eval` only works out an expression that **has a value**, such as `2 + 3`. `x = 5` is an action without a value; that is a job for `exec`. So try `eval` first, and `exec` if it reports a mistake in the language:»
+
+:::py
+def one_line(line):
+    try:
+        try:
+            answer = eval(line)
+        except SyntaxError:            # «değeri yok: bir iş olabilir¦no value: perhaps an action»
+            exec(line)
+            answer = None
+        if answer is not None:
+            print(answer)
+    except Exception as error:
+        print(type(error).__name__ + ":", error)
+
+for line in ("x = 5", "x * 8 + 2", "y", "print(x)"):   # «önce hazır satırlar¦ready-made lines first»
+    print(">>>", line)
+    one_line(line)
+while True:
+    one_line(input(">>> "))            # «şimdi sen¦now you»
+:::
+
+«Gerçek REPL ikisini tek seferde çözer: derleyiciye “tek ifadeyse sonucunu da yazdır” der. İkisi de yazdığın **her şeyi** yapar; ağdan gelen metni asla `eval`'e verme.¦The real REPL solves both at once: it tells the compiler to print the result as well if the line is a single expression. Both do **whatever** is typed; never hand text from a network to `eval`.»
+:::end
+
+:::sources
+- MicroPython, *Documentation* v1.29.0, “The MicroPython Interactive Interpreter Mode (aka REPL)”, «Ctrl tuşları, yapıştırma kipi, raw REPL ve akışlı gönderim¦control keys, paste mode, raw REPL and sending with flow control» <https://docs.micropython.org/en/v1.29.0/reference/repl.html>
+- MicroPython, *Documentation* v1.29.0, “Reset and Boot Sequence”, «yumuşak yeniden başlatmada ne kalır, boot.py ve main.py, yeniden kurulumda dosyalar¦what stays after a soft reset, boot.py and main.py, the files when installing again» <https://docs.micropython.org/en/v1.29.0/reference/reset_boot.html>
+- MicroPython, *Documentation* v1.29.0, “MicroPython differences from CPython” <https://docs.micropython.org/en/v1.29.0/genrst/index.html>
+- MicroPython, *micropython.org*, «256 KB kod yeri ve 16 KB RAM¦256 KB of code space and 16 KB of RAM» <https://micropython.org/>
+- MicroPython, *micropython* v1.29.0, py/bc0.h, «bayt kodu komutlarının sayıları¦the numbers of the bytecode instructions» <https://github.com/micropython/micropython/blob/v1.29.0/py/bc0.h>
+- Raspberry Pi, *Raspberry Pi Pico Datasheet*, «bölüm 2.1 (GPIO25: kart LED'i) ve 4.1 (BOOTSEL, 2 MB Flash)¦sections 2.1 (GPIO25: the LED of the board) and 4.1 (BOOTSEL, 2 MB of Flash)» <https://datasheets.raspberrypi.com/pico/pico-datasheet.pdf>
+- Raspberry Pi, *RP2040 Datasheet*, «bölüm 2.6.2 (264 KB SRAM) ve 2.6.3 (Flash ve önbellek)¦sections 2.6.2 (264 KB of SRAM) and 2.6.3 (Flash and its cache)» <https://datasheets.raspberrypi.com/rp2040/rp2040-datasheet.pdf>
+- Microchip, *ATmega48A/PA/88A/PA/168A/PA/328/P Data Sheet*, DS40002061B, «bölüm 8 (Flash 32 KB, SRAM 2 KB)¦section 8 (32 KB of Flash, 2 KB of SRAM)» <https://ww1.microchip.com/downloads/en/DeviceDoc/ATmega48A-PA-88A-PA-168A-PA-328-P-DS-DS40002061B.pdf>
+:::

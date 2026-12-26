@@ -1,0 +1,259 @@
+track: control
+title: «Kararlılık ve gecikme: geç gelen haber sallar¦Stability and delay: late news makes it swing»
+goal: «Gecikmenin bir denetleyiciyi neden salladığını anlatabilir ve bir çevrim için örnekleme aralığı seçebilirsin.¦You can explain why delay makes a controller swing and choose a sampling interval for a loop.»
+minutes: 15
+words: «Gecikme¦Delay» = «Bir şeyin olmasıyla haberin gelmesi arasındaki süre¦The time between an event and the news of it»; «Kararlı¦Stable» = «Dokununca sallansa da sonunda duran¦Swings when pushed but comes to rest in the end»; «Örnekleme aralığı¦Sampling interval» = «İki ölçüm arasındaki süre¦The time between two measurements»
+---
+«Otelde duştasın. Su soğuk, sıcağı açıyorsun. Hâlâ soğuk, biraz daha açıyorsun. Birden kaynar su geliyor! Hemen kısıyorsun, bu kez de buz gibi oluyor. Musluğu yanlış çevirmedin; **haber geç geldi**. Su, uzun borudan geçerken sen eski habere göre karar verdin.¦You are in the shower of a hotel. The water is cold, you open the hot tap. Still cold, you open it more. Suddenly it is boiling! You turn it down at once, and now it is icy. You did not turn the tap wrongly; **the news came late**. While the water travelled through the long pipe, you decided on old news.»
+
+:::svg
+<svg viewBox="0 0 760 282"><text x="195" y="24" text-anchor="middle" fill="var(--ink)" font-size="15" font-weight="600">«kısa boru: haber çabuk gelir¦short pipe: the news comes fast»</text><rect x="30" y="44" width="34" height="40" rx="5" fill="var(--on)" stroke="var(--accent)" stroke-width="1.5"/><rect x="64" y="56" width="80" height="14" rx="0" fill="var(--side)" stroke="var(--dim)" stroke-width="1.5"/><path d="M72 63 130 63" stroke="var(--live)" stroke-width="2" fill="none" stroke-linejoin="round"/><path d="M136 63L127 67.5L127 58.5Z" fill="var(--live)"/><rect x="144" y="50" width="26" height="34" rx="4" fill="var(--side)" stroke="var(--dim)" stroke-width="1.5"/><text x="47" y="100" text-anchor="middle" fill="var(--dim)" font-size="13">«musluk¦tap»</text><text x="157" y="100" text-anchor="middle" fill="var(--dim)" font-size="13">«elin¦your hand»</text><rect x="30" y="118" width="330" height="130" rx="4" fill="var(--side)" stroke="var(--line)" stroke-width="1.5"/><path d="M30 178 360 178" stroke="var(--ink)" stroke-width="1.5" fill="none" stroke-linejoin="round" stroke-dasharray="6 5"/><path d="M30 228 38.1 200.5 42.9 187.4 45.1 183.8 47.7 181.3 50.9 179.6 54.9 178.7 73.9 178 359.9 178" stroke="var(--good)" stroke-width="3" fill="none" stroke-linejoin="round"/><text x="195" y="270" text-anchor="middle" fill="var(--good)" font-size="14">«hemen duruluyor¦settles at once»</text><text x="565" y="24" text-anchor="middle" fill="var(--ink)" font-size="15" font-weight="600">«uzun boru: haber geç gelir¦long pipe: the news comes late»</text><rect x="400" y="44" width="34" height="40" rx="5" fill="var(--on)" stroke="var(--accent)" stroke-width="1.5"/><rect x="434" y="56" width="240" height="14" rx="0" fill="var(--side)" stroke="var(--dim)" stroke-width="1.5"/><path d="M442 63 660 63" stroke="var(--live)" stroke-width="2" fill="none" stroke-linejoin="round"/><path d="M666 63L657 67.5L657 58.5Z" fill="var(--live)"/><rect x="674" y="50" width="26" height="34" rx="4" fill="var(--side)" stroke="var(--dim)" stroke-width="1.5"/><text x="417" y="100" text-anchor="middle" fill="var(--dim)" font-size="13">«musluk¦tap»</text><text x="687" y="100" text-anchor="middle" fill="var(--dim)" font-size="13">«elin¦your hand»</text><rect x="400" y="118" width="330" height="130" rx="4" fill="var(--side)" stroke="var(--line)" stroke-width="1.5"/><path d="M400 178 730 178" stroke="var(--ink)" stroke-width="1.5" fill="none" stroke-linejoin="round" stroke-dasharray="6 5"/><path d="M400 228 409.2 197.1 419 169.6 428.7 146.6 431.1 143.1 433.5 141.5 435.5 141.7 437.4 142.9 441.5 148.9 444.8 156.6 455.1 185.6 463.1 204.9 467.1 212.2 468.9 213.9 470.8 214.4 472.6 213.9 474.5 212.4 478.4 206.3 481.4 199.1 490.7 172.6 498 154.6 502.6 145.1 504.5 142.8 506.4 141.7 508.3 141.8 510.3 142.9 514.4 148.9 517.7 156.5 528 185.6 536.1 205.1 540 212.2 541.8 213.9 543.7 214.4 545.5 213.9 547.4 212.4 551.2 206.3 554.4 198.7 563.5 173 570.2 156.2 575.2 145.6 577 143.2 578.9 141.8 580.8 141.6 582.9 142.7 587.1 148.6 590.6 156.5 601 185.9 609 205.1 612.8 212.2 614.6 213.8 616.6 214.4 618.5 213.9 620.4 212.2 624.4 205.8 642 158.8 647.5 146.6 651.1 142.2 653.1 141.6 655.3 142.4 657.5 144.6 659.9 148.3 663.5 156.5 674 186.2 681.9 205.1 685.7 212.2 687.5 213.8 689.4 214.4 691.4 213.9 693.4 212.1 697.7 204.9 710.9 168.7 720.7 146.1 722.9 143.1 725.2 141.6 727.5 142 729.9 143.9" stroke="var(--bad)" stroke-width="3" fill="none" stroke-linejoin="round"/><text x="565" y="270" text-anchor="middle" fill="var(--bad)" font-size="14">«durmadan sallanıyor¦swings for ever»</text><text x="354" y="169" text-anchor="end" fill="var(--dim)" font-size="13">«hedef¦target»</text></svg>
+:::
+
+«İki çizimde de denetleyici ve hedef aynıdır. Yalnız boru uzadı. Demek ki bir denetleyicinin iyi olup olmadığı kendi başına söylenemez; gecikmeyi de bilmek gerekir.¦Controller and target are the same in both drawings. Only the pipe got longer. So you cannot say whether a controller is good without knowing the delay.»
+
+## «Gecikme nerelerden gelir?¦Where does delay come from?»
+- «**Algılayıcı:** termometrenin kendisi de geç ısınır.¦**The sensor:** a thermometer needs time to get warm itself.»
+- «**Süzgeç:** [ortalama almak](lesson:07-04-average-median), eski ölçümleri de hesaba katmaktır.¦**The filter:** [averaging](lesson:07-04-average-median) means that old readings count too.»
+- «**Program:** `loop` uzun sürerse her karar daha geç verilir. İçindeki bir `delay(500)` tek başına yeter.¦**The program:** if `loop` takes long, every decision comes later. One `delay(500)` in it is enough.»
+- «**Makine:** vana, kayış, uzun boru.¦**The machine:** a valve, a belt, a long pipe.»
+
+## «Dene: gecikmeyi büyüt¦Try it: make the delay longer»
+«**A0** sürgüsü ölçümün kaç saniye geç geldiğini ayarlar: solda 0, sağda 1 saniye. Her 3 saniyede sistem bir kez itilir. Sallantı ne zaman sönmez olur?¦The **A0** slider sets how late the measurement arrives: 0 seconds on the left, 1 second on the right. Every 3 seconds the system gets a push. From where on does the swing not die out?»
+
+:::run A0
+const float DT = 0.05;
+float «gecmis¦history»[21];                 // «son 1 saniyenin ölçümleri¦the measurements of the last second»
+float «sicaklik¦temperature» = 50;
+int «sira¦index» = 0, «sayac¦counter» = 0;
+
+void setup() {
+  Serial.begin(9600);
+  pinMode(9, OUTPUT);
+  for (int i = 0; i < 21; i++) «gecmis¦history»[i] = 50;
+}
+
+void loop() {
+  int «gecikme¦delaySteps» = map(analogRead(A0), 0, 1023, 0, 20);
+
+  «gecmis¦history»[«sira¦index»] = «sicaklik¦temperature»;                          // «yeni ölçüm deftere yazılır¦write the new measurement down»
+  float «haber¦news» = «gecmis¦history»[(«sira¦index» + 21 - «gecikme¦delaySteps») % 21];  // «ama eskisi okunur¦but read an old one»
+  «sira¦index» = («sira¦index» + 1) % 21;
+
+  float «guc¦power» = constrain(0.5 + 0.10 * (50 - «haber¦news»), 0, 1);
+  analogWrite(9, «guc¦power» * 255);
+  «sicaklik¦temperature» += (20 + 60 * «guc¦power» - «sicaklik¦temperature») * DT / 2.0;
+
+  if («sayac¦counter» % 60 == 10) «sicaklik¦temperature» -= 8;               // «her 3 saniyede bir itme¦a push every 3 seconds»
+  if (++«sayac¦counter» % 2 == 0) {
+    Serial.print(«gecikme¦delaySteps» * DT, 2);
+    Serial.print(" s ");
+    for (int i = 34; i <= 66; i++) Serial.print(i == (int)round(«sicaklik¦temperature») ? 'o' : i == 50 ? '|' : ' ');
+    Serial.println(«sicaklik¦temperature», 1);
+  }
+  delay(50);
+}
+:::
+
+:::task
+«Sallantının sönmediği en küçük gecikmeyi bul. Sonra `0.10` kazancını `0.05` yap ve yeniden ara. Kazancı azaltınca sistem daha çok gecikmeye dayanıyor mu? Sallantı sürgünün sonunda bile yavaş yavaş sönüyorsa sınır 1 saniyenin ötesine kaymıştır.¦Find the smallest delay at which the swing does not die out. Then change the gain `0.10` to `0.05` and search again. Does the system stand more delay with less gain? If the swing slowly dies out even at the end of the slider, the limit has moved beyond 1 second.»
+:::
+
+## «Sık yapılan hatalar¦Common mistakes»
+
+| «Ne görürsün?¦What you see» | «Neden?¦Why?» | «Çare¦Cure» |
+|---|
+| «her şey çalışıyordu; ekrana uzun yazı ekleyince sallandı¦all was well until long texts were printed, then it began to swing» | «9600 baudda bir harf 1 ms sürer; 200 harflik yazı turu 0,2 saniye uzatır¦at 9600 baud one character takes 1 ms; a text of 200 characters makes the round 0.2 s longer» | «daha az yaz, 115200 kullan, denetimi yazıdan ayır¦print less, use 115200, keep control and printing apart» |
+| «kazancı biraz kıssan da sallanıyor¦it still swings with a little less gain» | «`loop` çok yavaş: bu fırında tur 0,67 saniyeyi geçince L = 6 kararsızdır¦`loop` is too slow: with this oven L = 6 is unstable once a round takes more than 0.67 s» | «`delay` yerine [`millis`](lesson:04-01-millis) ile sabit aralık¦a fixed interval with [`millis`](lesson:04-01-millis) instead of `delay`» |
+| «gürültü için süzgeç ekledin, aşma büyüdü¦you added a filter against noise, the overshoot grew» | «süzgeç de gecikmedir¦a filter is a delay too» | «süzgeci kısalt ya da kazancı düşür¦shorten the filter or lower the gain» |
+
+:::quiz «Titreyen bir ölçümü düzeltmek için uzun bir ortalama ekledin, çevrim sallanmaya başladı. Neden?¦You added a long average to smooth a shaky reading, and the loop began to swing. Why?»
+- [ ] «Ortalama hesabı yanlış sonuç verdi.¦The average gave wrong results.» => «Sonuç doğrudur ama eskidir: geçmişin ortalamasıdır.¦The result is right, but old: it is an average of the past.»
+- [x] «Ortalama, haberi geciktirdi.¦The average delayed the news.» => «Evet. Süzgeç gürültüyü azaltırken gecikme ekler; ikisi arasında seçim yaparsın.¦Yes. A filter lowers the noise and adds delay; you have to choose between the two.»
+- [ ] «Hesap işlemciyi yordu.¦The calculation tired the processor.» => «Birkaç toplama işlemi mikrosaniyeler sürer; asıl gecikme kaç eski ölçümü kattığındır.¦A few additions take microseconds; the real delay comes from how many old readings are included.»
+:::
+
+:::quiz «Gecikmeyi azaltamıyorsun. Sistemi durultmanın en basit yolu nedir?¦You cannot reduce the delay. What is the simplest way to calm the system?»
+- [x] «Kazancı azaltmak.¦Reduce the gain.» => «Doğru. Yavaş davranırsan haberin gelmesini beklemiş olursun. Bedeli, bozuculara daha geç tepkidir.¦Right. If you act slowly, you give the news time to arrive. The price is a slower response to disturbances.»
+- [ ] «Kazancı artırmak.¦Raise the gain.» => «Eski habere daha sert tepki vermek sallantıyı büyütür.¦Reacting harder to old news makes the swing larger.»
+- [ ] «Hedefi değiştirmek.¦Change the target.» => «Sallantı hedefin değerinden değil, tepkinin geç gelmesinden doğar.¦The swing does not come from the value of the target but from the late reaction.»
+:::
+
+## «Kısaca¦In short»
+- «Denetleyici eski habere göre davranırsa sallanır.¦A controller that acts on old news swings.»
+- «Gecikme algılayıcıdan, süzgeçten, programdan ve makineden gelir; hepsi toplanır.¦Delay comes from the sensor, the filter, the program and the machine; it all adds up.»
+- «Gecikmeyi azaltamıyorsan kazancı azalt.¦If you cannot reduce the delay, reduce the gain.»
+- «Ölçüm aralığı hep aynı olsun.¦Always measure at the same interval.»
+
+:::deep «Gecikme faz payını nasıl yer?¦How does delay eat the phase margin?»
+«Ölü zaman θ, aktarım fonksiyonuna e^(−sθ) çarpanı ekler. Kazancı 1'dir, yani büyüklüğe dokunmaz; ama frekansla doğru orantılı faz geriliği ekler: φ = ω·θ. [Faz payı](lesson:08-04-tuning) buradan harcanır.¦A dead time θ multiplies the transfer function by e^(−sθ). Its gain is 1, so it does not touch the magnitude; but it adds a phase lag proportional to the frequency: φ = ω·θ. This is paid out of the [phase margin](lesson:08-04-tuning).»
+
+:::math
+«program:  L(s) = 6 · e^(−sθ) / (2s + 1)¦program:  L(s) = 6 · e^(−sθ) / (2s + 1)»
+«kazanç geçişi:   |L| = 1   →   ω_c = √(6² − 1)/2 = 2,96 rad/s¦gain crossover:   |L| = 1   →   ω_c = √(6² − 1)/2 = 2.96 rad/s»
+«gecikmesiz faz payı:   φ_m = 180° − arctan(2 · 2,96) = 99,6° = 1,74 rad¦margin without delay:   φ_m = 180° − arctan(2 · 2.96) = 99.6° = 1.74 rad»
+«en büyük gecikme:   θ_max = φ_m / ω_c = 1,74 / 2,96 ≈ 0,59 s¦largest delay:   θ_max = φ_m / ω_c = 1.74 / 2.96 ≈ 0.59 s»
+:::
+
+«Kazanç 0,05'e inerse L = 3 olur: ω_c = 1,41 rad/s, φ_m = 109,5° ve θ_max ≈ 1,35 s. Kazancı yarıya indirmek, dayanılan gecikmeyi iki kattan fazla artırır. Programda sınırı bundan biraz önce, 0,55-0,60 s arasında görürsün; farkı örnekleme yer.¦With a gain of 0.05, L = 3: ω_c = 1.41 rad/s, φ_m = 109.5° and θ_max ≈ 1.35 s. Halving the gain more than doubles the delay the loop can stand. In the program you meet the limit a little earlier, between 0.55 and 0.60 s; sampling takes the difference.»
+
+:::svg
+<svg viewBox="0 0 760 245"><path d="M70 30 70 180 630 180" stroke="var(--dim)" stroke-width="1.5" fill="none" stroke-linejoin="round"/><text x="630" y="218" text-anchor="end" fill="var(--dim)" font-size="13">«zaman¦time»</text><path d="M70 105 98 84.5 119 70.4 138.2 59.1 155.8 50.8 173.2 44.7 190.8 41 208.2 39.8 225.8 41.2 239.8 44.2 253.8 48.7 269.5 55.5 285.2 63.9 299.2 72.5 315 83.2 383.2 132.7 400.8 143.9 418.2 153.5 435.8 161.2 451.5 166.2 469 169.5 484.8 170.2 498.8 169.1 514.5 165.9 530.2 160.7 546 153.7 563.5 144.1 581 133 600.2 119.4 630 97.4" stroke="var(--accent)" stroke-width="3" fill="none" stroke-linejoin="round"/><path d="M70 105 140 105 140 58.2 210 58.2 210 39.8 280 39.8 280 60.9 350 60.9 350 108.8 420 108.8 420 154.4 490 154.4 490 170 560 170 560 146.2 630 146.2" stroke="var(--live)" stroke-width="2.5" fill="none" stroke-linejoin="round"/><path d="M105 105 131.2 85.7 150.5 72.6 168 62 183.8 53.9 199.5 47.5 215.2 42.9 231 40.3 246.8 39.9 262.5 41.5 278.2 45.2 294 50.8 309.8 58.1 325.5 67 343 78.3 407.7 125.4 435.8 143.9 451.5 152.6 465.5 159.1 479.5 164.2 491.8 167.4 507.5 169.8 523.2 170.1 539 168.2 556.5 163.8 572.2 157.8 589.8 149.1 609 137.6 630 123.2" stroke="var(--good)" stroke-width="2.5" fill="none" stroke-linejoin="round" stroke-dasharray="7 5"/><circle cx="70" cy="105" r="4" fill="var(--accent)"/><circle cx="140" cy="58.2" r="4" fill="var(--accent)"/><circle cx="210" cy="39.8" r="4" fill="var(--accent)"/><circle cx="280" cy="60.9" r="4" fill="var(--accent)"/><circle cx="350" cy="108.8" r="4" fill="var(--accent)"/><circle cx="420" cy="154.4" r="4" fill="var(--accent)"/><circle cx="490" cy="170" r="4" fill="var(--accent)"/><circle cx="560" cy="146.2" r="4" fill="var(--accent)"/><text x="645" y="60" text-anchor="start" fill="var(--ink)" font-size="13">«turuncu: gerçek¦orange: real»</text><text x="645" y="82" text-anchor="start" fill="var(--ink)" font-size="13">«sarı: örneklenip¦yellow: sampled»</text><text x="645" y="98" text-anchor="start" fill="var(--ink)" font-size="13">«tutulan¦and held»</text><text x="645" y="122" text-anchor="start" fill="var(--good)" font-size="13">«yeşil: ortalaması,¦green: its mean,»</text><text x="645" y="138" text-anchor="start" fill="var(--good)" font-size="13">«h/2 gecikmiş¦late by h/2»</text><text x="330" y="236" text-anchor="middle" fill="var(--dim)" font-size="13">«her örnek h boyunca bekler; ortalama gecikme h/2¦every sample is held for h; the mean delay is h/2»</text></svg>
+:::
+
+«**Örnekleme de bir gecikmedir.** Çıkış bir sonraki hesaba kadar sabit tutulur; küçük h için bu, h/2'lik bir gecikme gibi davranır. Hesap süresi ve süzgeçler buna eklenir. Åström ile arkadaşları, sürekli zamanda tasarlanmış bir denetleyiciyi sayısala çevirirken şu kuralı verir (faz payından 5-15° harcanmasına izin vererek):¦**Sampling is a delay as well.** The output is held until the next calculation; for small h this acts like a delay of h/2. Calculation time and filters come on top. For turning a controller designed in continuous time into a digital one, Åström and his colleagues give this rule (spending 5-15° of the phase margin):»
+
+:::math
+«h · ω_c ≈ 0,05 … 0,14            ω_c = 2,96 rad/s   →   h ≈ 17 … 47 ms¦h · ω_c ≈ 0.05 … 0.14            ω_c = 2.96 rad/s   →   h ≈ 17 … 47 ms»
+:::
+
+«Denetleyici doğrudan ayrık zamanda tasarlanırsa daha seyrek örnekleme yeter: h·ω₀ ≈ 0,1 … 0,6 (ω₀ istenen kapalı çevrimin doğal frekansı).¦If the controller is designed directly in discrete time, slower sampling is enough: h·ω₀ ≈ 0.1 … 0.6 (ω₀ is the natural frequency wanted for the closed loop).»
+:::end
+
+:::deep «Baştan sona örnek: gecikme bütçesi¦A worked example: the delay budget»
+«Derste kullanılan fırın L = 6 ile en çok 0,59 s gecikmeye dayanır. Titreyen ölçümü düzeltmek için son 8 okumanın ortalamasını almak istiyorsun; okuma aralığı 50 ms. Uygun mu? Önce bütün gecikmeleri yaz:¦The oven of this lesson stands a delay of 0.59 s with L = 6. You want to average the last 8 readings to calm a shaky measurement; the interval is 50 ms. Does that fit? First write down every delay:»
+
+| «Nereden?¦From where» | «Nasıl hesaplanır?¦How to calculate it» | «8 okuma¦8 readings» | «20 okuma¦20 readings» |
+|---|
+| «ortalama¦the average» | «(n − 1)/2 · h¦(n − 1)/2 · h» | «0,175 s¦0.175 s» | «0,475 s¦0.475 s» |
+| «çıkışın tutulması¦holding the output» | «h/2¦h/2» | «0,025 s¦0.025 s» | «0,025 s¦0.025 s» |
+| «**toplam**¦**sum**» | | «0,20 s¦0.20 s» | «0,50 s¦0.50 s» |
+| «kalan faz payı¦phase margin left» | «99,6° − ω_c · θ¦99.6° − ω_c · θ» | «66°¦66°» | «15°¦15°» |
+| «benzetimde aşma¦overshoot in the simulation» | «8 °C'lik itmeden sonra¦after a push of 8 °C» | «0,8 °C¦0.8 °C» | «3,3 °C¦3.3 °C» |
+| «benzetimde durulma¦settling in the simulation» | «±0,4 °C¦±0.4 °C» | «1,1 s¦1.1 s» | «4,9 s¦4.9 s» |
+
+«8 okuma rahat sığar. 20 okuma sınırın altındadır ama işe yaramaz: “kararlı” ile “iyi” aynı şey değildir. Algılayıcının kendi süresi, hesap ve yazı süresi de bu tabloya satır olarak girer.¦8 readings fit easily. 20 readings are below the limit and still useless: “stable” and “good” are not the same. The time of the sensor itself, of the calculation and of the printing go into this table as further rows.»
+
+:::svg
+<svg viewBox="0 0 760 276"><path d="M90 234 90 34 119.8 34 120.1 36 120.4 38 120.7 40 121 42 121.4 44 121.7 46 122.1 48 122.4 50 122.8 52 123.2 54 123.6 56 124 58 124.4 60 124.8 62 125.2 64 125.6 66 126.1 68 126.6 70 127 72 127.5 74 128 76 128.5 78 129 80 129.6 82 130.1 84 130.7 86 131.3 88 131.9 90 132.5 92 133.1 94 133.8 96 134.5 98 135.2 100 135.9 102 136.6 104 137.4 106 138.2 108 139 110 139.8 112 140.7 114 141.6 116 142.6 118 143.6 120 144.6 122 145.6 124 146.7 126 147.9 128 149 130 150.3 132 151.6 134 152.9 136 154.3 138 155.8 140 157.3 142 159 144 160.7 146 162.4 148 164.3 150 166.3 152 168.4 154 170.5 156 172.9 158 175.3 160 177.9 162 180.7 164 183.7 166 186.8 168 190.2 170 193.8 172 197.7 174 201.9 176 206.5 178 211.4 180 216.8 182 222.6 184 229.1 186 236.2 188 244 190 252.8 192 262.6 194 273.7 196 286.4 198 300.9 200 317.8 202 337.7 204 361.4 206 390.3 208 426.2 210 472.2 212 530 213.9 530 234Z" fill="var(--on)"/><path d="M90 234 530 234" stroke="var(--line)" stroke-width="1" fill="none" stroke-linejoin="round"/><text x="82" y="239" text-anchor="end" fill="var(--dim)" font-size="13">0</text><path d="M90 184 530 184" stroke="var(--line)" stroke-width="1" fill="none" stroke-linejoin="round"/><text x="82" y="189" text-anchor="end" fill="var(--dim)" font-size="13">5</text><path d="M90 134 530 134" stroke="var(--line)" stroke-width="1" fill="none" stroke-linejoin="round"/><text x="82" y="139" text-anchor="end" fill="var(--dim)" font-size="13">10</text><path d="M90 84 530 84" stroke="var(--line)" stroke-width="1" fill="none" stroke-linejoin="round"/><text x="82" y="89" text-anchor="end" fill="var(--dim)" font-size="13">15</text><path d="M90 34 530 34" stroke="var(--line)" stroke-width="1" fill="none" stroke-linejoin="round"/><text x="82" y="39" text-anchor="end" fill="var(--dim)" font-size="13">20</text><path d="M90 234 90 239" stroke="var(--dim)" stroke-width="1.5" fill="none" stroke-linejoin="round"/><text x="90" y="254" text-anchor="middle" fill="var(--dim)" font-size="13">«0¦0»</text><path d="M200 234 200 239" stroke="var(--dim)" stroke-width="1.5" fill="none" stroke-linejoin="round"/><text x="200" y="254" text-anchor="middle" fill="var(--dim)" font-size="13">«0,3¦0.3»</text><path d="M310 234 310 239" stroke="var(--dim)" stroke-width="1.5" fill="none" stroke-linejoin="round"/><text x="310" y="254" text-anchor="middle" fill="var(--dim)" font-size="13">«0,6¦0.6»</text><path d="M420 234 420 239" stroke="var(--dim)" stroke-width="1.5" fill="none" stroke-linejoin="round"/><text x="420" y="254" text-anchor="middle" fill="var(--dim)" font-size="13">«0,9¦0.9»</text><path d="M530 234 530 239" stroke="var(--dim)" stroke-width="1.5" fill="none" stroke-linejoin="round"/><text x="530" y="254" text-anchor="middle" fill="var(--dim)" font-size="13">«1,2¦1.2»</text><path d="M90 34 90 234 530 234" stroke="var(--dim)" stroke-width="1.5" fill="none" stroke-linejoin="round"/><text x="530" y="272" text-anchor="end" fill="var(--dim)" font-size="13">«gecikme / zaman sabiti¦delay / time constant»</text><text x="90" y="25" text-anchor="start" fill="var(--dim)" font-size="13">«çevrim kazancı L¦loop gain L»</text><path d="M119.8 34 125.2 64 131.6 89 139.2 110.5 148.2 128.5 153.3 136.5 159 144 165.3 151 171.7 157 178.6 162.5 186.8 168 204.2 177 225.8 185 250.5 191.5 279.9 197 313.3 201.5 355.1 205.5 407.2 209 459.5 211.5 530 213.9" stroke="var(--bad)" stroke-width="3" fill="none" stroke-linejoin="round"/><circle cx="197.7" cy="174" r="5.5" fill="var(--accent)"/><circle cx="337.7" cy="204" r="5.5" fill="var(--good)"/><text x="209.7" y="168" text-anchor="start" fill="var(--accent)" font-size="14">«L = 6: 0,59 s¦L = 6: 0.59 s»</text><text x="347.7" y="196" text-anchor="start" fill="var(--good)" font-size="14">«L = 3: 1,35 s¦L = 3: 1.35 s»</text><text x="317.3" y="112" text-anchor="middle" fill="var(--bad)" font-size="15" font-weight="600">«burada sallanır¦swings here»</text><text x="154.2" y="218" text-anchor="middle" fill="var(--ink)" font-size="14">«burada durulur¦calms down here»</text><text x="548" y="70" text-anchor="start" fill="var(--dim)" font-size="13">«noktalar: dersteki fırın¦dots: the oven of this lesson»</text><text x="548" y="90" text-anchor="start" fill="var(--dim)" font-size="13">«(zaman sabiti 2 s)¦(time constant 2 s)»</text></svg>
+:::
+
+«Birinci dereceden bir sistemde gecikme ile en büyük kazanç arasındaki sınır tek bir eğridir. Eksenler τ'ya bölündüğü için her fırına uyar:¦For a first-order system the border between delay and the largest gain is a single curve. Because the axis is divided by τ, it fits every oven:»
+
+:::math
+θ/τ = (π − arctan√(L² − 1)) / √(L² − 1)
+«küçük gecikmede kabaca:   L_max ≈ (π/2) · τ/θ          θ/τ = 0,1  →  15,7   (kesin: 16,4)¦rough rule for small delays:   L_max ≈ (π/2) · τ/θ          θ/τ = 0.1  →  15.7   (exact: 16.4)»
+:::
+
+«Kaba kuralı aklında tut: gecikme yarıya inerse kazanç iki katına çıkabilir. Gecikmeyi kısaltmak bu yüzden çoğu zaman daha iyi bir denetleyiciden daha değerlidir.¦Remember the rough rule: half the delay allows twice the gain. That is why shortening the delay is often worth more than a better controller.»
+:::end
+
+:::deep «Ayrıklaştırma: birim çemberin içinde kalmak¦Discretization: staying inside the unit circle»
+«Bilgisayar sistemi yalnız örnek anlarında görür. Birinci dereceden süreç iki örnek arasında çıkış sabitken **tam olarak** şöyle ilerler:¦A computer sees the system only at the sampling instants. With a constant output between two samples, a first-order process moves **exactly** like this:»
+
+:::math
+y(k+1) = a · y(k) + b · u(k)          a = e^(−h/τ),   b = K · (1 − a)
+«u = −k·y ile kapatınca:   y(k+1) = (a − b·k) · y(k)          kutup z = a − L·(1 − a),   L = k·K¦closed with u = −k·y:   y(k+1) = (a − b·k) · y(k)          pole z = a − L·(1 − a),   L = k·K»
+«kararlılık:   |z| < 1¦stable if:   |z| < 1»
+«L = 6, τ = 2 s:   h < τ · ln((L+1)/(L−1)) = 2 · ln(7/5) ≈ 0,67 s¦L = 6, τ = 2 s:   h < τ · ln((L+1)/(L−1)) = 2 · ln(7/5) ≈ 0.67 s»
+:::
+
+:::svg
+<svg viewBox="0 0 760 242"><text x="135" y="24" text-anchor="middle" fill="var(--ink)" font-size="15" font-weight="600">«h = 0,1 s¦h = 0.1 s»</text><rect x="28" y="48" width="215" height="140" rx="4" fill="var(--side)" stroke="var(--line)" stroke-width="1.5"/><path d="M28 118 243 118" stroke="var(--ink)" stroke-width="1.5" fill="none" stroke-linejoin="round" stroke-dasharray="6 5"/><path d="M28 81.2 31.6 81.2 31.6 93.7 35.2 93.7 35.2 102 38.8 102 38.8 107.5 42.3 107.5 42.3 111.1 45.9 111.1 45.9 113.4 49.5 113.4 49.5 115 53.1 115 53.1 116 56.7 116 56.7 116.7 67.4 117.6 81.8 117.9 243 118" stroke="var(--good)" stroke-width="2.5" fill="none" stroke-linejoin="round"/><text x="135" y="212" text-anchor="middle" fill="var(--ink)" font-size="14">«kutup 0,66¦pole 0.66»</text><text x="135" y="232" text-anchor="middle" fill="var(--dim)" font-size="13">«düzgün¦smooth»</text><text x="381" y="24" text-anchor="middle" fill="var(--ink)" font-size="15" font-weight="600">«h = 0,5 s¦h = 0.5 s»</text><rect x="274" y="48" width="215" height="140" rx="4" fill="var(--side)" stroke="var(--line)" stroke-width="1.5"/><path d="M274 118 489 118" stroke="var(--ink)" stroke-width="1.5" fill="none" stroke-linejoin="round" stroke-dasharray="6 5"/><path d="M274 81.2 291.9 81.2 291.9 138.2 309.8 138.2 309.8 106.9 327.8 106.9 327.8 124.1 345.7 124.1 345.7 114.7 363.6 114.7 363.6 119.8 381.5 119.8 381.5 117 399.4 117 399.4 118.5 417.3 118.5 417.3 117.7 435.2 117.7 435.2 118.2 489 118" stroke="var(--live)" stroke-width="2.5" fill="none" stroke-linejoin="round"/><text x="381" y="212" text-anchor="middle" fill="var(--ink)" font-size="14">«kutup −0,55¦pole −0.55»</text><text x="381" y="232" text-anchor="middle" fill="var(--dim)" font-size="13">«sallanarak durulur¦swings, then settles»</text><text x="627" y="24" text-anchor="middle" fill="var(--ink)" font-size="15" font-weight="600">«h = 0,7 s¦h = 0.7 s»</text><rect x="520" y="48" width="215" height="140" rx="4" fill="var(--side)" stroke="var(--line)" stroke-width="1.5"/><path d="M520 118 735 118" stroke="var(--ink)" stroke-width="1.5" fill="none" stroke-linejoin="round" stroke-dasharray="6 5"/><path d="M520 81.2 545.1 81.2 545.1 157.3 570.2 157.3 570.2 76 595.2 76 595.2 162.8 620.3 162.8 620.3 70.2 645.4 70.2 645.4 169 670.5 169 670.5 63.6 695.6 63.6 695.6 176.1 720.7 176.1 720.7 56 735 56" stroke="var(--bad)" stroke-width="2.5" fill="none" stroke-linejoin="round"/><text x="627" y="212" text-anchor="middle" fill="var(--ink)" font-size="14">«kutup −1,07¦pole −1.07»</text><text x="627" y="232" text-anchor="middle" fill="var(--dim)" font-size="13">«büyür: kararsız¦grows: unstable»</text></svg>
+:::
+
+«Sürekli zamanda bu sistem **her** pozitif kazançta kararlıdır. Kararsızlığı yalnızca örnekleme getirdi. Kutup eksiye geçince çıkış her adımda yön değiştirir; −1'i geçince büyür.¦In continuous time this system is stable at **any** positive gain. The instability came from sampling alone. When the pole becomes negative, the output changes sides at every step; beyond −1 it grows.»
+
+| «Yaklaşım¦Approximation» | «s yerine¦s becomes» | «kararlılık¦stability» |
+|---|
+| «ileri fark (Euler)¦forward difference (Euler)» | (z − 1)/h | «kararlı sistemi kararsız yapabilir¦may turn a stable system unstable» |
+| «geri fark¦backward difference» | (z − 1)/(z·h) | «kararlı kalır; kararsız olanı bile kararlı gösterebilir¦stays stable; may even make an unstable one look stable» |
+| Tustin («yamuk¦trapezoidal») | (2/h)·(z − 1)/(z + 1) | «sol yarı düzlem tam birim çembere gider¦left half plane maps exactly to the unit disc» |
+
+«Tustin'de frekans ekseni bükülür; çentik süzgecinde önceden düzeltme (*prewarping*) gerekir. Bu derslerdeki benzetimler ileri farktır; küçük adım (h ≪ τ) seçildiği için güvenlidir.¦Tustin bends the frequency axis; a notch filter needs *prewarping*. The simulations in these lessons use the forward difference, which is safe because the step is small (h ≪ τ).»
+
+- «**Titreme (jitter):** h bir turda 5, bir turda 9 ms ise kazançlar da öyle değişir. Çevrimi `delay` ile değil, zamanlayıcıyla ya da `sonraki += h` kalıbıyla yürüt.¦**Jitter:** if h is 5 ms in one turn and 9 ms in the next, the gains change with it. Drive the loop with a timer or the pattern `next += h`, not with `delay`.»
+- «**Sabit gecikme, titreyen gecikmeden iyidir:** sabit olan tasarımda hesaba katılıp telafi edilebilir, değişen edilemez.¦**A constant delay is better than a jittering one:** the constant one can be included in the design and compensated, the changing one cannot.»
+:::end
+
+:::deep «Gecikmeyi biliyorsan: ikizle tahmin (Smith)¦If you know the delay: a forecast with a twin (Smith)»
+«Boru kısalmıyorsa başka bir yol vardır. Programın içine fırının bir **ikizini** koyarsın. İkiz aynı gücü alır ama haberi hemen gelir. Denetleyici “borudan gelen eski sıcaklık” yerine “eski sıcaklık + ikizin o zamandan beri yaptığı değişim” ile çalışır. Bu düzene Smith öngörücüsü denir.¦If the pipe cannot be made shorter, there is another way. You put a **twin** of the oven into the program. The twin gets the same power, but its news arrives at once. Instead of “the old temperature from the pipe”, the controller works with “the old temperature + what the twin has done since then”. This arrangement is called a Smith predictor.»
+
+:::svg
+<svg viewBox="0 0 760 240"><text x="20" y="118" text-anchor="start" fill="var(--ink)" font-size="14">«güç¦power»</text><path d="M62 113 96 113" stroke="var(--ink)" stroke-width="2" fill="none" stroke-linejoin="round"/><path d="M96 113 96 58 122 58" stroke="var(--ink)" stroke-width="2" fill="none" stroke-linejoin="round"/><path d="M128 58L119 62.5L119 53.5Z" fill="var(--ink)"/><path d="M96 113 96 164 122 164" stroke="var(--ink)" stroke-width="2" fill="none" stroke-linejoin="round"/><path d="M128 164L119 168.5L119 159.5Z" fill="var(--ink)"/><circle cx="96" cy="113" r="4" fill="var(--ink)"/><rect x="130" y="34" width="130" height="48" rx="8" fill="var(--side)" stroke="var(--line)" stroke-width="1.5"/><text x="195" y="55" text-anchor="middle" fill="var(--ink)" font-size="15" font-weight="600">«fırın¦oven»</text><text x="195" y="74" text-anchor="middle" fill="var(--dim)" font-size="13">«gerçek¦real»</text><path d="M260 58 302 58" stroke="var(--ink)" stroke-width="2" fill="none" stroke-linejoin="round"/><path d="M308 58L299 62.5L299 53.5Z" fill="var(--ink)"/><rect x="310" y="34" width="130" height="48" rx="8" fill="var(--side)" stroke="var(--line)" stroke-width="1.5"/><text x="375" y="55" text-anchor="middle" fill="var(--ink)" font-size="15" font-weight="600">«gecikme¦delay»</text><text x="375" y="74" text-anchor="middle" fill="var(--dim)" font-size="13">«0,8 s¦0.8 s»</text><path d="M440 58 570 58 570 142" stroke="var(--ink)" stroke-width="2" fill="none" stroke-linejoin="round"/><path d="M570 148L565.5 139L574.5 139Z" fill="var(--ink)"/><text x="505" y="48" text-anchor="middle" fill="var(--dim)" font-size="13">«eski haber¦old news»</text><rect x="130" y="140" width="130" height="48" rx="8" fill="var(--on)" stroke="var(--accent)" stroke-width="1.5"/><text x="195" y="161" text-anchor="middle" fill="var(--ink)" font-size="15" font-weight="600">«ikiz¦twin»</text><text x="195" y="180" text-anchor="middle" fill="var(--dim)" font-size="13">«programın içinde¦in the program»</text><path d="M260 164 302 164" stroke="var(--ink)" stroke-width="2" fill="none" stroke-linejoin="round"/><path d="M308 164L299 168.5L299 159.5Z" fill="var(--ink)"/><rect x="310" y="140" width="130" height="48" rx="8" fill="var(--on)" stroke="var(--accent)" stroke-width="1.5"/><text x="375" y="161" text-anchor="middle" fill="var(--ink)" font-size="15" font-weight="600">«gecikme¦delay»</text><text x="375" y="180" text-anchor="middle" fill="var(--dim)" font-size="13">«0,8 s¦0.8 s»</text><path d="M440 164 548 164" stroke="var(--ink)" stroke-width="2" fill="none" stroke-linejoin="round"/><path d="M554 164L545 168.5L545 159.5Z" fill="var(--ink)"/><text x="497" y="154" text-anchor="middle" fill="var(--dim)" font-size="13">«ikizin eskisi¦old twin»</text><path d="M284 164 284 226 570 226" stroke="var(--good)" stroke-width="2" fill="none" stroke-linejoin="round"/><path d="M570 226 570 186" stroke="var(--good)" stroke-width="2" fill="none" stroke-linejoin="round"/><path d="M570 180L574.5 189L565.5 189Z" fill="var(--good)"/><circle cx="284" cy="164" r="4" fill="var(--good)"/><text x="427" y="217" text-anchor="middle" fill="var(--good)" font-size="14">«ikizin şimdisi¦the twin now»</text><circle cx="570" cy="164" r="14" fill="var(--side)" stroke="var(--ink)" stroke-width="2"/><text x="552" y="143" text-anchor="middle" fill="var(--ink)" font-size="16">+</text><text x="543" y="183" text-anchor="middle" fill="var(--ink)" font-size="16">−</text><text x="588" y="200" text-anchor="middle" fill="var(--ink)" font-size="16">+</text><path d="M584 164 634 164" stroke="var(--accent)" stroke-width="2" fill="none" stroke-linejoin="round"/><path d="M640 164L631 168.5L631 159.5Z" fill="var(--accent)"/><text x="648" y="160" text-anchor="start" fill="var(--dim)" font-size="13">«denetleyiciye:¦to the controller:»</text><text x="648" y="180" text-anchor="start" fill="var(--accent)" font-size="13">«şimdinin tahmini¦forecast of now»</text></svg>
+:::
+
+«Burada gecikme 0,8 s'dir; L = 6 ile sınırın (0,59 s) çok üstünde. Önce izle: hiç durulmaz. Sonra **D2**'ye basılı tut: ikiz devreye girer. İtmeyi ikiz bilmez; onu yalnız borudan gelen haber gösterir.¦Here the delay is 0.8 s, far beyond the limit for L = 6 (0.59 s). First watch: it never calms down. Then hold **D2**: the twin goes to work. The twin does not know about the pushes; only the news from the pipe shows them.»
+
+:::run D2
+const float DT = 0.05;
+const byte «GERCEK¦REAL» = 16;                // «gerçek gecikme: 16 adım = 0,8 s¦real delay: 16 steps = 0.8 s»
+const byte «SANILAN¦ASSUMED» = 16;               // «programın bildiği gecikme¦the delay the program believes in»
+float «sicaklik¦temperature» = 50, «ikiz¦twin» = 50;
+float «gecmis¦history»[17], «ikizGecmis¦twinHistory»[17];
+byte «sira¦index» = 0;
+int «sayac¦counter» = 0;
+
+void setup() {
+  Serial.begin(9600);
+  pinMode(2, INPUT_PULLUP);
+  pinMode(9, OUTPUT);
+  for (byte i = 0; i < 17; i++) «gecmis¦history»[i] = «ikizGecmis¦twinHistory»[i] = 50;
+}
+
+void loop() {
+  bool «tahmin¦predict» = digitalRead(2) == LOW;
+  «gecmis¦history»[«sira¦index»] = «sicaklik¦temperature»;
+  «ikizGecmis¦twinHistory»[«sira¦index»] = «ikiz¦twin»;
+  float «haber¦news» = «gecmis¦history»[(«sira¦index» + 17 - «GERCEK¦REAL») % 17];                    // «0,8 saniye eski¦0.8 seconds old»
+  if («tahmin¦predict») «haber¦news» += «ikiz¦twin» - «ikizGecmis¦twinHistory»[(«sira¦index» + 17 - «SANILAN¦ASSUMED») % 17]; // «ikizin o zamandan beri değişimi¦what the twin has done since»
+  «sira¦index» = («sira¦index» + 1) % 17;
+
+  float «guc¦power» = constrain(0.5 + 0.10 * (50 - «haber¦news»), 0, 1);
+  analogWrite(9, «guc¦power» * 255);
+  «sicaklik¦temperature» += (20 + 60 * «guc¦power» - «sicaklik¦temperature») * DT / 2.0;
+  «ikiz¦twin»     += (20 + 60 * «guc¦power» - «ikiz¦twin») * DT / 2.0;       // «ikiz aynı gücü alır¦the twin gets the same power»
+  if («sayac¦counter» % 80 == 10) «sicaklik¦temperature» -= 8;                 // «4 saniyede bir itme; ikiz bilmez¦a push every 4 s; the twin does not know»
+
+  if (++«sayac¦counter» % 2 == 0) {
+    Serial.print(«tahmin¦predict» ? "«ikizle     ¦with twin  »" : "«eski haber ¦old news   »");
+    for (int i = 34; i <= 66; i++) Serial.print(i == (int)round(«sicaklik¦temperature») ? 'o' : i == 50 ? '|' : ' ');
+    Serial.println(«sicaklik¦temperature», 1);
+  }
+  delay(50);
+}
+:::
+
+| «İkizin sandığı gecikme (gerçek: 0,8 s)¦Delay the twin assumes (real: 0.8 s)» | «aşma¦overshoot» | «durulma (±0,4 °C)¦settling (±0.4 °C)» |
+|---|
+| «ikiz yok, kazanç 0,10¦no twin, gain 0.10» | «sürekli sallanır¦keeps swinging» | – |
+| «ikiz yok, kazanç 0,03¦no twin, gain 0.03» | «1,6 °C¦1.6 °C» | «3,1 s¦3.1 s» |
+| «0,8 s (doğru), kazanç 0,10¦0.8 s (right), gain 0.10» | «1,4 °C¦1.4 °C» | «4,6 s¦4.6 s» |
+| «0,6 s¦0.6 s» | «2,8 °C¦2.8 °C» | «3,2 s¦3.2 s» |
+| «0,4 s¦0.4 s» | «4,0 °C¦4.0 °C» | «5,5 s¦5.5 s» |
+
+- «**Mucize değildir:** itmenin haberi yine 0,8 s sonra gelir; o ana kadar geri besleme bir şey yapamaz.¦**It is no miracle:** the news of the push still arrives 0.8 s late; until then feedback can do nothing.»
+- «**İkiz yanlışsa** yararı erir. Gecikmesi değişen bir sistemde (suyu kâh hızlı kâh yavaş akan boru) ikizin gecikmesi de değiştirilmelidir.¦**If the twin is wrong**, the benefit melts away. In a system whose delay changes (a pipe with varying flow), the delay of the twin has to change too.»
+- «**Kendi başına kararsız olan bir şeyde kullanılmaz** (dik duran bir çubuk gibi). Orada ikiz ile gerçek arasındaki en küçük fark kendiliğinden büyür: denetleyicinin gördüğü tahmin hedefte kalırken gerçek uzaklaşır. Benzetimimizde ikiz birebir doğruyken bile tek bir itme çıkışı kaçırdı.¦**Do not use it for something that is unstable by itself** (such as a stick standing upright). There the smallest difference between twin and reality grows on its own: the forecast the controller sees stays at the target while reality drifts away. In our simulation a single push made the output run away even though the twin was exactly right.»
+- «**Bedeli bellektir:** iki dizi, 17'şer `float`, 136 bayt. Uno'da uzun gecikmeler için daha seyrek örnek saklanır.¦**The price is memory:** two arrays of 17 `float` each, 136 bytes. For long delays on the Uno, store samples less often.»
+- «Tablonun ikinci satırına dikkat et: kısa bir itmeye karşı yalnız kazancı düşürmek bu örnekte neredeyse aynı işi görür. Bedeli sürekli bozucularda ödenir: 1 + L, 7'den 2,8'e iner. Yine de önce basit yolu dene.¦Look at the second row: against a short push, simply lowering the gain does almost as well in this example. The price is paid with lasting disturbances: 1 + L falls from 7 to 2.8. Still, try the simple way first.»
+:::end
+
+:::deep «Alıştırmalar ve yanıtları¦Exercises and answers»
+«**Orta.** [Sayısal sıcaklık algılayıcısı](lesson:05-08-one-wire) bir ölçümü 750 ms'de bitirir; çevrim de 0,75 saniyede bir çalışır. L = 6 olan fırın bununla denetlenebilir mi? L = 3 ile? L = 1,5 ile?¦**Medium.** A [digital temperature sensor](lesson:05-08-one-wire) needs 750 ms for one measurement, and the loop runs every 0.75 s. Can the oven with L = 6 be controlled with it? With L = 3? With L = 1.5?»
+
+:::math
+«θ = 0,75 + 0,75/2 = 1,125 s¦θ = 0.75 + 0.75/2 = 1.125 s»
+«L = 6:      sınır 0,59 s   →   kararsız¦L = 6:      limit 0.59 s   →   unstable»
+«L = 3:      φ = 109,5° − 1,41 · 1,125 · 57,3° = 18°   →   kararlı ama kötü¦L = 3:      φ = 109.5° − 1.41 · 1.125 · 57.3° = 18°   →   stable but poor»
+«L = 1,5:   ω_c = √(1,5² − 1)/2 = 0,56,   φ = 131,8° − 36° = 96°   →   iyi¦L = 1.5:   ω_c = √(1.5² − 1)/2 = 0.56,   φ = 131.8° − 36° = 96°   →   good»
+:::
+
+«*Yanıt:* Yalnız L = 1,5 rahattır; benzetimde 5,6 saniyede duruldu. L = 3 ise 30 saniye sonra bile yaklaşık 5 °C'lik bir aralıkta gidip geliyordu: “örnekleme h/2 gecikmedir” kuralı bu kadar seyrek örneklemede iyimser kalır. Bedeli bozucuya direnmektir: 1 + L, 7'den 2,5'e iner. Yavaş algılayıcı seçmek, zayıf denetim seçmektir.¦*Answer:* Only L = 1.5 is comfortable; it settled in 5.6 seconds in the simulation. With L = 3 it was still moving over a span of about 5 °C after 30 seconds: the rule “sampling is a delay of h/2” is too optimistic when sampling is this slow. The price is resistance to disturbances: 1 + L falls from 7 to 2.5. Choosing a slow sensor means choosing a weak control.»
+
+«**Zor.** Aynı fırında (τ = 2 s) toplam gecikme 0,5 s. Faz payı 60° olsun istiyorsun. Kazanç kaç olmalı?¦**Hard.** The same oven (τ = 2 s) has a total delay of 0.5 s. You want a phase margin of 60°. Which gain do you need?»
+
+:::math
+«şart:   arctan(2ω) + 0,5ω = 180° − 60° = 2,094 rad¦condition:   arctan(2ω) + 0.5ω = 180° − 60° = 2.094 rad»
+«deneyerek:   ω = 1,5 → 2,00      ω = 1,7 → 2,13      ω = 1,64 → 2,095  ✓¦by trying:   ω = 1.5 → 2.00      ω = 1.7 → 2.13      ω = 1.64 → 2.095  ✓»
+«L = √(1 + (2 · 1,64)²) = 3,43          kazanç = L/60 = 0,057¦L = √(1 + (2 · 1.64)²) = 3.43          gain = L/60 = 0.057»
+:::
+
+«*Yanıt:* 0,057. Benzetimde itmeden sonra 2,4 °C aştı ve 2,9 saniyede duruldu. Kazanç 0,10'da bırakıldığında aşma 4,4 °C idi ve fırın 12 saniye sonra hâlâ sallanıyordu. Denklemin kapalı çözümü yoktur; deneyerek bulmak burada doğru yöntemdir.¦*Answer:* 0.057. In the simulation it overshot by 2.4 °C after the push and settled in 2.9 seconds. With the gain left at 0.10 the overshoot was 4.4 °C and the oven was still swinging after 12 seconds. The equation has no closed solution; finding it by trying is the right method here.»
+:::end
+
+:::sources
+- B. Wittenmark, K. J. Åström, K.-E. Årzén, *Computer Control: An Overview*, «IFAC Professional Brief, 2002, bölüm 6 "Approximation of Analog Controllers" (denklem 31-36), 11 "Sampling Period Selection" ve 13 "Controller Timing"¦IFAC Professional Brief, 2002, chapters 6 "Approximation of Analog Controllers" (equations 31-36), 11 "Sampling Period Selection" and 13 "Controller Timing"» <https://lup.lub.lu.se/search/files/6377599/8627775.pdf>
+- K. J. Åström, R. M. Murray, *Feedback Systems*, «2. baskı (24 Temmuz 2020), bölüm 10.3 "Stability Margins" (gecikme payı)¦2nd edition (24 July 2020), section 10.3 "Stability Margins" (delay margin)» <https://www.cds.caltech.edu/~murray/books/AM08/pdf/fbs-public_24Jul2020.pdf>
+- MathWorks, *Control of Processes with Long Dead Time: The Smith Predictor*, «Control System Toolbox belgesi¦Control System Toolbox documentation» <https://www.mathworks.com/help/control/ug/control-of-processes-with-long-dead-time-the-smith-predictor.html>
+:::

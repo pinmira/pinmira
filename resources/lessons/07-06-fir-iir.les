@@ -1,0 +1,345 @@
+track: signals
+title: «Sayısal süzgeçler: FIR ve IIR¦Digital filters: FIR and IIR»
+goal: «İki süzgeç ailesini ayırt edebilir, katsayılarını hesaplayıp kartta çalıştırabilirsin.¦You can tell the two families of filters apart, work out their factors and run them on the board.»
+minutes: 18
+words: FIR = «Yalnız son girdilerin karışımı olan süzgeç¦A filter that mixes only the last inputs»; IIR = «Kendi eski çıktısını da kullanan süzgeç¦A filter that also uses its own old output»; «Katsayı¦Coefficient» = «Karışımdaki her sayının payı¦The share of each number in the mixture»; dB = «Oranı söyleyen birim: −20 dB onda bir, −40 dB yüzde bir¦A unit for ratios: −20 dB is a tenth, −40 dB a hundredth»
+---
+«Büyük bir mağarada el çırp: yankı gittikçe zayıflar ama **uzun** sürer. Perdeli bir odada çırp: bir iki kısa yansıma ve biter. Sayısal süzgeçler de iki ailedir. **FIR**'de her girdinin izi belirli bir süre sonra tamamen biter. **IIR**'de çıkış geri beslenir ve yankı gibi söner.¦Clap your hands in a big cave: the echo gets weaker but lasts **long**. Clap in a room with curtains: one or two short reflections and it is over. Digital filters are two families as well. In a **FIR** filter the trace of every input is completely over after a certain time. In an **IIR** filter the output is fed back and fades like an echo.»
+
+:::svg
+<svg viewBox="0 0 680 338"><text x="20" y="34" fill="var(--ink)" font-size="15" font-weight="600">«FIR: yalnız gelenlere bakar¦FIR: looks only at what came in»</text><rect x="40" y="54" width="62" height="34" rx="5" fill="var(--side)" stroke="var(--line)" stroke-width="1.5"/><text x="71" y="76" text-anchor="middle" fill="var(--ink)" font-size="14">«şimdi¦now»</text><path d="M71 88L71 108" fill="none" stroke="var(--dim)" stroke-width="2"/><circle cx="71" cy="122" r="15" fill="var(--on)" stroke="var(--accent)" stroke-width="2"/><text x="71" y="127" text-anchor="middle" fill="var(--ink)" font-size="12" font-weight="600">«0,1¦0.1»</text><path d="M71 137L71 156" fill="none" stroke="var(--dim)" stroke-width="2"/><path d="M104 71L122 71" fill="none" stroke="var(--dim)" stroke-width="2"/><path d="M116.6 68.4L122 71L116.6 73.6" fill="none" stroke="var(--dim)" stroke-width="2"/><rect x="124" y="54" width="62" height="34" rx="5" fill="var(--side)" stroke="var(--line)" stroke-width="1.5"/><text x="155" y="76" text-anchor="middle" fill="var(--ink)" font-size="14">«−1¦−1»</text><path d="M155 88L155 108" fill="none" stroke="var(--dim)" stroke-width="2"/><circle cx="155" cy="122" r="15" fill="var(--on)" stroke="var(--accent)" stroke-width="2"/><text x="155" y="127" text-anchor="middle" fill="var(--ink)" font-size="12" font-weight="600">«0,2¦0.2»</text><path d="M155 137L155 156" fill="none" stroke="var(--dim)" stroke-width="2"/><path d="M188 71L206 71" fill="none" stroke="var(--dim)" stroke-width="2"/><path d="M200.6 68.4L206 71L200.6 73.6" fill="none" stroke="var(--dim)" stroke-width="2"/><rect x="208" y="54" width="62" height="34" rx="5" fill="var(--side)" stroke="var(--line)" stroke-width="1.5"/><text x="239" y="76" text-anchor="middle" fill="var(--ink)" font-size="14">«−2¦−2»</text><path d="M239 88L239 108" fill="none" stroke="var(--dim)" stroke-width="2"/><circle cx="239" cy="122" r="15" fill="var(--on)" stroke="var(--accent)" stroke-width="2"/><text x="239" y="127" text-anchor="middle" fill="var(--ink)" font-size="12" font-weight="600">«0,4¦0.4»</text><path d="M239 137L239 156" fill="none" stroke="var(--dim)" stroke-width="2"/><path d="M272 71L290 71" fill="none" stroke="var(--dim)" stroke-width="2"/><path d="M284.6 68.4L290 71L284.6 73.6" fill="none" stroke="var(--dim)" stroke-width="2"/><rect x="292" y="54" width="62" height="34" rx="5" fill="var(--side)" stroke="var(--line)" stroke-width="1.5"/><text x="323" y="76" text-anchor="middle" fill="var(--ink)" font-size="14">«−3¦−3»</text><path d="M323 88L323 108" fill="none" stroke="var(--dim)" stroke-width="2"/><circle cx="323" cy="122" r="15" fill="var(--on)" stroke="var(--accent)" stroke-width="2"/><text x="323" y="127" text-anchor="middle" fill="var(--ink)" font-size="12" font-weight="600">«0,2¦0.2»</text><path d="M323 137L323 156" fill="none" stroke="var(--dim)" stroke-width="2"/><path d="M356 71L374 71" fill="none" stroke="var(--dim)" stroke-width="2"/><path d="M368.6 68.4L374 71L368.6 73.6" fill="none" stroke="var(--dim)" stroke-width="2"/><rect x="376" y="54" width="62" height="34" rx="5" fill="var(--side)" stroke="var(--line)" stroke-width="1.5"/><text x="407" y="76" text-anchor="middle" fill="var(--ink)" font-size="14">«−4¦−4»</text><path d="M407 88L407 108" fill="none" stroke="var(--dim)" stroke-width="2"/><circle cx="407" cy="122" r="15" fill="var(--on)" stroke="var(--accent)" stroke-width="2"/><text x="407" y="127" text-anchor="middle" fill="var(--ink)" font-size="12" font-weight="600">«0,1¦0.1»</text><path d="M407 137L407 156" fill="none" stroke="var(--dim)" stroke-width="2"/><path d="M71 156L500 156" fill="none" stroke="var(--dim)" stroke-width="2"/><path d="M500 156L560 156" fill="none" stroke="var(--good)" stroke-width="2.5"/><path d="M552.8 152.5L560 156L552.8 159.5" fill="none" stroke="var(--good)" stroke-width="2.5"/><text x="572" y="161" fill="var(--good)" font-size="15" font-weight="600">«çıkış¦output»</text><text x="20" y="206" fill="var(--ink)" font-size="15" font-weight="600">«IIR: kendi eski çıktısına da bakar¦IIR: also looks at its own old output»</text><text x="40" y="259" fill="var(--dim)" font-size="14">«giriş¦input»</text><path d="M86 254L143 254" fill="none" stroke="var(--dim)" stroke-width="2"/><path d="M135.8 250.5L143 254L135.8 257.5" fill="none" stroke="var(--dim)" stroke-width="2"/><circle cx="162" cy="254" r="16" fill="var(--on)" stroke="var(--accent)" stroke-width="2"/><text x="162" y="259" text-anchor="middle" fill="var(--ink)" font-size="12" font-weight="600">«0,2¦0.2»</text><path d="M180 254L262 254" fill="none" stroke="var(--dim)" stroke-width="2"/><path d="M254.8 250.5L262 254L254.8 257.5" fill="none" stroke="var(--dim)" stroke-width="2"/><circle cx="280" cy="254" r="16" fill="var(--side)" stroke="var(--live)" stroke-width="2"/><text x="280" y="260" text-anchor="middle" fill="var(--ink)" font-size="18" font-weight="600">+</text><path d="M298 254L500 254" fill="none" stroke="var(--good)" stroke-width="2.5"/><path d="M500 254L560 254" fill="none" stroke="var(--good)" stroke-width="2.5"/><path d="M552.8 250.5L560 254L552.8 257.5" fill="none" stroke="var(--good)" stroke-width="2.5"/><text x="572" y="259" fill="var(--good)" font-size="15" font-weight="600">«çıkış¦output»</text><path d="M440 254V310H402" fill="none" stroke="var(--live)" stroke-width="2.5"/><rect x="320" y="292" width="82" height="36" rx="5" fill="var(--side)" stroke="var(--line)" stroke-width="1.5"/><text x="361" y="315" text-anchor="middle" fill="var(--ink)" font-size="13">«bir önceki¦previous»</text><path d="M320 310L300 310" fill="none" stroke="var(--live)" stroke-width="2.5"/><circle cx="280" cy="310" r="18" fill="var(--on)" stroke="var(--live)" stroke-width="2"/><text x="280" y="315" text-anchor="middle" fill="var(--ink)" font-size="12" font-weight="600">«0,8¦0.8»</text><path d="M280 290L280 272" fill="none" stroke="var(--live)" stroke-width="2.5"/><path d="M276.5 279.2L280 272L283.5 279.2" fill="none" stroke="var(--live)" stroke-width="2.5"/></svg>
+:::
+
+«Süzgeç bir yemek tarifi gibidir: son birkaç sayıdan ne kadar koyacağını **katsayılar** söyler. Bütün katsayılar eşitse bu [ortalamadır](lesson:07-04-average-median). Geriye tek bir bağ koyarsan [üstel süzgeç](lesson:07-05-exponential) olur. Yani ikisini de tanıyorsun!¦A filter is like a recipe: the **coefficients** say how much to take of each of the last numbers. If they are all equal, it is the [average](lesson:07-04-average-median). With a single link back it is the [exponential filter](lesson:07-05-exponential). So you already know both families!»
+
+## «Süzgeçlere el çırp¦Clap at the filters»
+«Bir süzgeci tanımanın en kısa yolu ona tek bir “şak” vermektir: bir kez 1, sonra hep 0. Çıkan şekle **dürtü yanıtı** denir ve süzgeç hakkında her şeyi söyler.¦The quickest way to get to know a filter is to give it a single “clap”: once 1, then always 0. The shape that comes out is called the **impulse response**, and it tells everything about the filter.»
+
+:::svg
+<svg viewBox="0 0 720 242"><text x="40" y="32" fill="var(--ink)" font-size="15" font-weight="600">«FIR: 5 adımda biter¦FIR: over after 5 steps»</text><path d="M40 110L690 110" fill="none" stroke="var(--dim)" stroke-width="1.5"/><rect x="50" y="93" width="26" height="17" rx="2" fill="var(--accent)"/><rect x="90" y="76" width="26" height="34" rx="2" fill="var(--accent)"/><rect x="130" y="42" width="26" height="68" rx="2" fill="var(--accent)"/><rect x="170" y="76" width="26" height="34" rx="2" fill="var(--accent)"/><rect x="210" y="93" width="26" height="17" rx="2" fill="var(--accent)"/><circle cx="263" cy="110" r="2.5" fill="var(--dim)"/><circle cx="303" cy="110" r="2.5" fill="var(--dim)"/><circle cx="343" cy="110" r="2.5" fill="var(--dim)"/><circle cx="383" cy="110" r="2.5" fill="var(--dim)"/><circle cx="423" cy="110" r="2.5" fill="var(--dim)"/><circle cx="463" cy="110" r="2.5" fill="var(--dim)"/><circle cx="503" cy="110" r="2.5" fill="var(--dim)"/><circle cx="543" cy="110" r="2.5" fill="var(--dim)"/><circle cx="583" cy="110" r="2.5" fill="var(--dim)"/><circle cx="623" cy="110" r="2.5" fill="var(--dim)"/><circle cx="663" cy="110" r="2.5" fill="var(--dim)"/><text x="40" y="152" fill="var(--ink)" font-size="15" font-weight="600">«IIR: hiç tam bitmez, söner¦IIR: never quite ends, it fades»</text><path d="M40 230L690 230" fill="none" stroke="var(--dim)" stroke-width="1.5"/><rect x="50" y="196" width="26" height="34" rx="2" fill="var(--live)"/><rect x="90" y="202.8" width="26" height="27.2" rx="2" fill="var(--live)"/><rect x="130" y="208.2" width="26" height="21.8" rx="2" fill="var(--live)"/><rect x="170" y="212.6" width="26" height="17.4" rx="2" fill="var(--live)"/><rect x="210" y="216.1" width="26" height="13.9" rx="2" fill="var(--live)"/><rect x="250" y="218.9" width="26" height="11.1" rx="2" fill="var(--live)"/><rect x="290" y="221.1" width="26" height="8.9" rx="2" fill="var(--live)"/><rect x="330" y="222.9" width="26" height="7.1" rx="2" fill="var(--live)"/><rect x="370" y="224.3" width="26" height="5.7" rx="2" fill="var(--live)"/><rect x="410" y="225.4" width="26" height="4.6" rx="2" fill="var(--live)"/><rect x="450" y="226.3" width="26" height="3.7" rx="2" fill="var(--live)"/><rect x="490" y="227.1" width="26" height="2.9" rx="2" fill="var(--live)"/><rect x="530" y="227.7" width="26" height="2.3" rx="2" fill="var(--live)"/><rect x="570" y="228.1" width="26" height="1.9" rx="2" fill="var(--live)"/><rect x="610" y="228.5" width="26" height="1.5" rx="2" fill="var(--live)"/><rect x="650" y="228.8" width="26" height="1.2" rx="2" fill="var(--live)"/></svg>
+:::
+
+:::run
+const float FIR[] = {0.1, 0.2, 0.4, 0.2, 0.1};
+const int TAPS = 5;
+float past[TAPS] = {0};                     // «son girdiler¦the last inputs»
+float memory = 0;                           // «IIR'nin son çıktısı¦the last output of the IIR»
+
+float fir(float x) {
+  for (int i = TAPS - 1; i > 0; i--) past[i] = past[i - 1];
+  past[0] = x;
+  float y = 0;
+  for (int i = 0; i < TAPS; i++) y += FIR[i] * past[i];
+  return y;
+}
+
+float iir(float x) {
+  memory = 0.2 * x + 0.8 * memory;
+  return memory;
+}
+
+void bar(float v) {
+  int n = lround(v * 50);
+  for (int i = 0; i < 24; i++) Serial.print(i < n ? '#' : ' ');
+}
+
+void setup() {
+  Serial.begin(9600);
+  Serial.println("FIR                     IIR");
+  for (int n = 0; n < 14; n++) {
+    float x = n == 0 ? 1 : 0;               // «tek bir el çırpma¦a single clap»
+    bar(fir(x));
+    bar(iir(x));
+    Serial.println();
+  }
+}
+
+void loop() {}
+:::
+
+:::task
+«Girdiyi sürekli 1 yap (`float x = 1;`). İki süzgeç de 1'e ulaşıyor mu? FIR katsayılarının toplamı neden 1 olmalı?¦Make the input always 1 (`float x = 1;`). Do both filters reach 1? Why must the sum of the FIR coefficients be 1?»
+:::
+
+## «Hangisini seçmeli?¦Which one to choose?»
+| | FIR | IIR |
+|---|
+| «Aynı iş için hesap¦Work for the same job» | «çok (onlarca katsayı)¦much (dozens of coefficients)» | «az (beş katsayı)¦little (five coefficients)» |
+| «Patlayabilir mi?¦Can it blow up?» | «hayır¦no» | «evet, katsayı yanlışsa¦yes, with wrong coefficients» |
+| «Dalganın şeklini bozar mı?¦Does it distort the shape of a wave?» | «hayır, yalnız geciktirir (simetrikse)¦no, it only delays it (if symmetric)» | «evet, frekanslar farklı gecikir¦yes, frequencies are delayed differently» |
+| «Nerede?¦Where?» | «kalp atışı, ölçüm kaydı¦heartbeat, measurement records» | «denetim, ses, küçük kart¦control, sound, small boards» |
+
+## «Sık yapılan hatalar¦Common mistakes»
+| «Belirti¦What you see» | «Neden¦Cause» | «Çare¦Cure» |
+|---|
+| «Çıkış girişten hep küçük ya da büyük¦The output is always smaller or larger than the input» | «FIR katsayılarının toplamı 1 değil¦The coefficients of the FIR do not add up to 1» | «Hepsini toplama böl¦Divide all of them by their sum» |
+| «IIR birkaç adımda dev sayılara fırlıyor¦The IIR shoots up to huge numbers within a few steps» | «Geri besleme katsayılarının işareti ters; kitaplar iki ayrı yazım kullanır¦The feedback coefficients have the wrong sign; books use two different conventions» | «Tek dürtü ver: sönüyorsa işaretler doğrudur¦Give it a single clap: if it fades, the signs are right» |
+| «100 Hz'te kesmesi gereken süzgeç 50 Hz'te kesiyor¦A filter made for 100 Hz cuts at 50 Hz» | «Ölçüm, hesaptaki hızın yarısıyla yapılıyor; sınır da yarıya iner¦You measure at half the rate used in the design, so the limit halves as well» | «Gerçek örnekleme hızını ölç¦Measure the real sampling rate» |
+| «İlk saniyede büyük bir dalga¦A big wave in the first second» | «Hafıza sıfırla başladı, giriş 500; süzgeç bunu dev bir basamak sanıyor¦The memory began at zero while the input was 500; to the filter that is a huge step» | «Bütün hafızayı ilk okumayla doldur¦Fill the whole memory with the first reading» |
+
+## «Kısaca¦In short»
+- «FIR yalnız gelenlere bakar; izi belli bir sürede biter ve patlamaz.¦A FIR looks only at what came in; its trace ends after a fixed time and it cannot blow up.»
+- «IIR kendi eski çıkışını da kullanır; az hesapla çok süzer ama yanlış katsayıyla patlar.¦An IIR also uses its own old output; it filters a lot with little work but blows up with wrong coefficients.»
+- «Tek bir “şak” ver: çıkan şekil süzgecin kimliğidir.¦Give it a single clap: the shape that comes out is the identity card of the filter.»
+- «Katsayılar örnekleme hızına bağlıdır.¦The coefficients belong to one sampling rate.»
+
+:::quiz «Bir FIR süzgecine tek bir 1, sonra hep 0 verdin. Çıkan sayılar nedir?¦You gave a FIR filter a single 1 and then only 0s. What are the numbers that come out?»
+- [x] «Katsayıların kendisi, sırayla¦The coefficients themselves, in order» => «Evet. Yabancı bir süzgecin katsayılarını böyle öğrenebilirsin.¦Yes. This is how you can find out the coefficients of an unknown filter.»
+- [ ] «Hep 0¦Only 0» => «1, pencerede ilerlerken her katsayıyla birer kez çarpılır.¦While the 1 moves through the window it is multiplied by every coefficient once.»
+- [ ] «Hep 1¦Only 1» => «Bu yalnız girdi hep 1 ise ve toplam 1 ise olur.¦That happens only if the input is always 1 and the sum is 1.»
+:::
+
+:::quiz «IIR neden daha az hesapla aynı işi yapar?¦Why does an IIR filter do the same job with less work?»
+- [ ] «Daha hızlı bir işlemci komutu kullanır.¦It uses a faster instruction.» => «Komutlar aynıdır; sayıları azdır.¦The instructions are the same; there are fewer of them.»
+- [x] «Eski çıktısı bütün geçmişi özetler.¦Its old output sums up the whole past.» => «Doğru. FIR aynı geçmişi tek tek saklamak zorundadır.¦Right. A FIR has to keep the same past item by item.»
+- [ ] «Daha kötü süzer.¦It filters worse.» => «Çoğu zaman aynı işlem sayısıyla daha dik süzer.¦It usually filters more steeply for the same number of operations.»
+:::
+
+:::deep «Bir FIR'i elle hesapla¦Work through a FIR by hand»
+«Yukarıdaki beş katsayı 0,1 0,2 0,4 0,2 0,1 olsun. Giriş 0'dan 10'a sıçrıyor. Her adımda pencere bir kayar, üst üste gelenler çarpılıp toplanır (**evrişim**):¦Take the five coefficients from above: 0.1 0.2 0.4 0.2 0.1. The input jumps from 0 to 10. At every step the window moves on by one; what lies on top of each other is multiplied and added (**convolution**):»
+
+| «Adım¦Step» | «Penceredekiler (yeni → eski)¦In the window (new → old)» | «Hesap¦Calculation» | «Çıkış¦Output» |
+|---|
+| 1 | 10 0 0 0 0 | «0,1¦0.1» · 10 | 1 |
+| 2 | 10 10 0 0 0 | 1 + «0,2¦0.2» · 10 | 3 |
+| 3 | 10 10 10 0 0 | 3 + «0,4¦0.4» · 10 | 7 |
+| 4 | 10 10 10 10 0 | 7 + «0,2¦0.2» · 10 | 9 |
+| 5 | 10 10 10 10 10 | 9 + «0,1¦0.1» · 10 | 10 |
+
+«Yolun yarısı üçüncü adımda, iki adım gecikmeyle geçilir: (5 − 1)/2 = 2. Frekans yanıtı da katsayılardan hemen okunur, çünkü simetrik çiftler kosinüs verir:¦Half of the way is passed at the third step, two steps late: (5 − 1)/2 = 2. The frequency response can be read from the coefficients too, because symmetric pairs give cosines:»
+
+:::math
+H(ω) = «0,4¦0.4» + 2 · «0,2¦0.2» · cos ω + 2 · «0,1¦0.1» · cos 2ω,     ω = 2π·f / f_s
+f = 0:  «1,00¦1.00»          f = «0,1¦0.1»·f_s:  «0,79¦0.79»          f = «0,25¦0.25»·f_s:  «0,20¦0.20»          f = «0,5¦0.5»·f_s:  «0,20¦0.20»
+:::
+
+«Demek ki bu süzgeç yumuşak bir alçak geçirendir: en hızlı titreşimden bile 0,2 bırakır. Beş katsayıyla daha fazlası istenemez; dik bir sınır onlarca katsayı ister.¦So this filter is a gentle low-pass: even of the fastest wobble 0.2 remains. You cannot ask more of five coefficients; a steep limit takes dozens.»
+
+«**Ne kadara mal olur?** Saniyede 1000 örnekte her örneğe 1000 µs düşer. Simüle edilen Uno'da ölçülen süreler:¦**What does it cost?** At 1000 samples/s the budget is 1000 µs per sample; measured on the simulated Uno:»
+
+| | `float` | «tam sayı¦integers» |
+|---|
+| «FIR, 41 katsayı¦FIR, 41 coefficients» | 746 µs | 192 µs |
+| «IIR, bir blok (5 katsayı)¦IIR, one block (5 coefficients)» | 74 µs | 24 µs |
+:::end
+
+:::deep «FIR katsayısı hesaplamak: pencereli sinc¦Working out FIR coefficients: the windowed sinc»
+«İdeal alçak geçiren süzgecin dürtü yanıtı sonsuz uzun bir sinc eğrisidir. Onu M + 1 noktada kesersin; ani kesiği yumuşatmak için bir **pencereyle** çarparsın (burada Blackman):¦The impulse response of the ideal low-pass is an endless sinc curve. You cut it to M + 1 points and multiply it by a **window** to soften the sudden cut (here Blackman):»
+
+:::math
+h[i] = K · sin(2π·f_c·(i − M/2)) / (i − M/2) · («0,42¦0.42» − «0,5¦0.5»·cos(2π·i/M) + «0,08¦0.08»·cos(4π·i/M))
+M ≈ 4 / BW          f_c = 100 / 1000 = «0,1¦0.1»,  BW = «0,1¦0.1»   →   M = 40
+:::
+
+«f_c, örnekleme hızına bölünmüş sınırdır; BW, geçişin genişliğidir. K, katsayıların toplamını 1 yapar. Program katsayıları kartta hesaplayıp kazancı ölçüyor:¦f_c is the limit divided by the sampling rate, BW the width of the transition. K makes the sum of the coefficients 1. The program works out the coefficients on the board and measures the gain:»
+
+:::run
+const int M = 40;
+const float FC = 0.1;                        // «100 Hz, örnekleme 1000 Hz¦100 Hz at 1000 samples/s»
+float h[M + 1];
+
+void design() {
+  float sum = 0;
+  for (int i = 0; i <= M; i++) {
+    int k = i - M / 2;
+    float w = 0.42 - 0.5 * cos(TWO_PI * i / M) + 0.08 * cos(2 * TWO_PI * i / M);
+    h[i] = (k == 0 ? TWO_PI * FC : sin(TWO_PI * FC * k) / k) * w;
+    sum += h[i];
+  }
+  for (float &v : h) v /= sum;               // «toplam 1 olsun¦make the sum 1»
+}
+
+float gain(float f) {
+  float re = 0, im = 0;
+  for (int i = 0; i <= M; i++) {
+    re += h[i] * cos(TWO_PI * f * i);
+    im += h[i] * sin(TWO_PI * f * i);
+  }
+  return sqrt(re * re + im * im);
+}
+
+void setup() {
+  Serial.begin(9600);
+  design();
+  const int HERTZ[] = {20, 50, 100, 130, 150, 200};
+  for (int f : HERTZ) {
+    float g = gain(f / 1000.0);
+    Serial.print(f);
+    Serial.print(" Hz\t");
+    Serial.print(g, 4);
+    Serial.print("\t");
+    Serial.print(20 * log10(g), 1);
+    Serial.println(" dB");
+  }
+}
+
+void loop() {}
+:::
+
+- «Sınır frekansında kazanç 0,5'tir (−6 dB), geçiş onun iki yanına eşit yayılır.¦At the limit the gain is 0.5 (−6 dB), and the transition spreads evenly to both sides.»
+- «Katsayılar **simetriktir**, bu yüzden bütün frekanslar aynı süre gecikir: M/2 = 20 örnek = 20 ms.¦The coefficients are **symmetric**, so all frequencies are delayed equally: M/2 = 20 samples = 20 ms.»
+- «Bedeli açıktır: iki kat dik geçiş, iki kat katsayı, iki kat gecikme.¦The price is clear: a transition twice as steep takes twice the coefficients and twice the delay.»
+:::end
+
+:::deep «IIR: ikinci derece blok (biquad)¦IIR: the second-order block (biquad)»
+«Neredeyse bütün IIR süzgeçler beş katsayılı küçük bir bloğun zinciridir:¦Almost all IIR filters are chains of one small block with five coefficients:»
+
+:::math
+y[n] = b₀·x[n] + b₁·x[n−1] + b₂·x[n−2] − a₁·y[n−1] − a₂·y[n−2]
+ω₀ = 2π·f₀/f_s,   α = sin ω₀ / (2Q),   a₀ = 1 + α
+b₁ = (1 − cos ω₀)/a₀,   b₀ = b₂ = b₁/2,   a₁ = −2·cos ω₀/a₀,   a₂ = (1 − α)/a₀
+f₀ = 50 Hz, f_s = 1000 Hz, Q = «0,7071¦0.7071»:   b₀ = «0,02008¦0.02008»,  b₁ = «0,04017¦0.04017»,  a₁ = −«1,56102¦1.56102»,  a₂ = «0,64135¦0.64135»
+:::
+
+:::svg
+<svg viewBox="0 0 720 236"><path d="M80 34L80 186" fill="none" stroke="var(--dim)" stroke-width="1.5"/><path d="M80 186L690 186" fill="none" stroke="var(--dim)" stroke-width="1.5"/><path d="M80 34L690 34" fill="none" stroke="var(--line)" stroke-width="1" stroke-dasharray="4 4"/><text x="72" y="39" text-anchor="end" fill="var(--dim)" font-size="13">0 dB</text><path d="M80 76L690 76" fill="none" stroke="var(--line)" stroke-width="1" stroke-dasharray="4 4"/><text x="72" y="81" text-anchor="end" fill="var(--dim)" font-size="13">−20 dB</text><path d="M80 118L690 118" fill="none" stroke="var(--line)" stroke-width="1" stroke-dasharray="4 4"/><text x="72" y="123" text-anchor="end" fill="var(--dim)" font-size="13">−40 dB</text><path d="M80 160L690 160" fill="none" stroke="var(--line)" stroke-width="1" stroke-dasharray="4 4"/><text x="72" y="165" text-anchor="end" fill="var(--dim)" font-size="13">−60 dB</text><path d="M80 186L80 192" fill="none" stroke="var(--dim)" stroke-width="1.5"/><text x="80" y="208" text-anchor="middle" fill="var(--dim)" font-size="13">0</text><path d="M230 186L230 192" fill="none" stroke="var(--dim)" stroke-width="1.5"/><text x="230" y="208" text-anchor="middle" fill="var(--dim)" font-size="13">100</text><path d="M380 186L380 192" fill="none" stroke="var(--dim)" stroke-width="1.5"/><text x="380" y="208" text-anchor="middle" fill="var(--dim)" font-size="13">200</text><path d="M530 186L530 192" fill="none" stroke="var(--dim)" stroke-width="1.5"/><text x="530" y="208" text-anchor="middle" fill="var(--dim)" font-size="13">300</text><path d="M680 186L680 192" fill="none" stroke="var(--dim)" stroke-width="1.5"/><text x="680" y="208" text-anchor="middle" fill="var(--dim)" font-size="13">400</text><path d="M80 34L82 34L84 34L86 34L88 34.1L90 34.1L92 34.2L94 34.2L96 34.3L98 34.3L100 34.4L102 34.5L104 34.6L106 34.7L108 34.8L110 35L112 35.1L114 35.3L116 35.4L118 35.6L120 35.7L122 35.9L124 36.1L126 36.3L128 36.5L130 36.8L132 37L134 37.2L136 37.5L138 37.7L140 38L142 38.3L144 38.6L146 38.9L148 39.2L150 39.6L152 39.9L154 40.3L156 40.7L158 41L160 41.4L162 41.9L164 42.3L166 42.7L168 43.2L170 43.7L172 44.2L174 44.7L176 45.2L178 45.8L180 46.3L182 46.9L184 47.6L186 48.2L188 48.9L190 49.5L192 50.3L194 51L196 51.8L198 52.6L200 53.5L202 54.3L204 55.3L206 56.2L208 57.3L210 58.3L212 59.5L214 60.7L216 61.9L218 63.3L220 64.8L222 66.3L224 68L226 69.8L228 71.9L230 74.1L232 76.6L234 79.4L236 82.7L238 86.7L240 91.7L242 98.4L244 108.8L246 134.3L248 121.8L250 105.3L252 97L254 91.4L256 87.2L258 83.9L260 81.2L262 78.9L264 77L266 75.2L268 73.7L270 72.4L272 71.1L274 70.1L276 69.1L278 68.2L280 67.4L282 66.6L284 65.9L286 65.3L288 64.8L290 64.3L292 63.8L294 63.4L296 63L298 62.7L300 62.4L302 62.1L304 61.9L306 61.7L308 61.5L310 61.4L312 61.3L314 61.2L316 61.1L318 61.1L320 61.1L322 61.1L324 61.1L326 61.2L328 61.3L330 61.4L332 61.6L334 61.7L336 61.9L338 62.2L340 62.4L342 62.7L344 63L346 63.3L348 63.6L350 64L352 64.4L354 64.9L356 65.3L358 65.8L360 66.4L362 66.9L364 67.5L366 68.2L368 68.9L370 69.6L372 70.4L374 71.2L376 72.1L378 73.1L380 74.1L382 75.2L384 76.3L386 77.6L388 79L390 80.5L392 82.1L394 83.9L396 85.9L398 88.2L400 90.8L402 93.8L404 97.4L406 101.8L408 107.7L410 116.4L412 133.1L414 145.9L416 120.7L418 110.6L420 104.2L422 99.5L424 95.9L426 92.9L428 90.3L430 88.2L432 86.3L434 84.6L436 83.1L438 81.7L440 80.5L442 79.4L444 78.4L446 77.4L448 76.6L450 75.8L452 75.1L454 74.4L456 73.8L458 73.2L460 72.7L462 72.2L464 71.8L466 71.4L468 71L470 70.7L472 70.4L474 70.2L476 69.9L478 69.7L480 69.6L482 69.4L484 69.3L486 69.2L488 69.2L490 69.1L492 69.1L494 69.2L496 69.2L498 69.3L500 69.4L502 69.5L504 69.6L506 69.8L508 70L510 70.2L512 70.5L514 70.7L516 71.1L518 71.4L520 71.8L522 72.2L524 72.6L526 73L528 73.5L530 74.1L532 74.7L534 75.3L536 75.9L538 76.6L540 77.4L542 78.2L544 79.1L546 80L548 81L550 82.1L552 83.3L554 84.6L556 86L558 87.5L560 89.2L562 91.1L564 93.2L566 95.6L568 98.4L570 101.8L572 105.9L574 111.1L576 118.5L578 131.2L580 185.2L582 131.3L584 118.7L586 111.4L588 106.2L590 102.2L592 99L594 96.3L596 93.9L598 91.9L600 90.1L602 88.5L604 87L606 85.7L608 84.5L610 83.5L612 82.4L614 81.5L616 80.7L618 79.9L620 79.2L622 78.5L624 77.9L626 77.3L628 76.8L630 76.3L632 75.8L634 75.4L636 75.1L638 74.7L640 74.4L642 74.1L644 73.9L646 73.7L648 73.5L650 73.3L652 73.2L654 73.1L656 73L658 73L660 72.9L662 72.9L664 73L666 73L668 73.1L670 73.2L672 73.3L674 73.5L676 73.6L678 73.8L680 74.1L682 74.3L684 74.6L686 75L688 75.3L690 75.7" fill="none" stroke="var(--dim)" stroke-width="1.8"/><path d="M80 34L82 34L84 34L86 34L88 34L90 34L92 34L94 34L96 34L98 34L100 34L102 34.1L104 34.1L106 34.1L108 34.2L110 34.2L112 34.3L114 34.4L116 34.5L118 34.6L120 34.7L122 34.8L124 35L126 35.2L128 35.4L130 35.6L132 35.9L134 36.1L136 36.4L138 36.8L140 37.1L142 37.5L144 37.9L146 38.3L148 38.7L150 39.1L152 39.6L154 40.1L156 40.6L158 41.1L160 41.6L162 42.1L164 42.7L166 43.2L168 43.8L170 44.3L172 44.9L174 45.5L176 46L178 46.6L180 47.2L182 47.8L184 48.3L186 48.9L188 49.5L190 50L192 50.6L194 51.2L196 51.7L198 52.3L200 52.9L202 53.4L204 54L206 54.5L208 55L210 55.6L212 56.1L214 56.6L216 57.2L218 57.7L220 58.2L222 58.7L224 59.2L226 59.7L228 60.2L230 60.7L232 61.2L234 61.7L236 62.2L238 62.6L240 63.1L242 63.6L244 64.1L246 64.5L248 65L250 65.4L252 65.9L254 66.3L256 66.8L258 67.2L260 67.7L262 68.1L264 68.5L266 68.9L268 69.4L270 69.8L272 70.2L274 70.6L276 71L278 71.4L280 71.9L282 72.3L284 72.7L286 73.1L288 73.4L290 73.8L292 74.2L294 74.6L296 75L298 75.4L300 75.8L302 76.1L304 76.5L306 76.9L308 77.3L310 77.6L312 78L314 78.4L316 78.7L318 79.1L320 79.5L322 79.8L324 80.2L326 80.5L328 80.9L330 81.2L332 81.6L334 81.9L336 82.3L338 82.6L340 83L342 83.3L344 83.7L346 84L348 84.3L350 84.7L352 85L354 85.3L356 85.7L358 86L360 86.3L362 86.7L364 87L366 87.3L368 87.7L370 88L372 88.3L374 88.6L376 88.9L378 89.3L380 89.6L382 89.9L384 90.2L386 90.5L388 90.9L390 91.2L392 91.5L394 91.8L396 92.1L398 92.4L400 92.8L402 93.1L404 93.4L406 93.7L408 94L410 94.3L412 94.6L414 94.9L416 95.2L418 95.6L420 95.9L422 96.2L424 96.5L426 96.8L428 97.1L430 97.4L432 97.7L434 98L436 98.3L438 98.6L440 98.9L442 99.2L444 99.5L446 99.9L448 100.2L450 100.5L452 100.8L454 101.1L456 101.4L458 101.7L460 102L462 102.3L464 102.6L466 102.9L468 103.2L470 103.5L472 103.8L474 104.1L476 104.4L478 104.7L480 105.1L482 105.4L484 105.7L486 106L488 106.3L490 106.6L492 106.9L494 107.2L496 107.5L498 107.8L500 108.1L502 108.5L504 108.8L506 109.1L508 109.4L510 109.7L512 110L514 110.3L516 110.7L518 111L520 111.3L522 111.6L524 111.9L526 112.2L528 112.6L530 112.9L532 113.2L534 113.5L536 113.8L538 114.2L540 114.5L542 114.8L544 115.2L546 115.5L548 115.8L550 116.1L552 116.5L554 116.8L556 117.1L558 117.5L560 117.8L562 118.2L564 118.5L566 118.8L568 119.2L570 119.5L572 119.9L574 120.2L576 120.6L578 120.9L580 121.3L582 121.6L584 122L586 122.3L588 122.7L590 123.1L592 123.4L594 123.8L596 124.1L598 124.5L600 124.9L602 125.3L604 125.6L606 126L608 126.4L610 126.8L612 127.2L614 127.5L616 127.9L618 128.3L620 128.7L622 129.1L624 129.5L626 129.9L628 130.3L630 130.7L632 131.2L634 131.6L636 132L638 132.4L640 132.8L642 133.3L644 133.7L646 134.1L648 134.6L650 135L652 135.5L654 135.9L656 136.4L658 136.8L660 137.3L662 137.8L664 138.3L666 138.7L668 139.2L670 139.7L672 140.2L674 140.7L676 141.2L678 141.7L680 142.2L682 142.8L684 143.3L686 143.8L688 144.4L690 144.9" fill="none" stroke="var(--live)" stroke-width="3"/><path d="M80 34L82 34L84 34L86 34L88 34L90 34L92 34L94 34L96 34L98 34L100 34L102 34L104 34L106 34L108 34L110 34L112 34L114 34L116 34L118 34L120 34L122 34L124 34L126 34L128 34L130 34L132 34L134 34L136 34L138 34L140 34L142 34L144 34.1L146 34.1L148 34.1L150 34.1L152 34.1L154 34.2L156 34.2L158 34.3L160 34.3L162 34.4L164 34.5L166 34.5L168 34.6L170 34.7L172 34.8L174 34.9L176 35.1L178 35.2L180 35.4L182 35.6L184 35.8L186 36L188 36.2L190 36.5L192 36.7L194 37L196 37.3L198 37.7L200 38L202 38.4L204 38.8L206 39.2L208 39.7L210 40.2L212 40.7L214 41.2L216 41.8L218 42.4L220 43L222 43.7L224 44.4L226 45.1L228 45.8L230 46.6L232 47.5L234 48.4L236 49.3L238 50.2L240 51.2L242 52.2L244 53.3L246 54.4L248 55.6L250 56.8L252 58.1L254 59.4L256 60.8L258 62.2L260 63.6L262 65.2L264 66.7L266 68.4L268 70.1L270 71.8L272 73.7L274 75.6L276 77.5L278 79.6L280 81.7L282 83.9L284 86.2L286 88.6L288 91L290 93.6L292 96.3L294 99L296 101.9L298 105L300 108.1L302 111.4L304 114.9L306 118.5L308 122.3L310 126.2L312 130.4L314 134.8L316 139.5L318 144.4L320 149.6L322 155.1L324 160.9L326 167L328 173.3L330 179.7L332 185.2L334 185.2L336 185.2L338 185.2L340 185.2L342 185.2L344 185.2L346 185.2L348 185.2L350 185.2L352 185.2L354 185.2L356 185.2L358 185.2L360 185.2L362 185.2L364 185.2L366 185.2L368 185.2L370 185.2L372 185.2L374 185.2L376 185.2L378 185.2L380 185.2L382 185.2L384 185.2L386 185.2L388 185.2L390 185.2L392 185.2L394 185.2L396 185.2L398 185.2L400 185.2L402 185.2L404 185.2L406 185.2L408 185.2L410 185.2L412 185.2L414 185.2L416 185.2L418 185.2L420 185.2L422 185.2L424 185.2L426 185.2L428 185.2L430 185.2L432 185.2L434 185.2L436 185.2L438 185.2L440 185.2L442 185.2L444 185.2L446 185.2L448 185.2L450 185.2L452 185.2L454 185.2L456 185.2L458 185.2L460 185.2L462 185.2L464 185.2L466 185.2L468 185.2L470 185.2L472 185.2L474 185.2L476 185.2L478 185.2L480 185.2L482 185.2L484 185.2L486 185.2L488 185.2L490 185.2L492 185.2L494 185.2L496 185.2L498 185.2L500 185.2L502 185.2L504 185.2L506 185.2L508 185.2L510 185.2L512 185.2L514 185.2L516 185.2L518 185.2L520 185.2L522 185.2L524 185.2L526 185.2L528 185.2L530 185.2L532 185.2L534 185.2L536 185.2L538 185.2L540 185.2L542 185.2L544 185.2L546 185.2L548 185.2L550 185.2L552 185.2L554 185.2L556 185.2L558 185.2L560 185.2L562 185.2L564 185.2L566 185.2L568 185.2L570 185.2L572 185.2L574 185.2L576 185.2L578 185.2L580 185.2L582 185.2L584 185.2L586 185.2L588 185.2L590 185.2L592 185.2L594 185.2L596 185.2L598 185.2L600 185.2L602 185.2L604 185.2L606 185.2L608 185.2L610 185.2L612 185.2L614 185.2L616 185.2L618 185.2L620 185.2L622 185.2L624 185.2L626 185.2L628 185.2L630 185.2L632 185.2L634 185.2L636 185.2L638 185.2L640 185.2L642 185.2L644 185.2L646 185.2L648 185.2L650 185.2L652 185.2L654 185.2L656 185.2L658 185.2L660 185.2L662 185.2L664 185.2L666 185.2L668 185.2L670 185.2L672 185.2L674 185.2L676 185.2L678 185.2L680 185.2L682 185.2L684 185.2L686 185.2L688 185.2L690 185.2" fill="none" stroke="var(--accent)" stroke-width="3"/><text x="690" y="226" text-anchor="end" fill="var(--dim)" font-size="13">«Hz (örnekleme 1000 Hz)¦Hz (sampling 1000 Hz)»</text><text x="440" y="54" fill="var(--ink)" font-size="14">«ortalama, 9 nokta¦average, 9 points»</text><text x="446" y="136" fill="var(--live)" font-size="14">«IIR, 2. derece¦IIR, 2nd order»</text><text x="400" y="176" fill="var(--accent)" font-size="14">«FIR, 41 nokta¦FIR, 41 points»</text></svg>
+:::
+
+«Beş çarpmayla 50 Hz'te −3 dB, 100 Hz'te −12,7 dB, 200 Hz'te −26,5 dB. 41 noktalı FIR 150 Hz'te −39 dB'ye iner ama sekiz kat çok çarpar. Kutupların büyüklüğü √a₂ = 0,80'dir; 1'den küçük olduğu için süzgeç kararlıdır. Q büyüdükçe sınır frekansında bir tepe oluşur ve basamakta çınlar; Q = 0,7071 tepe yapmayan en dik seçimdir (Butterworth).¦With five multiplications you get −3 dB at 50 Hz, −12.7 dB at 100 Hz and −26.5 dB at 200 Hz. The FIR with 41 points reaches −39 dB at 150 Hz but multiplies eight times as often. The size of the poles is √a₂ = 0.80; below 1, so the filter is stable. A larger Q creates a peak at the limit and rings after a step; Q = 0.7071 is the steepest choice without a peak (Butterworth).»
+:::end
+
+:::deep «Aynı blokla yüksek geçiren ve çentik¦A high-pass and a notch with the same block»
+«Beş katsayılı blok değişmez; yalnız sayılar değişir. ω₀, α ve payda (a₀, a₁, a₂) üçünde de aynı formülle bulunur; tablodaki b'leri de sonunda a₀'a böl:¦The block with five coefficients stays; only the numbers change. ω₀, α and the denominator (a₀, a₁, a₂) come from the same formulas for all three; divide the b values of the table by a₀ at the end as well:»
+
+| «Tür¦Kind» | b₀ | b₁ | b₂ | «Ne işe yarar?¦What for?» |
+|---|
+| «Alçak geçiren¦Low-pass» | (1 − cos ω₀)/2 | 1 − cos ω₀ | (1 − cos ω₀)/2 | «titremeyi at¦remove jumping» |
+| «Yüksek geçiren¦High-pass» | (1 + cos ω₀)/2 | −(1 + cos ω₀) | (1 + cos ω₀)/2 | «yavaş kaymayı at¦remove slow drift» |
+| «Çentik¦Notch» | 1 | −2·cos ω₀ | 1 | «tek bir frekansı sil¦remove one frequency» |
+
+:::svg
+<svg viewBox="0 0 740 184"><text x="135" y="20" text-anchor="middle" fill="var(--accent)" font-size="15" font-weight="600">«alçak geçiren¦low-pass»</text><path d="M40 130L234 130" fill="none" stroke="var(--dim)" stroke-width="1.5"/><path d="M40 130L40 38" fill="none" stroke="var(--dim)" stroke-width="1.5"/><path d="M40 46L234 46" fill="none" stroke="var(--line)" stroke-width="1"/><path d="M40.0 46.0L41.0 46.0L41.9 46.0L42.9 46.0L43.8 46.0L44.8 46.0L45.7 46.0L46.6 46.0L47.6 46.0L48.5 46.0L49.5 46.0L50.5 46.0L51.4 46.0L52.4 46.0L53.3 46.0L54.2 46.0L55.2 46.0L56.1 46.0L57.1 46.0L58.0 46.1L59.0 46.1L60.0 46.1L60.9 46.1L61.8 46.1L62.8 46.1L63.8 46.2L64.7 46.2L65.7 46.2L66.6 46.2L67.5 46.3L68.5 46.3L69.5 46.4L70.4 46.4L71.3 46.5L72.3 46.5L73.2 46.6L74.2 46.7L75.2 46.8L76.1 46.8L77.0 46.9L78.0 47.0L78.9 47.1L79.9 47.2L80.8 47.4L81.8 47.5L82.8 47.6L83.7 47.8L84.7 47.9L85.6 48.1L86.5 48.3L87.5 48.4L88.4 48.6L89.4 48.8L90.3 49.1L91.3 49.3L92.2 49.5L93.2 49.8L94.2 50.0L95.1 50.3L96.0 50.6L97.0 50.9L97.9 51.2L98.9 51.5L99.8 51.8L100.8 52.2L101.8 52.5L102.7 52.9L103.7 53.3L104.6 53.6L105.5 54.0L106.5 54.4L107.5 54.9L108.4 55.3L109.3 55.7L110.3 56.2L111.2 56.7L112.2 57.1L113.1 57.6L114.1 58.1L115.0 58.6L116.0 59.1L117.0 59.6L117.9 60.2L118.8 60.7L119.8 61.3L120.8 61.8L121.7 62.4L122.6 62.9L123.6 63.5L124.5 64.1L125.5 64.6L126.5 65.2L127.4 65.8L128.3 66.4L129.3 67.0L130.2 67.6L131.2 68.2L132.1 68.8L133.1 69.4L134.1 70.0L135.0 70.6L135.9 71.2L136.9 71.8L137.8 72.4L138.8 73.0L139.8 73.6L140.7 74.2L141.6 74.8L142.6 75.4L143.6 76.0L144.5 76.6L145.4 77.2L146.4 77.8L147.3 78.4L148.3 78.9L149.2 79.5L150.2 80.1L151.1 80.6L152.1 81.2L153.1 81.8L154.0 82.3L154.9 82.9L155.9 83.4L156.8 84.0L157.8 84.5L158.8 85.0L159.7 85.5L160.6 86.1L161.6 86.6L162.6 87.1L163.5 87.6L164.4 88.1L165.4 88.6L166.3 89.1L167.3 89.5L168.2 90.0L169.2 90.5L170.2 91.0L171.1 91.4L172.0 91.9L173.0 92.3L173.9 92.8L174.9 93.2L175.8 93.6L176.8 94.0L177.8 94.5L178.7 94.9L179.7 95.3L180.6 95.7L181.5 96.1L182.5 96.5L183.4 96.9L184.4 97.2L185.3 97.6L186.3 98.0L187.2 98.4L188.2 98.7L189.2 99.1L190.1 99.4L191.0 99.8L192.0 100.1L192.9 100.5L193.9 100.8L194.8 101.1L195.8 101.5L196.8 101.8L197.7 102.1L198.7 102.4L199.6 102.7L200.5 103.0L201.5 103.3L202.4 103.6L203.4 103.9L204.3 104.2L205.3 104.5L206.2 104.7L207.2 105.0L208.2 105.3L209.1 105.5L210.0 105.8L211.0 106.1L211.9 106.3L212.9 106.6L213.8 106.8L214.8 107.1L215.8 107.3L216.7 107.6L217.7 107.8L218.6 108.0L219.5 108.3L220.5 108.5L221.4 108.7L222.4 108.9L223.3 109.1L224.3 109.4L225.2 109.6L226.2 109.8L227.1 110.0L228.1 110.2L229.0 110.4L230.0 110.6" fill="none" stroke="var(--accent)" stroke-width="3"/><path d="M40 130L40 135" fill="none" stroke="var(--dim)" stroke-width="1.5"/><text x="40" y="150" text-anchor="middle" fill="var(--dim)" font-size="13">0</text><path d="M135 130L135 135" fill="none" stroke="var(--dim)" stroke-width="1.5"/><text x="135" y="150" text-anchor="middle" fill="var(--dim)" font-size="13">50</text><path d="M230 130L230 135" fill="none" stroke="var(--dim)" stroke-width="1.5"/><text x="230" y="150" text-anchor="middle" fill="var(--dim)" font-size="13">100</text><text x="380" y="20" text-anchor="middle" fill="var(--live)" font-size="15" font-weight="600">«yüksek geçiren¦high-pass»</text><path d="M285 130L479 130" fill="none" stroke="var(--dim)" stroke-width="1.5"/><path d="M285 130L285 38" fill="none" stroke="var(--dim)" stroke-width="1.5"/><path d="M285 46L479 46" fill="none" stroke="var(--line)" stroke-width="1"/><path d="M285.0 130.0L285.9 129.2L286.9 126.6L287.9 122.5L288.8 116.7L289.8 109.6L290.7 101.6L291.6 93.0L292.6 84.7L293.6 77.1L294.5 70.6L295.4 65.3L296.4 61.0L297.4 57.7L298.3 55.2L299.2 53.2L300.2 51.8L301.1 50.6L302.1 49.7L303.1 49.0L304.0 48.5L304.9 48.1L305.9 47.7L306.9 47.5L307.8 47.2L308.8 47.1L309.7 46.9L310.6 46.8L311.6 46.7L312.6 46.6L313.5 46.5L314.4 46.5L315.4 46.4L316.4 46.4L317.3 46.3L318.2 46.3L319.2 46.2L320.1 46.2L321.1 46.2L322.1 46.2L323.0 46.2L323.9 46.1L324.9 46.1L325.9 46.1L326.8 46.1L327.8 46.1L328.7 46.1L329.6 46.1L330.6 46.1L331.6 46.1L332.5 46.1L333.4 46.1L334.4 46.1L335.4 46.1L336.3 46.0L337.2 46.0L338.2 46.0L339.1 46.0L340.1 46.0L341.1 46.0L342.0 46.0L342.9 46.0L343.9 46.0L344.9 46.0L345.8 46.0L346.8 46.0L347.7 46.0L348.6 46.0L349.6 46.0L350.6 46.0L351.5 46.0L352.4 46.0L353.4 46.0L354.4 46.0L355.3 46.0L356.2 46.0L357.2 46.0L358.1 46.0L359.1 46.0L360.1 46.0L361.0 46.0L361.9 46.0L362.9 46.0L363.9 46.0L364.8 46.0L365.8 46.0L366.7 46.0L367.6 46.0L368.6 46.0L369.6 46.0L370.5 46.0L371.4 46.0L372.4 46.0L373.4 46.0L374.3 46.0L375.2 46.0L376.2 46.0L377.1 46.0L378.1 46.0L379.1 46.0L380.0 46.0L380.9 46.0L381.9 46.0L382.9 46.0L383.8 46.0L384.8 46.0L385.7 46.0L386.6 46.0L387.6 46.0L388.6 46.0L389.5 46.0L390.4 46.0L391.4 46.0L392.4 46.0L393.3 46.0L394.2 46.0L395.2 46.0L396.1 46.0L397.1 46.0L398.1 46.0L399.0 46.0L399.9 46.0L400.9 46.0L401.9 46.0L402.8 46.0L403.8 46.0L404.7 46.0L405.6 46.0L406.6 46.0L407.6 46.0L408.5 46.0L409.4 46.0L410.4 46.0L411.4 46.0L412.3 46.0L413.2 46.0L414.2 46.0L415.1 46.0L416.1 46.0L417.0 46.0L418.0 46.0L418.9 46.0L419.9 46.0L420.9 46.0L421.8 46.0L422.8 46.0L423.7 46.0L424.6 46.0L425.6 46.0L426.5 46.0L427.5 46.0L428.4 46.0L429.4 46.0L430.4 46.0L431.3 46.0L432.2 46.0L433.2 46.0L434.1 46.0L435.1 46.0L436.0 46.0L437.0 46.0L437.9 46.0L438.9 46.0L439.9 46.0L440.8 46.0L441.8 46.0L442.7 46.0L443.6 46.0L444.6 46.0L445.5 46.0L446.5 46.0L447.4 46.0L448.4 46.0L449.4 46.0L450.3 46.0L451.2 46.0L452.2 46.0L453.1 46.0L454.1 46.0L455.0 46.0L456.0 46.0L456.9 46.0L457.9 46.0L458.9 46.0L459.8 46.0L460.8 46.0L461.7 46.0L462.6 46.0L463.6 46.0L464.5 46.0L465.5 46.0L466.4 46.0L467.4 46.0L468.4 46.0L469.3 46.0L470.2 46.0L471.2 46.0L472.1 46.0L473.1 46.0L474.0 46.0L475.0 46.0" fill="none" stroke="var(--live)" stroke-width="3"/><path d="M285 130L285 135" fill="none" stroke="var(--dim)" stroke-width="1.5"/><text x="285" y="150" text-anchor="middle" fill="var(--dim)" font-size="13">0</text><path d="M380 130L380 135" fill="none" stroke="var(--dim)" stroke-width="1.5"/><text x="380" y="150" text-anchor="middle" fill="var(--dim)" font-size="13">50</text><path d="M475 130L475 135" fill="none" stroke="var(--dim)" stroke-width="1.5"/><text x="475" y="150" text-anchor="middle" fill="var(--dim)" font-size="13">100</text><text x="625" y="20" text-anchor="middle" fill="var(--good)" font-size="15" font-weight="600">«çentik¦notch»</text><path d="M530 130L724 130" fill="none" stroke="var(--dim)" stroke-width="1.5"/><path d="M530 130L530 38" fill="none" stroke="var(--dim)" stroke-width="1.5"/><path d="M530 46L724 46" fill="none" stroke="var(--line)" stroke-width="1"/><path d="M530.0 46.0L531.0 46.0L531.9 46.0L532.9 46.0L533.8 46.0L534.8 46.0L535.7 46.0L536.6 46.0L537.6 46.0L538.5 46.0L539.5 46.0L540.5 46.0L541.4 46.0L542.4 46.0L543.3 46.0L544.2 46.0L545.2 46.0L546.1 46.1L547.1 46.1L548.0 46.1L549.0 46.1L550.0 46.1L550.9 46.1L551.9 46.1L552.8 46.1L553.8 46.1L554.7 46.1L555.6 46.1L556.6 46.2L557.5 46.2L558.5 46.2L559.5 46.2L560.4 46.2L561.4 46.2L562.3 46.2L563.2 46.3L564.2 46.3L565.1 46.3L566.1 46.3L567.0 46.3L568.0 46.4L569.0 46.4L569.9 46.4L570.9 46.5L571.8 46.5L572.8 46.5L573.7 46.6L574.6 46.6L575.6 46.6L576.5 46.7L577.5 46.7L578.5 46.8L579.4 46.8L580.4 46.9L581.3 46.9L582.2 47.0L583.2 47.1L584.1 47.1L585.1 47.2L586.0 47.3L587.0 47.4L588.0 47.5L588.9 47.6L589.9 47.7L590.8 47.9L591.8 48.0L592.7 48.2L593.6 48.3L594.6 48.5L595.5 48.7L596.5 48.9L597.5 49.2L598.4 49.4L599.4 49.7L600.3 50.1L601.2 50.4L602.2 50.8L603.1 51.3L604.1 51.8L605.0 52.4L606.0 53.1L607.0 53.8L607.9 54.7L608.9 55.7L609.8 56.8L610.8 58.1L611.7 59.6L612.6 61.4L613.6 63.4L614.5 65.8L615.5 68.6L616.5 71.9L617.4 75.7L618.4 80.1L619.3 85.3L620.2 91.2L621.2 97.8L622.1 105.2L623.1 113.1L624.0 121.5L625.0 130.0L626.0 121.5L626.9 113.4L627.9 105.8L628.8 98.9L629.8 92.6L630.7 87.1L631.6 82.3L632.6 78.2L633.5 74.6L634.5 71.4L635.5 68.8L636.4 66.4L637.4 64.4L638.3 62.7L639.2 61.2L640.2 59.8L641.1 58.7L642.1 57.6L643.0 56.7L644.0 55.9L645.0 55.2L645.9 54.6L646.9 54.0L647.8 53.4L648.8 53.0L649.7 52.5L650.6 52.2L651.6 51.8L652.5 51.5L653.5 51.2L654.5 50.9L655.4 50.7L656.4 50.4L657.3 50.2L658.2 50.0L659.2 49.8L660.1 49.7L661.1 49.5L662.0 49.3L663.0 49.2L664.0 49.1L664.9 49.0L665.9 48.8L666.8 48.7L667.8 48.6L668.7 48.5L669.6 48.4L670.6 48.4L671.5 48.3L672.5 48.2L673.5 48.1L674.4 48.1L675.4 48.0L676.3 47.9L677.2 47.9L678.2 47.8L679.1 47.8L680.1 47.7L681.0 47.7L682.0 47.6L683.0 47.6L683.9 47.5L684.9 47.5L685.8 47.5L686.8 47.4L687.7 47.4L688.6 47.3L689.6 47.3L690.5 47.3L691.5 47.2L692.5 47.2L693.4 47.2L694.4 47.2L695.3 47.1L696.2 47.1L697.2 47.1L698.1 47.1L699.1 47.0L700.0 47.0L701.0 47.0L702.0 47.0L702.9 47.0L703.9 46.9L704.8 46.9L705.8 46.9L706.7 46.9L707.6 46.9L708.6 46.8L709.5 46.8L710.5 46.8L711.5 46.8L712.4 46.8L713.4 46.8L714.3 46.8L715.2 46.7L716.2 46.7L717.1 46.7L718.1 46.7L719.0 46.7L720.0 46.7" fill="none" stroke="var(--good)" stroke-width="3"/><path d="M530 130L530 135" fill="none" stroke="var(--dim)" stroke-width="1.5"/><text x="530" y="150" text-anchor="middle" fill="var(--dim)" font-size="13">0</text><path d="M625 130L625 135" fill="none" stroke="var(--dim)" stroke-width="1.5"/><text x="625" y="150" text-anchor="middle" fill="var(--dim)" font-size="13">50</text><path d="M720 130L720 135" fill="none" stroke="var(--dim)" stroke-width="1.5"/><text x="720" y="150" text-anchor="middle" fill="var(--dim)" font-size="13">100</text><text x="34" y="50" text-anchor="end" fill="var(--dim)" font-size="13">1</text><text x="34" y="135" text-anchor="end" fill="var(--dim)" font-size="13">0</text><text x="382" y="172" text-anchor="middle" fill="var(--dim)" font-size="13">«frekans (Hz), örnekleme 1000 Hz¦frequency (Hz), sampling 1000 Hz»</text></svg>
+:::
+
+«Çizimde f₀ sırayla 50, 5 ve 50 Hz'tir. Örnek: ölçümünde 50 Hz'lik uğultu var ve 45 Hz'in altı da gerekli. Alçak geçiren ikisini birden keserdi; çentik yalnız 50'yi siler (Q = 5):¦In the drawing f₀ is 50, 5 and 50 Hz. Example: your measurement contains a 50 Hz hum, and you need everything below 45 Hz. A low-pass would cut both; a notch removes only the 50 (Q = 5):»
+
+:::run
+struct Biquad {
+  float b0, b1, b2, a1, a2, x1, x2, y1, y2;
+  float step(float x) {
+    float y = b0 * x + b1 * x1 + b2 * x2 - a1 * y1 - a2 * y2;
+    x2 = x1; x1 = x; y2 = y1; y1 = y;
+    return y;
+  }
+};
+
+Biquad notch(float hertz, float rate, float q) {
+  float w = TWO_PI * hertz / rate, alpha = sin(w) / (2 * q), a0 = 1 + alpha;
+  return {1 / a0, -2 * cos(w) / a0, 1 / a0, -2 * cos(w) / a0, (1 - alpha) / a0, 0, 0, 0, 0};
+}
+
+void setup() {
+  Serial.begin(9600);
+  Serial.println("«Hz   kalan¦Hz   left»");
+  const int HERTZ[] = {5, 20, 40, 45, 50, 55, 60, 100};
+  for (int f : HERTZ) {
+    Biquad filter = notch(50, 1000, 5);
+    float largest = 0;
+    for (int n = 0; n < 400; n++) {
+      float y = filter.step(sin(TWO_PI * f * n / 1000.0));
+      if (n >= 200) largest = max(largest, (float)fabs(y));   // «önce 200 ms otursun¦let it settle for 200 ms first»
+    }
+    Serial.print(f);
+    Serial.print("\t");
+    Serial.println(largest, 2);
+  }
+}
+
+void loop() {}
+:::
+
+- «**Q darlığı belirler.** Q = 5 iken 45 Hz'ten 0,73 kalır; Q = 10 iken 0,91. Karşılığında süzgeç daha uzun çınlar: %5'e sönmesi 97 ms yerine 194 ms sürer.¦**Q sets the width.** With Q = 5, 0.73 of 45 Hz is left; with Q = 10, 0.91. In exchange the filter rings longer: fading to 5% takes 194 ms instead of 97 ms.»
+- «Şebeke tam 50,00 Hz değildir. Çok dar bir çentik, frekans biraz kayınca uğultuyu kaçırır: Q = 10 iken 51 Hz'ten 0,37 geçer.¦The mains is not exactly 50.00 Hz. A very narrow notch misses the hum when the frequency moves a little: with Q = 10, 0.37 of 51 Hz gets through.»
+- «Katları (100, 150 Hz) ayrıca silmek gerekir; hepsini birden istiyorsan [20 ms'lik ortalama](lesson:07-04-average-median) daha ucuzdur.¦The multiples (100, 150 Hz) have to be removed separately; if you want them all gone, an [average over 20 ms](lesson:07-04-average-median) is cheaper.»
+:::end
+
+:::deep «Sabit nokta: hız ve tuzağı¦Fixed point: speed and its trap»
+«Uno'da kayan nokta donanımı yoktur. Katsayıyı 2¹⁴ = 16384 ile çarpıp tam sayıya yuvarla (Q14); sonucu 14 bit kaydır. Kaydırmada atılan parçayı `carry` ile bir sonraki adıma taşımak yuvarlama hatasını biriktirmez.¦The Uno has no floating-point hardware. Multiply the coefficient by 2¹⁴ = 16384 and round to an integer (Q14); shift the result by 14 bits. Carrying the part cut off by the shift into the next step (`carry`) keeps the rounding error from building up.»
+
+:::run
+float fx1, fx2, fy1, fy2;
+float slow(float x) {
+  float y = 0.0200834 * (x + 2 * fx1 + fx2) + 1.5610181 * fy1 - 0.6413515 * fy2;
+  fx2 = fx1; fx1 = x; fy2 = fy1; fy1 = y;
+  return y;
+}
+
+int x1, x2, y1_, y2_;
+long carry = 0;
+int fast(int x) {
+  long s = 329L * (x + x2) + 658L * x1 + 25576L * y1_ - 10508L * y2_ + carry;
+  int y = s >> 14;
+  carry = s & 16383;
+  x2 = x1; x1 = x; y2_ = y1_; y1_ = y;
+  return y;
+}
+
+void setup() {
+  Serial.begin(9600);
+  Serial.println("«adim   float   Q14¦step   float   Q14»");
+  for (int n = 1; n <= 60; n++) {            // «basamak: 0'dan 1000'e¦a step from 0 to 1000»
+    float a = slow(1000);
+    int b = fast(1000);
+    if (n % 10 == 0) { Serial.print(n); Serial.print("\t"); Serial.print(a, 1); Serial.print("\t"); Serial.println(b); }
+  }
+  volatile float fs = 0;
+  volatile int is = 0;
+  unsigned long t = micros();
+  for (int n = 0; n < 200; n++) fs = slow(n);
+  unsigned long t1 = micros();
+  for (int n = 0; n < 200; n++) is = fast(n);
+  unsigned long t2 = micros();
+  Serial.print("«ornek basina¦per sample» us: float ");
+  Serial.print((t1 - t) / 200.0, 1);
+  Serial.print(", Q14 ");
+  Serial.print((t2 - t1) / 200.0, 1);
+  Serial.print("   («son cikis¦last output»: ");
+  Serial.print(fs, 1);
+  Serial.print(" / ");
+  Serial.print(is);
+  Serial.println(")");
+}
+
+void loop() {}
+:::
+
+«Sonuçlar birbirini bir basamak farkla izler; Q14 üç kat hızlıdır (74 µs yerine 24 µs). 1000 örnek/s'de bu, işlemcinin %7'si yerine %2'si demektir.¦The results follow each other within one step, and Q14 is three times faster (24 µs instead of 74 µs). At 1000 samples/s that is 2% of the processor instead of 7%.»
+
+«**Tuzak alçak sınır frekansıdır.** f₀ küçüldükçe b₀ çok küçülür ve kutuplar 1'e yaklaşır; Q14'ün basamağı (0,00006) kaba kalır:¦**The trap is a low limit frequency.** As f₀ falls, b₀ gets very small and the poles move towards 1; the step of Q14 (0.00006) becomes too coarse:»
+
+| f₀ / f_s | b₀ | b₀ · 16384 | «Sabit girdide kazanç¦Gain for a constant input» |
+|---|
+| «0,05¦0.05» | «0,0200834¦0.0200834» | 329 | «1,000¦1.000» |
+| «0,01¦0.01» | «0,0009447¦0.0009447» | 15 | «0,984¦0.984» |
+| «0,001¦0.001» | «0,0000098¦0.0000098» | 0 | «0: çıkış hep sıfır¦0: output always zero» |
+
+«Çareler: 32 bitlik katsayı ve 64 bitlik toplam; ya da daha iyisi, önce [ortalayıp seyrelt](lesson:07-03-sampling), sonra düşük hızda süz: f₀/f_s büyür, sorun kalmaz.¦The cures: coefficients of 32 bits with a sum of 64 bits; or better, first [average and keep fewer samples](lesson:07-03-sampling), then filter at the lower rate: f₀/f_s grows and the problem is gone.»
+
+- «Yüksek dereceli süzgeci tek denklem hâlinde yazma; ikinci derece bloklara böl. Büyük derecede katsayı hatası kutupları çemberin dışına atabilir.¦Do not write a high-order filter as one equation; split it into second-order blocks. With a high order, errors in the coefficients can push the poles out of the circle.»
+- «Taşma payı: en büyük ara toplam |x|·Σ|b| + |y|·Σ|a| olur. Yukarıda 1023 · (1316 + 36084) = 38 milyon; `long` sınırı 2,1 milyar.¦Headroom: the largest intermediate sum is |x|·Σ|b| + |y|·Σ|a|. Above, 1023 · (1316 + 36084) = 38 million; the limit of `long` is 2.1 billion.»
+:::end
+
+:::deep «Alıştırmalar ve yanıtları¦Exercises and answers»
+«**Orta.** Katsayıları ¼, ½, ¼ olan süzgeç en hızlı titreşimden (+1, −1, +1 …) ne bırakır? Sabit bir girişten?¦**Middle.** What does the filter with the coefficients ¼, ½, ¼ leave of the fastest wobble (+1, −1, +1 …)? And of a constant input?»
+
+:::math
+¼·(+1) + ½·(−1) + ¼·(+1) = 0          ¼ + ½ + ¼ = 1
+:::
+
+«**Yanıt.** Titreşimi tamamen siler, sabiti olduğu gibi geçirir. Üstelik çarpma istemez: `(x0 + 2 * x1 + x2) >> 2`. İki kez arka arkaya koyarsan 1 4 6 4 1 / 16 olur; bu sayılar Pascal üçgeninin beşinci satırıdır.¦**Answer.** It removes the wobble completely and passes a constant untouched. It does not even need a multiplication: `(x0 + 2 * x1 + x2) >> 2`. Apply it twice and you get 1 4 6 4 1 / 16, the fifth row of Pascal's triangle.»
+
+«**Zor.** Uno, saniyede 1000 örneği 201 katsayılı bir FIR ile süzecek. Sığar mı? Sığmazsa aynı işi nasıl yaparsın?¦**Hard.** An Uno is to filter 1000 samples per second with a FIR of 201 coefficients. Does it fit? If not, how do you do the same job?»
+
+:::math
+float:   746 · 201 / 41 = 3660 µs > 1000 µs          «bellek¦memory» 2 · 201 · 4 = 1608 B
+«tam sayı¦integers»:   192 · 201 / 41 = 941 µs     «→ işlemcinin %94'ü¦→ 94% of the processor»
+«önce 10'da 1'e seyrelt¦first keep 1 in 10»:   100 «örnek/s¦samples/s»,  21 «katsayı¦coefficients»:   192 · 21 / 41 · 100 = 10 ms/s = «%1¦1 %»
+:::
+
+«**Yanıt.** `float` ile sığmaz, tam sayıyla da ölçmeye zaman kalmaz. M ≈ 4/BW formülünde katsayı sayısını, geçiş genişliğinin örnekleme hızına **oranı** belirler. Sinyal zaten 40 Hz'in altındaysa önce [ortalayıp seyrelt](lesson:07-03-sampling); aynı dik sınır onda bir hızda onda bir katsayıyla çıkar ve yüz kat ucuz olur.¦**Answer.** In `float` it does not fit, and with integers no time is left for measuring. According to M ≈ 4/BW the number of coefficients depends on the width of the transition **relative** to the sampling rate. If the signal lies below 40 Hz anyway, first [average and keep fewer](lesson:07-03-sampling); at a tenth of the rate the same steep limit takes a tenth of the coefficients and costs a hundred times less.»
+:::end
+
+:::sources
+- S. W. Smith, *The Scientist and Engineer's Guide to Digital Signal Processing*, «bölüm 14, 16 (denklem 16-3, 16-4) ve 19¦chapters 14, 16 (equations 16-3, 16-4) and 19» <https://www.dspguide.com/CH16.PDF>
+- R. Bristow-Johnson, *Audio EQ Cookbook*, W3C Working Group Note, 2021, «LPF, HPF ve notch katsayıları¦LPF, HPF and notch coefficients» <https://www.w3.org/TR/audio-eq-cookbook/>
+:::

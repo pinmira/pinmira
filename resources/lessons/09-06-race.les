@@ -1,0 +1,282 @@
+track: rtos
+title: «Yarış ve kilitlenme: en sinsi hatalar¦Race and deadlock: the sneakiest bugs»
+goal: «Bir yarışı kendi gözünle görür, korur; kilitlenmenin dört koşulunu bilir ve birini bozarak önlersin.¦You see a race with your own eyes and protect against it; you know the four conditions of a deadlock and prevent it by breaking one.»
+minutes: 16
+words: «Yarış¦Race» = «Sonucun, kimin önce davrandığına bağlı olması¦The result depends on who was faster»; «Atomik¦Atomic» = «Yarıda kesilemeyen işlem¦An operation that cannot be interrupted halfway»; «Kilitlenme¦Deadlock» = «Görevlerin birbirini beklediği için sonsuza dek durması¦Tasks stop for ever because they wait for each other»
+---
+«Tahtada 5 yazıyor. İki çocuk aynı anda “bir artır” emri alıyor. İkisi de tahtaya bakıyor: 5. İkisi de kafasından 6 diyor. Biri 6 yazıyor, öteki de 6 yazıyor. İki kez artırıldı ama tahtada 7 değil **6** var. Kimse yanlış hesap yapmadı; ikisi **aynı anda** hesap yaptı.¦The number 5 is on the board. Two children get the order “add one” at the same moment. Both look at the board: 5. Both think: 6. One writes 6, the other writes 6 as well. It was increased twice, but the board does not show 7, it shows **6**. Nobody calculated wrongly; they calculated **at the same time**.»
+
+:::svg
+<svg viewBox="0 0 760 265"><rect x="280" y="24" width="200" height="54" rx="8" fill="var(--side)" stroke="var(--live)" stroke-width="1.5"/><text x="380" y="56" text-anchor="middle" fill="var(--ink)" font-size="15" font-weight="600">«ortak sayı: 5 → 6¦shared number: 5 → 6»</text><text x="96" y="142" text-anchor="end" fill="var(--ink)" font-size="14">«görev A¦task A»</text><path d="M110 160 740 160" stroke="var(--line)" stroke-width="1.5" fill="none" stroke-linejoin="round"/><text x="96" y="200" text-anchor="end" fill="var(--ink)" font-size="14">«görev B¦task B»</text><path d="M110 218 740 218" stroke="var(--line)" stroke-width="1.5" fill="none" stroke-linejoin="round"/><rect x="110" y="118" width="118" height="38" rx="5" fill="var(--on)" stroke="var(--accent)" stroke-width="1.5"/><text x="169" y="142" text-anchor="middle" fill="var(--ink)" font-size="14">«A okur: 5¦A reads: 5»</text><rect x="236" y="176" width="118" height="38" rx="5" fill="var(--on)" stroke="var(--good)" stroke-width="1.5"/><text x="295" y="200" text-anchor="middle" fill="var(--ink)" font-size="14">«B okur: 5¦B reads: 5»</text><rect x="362" y="176" width="118" height="38" rx="5" fill="var(--on)" stroke="var(--good)" stroke-width="1.5"/><text x="421" y="200" text-anchor="middle" fill="var(--ink)" font-size="14">«B yazar: 6¦B writes: 6»</text><rect x="488" y="118" width="118" height="38" rx="5" fill="var(--on)" stroke="var(--accent)" stroke-width="1.5"/><text x="547" y="142" text-anchor="middle" fill="var(--ink)" font-size="14">«A yazar: 6¦A writes: 6»</text><text x="622" y="128" text-anchor="start" fill="var(--bad)" font-size="14" font-weight="600">«iki artırma,¦two additions,»</text><text x="622" y="147" text-anchor="start" fill="var(--bad)" font-size="14" font-weight="600">«sonuç bir arttı¦grown by 1 only»</text><path d="M110 238 734 238" stroke="var(--dim)" stroke-width="1.5" fill="none" stroke-linejoin="round"/><path d="M740 238L731 242.5L731 233.5Z" fill="var(--dim)"/><text x="740" y="258" text-anchor="end" fill="var(--dim)" font-size="13">«zaman¦time»</text></svg>
+:::
+
+«Bu hatanın sinsi yanı seyrek çıkmasıdır. Program bin kez doğru çalışır, bin birincide yanılır. Deneyerek bulamazsın; nereye bakacağını bilmen gerekir: **iki tarafın kullandığı ve en az birinin değiştirdiği her değişken şüphelidir.**¦The sneaky thing about this bug is that it is rare. The program works a thousand times and fails once. You will not find it by trying; you have to know where to look: **every variable that two sides use and at least one of them changes is a suspect.**»
+
+## «Dene: kaybolan sayıları say¦Try it: count the lost numbers»
+«Bu kez taklit yok. `loop` ve bir [kesme](lesson:04-04-interrupts), aynı `ortak` sayacı gerçekten birlikte artırır. İkisi de kendi artırmalarını ayrıca sayar; ikisinin toplamı `ortak`'a eşit olmalıdır. Hatayı görebilesin diye çakışma bilerek sık kuruldu. **D2**'ye basılı tutunca artırma korunur.¦This time nothing is imitated. `loop` and an [interrupt](lesson:04-04-interrupts) really increase the same counter `shared` together. Each also counts its own additions; the two together must equal `shared`. The clash is made frequent on purpose, so that you can see it. While you hold **D2**, the addition is protected.»
+
+:::run D2
+volatile unsigned int «ortak¦shared» = 0;        // «iki tarafın da değiştirdiği sayı¦the number both sides change»
+volatile unsigned int «kesmeSayisi¦byInterrupt» = 0;  // «yalnız kesme değiştirir¦changed by the interrupt only»
+
+ISR(TIMER2_COMPA_vect) {                // «saniyede 10 000 kez¦10,000 times a second»
+  «ortak¦shared»++;
+  «kesmeSayisi¦byInterrupt»++;
+}
+
+void setup() {
+  Serial.begin(9600);
+  pinMode(2, INPUT_PULLUP);
+  TCCR2A = _BV(WGM21);
+  TCCR2B = _BV(CS21);                   // 16 MHz / 8 = 2 MHz
+  OCR2A = 199;                          // 2 MHz / 200 = 10 kHz
+  TIMSK2 = _BV(OCIE2A);
+}
+
+void loop() {
+  bool «korumali¦protect» = digitalRead(2) == LOW;
+  noInterrupts(); «ortak¦shared» = 0; «kesmeSayisi¦byInterrupt» = 0; interrupts();
+
+  unsigned int «anaSayi¦byLoop» = 0;
+  while («anaSayi¦byLoop» < 30000) {
+    if («korumali¦protect») { noInterrupts(); «ortak¦shared»++; interrupts(); }
+    else «ortak¦shared»++;
+    «anaSayi¦byLoop»++;
+  }
+
+  noInterrupts();
+  unsigned int «beklenen¦expected» = «anaSayi¦byLoop» + «kesmeSayisi¦byInterrupt», «bulunan¦found» = «ortak¦shared»;
+  interrupts();
+  Serial.print(«korumali¦protect» ? "«korumali  ¦protected  »" : "«korumasiz ¦unprotected»");
+  Serial.print("  «beklenen¦expected» "); Serial.print(«beklenen¦expected»);
+  Serial.print("  «bulunan¦found» ");  Serial.print(«bulunan¦found»);
+  Serial.print("  «kayip¦lost» "); Serial.println((int)(«beklenen¦expected» - «bulunan¦found»));
+  delay(500);
+}
+:::
+
+:::task
+«`OCR2A = 199` yerine `OCR2A = 99` yaz: kesme iki kat sık gelir. Kayıp nasıl değişti? Sonra D2'yi basılı tut: kayıp her seferinde sıfır mı? Bazı satırlarda kayıp eksi bile çıkar; nedeni derinine bölümünde.¦Write `OCR2A = 99` instead of `OCR2A = 199`: the interrupt comes twice as often. How does the loss change? Then hold D2: is the loss zero every time? In some lines the loss is even negative; the reason is in the in-depth part.»
+:::
+
+## «Kilitlenme: iki anahtar, iki görev¦Deadlock: two keys, two tasks»
+«Koruma için kilit koydun. Şimdi yeni bir tuzak var. A görevi 1. anahtarı alıp 2.'yi bekliyor. B görevi 2. anahtarı alıp 1.'yi bekliyor. İkisi de sonsuza dek bekler. Program çökmez, yalnız **susar**.¦You added locks for protection. Now there is a new trap. Task A holds key 1 and waits for key 2. Task B holds key 2 and waits for key 1. Both wait for ever. The program does not crash, it just **goes silent**.»
+
+:::svg
+<svg viewBox="0 0 760 190"><rect x="60" y="40" width="150" height="58" rx="8" fill="var(--on)" stroke="var(--accent)" stroke-width="1.5"/><text x="135" y="74" text-anchor="middle" fill="var(--ink)" font-size="15" font-weight="600">«Görev A¦Task A»</text><rect x="550" y="40" width="150" height="58" rx="8" fill="var(--on)" stroke="var(--good)" stroke-width="1.5"/><text x="625" y="74" text-anchor="middle" fill="var(--ink)" font-size="15" font-weight="600">«Görev B¦Task B»</text><rect x="305" y="20" width="150" height="46" rx="8" fill="var(--side)" stroke="var(--live)" stroke-width="1.5"/><text x="380" y="48" text-anchor="middle" fill="var(--ink)" font-size="15" font-weight="600">«anahtar 1¦key 1»</text><rect x="305" y="130" width="150" height="46" rx="8" fill="var(--side)" stroke="var(--live)" stroke-width="1.5"/><text x="380" y="158" text-anchor="middle" fill="var(--ink)" font-size="15" font-weight="600">«anahtar 2¦key 2»</text><path d="M301 43 219.9 56" stroke="var(--live)" stroke-width="3" fill="none" stroke-linejoin="round"/><path d="M214 57L222.2 51.1L223.6 60Z" fill="var(--live)"/><text x="258" y="34" text-anchor="middle" fill="var(--ink)" font-size="13">«elinde¦holds»</text><path d="M546 57 464.9 44" stroke="var(--bad)" stroke-width="2.5" fill="none" stroke-linejoin="round" stroke-dasharray="7 5"/><path d="M459 43L468.6 40L467.2 48.9Z" fill="var(--bad)"/><text x="506" y="34" text-anchor="middle" fill="var(--bad)" font-size="13">«ister¦wants»</text><path d="M459 153 610 153 610 108" stroke="var(--live)" stroke-width="3" fill="none" stroke-linejoin="round"/><path d="M610 102L614.5 111L605.5 111Z" fill="var(--live)"/><text x="534" y="172" text-anchor="middle" fill="var(--ink)" font-size="13">«elinde¦holds»</text><path d="M150 102 150 153 295 153" stroke="var(--bad)" stroke-width="2.5" fill="none" stroke-linejoin="round" stroke-dasharray="7 5"/><path d="M301 153L292 157.5L292 148.5Z" fill="var(--bad)"/><text x="226" y="172" text-anchor="middle" fill="var(--bad)" font-size="13">«ister¦wants»</text><text x="380" y="106" text-anchor="middle" fill="var(--bad)" font-size="15" font-weight="600">«halka kapandı: kimse ilerleyemez¦the ring is closed: nobody can move»</text></svg>
+:::
+
+«Aşağıda iki görev rastgele sırayla adım atıyor. **D2**'ye basmadan izle: er geç kilitlenirler. Basılı tutunca ikisi de anahtarları **aynı sırayla** alır ve hiç kilitlenmez.¦Below, two tasks take steps in random order. Watch without D2: sooner or later they deadlock. While you hold it, both take the keys **in the same order** and never deadlock.»
+
+:::run D2
+int8_t «sahip¦owner»[3] = {-1, -1, -1};         // «sahip[1], sahip[2]: anahtar kimde? -1: kimsede¦owner[1], owner[2]: who has the key? -1: nobody»
+byte «adim¦step»[2] = {0, 0};                  // «0: ilk anahtarı ister, 1: ikinciyi ister, 2: çalışır ve bırakır¦0: wants the first key, 1: the second, 2: works and releases»
+unsigned int «tur¦rounds» = 0;
+
+bool «ilerle¦advance»(byte «gorev¦task», bool «ayniSira¦sameOrder») {
+  byte «ilk¦first» = («gorev¦task» == 0 || «ayniSira¦sameOrder») ? 1 : 2;   // «B ters sırayla başlar¦B begins with the other key»
+  if («adim¦step»[«gorev¦task»] < 2) {
+    byte «anahtar¦keyFor» = «adim¦step»[«gorev¦task»] == 0 ? «ilk¦first» : 3 - «ilk¦first»;
+    if («sahip¦owner»[«anahtar¦keyFor»] != -1) return false;      // «kapıda bekle¦wait at the door»
+    «sahip¦owner»[«anahtar¦keyFor»] = «gorev¦task»;
+    «adim¦step»[«gorev¦task»]++;
+    return true;
+  }
+  «sahip¦owner»[1] = «sahip¦owner»[2] = -1;                      // «iş bitti, ikisini de bırak¦done, release both»
+  «adim¦step»[«gorev¦task»] = 0;
+  «tur¦rounds»++;
+  return true;
+}
+
+void setup() { Serial.begin(9600); pinMode(2, INPUT_PULLUP); randomSeed(7); }
+
+void loop() {
+  static bool «ayniSira¦sameOrder» = false;
+  if («adim¦step»[0] + «adim¦step»[1] == 0) «ayniSira¦sameOrder» = digitalRead(2) == LOW;   // «kural, yalnız kimsede anahtar yokken değişir¦the rule changes only while nobody holds a key»
+  unsigned int «onceki¦before» = «tur¦rounds»;
+  byte «gorev¦task» = random(2);
+  bool «takili¦stuck» = !«ilerle¦advance»(«gorev¦task», «ayniSira¦sameOrder») && !«ilerle¦advance»(1 - «gorev¦task», «ayniSira¦sameOrder»);
+  if («takili¦stuck») {
+    Serial.print("«KILITLENDI! A ve B birbirini bekliyor. Biten is¦DEADLOCK! A and B wait for each other. Jobs done»: ");
+    Serial.println(«tur¦rounds»);
+    «sahip¦owner»[1] = «sahip¦owner»[2] = -1; «adim¦step»[0] = «adim¦step»[1] = 0; «tur¦rounds» = 0;   // «yeniden başlat¦start again»
+    delay(900);
+  } else if («tur¦rounds» != «onceki¦before» && «tur¦rounds» % 10 == 0) {
+    Serial.print("«biten is¦jobs done»: "); Serial.println(«tur¦rounds»);
+  }
+  delay(20);
+}
+:::
+
+## «Sık yapılan hatalar¦Common mistakes»
+
+| «Ne görürsün?¦What you see» | «Neden?¦Why?» | «Çare¦Cure» |
+|---|
+| «son bilet iki kez satılıyor, geriye 65 535 bilet kalıyor¦the last ticket is sold twice, and 65,535 tickets are left» | «`if (bilet > 0) bilet--;`: baktıktan sonra, azaltmadan önce kesme de sattı¦`if (tickets > 0) tickets--;`: after the look and before the subtraction, the interrupt sold one too» | «bakmak ve azaltmak **birlikte** korunur¦protect looking and subtracting **together**» |
+| «sayaç arada bir saçma bir değer gösteriyor¦now and then the counter shows a nonsense value» | «iki baytlık sayı iki parçada okunmuş¦a two-byte number was read in two parts» | «okurken de koru ya da iki kez oku (derininde)¦protect the reading too, or read twice (in depth)» |
+| «`volatile` yazdın, kayıp sürüyor¦you wrote `volatile`, and counts are still lost» | «`volatile` işlemi bölünmez yapmaz¦`volatile` does not make an operation indivisible» | «kısa bir kritik bölge¦a short critical section» |
+| «program ara sıra susuyor ama çökmüyor¦the program sometimes goes silent but does not crash» | «kilitlenme¦a deadlock» | «anahtarlara sıra numarası ver¦give the keys an order» |
+
+:::quiz «Neden `byte` türündeki bir sayacı okumak Uno'da güvenlidir de `long` okumak değildir?¦Why is reading a `byte` counter safe on the Uno, but reading a `long` is not?»
+- [ ] «byte daha küçük sayılar tuttuğu için¦Because a byte holds smaller numbers» => «Mesele sayının büyüklüğü değil, kaç komutta okunduğudur.¦It is not about the size of the number, but about how many instructions the reading takes.»
+- [x] «byte tek komutla okunur; long dört parçada okunur ve araya kesme girebilir.¦A byte is read with one instruction; a long in four parts, and an interrupt may come in between.» => «Doğru. Yarısı eski, yarısı yeni bir sayı okuyabilirsin.¦Right. You might read a number that is half old and half new.»
+- [ ] «volatile yalnız byte ile çalıştığı için¦Because volatile only works with byte» => «volatile her türde çalışır, ama yalnız “bellekten yeniden oku” der; bölünmezlik sağlamaz.¦volatile works with every type, but it only says “read from memory again”; it does not make the access indivisible.»
+:::
+
+:::quiz «Hangi kural kilitlenmeyi kesin olarak önler?¦Which rule prevents deadlocks for certain?»
+- [ ] «Anahtarları hızlıca bırakmak¦Releasing keys quickly» => «Olasılığı azaltır ama sıfırlamaz. Seyrek görülen kilitlenme, bulunması en zor olandır.¦It makes it less likely, not impossible. A rare deadlock is the hardest to find.»
+- [x] «Herkesin anahtarları hep aynı sırayla alması¦Everybody always takes the keys in the same order» => «Evet. Sıra aynıysa halka kapanamaz.¦Yes. With the same order the ring cannot close.»
+- [ ] «Yüksek öncelikli görevin önce alması¦The high-priority task takes them first» => «Öncelik, iki anahtarın farklı ellerde kalmasını engellemez.¦Priority does not stop two keys from ending up in different hands.»
+:::
+
+## «Kısaca¦In short»
+- «İki tarafın kullandığı ve birinin değiştirdiği her değişken şüphelidir.¦Every variable that two sides use and one of them changes is a suspect.»
+- «Oku, değiştir, yaz: araya giren olursa sayı kaybolur.¦Read, change, write: if somebody gets in between, counts are lost.»
+- «Koruma kısa olsun ve bakma ile değiştirmeyi birlikte kapsasın.¦Keep the protection short, and let it cover looking and changing together.»
+- «İki anahtar gerekiyorsa herkes aynı sırayla alsın.¦If two keys are needed, everybody takes them in the same order.»
+
+:::deep «Yarış penceresi: kaybı hesaplayabilir misin?¦The race window: can you calculate the loss?»
+:::svg
+<svg viewBox="0 0 760 160"><text x="24" y="26" text-anchor="start" fill="var(--ink)" font-size="15" font-weight="600">«ortak++ Uno’da altı komuttur¦shared++ is six instructions on the Uno»</text><rect x="34" y="50" width="124" height="54" rx="4" fill="var(--on)" stroke="var(--accent)" stroke-width="1.5"/><text x="96" y="74" text-anchor="middle" fill="var(--ink)" font-size="14" font-weight="600">lds r20</text><text x="96" y="93" text-anchor="middle" fill="var(--dim)" font-size="13">«alt baytı oku¦read low byte»</text><rect x="164" y="50" width="124" height="54" rx="4" fill="var(--on)" stroke="var(--accent)" stroke-width="1.5"/><text x="226" y="74" text-anchor="middle" fill="var(--ink)" font-size="14" font-weight="600">lds r21</text><text x="226" y="93" text-anchor="middle" fill="var(--dim)" font-size="13">«üst baytı oku¦read high byte»</text><rect x="294" y="50" width="74" height="54" rx="4" fill="var(--on)" stroke="var(--accent)" stroke-width="1.5"/><text x="331" y="74" text-anchor="middle" fill="var(--ink)" font-size="14" font-weight="600">subi</text><text x="331" y="93" text-anchor="middle" fill="var(--dim)" font-size="13">«1 ekle¦add 1»</text><rect x="374" y="50" width="74" height="54" rx="4" fill="var(--on)" stroke="var(--accent)" stroke-width="1.5"/><text x="411" y="74" text-anchor="middle" fill="var(--ink)" font-size="14" font-weight="600">sbci</text><text x="411" y="93" text-anchor="middle" fill="var(--dim)" font-size="13">«elde¦carry»</text><rect x="454" y="50" width="130" height="54" rx="4" fill="var(--on)" stroke="var(--accent)" stroke-width="1.5"/><text x="519" y="74" text-anchor="middle" fill="var(--ink)" font-size="14" font-weight="600">sts r21</text><text x="519" y="93" text-anchor="middle" fill="var(--dim)" font-size="13">«üst baytı yaz¦write high byte»</text><rect x="590" y="50" width="130" height="54" rx="4" fill="var(--side)" stroke="var(--line)" stroke-width="1.5"/><text x="655" y="74" text-anchor="middle" fill="var(--ink)" font-size="14" font-weight="600">sts r20</text><text x="655" y="93" text-anchor="middle" fill="var(--dim)" font-size="13">«alt baytı yaz¦write low byte»</text><path d="M36 114 36 124 584 124 584 114" stroke="var(--bad)" stroke-width="2" fill="none" stroke-linejoin="round"/><text x="310" y="146" text-anchor="middle" fill="var(--bad)" font-size="14">«kesme bu 8 saatte gelirse bir artırma kaybolur¦if the interrupt comes in these 8 clocks, one addition is lost»</text></svg>
+:::
+
+«`ortak++` tek satırdır ama oku, artır, yaz diye üç iştir. Uno'da 16 bitlik sayı için altı komut eder. Kesme ilk okuma ile son yazma arasına düşerse, kesmenin yazdığı değer ezilir. Bu aralığa **yarış penceresi** denir.¦`shared++` is one line, but three jobs: read, add, write. For a 16-bit number on the Uno it takes six instructions. If the interrupt falls between the first read and the last write, the value it wrote is overwritten. This interval is called the **race window**.»
+
+:::math
+«derlenmiş döngü: 21 saat,   pencere: 2 + 2 + 1 + 1 + 2 = 8 saat   →   8/21 = %38¦compiled loop: 21 clocks,   window: 2 + 2 + 1 + 1 + 2 = 8 clocks   →   8/21 = 38 %»
+«ölçülen (benzetici): 409 kesmede 114 ile 178 arası, ortalama 151 kayıp (256'lık atlamalar çıkarılınca)   →   %37¦measured (simulator): 114 to 178 lost in 409 interrupts, 151 on average (jumps of 256 taken out)   →   37 %»
+:::
+
+«**Kayıp neden bazen eksi?** Üst ve alt bayt ayrı yazılır. Döngü 0x00FF'yi 0x0100 yaparken önce üst baytı (01) yazar. Kesme tam o anda gelirse 0x01FF okur ve 0x0200 yazar; döngü de geri dönüp alt bayta 00 yazar. Sayaç bir anda 256 ilerlemiştir. Yani yarış yalnız sayı kaybettirmez, **hiç var olmamış değerler** üretir.¦**Why is the loss sometimes negative?** High and low byte are written separately. When the loop turns 0x00FF into 0x0100, it writes the high byte (01) first. If the interrupt comes right then, it reads 0x01FF and writes 0x0200; the loop returns and writes 00 into the low byte. The counter has jumped by 256. So a race does not only lose counts, it creates **values that never existed**.»
+
+«Buradaki pencere bilerek büyüktür. Gerçek programda milyonda bir olabilir; o zaman hata günde bir görünür, testte hiç görünmez. Bu yüzden yarış sınanarak değil, **kodu okuyarak** bulunur.¦The window here is large on purpose. In a real program it may be one in a million; then the fault shows up once a day, and never in a test. That is why races are found **by reading the code**, not by testing.»
+
+- «**`volatile` yetmez:** derleyicinin değeri yazmaçta tutmasını engeller, ama okumayı ve yazmayı tek parça yapmaz.¦**`volatile` is not enough:** it stops the compiler from keeping the value in a register, but does not turn read and write into one piece.»
+- «**Çareler, ucuzdan pahalıya:** değişkeni tek yazarlı yap; tek komutla okunan tür seç; kısa kritik bölge (`noInterrupts`, `ATOMIC_BLOCK`); varsa işlemcinin atomik komutu; mutex; kuyruk.¦**Cures, cheap to expensive:** give the variable a single writer; choose a type read by one instruction; a short critical section (`noInterrupts`, `ATOMIC_BLOCK`); an atomic instruction, if the processor has one; a mutex; a queue.»
+- «**İki çekirdekte** (ESP32) kesmeleri kapatmak öteki çekirdeği durdurmaz. `portENTER_CRITICAL(&kilit)` hem kesmeleri kapatır hem de bir spinlock alır.¦**With two cores** (ESP32), switching off interrupts does not stop the other core. `portENTER_CRITICAL(&lock)` switches off interrupts and also takes a spinlock.»
+:::end
+
+:::deep «Yırtık okuma: kilitsiz çare ve öteki kartlar¦The torn read: a cure without a lock, and other boards»
+«Yalnız **okumak** da tehlikelidir. Aşağıdaki kesme değişkene yalnız iki değer yazar: 0x00FF ve 0x0100. Döngü ise ara sıra hiç yazılmamış iki değer okur.¦Just **reading** is dangerous as well. The interrupt below writes only two values into the variable: 0x00FF and 0x0100. Now and then the loop reads two others that were never written.»
+
+:::svg
+<svg viewBox="0 0 760 264"><text x="24" y="66" text-anchor="start" fill="var(--ink)" font-size="14">«bellekteki sayı¦number in memory»</text><text x="24" y="196" text-anchor="start" fill="var(--ink)" font-size="14">«döngünün eline geçen¦what the loop gets»</text><rect x="196" y="40" width="58" height="40" rx="4" fill="var(--side)" stroke="var(--line)" stroke-width="1.5"/><rect x="258" y="40" width="58" height="40" rx="4" fill="var(--side)" stroke="var(--line)" stroke-width="1.5"/><text x="225" y="66" text-anchor="middle" fill="var(--ink)" font-size="16" font-weight="600">00</text><text x="287" y="66" text-anchor="middle" fill="var(--ink)" font-size="16" font-weight="600">FF</text><rect x="410" y="40" width="58" height="40" rx="4" fill="var(--on)" stroke="var(--line)" stroke-width="1.5"/><rect x="472" y="40" width="58" height="40" rx="4" fill="var(--on)" stroke="var(--line)" stroke-width="1.5"/><text x="439" y="66" text-anchor="middle" fill="var(--ink)" font-size="16" font-weight="600">01</text><text x="501" y="66" text-anchor="middle" fill="var(--ink)" font-size="16" font-weight="600">00</text><text x="257" y="26" text-anchor="middle" fill="var(--dim)" font-size="13">«önce¦before»</text><text x="471" y="26" text-anchor="middle" fill="var(--dim)" font-size="13">«kesmeden sonra¦after the interrupt»</text><text x="225" y="98" text-anchor="middle" fill="var(--dim)" font-size="13">«üst¦high»</text><text x="299" y="98" text-anchor="start" fill="var(--dim)" font-size="13">«alt¦low»</text><path d="M324 60 396 60" stroke="var(--bad)" stroke-width="2.5" fill="none" stroke-linejoin="round"/><path d="M402 60L393 64.5L393 55.5Z" fill="var(--bad)"/><text x="363" y="49" text-anchor="middle" fill="var(--bad)" font-size="13">«kesme¦interrupt»</text><rect x="600" y="170" width="58" height="40" rx="4" fill="var(--on)" stroke="var(--line)" stroke-width="1.5"/><rect x="662" y="170" width="58" height="40" rx="4" fill="var(--side)" stroke="var(--line)" stroke-width="1.5"/><text x="629" y="196" text-anchor="middle" fill="var(--ink)" font-size="16" font-weight="600">01</text><text x="691" y="196" text-anchor="middle" fill="var(--ink)" font-size="16" font-weight="600">FF</text><path d="M287 82 287 228 691 228 691 220" stroke="var(--dim)" stroke-width="2" fill="none" stroke-linejoin="round"/><path d="M691 214L695.5 223L686.5 223Z" fill="var(--dim)"/><text x="300" y="219" text-anchor="start" fill="var(--dim)" font-size="13">«1. alt baytı okur: FF¦1. reads the low byte: FF»</text><path d="M439 82 439 150 629 150 629 160" stroke="var(--accent)" stroke-width="2" fill="none" stroke-linejoin="round"/><path d="M629 166L624.5 157L633.5 157Z" fill="var(--accent)"/><text x="450" y="142" text-anchor="start" fill="var(--accent)" font-size="13">«2. üst baytı okur: 01¦2. reads the high byte: 01»</text><text x="661" y="252" text-anchor="middle" fill="var(--bad)" font-size="14" font-weight="600">«01FF = 511: hiç yazılmadı¦01FF = 511: never written»</text></svg>
+:::
+
+:::run D2
+volatile unsigned int «ikiz¦twin» = 0x00FF;            // «kesme yalnız 0x00FF ya da 0x0100 yazar¦the interrupt writes only 0x00FF or 0x0100»
+ISR(TIMER2_COMPA_vect) { «ikiz¦twin» = «ikiz¦twin» == 0x00FF ? 0x0100 : 0x00FF; }
+
+void setup() {
+  Serial.begin(9600);
+  pinMode(2, INPUT_PULLUP);
+  TCCR2A = _BV(WGM21);
+  TCCR2B = _BV(CS21);                           // 16 MHz / 8 = 2 MHz
+  OCR2A = 176;                                  // «saniyede yaklaşık 11 300 kez¦about 11,300 times a second»
+  TIMSK2 = _BV(OCIE2A);
+}
+
+unsigned int «ikiKezOku¦readTwice»() {                      // «kilitsiz: iki okuma aynı çıkana kadar¦without a lock: until two readings agree»
+  unsigned int a, b;
+  do { a = «ikiz¦twin»; b = «ikiz¦twin»; } while (a != b);
+  return a;
+}
+
+void loop() {
+  bool «guvenli¦safe» = digitalRead(2) == LOW;
+  unsigned int «sifir¦zero» = 0, «dolu¦full» = 0, «dogru¦good» = 0;
+  for (unsigned int i = 0; i < 40000; i++) {
+    unsigned int v = «guvenli¦safe» ? «ikiKezOku¦readTwice»() : «ikiz¦twin»;
+    if (v == 0x0000) «sifir¦zero»++;
+    else if (v == 0x01FF) «dolu¦full»++;
+    else «dogru¦good»++;
+  }
+  Serial.print(«guvenli¦safe» ? "«iki kez okuma ¦read twice    »" : "«duz okuma     ¦plain reading »");
+  Serial.print("«dogru ¦good »");  Serial.print(«dogru¦good»);
+  Serial.print("   0x0000: ");       Serial.print(«sifir¦zero»);
+  Serial.print("   0x01FF: ");       Serial.println(«dolu¦full»);
+  delay(400);
+}
+:::
+
+«Benzeticide 40 000 okumanın yaklaşık 76'sı yırtık çıktı; iki kez okuyunca hiçbiri. **İki kez okuma** kesmeleri hiç kapatmaz, bu yüzden gecikme eklemez. Şartı, yazanın okumaya göre seyrek çalışmasıdır; yoksa döngü uzun süre dönebilir, hatta iki okuma aynı biçimde yırtılabilir. Birbirine bağlı birkaç değişken için aynı fikir bir sürüm sayacıyla kullanılır: yazan sayacı önce ve sonra artırır; okuyan, sayaç tekse (yazma sürüyor) ya da okurken değişmişse baştan başlar.¦In the simulator about 76 of 40,000 readings were torn; with reading twice, none. **Reading twice** never switches interrupts off and so adds no delay. The condition is that the writer is rare compared with a reading, or the loop may spin for long, and two readings may even be torn in the same way. For several variables that belong together, the same idea is used with a version counter: the writer increases it before and after; the reader starts again if it is odd (writing is going on) or has changed during the reading.»
+
+| «Çip¦Chip» | «Tek parça okunan en büyük tür¦Largest type read in one piece» | «Bölünmez değiştirme¦Indivisible change» | «Öteki çekirdeğe karşı¦Against the other core» |
+|---|
+| ATmega328P (Uno) | «8 bit¦8 bits» | «RAM'de yok: kesmeleri kapat (`sbi`, `cbi` yalnız ilk 32 G/Ç yazmacında)¦none in RAM: switch interrupts off (`sbi`, `cbi` only for the first 32 I/O registers)» | «tek çekirdek¦one core» |
+| STM32F103 | «32 bit¦32 bits» | «`LDREX`/`STREX` komut çifti; tek bit için bit bandı¦the instruction pair `LDREX`/`STREX`; bit banding for a single bit» | «tek çekirdek¦one core» |
+| RP2040 | «32 bit¦32 bits» | «çevre birim yazmaçlarında VEYA, SİL, ÇEVİR adresleri¦set, clear and toggle addresses for peripheral registers» | «32 donanım kilidi (*spinlock*)¦32 hardware spinlocks» |
+| ESP32 | «32 bit¦32 bits» | «karşılaştır-değiştir komutu (`std::atomic` bunu kullanır)¦a compare-and-swap instruction (`std::atomic` uses it)» | «`portENTER_CRITICAL(&kilit)`¦`portENTER_CRITICAL(&lock)`» |
+
+«Bu dersteki ESP32 programını yalnız derleyici sınadı (Arduino-ESP32 4.0.0); gerçek kartta denenmedi.¦The ESP32 program in this lesson was checked by the compiler only (Arduino-ESP32 4.0.0); it was not tried on a real board.»
+
+```
+// ESP32 (Arduino-ESP32 4.0.0)
+#include <atomic>
+std::atomic<uint32_t> «sayac¦counter»{0};                    // «iki çekirdek birden artırabilir¦both cores may increase it»
+
+void «artiran¦worker»(void *) {
+  for (int i = 0; i < 100000; i++) «sayac¦counter»++;        // «oku-artır-yaz tek parça¦read-add-write in one piece»
+  vTaskDelete(nullptr);
+}
+
+void setup() {
+  Serial.begin(115200);
+  xTaskCreatePinnedToCore(«artiran¦worker», "a", 2048, nullptr, 1, nullptr, 0);
+  xTaskCreatePinnedToCore(«artiran¦worker», "b", 2048, nullptr, 1, nullptr, 1);
+}
+
+void loop() {
+  Serial.println(«sayac¦counter».load());                    // «sonunda tam 200000 olmalı¦must end at exactly 200000»
+  delay(1000);
+}
+```
+
+«32 bitlik bir çipte de `sayac++` güvenli değildir: okuma ve yazma tek parçadır, **aradaki artırma** değildir.¦Even on a 32-bit chip `counter++` is not safe: the reading and the writing are one piece each, the **adding in between** is not.»
+:::end
+
+:::deep «Coffman koşulları: dördü birden gerekir¦The Coffman conditions: all four are needed»
+«Coffman, Elphick ve Shoshani 1971'de kilitlenme için dört koşulun **hepsinin** gerektiğini gösterdi. Birini imkânsız kılan tasarım kilitlenemez:¦In 1971 Coffman, Elphick and Shoshani showed that a deadlock needs **all** of four conditions. A design that makes one of them impossible cannot deadlock:»
+
+| «Koşul¦Condition» | «Anlamı¦Meaning» | «Nasıl bozulur?¦How to break it» |
+|---|
+| «Karşılıklı dışlama¦Mutual exclusion» | «kaynak aynı anda tek görevde¦one task at a time has the resource» | «kaynağı tek göreve ver (bekçi görev)¦give the resource to one task (gatekeeper)» |
+| «Tut ve bekle¦Wait for» | «elindekini bırakmadan yenisini ister¦asks for more while holding some» | «hepsini tek seferde al ya da hiçbirini¦take all at once or none» |
+| «Geri alınamama¦No preemption» | «kaynak zorla alınamaz¦it cannot be taken away by force» | «alamazsan elindekini bırak: süreli bekleme¦if you do not get it, release what you hold: wait with a timeout» |
+| «Döngüsel bekleme¦Circular wait» | «bekleme halkası oluşur¦the waiting forms a ring» | «kaynaklara sıra numarası ver, hep artan sırada al¦number the resources, always take them in rising order» |
+
+- «Son satır pratikte en ucuzudur: tek kural, sıfır bellek, sıfır süre. Numaralar başlık dosyasında yazılı dursun.¦The last line is the cheapest in practice: one rule, no memory, no time. Write the numbers into a header file.»
+- «Süreli bekleme (`xSemaphoreTake(kapi, sure)`) hatayı **görünür** kılar: süre dolması bir tasarım hatasının işaretidir, kaydet ([iz bırakmak](lesson:12-14-trace-debug)). İki görev de aynı anda bırakıp yeniden denerse sonsuz bir nezaket yarışı (*livelock*) olabilir; bekleme sürelerini farklı seç.¦Waiting with a timeout (`xSemaphoreTake(door, time)`) makes the fault **visible**: a timeout is the sign of a design error, so log it ([leaving traces](lesson:12-14-trace-debug)). If both tasks release and retry at the same time, an endless contest of politeness (*livelock*) can follow; choose different waiting times.»
+- «Kilitlenme yalnız mutex ile olmaz: iki görev birbirinin dolu kuyruğuna yazmayı beklerse de halka kapanır.¦Deadlocks do not need a mutex: two tasks that wait to write into each other's full queue close the ring as well.»
+:::end
+
+:::deep «Baştan sona örnek ve alıştırmalar¦A worked example and exercises»
+«**Örnek: yarış ne sıklıkla görünür?** Kesme saniyede 100 kez, döngü ise aynı sayacı saniyede 10 kez artırıyor. Pencere 8 saat, yani 0,5 µs.¦**Example: how often does the race show up?** An interrupt runs 100 times a second, and the loop increases the same counter 10 times a second. The window is 8 clocks, that is 0.5 µs.»
+
+:::math
+«bir artırmada çakışma olasılığı = 100 · 0,5 µs = 0,00005¦chance of a clash per addition = 100 · 0.5 µs = 0.00005»
+«saniyede = 10 · 0,00005 = 0,0005   →   ortalama 2000 saniyede bir ≈ 33 dakika¦per second = 10 · 0.00005 = 0.0005   →   once in 2000 seconds on average ≈ 33 minutes»
+«1 dakikalık denemede görme olasılığı = 1 − e^(−60 · 0,0005) = %3¦chance to see it in a test of 1 minute = 1 − e^(−60 · 0.0005) = 3 %»
+«bir günde beklenen kayıp = 86 400 / 2000 = 43¦losses expected in a day = 86,400 / 2000 = 43»
+:::
+
+«Bir dakika deneyip “çalışıyor” diyen kişi 100 denemenin 97'sinde haklı görünür. Ürün ise günde 43 sayı kaybeder. Rastgele zamanlarla yaptığımız benzetim de aynı oranı verdi. Hesapta iki tarafın birbirinden bağımsız olduğu varsayılır; ikisi de aynı zamanlayıcıya bağlıysa çakışma ya **hiç** olmaz ya **her seferinde** olur.¦Whoever tests for a minute and says “it works” seems right in 97 of 100 trials. The product loses 43 counts a day. Our simulation with random times gave the same rate. The calculation assumes that the two sides are independent; if both hang on the same timer, the clash happens either **never** or **every time**.»
+
+«**Orta.** `volatile byte durum` değişkenini kesme `durum |= 1` ile, döngü `durum |= 2` ile değiştiriyor. Bir bayt tek komutta okunur. Yarış var mı?¦**Medium.** An interrupt changes `volatile byte state` with `state |= 1`, the loop with `state |= 2`. A byte is read with one instruction. Is there a race?»
+
+«*Yanıt:* Evet. Tek parça olan yalnız okuma ve yazmadır. Döngü 0 okur, kesme 1 yazar, döngü 2 yazar: kesmenin biti silinir. Baytın küçüklüğü yalnız **okuyanı** korur, oku-değiştir-yaz yapanı korumaz. En ucuz çare her tarafa kendi değişkenini vermektir.¦*Answer:* Yes. Only the reading and the writing are one piece. The loop reads 0, the interrupt writes 1, the loop writes 2: the bit of the interrupt is gone. The small size of a byte protects only the side that **just reads**, not one that reads, changes and writes. The cheapest cure is a variable for each side.»
+
+«**Zor.** Üç görev, üç anahtar. A önce 1, sonra 2'yi; B önce 2, sonra 3'ü; C önce 3, sonra 1'i alıyor. Hiçbir ikili birbirini tersten almıyor. Kilitlenme olabilir mi? En küçük değişiklikle nasıl önlenir?¦**Hard.** Three tasks, three keys. A takes 1 and then 2, B takes 2 and then 3, C takes 3 and then 1. No pair takes keys in opposite order. Can they deadlock? What is the smallest change that prevents it?»
+
+«*Yanıt:* Evet: her biri ilk anahtarını alırsa halka kapanır (A → B → C → A). Yalnız ikililere bakmak yetmez. C'nin sırasını “önce 1, sonra 3” yapmak yeter: artık herkes artan sırada alıyor. Bütün olası adım sıralarını bir programla gezdik: ilk düzende ulaşılabilen 14 durumdan biri kilitlidir, düzeltilmişte 12 durumun hiçbiri. Küçük sistemlerde böyle **tam bir tarama** mümkündür ve denemeden daha güçlüdür.¦*Answer:* Yes: if each takes its first key, the ring closes (A → B → C → A). Looking at pairs is not enough. It suffices to change C to “first 1, then 3”: now everybody takes keys in rising order. We walked through all possible orders of steps with a program: in the first arrangement one of the 14 reachable states is a deadlock, in the corrected one none of the 12. For small systems such a **complete search** is possible, and it is stronger than any test.»
+:::end
+
+:::sources
+- E. G. Coffman, M. J. Elphick, A. Shoshani, *System Deadlocks*, «ACM Computing Surveys 3 (2), 1971, s. 67-78, bölüm 2 ve 3¦ACM Computing Surveys 3 (2), 1971, pp. 67-78, sections 2 and 3» <https://carlstrom.com/stanford/quals/mirror/www-db.stanford.edu/~manku/quals/zpapers/71-deadlocks.pdf.gz>
+- FreeRTOS, *Mastering the FreeRTOS Real Time Kernel*, «bölüm 8.1, 8.2 ve 8.3.4 "Deadlock"¦sections 8.1, 8.2 and 8.3.4 "Deadlock"» <https://github.com/FreeRTOS/FreeRTOS-Kernel-Book/blob/main/ch08.md>
+- Microchip, *ATmega48A/PA/88A/PA/168A/PA/328/P Data Sheet*, DS40002061B, "Instruction Set Summary" («LDS, STS: 2 saat; SUBI, SBCI: 1 saat¦LDS, STS: 2 clocks; SUBI, SBCI: 1 clock») <https://ww1.microchip.com/downloads/en/DeviceDoc/ATmega48A-PA-88A-PA-168A-PA-328-P-DS-DS40002061B.pdf>
+- Espressif, *ESP-IDF Programming Guide*, "FreeRTOS (IDF)" («kritik bölgeler ve spinlock¦critical sections and spinlocks») <https://docs.espressif.com/projects/esp-idf/en/stable/esp32/api-reference/system/freertos_idf.html>
+- Raspberry Pi, *RP2040 Datasheet*, «bölüm 2.1.2 "Atomic Register Access" ve 2.3.1.3 "Hardware Spinlocks"¦sections 2.1.2 "Atomic Register Access" and 2.3.1.3 "Hardware Spinlocks"» <https://datasheets.raspberrypi.com/rp2040/rp2040-datasheet.pdf>
+- STMicroelectronics, *STM32F10xxx Cortex-M3 programming manual*, PM0056 Rev 7, «bölüm 2.2.7 "Synchronization primitives"¦section 2.2.7 "Synchronization primitives"» <https://www.st.com/resource/en/programming_manual/pm0056-stm32f10xxx20xxx21xxxl1xxxx-cortexm3-programming-manual-stmicroelectronics.pdf>
+- STMicroelectronics, *RM0008 Reference manual STM32F10xxx*, Rev 21, «bölüm 3.3.2 "Bit banding"¦section 3.3.2 "Bit banding"» <https://www.st.com/resource/en/reference_manual/rm0008-stm32f101xx-stm32f102xx-stm32f103xx-stm32f105xx-and-stm32f107xx-advanced-armbased-32bit-mcus-stmicroelectronics.pdf>
+:::

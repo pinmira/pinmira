@@ -1,0 +1,286 @@
+track: inside
+title: «Yığın ve öbek: ortadan daralan koridor¦Stack and heap: a corridor filling from both ends»
+goal: «Boş RAM'in neden iki uçtan birden azaldığını anlatabilir, kartında ne kadar kaldığını ölçebilirsin.¦You can explain why free RAM shrinks from both ends at once and measure how much is left on your board.»
+minutes: 16
+words: «Yığın (stack)¦Stack» = «Fonksiyonların geçici eşyasını koyduğu yer; son konan ilk alınır¦Where functions put their short-lived things; last in, first out»; «Öbek (heap)¦Heap» = «Program çalışırken istenen yerlerin alındığı bölge¦The region from which memory is handed out while the program runs»; «Çakışma¦Collision» = «İkisinin buluşup birbirinin üstüne yazması¦Both meeting and writing over each other»; «Filigran¦Watermark» = «Yığının bugüne kadar indiği en derin nokta¦The deepest point the stack has ever reached»
+---
+«Dar bir koridor düşün. Bir uçtan kardeşin **kutular** diziyor, öbür uçtan sen **tabak** yığıyorsun. Ortası boşken sorun yok. Kimse ortaya bakmazsa bir gün kutu ile tabak aynı yere gelir ve bir şey kırılır. Çipin RAM'i bu koridordur; ortasına bakan bir bekçi yoktur.¦Imagine a narrow corridor. At one end your brother lines up **boxes**, at the other end you pile up **plates**. While the middle is empty all is well. If nobody watches the middle, one day a box and a plate land on the same spot and something breaks. The RAM of the chip is this corridor, and there is no guard in the middle.»
+
+:::svg
+<svg viewBox="0 0 760 330"><text x="115" y="34" text-anchor="middle" fill="var(--ink)" font-size="15" font-weight="600">«sakin¦calm»</text><rect x="60" y="50" width="110" height="220" rx="3" fill="none" stroke="var(--line)" stroke-width="2"/><rect x="60" y="236" width="110" height="34" rx="0" fill="var(--dim)" stroke="var(--dim)" stroke-width="1.5" fill-opacity="0.4"/><text x="115" y="258" text-anchor="middle" fill="var(--ink)" font-size="13">«değişkenler¦variables»</text><rect x="60" y="196" width="110" height="40" rx="0" fill="var(--live)" stroke="var(--live)" stroke-width="1.5" fill-opacity="0.45"/><text x="115" y="221" text-anchor="middle" fill="var(--ink)" font-size="14" font-weight="600">«öbek ↑¦heap ↑»</text><rect x="60" y="50" width="110" height="40" rx="0" fill="var(--accent)" stroke="var(--accent)" stroke-width="1.5" fill-opacity="0.5"/><text x="115" y="75" text-anchor="middle" fill="var(--ink)" font-size="14" font-weight="600">«yığın ↓¦stack ↓»</text><text x="295" y="34" text-anchor="middle" fill="var(--ink)" font-size="15" font-weight="600">«derin çağrı¦deep calls»</text><rect x="240" y="50" width="110" height="220" rx="3" fill="none" stroke="var(--line)" stroke-width="2"/><rect x="240" y="236" width="110" height="34" rx="0" fill="var(--dim)" stroke="var(--dim)" stroke-width="1.5" fill-opacity="0.4"/><text x="295" y="258" text-anchor="middle" fill="var(--ink)" font-size="13">«değişkenler¦variables»</text><rect x="240" y="196" width="110" height="40" rx="0" fill="var(--live)" stroke="var(--live)" stroke-width="1.5" fill-opacity="0.45"/><text x="295" y="221" text-anchor="middle" fill="var(--ink)" font-size="14" font-weight="600">«öbek ↑¦heap ↑»</text><rect x="240" y="50" width="110" height="120" rx="0" fill="var(--accent)" stroke="var(--accent)" stroke-width="1.5" fill-opacity="0.5"/><text x="295" y="115" text-anchor="middle" fill="var(--ink)" font-size="14" font-weight="600">«yığın ↓¦stack ↓»</text><text x="475" y="34" text-anchor="middle" fill="var(--ink)" font-size="15" font-weight="600">«çok istek¦many requests»</text><rect x="420" y="50" width="110" height="220" rx="3" fill="none" stroke="var(--line)" stroke-width="2"/><rect x="420" y="236" width="110" height="34" rx="0" fill="var(--dim)" stroke="var(--dim)" stroke-width="1.5" fill-opacity="0.4"/><text x="475" y="258" text-anchor="middle" fill="var(--ink)" font-size="13">«değişkenler¦variables»</text><rect x="420" y="141" width="110" height="95" rx="0" fill="var(--live)" stroke="var(--live)" stroke-width="1.5" fill-opacity="0.45"/><text x="475" y="193.5" text-anchor="middle" fill="var(--ink)" font-size="14" font-weight="600">«öbek ↑¦heap ↑»</text><rect x="420" y="50" width="110" height="60" rx="0" fill="var(--accent)" stroke="var(--accent)" stroke-width="1.5" fill-opacity="0.5"/><text x="475" y="85" text-anchor="middle" fill="var(--ink)" font-size="14" font-weight="600">«yığın ↓¦stack ↓»</text><text x="655" y="34" text-anchor="middle" fill="var(--bad)" font-size="15" font-weight="600">«çakışma¦collision»</text><rect x="600" y="50" width="110" height="220" rx="3" fill="none" stroke="var(--line)" stroke-width="2"/><rect x="600" y="236" width="110" height="34" rx="0" fill="var(--dim)" stroke="var(--dim)" stroke-width="1.5" fill-opacity="0.4"/><text x="655" y="258" text-anchor="middle" fill="var(--ink)" font-size="13">«değişkenler¦variables»</text><rect x="600" y="118" width="110" height="118" rx="0" fill="var(--live)" stroke="var(--live)" stroke-width="1.5" fill-opacity="0.45"/><text x="655" y="196" text-anchor="middle" fill="var(--ink)" font-size="14" font-weight="600">«öbek ↑¦heap ↑»</text><rect x="600" y="50" width="110" height="104" rx="0" fill="var(--accent)" stroke="var(--accent)" stroke-width="1.5" fill-opacity="0.5"/><text x="655" y="93" text-anchor="middle" fill="var(--ink)" font-size="14" font-weight="600">«yığın ↓¦stack ↓»</text><rect x="595" y="115" width="120" height="42" rx="3" fill="var(--bad)" stroke="var(--bad)" stroke-width="3" fill-opacity="0.5"/><text x="46" y="64" text-anchor="end" fill="var(--dim)" font-size="13">0x08FF</text><text x="46" y="268" text-anchor="end" fill="var(--dim)" font-size="13">0x0100</text><text x="380" y="304" text-anchor="middle" fill="var(--dim)" font-size="14">«Uno’da koridorun tamamı 2048 bayttır. Çakışınca hata mesajı çıkmaz.¦On an Uno the whole corridor is 2048 bytes. A collision gives no error message.»</text></svg>
+:::
+
+- «**Yığın:** her fonksiyon çağrısında büyür, dönünce küçülür. Dönüş adresi ve fonksiyonun içindeki değişkenler buradadır.¦**Stack:** grows with every function call and shrinks on return. It holds the return address and the variables inside the function.»
+- «**Öbek:** `String` ya da `new` kullandığında büyür. Geri verilen yer çoğu zaman aradaki bir boşluk olarak kalır.¦**Heap:** grows when you use `String` or `new`. Memory given back often stays behind as a hole.»
+
+## «Dene: koridoru daralt¦Try it: narrow the corridor»
+«Program kendini tekrar tekrar çağırır; her çağrı yığına 100 baytlık bir eşya koyar. Her basamakta ortada kalan yeri ölçer ve 300 bayt kalınca geri döner.¦The program calls itself again and again; every call puts 100 bytes on the stack. At each level it measures what is left in the middle and turns back when 300 bytes remain.»
+
+:::run
+extern char __heap_start;                 // «değişkenlerin bittiği yer¦where the variables end»
+extern char *__brkval;                    // «öbeğin ucu; hiç kullanılmadıysa 0¦end of the heap; 0 if never used»
+
+int freeMiddle() {
+  char here;                              // «yığının şu anki ucu¦the present end of the stack»
+  char *heapEnd = __brkval ? __brkval : &__heap_start;
+  return &here - heapEnd;
+}
+
+int deeper(int level) {
+  volatile char things[100];              // «bu çağrının eşyası¦the things of this call»
+  things[0] = level;
+  int left = freeMiddle();
+  Serial.print("level ");
+  Serial.print(level);
+  Serial.print("   free ");
+  Serial.println(left);
+  delay(150);
+  if (left > 300) deeper(level + 1);
+  return things[0];                       // «dönünce yer geri gelir¦on return the space comes back»
+}
+
+void setup() {
+  Serial.begin(9600);
+}
+
+void loop() {
+  deeper(1);
+  Serial.print("back at the top, free ");
+  Serial.println(freeMiddle());
+  Serial.println();
+  delay(1000);
+}
+:::
+
+## «Örnek: bir programın RAM bütçesi¦Example: the RAM budget of a program»
+«Uno'da 2048 bayt vardır. Bir hava istasyonu programını sayalım (sayılar örnektir):¦An Uno has 2048 bytes. Let us add up a weather station (the numbers are examples):»
+
+| «Kim¦Who» | «Kaç bayt¦Bytes» | «Nereden bilinir¦How you know» |
+|---|
+| «Değişkenler¦Variables» | 1100 | «derleyici yazar¦the build prints it» |
+| «Yığının en derin anı¦The stack at its deepest» | 250 | «ölçülür (aşağıda, derin bölümde)¦measured (in the deep part below)» |
+| «Öbek (metinler)¦Heap (texts)» | 190 | «en uzun metinlerin toplamı¦sum of the longest texts» |
+| «**Boş kalan**¦**Left over**» | **508** | 2048 − 1100 − 250 − 190 |
+
+«Derleyicinin “RAM %54” yazısı yalnız ilk satırdır. Öbür iki satırı sen eklersin; pay 200 baytın altına inerse (kaba bir sınır) program artık tesadüfle çalışıyordur. Payı büyütmenin yolları [bellek azaltma dersindedir](lesson:06-12-save-memory).¦The “RAM 54 %” of the build is the first line only. The other two you add yourself; with less than some 200 bytes left (a rough limit), the program works by luck. Ways to widen the margin are in the [lesson on saving memory](lesson:06-12-save-memory).»
+
+:::warn
+«300'lük sınırı kaldırırsan yığın değişkenlerin üstüne yazar. Çıktı bozulur, kart sıfırlanır ya da daha kötüsü yanlış ama inandırıcı sayılar üretir. Derleyici bunu göremez.¦Without the limit of 300 the stack writes over the variables. The output turns to garbage, the board restarts or, worse, it produces wrong numbers that look believable. The compiler cannot see this.»
+:::
+
+:::task
+«`things[100]` yerine `things[200]` yaz: kaç basamak inebiliyor? Bir basamağın gerçekte kaç bayt tuttuğunu iki satırın farkından bul. 100'ün üstündeki fazlalık nereden geliyor?¦Write `things[200]` instead of `things[100]`: how many levels does it reach? Find out from the difference of two lines how many bytes one level really takes. Where does the extra beyond 100 come from?»
+:::
+
+:::quiz «Derleyici “RAM %60” diyor. Program yine de RAM yüzünden çökebilir mi?¦The build says “RAM 60 %”. Can the program still crash because of RAM?»
+- [ ] «Hayır, %40 boş.¦No, 40 % is free.» => «O sayı yalnız genel değişkenleri sayar. Yığın ve öbek çalışırken büyür.¦That number counts only the global variables. Stack and heap grow while the program runs.»
+- [x] «Evet; yığın ve öbek o %40'ı çalışırken paylaşır.¦Yes; stack and heap share those 40 % at run time.» => «Doğru. Asıl soru, en kötü anda ortada kaç bayt kaldığıdır.¦Right. The real question is how many bytes are left in the middle at the worst moment.»
+:::
+
+:::quiz «Fonksiyon bitince içindeki 100 baytlık dizi ne olur?¦What happens to the 100-byte array of a function when the function ends?»
+- [x] «Yeri geri gelir; sıradaki çağrı aynı yeri kullanır.¦Its space comes back; the next call uses the same place.» => «Evet. Bu yüzden böyle bir dizinin adresini dışarı vermek hatadır.¦Yes. That is why handing out the address of such an array is a mistake.»
+- [ ] «RAM'de kalır, birikir.¦It stays in RAM and piles up.» => «Yığın dönüşte kendiliğinden küçülür. Birikme öbekte olur.¦The stack shrinks by itself on return. Piling up happens on the heap.»
+:::
+
+:::quiz «Program günlerce çalışıp sonra çöküyor. En çok hangisinden kuşkulanırsın?¦A program runs for days and then crashes. What do you suspect most?»
+- [ ] «Flash'ın dolması.¦The Flash filling up.» => «Uno'da çalışan program Flash'a bir şey yazmaz.¦On an Uno a running program writes nothing to Flash.»
+- [x] «Öbeğin boşluklarla parçalanması.¦The heap breaking up into holes.» => «Doğru. [Metin dersinde](lesson:02-05-text) `String` ile nasıl olduğu var.¦Right. The [lesson on text](lesson:02-05-text) shows how it happens with `String`.»
+- [ ] «Saatin kayması.¦The clock drifting.» => «Saat hatası yavaşça büyür ama çökertmez.¦A clock error grows slowly but does not crash anything.»
+:::
+
+## «Kısaca¦In short»
+- «Yığın yukarıdan aşağı, öbek aşağıdan yukarı büyür; arada bekçi yoktur.¦The stack grows down, the heap grows up; there is no guard between them.»
+- «Her çağrı yığına eşya koyar, dönüşte geri alır.¦Every call puts things on the stack and takes them back on return.»
+- «Büyük diziyi fonksiyonun içine değil, dışına koy; o zaman derleyici onu sayar.¦Put a large array outside the function, not inside; then the build counts it.»
+- «Uzun yaşayan programda `String` ve `new` yerine sabit diziler kullan.¦In a program that runs for long, use fixed arrays instead of `String` and `new`.»
+
+:::deep «Yığını ölçmek: boyama, statik hesap, kesme payı¦Measuring the stack: painting, static sums, interrupts»
+«`freeMiddle` yalnız **o anı** gösterir. En derin noktayı bulmak için boş bölge açılışta bilinen bir değerle **boyanır**; sonra kaç baytın boyası bozulmamış diye sayılır. Bozulan yere yığın bir kez inmiştir.¦`freeMiddle` shows only **this moment**. To find the deepest point, the free region is **painted** with a known value at the start; later you count how many bytes still carry the paint. Where it is gone, the stack has been.»
+
+:::svg
+<svg viewBox="0 0 760 250"><text x="140" y="26" text-anchor="middle" fill="var(--ink)" font-size="15" font-weight="600">«1. boya¦1. paint»</text><rect x="60" y="40" width="100" height="16" rx="1" fill="var(--accent)" stroke="var(--line)" stroke-width="1" fill-opacity="0.5"/><rect x="60" y="57" width="100" height="16" rx="1" fill="var(--accent)" stroke="var(--line)" stroke-width="1" fill-opacity="0.5"/><rect x="60" y="74" width="100" height="16" rx="1" fill="var(--accent)" stroke="var(--line)" stroke-width="1" fill-opacity="0.5"/><rect x="60" y="91" width="100" height="16" rx="1" fill="var(--accent)" stroke="var(--line)" stroke-width="1" fill-opacity="0.5"/><rect x="60" y="108" width="100" height="16" rx="1" fill="var(--good)" stroke="var(--line)" stroke-width="1" fill-opacity="0.4"/><text x="110" y="121" text-anchor="middle" fill="var(--ink)" font-size="13">C5</text><rect x="60" y="125" width="100" height="16" rx="1" fill="var(--good)" stroke="var(--line)" stroke-width="1" fill-opacity="0.4"/><text x="110" y="138" text-anchor="middle" fill="var(--ink)" font-size="13">C5</text><rect x="60" y="142" width="100" height="16" rx="1" fill="var(--good)" stroke="var(--line)" stroke-width="1" fill-opacity="0.4"/><text x="110" y="155" text-anchor="middle" fill="var(--ink)" font-size="13">C5</text><rect x="60" y="159" width="100" height="16" rx="1" fill="var(--good)" stroke="var(--line)" stroke-width="1" fill-opacity="0.4"/><text x="110" y="172" text-anchor="middle" fill="var(--ink)" font-size="13">C5</text><rect x="60" y="176" width="100" height="16" rx="1" fill="var(--good)" stroke="var(--line)" stroke-width="1" fill-opacity="0.4"/><text x="110" y="189" text-anchor="middle" fill="var(--ink)" font-size="13">C5</text><rect x="60" y="193" width="100" height="16" rx="1" fill="var(--good)" stroke="var(--line)" stroke-width="1" fill-opacity="0.4"/><text x="110" y="206" text-anchor="middle" fill="var(--ink)" font-size="13">C5</text><text x="170" y="64" fill="var(--accent)" font-size="14">«yığın¦stack»</text><text x="390" y="26" text-anchor="middle" fill="var(--ink)" font-size="15" font-weight="600">«2. çalış¦2. run»</text><rect x="310" y="40" width="100" height="16" rx="1" fill="var(--accent)" stroke="var(--line)" stroke-width="1" fill-opacity="0.5"/><rect x="310" y="57" width="100" height="16" rx="1" fill="var(--accent)" stroke="var(--line)" stroke-width="1" fill-opacity="0.5"/><rect x="310" y="74" width="100" height="16" rx="1" fill="var(--accent)" stroke="var(--line)" stroke-width="1" fill-opacity="0.5"/><rect x="310" y="91" width="100" height="16" rx="1" fill="var(--accent)" stroke="var(--line)" stroke-width="1" fill-opacity="0.5"/><rect x="310" y="108" width="100" height="16" rx="1" fill="var(--accent)" stroke="var(--line)" stroke-width="1" fill-opacity="0.5"/><rect x="310" y="125" width="100" height="16" rx="1" fill="var(--accent)" stroke="var(--line)" stroke-width="1" fill-opacity="0.5"/><rect x="310" y="142" width="100" height="16" rx="1" fill="var(--accent)" stroke="var(--line)" stroke-width="1" fill-opacity="0.5"/><rect x="310" y="159" width="100" height="16" rx="1" fill="var(--accent)" stroke="var(--line)" stroke-width="1" fill-opacity="0.5"/><rect x="310" y="176" width="100" height="16" rx="1" fill="var(--accent)" stroke="var(--line)" stroke-width="1" fill-opacity="0.5"/><rect x="310" y="193" width="100" height="16" rx="1" fill="var(--good)" stroke="var(--line)" stroke-width="1" fill-opacity="0.4"/><text x="360" y="206" text-anchor="middle" fill="var(--ink)" font-size="13">C5</text><text x="420" y="64" fill="var(--accent)" font-size="14">«yığın¦stack»</text><text x="640" y="26" text-anchor="middle" fill="var(--ink)" font-size="15" font-weight="600">«3. say¦3. count»</text><rect x="560" y="40" width="100" height="16" rx="1" fill="var(--accent)" stroke="var(--line)" stroke-width="1" fill-opacity="0.5"/><rect x="560" y="57" width="100" height="16" rx="1" fill="var(--accent)" stroke="var(--line)" stroke-width="1" fill-opacity="0.5"/><rect x="560" y="74" width="100" height="16" rx="1" fill="var(--accent)" stroke="var(--line)" stroke-width="1" fill-opacity="0.5"/><rect x="560" y="91" width="100" height="16" rx="1" fill="var(--accent)" stroke="var(--line)" stroke-width="1" fill-opacity="0.5"/><rect x="560" y="108" width="100" height="16" rx="1" fill="var(--bad)" stroke="var(--line)" stroke-width="1" fill-opacity="0.3"/><rect x="560" y="125" width="100" height="16" rx="1" fill="var(--bad)" stroke="var(--line)" stroke-width="1" fill-opacity="0.3"/><rect x="560" y="142" width="100" height="16" rx="1" fill="var(--bad)" stroke="var(--line)" stroke-width="1" fill-opacity="0.3"/><rect x="560" y="159" width="100" height="16" rx="1" fill="var(--bad)" stroke="var(--line)" stroke-width="1" fill-opacity="0.3"/><rect x="560" y="176" width="100" height="16" rx="1" fill="var(--bad)" stroke="var(--line)" stroke-width="1" fill-opacity="0.3"/><rect x="560" y="193" width="100" height="16" rx="1" fill="var(--good)" stroke="var(--line)" stroke-width="1" fill-opacity="0.4"/><text x="610" y="206" text-anchor="middle" fill="var(--ink)" font-size="13">C5</text><text x="670" y="64" fill="var(--accent)" font-size="14">«yığın¦stack»</text><text x="670" y="120" fill="var(--bad)" font-size="14">«inilmiş¦was used»</text><text x="670" y="206" fill="var(--good)" font-size="14">«hiç inilmemiş¦never used»</text><text x="380" y="240" text-anchor="middle" fill="var(--dim)" font-size="14">«sağlam C5 sayısı = kalan pay¦number of intact C5 = the margin left»</text></svg>
+:::
+
+:::run
+extern char __heap_start;
+
+void paint() {
+  char here;
+  for (char *p = &__heap_start; p < &here - 16; p++) *p = (char)0xC5;  // «boş bölgeyi boya¦paint the free region»
+}
+
+unsigned int neverUsed() {
+  unsigned int n = 0;
+  for (char *p = &__heap_start; *p == (char)0xC5; p++) n++;            // «sağlam boyayı say¦count the intact paint»
+  return n;
+}
+
+volatile byte sink;
+void work(byte size) {                    // «her seferinde daha çok yığın¦more stack each time»
+  char buffer[size];
+  for (byte i = 0; i < size; i++) buffer[i] = i;
+  sink = buffer[size - 1];
+}
+
+void setup() {
+  Serial.begin(9600);
+  paint();
+}
+
+void loop() {
+  static byte size = 20;
+  work(size);
+  Serial.print("work used ");
+  Serial.print(size);
+  Serial.print(" bytes, never used so far: ");
+  Serial.println(neverUsed());
+  if (size < 220) size += 40;
+  delay(400);
+}
+:::
+
+«Sayı yalnız azalır; filigran geri yükselmez. Ölçüm yine de **alttan** bir tahmindir: çalıştırmadığın yolu göremez. Kesin üst sınır için statik hesap yapılır:¦The number only falls; a watermark never rises again. Still, the measurement is an estimate **from below**: it cannot see a path you did not run. A firm upper bound comes from a static sum:»
+
+:::math
+«en kötü yığın = en derin çağrı zinciri + en büyük ISR + 2 bayt (dönüş adresi)¦worst stack = deepest chain of calls + largest ISR + 2 bytes (return address)»
+«örnek: 180 + 35 + 2 = 217 bayt      RAM: 2048 − 900 (.data + .bss) − 217 = 931 bayt pay¦example: 180 + 35 + 2 = 217 bytes      RAM: 2048 − 900 (.data + .bss) − 217 = 931 bytes of margin»
+:::
+
+- «`-fstack-usage` her fonksiyonun çerçevesini bir `.su` dosyasına yazar. Zinciri toplamak sana kalır; özyineleme ve işlev işaretçisi varsa sınır kendiliğinden çıkmaz.¦`-fstack-usage` writes the frame of every function into a `.su` file. Adding up the chain is your job; with recursion or function pointers no bound comes out by itself.»
+- «AVR'de kesmeler iç içe girmez, bu yüzden **en büyük** ISR sayılır. İç içe giren çiplerde her öncelik düzeyi için bir ISR eklenir. İşletim sistemi varsa her görevin [kendi yığını](lesson:09-07-stack-watch) vardır.¦AVR interrupts do not nest, so the **largest** ISR counts. On chips where they do, add one ISR per priority level. With an operating system every task has [its own stack](lesson:09-07-stack-watch).»
+- «Uno'nun en küçük ISR payı bile sıfır değildir: `attachInterrupt` girişinde yazmaçlar ve SREG için 15 bayt saklanır, artı 2 bayt dönüş adresi, artı senin fonksiyonunun çağrısı.¦Even the smallest ISR on an Uno is not free: the entry of `attachInterrupt` saves 15 bytes of registers and SREG, plus 2 bytes of return address, plus the call of your function.»
+:::end
+
+:::deep «Öbeğin içi: malloc, parçalanma, denetim¦Inside the heap: malloc, fragmentation, control»
+«avr-libc'nin `malloc`'u her parçanın önüne **2 baytlık** boy bilgisi koyar. Geri verilen parçalar bir **boş liste**de tutulur, komşu boşluklar birleştirilir. İstek önce listede aranır: tam uyan, yoksa en yakın büyük olan. Bulunamazsa öbek yukarı uzatılır; yığına `__malloc_margin` kadar yer kalana dek. Uno çekirdeğinin derleyicisinde bu değer 128 bayttır (program yazdırarak bakıldı); avr-libc 2.3'ün belgesi 32 verir.¦The `malloc` of avr-libc puts a **2-byte** size in front of every block. Freed blocks are kept in a **free list**, and neighbouring holes are merged. A request is first looked up in the list: an exact fit, otherwise the closest larger one. If there is none, the heap is extended upwards until only `__malloc_margin` is left to the stack. With the compiler of the Uno core this is 128 bytes (checked by printing it); the manual of avr-libc 2.3 gives 32.»
+
+:::svg
+<svg viewBox="0 0 760 210"><text x="190" y="66" text-anchor="end" fill="var(--ink)" font-size="14" font-weight="600">«başta¦at first»</text><rect x="200" y="40" width="87" height="42" rx="3" fill="var(--live)" stroke="var(--live)" stroke-width="1.5" fill-opacity="0.45"/><text x="244" y="67" text-anchor="middle" fill="var(--ink)" font-size="14" font-weight="600">A</text><rect x="290" y="40" width="87" height="42" rx="3" fill="var(--live)" stroke="var(--live)" stroke-width="1.5" fill-opacity="0.45"/><text x="334" y="67" text-anchor="middle" fill="var(--ink)" font-size="14" font-weight="600">B</text><rect x="380" y="40" width="87" height="42" rx="3" fill="var(--live)" stroke="var(--live)" stroke-width="1.5" fill-opacity="0.45"/><text x="424" y="67" text-anchor="middle" fill="var(--ink)" font-size="14" font-weight="600">C</text><rect x="470" y="40" width="87" height="42" rx="3" fill="var(--live)" stroke="var(--live)" stroke-width="1.5" fill-opacity="0.45"/><text x="514" y="67" text-anchor="middle" fill="var(--ink)" font-size="14" font-weight="600">D</text><rect x="560" y="40" width="87" height="42" rx="3" fill="var(--live)" stroke="var(--live)" stroke-width="1.5" fill-opacity="0.45"/><text x="604" y="67" text-anchor="middle" fill="var(--ink)" font-size="14" font-weight="600">E</text><rect x="650" y="40" width="87" height="42" rx="3" fill="none" stroke="var(--good)" stroke-width="1.5" stroke-dasharray="5 4" fill-opacity="1"/><text x="694" y="67" text-anchor="middle" fill="var(--good)" font-size="14">40</text><text x="190" y="126" text-anchor="end" fill="var(--ink)" font-size="14" font-weight="600">«B ve D geri verildi¦B and D given back»</text><rect x="200" y="100" width="87" height="42" rx="3" fill="var(--live)" stroke="var(--live)" stroke-width="1.5" fill-opacity="0.45"/><text x="244" y="127" text-anchor="middle" fill="var(--ink)" font-size="14" font-weight="600">A</text><rect x="290" y="100" width="87" height="42" rx="3" fill="none" stroke="var(--good)" stroke-width="1.5" stroke-dasharray="5 4" fill-opacity="1"/><text x="334" y="127" text-anchor="middle" fill="var(--good)" font-size="14">40</text><rect x="380" y="100" width="87" height="42" rx="3" fill="var(--live)" stroke="var(--live)" stroke-width="1.5" fill-opacity="0.45"/><text x="424" y="127" text-anchor="middle" fill="var(--ink)" font-size="14" font-weight="600">C</text><rect x="470" y="100" width="87" height="42" rx="3" fill="none" stroke="var(--good)" stroke-width="1.5" stroke-dasharray="5 4" fill-opacity="1"/><text x="514" y="127" text-anchor="middle" fill="var(--good)" font-size="14">40</text><rect x="560" y="100" width="87" height="42" rx="3" fill="var(--live)" stroke="var(--live)" stroke-width="1.5" fill-opacity="0.45"/><text x="604" y="127" text-anchor="middle" fill="var(--ink)" font-size="14" font-weight="600">E</text><rect x="650" y="100" width="87" height="42" rx="3" fill="none" stroke="var(--good)" stroke-width="1.5" stroke-dasharray="5 4" fill-opacity="1"/><text x="694" y="127" text-anchor="middle" fill="var(--good)" font-size="14">40</text><rect x="200" y="160" width="130" height="36" rx="3" fill="var(--bad)" stroke="var(--bad)" stroke-width="1.5" fill-opacity="0.35"/><text x="265" y="183" text-anchor="middle" fill="var(--ink)" font-size="14" font-weight="600">«istek: 60¦request: 60»</text><text x="345" y="183" fill="var(--bad)" font-size="14">«toplam 120 boş, ama hiçbir delik 60 değil → 0 döner¦120 free in total, but no hole of 60 → returns 0»</text></svg>
+:::
+
+- «**Koruma yalnız öbek uzarken vardır.** `malloc` o anki yığın ucuna bakar; sonradan derinleşen yığın yine çakışabilir. 32 baytlık pay tek bir ISR için bile dardır.¦**The guard works only while the heap grows.** `malloc` looks at the present end of the stack; a stack that gets deeper later can still collide. A margin of 32 bytes is tight even for one ISR.»
+- «**Dönen değeri denetle:** yer yoksa `malloc` 0 verir. `String` yer bulamazsa sessizce boş kalır ya da değişmez; mesajın “kaybolması” böyle görünür.¦**Check the result:** without room `malloc` returns 0. A `String` that finds no room silently stays empty or unchanged; that is what a “lost” message looks like.»
+- «**Uzun çalışan cihazın kuralı:** öbeği ya hiç kullanma ya da yalnız `setup` içinde iste ve hiç geri verme. Değişen boy yerine en büyük boya göre sabit dizi kur; gereken RAM derlemede görünür olur.¦**The rule for devices that run for months:** either do not use the heap at all, or request everything in `setup` and never give it back. Use fixed arrays for the largest case instead of changing sizes; the RAM you need then shows up at build time.»
+- «**Aynı boyda parçalar** gerekiyorsa havuz (pool) kur: N gözlü bir dizi ve boşların listesi. Parçalanamaz, süresi sabittir.¦**If you need blocks of equal size**, build a pool: an array of N places and a list of the free ones. It cannot fragment and takes constant time.»
+
+«**Çakışmayı sahada yakalamak:** değişkenlerin bittiği yere bilinen bir imza (canary) koy ve her saniye bak. Bozulduysa güvenli duruma geç ve nedeni `.noinit` bölümüne yazıp yeniden başla. ([Bellek haritası](lesson:06-03-memory-map))¦**Catching a collision in the field:** put a known signature (a canary) where the variables end and look at it every second. If it is damaged, go to a safe state, write the reason into the section `.noinit` and restart. ([Memory map](lesson:06-03-memory-map))»
+:::end
+
+:::deep «Bir çağrının anatomisi ve sık çağrılanların bedeli¦Anatomy of a call, and the price of common calls»
+«İlk programda her basamak 100 değil **109** bayt tuttu. Fazlalık, fonksiyonun ilk satırlarında açıkça yazar:¦In the first program every level took **109** bytes, not 100. The first lines of the function show where the rest comes from:»
+
+```
+push r14 ; push r15 ; push r16 ; push r17   ; «değerlerini korumak zorunda olduğu yazmaçlar¦registers it must preserve»
+push r28 ; push r29                          ; «Y işaretçisi: yerel değişkenlere erişir¦the Y pointer: reaches the local variables»
+in   r28, SPL ; in r29, SPH
+subi r28, 101 ; sbc r29, r1                  ; «100 (things) + 1 (here) bayt yer aç¦make room for 100 (things) + 1 (here)»
+in   r0, SREG ; cli                          ; «kesme durumunu sakla, kesmeleri kapat¦keep the interrupt state, switch interrupts off»
+out  SPH, r29 ; out SREG, r0 ; out SPL, r28  ; «iki yarım birlikte değişsin¦change both halves together»
+```
+
+:::math
+«2 (dönüş adresi, `call` koyar) + 6 (yazmaçlar) + 101 (yerel) = 109 bayt¦2 (return address, put there by `call`) + 6 (registers) + 101 (locals) = 109 bytes»
+:::
+
+:::svg
+<svg viewBox="0 0 760 320"><text x="200" y="24" text-anchor="middle" fill="var(--ink)" font-size="14" font-weight="600">«Bir çağrının yığındaki izi: 109 bayt¦What one call leaves on the stack: 109 bytes»</text><rect x="90" y="44" width="220" height="26" rx="3" fill="var(--side)" stroke="var(--bad)" stroke-width="2"/><text x="200" y="62" text-anchor="middle" fill="var(--ink)" font-size="14">«dönüş adresi: 2¦return address: 2»</text><rect x="90" y="74" width="220" height="30" rx="3" fill="var(--side)" stroke="var(--live)" stroke-width="2"/><text x="200" y="94" text-anchor="middle" fill="var(--ink)" font-size="14">«saklanan yazmaçlar: 6¦saved registers: 6»</text><rect x="90" y="108" width="220" height="24" rx="3" fill="var(--side)" stroke="var(--good)" stroke-width="2"/><text x="200" y="125" text-anchor="middle" fill="var(--ink)" font-size="14">«here: 1¦here: 1»</text><rect x="90" y="136" width="220" height="92" rx="3" fill="var(--side)" stroke="var(--accent)" stroke-width="2"/><text x="200" y="187" text-anchor="middle" fill="var(--ink)" font-size="14">«things[100]: 100¦things[100]: 100»</text><rect x="90" y="232" width="220" height="34" rx="3" fill="none" stroke="var(--dim)" stroke-width="1.5" stroke-dasharray="5 5"/><text x="200" y="254" text-anchor="middle" fill="var(--dim)" font-size="14">«sonraki çağrı¦the next call»</text><path d="M62 50L62 262" stroke="var(--dim)" stroke-width="2.5" fill="none" stroke-linejoin="round" stroke-linecap="round"/><path d="M58.16 254.98L62 262L65.84 254.98" stroke="var(--dim)" stroke-width="2.5" fill="none" stroke-linejoin="round" stroke-linecap="round"/><text x="200" y="296" text-anchor="middle" fill="var(--dim)" font-size="14">«yığın aşağı doğru büyür¦the stack grows downwards»</text><text x="560" y="24" text-anchor="middle" fill="var(--ink)" font-size="14" font-weight="600">«Sık çağrılanların yığın payı, bayt¦Stack taken by common calls, bytes»</text><text x="490" y="64" text-anchor="end" fill="var(--ink)" font-size="14" font-family="Consolas, monospace">digitalWrite</text><rect x="500" y="48" width="5.2" height="22" rx="3" fill="var(--good)" stroke="none" stroke-width="1.5" fill-opacity="0.7"/><text x="513.2" y="64" fill="var(--ink)" font-size="14" font-weight="600">2</text><text x="490" y="102" text-anchor="end" fill="var(--ink)" font-size="14" font-family="Consolas, monospace">itoa</text><rect x="500" y="86" width="5.2" height="22" rx="3" fill="var(--good)" stroke="none" stroke-width="1.5" fill-opacity="0.7"/><text x="513.2" y="102" fill="var(--ink)" font-size="14" font-weight="600">2</text><text x="490" y="140" text-anchor="end" fill="var(--ink)" font-size="14" font-family="Consolas, monospace">sin</text><rect x="500" y="124" width="70.2" height="22" rx="3" fill="var(--good)" stroke="none" stroke-width="1.5" fill-opacity="0.7"/><text x="578.2" y="140" fill="var(--ink)" font-size="14" font-weight="600">27</text><text x="490" y="178" text-anchor="end" fill="var(--ink)" font-size="14" font-family="Consolas, monospace">dtostrf</text><rect x="500" y="162" width="109.2" height="22" rx="3" fill="var(--bad)" stroke="none" stroke-width="1.5" fill-opacity="0.7"/><text x="617.2" y="178" fill="var(--ink)" font-size="14" font-weight="600">42</text><text x="490" y="216" text-anchor="end" fill="var(--ink)" font-size="14" font-family="Consolas, monospace">String +=</text><rect x="500" y="200" width="135.2" height="22" rx="3" fill="var(--bad)" stroke="none" stroke-width="1.5" fill-opacity="0.7"/><text x="643.2" y="216" fill="var(--ink)" font-size="14" font-weight="600">52</text><text x="490" y="254" text-anchor="end" fill="var(--ink)" font-size="14" font-family="Consolas, monospace">snprintf</text><rect x="500" y="238" width="174.2" height="22" rx="3" fill="var(--bad)" stroke="none" stroke-width="1.5" fill-opacity="0.7"/><text x="682.2" y="254" fill="var(--ink)" font-size="14" font-weight="600">67</text><text x="560" y="296" text-anchor="middle" fill="var(--dim)" font-size="14">«Uno kodu; simülatörde boyayarak ölçüldü¦Uno code, measured by painting in the simulator»</text></svg>
+:::
+
+«`cli` ilginçtir: yığın işaretçisi 16 bittir ama 8 bitlik iki parçada yazılır. İki yazma arasında kesme gelse adres yarı eski, yarı yeni olurdu. (Kesmeler ikinci yazmadan bir komut önce geri açılır; derleyici, çipin kesme açıldıktan sonra bir komutu daha bitirmesine güvenir.)¦The `cli` is interesting: the stack pointer has 16 bits but is written in two pieces of 8. If an interrupt came between the two writes, the address would be half old, half new. (Interrupts are switched on again one instruction before the second write; the compiler relies on the chip finishing one more instruction after that.)»
+
+«Sağdaki sayılar boyama yöntemiyle, her çağrı küçük bir fonksiyonun içine konup kesmeler kapatılarak ölçüldü (avr-gcc 7.3, `-Os`; dönüş adresi ve o küçük fonksiyonun payı dahil). `snprintf` tek başına 67 bayt ister; içinde 80 baytlık bir metin dizisi olan bir rapor fonksiyonu böylece 150 baytı geçer. Milisaniye kesmesi de her an gelebilir ve 11 bayt daha alır.¦The numbers on the right were measured by painting, with each call placed in a small function and interrupts off (avr-gcc 7.3, `-Os`; the return address and the share of that small function are included). `snprintf` alone wants 67 bytes; a report function with a text array of 80 bytes inside therefore passes 150. On top of that the millisecond interrupt may arrive at any moment and takes another 11 bytes.»
+
+| «Kart¦Board» | «Yığın¦Stack» | «Taşınca¦When it overflows» |
+|---|
+| «Uno¦Uno» | «değişkenlerden artan her yer¦whatever the variables leave» | «sessizce değişkenleri bozar¦silently damages variables» |
+| «Pico (RP2040)¦Pico (RP2040)» | «çekirdek 0 için ayrı 4 KB'lık bölge (SCRATCH_Y)¦a separate region of 4 KB (SCRATCH_Y) for core 0» | «komşu bölgeye (SCRATCH_X, çekirdek 1) yazar¦writes into the neighbouring region (SCRATCH_X, core 1)» |
+| «ESP32¦ESP32» | «`loop` görevi için 8192 bayt; her görev ayrı¦8192 bytes for the `loop` task; one stack per task» | «işletim sistemi fark ederse kartı yeniden başlatır¦if the operating system notices, it restarts the board» |
+
+«ESP32'de 300 KB boş RAM varken `loop` içinde 10 000 baytlık bir dizi yine de çöker: önemli olan toplam RAM değil, **o yığının** boyudur.¦An ESP32 with 300 KB of free RAM still crashes on an array of 10,000 bytes inside `loop`: what counts is not the RAM in total but the size of **that stack**.»
+:::end
+
+:::deep «Parçalanmayı kendi gözünle gör¦See fragmentation with your own eyes»
+«Bu program öbeği 100 baytlık kutularla doldurur, sonra aradan birer tane geri verir. Yüzlerce bayt boştur ama 150 baytlık tek bir istek karşılanamaz:¦This program fills the heap with boxes of 100 bytes and then gives back every second one. Hundreds of bytes are free, yet a single request for 150 cannot be met:»
+
+:::run
+char *box[20];                            // «kutuların adresleri¦addresses of the boxes»
+int n = 0;
+
+void picture(const char *text) {
+  for (int i = 0; i < n; i++) Serial.print(box[i] ? '#' : '.');
+  Serial.print("  ");
+  Serial.println(text);
+}
+
+void giveBack(int i) {
+  free(box[i]);
+  box[i] = nullptr;
+}
+
+void ask(size_t size) {
+  char *big = (char *)malloc(size);
+  Serial.print(size);
+  Serial.println(big ? " bytes: ok" : " bytes: NO ROOM");
+  free(big);
+}
+
+void setup() {
+  Serial.begin(9600);
+  while (n < 20 && (box[n] = (char *)malloc(100))) n++;
+  picture("full");
+  for (int i = 1; i < n - 1; i += 2) giveBack(i);   // «birer atlayarak¦every second one»
+  picture("every second box given back");
+  ask(150);
+  giveBack(2);                                      // «1, 2 ve 3 birleşir¦1, 2 and 3 merge»
+  picture("one neighbour more");
+  ask(150);
+}
+
+void loop() { }
+:::
+
+«Tek bir komşu geri verilince üç küçük boşluk birleşti ve istek karşılandı. Gerçek programda hangi komşunun ne zaman geleceğini **sen seçemezsin**: bir ağ mesajının boyu, bir sensör adının uzunluğu buna karar verir. Laboratuvarda bir saat çalışan program bu yüzden sahada üçüncü haftada durur.¦When one neighbour was given back, three small holes merged and the request was met. In a real program **you cannot choose** which neighbour is freed when: the size of a network message or the length of a sensor name decides. That is why a program that runs for an hour in the lab stops in the field in its third week.»
+
+:::math
+«parçalanma = 1 − (en büyük boşluk / toplam boş)¦fragmentation = 1 − (largest hole / total free)»
+«örnek: 7 × 100 bayt boş, en büyüğü 100   →   1 − 100 / 700 = %86¦example: 7 × 100 bytes free, the largest 100   →   1 − 100 / 700 = 86 %»
+:::
+
+«Bu oranı izlemek, boş RAM'i izlemekten çok daha erken uyarır. ESP32'de iki sayı hazırdır: `ESP.getFreeHeap()` ve `ESP.getMaxAllocHeap()`.¦Watching this ratio warns you much earlier than watching the free RAM. On an ESP32 both numbers are ready-made: `ESP.getFreeHeap()` and `ESP.getMaxAllocHeap()`.»
+:::end
+
+:::deep «Sık yapılan hatalar, alıştırmalar ve yanıtları¦Common mistakes, exercises and answers»
+| «Belirti¦Symptom» | «Neden¦Cause» | «Çare¦Cure» |
+|---|
+| «Dizi 0'larla dolu olmalıydı, çöp dolu¦The array should be all zeros but holds rubbish» | «yerel dizi kendiliğinden sıfırlanmaz¦a local array is not cleared by itself» | «`byte a[10] = {};` yaz¦write `byte a[10] = {};`» |
+| «Fonksiyondan dönen metin bozuk¦The text returned by a function is garbled» | «yerel dizinin adresi döndürülmüş; yer çoktan başkasının¦the address of a local array was returned; the space belongs to someone else by now» | «diziyi çağıran versin ya da `static` yap¦let the caller supply the array, or make it `static`» |
+| «`Serial.print` ekleyince program bozuldu¦Adding a `Serial.print` broke the program» | «metin RAM'e kopyalanır, yığının payı eridi¦the text is copied to RAM and ate the margin of the stack» | «`F("...")` kullan; [bellek azaltma dersi](lesson:06-12-save-memory)¦use `F("...")`; [lesson on saving memory](lesson:06-12-save-memory)» |
+| «ESP32 “Stack canary watchpoint triggered” yazıp yeniden başlıyor¦The ESP32 prints “Stack canary watchpoint triggered” and restarts» | «o görevin yığını taştı¦the stack of that task overflowed» | «büyük diziyi görevin dışına al ya da görev yığınını büyüt¦move the large array out of the task or enlarge its stack» |
+
+«**Orta.** (Görevin yanıtı.) İlk programda `things[200]` yazınca kaç basamak inilir ve basamak kaç bayttır? Önce hesapla.¦**Middle.** (The answer to the task.) With `things[200]` in the first program, how many levels does it reach, and how many bytes is a level? Work it out first.»
+
+:::math
+«basamak: 2 + 6 + 201 = 209 bayt        programın ilk satırı: 1804 boş¦level: 2 + 6 + 201 = 209 bytes        first line of the program: 1804 free»
+«1804 − 209 × k ≤ 300   →   k ≥ 7,2   →   8 basamak daha: 9. basamak, kalan 132 bayt¦1804 − 209 × k ≤ 300   →   k ≥ 7.2   →   8 more levels: level 9, 132 bytes left»
+:::
+
+«Çalıştırınca tam bunlar çıkar. Son basamakta 132 bayt kaldığına dikkat et: 300 sınırı **kontrol edildiği anda** geçerliydi, sonraki çağrı onu bir hamlede aştı. Güvenlik payı bu yüzden en büyük çerçeveden büyük olmalıdır.¦Running it gives exactly that. Notice the 132 bytes at the last level: the limit of 300 held **when it was checked**, and the next call jumped past it in one go. A safety margin must therefore be larger than the largest frame.»
+
+«**Zor.** Değişkenler 1100 bayt. En derin yol: `loop` (10) → `report` (128 baytlık metin dizisi + 8) → `snprintf` (67). Kesme olarak `attachInterrupt` girişi (15 + 2) ve içinden çağrılan 20 baytlık fonksiyonun var. Öbekte en çok üç adet 60 baytlık metin duruyor (her biri + 2 bayt başlık). Pay ne kadar? 512 baytlık bir SD kart tamponu eklenebilir mi?¦**Hard.** The variables take 1100 bytes. The deepest path is `loop` (10) → `report` (a text array of 128 + 8) → `snprintf` (67). Interrupts: the entry of `attachInterrupt` (15 + 2) and your own function of 20 bytes called from it. At most three texts of 60 bytes are on the heap (each + 2 bytes of header). How large is the margin? Can you add a buffer of 512 bytes for an SD card?»
+
+:::math
+«yığın: 10 + 136 + 67 + 37 = 250        öbek: 3 × 62 = 186¦stack: 10 + 136 + 67 + 37 = 250        heap: 3 × 62 = 186»
+«pay: 2048 − 1100 − 250 − 186 = 512 bayt¦margin: 2048 − 1100 − 250 − 186 = 512 bytes»
+:::
+
+«Kâğıtta tam sığar, yani **sığmaz**: pay sıfıra iner ve hesapta olmayan tek bir çağrı her şeyi bozar. Çıkış yolları: raporu `snprintf` yerine parça parça yazdır (128 + 67 bayt kazanç), metinleri sabit dizi yap, ya da daha çok RAM'li bir kart seç.¦On paper it fits exactly, which means it does **not**: the margin drops to zero and one call you forgot breaks everything. Ways out: print the report piece by piece instead of using `snprintf` (saves 128 + 67 bytes), turn the texts into fixed arrays, or choose a board with more RAM.»
+:::end
+
+:::sources
+- AVR-LibC, *User Manual: Memory Areas and Using malloc()*, «RAM düzeni, 2 baytlık başlık, boş liste, __malloc_margin¦RAM layout, 2-byte header, free list, __malloc_margin» <https://avrdudes.github.io/avr-libc/avr-libc-user-manual/malloc.html>
+- E. A. Lee, S. A. Seshia, *Introduction to Embedded Systems*, 2. «baskı, sürüm 2.2, bölüm 9.3 (yığın, öbek), 16.5 (yığın boyu çözümlemesi)¦edition, version 2.2, sections 9.3 (stack, heap), 16.5 (stack size analysis)» <https://ptolemy.berkeley.edu/books/leeseshia/releases/LeeSeshia_DigitalV2_2.pdf>
+- Microchip, *ATmega48A/PA/88A/PA/168A/PA/328/P Data Sheet*, DS40002061B, «bölüm 7.5 (yığın işaretçisi), 8.3 (SRAM)¦sections 7.5 (stack pointer), 8.3 (SRAM)» <https://ww1.microchip.com/downloads/en/DeviceDoc/ATmega48A-PA-88A-PA-168A-PA-328-P-DS-DS40002061B.pdf>
+- GCC, *Using the GNU Compiler Collection 7.3*, «-fstack-usage¦-fstack-usage» <https://gcc.gnu.org/onlinedocs/gcc-7.3.0/gcc/Developer-Options.html>
+- Espressif, *arduino-esp32*, cores/esp32/main.cpp, «ARDUINO_LOOP_STACK_SIZE 8192¦ARDUINO_LOOP_STACK_SIZE 8192» <https://github.com/espressif/arduino-esp32/blob/master/cores/esp32/main.cpp>
+- Raspberry Pi, *RP2040 Datasheet*, «bölüm 2.6.2 (SRAM; 4 KB'lık iki küçük bölge)¦section 2.6.2 (SRAM; the two small regions of 4 KB)» <https://datasheets.raspberrypi.com/rp2040/rp2040-datasheet.pdf>
+:::

@@ -1,0 +1,288 @@
+track: start
+title: «Değişken: etiketli kutu¦Variables: a box with a label»
+goal: «Bir değeri adıyla saklayabilir, değiştirebilir ve kutunun neden loop dışında durması gerektiğini söyleyebilirsin.¦You can keep a value under a name, change it, and say why the box has to stand outside loop.»
+minutes: 11
+words: «Değişken¦Variable» = «Belleğin bir köşesine verilen ad: içinde bir değer durur¦A name for a place in memory that holds a value»; «Tür¦Type» = «Kutuya ne girebileceği: tam sayı, küsuratlı sayı, harf…¦What may go into the box: a whole number, a number with a fraction, a letter…»; «Atama¦Assignment» = «Kutuya değer koymak, eşittir işaretiyle yazılır¦Putting a value into the box, written with the equals sign»
+---
+«Bir oyunda puanı nerede tutarsın? Bir kâğıda yazar, puan değişince üstünü çizip yenisini yazarsın. Programın kâğıdı **RAM**'dir; oradaki her nota bir ad verirsin. Buna **değişken** denir.¦Where do you keep the score of a game? You write it on paper, and when it changes you cross it out and write the new one. The paper of a program is the **RAM**, and every note in it gets a name. That is a **variable**.»
+
+«Değişkeni etiketli bir kutu gibi düşün. Yeni bir kutu şöyle yapılır:¦Think of a variable as a box with a label. This is how you make a new one:»
+
+:::svg
+<svg viewBox="0 0 760 150">
+<g font-family="Consolas, monospace" font-size="28" fill="var(--ink)" text-anchor="middle"><text x="150" y="52" fill="var(--accent)">int</text><text x="330" y="52">«sayac¦count»</text><text x="450" y="52" fill="var(--dim)">=</text><text x="580" y="52" fill="var(--good)">0</text><text x="612" y="52" fill="var(--dim)">;</text></g>
+<g stroke-width="2" fill="none"><path d="M150 66V92" stroke="var(--accent)"/><path d="M330 66V92" stroke="var(--ink)"/><path d="M580 66V92" stroke="var(--good)"/></g>
+<g font-size="15" text-anchor="middle" fill="var(--ink)"><text x="150" y="112">«tür: tam sayı¦type: whole number»</text><text x="330" y="112">«etiket: senin seçtiğin ad¦label: a name you choose»</text><text x="580" y="112">«kutudaki ilk değer¦first value in the box»</text></g>
+</svg>
+:::
+
+«Kutudaki değer sonra değişebilir. `sayac = sayac + 1;` satırı matematikte tuhaf durur, programda ise bir **iştir**. Önce sağ taraf hesaplanır, sonuç soldaki kutuya konur:¦The value can change later. The line `count = count + 1;` looks strange in mathematics, but in a program it is an **action**. The right side is worked out first, and the result goes into the box on the left:»
+
+:::svg
+<svg viewBox="0 0 760 232">
+<g fill="var(--dim)" font-size="15" text-anchor="middle"><text x="120" y="26">«1. kutuya bak¦1. look into the box»</text><text x="380" y="26">«2. hesapla¦2. work it out»</text><text x="640" y="26">«3. sonucu kutuya koy¦3. put the result in»</text></g>
+<g stroke="var(--accent)" stroke-width="3" fill="var(--side)"><path d="M40 60V200H200V60"/><path d="M560 60V200H720V60"/></g>
+<text x="120" y="128" text-anchor="middle" fill="var(--ink)" font-size="42" font-weight="600">3</text><text x="640" y="128" text-anchor="middle" fill="var(--good)" font-size="42" font-weight="600">4</text>
+<g fill="var(--on)" stroke="var(--accent)" stroke-width="1.5"><rect x="66" y="152" width="108" height="32" rx="6"/><rect x="586" y="152" width="108" height="32" rx="6"/></g>
+<g fill="var(--ink)" font-size="17" text-anchor="middle" font-family="Consolas, monospace"><text x="120" y="174">«sayac¦count»</text><text x="640" y="174">«sayac¦count»</text></g>
+<g fill="var(--ink)" font-size="30" text-anchor="middle" font-weight="600"><text x="380" y="124">3 + 1 = 4</text></g>
+<g stroke="var(--live)" stroke-width="3" fill="none"><path d="M212 114H292M284 107l9 7-9 7"/><path d="M468 114H548M540 107l9 7-9 7"/></g>
+</svg>
+:::
+
+## «Dene: turları say¦Try it: count the rounds»
+
+:::run
+int «sayac¦count» = 0;              // «kutu loop'un dışında, bir kez yapılır¦the box is outside loop, made once»
+
+void setup() {
+  Serial.begin(9600);
+}
+
+void loop() {
+  «sayac¦count» = «sayac¦count» + 1;        // «içindekine 1 ekle, geri koy¦add 1 to what is inside, put it back»
+  Serial.print("«Tur¦Round» ");
+  Serial.println(«sayac¦count»);     // «tırnak yok: kutunun içi yazılır¦no quotation marks: what is inside is written»
+  delay(500);
+}
+:::
+
+- «Kutuyu **`loop` dışında** yaptık. Böylece her turda aynı kutu kullanılır ve değer unutulmaz.¦We made the box **outside `loop`**. So every round uses the same box and the value is not forgotten.»
+- «`=` işareti “eşittir” değil, “**içine koy**” demektir.¦The sign `=` does not mean “equals”; it means “**put into**”.»
+- «`sayac = sayac + 1;` o kadar sık yazılır ki kısası vardır: `sayac++;`¦`count = count + 1;` is so common that there is a short form: `count++;`»
+
+## «Hangi kutuya ne girer?¦What goes into which box?»
+| «Tür¦Type» | «Ne saklar?¦What it keeps» | «Örnek¦Example» |
+|---|
+| `int` | «tam sayı¦whole number» | `int «kisi¦people» = 12;` |
+| `float` | «küsuratlı sayı; virgül yerine nokta yazılır¦number with a fraction» | `float «sicaklik¦warmth» = 21.5;` |
+| `char` | «tek bir harf ya da işaret¦one letter or sign» | `char «sinif¦grade» = 'A';` |
+| `bool` | «evet ya da hayır¦yes or no» | `bool «acik¦open» = true;` |
+
+:::note
+«Adı, içindekini anlatsın: `x` yerine `sicaklik`. Ad harfle başlar, içinde boşluk olmaz. Türkçe harfler (ç, ğ, ı, ö, ş, ü) de kullanılmaz, bu yüzden `sıcaklık` değil `sicaklik` yazarız. Büyük ve küçük harf farklıdır: `Sayac` ile `sayac` iki ayrı kutudur.¦Let the name say what is inside: `warmth`, not `x`. A name starts with a letter, has no spaces and uses only the plain letters a to z, digits and `_`. Capital and small letters differ: `Count` and `count` are two boxes.»
+:::
+
+## «Kutuları kâğıtta izle¦Follow the boxes on paper»
+«Program şaşırtınca iyi bir yol vardır: her satırdan sonra kutularda ne olduğunu bir çizelgeye yaz. Program gibi, yukarıdan aşağı, satır satır:¦When a program surprises you, there is a good way: write down what is in the boxes after every line. Like the program, from top to bottom, line by line:»
+
+| «Satır¦Line» | a | b |
+|---|
+| `int a = 5;` | 5 | – |
+| `int b = a;` | 5 | 5 |
+| `a = 7;` | 7 | 5 |
+| `b = b + a;` | 7 | 12 |
+
+«Üçüncü satıra bak: `a` değişti, `b` değişmedi. `b`'de `a`'nın kendisi değil, o andaki değerinin **kopyası** vardı.¦Look at the third line: `a` changed and `b` did not. What `b` held was not `a` itself but a **copy** of the value at that moment.»
+
+:::task
+«İki kutun var: `int a = 3;` ve `int b = 8;`. Sayıları yeniden yazmadan içlerini **birbiriyle değiştir**: sonunda `a` 8, `b` 3 olsun. Birinde su, öbüründe süt olan iki bardağın içini nasıl değiştirirdin? Üçüncü bir boş bardakla.¦You have two boxes: `int a = 3;` and `int b = 8;`. **Swap** them without writing the numbers again, so that `a` ends up as 8 and `b` as 3. How would you swap the contents of a glass of water and a glass of milk? With a third, empty glass.»
+:::
+
+:::quiz «a = 5; b = a; a = 7; satırlarından sonra b kaçtır?¦After the lines a = 5; b = a; a = 7; what is b?»
+- [ ] «7, çünkü b, a'ya eşitlendi.¦7, because b was made equal to a.» => «`=` bir bağ kurmaz. O anda a'nın içindeki değer kopyalanır, sonra iki kutu birbirini tanımaz.¦`=` makes no lasting link. The value that a has at that moment is copied; afterwards the two boxes know nothing of each other.»
+- [x] «5¦5» => «Doğru. b'ye 5'in kopyası kondu, a sonradan değişti.¦Right. b got a copy of 5; a changed later.»
+- [ ] «0, çünkü b'nin içi boşaldı.¦0, because b was emptied.» => «Bir kutuya bakmak içindekini götürmez; değer yalnız yenisi konunca değişir.¦Looking into a box takes nothing out; a value changes only when a new one is put in.»
+:::
+
+:::quiz «int sayac = 0; satırını loop'un içine, en başa taşırsan ne yazar?¦What is written if you move the line int count = 0; into loop, at its top?»
+- [ ] «Yine 1, 2, 3, 4…¦Still 1, 2, 3, 4…» => «O satır artık her turda çalışır ve kutuyu yeniden 0 ile yapar.¦That line now runs in every round and makes the box anew with 0.»
+- [ ] «Hep 0.¦Always 0.» => «Yazdırmadan önce 1 eklenir, bu yüzden 0 görünmez.¦1 is added before it is written, so 0 never appears.»
+- [x] «Hep 1.¦Always 1.» => «Evet. Her turda yeni kutu yapılır, 0 konur, 1 eklenir; tur bitince kutu yok olur.¦Yes. Every round makes a new box, puts 0 in and adds 1; at the end of the round the box is gone.»
+:::
+
+:::quiz «Oda sıcaklığı için hangi ad kullanılabilir?¦Which name can you use for the warmth of a room?»
+- [ ] `oda sicakligi` => «Ad içinde boşluk olmaz; derleyici iki ayrı sözcük görür.¦A name has no space in it; the compiler sees two separate words.»
+- [x] `odaSicakligi` => «Doğru. Sözcükleri ayırmak için ikinci sözcük büyük harfle başlar.¦Right. The second word starts with a capital letter to keep the words apart. (It is Turkish for “warmth of the room”; the board does not care about the language.)»
+- [ ] `2sicaklik` => «Ad bir rakamla başlayamaz; `sicaklik2` olur.¦A name cannot start with a digit; `sicaklik2` is fine.»
+:::
+
+## «Sık yapılan hatalar¦Common mistakes»
+| «Ne görüyorsun?¦What do you see?» | «Neden?¦Why?» | «Çare¦Cure» |
+|---|
+| `'«sayac¦count»' was not declared` | «Kutu hiç yapılmamış ya da adı başka yazılmış.¦The box was never made, or its name is spelled differently.» | «Önce türüyle yap: `int sayac = 0;`¦Make it first, with its type: `int count = 0;`» |
+| `redefinition of 'int «sayac¦count»'` «ya da¦or» `redeclaration of …` | «Aynı kutu iki kez yapılmış.¦The same box was made twice.» | «`int` yalnız ilk seferde yazılır; sonra yalnız ad.¦Write `int` only the first time; after that only the name.» |
+| `stray '\303' in program` | «Adda ya da kodda ç, ö, ü gibi bir harf var. (ğ ve ı 304, ş 305 verir.)¦There is a letter such as ç, ö or é in the code. (For other letters the number differs.)» | «Yalnız a – z harflerini kullan.¦Use only the letters a to z.» |
+| «Sayaç hep 1 yazıyor.¦The counter always shows 1.» | «Kutu `loop` içinde her turda yeniden yapılıyor.¦The box is made anew in every round of `loop`.» | «Satırı `loop`'un dışına al.¦Move the line outside `loop`.» |
+| «3.7 koydun, 3 çıktı.¦You put 3.7 in and got 3.» | «`int` küsuratı atar, yuvarlamaz.¦An `int` drops the fraction; it does not round.» | «`float` kullan.¦Use a `float`.» |
+
+## «Kısaca¦In short»
+- «Değişken, adı olan bir kutudur; içinde bir değer durur.¦A variable is a box with a name; it holds one value.»
+- «`=` sağdakini hesaplar, soldaki kutuya koyar.¦`=` works out the right side and puts it into the box on the left.»
+- «Kutuya bakmak onu boşaltmaz; yeni değer eskisini siler.¦Looking into a box does not empty it; a new value wipes out the old one.»
+- «Değeri unutulmasın istiyorsan kutuyu `loop` dışında yap.¦If the value must not be forgotten, make the box outside `loop`.»
+
+:::deep «Kutu RAM'in neresinde? .data, .bss, öbek ve yığın¦Where in RAM is the box? .data, .bss, heap and stack»
+«ATmega328P'nin 2048 baytlık RAM'i 0x0100 ile 0x08FF arasındadır. Bağlayıcı değişkenleri baştan dizer; yığın sondan geriye doğru büyür. Üç belleğin tamamı [bellek haritası](lesson:06-03-memory-map) dersindedir. Aşağıdaki program kendi değişkenlerinin adresini yazdırır (`&` “adresi” demektir):¦The 2048 bytes of RAM of the ATmega328P run from 0x0100 to 0x08FF. The linker places the variables from the start; the stack grows backwards from the end. The lesson [memory map](lesson:06-03-memory-map) covers all three memories. This program prints the addresses of its own variables (`&` means “address of”):»
+
+:::run
+int limit = 500;   // «ilk değeri var: .data¦has a first value: .data»
+int count;         // «ilk değeri yok: .bss, 0 olur¦no first value: .bss, becomes 0»
+
+void show(const char *name, void *place) {
+  Serial.print(name);
+  Serial.print(" 0x");
+  Serial.println((unsigned int)place, HEX);
+}
+
+void setup() {
+  int local = 7;   // «fonksiyonun içinde: yığın¦inside a function: stack»
+  Serial.begin(9600);
+  show("limit", &limit);
+  show("count", &count);
+  show("local", &local);
+}
+
+void loop() {
+}
+:::
+
+:::svg
+<svg viewBox="0 0 760 286">
+<text x="30" y="24" fill="var(--ink)" font-size="15" font-weight="600">Flash</text>
+<g stroke="var(--line)" stroke-width="2"><rect x="30" y="34" width="440" height="40" fill="var(--side)"/><rect x="470" y="34" width="170" height="40" fill="var(--on)"/><rect x="640" y="34" width="90" height="40" fill="none"/></g>
+<g fill="var(--ink)" font-size="14" text-anchor="middle"><text x="250" y="59">«.text: program¦.text: the program»</text><text x="555" y="59">«.data ilk değerleri¦first values of .data»</text><text x="685" y="59" fill="var(--dim)">«boş¦free»</text></g>
+<path d="M555 76V112H105V146M99 138l6 8 6-8" stroke="var(--accent)" stroke-width="2.5" fill="none"/>
+<text x="330" y="104" text-anchor="middle" fill="var(--accent)" font-size="14">«açılışta kopyalanır¦copied at the start»</text>
+<text x="30" y="142" fill="var(--ink)" font-size="15" font-weight="600">RAM</text>
+<g stroke="var(--line)" stroke-width="2"><rect x="30" y="152" width="150" height="48" fill="var(--on)"/><rect x="180" y="152" width="170" height="48" fill="var(--side)"/><rect x="350" y="152" width="80" height="48" fill="none"/><rect x="430" y="152" width="170" height="48" fill="none"/><rect x="600" y="152" width="130" height="48" fill="var(--side)"/></g>
+<g fill="var(--ink)" font-size="15" text-anchor="middle"><text x="105" y="181">.data</text><text x="265" y="181">.bss</text><text x="390" y="181">«öbek¦heap»</text><text x="515" y="181" fill="var(--dim)">«boş¦free»</text><text x="665" y="181">«yığın¦stack»</text></g>
+<g stroke="var(--live)" stroke-width="2.5" fill="none"><path d="M436 176H468M461 170l7 6-7 6"/><path d="M594 176H562M569 170l-7 6 7 6"/></g>
+<g fill="var(--dim)" font-size="13"><text x="30" y="220">0x0100</text><text x="180" y="220">0x012E</text><text x="350" y="220">0x01D6</text><text x="730" y="220" text-anchor="end">0x08FF</text></g>
+<g fill="var(--ink)" font-size="14"><text x="30" y="246">limit = 500</text><text x="180" y="246">count = 0</text><text x="730" y="246" text-anchor="end">local = 7</text></g>
+<text x="380" y="274" text-anchor="middle" fill="var(--dim)" font-size="13">«Adresler yukarıdaki programdan ölçülmüştür; ölçek gerçek değildir.¦Addresses measured from the program above; not to scale.»</text>
+</svg>
+:::
+
+- «**.data:** ilk değeri sıfırdan farklı olan genel değişkenler. Değer Flash'ta saklanır, `main` başlamadan önce RAM'e kopyalanır. Bu yüzden **iki bellekte birden** yer tutar.¦**.data:** global variables with a first value other than zero. The value is kept in Flash and copied to RAM before `main` starts, so it takes room in **both memories**.»
+- «**.bss:** ilk değeri olmayan ya da 0 olan genel değişkenler. Açılışta sıfırlanır; Flash'ta yer tutmaz. C++ standardı da statik ömürlü nesnenin önce sıfırlanmasını ister.¦**.bss:** global variables without a first value or with 0. The start-up code clears them; they take no room in Flash. The C++ standard also requires objects of static duration to be zeroed first.»
+- «**Yığın:** fonksiyonların içindeki geçici değişkenler. **Öbek:** program çalışırken istenen yer (`String`, `malloc`).¦**Stack:** the short-lived variables inside functions. **Heap:** memory asked for while the program runs (`String`, `malloc`).»
+
+«Derleme sonunda gördüğün iki sayı bu bölümlerden çıkar. Yukarıdaki program için `avr-size` .text 1644, .data 46, .bss 168 bayt verdi:¦The two numbers you see after a build come from these sections. For the program above `avr-size` gave .text 1644, .data 46 and .bss 168 bytes:»
+
+:::math
+«Flash = .text + .data = 1644 + 46 = 1690 bayt¦Flash = .text + .data = 1644 + 46 = 1690 bytes»
+«RAM = .data + .bss = 46 + 168 = 214 bayt   →   yığın ve öbeğe kalan: 2048 − 214 = 1834 bayt¦RAM = .data + .bss = 46 + 168 = 214 bytes   →   left for stack and heap: 2048 − 214 = 1834 bytes»
+:::
+
+«Tırnak içindeki yazılar da .data'ya konur. RAM daralınca ilk önlem, onları `F("...")` ile Flash'ta bırakmaktır.¦Text in quotation marks goes into .data as well. When RAM gets tight, the first step is to leave it in Flash with `F("...")`.»
+
+:::warn
+«“Boş yer” sayısı yığının en derin anını bilmez. Yığın aşağı, öbek yukarı büyür ve aralarında donanım engeli yoktur; buluşurlarsa değişkenler sessizce bozulur.¦The number for “free” memory does not know the deepest moment of the stack. The stack grows down, the heap grows up, and no hardware stands between them; when they meet, variables are spoiled without a message.»
+:::
+:::end
+
+:::deep «Ömür, ilk değer ve derleyicinin yok ettiği değişken¦Lifetime, first value and the variable the compiler removes»
+| | «Fonksiyon dışında¦Outside functions» | «Fonksiyon içinde¦Inside a function» |
+|---|
+| «Standarttaki adı¦Name in the standard» | static storage duration | automatic storage duration |
+| «Ömrü¦Lifetime» | «program boyunca¦as long as the program» | «bloğun sonuna kadar¦until the end of the block» |
+| «İlk değer yazılmazsa¦Without a first value» | 0 | «belirsiz; okunması hatadır¦not determined; reading it is an error» |
+| «AVR'de yeri¦Place on the AVR» | «.data ya da .bss¦.data or .bss» | «yazmaç ya da yığın¦register or stack» |
+
+«C++23'e kadar ilk değeri verilmemiş yerel değişkeni okumak **tanımsız davranıştır**; derleyici her sonucu üretebilir. Yeni taslak buna “hatalı değer” (erroneous value) der: değer yine anlamsızdır, ama programın geri kalanı hakkında varsayım yapılamaz. İkisinde de çözüm aynıdır: kutuyu yaparken değer ver.¦Up to C++23, reading a local variable that never got a value is **undefined behaviour**; the compiler may produce any result. The current draft calls it an “erroneous value”: the value is still meaningless, but the rest of the program can no longer be affected at will. The cure is the same for both: give the box a value when you make it.»
+
+«Standart, programın **gözlenebilir davranışını** korur, değişkenleri değil. Kısa ömürlü bir değişken çoğu zaman RAM'e hiç yazılmaz; 32 yazmaçtan birinde yaşar ya da hesap derleme sırasında yapılıp tamamen silinir. Hata ayıklayıcının bazen `optimized out` demesinin nedeni budur. Bir kesmenin değiştirdiği değişkeni derleyici göremez; orada `volatile` gerekir.¦The standard protects the **observable behaviour** of a program, not its variables. A short-lived variable is often never written to RAM; it lives in one of the 32 registers, or the sum is done during the build and it disappears. That is why a debugger sometimes says `optimized out`. The compiler cannot see a variable being changed by an interrupt; that is where `volatile` is needed.»
+
+«Açılış kodunun bedeli de ölçülebilir. `.data` kopyalama döngüsü bayt başına 9 darbe (LPM 3, ST 2, CPI 1, CPC 1, BRNE 2), `.bss` temizleme döngüsü 6 darbe tutar:¦The cost of the start-up code can be worked out too. The loop that copies `.data` takes 9 cycles per byte (LPM 3, ST 2, CPI 1, CPC 1, BRNE 2), the loop that clears `.bss` takes 6:»
+
+:::math
+t = (46 × 9 + 168 × 6) / (16 × 10⁶ Hz) = 1422 / (16 × 10⁶ Hz) = «88,9 µs¦88.9 µs»
+:::
+:::end
+
+:::deep «sayac = sayac + 1 çipte kaç adımdır?¦How many steps is count = count + 1 in the chip?»
+«İşlemci RAM'deki bir kutuda hesap yapamaz. Değeri önce kendi içindeki **yazmaçlara** alır, orada hesaplar, sonra geri koyar: oku, hesapla, yaz. Uno'nun yazmaçları 8 bitliktir; iki baytlık `int` bu yüzden iki parçada taşınır. avr-gcc 7.3'ün (`-Os`) genel bir `int` için ürettiği kod:¦The processor cannot calculate inside a box in RAM. It first brings the value into its own **registers**, calculates there and puts it back: read, work out, write. The registers of the Uno have 8 bits, so an `int` of two bytes travels in two parts. This is what avr-gcc 7.3 (`-Os`) makes for a global `int`:»
+
+```
+lds  r24, count        ; 2 cycles   low half
+lds  r25, count+1      ; 2          high half
+adiw r24, 1            ; 2          add 1 to the pair
+sts  count+1, r25      ; 2
+sts  count, r24        ; 2
+```
+
+:::svg
+<svg viewBox="0 0 760 190">
+<text x="130" y="24" text-anchor="middle" fill="var(--dim)" font-size="14">RAM</text><text x="560" y="24" text-anchor="middle" fill="var(--dim)" font-size="14">«işlemci¦processor»</text>
+<g fill="var(--side)" stroke="var(--accent)" stroke-width="2"><rect x="60" y="40" width="140" height="44" rx="6"/><rect x="60" y="100" width="140" height="44" rx="6"/></g><g fill="var(--on)" stroke="var(--line)" stroke-width="2"><rect x="430" y="40" width="80" height="44" rx="6"/><rect x="430" y="100" width="80" height="44" rx="6"/><rect x="610" y="66" width="90" height="52" rx="8"/></g>
+<g fill="var(--ink)" font-size="15" text-anchor="middle"><text x="130" y="67">«alt yarı¦low half»: 255</text><text x="130" y="127">«üst yarı¦high half»: 0</text><text x="470" y="67">r24</text><text x="470" y="127">r25</text><text x="655" y="98" font-size="19" font-weight="600">+ 1</text></g>
+<g stroke="var(--good)" stroke-width="2.5" fill="none"><path d="M204 54H420M413 48l7 6-7 6"/><path d="M204 114H420M413 108l7 6-7 6"/></g><g stroke="var(--live)" stroke-width="2.5" fill="none"><path d="M426 72H210M217 66l-7 6 7 6"/><path d="M426 132H210M217 126l-7 6 7 6"/></g>
+<g stroke="var(--dim)" stroke-width="2" fill="none"><path d="M514 62L602 82M594 75l8 7-10 3"/><path d="M602 104L514 124M524 117l-10 7 11 3"/></g>
+<text x="312" y="46" text-anchor="middle" fill="var(--good)" font-size="13">«1. oku¦1. read»</text><text x="312" y="92" text-anchor="middle" fill="var(--ink)" font-size="13">«3. yaz¦3. write»</text><text x="655" y="58" text-anchor="middle" fill="var(--ink)" font-size="13">«2. hesapla¦2. work it out»</text>
+<text x="380" y="178" text-anchor="middle" fill="var(--dim)" font-size="14">«255 + 1 = 256: alt yarı 0, üst yarı 1 olur. İki yazma arasında kutuda ne var?¦255 + 1 = 256: the low half becomes 0, the high half 1. What is in the box between the two writes?»</text>
+</svg>
+:::
+
+| «Kutu¦Box» | «Komut¦Instructions» | «Darbe¦Cycles» | 16 MHz |
+|---|
+| `byte` | 3 | 5 | «0,31 µs¦0.31 µs» |
+| `int` | 5 | 10 | «0,63 µs¦0.63 µs» |
+| `long` | 11 | 20 | «1,25 µs¦1.25 µs» |
+
+- «**Doğru boyu seçmek yalnız yer değil, süre de kazandırır.** 32 bitlik bir işlemci, örneğin RP2040, aynı `int` işini tek okuma, tek toplama, tek yazma ile yapar (derleyici çıktısından).¦**The right size saves time as well as room.** A 32-bit processor such as the RP2040 does the same job for an `int` with one read, one addition and one write (seen in the output of its compiler).»
+- «**Yazma ikiye bölündüğü için kutu bir an yanlış değer taşır.** 255'ten 256'ya geçerken üst yarı yazılmış, alt yarı henüz yazılmamışsa kutuda 256 + 255 = 511 vardır. Tam o anda bir [kesme](lesson:04-04-interrupts) kutuyu okursa 511 görür. Bu yüzden kesmeyle paylaşılan çok baytlı değişken korunarak okunur ve yazılır.¦**Because the write is split, the box holds a wrong value for a moment.** On the way from 255 to 256, with the high half written and the low half not yet, the box holds 256 + 255 = 511. If an [interrupt](lesson:04-04-interrupts) reads the box at that very moment, it sees 511. That is why a variable of several bytes that is shared with an interrupt must be protected while it is read or written.»
+- «Değişken yalnız bir işlevin içinde yaşıyorsa çoğu zaman hiç RAM'e uğramaz: okuma ve yazma düşer, yalnız toplama kalır (2 darbe).¦A variable that lives only inside a function often never touches RAM: the reads and writes disappear, and only the addition remains (2 cycles).»
+:::end
+
+:::deep «Alıştırmalar ve yanıtları¦Exercises and answers»
+«**Görevin yanıtı: üçüncü bardak.** `a`'yı doğrudan `b`'ye koyarsan `b`'nin eski değeri silinir. Önce onu bir kenara al:¦**Answer to the task: the third glass.** If you put `a` straight into `b`, the old value of `b` is wiped out. Put it aside first:»
+
+:::svg
+<svg viewBox="0 0 760 176">
+<g fill="var(--ink)" font-size="15" text-anchor="middle" font-family="Consolas, monospace"><text x="130" y="26">«bos = a;¦spare = a;»</text><text x="380" y="26">a = b;</text><text x="630" y="26">«b = bos;¦b = spare;»</text></g>
+<g stroke="var(--accent)" stroke-width="2.5" fill="var(--side)"><path d="M30 50V110H90V50"/><path d="M100 50V110H160V50"/><path d="M280 50V110H340V50"/><path d="M350 50V110H410V50"/><path d="M530 50V110H590V50"/><path d="M600 50V110H660V50"/></g>
+<g stroke="var(--dim)" stroke-width="2.5" fill="none"><path d="M180 50V110H240V50"/><path d="M430 50V110H490V50"/><path d="M680 50V110H740V50"/></g>
+<g fill="var(--ink)" font-size="24" font-weight="600" text-anchor="middle"><text x="60" y="90">3</text><text x="130" y="90">8</text><text x="210" y="90" fill="var(--good)">3</text><text x="310" y="90" fill="var(--good)">8</text><text x="380" y="90">8</text><text x="460" y="90">3</text><text x="560" y="90">8</text><text x="630" y="90" fill="var(--good)">3</text><text x="710" y="90">3</text></g>
+<g fill="var(--dim)" font-size="14" text-anchor="middle"><text x="60" y="130">a</text><text x="130" y="130">b</text><text x="210" y="130">«bos¦spare»</text><text x="310" y="130">a</text><text x="380" y="130">b</text><text x="460" y="130">«bos¦spare»</text><text x="560" y="130">a</text><text x="630" y="130">b</text><text x="710" y="130">«bos¦spare»</text></g>
+<text x="380" y="164" text-anchor="middle" fill="var(--dim)" font-size="13">«Yeşil: o satırın değiştirdiği kutu.¦Green: the box changed by that line.»</text>
+</svg>
+:::
+
+«Üçüncü kutu olmadan da olur: `a = a + b; b = a - b; a = a - b;`. Denendi: 3 ve 8 yer değiştirdi. Ama `a + b` kutuya sığmayabilir; işaretli sayıda taşmanın sonucu hiçbir standartta [söz verilmez](lesson:02-01-types). Üçüncü kutu hem okunur hem güvenlidir; bedeli de çoğu zaman yoktur, çünkü derleyici onu yazmaçta tutar.¦It works without a third box as well: `a = a + b; b = a - b; a = a - b;`. Tried: 3 and 8 changed places. But `a + b` may not fit into the box, and for signed numbers the standard [promises nothing](lesson:02-01-types) about an overflow. The third box is easier to read and safe; usually it costs nothing, because the compiler keeps it in a register.»
+
+«**Orta.** Kâğıtta izle: `x = 1; y = 1;` ile başla ve şu üç satırı **beş kez** yap: `z = x + y; x = y; y = z;`. Sonunda `y` kaçtır? Son iki satırın yerini değiştirirsen ne olur?¦**Middle.** Follow it on paper: start with `x = 1; y = 1;` and do these three lines **five times**: `z = x + y; x = y; y = z;`. What is `y` at the end? What happens if you swap the last two lines?»
+
+| «Tur¦Round» | x | y | z |
+|---|
+| – | 1 | 1 | – |
+| 1 | 1 | 2 | 2 |
+| 2 | 2 | 3 | 3 |
+| 3 | 3 | 5 | 5 |
+| 4 | 5 | 8 | 8 |
+| 5 | 8 | 13 | 13 |
+
+«`y` 13 olur; bunlar Fibonacci sayılarıdır. Son iki satır yer değiştirirse `x` de yeni `y`'yi alır, iki kutu eşitlenir ve sayı her turda ikiye katlanır: 2, 4, 8, 16, 32. Satır sırası programın anlamının parçasıdır.¦`y` is 13; these are the Fibonacci numbers. With the last two lines swapped, `x` gets the new `y` as well, both boxes become equal, and the number doubles in every round: 2, 4, 8, 16, 32. The order of the lines is part of the meaning.»
+
+«**Zor.** A0'ın değerini değil, son bakıştan bu yana **ne kadar değiştiğini** yazan bir program yap. Hangi kutu `loop` dışında durmalı, hangisi içinde? Kaydırıcıyı oynatarak dene.¦**Hard.** Write a program that prints not the value of A0 but **how much it has changed** since the last look. Which box has to stand outside `loop`, which one inside? Try it by moving the slider.»
+
+:::run A0
+int before = 0;                       // «son ölçüm: unutulmamalı¦the last reading: must not be forgotten»
+
+void setup() {
+  Serial.begin(9600);
+}
+
+void loop() {
+  int now = analogRead(A0);           // «yalnız bu tur için¦for this round only»
+  int change = now - before;          // «önce karşılaştır ...¦compare first ...»
+  before = now;                       // «... sonra hatırla¦... then remember»
+  Serial.print(now);
+  Serial.print("  «degisim¦change»: ");
+  Serial.println(change);
+  delay(300);
+}
+:::
+
+«İki satırın yerini değiştirirsen fark hep 0 çıkar: eski değer, kullanılmadan önce silinmiş olur. İlk satırın büyük bir değişim göstermesi de bir hatadır; çözümü `before`'u `setup` içinde ilk ölçümle doldurmaktır.¦If you swap the two lines the change is always 0: the old value is wiped out before it is used. The big change in the very first line is a fault as well; the cure is to fill `before` with a first reading in `setup`.»
+:::end
+
+:::sources
+- Microchip, *ATmega48A/PA/88A/PA/168A/PA/328/P Data Sheet*, DS40002061B, «bölüm 8.3 (RAM düzeni)¦section 8.3 (RAM layout)» <https://ww1.microchip.com/downloads/en/DeviceDoc/ATmega48A-PA-88A-PA-168A-PA-328-P-DS-DS40002061B.pdf>
+- Microchip, *AVR Instruction Set Manual*, DS40002198B, «bölüm 4 (LDS, STS, ADIW, SUBI, ADC darbe sayıları)¦section 4 (cycles of LDS, STS, ADIW, SUBI, ADC)» <https://ww1.microchip.com/downloads/en/DeviceDoc/AVR-InstructionSet-Manual-DS40002198.pdf>
+- AVR-LibC, *User Manual*, “Memory Areas and Using malloc()” <https://avrdudes.github.io/avr-libc/avr-libc-user-manual/malloc.html>
+- AVR-LibC, *User Manual*, “Memory Sections”, «.data, .bss, .init4¦.data, .bss, .init4» <https://avrdudes.github.io/avr-libc/avr-libc-user-manual/mem_sections.html>
+- ISO C++, *Working Draft*, [intro.abstract], «gözlenebilir davranış¦observable behaviour» <https://eel.is/c++draft/intro.abstract>
+- ISO C++, *Working Draft*, [basic.stc], «saklama süresi¦storage duration» <https://eel.is/c++draft/basic.stc>
+- ISO C++, *Working Draft*, [basic.indet], [basic.start.static], «belirsiz ve hatalı değer, sıfırlama¦indeterminate and erroneous values, zeroing» <https://eel.is/c++draft/basic.indet>
+:::

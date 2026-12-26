@@ -1,0 +1,142 @@
+track: families
+title: «STM8 ve PIC32: iki uç, aynı yol¦STM8 and PIC32: two ends, one way»
+goal: «STM8'i SWIM hattından bağlar, düz C ile yazılan programın farkını söyler ve PIC32'ye geçerken nelerin değiştiğini anlatırsın.¦You can connect an STM8 through its SWIM line, tell how a program in plain C differs, and explain what changes when you move to a PIC32.»
+minutes: 14
+words: STM8 = «ST'nin 8 bitlik, küçük ve ucuz çip ailesi¦The family of small, cheap 8-bit chips by ST»; SWIM = «STM8'i tek telle programlayan hat¦The line that programs an STM8 over a single wire»; PIC32 = «Microchip'in 32 bitlik çip ailesi¦The family of 32-bit chips by Microchip»; «Düz C¦Plain C» = «Nesnesi ve sınıfı olmayan C dili; `Serial.println` yerine `Serial_println_s` yazılır¦The language C without objects and classes; you write `Serial_println_s` instead of `Serial.println`»
+---
+«Bir bisiklet ile bir kamyon düşün. İkisinde de direksiyon, fren ve tekerlek vardır; birini süren ötekini de öğrenir. Ama yükleri, hızları ve anahtarları farklıdır. **STM8** bisiklettir: küçük, ucuz, az belleği olan bir çip. **PIC32** kamyondur: 32 bitlik, hızlı ve bol bellekli.¦Think of a bicycle and a truck. Both have steering, brakes and wheels, and whoever drives one can learn the other. But their loads, speeds and keys differ. **STM8** is the bicycle: a small, cheap chip with little memory. **PIC32** is the truck: 32 bits, fast, with plenty of memory.»
+
+:::svg
+<svg viewBox="0 0 760 236"><g font-size="16" font-weight="600" fill="var(--ink)" text-anchor="middle"><text x="140" y="26">STM8S103F3</text><text x="380" y="26">«Uno (ATmega328P)¦Uno (ATmega328P)»</text><text x="620" y="26">PIC32MX250F128B</text></g><g fill="var(--side)" stroke="var(--line)"><rect x="30" y="40" width="220" height="180" rx="10"/><rect x="270" y="40" width="220" height="180" rx="10"/><rect x="510" y="40" width="220" height="180" rx="10"/></g><g fill="var(--accent)"><rect x="126" y="150" width="28" height="28" rx="4"/><rect x="352" y="122" width="56" height="56" rx="4"/><rect x="564" y="66" width="112" height="112" rx="4"/></g><g font-size="14" fill="var(--ink)" text-anchor="middle"><text x="140" y="206">«8 KB program, 1 KB RAM¦8 KB program, 1 KB RAM»</text><text x="380" y="206">«32 KB program, 2 KB RAM¦32 KB program, 2 KB RAM»</text><text x="620" y="206">«128 KB program, 32 KB RAM¦128 KB program, 32 KB RAM»</text></g></svg>
+:::
+
+«Karelerin alanı program belleğiyle orantılıdır: STM8'in belleği Uno'nunkinin dörtte biri, PIC32'ninki dört katıdır.¦The area of each square stands for the program memory: the STM8 has a quarter of the Uno's, the PIC32 four times as much.»
+
+## «STM8'i bağla: tek veri teli¦Connect an STM8: one wire for data»
+«Mavi STM8S103 kartının USB'si yalnız **elektrik** getirir; veri telleri bağlı değildir. Program, [ST-Link](lesson:11-05-stm32) ile **SWIM** pininden yüklenir. STM32 için kullandığın ST-Link V2 aynen işe yarar, yalnız SWDIO ve SWCLK yerine SWIM kullanılır.¦The USB socket of the blue STM8S103 board brings **power** only; its data wires are not connected. The program goes in through the **SWIM** pin with an [ST-Link](lesson:11-05-stm32). The ST-Link V2 you use for an STM32 works, too; only SWIM takes the place of SWDIO and SWCLK.»
+
+| ST-Link | «STM8 kartı¦STM8 board» |
+|---|---|
+| 3.3V | 3V3 |
+| SWIM | SWIM |
+| GND | GND |
+| RST | NRST |
+
+:::warn
+«Pin **numarasına** değil, ST-Link'in üstündeki **yazıya** göre bağla: yeşil plastik ve metal gövdeli kopyaların sırası farklıdır. Bağlarken ST-Link'i USB'den çıkar.¦Go by the **label** on the ST-Link and not by the **number** of the pin: the copies in green plastic and in a metal case have a different order. Unplug the ST-Link while you connect the wires.»
+:::
+
+## «Düz C: noktanın yerine alt çizgi¦Plain C: an underscore instead of the dot»
+«STM8 paketi C++ değil **C** derler. C'de nesne yoktur, bu yüzden `Serial.println("a")` yazamazsın. Aynı işi yapan fonksiyonların adında alt çizgi bulunur ve sonundaki harf türü söyler: `s` yazı, `u` sayı.¦The STM8 package compiles **C**, not C++. C has no objects, so you cannot write `Serial.println("a")`. The functions that do the same have an underscore in their name, and the letter at the end tells the type: `s` for text, `u` for a number.»
+
+```
+// «STM8S103F3: ışık yanıp söner, sayaç seri hatta yazılır.¦STM8S103F3: the lamp blinks and the counter goes to the serial line.»
+unsigned int count = 0;
+
+void setup() {
+  pinMode(LED_BUILTIN, OUTPUT);
+  Serial_begin(9600);
+}
+
+void loop() {
+  digitalWrite(LED_BUILTIN, LOW);                          // «Bu kartta ışık LOW ile yanar.¦On this board the lamp lights with LOW.»
+  delay(200);
+  digitalWrite(LED_BUILTIN, HIGH);
+  delay(800);
+  count++;
+  Serial_print_s("count: ");
+  Serial_println_u(count);
+}
+```
+
+«Işık PB5'e bağlıdır ve **LOW** ile yanar. Aynı pin I2C hattının veri ucudur; I2C kullanırken ışığı kullanamazsın.¦The lamp is connected to PB5 and lights with **LOW**. The same pin is the data line of I2C, so you cannot use the lamp together with I2C.»
+
+## «PIC32: C++ geri döner, sayı boyu değişir¦PIC32: C++ is back, but numbers change size»
+«PIC32 paketleri Arduino biçimindeki C++ programlarını derler; `Serial.println` yine çalışır. Dikkat edeceğin şey `int`'in boyudur: Uno'da ve STM8'de 16 bit, PIC32'de **32 bit**.¦The PIC32 packages compile C++ programs in the Arduino style, and `Serial.println` works again. What you have to watch is the size of `int`: 16 bits on the Uno and on an STM8, **32 bits** on a PIC32.»
+
+:::run
+// «Boyu adında yazan türler her çipte aynıdır.¦Types with the size in their name are the same on every chip.»
+void setup() {
+  Serial.begin(115200);
+  Serial.print("int:     ");
+  Serial.println(sizeof(int) * 8);
+  Serial.print("int32_t: ");
+  Serial.println(sizeof(int32_t) * 8);
+
+  unsigned int a = 60000;
+  a += 10000;                                              // «16 bite sığmaz: başa döner.¦Does not fit into 16 bits: it starts again.»
+  uint32_t b = 60000;
+  b += 10000;                                              // «Her çipte doğru.¦Right on every chip.»
+  Serial.println(a);
+  Serial.println(b);
+}
+
+void loop() {}
+:::
+
+«Simülatördeki Uno `4464` ve `70000` yazar. PIC32'de iki satır da `70000` olurdu. Bir programı çipten çipe taşıyacaksan `int16_t`, `uint32_t` gibi adında boyu yazan türleri kullan.¦The simulated Uno prints `4464` and `70000`. On a PIC32 both lines would be `70000`. For a program that moves from chip to chip, use types with the size in their name, such as `int16_t` and `uint32_t`.»
+
+:::task
+«Programdaki `10000`'i `5535` yap. İlk satırda ne çıkar? Bir de `5536` ile dene ve farkı açıkla.¦Change `10000` in the program to `5535`. What does the first line show? Try `5536`, too, and explain the difference.»
+:::
+
+## «Sık yapılan hatalar¦Common mistakes»
+- «**“Kart bulunamadı”:** STM8 kartının USB'sinde port görünmez, bu bir arıza değildir. Yükleme SWIM'den yapılır.¦**“No board found”:** the USB socket of the STM8 board shows no port, and that is no fault. The program goes in through SWIM.»
+- «**İlk yükleme reddediliyor:** Bu kartlar çoğu kez yazma koruması açık gelir. Korumayı kaldırmak çipteki her şeyi siler; bir kez yapılır.¦**The first upload is refused:** many of these boards arrive with write protection switched on. Removing it erases everything on the chip and is done once.»
+- «**PIC32 pinine 5 V vermek:** Çip 3,3 V'ludur. Yalnız veri sayfasında “5V tolerant” diye işaretli pinler 5 V'luk girişe dayanır.¦**5 V on a pin of a PIC32:** it is a 3.3 V chip. Only pins marked “5V tolerant” in the data sheet stand an input of 5 V.»
+
+:::quiz «Mavi STM8 kartını USB ile taktın, ışığı yanıyor ama port listesinde yok. Neden?¦You plugged in the blue STM8 board, its lamp is on, but there is no port in the list. Why?»
+- [ ] «Kart bozuk.¦The board is broken.» => «Işık yanıyorsa çip çalışıyor; USB'de veri teli yok.¦If the lamp is on, the chip works; there are no data wires at the USB socket.»
+- [x] «USB yalnız elektrik getirir; program SWIM'den yüklenir.¦USB brings power only; the program goes in through SWIM.» => «Doğru. Bunun için ST-Link gerekir.¦Right. You need an ST-Link for it.»
+- [ ] «Sürücü eksik.¦A driver is missing.» => «Bilgisayara veri gelmediği için sürücünün göreceği bir şey de yok.¦No data reaches the computer, so there is nothing a driver could see.»
+:::
+
+:::quiz «`Serial.println(5);` satırı STM8 paketinde neden derlenmez?¦Why does the line `Serial.println(5);` not compile with the STM8 package?»
+- [ ] «STM8'in seri hattı yoktur.¦An STM8 has no serial line.» => «Vardır; `Serial_begin(9600)` onu açar.¦It has one; `Serial_begin(9600)` opens it.»
+- [x] «Paket yalnız C derler; C'de nesne ve nokta ile çağırma yoktur.¦The package compiles C only, and C has no objects to call with a dot.» => «Evet. `Serial_println_u(5)` aynı işi yapar.¦Yes. `Serial_println_u(5)` does the same.»
+- [ ] «Bellek yetmez.¦There is not enough memory.» => «Yukarıdaki kadar bir program 8 KB'ın küçük bir bölümünü kullanır.¦A program like the one above uses a small part of the 8 KB.»
+:::
+
+## «Kısaca¦In short»
+- «STM8 küçük ve ucuzdur; SWIM pininden ST-Link ile programlanır.¦An STM8 is small and cheap; it is programmed with an ST-Link through its SWIM pin.»
+- «STM8 paketi düz C derler: noktanın yerine alt çizgi.¦The STM8 package compiles plain C: an underscore instead of the dot.»
+- «PIC32'de C++ vardır, `int` 32 bittir, pinler 3,3 V'tur.¦A PIC32 has C++, an `int` of 32 bits and pins of 3.3 V.»
+
+:::deep «Hangi işte hangisi? Bellek ve akımla karar vermek¦Which one for which job? Deciding by memory and current»
+«**Bellek.** Işığı yakıp söndüren ve seri hattı açan bir program bu uygulamada STM8S103 için derlendiğinde 1958 bayt program belleği ve 72 bayt RAM kullandı:¦**Memory.** A program that blinks the lamp and opens the serial line took 1958 bytes of program memory and 72 bytes of RAM when this app built it for the STM8S103:»
+
+:::math
+«1958 / 8192 = %24          72 / 1024 = %7¦1958 / 8192 = 24 %          72 / 1024 = 7 %»
+:::
+
+«Yani boş programa yakın bir şey bile belleğin dörtte birini alır. Bir ekran kütüphanesi ve yazı tipi 8 KB'a çoğu kez sığmaz. STM8; termostat, şarj devresi, ışık sürücüsü gibi tek işli ürünlerin çipidir.¦So even an almost empty program takes a quarter of the memory. A display library with its font often does not fit into 8 KB. The STM8 is a chip for products with a single job, such as a thermostat, a charger or a lamp driver.»
+
+«**Akım.** PIC32MX1xx/2xx ailesinin veri sayfası bütün giriş çıkış pinleri için 10 mA verir; 15 mA ise aşılmaması gereken mutlak sınırdır. LED'in üstünde 2,0 V kaldığını kabul edersek (rengine göre değişir):¦**Current.** The data sheet of the PIC32MX1xx/2xx family gives 10 mA for all I/O pins, and 15 mA as the absolute limit that must not be passed. If we assume 2.0 V across the LED (it depends on the colour):»
+
+:::math
+«en küçük direnç = (3,3 − 2,0) V / 10 mA = 130 Ω¦smallest resistor = (3.3 − 2.0) V / 10 mA = 130 Ω»
+«220 Ω ile: 1,3 V / 220 Ω = 5,9 mA¦with 220 Ω: 1.3 V / 220 Ω = 5.9 mA»
+:::
+
+«Uno'dan kalma 220 Ω burada güvenlidir; yalnız ışık biraz daha sönük olur.¦The 220 Ω you know from the Uno are safe here; the lamp is only a little dimmer.»
+:::end
+
+:::deep «Neden C++ yok? Derleyicinin iki yüzü¦Why is there no C++? Two sides of a compiler»
+«Uno, ESP32 ve PIC32 paketleri GCC derleyicisini kullanır; GCC hem C hem C++ bilir. STM8 için GCC'nin resmi bir sürümü yoktur; paket **SDCC** kullanır ve SDCC yalnız C derler. Sınıf, şablon ve aynı adlı birden çok fonksiyon C++'a özgüdür, bu yüzden paket her tür için ayrı ad kullanır.¦The packages for the Uno, the ESP32 and the PIC32 use the compiler GCC, which knows both C and C++. GCC has no official version for the STM8; the package uses **SDCC**, and SDCC compiles C only. Classes, templates and several functions with one name belong to C++, so the package has a name of its own for every type.»
+
+| C++ | «STM8 paketi (C)¦STM8 package (C)» |
+|---|---|
+| `Serial.begin(9600)` | `Serial_begin(9600)` |
+| `Serial.print("a")` | `Serial_print_s("a")` |
+| `Serial.println(n)` | `Serial_println_u(n)` |
+
+«Arduino kütüphanelerinin çoğu C++ sınıfıdır ve burada derlenmez. Paketin kendi klasöründe I2C, SPI ekranı, karakter ekran, servo ve adım motoru için C'ye çevrilmiş kütüphaneler vardır.¦Most Arduino libraries are C++ classes and do not compile here. The package brings its own libraries, rewritten in C, for I2C, small displays, character displays, servos and stepper motors.»
+:::end
+
+:::sources
+- Michael Mayer, *Sduino*, «STM8S103F3 kartı, ST-Link bağlantısı, yazma koruması¦the STM8S103F3 board, connecting the ST-Link, write protection» <https://tenbaht.github.io/sduino/hardware/stm8blue>
+- Michael Mayer, *Sduino*, «ST-Link V2 kopyalarının pin sırası¦pin order of ST-Link V2 copies» <https://tenbaht.github.io/sduino/hardware/flashtool>
+- Microchip, *PIC32MX1XX/2XX Data Sheet*, DS60001168F, «sayfa 1 (çekirdek, gerilim, 10 mA), 4 (5 V'a dayanan pinler), 245 (mutlak sınırlar)¦pages 1 (core, voltage, 10 mA), 4 (5 V tolerant pins), 245 (absolute limits)» <https://www.farnell.com/datasheets/1805301.pdf>
+- *SDCC, Small Device C Compiler*, «desteklenen çipler ve dil¦supported chips and language» <https://sdcc.sourceforge.net/>
+- chipKIT, *chipKIT-core*, «PIC32 kart paketi¦board package for the PIC32» <https://github.com/chipKIT32/chipKIT-core>
+:::

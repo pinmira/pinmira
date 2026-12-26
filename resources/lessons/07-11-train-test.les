@@ -1,0 +1,295 @@
+track: signals
+title: «Veri topla, eğit, sına¦Collect data, train, test»
+goal: «Bir modelin gerçekten öğrenip öğrenmediğini, ayırdığın verilerle dürüstçe ölçebilirsin.¦You can measure honestly, with data you kept aside, whether a model has really learnt something.»
+minutes: 19
+words: «Etiket¦Label» = «Bir örneğin doğru cevabı¦The right answer of an example»; «Sınama verisi¦Test data» = «Öğrenirken hiç gösterilmeyen örnekler¦Examples never shown while learning»; «Ezber¦Overfitting» = «Örnekleri tek tek hatırlayıp kuralı kaçırmak¦Remembering every example but missing the rule»; «Karışıklık matrisi¦Confusion matrix» = «Neyi neyle karıştırdığını gösteren tablo¦A table that shows what is mistaken for what»
+---
+«Bir arkadaşın geçen yılın sınav sorularını cevaplarıyla **ezberledi**. Ona aynı soruları sorarsan 100 alır. Yeni soru sorunca donup kalır. Öğrenip öğrenmediğini anlamak için **görmediği** sorular gerekir. Makineler için de tam böyledir.¦A friend has learnt last year's exam questions **by heart**, answers included. Ask the same questions and you hear 100% right answers. Ask a new one and there is silence. To find out whether somebody has learnt, you need questions they have **not seen**. It is exactly the same for machines.»
+
+## «Gerçek veri: 150 çiçek¦Real data: 150 flowers»
+«1936'da yayımlanan ünlü bir listede 150 süsen çiçeği var: üç tür, her türden 50. Her çiçeğin dört uzunluğu ölçülmüş. Soru: yalnız bu dört sayıdan türü bulabilir miyiz?¦A famous list published in 1936 contains 150 iris flowers: three species, 50 of each. Four lengths were measured on every flower. The question: can we tell the species from these four numbers alone?»
+
+:::svg
+<svg viewBox="0 0 740 176"><rect x="40" y="40" width="460" height="46" rx="5" fill="var(--on)" stroke="var(--accent)" stroke-width="2.5"/><text x="270" y="69" text-anchor="middle" fill="var(--ink)" font-size="18" font-weight="600">105</text><rect x="504" y="40" width="196" height="46" rx="5" fill="var(--side)" stroke="var(--good)" stroke-width="2.5"/><text x="602" y="69" text-anchor="middle" fill="var(--ink)" font-size="18" font-weight="600">45</text><text x="270" y="26" text-anchor="middle" fill="var(--accent)" font-size="15" font-weight="600">«öğrenme çiçekleri¦flowers for learning»</text><text x="602" y="26" text-anchor="middle" fill="var(--good)" font-size="15" font-weight="600">«sınama çiçekleri¦flowers for testing»</text><path d="M270 92L270 124" fill="none" stroke="var(--accent)" stroke-width="2.5"/><path d="M273.5 116.8L270 124L266.5 116.8" fill="none" stroke="var(--accent)" stroke-width="2.5"/><rect x="180" y="126" width="180" height="36" rx="6" fill="var(--side)" stroke="var(--line)" stroke-width="1.5"/><text x="270" y="149" text-anchor="middle" fill="var(--ink)" font-size="14">«model bunları görür¦the model sees these»</text><path d="M602 92V126" fill="none" stroke="var(--good)" stroke-width="2.5" stroke-dasharray="4 5"/><rect x="500" y="126" width="204" height="36" rx="6" fill="var(--side)" stroke="var(--line)" stroke-width="1.5"/><text x="602" y="149" text-anchor="middle" fill="var(--ink)" font-size="13">«mühürlü zarf: en sonda, 1 kez¦sealed: once, at the very end»</text></svg>
+:::
+
+«En kolay model şudur: yeni çiçeğe en çok benzeyen **k komşuyu** bul, onlara sor, çoğunluk ne derse o. Bu modelde “öğrenme”, çiçekleri saklamaktan ibarettir.¦The easiest model is this: find the **k neighbours** most similar to the new flower, ask them, and go with the majority. “Learning” here is nothing but storing the flowers.»
+
+«Gerçek hayattaki gibi olsun diye 105 öğrenme çiçeğinin **10'unu bilerek yanlış etiketledik**. Bakalım ne oluyor:¦To make it like real life, we **labelled 10 of the 105 learning flowers wrongly on purpose**. Let us see what happens:»
+
+:::run
+const byte TRAIN[][4] PROGMEM = {      // «milimetre: çanak boy, en; taç boy, en¦millimetres: sepal length, width; petal length, width»
+  {51,35,14,2}, {49,30,14,2}, {46,31,15,2}, {50,36,14,2}, {46,34,14,3}, {50,34,15,2}, {49,31,15,1}, {48,34,16,2},
+  {58,40,12,2}, {57,44,15,4}, {54,39,13,4}, {51,35,14,3}, {51,38,15,3}, {54,34,17,2}, {51,37,15,4}, {46,36,10,2},
+  {51,33,17,5}, {48,34,19,2}, {50,30,16,2}, {52,35,15,2}, {52,34,14,2}, {47,32,16,2}, {48,31,16,2}, {54,34,15,4},
+  {55,42,14,2}, {50,32,12,2}, {49,36,14,1}, {51,34,15,2}, {50,35,13,3}, {44,32,13,2}, {50,35,16,6}, {51,38,19,4},
+  {46,32,14,2}, {53,37,15,2}, {50,33,14,2}, {70,32,47,14}, {64,32,45,15}, {69,31,49,15}, {65,28,46,15}, {57,28,45,13},
+  {63,33,47,16}, {66,29,46,13}, {59,30,42,15}, {61,29,47,14}, {56,29,36,13}, {56,30,45,15}, {58,27,41,10}, {56,25,39,11},
+  {59,32,48,18}, {61,28,47,12}, {64,29,43,13}, {66,30,44,14}, {68,28,48,14}, {60,29,45,15}, {57,26,35,10}, {55,24,38,11},
+  {58,27,39,12}, {54,30,45,15}, {67,31,47,15}, {63,23,44,13}, {56,30,41,13}, {55,25,40,13}, {55,26,44,12}, {61,30,46,14},
+  {58,26,40,12}, {50,23,33,10}, {56,27,42,13}, {57,30,42,12}, {57,29,42,13}, {62,29,43,13}, {63,33,60,25}, {58,27,51,19},
+  {71,30,59,21}, {63,29,56,18}, {65,30,58,22}, {76,30,66,21}, {67,25,58,18}, {68,30,55,21}, {57,25,50,20}, {58,28,51,24},
+  {64,32,53,23}, {65,30,55,18}, {77,38,67,22}, {77,26,69,23}, {60,22,50,15}, {69,32,57,23}, {56,28,49,20}, {77,28,67,20},
+  {67,33,57,21}, {72,32,60,18}, {61,30,49,18}, {72,30,58,16}, {79,38,64,20}, {64,28,56,22}, {77,30,61,23}, {63,34,56,24},
+  {60,30,48,18}, {69,31,54,21}, {67,31,56,24}, {69,31,51,23}, {58,27,51,19}, {68,32,59,23}, {67,30,52,23}, {63,25,50,19},
+  {59,30,51,18},
+};
+const char LABEL[] PROGMEM = "001001000000000000000000000002000001111111111121111121111111111121111122222222112222222222222222222220212";
+const byte TEST[][4] PROGMEM = {
+  {47,32,13,2}, {54,39,17,4}, {44,29,14,2}, {54,37,15,2}, {48,30,14,1}, {43,30,11,1}, {57,38,17,3}, {50,34,16,4},
+  {52,41,15,1}, {49,31,15,2}, {55,35,13,2}, {44,30,13,2}, {45,23,13,3}, {48,30,14,3}, {51,38,16,2}, {55,23,40,13},
+  {49,24,33,10}, {52,27,39,14}, {50,20,35,10}, {60,22,40,10}, {67,31,44,14}, {62,22,45,15}, {61,28,40,13}, {63,25,49,15},
+  {67,30,50,17}, {55,24,37,10}, {60,27,51,16}, {60,34,45,16}, {51,25,30,11}, {57,28,41,13}, {49,25,45,17}, {73,29,63,18},
+  {72,36,61,25}, {65,32,51,20}, {64,27,53,19}, {63,27,49,18}, {62,28,48,18}, {64,28,56,21}, {74,28,61,19}, {63,28,51,15},
+  {61,26,56,14}, {64,31,55,18}, {67,33,57,25}, {65,30,52,20}, {62,34,54,23},
+};
+const char ANSWER[] PROGMEM = "000000000000000111111111111111222222222222222";
+const int MANY = 105, TESTS = 45;
+byte near_[61], who[61];                                  // «en yakın komşular¦the nearest neighbours»
+
+void neighbours(const byte *flower) {                     // «uzaklığa göre sırala¦sort by distance»
+  int found = 0;
+  unsigned distance[61];
+  for (int i = 0; i < MANY; i++) {
+    unsigned d = 0;
+    for (int j = 0; j < 4; j++) { int e = (int)pgm_read_byte(&flower[j]) - pgm_read_byte(&TRAIN[i][j]); d += e * e; }
+    if (found == 61 && d >= distance[60]) continue;
+    int at = found < 61 ? found++ : 60;
+    while (at > 0 && distance[at - 1] > d) { distance[at] = distance[at - 1]; who[at] = who[at - 1]; at--; }
+    distance[at] = d;
+    who[at] = pgm_read_byte(&LABEL[i]) - '0';
+  }
+}
+
+byte vote(int k) {
+  byte count[3] = {0, 0, 0}, best = 0;
+  for (int i = 0; i < k; i++) count[who[i]]++;
+  for (byte c = 1; c < 3; c++) if (count[c] > count[best]) best = c;
+  return best;
+}
+
+const byte K[] = {1, 3, 9, 31, 61};
+int right[2][5];
+byte table[3][3];
+
+void setup() {
+  Serial.begin(9600);
+  for (int i = 0; i < MANY; i++) {
+    neighbours(TRAIN[i]);
+    for (int j = 0; j < 5; j++) right[0][j] += vote(K[j]) == pgm_read_byte(&LABEL[i]) - '0';
+  }
+  for (int i = 0; i < TESTS; i++) {
+    neighbours(TEST[i]);
+    byte truth = pgm_read_byte(&ANSWER[i]) - '0';
+    for (int j = 0; j < 5; j++) right[1][j] += vote(K[j]) == truth;
+    table[truth][vote(9)]++;
+  }
+  Serial.println("«k    ogrenme   sinama¦k    learning  testing»");
+  for (int j = 0; j < 5; j++) {
+    Serial.print(K[j]);
+    Serial.print("\t");
+    Serial.print(right[0][j]);
+    Serial.print("/105\t");
+    Serial.print(right[1][j]);
+    Serial.println("/45");
+  }
+  Serial.println("«k = 9, satir: gercek, sutun: tahmin¦k = 9, rows: truth, columns: guess»");
+  for (int a = 0; a < 3; a++) {
+    for (int b = 0; b < 3; b++) { Serial.print(table[a][b]); Serial.print("\t"); }
+    Serial.println();
+  }
+}
+
+void loop() {}
+:::
+
+:::svg
+<svg viewBox="0 0 720 262"><path d="M80 210L610 210" fill="none" stroke="var(--dim)" stroke-width="1.5"/><path d="M80 210L80 30" fill="none" stroke="var(--dim)" stroke-width="1.5"/><path d="M80 186L610 186" fill="none" stroke="var(--line)" stroke-width="1" stroke-dasharray="4 4"/><text x="72" y="191" text-anchor="end" fill="var(--dim)" font-size="13">«%40¦40%»</text><path d="M80 138L610 138" fill="none" stroke="var(--line)" stroke-width="1" stroke-dasharray="4 4"/><text x="72" y="143" text-anchor="end" fill="var(--dim)" font-size="13">«%60¦60%»</text><path d="M80 90L610 90" fill="none" stroke="var(--line)" stroke-width="1" stroke-dasharray="4 4"/><text x="72" y="95" text-anchor="end" fill="var(--dim)" font-size="13">«%80¦80%»</text><path d="M80 42L610 42" fill="none" stroke="var(--line)" stroke-width="1" stroke-dasharray="4 4"/><text x="72" y="47" text-anchor="end" fill="var(--dim)" font-size="13">«%100¦100%»</text><path d="M90 42L140 67.1L190 67.1L240 69.4L290 69.4L340 74L390 78.6L440 78.6L490 80.9L540 74L590 197.4" fill="none" stroke="var(--accent)" stroke-width="3"/><circle cx="90" cy="42" r="4.5" fill="var(--accent)"/><circle cx="140" cy="67.1" r="4.5" fill="var(--accent)"/><circle cx="190" cy="67.1" r="4.5" fill="var(--accent)"/><circle cx="240" cy="69.4" r="4.5" fill="var(--accent)"/><circle cx="290" cy="69.4" r="4.5" fill="var(--accent)"/><circle cx="340" cy="74" r="4.5" fill="var(--accent)"/><circle cx="390" cy="78.6" r="4.5" fill="var(--accent)"/><circle cx="440" cy="78.6" r="4.5" fill="var(--accent)"/><circle cx="490" cy="80.9" r="4.5" fill="var(--accent)"/><circle cx="540" cy="74" r="4.5" fill="var(--accent)"/><circle cx="590" cy="197.4" r="4.5" fill="var(--accent)"/><path d="M90 90L140 63.3L190 68.7L240 63.3L290 63.3L340 68.7L390 63.3L440 68.7L490 68.7L540 84.7L590 202" fill="none" stroke="var(--good)" stroke-width="3"/><circle cx="90" cy="90" r="4.5" fill="var(--good)"/><circle cx="140" cy="63.3" r="4.5" fill="var(--good)"/><circle cx="190" cy="68.7" r="4.5" fill="var(--good)"/><circle cx="240" cy="63.3" r="4.5" fill="var(--good)"/><circle cx="290" cy="63.3" r="4.5" fill="var(--good)"/><circle cx="340" cy="68.7" r="4.5" fill="var(--good)"/><circle cx="390" cy="63.3" r="4.5" fill="var(--good)"/><circle cx="440" cy="68.7" r="4.5" fill="var(--good)"/><circle cx="490" cy="68.7" r="4.5" fill="var(--good)"/><circle cx="540" cy="84.7" r="4.5" fill="var(--good)"/><circle cx="590" cy="202" r="4.5" fill="var(--good)"/><text x="90" y="228" text-anchor="middle" fill="var(--dim)" font-size="13">1</text><text x="140" y="228" text-anchor="middle" fill="var(--dim)" font-size="13">3</text><text x="190" y="228" text-anchor="middle" fill="var(--dim)" font-size="13">5</text><text x="240" y="228" text-anchor="middle" fill="var(--dim)" font-size="13">7</text><text x="290" y="228" text-anchor="middle" fill="var(--dim)" font-size="13">9</text><text x="340" y="228" text-anchor="middle" fill="var(--dim)" font-size="13">13</text><text x="390" y="228" text-anchor="middle" fill="var(--dim)" font-size="13">21</text><text x="440" y="228" text-anchor="middle" fill="var(--dim)" font-size="13">31</text><text x="490" y="228" text-anchor="middle" fill="var(--dim)" font-size="13">45</text><text x="540" y="228" text-anchor="middle" fill="var(--dim)" font-size="13">61</text><text x="590" y="228" text-anchor="middle" fill="var(--dim)" font-size="13">81</text><text x="350" y="250" text-anchor="middle" fill="var(--dim)" font-size="13">«k: kaç komşuya soruluyor¦k: how many neighbours are asked»</text><text x="622" y="100" fill="var(--accent)" font-size="14" font-weight="600">«öğrenme¦learning»</text><text x="622" y="124" fill="var(--good)" font-size="14" font-weight="600">«sınama¦testing»</text><text x="108" y="24" fill="var(--bad)" font-size="13">«ezber: 1 komşu¦learnt by heart: 1 neighbour»</text><text x="560" y="160" text-anchor="end" fill="var(--bad)" font-size="13">«fazla kaba¦too coarse»</text></svg>
+:::
+
+- «**k = 1:** Öğrenme çiçeklerinde 105'te 105! Çünkü her çiçeğin en yakını kendisidir; yanlış etiketleri de ezberler. Sınamada 36'ya düşer.¦**k = 1:** 105 of 105 on the learning flowers! Every flower is its own nearest neighbour, wrong labels included. In the test it falls to 36.»
+- «**k = 9:** Dokuz komşunun oyu yanlış etiketleri bastırır. Öğrenmede “yalnız” 93, sınamada 41: daha iyi.¦**k = 9:** the votes of nine neighbours drown out the wrong labels. “Only” 93 while learning, but 41 in the test: better.»
+- «**k = 61:** Her türden 35 çiçek varken 61 komşu sormak, öteki türleri de oylamaya katar.¦**k = 61:** with 35 flowers of each species, asking 61 neighbours lets the other species vote as well.»
+
+:::task
+«Programda sınama sonucunu en iyi yapan k'yi seçersen artık sınama verisi “görülmüş” olur. Neden? (İpucu: 45 çiçeğe bakarak bir karar verdin.)¦If you pick the k with the best test result, the test data have been “seen”. Why? (Hint: you made a decision by looking at the 45 flowers.)»
+:::
+
+## «Neyi neyle karıştırıyor?¦What does it mix up?»
+:::svg
+<svg viewBox="0 0 720 222"><text x="300" y="22" text-anchor="middle" fill="var(--dim)" font-size="14">«modelin dediği¦what the model says»</text><text x="70" y="134" text-anchor="middle" fill="var(--dim)" font-size="14">«gerçekte¦in truth»</text><text x="250" y="46" text-anchor="middle" fill="var(--ink)" font-size="14" font-weight="600">setosa</text><text x="360" y="46" text-anchor="middle" fill="var(--ink)" font-size="14" font-weight="600">versicolor</text><text x="470" y="46" text-anchor="middle" fill="var(--ink)" font-size="14" font-weight="600">virginica</text><text x="188" y="86" text-anchor="end" fill="var(--ink)" font-size="14" font-weight="600">setosa</text><rect x="200" y="56" width="102" height="46" rx="5" fill="var(--on)" stroke="var(--good)" stroke-width="2"/><text x="251" y="86" text-anchor="middle" fill="var(--ink)" font-size="18" font-weight="600">15</text><rect x="310" y="56" width="102" height="46" rx="5" fill="var(--side)" stroke="var(--line)" stroke-width="2"/><text x="361" y="86" text-anchor="middle" fill="var(--dim)" font-size="18" font-weight="600">0</text><rect x="420" y="56" width="102" height="46" rx="5" fill="var(--side)" stroke="var(--line)" stroke-width="2"/><text x="471" y="86" text-anchor="middle" fill="var(--dim)" font-size="18" font-weight="600">0</text><text x="188" y="138" text-anchor="end" fill="var(--ink)" font-size="14" font-weight="600">versicolor</text><rect x="200" y="108" width="102" height="46" rx="5" fill="var(--side)" stroke="var(--line)" stroke-width="2"/><text x="251" y="138" text-anchor="middle" fill="var(--dim)" font-size="18" font-weight="600">0</text><rect x="310" y="108" width="102" height="46" rx="5" fill="var(--on)" stroke="var(--good)" stroke-width="2"/><text x="361" y="138" text-anchor="middle" fill="var(--ink)" font-size="18" font-weight="600">14</text><rect x="420" y="108" width="102" height="46" rx="5" fill="var(--side)" stroke="var(--bad)" stroke-width="2"/><text x="471" y="138" text-anchor="middle" fill="var(--ink)" font-size="18" font-weight="600">1</text><text x="188" y="190" text-anchor="end" fill="var(--ink)" font-size="14" font-weight="600">virginica</text><rect x="200" y="160" width="102" height="46" rx="5" fill="var(--side)" stroke="var(--line)" stroke-width="2"/><text x="251" y="190" text-anchor="middle" fill="var(--dim)" font-size="18" font-weight="600">0</text><rect x="310" y="160" width="102" height="46" rx="5" fill="var(--side)" stroke="var(--bad)" stroke-width="2"/><text x="361" y="190" text-anchor="middle" fill="var(--ink)" font-size="18" font-weight="600">3</text><rect x="420" y="160" width="102" height="46" rx="5" fill="var(--on)" stroke="var(--good)" stroke-width="2"/><text x="471" y="190" text-anchor="middle" fill="var(--ink)" font-size="18" font-weight="600">12</text><text x="548" y="86" fill="var(--good)" font-size="14">«köşegen: doğru¦diagonal: right»</text><text x="548" y="112" fill="var(--bad)" font-size="14">«dışı: yanlış¦elsewhere: wrong»</text><text x="548" y="160" fill="var(--ink)" font-size="16" font-weight="600">«41 / 45 = %91¦41 / 45 = 91%»</text></svg>
+:::
+
+«Tek bir yüzde her şeyi anlatmaz. Tablo gösteriyor: setosa hiç karışmıyor, hataların hepsi öteki iki tür arasında. Daha çok veri [toplayacaksan](lesson:07-14-collect-data), işte oradan topla.¦A single percentage does not tell everything. The table shows: setosa is never mixed up, all mistakes lie between the other two species. If you [collect more data](lesson:07-14-collect-data), collect it there.»
+
+## «Sık yapılan hatalar¦Common mistakes»
+| «Belirti¦What you see» | «Neden¦Cause» | «Çare¦Cure» |
+|---|
+| «Sınama harika, sahada kötü¦Great in the test, poor in the field» | «Sınama çiçekleri öğrenmeye karıştı ya da aynı kaydın parçası¦Test examples slipped into the learning, or came from the same recording» | «Önce ayır, sonra her şeyi yap; kişiye ya da güne göre böl¦Split first, do everything else later; split by person or by day» |
+| «Bir tür hiç bulunmuyor¦One class is never found» | «O türden çok az örnek var; dosya türe göre sıralı ve sona kaldı¦Very few examples of it; or the file was sorted and it ended up last» | «Karıştır, her türden aynı oranda ayır¦Shuffle, and take the same share of every class» |
+| «Her denemede başka sonuç¦A different result every time» | «Sınama kümesi küçük; şans oynuyor¦The test set is small; luck plays along» | «Tek sayı verme, aralık ver (aşağıda)¦Give a range, not a single number (see below)» |
+
+## «Kısaca¦In short»
+- «Öğrendiğini anlamak için **görmediği** soruları sor.¦To find out whether it has learnt, ask questions it has **not seen**.»
+- «Öğrenmede kusursuz, sınamada kötü: ezberledi.¦Perfect while learning, poor in the test: learnt by heart.»
+- «Tablo, yüzdeden çok şey anlatır: neyi neyle karıştırıyor?¦A table tells more than a percentage: what is mistaken for what?»
+- «Sınama verisine yalnız bir kez, en sonda bak.¦Look at the test data only once, at the very end.»
+
+:::quiz «Modelin öğrenme verisinde %100, sınamada %60 doğru. Ne oldu?¦Your model gets 100% on the learning data and 60% in the test. What happened?»
+- [x] «Ezberledi.¦It learnt by heart.» => «Evet. Daha çok ve çeşitli örnek ya da daha basit bir model gerekir.¦Yes. It needs more and more varied examples, or a simpler model.»
+- [ ] «Sınama verisi bozuk.¦The test data are broken.» => «Olabilir ama önce aradaki uçuruma bak; ezberin tipik izi budur.¦Possible, but look at the gap first; it is the typical trace of overfitting.»
+- [ ] «Daha uzun eğitmek gerekir.¦It needs longer training.» => «Öğrenme verisinde zaten kusursuz; uzatmak ezberi derinleştirir.¦It is already perfect on the learning data; more training only deepens the rote learning.»
+:::
+
+:::quiz «1000 parçadan 10'u bozuk. Model hepsine “sağlam” diyor. Başarısı kaç?¦10 of 1000 parts are faulty. The model calls all of them “good”. How successful is it?»
+- [ ] «%99, harika!¦99%, excellent!» => «Yüzde doğru ama model tek bir bozuk parça bile bulmadı.¦The percentage is right, but it did not find a single faulty part.»
+- [x] «%99 doğru ama işe yaramaz.¦99% right but useless.» => «Evet. Nadir şeyi arıyorsan “bozukların kaçını buldu?” diye sormalısın.¦Yes. When you look for something rare, ask “how many of the faulty ones did it find?”»
+:::
+
+:::quiz «Bir el hareketini 5 arkadaşından topladın. Sınamayı nasıl ayırırsın?¦You collected a hand gesture from 5 friends. How do you split off the test?»
+- [ ] «Bütün kayıtları karıştırıp rastgele ayırırım.¦I shuffle all recordings and split at random.» => «Aynı kişinin kayıtları iki tarafa da düşer; model kişiyi tanır, hareketi değil.¦Recordings of the same person end up on both sides; the model learns the person, not the gesture.»
+- [x] «Bir arkadaşın bütün kayıtlarını sınamaya bırakırım.¦I keep all recordings of one friend for the test.» => «Doğru. Asıl soru “yeni bir kişide çalışır mı?” ise sınama da öyle olmalı.¦Right. If the real question is “does it work for a new person?”, the test must ask the same.»
+:::
+
+:::deep «Karışıklık matrisinden ölçülere¦From the confusion matrix to figures»
+«Bir sınıf için: TP bulunan doğrular, FN kaçırılanlar, FP boş alarmlar. Virginica satırı ve sütunundan:¦For one class: TP are the ones found, FN the ones missed, FP the false alarms. From the row and column of virginica:»
+
+:::math
+«duyarlılık¦recall» = TP / (TP + FN) = 12 / 15 = «0,80¦0.80»
+«kesinlik¦precision» = TP / (TP + FP) = 12 / 13 = «0,92¦0.92»
+F1 = 2·P·R / (P + R) = «0,86¦0.86»          «doğruluk¦accuracy» = 41 / 45 = «0,91¦0.91»
+:::
+
+- «İkisi takastır: eşiği gevşetirsen kaçırma azalır, boş alarm artar. Doğru nokta hesapla değil, **bedelle** bulunur: yangın alarmında kaçırmak pahalıdır, posta süzgecinde boş alarm.¦The two trade off: a looser threshold misses less but gives more false alarms. The right point is found by **cost**, not by calculation: for a fire alarm a miss is expensive, for a mail filter a false alarm.»
+- «**Nadir olaylar:** günde 86 400 kez karar veren bir model, %0,1 boş alarmla günde 86 kez yanlış öter. Saniyelik karar yerine art arda birkaç kararın oylaması bu yüzden gerekir.¦**Rare events:** a model that decides 86,400 times a day with 0.1% false alarms goes off wrongly 86 times a day. That is why several decisions in a row should vote.»
+
+«**45 örnek ne kadar söyler?** Doğruluk da bir ölçümdür, belirsizliği vardır:¦**How much do 45 examples tell?** Accuracy is a measurement too and has an uncertainty:»
+
+:::math
+u = √(p·(1 − p) / n) = √(«0,911¦0.911» · «0,089¦0.089» / 45) = «0,042¦0.042»     →     «%91¦91 %» ± «%8¦8 %»  (k = 2)
+:::
+
+«Yani çizimde k = 3 … 45 arasındaki 40 ve 41 birbirinden **ayırt edilemez**. %1'lik bir farkı görmek için binlerce sınama örneği gerekir.¦So the 40 and 41 between k = 3 and k = 45 in the drawing **cannot be told apart**. Seeing a difference of 1% takes thousands of test examples.»
+:::end
+
+:::deep «Başka bir bölme, başka bir karne: şansın payı¦Another split, another report: the part of luck»
+«105 + 45 bölmesi rastgeleydi. Başka çiçekler sınamaya düşseydi ne olurdu? Bilgisayarda aynı deneyi 400 kez, her seferinde yeni bir bölme ve yeni 10 yanlış etiketle yaptık:¦The split into 105 + 45 was random. What if other flowers had ended up in the test? On a computer we repeated the experiment 400 times, each time with a new split and 10 new wrong labels:»
+
+:::svg
+<svg viewBox="0 0 740 222"><path d="M70 170L660 170" fill="none" stroke="var(--dim)" stroke-width="1.5"/><rect x="90" y="169.1" width="14" height="0.9" fill="var(--bad)"/><text x="105" y="188" text-anchor="middle" fill="var(--dim)" font-size="13">31</text><rect x="128" y="167.2" width="14" height="2.8" fill="var(--bad)"/><text x="143" y="188" text-anchor="middle" fill="var(--dim)" font-size="13">32</text><rect x="166" y="169.1" width="14" height="0.9" fill="var(--bad)"/><text x="181" y="188" text-anchor="middle" fill="var(--dim)" font-size="13">33</text><rect x="204" y="162.4" width="14" height="7.6" fill="var(--bad)"/><text x="219" y="188" text-anchor="middle" fill="var(--dim)" font-size="13">34</text><rect x="242" y="154.8" width="14" height="15.2" fill="var(--bad)"/><text x="257" y="188" text-anchor="middle" fill="var(--dim)" font-size="13">35</text><rect x="280" y="147.2" width="14" height="22.8" fill="var(--bad)"/><text x="295" y="188" text-anchor="middle" fill="var(--dim)" font-size="13">36</text><rect x="318" y="121.6" width="14" height="48.4" fill="var(--bad)"/><text x="333" y="188" text-anchor="middle" fill="var(--dim)" font-size="13">37</text><rect x="356" y="113.0" width="14" height="57.0" fill="var(--bad)"/><rect x="372" y="169.1" width="14" height="0.9" fill="var(--good)"/><text x="371" y="188" text-anchor="middle" fill="var(--dim)" font-size="13">38</text><rect x="394" y="100.7" width="14" height="69.3" fill="var(--bad)"/><rect x="410" y="168.1" width="14" height="1.9" fill="var(--good)"/><text x="409" y="188" text-anchor="middle" fill="var(--dim)" font-size="13">39</text><rect x="432" y="118.7" width="14" height="51.3" fill="var(--bad)"/><rect x="448" y="162.4" width="14" height="7.6" fill="var(--good)"/><text x="447" y="188" text-anchor="middle" fill="var(--dim)" font-size="13">40</text><rect x="470" y="115.8" width="14" height="54.1" fill="var(--bad)"/><rect x="486" y="153.8" width="14" height="16.1" fill="var(--good)"/><text x="485" y="188" text-anchor="middle" fill="var(--dim)" font-size="13">41</text><rect x="508" y="141.5" width="14" height="28.5" fill="var(--bad)"/><rect x="524" y="120.6" width="14" height="49.4" fill="var(--good)"/><text x="523" y="188" text-anchor="middle" fill="var(--dim)" font-size="13">42</text><rect x="546" y="153.8" width="14" height="16.1" fill="var(--bad)"/><rect x="562" y="49.4" width="14" height="120.6" fill="var(--good)"/><text x="561" y="188" text-anchor="middle" fill="var(--dim)" font-size="13">43</text><rect x="584" y="165.2" width="14" height="4.8" fill="var(--bad)"/><rect x="600" y="38.9" width="14" height="131.1" fill="var(--good)"/><text x="599" y="188" text-anchor="middle" fill="var(--dim)" font-size="13">44</text><rect x="638" y="117.8" width="14" height="52.2" fill="var(--good)"/><text x="637" y="188" text-anchor="middle" fill="var(--dim)" font-size="13">45</text><text x="205" y="60" text-anchor="middle" fill="var(--bad)" font-size="15" font-weight="600">«1 komşu: 31 ile 44 arası¦1 neighbour: from 31 to 44»</text><text x="372" y="30" text-anchor="middle" fill="var(--good)" font-size="15" font-weight="600">«9 komşu: 38 ile 45 arası¦9 neighbours: from 38 to 45»</text><text x="370" y="212" text-anchor="middle" fill="var(--dim)" font-size="13">«45 sınama çiçeğinden doğru bilinenler; 400 ayrı bölme¦right answers among 45 test flowers; 400 different splits»</text></svg>
+:::
+
+- «Ortalamalar: 1 komşu 38,9, 9 komşu 43,3. Yukarıdaki 36 ve 41, ikisi de biraz şanssız bir bölmeydi; ama **sıralama** doğruydu.¦The means: 38.9 for 1 neighbour, 43.3 for 9. The 36 and 41 from above were a slightly unlucky split for both; but the **order** was right.»
+- «Kötü yöntem bir bölmede 44, iyi yöntem başka bir bölmede 38 alabiliyor. Tek bir sınamayla iki modeli yarıştırmak bu yüzden yanıltır.¦In some split the bad method gets 44 and in some other the good one 38. That is why a race between two models on a single test misleads.»
+
+«Şansın büyüklüğünü kartta da görürsün. Gerçekten %90 doğru bilen bir modeli 45 soruyla 15 kez sına:¦You can see the size of luck on the board too. Test a model that is truly right 90% of the time 15 times with 45 questions:»
+
+:::run
+void setup() {
+  Serial.begin(9600);
+  int lowest = 45, highest = 0;
+  for (int test = 1; test <= 15; test++) {
+    int right = 0;
+    for (int question = 0; question < 45; question++) right += random(100) < 90;   // «gerçek başarı: %90¦true success: 90%»
+    lowest = min(lowest, right);
+    highest = max(highest, right);
+    Serial.print(right);
+    Serial.print("/45  ");
+    for (int i = 30; i < right; i++) Serial.print('#');
+    Serial.println();
+  }
+  Serial.print("«ayni model¦the same model»: ");
+  Serial.print(100L * lowest / 45);
+  Serial.print(" - ");
+  Serial.print(100L * highest / 45);
+  Serial.println(" %");
+}
+
+void loop() {}
+:::
+
+«**Hiç hata yoksa?** 45'te 45, “hatasız” demek değildir. Gerçek hata oranı h ise 45 kez üst üste doğru bilme olasılığı (1 − h)⁴⁵'tir; bunun %5'in altına düştüğü yer üst sınırdır:¦**And no mistake at all?** 45 out of 45 does not mean “free of errors”. If the true error rate is h, the chance of 45 right answers in a row is (1 − h)⁴⁵; the upper limit is where this falls below 5%:»
+
+:::math
+(1 − h)^45 = «0,05¦0.05»     →     h = «%6,4¦6.4 %»          «kestirme¦shortcut»: h ≈ 3 / n = «%6,7¦6.7 %»
+«hatanın %1'in altında olduğunu göstermek için¦to show that errors are below 1%»:   n ≈ 3 / «0,01¦0.01» = 300 «hatasız örnek¦examples without a mistake»
+:::
+
+«**İki modeli aynı sınamada karşılaştırırken** ikisinin de doğru ya da yanlış bildiklerini bir kenara koy; bilgi yalnız **ayrıldıkları** örneklerdedir (McNemar sınaması). A'nın bilip B'nin bilemediği 6, tersi 2 ise bu 8 yazı tura atışında en az 6 kez aynı yüz gelmesi kadar olağandır: olasılığı 0,29. Fark kanıtlanmış sayılmaz; 12'ye 3 olsaydı (0,035) sayılırdı.¦**When you compare two models on the same test**, put aside what both know or both miss; the information is only in the examples where they **differ** (McNemar's test). If A knows 6 that B misses and B knows 2 that A misses, that is as ordinary as getting the same side at least 6 times in 8 tosses of a coin: probability 0.29. The difference is not proven; with 12 against 3 (0.035) it would be.»
+:::end
+
+:::deep «Nadir olay: aynı model, bambaşka kesinlik¦A rare event: same model, very different precision»
+«Bir titreşim modeli arızaların %90'ını yakalıyor, sağlam makinelerin %10'unda boş yere ötüyor. Sınamada arızalı ve sağlam **yarı yarıyaydı** ve kesinlik 0,90 çıktı. Fabrikada ise 100 ölçümden yalnız biri arızalı:¦A vibration model catches 90% of the faults and goes off for nothing on 10% of the healthy machines. In the test there were **as many** faulty as healthy ones, and the precision was 0.90. In the factory only one measurement in 100 is faulty:»
+
+:::math
+«kesinlik¦precision» = «0,9¦0.9»·π / («0,9¦0.9»·π + «0,1¦0.1»·(1 − π))          «π: arızanın payı¦π: share of faults»
+:::
+
+| «Arızanın payı¦Share of faults» | «%50¦50 %» | «%10¦10 %» | «%1¦1 %» | «%0,1¦0.1 %» |
+|---|
+| «Kesinlik, boş alarm %10¦Precision, 10% false alarms» | «0,90¦0.90» | «0,50¦0.50» | «0,08¦0.08» | «0,009¦0.009» |
+| «Kesinlik, boş alarm %1¦Precision, 1% false alarms» | «0,99¦0.99» | «0,91¦0.91» | «0,48¦0.48» | «0,08¦0.08» |
+
+«100 ölçümde 1 gerçek arıza ve 10 boş alarm: her 11 alarmdan 10'u boştur ve kısa sürede kimse alarma bakmaz. Model değişmedi, **dünya** değişti. Bu yüzden:¦In 100 measurements there is 1 real fault and 10 false alarms: 10 of 11 alarms are empty, and soon nobody looks at them. The model did not change, the **world** did. Therefore:»
+
+- «Sınamada gerçek oranı kullan ya da duyarlılık ile boş alarm oranını ayrı ayrı bildir; ikisi paydan etkilenmez.¦Use the real proportion in the test, or report recall and false alarm rate separately; neither depends on the share.»
+- «Nadir olayda önce kaçırmaları değil, **boş alarmı** azalt: tablodaki ikinci satır birinciden dokuz kata kadar iyidir.¦For a rare event first reduce the **false alarms**, not the misses: the second row of the table is up to nine times better than the first.»
+- «Doğruluk yüzdesini tek başına verme: hep “sağlam” diyen bir program burada %99 alır.¦Do not quote accuracy on its own: a program that always says “healthy” scores 99% here.»
+
+«Eşiği kaydırarak ve art arda kararları oylatarak boş alarmı nasıl azaltacağını [modeli işe koymak](lesson:07-18-deploy-model) dersinde göreceksin.¦How to reduce false alarms by moving the threshold and letting several decisions vote is the topic of [putting the model to work](lesson:07-18-deploy-model).»
+:::end
+
+:::deep «Ayarı neyle seçmeli? Doğrulama ve çapraz doğrulama¦How to choose a setting? Validation and cross-validation»
+«Kural: ağırlıklar **öğrenme**, ayarlar (k, ağın boyu, durma anı) **doğrulama**, rapor edilecek tek sayı **sınama** verisinden çıkar. Doğrulama verisi öğrenme bölümünden ayrılır. Veri azsa bölümü beşe böl, sırayla birini doğrulamaya bırak (5 katlı çapraz doğrulama). 105 çiçekte sonuç:¦The rule: weights come from the **learning** data, settings (k, size of the network, when to stop) from **validation** data, and the one number you report from the **test** data. Validation data are split off the learning part. With few data, cut it into five and leave out one fifth in turn (5-fold cross-validation). The result for the 105 flowers:»
+
+| k | 1 | 3 | 5 | 7 | 9 | 21 | 45 |
+|---|
+| «Ortalama doğruluk¦Mean accuracy» | «0,838¦0.838» | «0,886¦0.886» | «0,867¦0.867» | «0,886¦0.886» | «0,867¦0.867» | «0,848¦0.848» | «0,838¦0.838» |
+| «Katlar arası saçılma¦Scatter between folds» | «0,07¦0.07» | «0,07¦0.07» | «0,09¦0.09» | «0,08¦0.08» | «0,09¦0.09» | «0,10¦0.10» | «0,10¦0.10» |
+
+«Doğrulama çiçeklerinin etiketleri de kısmen yanlış olduğundan sayılar sınamadan düşüktür. k = 3 ile 9 arası ölçüm hatası içinde aynıdır; böyle durumda **en düz** bölgenin ortasını seçmek sağlamdır.¦Some of the validation labels are wrong too, so the numbers are lower than in the test. k = 3 to 9 are the same within the error; in such a case the middle of the **flattest** region is a sound choice.»
+
+«**Sızıntı**, sınama bilgisinin gizlice öğrenmeye karışmasıdır ve başarıyı olduğundan yüksek gösterir. Sık görülenleri:¦**Leakage** is test information slipping into the learning, and it makes success look higher than it is. Common cases:»
+
+- «Ortalama ve sapmayı **bütün** veriden hesaplamak. Yalnız öğrenme bölümünden hesapla ve karta aynı sayıları koy.¦Working out mean and deviation from **all** data. Use the learning part only, and put the same numbers onto the board.»
+- «Tek bir kaydı üst üste binen pencerelere bölüp pencereleri rastgele dağıtmak: komşu pencereler neredeyse aynıdır.¦Cutting one recording into overlapping windows and spreading the windows at random: neighbours are almost identical.»
+- «Zaman serisinde geleceği öğrenmeye, geçmişi sınamaya koymak. Zamana göre böl.¦In a time series, using the future for learning and the past for testing. Split by time.»
+- «Her sınıfı ayrı günde kaydetmek: model ışığı ya da pil gerilimini öğrenir.¦Recording each class on a different day: the model learns the light or the battery voltage.»
+:::end
+
+:::deep «Sapma, saçılma ve bir ağın karnesi¦Bias, variance and the report of a network»
+«Beklenen hata üç parçaya ayrılır: modelin fazla basit oluşundan gelen **sapma**, eldeki örneklere aşırı bağlılıktan gelen **saçılma** ve hiçbir modelin azaltamayacağı gürültü. k = 1'de saçılma büyük, k = 61'de sapma büyüktür.¦The expected error has three parts: the **bias** of a model that is too simple, the **variance** of one that clings to its examples, and noise that no model can remove. With k = 1 the variance is large, with k = 61 the bias.»
+
+«Aynı 105 çiçekle (bu kez **doğru** etiketlerle) 4–8–3 boyunda bir sinir ağı da eğittik. Yöntem: girdiler öğrenme verisinin ortalaması ve sapmasıyla ölçeklendi; bütün örneklerle 3000 adım, η = 0,1, ağırlık cezası 0,001; ayarlar 75 + 30 bölmesiyle seçildi, başlangıç ve bölme tohumu 1. Sonuç:¦With the same 105 flowers (this time with the **right** labels) we also trained a neural network of size 4–8–3. Method: inputs scaled by mean and deviation of the learning data; 3000 steps with all examples, η = 0.1, weight penalty 0.001; settings chosen with a split of 75 + 30; seed 1 for start and split. The result:»
+
+| | «Öğrenme¦Learning» | «Sınama¦Test» |
+|---|
+| «Sinir ağı, 67 ağırlık¦Neural network, 67 weights» | 105/105 | 40/45 |
+| «9 komşu, yanlış etiketli¦9 neighbours, wrong labels» | 93/105 | 41/45 |
+
+«Kusursuz öğrenme, yine de %11 hata: ağ da bir ölçüde ezberlemiştir ve komşu yönteminden iyi **değildir**. Bunu ancak ayrılmış veri söyler. [Sonraki derste](lesson:07-12-quantize) bu ağı karta sığdıracağız.¦Perfect learning and still 11% errors: the network has partly learnt by heart too, and it is **not** better than the neighbours. Only data kept aside can tell you this. In the [next lesson](lesson:07-12-quantize) we fit this network onto the board.»
+
+- «**Sahaya çıkınca bitmez:** algılayıcı yaşlanır, ortam değişir. Kararsız kaldığı örnekleri (en büyük iki olasılık yakınsa) kaydet; yeni eğitim verin onlardır.¦**It does not end in the field:** sensors age, surroundings change. Record the cases where the model was unsure (the two largest probabilities are close); they are your next training data.»
+- «**“Bilmiyorum” sınıfı** ekle. Sigmoid ve softmax her girdiye bir sınıf seçer, hiç görmediğine bile.¦Add an **“I do not know” class**. Sigmoid and softmax choose a class for every input, even for one unlike anything they have seen.»
+:::end
+
+:::deep «Alıştırmalar ve yanıtları¦Exercises and answers»
+«**Orta.** Karışıklık matrisinden versicolor için duyarlılığı, kesinliği ve F1'i bul. Üç türün F1'lerinin ortalaması kaçtır?¦**Middle.** Find recall, precision and F1 for versicolor from the confusion matrix. What is the mean F1 of the three species?»
+
+:::math
+«duyarlılık¦recall» = 14 / 15 = «0,93¦0.93»          «kesinlik¦precision» = 14 / (14 + 3) = «0,82¦0.82»          F1 = «0,88¦0.88»
+«ortalama¦mean» F1 = («1,00¦1.00» + «0,88¦0.88» + «0,86¦0.86») / 3 = «0,91¦0.91»
+:::
+
+«**Yanıt.** Versicolor'da kaçırma az, boş alarm çoktur; virginica'da tersi. İkisi aynı hatanın iki yüzüdür: üç virginica'ya versicolor denmiştir. Ortalama F1 her türe eşit ağırlık verir; türlerin sayısı çok farklıysa doğruluktan daha dürüsttür.¦**Answer.** Versicolor has few misses and many false alarms; for virginica it is the other way round. They are two sides of the same mistake: three virginica were called versicolor. The mean F1 gives every species the same weight; if the classes differ much in size, it is more honest than accuracy.»
+
+«**Zor.** 5 kişinin her birinden 200 pencere topladın; pencereler rastgele bölününce %97, kişiye göre bölününce %78 çıkıyor. Hangisini bildirirsin? Bir sonraki emeğini nereye harcarsın?¦**Hard.** You collected 200 windows from each of 5 people; a random split of the windows gives 97%, a split by person 78%. Which do you report? Where do you spend your next effort?»
+
+«**Yanıt.** Ürün yeni insanlarda çalışacaksa %78'i. Aradaki 19 puan, modelin **kişiyi** tanıdığını gösterir. 1000 pencere var ama bu soru için örnek sayın 1000 değil **5**'tir; aynı beş kişiden 1000 pencere daha almak neredeyse hiçbir şey kazandırmaz, on yeni kişi kazandırır. Sonucu kişi kişi yaz (örneğin %60–%92 arası): en kötü kişi, ortalamadan daha çok şey öğretir. Ayrıntısı [örnek toplama dersinde](lesson:07-14-collect-data).¦**Answer.** The 78%, if the product is meant for new people. The 19 points in between show that the model recognises the **person**. You have 1000 windows, but for this question your number of examples is not 1000, it is **5**; another 1000 windows from the same five people gain almost nothing, ten new people do. Report the result per person (say from 60% to 92%): the worst person teaches you more than the mean. More in the lesson on [collecting examples](lesson:07-14-collect-data).»
+:::end
+
+:::sources
+- R. A. Fisher, *Iris*, UCI Machine Learning Repository, CC BY 4.0, «dosya bezdekIris.data¦file bezdekIris.data» <https://archive.ics.uci.edu/dataset/53/iris>
+- I. Goodfellow, Y. Bengio, A. Courville, *Deep Learning*, MIT Press, 2016, «bölüm 5.2–5.4 (ezber, doğrulama, sapma ve saçılma)¦sections 5.2–5.4 (overfitting, validation, bias and variance)» <https://www.deeplearningbook.org/contents/ml.html>
+- JCGM, *Guide to the expression of uncertainty in measurement*, JCGM 100:2008, «bölüm 6.2 (kapsam çarpanı)¦section 6.2 (coverage factor)» <https://www.bipm.org/documents/20126/2071204/JCGM_100_2008_E.pdf>
+:::

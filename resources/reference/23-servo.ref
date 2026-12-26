@@ -1,0 +1,152 @@
+group: «Servo motor¦Servo motor»
+---
+# Servo
+«Bir servo motoru yöneten nesne; her motor için bir tane tanımlanır.¦The object that controls a servo motor; define one for each motor.»
+use: Servo name;
+code:
+#include <Servo.h>
+Servo arm;
+
+void setup() {
+  arm.attach(9);
+}
+
+void loop() {
+  arm.write(20);
+  delay(700);
+  arm.write(160);
+  delay(700);
+}
+:end
+trap: «Motoru kartın 5 V pininden besleme: kalkarken çektiği akım kartı yeniden başlatır. Ayrı besleme kullan ve GND'leri birleştir.¦Do not power the motor from the 5 V pin of the board: its starting current resets the board. Use a separate supply and connect the grounds.»
+trap: «Uno'da kütüphane pin 9 ve 10'un PWM'ini (`analogWrite`) durdurur, servo başka pinde olsa bile.¦On the Uno the library stops the PWM (`analogWrite`) of pins 9 and 10, even when the servo is on another pin.»
+boards: «Uno: en çok 12 motor, Mega: 48. Kütüphanenin 1.3.0 sürümü ESP32'yi de destekler.¦Uno: up to 12 motors, Mega: 48. Version 1.3.0 of the library also supports ESP32.»
+see: Servo.attach Servo.write
+lesson: 08-05-servo-stepper
+# Servo.attach
+«Servo motoru bir pine bağlar ve sinyali başlatır.¦Connects the servo to a pin and starts the signal.»
+use: servo.attach(pin)
+use: servo.attach(pin, min, max)
+param: pin = «sinyal pini; PWM pini olması gerekmez¦signal pin; it need not be a PWM pin»
+param: min = «0 derece için darbe, mikrosaniye; olağan 544¦pulse for 0 degrees in microseconds; default 544»
+param: max = «180 derece için darbe; olağan 2400¦pulse for 180 degrees; default 2400»
+code:
+#include <Servo.h>
+Servo arm;
+
+void setup() {
+  arm.writeMicroseconds(1200);
+  arm.attach(9, 1000, 2000);
+}
+
+void loop() {
+}
+:end
+trap: «Uno'da sınırlar dar bir aralıkta tutulur: `min` en çok 1056, `max` en az 1892 olabilir. `attach(9, 1100, 1900)` yanlış açılar verir; dar aralık gerekiyorsa `writeMicroseconds` kullan.¦On the Uno the limits have a narrow range: `min` may be at most 1056 and `max` at least 1892. `attach(9, 1100, 1900)` gives wrong angles; use `writeMicroseconds` when you need a smaller range.»
+trap: «Bağlanınca motor hemen ortaya (90 derece) gider. Başka yerde başlasın istiyorsan `attach`'ten **önce** `writeMicroseconds` ile yeri yaz.¦When attached, the motor jumps to the middle (90 degrees). To start elsewhere, set the position with `writeMicroseconds` **before** `attach`.»
+trap: «Motor uçlarda vızıldıyorsa sınıra dayanmıştır. `min` ve `max` ile aralığı daralt.¦If the motor hums at the ends, it is pushing against its stop. Narrow the range with `min` and `max`.»
+see: Servo.write Servo.detach
+lesson: 08-05-servo-stepper
+# Servo.write
+«Servo motoru verilen açıya döndürür.¦Turns the servo to an angle.»
+use: servo.write(angle)
+param: angle = «derece, 0-180¦degrees, 0-180»
+code:
+#include <Servo.h>
+Servo arm;
+
+void setup() {
+  arm.attach(9);
+}
+
+void loop() {
+  int angle = map(analogRead(A0), 0, 1023, 0, 180);
+  arm.write(angle);
+  delay(20);
+}
+:end
+trap: «Komut motorun oraya varmasını beklemez. Yol uzunsa ardından `delay` koy.¦The command does not wait until the motor arrives. Add a `delay` for long ways.»
+trap: «Sürekli dönen servolarda açı değil **hız** yazılır: 90 durur, 0 ve 180 iki yöne tam hızdır.¦For continuous servos this is a **speed**, not an angle: 90 stops, 0 and 180 are full speed in the two directions.»
+trap: «544 ve üstü sayılar derece değil mikrosaniye sayılır.¦Numbers from 544 up are taken as microseconds, not degrees.»
+see: Servo.writeMicroseconds Servo.read map
+# Servo.writeMicroseconds
+«Servo sinyalinin darbe süresini doğrudan yazar; açıdan daha incedir.¦Sets the length of the servo pulse directly; finer than an angle.»
+use: servo.writeMicroseconds(us)
+param: us = «mikrosaniye; çoğu motorda 1000-2000, orta 1500¦microseconds; 1000-2000 for most motors, 1500 in the middle»
+code:
+#include <Servo.h>
+Servo arm;
+
+void setup() {
+  arm.attach(9);
+}
+
+void loop() {
+  for (int us = 1200; us <= 1800; us += 5) {
+    arm.writeMicroseconds(us);
+    delay(15);
+  }
+}
+:end
+trap: «`attach` ile verilen sınırların dışına çıkmaz: olağan ayarda 544-2400 arasında kesilir.¦It stays within the limits given to `attach`: 544-2400 by default.»
+see: Servo.write Servo.attach
+# Servo.read
+«Servoya en son yazılan açıyı verir.¦Gives the angle last written to the servo.»
+use: servo.read()
+use: servo.readMicroseconds()
+gives: «Derece, 0-180 (ya da mikrosaniye)¦Degrees, 0-180 (or microseconds)»
+code:
+#include <Servo.h>
+Servo arm;
+
+void setup() {
+  Serial.begin(9600);
+  arm.attach(9);
+  arm.write(45);
+  Serial.println(arm.read());  // 45
+}
+
+void loop() {
+}
+:end
+trap: «Motorun **gerçek** yerini ölçmez; elle çevirsen de aynı sayıyı verir. Gerçek yer için ayrı bir sensör gerekir.¦It does not measure the **real** position; turn the motor by hand and the number stays. You need a separate sensor for that.»
+see: Servo.write
+# Servo.attached
+«Servonun bir pine bağlı olup olmadığını söyler.¦Tells whether the servo is attached to a pin.»
+use: servo.attached()
+gives: «Bağlıysa `true`¦`true` when it is attached»
+code:
+#include <Servo.h>
+Servo arm;
+
+void setup() {
+  Serial.begin(9600);
+  Serial.println(arm.attached());  // 0
+  arm.attach(9);
+  Serial.println(arm.attached());  // 1
+}
+
+void loop() {
+}
+:end
+see: Servo.attach Servo.detach
+# Servo.detach
+«Servo sinyalini durdurur; motor artık yerini korumaz.¦Stops the servo signal; the motor no longer holds its position.»
+use: servo.detach()
+code:
+#include <Servo.h>
+Servo arm;
+
+void setup() {
+  arm.attach(9);
+  arm.write(90);
+  delay(800);
+  arm.detach();
+}
+
+void loop() {
+}
+:end
+trap: «Motor yerine varmadan ayırırsan yolda kalır. Önce bekle.¦If you detach before it arrives, the motor stops on the way. Wait first.»
+trap: «Ayrılan motor serbesttir: yük varsa kol düşer.¦A detached motor is free: with a load the arm drops.»
+see: Servo.attach

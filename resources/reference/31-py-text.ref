@@ -1,0 +1,148 @@
+group: «MicroPython: yazılar ve baytlar¦MicroPython: text and bytes»
+lang: python
+---
+# str.split
+«Yazıyı parçalara böler ve bir liste verir.¦Cuts a text into parts and gives a list.»
+use: text.split()
+use: text.split(separator)
+use: text.split(separator, count)
+param: separator = «bölünecek işaret; yazılmazsa bütün boşluklar¦sign to cut at; without it every white space»
+param: count = «en çok kaç kez bölüneceği¦how many cuts at most»
+gives: «Yazılardan oluşan liste¦A list of texts»
+code:
+line = "temp=21.5;hum=43"
+for part in line.split(";"):
+    name, value = part.split("=")
+    print(name, float(value))
+print("led  on".split())  # ['led', 'on']
+print("a=b=c".split("=", 1))  # ['a', 'b=c']
+:end
+trap: «`split()` art arda boşlukları tek sayar, `split(" ")` saymaz ve boş parçalar verir.¦`split()` treats several spaces as one; `split(" ")` does not and gives empty parts.»
+trap: «`ad, deger = satir.split("=")` satırda tam bir `=` yoksa ValueError verir. Gelen veride `try` kullan.¦`name, value = line.split("=")` raises a ValueError unless there is exactly one `=`. Use `try` for data from outside.»
+see: str.strip str.join int
+lesson: 14-04-lists-text
+# str.strip
+«Yazının başındaki ve sonundaki boşlukları ve satır sonlarını atar.¦Removes spaces and line ends from both ends of a text.»
+use: text.strip()
+use: text.strip(characters)
+param: characters = «atılacak karakterler¦characters to remove»
+gives: «Yeni bir yazı; asıl yazı değişmez¦A new text; the original stays the same»
+code:
+line = "  led on\r\n"
+print(repr(line.strip()))  # 'led on'
+print("--menu--".strip("-"))  # menu
+print(repr("a b ".rstrip()))  # 'a b'
+:end
+trap: «Yazıyı yerinde değiştirmez. Sonucu sakla: `satir = satir.strip()`.¦It does not change the text itself. Keep the result: `line = line.strip()`.»
+trap: «Seri hattan ya da dosyadan gelen satırın sonunda `\n` vardır; `satir == "on"` bu yüzden tutmaz. Önce `strip()` çağır.¦A line from a serial line or file ends in `\n`, so `line == "on"` fails. Call `strip()` first.»
+see: str.split file.readline
+lesson: 14-04-lists-text
+# str.join
+«Listedeki yazıları araya bir işaret koyarak birleştirir.¦Joins the texts of a list with a sign in between.»
+use: separator.join(list)
+param: separator = «araya konacak yazı; boş olabilir¦text to put in between; may be empty»
+param: list = «yazılardan oluşan liste¦list of texts»
+gives: «Tek bir yazı¦One text»
+code:
+values = [21.5, 43, 1013]
+print(";".join(str(v) for v in values))  # 21.5;43;1013
+print(", ".join(["red", "green"]))  # red, green
+:end
+trap: «Yalnız yazı birleştirir; listede sayı varsa TypeError gelir. Önce `str` ile çevir.¦It joins texts only; a number in the list raises a TypeError. Convert with `str` first.»
+trap: «Döngüde `s = s + parca` her turda yeni bir yazı oluşturur. Çok parçayı listede toplayıp sonda `join` kullan: daha hızlıdır, belleği daha az yorar.¦`s = s + part` in a loop makes a new text every time. Collect many parts in a list and use `join` at the end: it is faster and easier on the memory.»
+see: str.split str
+lesson: 14-04-lists-text
+# str.find
+«Bir yazının içinde başka bir yazının yerini bulur.¦Finds the place of a text inside another text.»
+use: text.find(what)
+use: text.find(what, start)
+param: what = «aranan yazı¦text to look for»
+param: start = «aramanın başlayacağı sıra¦place to start searching»
+gives: «İlk geçtiği sıra; yoksa -1¦The first place; -1 when it is not there»
+code:
+line = "speed=120 km/h"
+at = line.find("=")
+print(at)  # 5
+print(line[at + 1:at + 4])  # 120
+print(line.find("mph"))  # -1
+print("km" in line)  # True
+:end
+trap: «`if yazi.find("a"):` yanlıştır: başta bulununca 0 (yanlış), bulunmayınca -1 (doğru) gelir. Yalnız var mı diye bakıyorsan `if "a" in yazi:` yaz.¦`if text.find("a"):` is wrong: at the start it gives 0 (false), when missing -1 (true). To ask only whether it is there, write `if "a" in text:`.»
+see: str.startswith str.split str.replace
+# str.replace
+«Yazıdaki bir parçayı başka bir yazıyla değiştirir.¦Replaces a part of a text with another text.»
+use: text.replace(old, new)
+use: text.replace(old, new, count)
+param: old = «aranan¦what to look for»
+param: new = «yerine konacak; boş yazı silmek demektir¦what to put there; an empty text deletes»
+param: count = «en çok kaç kez; yazılmazsa hepsi¦how often at most; all when left out»
+gives: «Yeni bir yazı¦A new text»
+code:
+print(float("2,5".replace(",", ".")))  # 2.5
+print("12 34 56".replace(" ", ""))  # 123456
+print("aaa".replace("a", "b", 1))  # baa
+:end
+trap: «Asıl yazı değişmez; sonucu saklamazsan hiçbir şey olmamış gibi görünür.¦The original does not change; unless you keep the result, nothing seems to have happened.»
+see: str.find str.strip
+# str.startswith
+«Yazının verilen yazıyla başlayıp başlamadığını söyler.¦Tells whether a text starts with another text.»
+use: text.startswith(start)
+use: text.endswith(end)
+param: start = «aranan başlangıç; `endswith` için son¦the start to look for; the end for `endswith`»
+gives: «`True` ya da `False`¦`True` or `False`»
+code:
+command = "led 1"
+if command.startswith("led "):
+    print(int(command[4:]))  # 1
+print("log.csv".endswith(".csv"))  # True
+print("LED 1".startswith("led"))  # False
+:end
+trap: «Büyük küçük harfe bakar. Kullanıcının yazdığını önce `lower()` ile küçült.¦Capital letters matter. Turn what the user typed into small letters with `lower()` first.»
+see: str.find str.split
+# str.encode
+«Yazıyı bayta çevirir; hatlar ve dosyalar bayt taşır.¦Turns text into bytes; wires and files carry bytes.»
+use: text.encode()
+gives: «UTF-8 olarak `bytes`¦`bytes` in UTF-8»
+code:
+data = "led on\n".encode()
+print(data)  # b'led on\n'
+print(len(data))  # 7
+print(list("AB".encode()))  # [65, 66]
+:end
+trap: «ASCII dışındaki harfler birden çok bayttır: “ş” iki bayt tutar. Uzunluğu yazıda değil baytta say.¦Letters outside ASCII take more than one byte: “é” takes two. Count the length in the bytes, not in the text.»
+see: bytes.decode bytes UART.write
+lesson: 14-04-lists-text
+# bytes.decode
+«Baytları yazıya çevirir.¦Turns bytes into text.»
+use: data.decode()
+gives: «Yazı (`str`)¦Text (`str`)»
+code:
+data = b"led on\r\n"
+text = data.decode()
+print(text.strip())  # led on
+try:
+    print(b"\xff\xfe".decode())
+except UnicodeError:
+    print("not a text")  # not a text
+:end
+trap: «Baytlar UTF-8 değilse UnicodeError gelir. Seri hatta gürültü bunu yapabilir; `try` içinde çevir.¦Bytes that are not UTF-8 raise a UnicodeError. Noise on a serial line can cause this, so decode inside `try`.»
+trap: «Yalnız `utf-8` ve `ascii` bilinir; `latin-1` LookupError verir.¦Only `utf-8` and `ascii` are known; `latin-1` raises a LookupError.»
+see: str.encode bytes.hex UART.read
+lesson: 14-07-wires
+# bytes.hex
+«Baytları onaltılık yazı olarak verir.¦Gives bytes as hexadecimal text.»
+use: data.hex()
+use: data.hex(separator)
+param: separator = «baytların arasına konacak işaret¦sign to put between the bytes»
+gives: «Her bayt için iki karakterlik yazı¦Text with two characters for every byte»
+code:
+import machine
+data = b"\x0a\xff\x01"
+print(data.hex())  # 0aff01
+print(data.hex(":"))  # 0a:ff:01
+print(bytes.fromhex("0aff"))  # b'\n\xff'
+print("Board:", machine.unique_id().hex())
+:end
+trap: «`print(data)` harfe benzeyen baytları harf olarak gösterir: `b"\x41"` ekranda `b'A'` olur. Veri incelerken `hex()` kullan.¦`print(data)` shows bytes that look like letters as letters: `b"\x41"` appears as `b'A'`. Use `hex()` when you inspect data.»
+see: bytes.decode machine.unique_id f""
+lesson: 14-04-lists-text

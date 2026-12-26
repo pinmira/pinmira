@@ -1,0 +1,300 @@
+track: language
+title: «Hesap: bölme, kalan ve küsurat¦Arithmetic: division, remainder and fractions»
+goal: «Kartın neden 7 / 2 = 3 dediğini açıklayabilir ve küsuratlı hesabı doğru yazabilirsin.¦You can explain why the board says 7 / 2 = 3 and write calculations with fractions correctly.»
+minutes: 15
+words: «Bölüm¦Quotient» = «Bölmenin tam sayı sonucu¦The whole-number result of a division»; «Kalan¦Remainder» = «Paylaştırınca artan: işareti %¦What is left over after sharing: its sign is %»; float = «Küsuratlı sayı türü: 3.14 gibi¦The type for numbers with a fraction, such as 3.14»
+---
+«Yedi elmayı iki arkadaşa, kesmeden paylaştır. Herkese üç elma düşer, bir elma artar. Kart da `int` sayılarla tam böyle hesap yapar: **bıçağı yoktur**.¦Share seven apples between two friends without cutting any. Each gets three, and one is left over. With `int` numbers the board does exactly the same: it has **no knife**.»
+
+:::svg
+<svg viewBox="0 0 760 218">
+<g fill="var(--accent)"><circle cx="36" cy="84" r="15"/><circle cx="72" cy="84" r="15"/><circle cx="108" cy="84" r="15"/><circle cx="144" cy="84" r="15"/><circle cx="54" cy="120" r="15"/><circle cx="90" cy="120" r="15"/><circle cx="126" cy="120" r="15"/></g>
+<text x="90" y="44" text-anchor="middle" fill="var(--ink)" font-size="16" font-weight="600">«7 elma¦7 apples»</text>
+<path d="M186 102H242M233 94l9 8-9 8" stroke="var(--dim)" stroke-width="3" fill="none"/>
+<g fill="var(--side)" stroke="var(--good)" stroke-width="2.5"><ellipse cx="338" cy="104" rx="78" ry="36"/><ellipse cx="518" cy="104" rx="78" ry="36"/></g>
+<g fill="var(--accent)"><circle cx="298" cy="104" r="15"/><circle cx="338" cy="104" r="15"/><circle cx="378" cy="104" r="15"/><circle cx="478" cy="104" r="15"/><circle cx="518" cy="104" r="15"/><circle cx="558" cy="104" r="15"/><circle cx="682" cy="104" r="15"/></g>
+<rect x="650" y="72" width="64" height="64" rx="8" fill="none" stroke="var(--bad)" stroke-width="2.5" stroke-dasharray="6 5"/>
+<g fill="var(--ink)" font-size="15" text-anchor="middle"><text x="338" y="54">«1. arkadaş¦friend 1»</text><text x="518" y="54">«2. arkadaş¦friend 2»</text><text x="682" y="54">«artan¦left over»</text></g>
+<g font-family="Consolas, monospace" font-size="22" text-anchor="middle"><text x="428" y="188" fill="var(--good)">7 / 2 = 3</text><text x="682" y="188" fill="var(--bad)">7 % 2 = 1</text></g>
+</svg>
+:::
+
+| «İşaret¦Sign» | «İş¦Job» | «Örnek¦Example» |
+|---|
+| `+  -  *` | «topla, çıkar, çarp¦add, subtract, multiply» | `6 * 7` → 42 |
+| `/` | «böl¦divide» | `7 / 2` → 3 |
+| `%` | «bölünce kalan¦remainder of the division» | `7 % 2` → 1 |
+| `( )` | «önce burası¦this part first» | `(2 + 3) * 4` → 20 |
+
+«`%` çok işe yarar: `sayi % 2` sıfırsa sayı çifttir. `sayac % 10 == 0` her onuncu turda doğrudur.¦`%` is very useful: if `number % 2` is zero, the number is even. `count % 10 == 0` is true in every tenth round.»
+
+## «Bıçak: küsuratlı sayı¦The knife: numbers with a fraction»
+«İki sayıdan **biri** küsuratlıysa bölme de küsuratlı yapılır. Sayıya `.0` ekle ya da önüne `(float)` yaz.¦If **one** of the two numbers has a fraction, the division keeps the fraction. Add `.0` to a number or write `(float)` in front of it.»
+
+:::run
+int «elma¦apples» = 7;
+int «cocuk¦children» = 2;
+
+void setup() {
+  Serial.begin(9600);
+  Serial.println(«elma¦apples» / «cocuk¦children»);           // «3: bıçak yok¦3: no knife»
+  Serial.println(«elma¦apples» % «cocuk¦children»);           // «1: artan¦1: left over»
+  Serial.println(«elma¦apples» / 2.0);             // 3.50
+  Serial.println((float)«elma¦apples» / «cocuk¦children»);    // 3.50
+  float x = «elma¦apples» / «cocuk¦children»;
+  Serial.println(x);                    // «3.00: artık çok geç¦3.00: too late»
+}
+
+void loop() {
+}
+:::
+
+«Son satıra dikkat et: kutu `float` olsa da bölme iki `int` ile yapıldı. Küsurat kutuya gelmeden **önce** atılmıştı.¦Look at the last line: the box is a `float`, but the division was done with two `int`. The fraction was dropped **before** it reached the box.»
+
+## «Sıra önemlidir¦The order matters»
+«A0'dan gelen 0 – 1023 arası sayıyı yüzdeye çevirelim. Aynı üç sayı, iki farklı sıra:¦Let us turn the number from A0, 0 to 1023, into a percentage. The same three numbers in two different orders:»
+
+:::svg
+<svg viewBox="0 0 760 206">
+<g fill="var(--side)" stroke-width="2.5"><g stroke="var(--bad)"><rect x="150" y="30" width="110" height="52" rx="9"/><rect x="380" y="30" width="110" height="52" rx="9"/><rect x="610" y="30" width="110" height="52" rx="9"/></g><g stroke="var(--good)"><rect x="150" y="128" width="110" height="52" rx="9"/><rect x="380" y="128" width="110" height="52" rx="9"/><rect x="610" y="128" width="110" height="52" rx="9"/></g></g>
+<g fill="var(--ink)" font-size="20" text-anchor="middle" font-weight="600"><text x="205" y="63">512</text><text x="435" y="63">0</text><text x="665" y="63" fill="var(--bad)">0</text><text x="205" y="161">512</text><text x="435" y="161">51 200</text><text x="665" y="161" fill="var(--good)">50</text></g>
+<g stroke="var(--dim)" stroke-width="2.5" fill="none"><path d="M264 56H372M364 49l8 7-8 7"/><path d="M494 56H602M594 49l8 7-8 7"/><path d="M264 154H372M364 147l8 7-8 7"/><path d="M494 154H602M594 147l8 7-8 7"/></g>
+<g fill="var(--ink)" font-size="16" text-anchor="middle" font-family="Consolas, monospace"><text x="318" y="44">/ 1023</text><text x="548" y="44">* 100</text><text x="318" y="142">* 100L</text><text x="548" y="142">/ 1023</text></g>
+<text x="16" y="62" fill="var(--bad)" font-size="15">«önce böl¦divide first»</text><text x="16" y="160" fill="var(--good)" font-size="15">«önce çarp¦multiply first»</text>
+</svg>
+:::
+
+:::run A0
+void setup() {
+  Serial.begin(9600);
+}
+
+void loop() {
+  int «ham¦raw» = analogRead(A0);
+  Serial.print("«yanlis¦wrong»: ");
+  Serial.print(«ham¦raw» / 1023 * 100);      // «önce bölündü: 1023 olana kadar hep 0¦divided first: 0 until it reaches 1023»
+  Serial.print("   «dogru¦right»: ");
+  Serial.println(«ham¦raw» * 100L / 1023);   // «önce çarpıldı¦multiplied first»
+  delay(400);
+}
+:::
+
+«`100L` içindeki `L` önemlidir: 512 × 100 = 51 200, Uno'nun `int` kutusuna sığmaz. Nedeni [önceki derste](lesson:02-01-types).¦The `L` in `100L` matters: 512 × 100 = 51,200 does not fit into the `int` box of an Uno. The reason is in [the lesson before](lesson:02-01-types).»
+
+## «Baştan sona bir örnek: ekrana volt yaz¦An example from start to end: show volts»
+«A0'dan 617 geldi. Ekranda 3.015 V görmek istiyoruz, ama bıçağı hiç kullanmadan. İşin sırrı birimi küçültmektir: 3 bütün 15 binde bir **volt** yerine 3015 **milivolt** say. Bir volt bin milivolttur; artık her şey tam sayıdır.¦A0 gave 617. We want to see 3.015 V on the screen without ever using the knife. The trick is a smaller unit: instead of 3 and 15 thousandths of a **volt**, count 3015 **millivolts**. One volt is a thousand millivolts, and now everything is a whole number.»
+
+:::svg
+<svg viewBox="0 0 760 236">
+<g fill="var(--side)" stroke-width="2.5"><rect x="24" y="82" width="110" height="56" rx="9" stroke="var(--accent)"/><rect x="238" y="82" width="140" height="56" rx="9" stroke="var(--accent)"/><rect x="520" y="30" width="110" height="56" rx="9" stroke="var(--good)"/><rect x="520" y="134" width="110" height="56" rx="9" stroke="var(--live)"/></g>
+<g fill="var(--ink)" font-size="21" font-weight="600" text-anchor="middle"><text x="79" y="117">617</text><text x="308" y="117">3015</text><text x="575" y="65">3</text><text x="575" y="169">15</text></g>
+<g stroke="var(--dim)" stroke-width="2.5" fill="none"><path d="M140 110H230M222 103l8 7-8 7"/><path d="M384 102L510 62M501 58l10 4-5 9"/><path d="M384 118L510 158M506 149l4 9-10 4"/></g>
+<g fill="var(--ink)" font-size="15" font-family="Consolas, monospace" text-anchor="middle"><text x="185" y="76">* 5000L</text><text x="185" y="98">/ 1023</text><text x="432" y="66">/ 1000</text><text x="432" y="166">% 1000</text></g>
+<g fill="var(--dim)" font-size="14"><text x="79" y="162" text-anchor="middle">«A0'dan gelen¦from A0»</text><text x="308" y="162" text-anchor="middle">«milivolt¦millivolts»</text><text x="642" y="63">«bütün volt¦whole volts»</text><text x="642" y="160">«kalan¦left over»</text><text x="642" y="180" fill="var(--bad)">«015 yaz!¦write 015!»</text></g>
+<text x="380" y="224" text-anchor="middle" fill="var(--dim)" font-size="14">«Kalan üç haneli yazılır; yoksa 3.015 yerine 3.15 görünür.¦The rest is written with three digits; otherwise 3.015 would look like 3.15.»</text>
+</svg>
+:::
+
+:::run A0
+void setup() {
+  Serial.begin(9600);
+}
+
+void loop() {
+  int «ham¦raw» = analogRead(A0);
+  int mV = «ham¦raw» * 5000L / 1023;         // «önce çarp, sonra böl¦multiply first, then divide»
+  int «kalan¦rest» = mV % 1000;               // 0 … 999
+  Serial.print(mV / 1000);              // «bütün voltlar¦whole volts»
+  Serial.print('.');
+  if («kalan¦rest» < 100) Serial.print('0');  // «15, 015 olmalı¦15 has to become 015»
+  if («kalan¦rest» < 10) Serial.print('0');
+  Serial.print(«kalan¦rest»);
+  Serial.println(" V");
+  delay(400);
+}
+:::
+
+:::task
+«Volt programını 3,3 V ile çalışan bir karta uyarla: hangi sayı değişir, en büyük değer ne olur? ESP32'de `analogRead` 1023'e değil 4095'e kadar gider; orada iki sayı değişir. Sonra saniyeyi dakikaya çeviren iki satır yaz: 200 saniye “3 dakika 20 saniye” olsun. İpucu: `/` ve `%`.¦Change the volt program for a board that runs on 3.3 V: which number changes, and what is the largest value now? On an ESP32 `analogRead` goes up to 4095, not 1023; there two numbers change. Then write two lines that turn seconds into minutes: 200 seconds should become “3 minutes 20 seconds”. Hint: `/` and `%`.»
+:::
+
+## «Sık yapılan hatalar¦Common mistakes»
+| «Belirti¦What you see» | «Neden¦Cause» | «Çare¦Cure» |
+|---|
+| «Sonuç hep 0¦The result is always 0» | «`1 / 3 * 9`: önce 1 / 3 = 0¦`1 / 3 * 9`: 1 / 3 = 0 comes first» | `9 / 3`, `1.0 / 3 * 9` |
+| «25 °C, 57 °F görünüyor (doğrusu 77)¦25 °C shows up as 57 °F (it should be 77)» | «`9 / 5 * c + 32`: 9 / 5 = 1¦`9 / 5 * c + 32`: 9 / 5 = 1» | `9 * c / 5 + 32` |
+| «Yüzde, sürgünün üçte birinde birden eksiye düşüyor¦The percentage suddenly turns negative at a third of the slider» | «`ham * 100` 328'de `int`'i taşırır¦`raw * 100` overflows an `int` at 328» | `* 100L` |
+| «10'un küpü 999, 5'in küpü 124 çıkıyor¦10 cubed gives 999, 5 cubed gives 124» | «`int k = pow(sayi, 3);` `pow` küsuratla çalışır, 999,9998 bulur; `int` küsuratı atar¦`int k = pow(number, 3);` `pow` works with fractions and finds 999.9998; the `int` drops the fraction» | `«sayi * sayi * sayi¦number * number * number»` |
+
+:::quiz «float ort = (3 + 4) / 2; Kutuya ne girer?¦float avg = (3 + 4) / 2; What goes into the box?»
+- [ ] «3.5, çünkü kutu float.¦3.5, because the box is a float.» => «Sağ taraf kutunun türünü bilmez. İki tam sayı bölünür: 7 / 2 = 3, sonra 3.0 olarak kutuya konur.¦The right side does not know the type of the box. Two whole numbers are divided: 7 / 2 = 3, and that goes into the box as 3.0.»
+- [x] 3.0 => «Doğru. 3.5 için `(3 + 4) / 2.0` yazılır.¦Right. For 3.5 write `(3 + 4) / 2.0`.»
+- [ ] «4.0; yukarı yuvarlar.¦4.0; it rounds up.» => «Yuvarlama yapılmaz, küsurat **atılır**. 9.99 da 9 olur.¦There is no rounding; the fraction is **dropped**. Even 9.99 becomes 9.»
+:::
+
+:::quiz «Saat 22'den 5 saat sonrası: (22 + 5) % 24 kaçtır?¦Five hours after 22 o'clock: what is (22 + 5) % 24?»
+- [x] «3; yani gece saat 3¦3, that is 3 in the morning» => «Evet. 27'yi 24'e bölünce 3 kalır. % bir halkanın içinde dolaştırır.¦Yes. 27 divided by 24 leaves 3. % keeps you walking round a ring.»
+- [ ] «1; çünkü 27 / 24 = 1¦1, because 27 / 24 = 1» => «O bölümdür (`/`). `%` ise artanı verir.¦That is the quotient (`/`). `%` gives what is left over.»
+- [ ] «1,125¦1.125» => «`%` tam sayılarla çalışır, sonucu da tam sayıdır.¦`%` works on whole numbers, and its result is one too.»
+:::
+
+## «Kısaca¦In short»
+- «İki tam sayının bölümü tam sayıdır; küsurat yuvarlanmaz, atılır.¦Dividing two whole numbers gives a whole number; the fraction is not rounded but dropped.»
+- «`%` artanı verir: çift mi, kaçıncı saat, kaç saniye kaldı?¦`%` gives what is left over: is it even, which hour, how many seconds remain?»
+- «Önce çarp, sonra böl; çarpım büyükse `L` ekle.¦Multiply first, then divide; if the product is large, add `L`.»
+- «Küsurat istiyorsan ya sayılardan birini küsuratlı yap ya da daha küçük birimle say.¦If you want fractions, give one of the numbers a fraction or count in a smaller unit.»
+
+:::deep «float içeride nasıl durur? IEEE 754¦What does a float look like inside? IEEE 754»
+«`float` 32 bittir: 1 işaret, 8 üs, 23 kesir biti. Baştaki 1 yazılmaz (gizli bit), bu yüzden duyarlık 24 bittir. Uno'da `double` da aynı 32 bitlik türdür; ESP32 ve Pico'da 64 bittir.¦A `float` has 32 bits: 1 for the sign, 8 for the exponent, 23 for the fraction. The leading 1 is not stored (the hidden bit), so the precision is 24 bits. On an Uno `double` is the same 32-bit type; on an ESP32 or a Pico it has 64 bits.»
+
+:::svg
+<svg viewBox="0 0 760 142">
+<text x="380" y="22" text-anchor="middle" fill="var(--ink)" font-size="15">−6«,¦.»25 = 0xC0C80000</text>
+<g stroke-width="2"><rect x="30" y="36" width="40" height="44" fill="var(--on)" stroke="var(--bad)"/><rect x="74" y="36" width="190" height="44" fill="var(--on)" stroke="var(--accent)"/><rect x="268" y="36" width="462" height="44" fill="var(--on)" stroke="var(--good)"/></g>
+<g fill="var(--ink)" font-size="17" text-anchor="middle" font-family="Consolas, monospace"><text x="50" y="64">1</text><text x="169" y="64">10000001</text><text x="499" y="64">10010000000000000000000</text></g>
+<g fill="var(--ink)" font-size="14" text-anchor="middle"><text x="50" y="102">«işaret¦sign»</text><text x="169" y="102">«üs E = 129¦exponent E = 129»</text><text x="499" y="102">«kesir F = 0,5625¦fraction F = 0.5625»</text></g>
+<text x="380" y="132" text-anchor="middle" fill="var(--dim)" font-size="14">−1 × «1,5625¦1.5625» × 2² = −«6,25¦6.25»</text>
+</svg>
+:::
+
+:::math
+«değer = (−1)ˢ × (1 + F) × 2ᴱ⁻¹²⁷¦value = (−1)ˢ × (1 + F) × 2ᴱ⁻¹²⁷»
+«bağıl yuvarlama hatası ≤ 2⁻²⁴ ≈ 6,0 × 10⁻⁸   →   yaklaşık 7 anlamlı basamak¦relative rounding error ≤ 2⁻²⁴ ≈ 6.0 × 10⁻⁸   →   about 7 significant digits»
+:::
+
+«Yazılabilen sayıların arası sabit değildir; her ikinin kuvvetinde iki katına çıkar. Aşağıda 3 kesir bitli küçük bir örnek:¦The gap between the numbers that can be written is not constant; it doubles at every power of two. A small example with 3 fraction bits:»
+
+:::svg
+<svg viewBox="0 0 760 104">
+<path d="M30 51H730" stroke="var(--dim)" stroke-width="2"/>
+<path d="M40 40V62M52 40V62M64 40V62M76 40V62M88 40V62M100 40V62M112 40V62M124 40V62M136 40V62M160 40V62M184 40V62M208 40V62M232 40V62M256 40V62M280 40V62M304 40V62M328 40V62M376 40V62M424 40V62M472 40V62M520 40V62M568 40V62M616 40V62M664 40V62M712 40V62" stroke="var(--accent)" stroke-width="2.5"/>
+<g fill="var(--ink)" font-size="15" text-anchor="middle"><text x="40" y="84">1</text><text x="136" y="84">2</text><text x="328" y="84">4</text><text x="712" y="84">8</text></g>
+<g fill="var(--dim)" font-size="14" text-anchor="middle"><text x="88" y="28">«sık¦dense»</text><text x="232" y="28">«aralık 2 kat¦gap × 2»</text><text x="520" y="28">«aralık 4 kat¦gap × 4»</text></g>
+</svg>
+:::
+
+- «**0,1 yazılamaz.** İkilik sistemde sonsuz devreder. `0.1f` aslında 0,100000001490116'dır (0x3DCCCCCD).¦**0.1 cannot be written.** In binary it repeats for ever. `0.1f` is really 0.100000001490116 (0x3DCCCCCD).»
+- «**Büyük sayıya küçük eklenmez.** 16 777 216 = 2²⁴ üstünde aralık 2'dir; Uno'da `16777216.0f + 1.0f` yine 16777216 çıktı. `float` bu yüzden sayaç olamaz.¦**A small number vanishes next to a big one.** Above 16,777,216 = 2²⁴ the gap is 2; on an Uno `16777216.0f + 1.0f` gave 16777216 again. That is why a `float` is no counter.»
+- «**Yakın sayıların farkı duyarlığı yer.** `(1.0f + 1e-7f) - 1.0f` Uno'da 0,000000119 verdi: beklenenden %19 fazla. Buna yıkıcı sadeleşme denir.¦**Subtracting close numbers eats precision.** `(1.0f + 1e-7f) - 1.0f` gave 0.000000119 on an Uno: 19% too much. This is called catastrophic cancellation.»
+- «**Hata birikir.** 0'a bin kez `0.1f` eklendi: sonuç 100 değil 99,999046. Her adımın hatasını ayrı tutan Kahan toplamı aynı işte 100,000000 verdi.¦**Errors pile up.** Adding `0.1f` to 0 a thousand times gave 99.999046, not 100. Kahan summation, which keeps the error of every step apart, gave 100.000000 for the same job.»
+- «**Sıfıra bölmek** C++ standardına göre her türde **tanımsız davranıştır** ([expr.mul]). IEEE 754'e uyan `float` kitaplığı sonsuz (`inf`) ya da `nan` verir; tam sayıda böyle bir güvence de yoktur, bölmeden önce sına.¦**Dividing by zero** is **undefined behaviour** for every type in the C++ standard ([expr.mul]). A `float` library that follows IEEE 754 gives infinity (`inf`) or `nan`; for integers there is not even that, so test before you divide.»
+:::end
+
+:::deep «Hatanın boyu ve == tuzağı¦The size of the error and the trap of ==»
+«Yukarıdaki 2⁻²⁴ nereden gelir? 2ᵉ ile 2ᵉ⁺¹ arasında yazılabilen sayıların arası sabittir: 23 kesir biti bu aralığı 2²³ eşit parçaya böler. En yakın sayıya yuvarlayınca hata en çok yarım parçadır, sayının kendisi ise en az 2ᵉ'dir:¦Where does the 2⁻²⁴ above come from? Between 2ᵉ and 2ᵉ⁺¹ the numbers that can be written are evenly spaced: 23 fraction bits cut that range into 2²³ equal pieces. Rounding to the nearest number misses by half a piece at most, and the number itself is at least 2ᵉ:»
+
+:::math
+«aralık (1 ulp) = 2ᵉ / 2²³ = 2ᵉ⁻²³       hata ≤ 2ᵉ⁻²⁴       bağıl hata ≤ 2ᵉ⁻²⁴ / 2ᵉ = 2⁻²⁴¦gap (1 ulp) = 2ᵉ / 2²³ = 2ᵉ⁻²³       error ≤ 2ᵉ⁻²⁴       relative error ≤ 2ᵉ⁻²⁴ / 2ᵉ = 2⁻²⁴»
+:::
+
+| «Sayı¦Number» | «Komşusuna uzaklığı¦Distance to its neighbour» | «Ne demek?¦What it means» |
+|---|
+| 1 | 0«,¦.»000 000 12 | «yedi basamak¦seven digits» |
+| 1000 | 0«,¦.»000 061 | «1000 m'de 0,06 mm¦0.06 mm in 1000 m» |
+| 86 400 | 0«,¦.»0078 | «gün içindeki saniye ancak 8 ms adımla ilerler¦the seconds of a day move in steps of 8 ms» |
+| 16 777 216 | 2 | «artık her tam sayı bile yazılamaz¦not even every whole number can be written» |
+
+«Tam ortada kalan sayı, son biti 0 olan komşuya yuvarlanır (round to even); böylece hatalar hep aynı yöne birikmez. Bu küçük yuvarlamalar `==` ile karşılaştırmayı bir kumara çevirir. Program 0,1'i k kez toplar ve k × 0,1 ile karşılaştırır:¦A number exactly in the middle goes to the neighbour whose last bit is 0 (round to even), so that the errors do not all pile up in one direction. These small roundings turn a comparison with `==` into a gamble. The program adds 0.1 k times and compares it with k × 0.1:»
+
+:::run
+void setup() {
+  Serial.begin(9600);
+  volatile float sum = 0;                // «volatile: hesap kartta yapılsın¦volatile: do the sum on the board»
+  for (int k = 1; k <= 10; k++) {
+    sum += 0.1f;
+    float product = k * 0.1f;
+    Serial.print(k);
+    Serial.print(sum == product ? "  ==  yes" : "  ==  NO ");
+    Serial.println(fabs(sum - product) < 0.00001f ? "   close: yes" : "   close: NO");
+  }
+}
+
+void loop() {
+}
+:::
+
+«6'ya kadar eşittir, 7'den 10'a kadar hiç. Daha ileride de düzeni yoktur: 21'de yine eşit, 24'te değil; 20 000 adımın yalnız 19'unda eşit çıktı. Yani böyle bir hata denemede kolayca gözden kaçar. Üç kural:¦They are equal up to 6 and not once from 7 to 10. Further on there is no order in it either: equal again at 21, not at 24; in 20,000 steps they were equal only 19 times. A mistake like this easily slips through a test. Three rules:»
+
+- «Ölçülen ya da hesaplanan küsuratlı sayıları **pay bırakarak** karşılaştır: `fabs(a - b) < pay`. Payı hesabın hatasından değil, işin gereğinden seç (sıcaklıkta 0,05 °C yeter).¦Compare measured or calculated fractions **with a margin**: `fabs(a - b) < margin`. Choose the margin from the job, not from the rounding (0.05 °C is enough for a temperature).»
+- «Döngüyü küsuratla sayma: `for (float x = 0; x != 1; x += 0.1)` bitmez. Tam sayıyla say, içeride `x = i * 0.1f` yaz.¦Do not count a loop with fractions: `for (float x = 0; x != 1; x += 0.1)` never ends. Count with a whole number and write `x = i * 0.1f` inside.»
+- «`nan` kendine bile eşit değildir. Bozuk bir ölçüm `nan` verdiyse bütün `<`, `>` ve `==` soruları “yanlış” çıkar; önce `isnan(x)` diye sor.¦`nan` is not even equal to itself. If a broken reading gives `nan`, every `<`, `>` and `==` answers “false”; ask `isnan(x)` first.»
+:::end
+
+:::deep «İşlemin bedeli ve küsuratı tam sayıyla taşımak¦The cost of an operation, and carrying fractions in integers»
+«ATmega328P'de 8 bitlik çarpma devresi vardır, bölme devresi ve kayan nokta birimi yoktur; ikisi de yazılımla yapılır. Ölçüm simüle edilen Uno'da, `z = x işlem y` satırının bellekten okuma ve belleğe yazma dahil darbe sayısıdır (avr-gcc 7.3, `-Os`). Bölmede ve `float`'ta süre **sayılara bağlıdır**; orada büyüklü küçüklü rastgele 1000 çiftin en kısası ve en uzunu yazar:¦The ATmega328P has an 8-bit multiplier but no divider and no floating-point unit; both are done in software. Measured on the simulated Uno: cycles of the line `z = x op y`, including reading from and writing to memory (avr-gcc 7.3, `-Os`). For division and for `float` the time **depends on the numbers**; there you see the shortest and the longest of 1000 random pairs, large and small:»
+
+| | `uint8_t` | `int16_t` | `int32_t` | `float` |
+|---|
+| + | 7 | 14 | 28 | 112 – 200 |
+| × | 10 | 22 | 97 | 148 – 166 |
+| ÷ | 86 | 227 – 257 | 615 – 703 | 472 – 526 |
+
+:::math
+«float bölme: ≈ 500 / 16 MHz ≈ 31 µs       int toplama: 14 / 16 MHz = 0,88 µs¦float division: ≈ 500 / 16 MHz ≈ 31 µs       int addition: 14 / 16 MHz = 0.88 µs»
+:::
+
+«İkinin kuvvetine bölmek ayrıcalıklıdır: `unsigned x / 8` yalnız kaydırma olur ve 23 darbe tutar, `x / 10` ise yaklaşık 210. Bu yüzden ortalama alırken 8 ya da 16 örnek toplanır.¦Dividing by a power of two is special: `unsigned x / 8` becomes a shift and takes 23 cycles, `x / 10` takes about 210. That is why averages are taken over 8 or 16 samples.»
+
+- «**Sabit nokta:** 21,5 °C yerine 215 (onda bir derece) sakla. Toplama ve karşılaştırma tam ve hızlıdır; virgül yalnız ekrana yazarken konur.¦**Fixed point:** keep 215 (tenths of a degree) instead of 21.5 °C. Adding and comparing are exact and fast; the decimal point appears only on the display.»
+- «**Yuvarlayarak bölmek** (artı sayılar için): `(a + b / 2) / b`. 7 / 2 → 4.¦**Division with rounding** (for positive numbers): `(a + b / 2) / b`. 7 / 2 → 4.»
+- «**Eksi sayılar:** bölme sıfıra doğru keser: −7 / 2 = −3, −7 % 2 = −1. Tek mi diye sorarken `x % 2 == 1` bu yüzden eksilerde şaşar; `x % 2 != 0` yaz.¦**Negative numbers:** division cuts towards zero: −7 / 2 = −3, −7 % 2 = −1. So `x % 2 == 1` misses negative odd numbers; write `x % 2 != 0`.»
+
+«Standart hem sıfıra doğru kesmeyi hem de şu eşitliği söz verir ([expr.mul]): `(a / b) * b + a % b == a`.¦The standard promises both the cut towards zero and this identity ([expr.mul]): `(a / b) * b + a % b == a`.»
+:::end
+
+:::deep «Aynı iş üç yolla; başka işlemcilerde¦The same job in three ways, and on other processors»
+«Milivolt hesabını üç biçimde yazıp simüle edilen Uno'da ölçtük (bellekten okuma ve yazma dahil, ham = 617):¦We wrote the millivolt sum in three ways and measured it on the simulated Uno (reading and writing memory included, raw = 617):»
+
+| «Yazılış¦Written» | «Darbe¦Cycles» | «16 MHz'de¦At 16 MHz» | «Sonuç¦Result» |
+|---|
+| `raw * 5000.0 / 1023` | 706 | 44«,¦.»1 µs | 3015«,¦.»6 |
+| `raw * 5000L / 1023` | 664 | 41«,¦.»5 µs | 3015 |
+| `raw * 5000L >> 10` | 115 | 7«,¦.»2 µs | 3012 |
+
+«Üçüncü yol 1023 yerine 1024'e böler; bu yüzden altı kat hızlıdır. Sonucu daha yanlış da değildir: veri sayfası dönüşümü `ADC = V_IN × 1024 / V_REF` diye tanımlar (bölüm 24.7). 1023 ise en büyük okumayı tam 5000 mV'a oturtan bir ekran alışkanlığıdır. İkisinin farkı burada 3 mV'tur, en büyük okumada bile bir ADC basamağı (4,9 mV) kadardır.¦The third way divides by 1024 instead of 1023, which makes it six times faster. Its result is not less correct either: the data sheet defines the conversion as `ADC = V_IN × 1024 / V_REF` (section 24.7). The 1023 is a display habit that puts the greatest reading at exactly 5000 mV. The two differ by 3 mV here, and even at the greatest reading by no more than about one ADC step (4.9 mV).»
+
+| | «Tam sayı bölme¦Integer division» | `float` |
+|---|
+| ATmega328P | «yazılım: 16 bit 210 – 260 darbe¦software: 210 to 260 cycles for 16 bits» | «yazılım: 110 – 530 darbe¦software: 110 to 530 cycles» |
+| RP2040 (Cortex-M0+) | «SIO'da ayrı bölücü: 8 darbe, değerleri götürüp getirmek hariç¦separate divider in the SIO: 8 cycles, plus moving the values there and back» | «ROM'daki kitaplık (V2, V3): toplama 71, çarpma 58, bölme 71 darbe (ortalama)¦library in ROM (V2, V3): add 71, multiply 58, divide 71 cycles (average)» |
+| STM32F103 (Cortex-M3) | «`SDIV`, `UDIV` komutları¦the instructions `SDIV` and `UDIV`» | «yazılım; kayan nokta birimi yok¦software; no floating-point unit» |
+| ESP32 (LX6) | «32 bitlik bölücü¦32-bit divider» | «`float` için donanım birimi¦hardware unit for `float`» |
+
+- «**`double` tuzağı.** `2.5` yazarsan ESP32 ve RP2040'ta 64 bitlik `double` hesabına geçersin; ESP32'nin donanımı yalnız `float`'a yarar. Sayının sonuna `f` koy: `2.5f`.¦**The `double` trap.** Write `2.5`, and on ESP32 and RP2040 you switch to 64-bit `double`; the hardware of the ESP32 helps only `float`. Put an `f` after the number: `2.5f`.»
+- «**Önce ölç.** 44 µs süren bir hesap saniyede on kez yapılıyorsa işlemcinin %0,04'ünü yer. Hız için okunurluğu bozmanın yeri kesmeler ve saniyede binlerce kez dönen süzgeçlerdir.¦**Measure first.** A sum of 44 µs done ten times per second takes 0.04 % of the processor. Trading readability for speed belongs in interrupts and in filters that run thousands of times per second.»
+:::end
+
+:::deep «Alıştırmalar ve yanıtları¦Exercises and answers»
+«**Orta.** Sıcaklık onda bir derece olarak duruyor: 215 = 21,5 °C. Hiç `float` kullanmadan onda bir Fahrenheit'a çevir. F = C × 9 / 5 + 32. −5,5 °C için de doğru mu?¦**Middle.** A temperature is kept in tenths of a degree: 215 = 21.5 °C. Turn it into tenths of a degree Fahrenheit without any `float`. F = C × 9 / 5 + 32. Is it right for −5.5 °C too?»
+
+:::math
+f10 = c10 * 9L / 5 + 320
+«215 → 1935 / 5 + 320 = 707 → 70,7 °F       −55 → −495 / 5 + 320 = 221 → 22,1 °F¦215 → 1935 / 5 + 320 = 707 → 70.7 °F       −55 → −495 / 5 + 320 = 221 → 22.1 °F»
+:::
+
+«32 de onda bir birimle, 320 diye yazılır; en sık unutulan yer burasıdır. `9L`, 364 °C'nin üstünde `int` taşmasını önler (3641 × 9 > 32 767).¦The 32 has to be written in tenths too, as 320; this is what is forgotten most easily. The `9L` prevents an `int` overflow above 364 °C (3641 × 9 > 32,767).»
+
+«**Zor.** Küsuratı onluk yerine ikilik taşı: sayıyı 256 ile çarpıp `int16_t` içinde sakla (8 bit tam, 8 bit kesir; adı Q8.8). İki Q8.8 sayıyı çarpan fonksiyonu yaz, 1,5 × 2,25 ile dene.¦**Hard.** Carry the fraction in binary instead of decimal: multiply the number by 256 and keep it in an `int16_t` (8 bits whole, 8 bits fraction; the name is Q8.8). Write the function that multiplies two Q8.8 numbers and try it with 1.5 × 2.25.»
+
+«**Yanıt.** 1,5 → 384 ve 2,25 → 576. Çarpım 256 × 256 kat büyüktür, bu yüzden bir kez 256'ya bölünür; 128 eklemek yuvarlatır:¦**Answer.** 1.5 → 384 and 2.25 → 576. The product is 256 × 256 times too large, so it is divided by 256 once; adding 128 rounds it:»
+
+```
+int16_t mulQ8(int16_t a, int16_t b) {
+  return ((int32_t)a * b + 128) >> 8;      // 384 * 576 = 221184, + 128, >> 8 = 864
+}                                          // 864 / 256 = 3.375
+```
+
+«Ölçüm: 63 darbe; aynı çarpma `float` ile 160. Karşılığı aralıktır: Q8.8 yalnız −128 ile 127,996 arasını, 0,0039 adımla tutar. Sayısal süzgeçler küçük kartlarda böyle hesaplanır ([FIR ve IIR](lesson:07-06-fir-iir)).¦Measured: 63 cycles; the same multiplication as `float` takes 160. The price is the range: Q8.8 holds only −128 to 127.996 in steps of 0.0039. This is how digital filters are calculated on small boards ([FIR and IIR](lesson:07-06-fir-iir)).»
+:::end
+
+:::sources
+- ISO C++, *Working Draft*, [expr.mul], «bölme, kalan, sıfıra bölme¦division, remainder, division by zero» <https://eel.is/c++draft/expr.mul>
+- D. Goldberg, *What Every Computer Scientist Should Know About Floating-Point Arithmetic*, ACM Computing Surveys 23(1), 1991, «IEEE biçimleri, sadeleşme, teorem 8 (Kahan)¦IEEE formats, cancellation, theorem 8 (Kahan)» <https://docs.oracle.com/cd/E19957-01/806-3568/ncg_goldberg.html>
+- GCC Wiki, *avr-gcc*, “Type Layout”, «float ve double boyu¦size of float and double» <https://gcc.gnu.org/wiki/avr-gcc>
+- Microchip, *AVR Instruction Set Manual*, DS40002198B, «bölüm 4 (MUL var, bölme komutu yok)¦section 4 (MUL exists, no divide instruction)» <https://ww1.microchip.com/downloads/en/DeviceDoc/AVR-InstructionSet-Manual-DS40002198.pdf>
+- Microchip, *ATmega48A/PA/88A/PA/168A/PA/328/P Data Sheet*, DS40002061B, «bölüm 24.7 (ADC sonucu)¦section 24.7 (ADC conversion result)» <https://ww1.microchip.com/downloads/en/DeviceDoc/ATmega48A-PA-88A-PA-168A-PA-328-P-DS-DS40002061B.pdf>
+- Raspberry Pi, *RP2040 Datasheet*, «2.3.1.5 (tam sayı bölücü), 2.8.3.2 (ROM'daki float kitaplığı, Tablo 170)¦2.3.1.5 (integer divider), 2.8.3.2 (float library in ROM, Table 170)» <https://datasheets.raspberrypi.com/rp2040/rp2040-datasheet.pdf>
+- STMicroelectronics, *STM32F10xxx Cortex-M3 programming manual*, PM0056 Rev 7, «bölüm 3.6.3 (SDIV, UDIV)¦section 3.6.3 (SDIV, UDIV)» <https://www.st.com/resource/en/programming_manual/pm0056-stm32f10xxx20xxx21xxxl1xxxx-cortexm3-programming-manual-stmicroelectronics.pdf>
+- Espressif, *ESP32 Series Datasheet*, «bölüm 4.1.1 (kayan nokta birimi, 32 bitlik bölücü)¦section 4.1.1 (floating-point unit, 32-bit divider)» <https://www.espressif.com/sites/default/files/documentation/esp32_datasheet_en.pdf>
+- Espressif, *ESP-IDF Programming Guide*, “Speed Optimization”, «donanımın yalnız tek duyarlık hesaplaması¦hardware for single precision only» <https://docs.espressif.com/projects/esp-idf/en/stable/esp32/api-guides/performance/speed.html>
+:::

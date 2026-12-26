@@ -1,0 +1,291 @@
+track: signals
+title: «Ölçüm hiçbir zaman kesin değildir¦A measurement is never exact»
+goal: «Bir ölçümün sonucunu “değer ± belirsizlik” diye yazabilir, ortalamanın neyi düzeltip neyi düzeltmediğini bilirsin.¦You can write a result as “value ± uncertainty” and you know what averaging repairs and what it does not.»
+minutes: 17
+words: «Saçılma¦Scatter» = «Aynı şeyi ölçerken değerlerin az az oynaması¦Readings of the same thing jumping about a little»; «Kayma¦Offset» = «Bütün okumaların aynı yöne yanılması¦All readings being wrong in the same direction»; «Belirsizlik¦Uncertainty» = «Sonuca ne kadar güvenebileceğini söyleyen pay¦The margin that says how far you can trust the result»
+---
+«Beş arkadaş aynı masayı cetvelle ölçsün: 120,1 — 119,9 — 120,0 — 120,2 — 119,9. Masa değişmedi; **ölçüm** değişti. Algılayıcılar da böyledir. Termometre 23,4 yazıyorsa sıcaklık “23,4 dolayında”dır. İyi bir mühendis bu “dolayında”nın ne kadar olduğunu da söyler.¦Let five friends measure the same table with a ruler: 120.1 — 119.9 — 120.0 — 120.2 — 119.9. The table did not change; the **measurement** did. Sensors are the same. If a thermometer says 23.4, the temperature is “somewhere around 23.4”. A good engineer also says how large this “around” is.»
+
+## «İki tür yanılma¦Two ways to be wrong»
+:::svg
+<svg viewBox="0 0 740 198"><circle cx="120" cy="96" r="62" fill="var(--side)" stroke="var(--line)" stroke-width="1.5"/><circle cx="120" cy="96" r="42" fill="var(--bg)" stroke="var(--line)" stroke-width="1.5"/><circle cx="120" cy="96" r="22" fill="var(--side)" stroke="var(--line)" stroke-width="1.5"/><circle cx="120" cy="96" r="4" fill="var(--dim)"/><circle cx="120.5" cy="101.6" r="4.5" fill="var(--good)"/><circle cx="122.4" cy="99.5" r="4.5" fill="var(--good)"/><circle cx="131.7" cy="101.2" r="4.5" fill="var(--good)"/><circle cx="122.8" cy="87.4" r="4.5" fill="var(--good)"/><circle cx="120.1" cy="94.5" r="4.5" fill="var(--good)"/><circle cx="118.6" cy="104.4" r="4.5" fill="var(--good)"/><circle cx="121.8" cy="99.4" r="4.5" fill="var(--good)"/><circle cx="122.7" cy="94.7" r="4.5" fill="var(--good)"/><circle cx="122.1" cy="92.1" r="4.5" fill="var(--good)"/><text x="120" y="20" text-anchor="middle" fill="var(--ink)" font-size="15" font-weight="600">«az saçılma, kayma yok¦little scatter, no offset»</text><text x="120" y="184" text-anchor="middle" fill="var(--good)" font-size="14">«iyi¦good»</text><circle cx="370" cy="96" r="62" fill="var(--side)" stroke="var(--line)" stroke-width="1.5"/><circle cx="370" cy="96" r="42" fill="var(--bg)" stroke="var(--line)" stroke-width="1.5"/><circle cx="370" cy="96" r="22" fill="var(--side)" stroke="var(--line)" stroke-width="1.5"/><circle cx="370" cy="96" r="4" fill="var(--dim)"/><circle cx="385.8" cy="138.6" r="4.5" fill="var(--live)"/><circle cx="358.8" cy="124.5" r="4.5" fill="var(--live)"/><circle cx="389.2" cy="71.2" r="4.5" fill="var(--live)"/><circle cx="393" cy="74.4" r="4.5" fill="var(--live)"/><circle cx="361" cy="79.2" r="4.5" fill="var(--live)"/><circle cx="356.6" cy="95.5" r="4.5" fill="var(--live)"/><circle cx="393.3" cy="110.6" r="4.5" fill="var(--live)"/><circle cx="390.7" cy="87" r="4.5" fill="var(--live)"/><circle cx="362.1" cy="120.2" r="4.5" fill="var(--live)"/><text x="370" y="20" text-anchor="middle" fill="var(--ink)" font-size="15" font-weight="600">«çok saçılma¦much scatter»</text><text x="370" y="184" text-anchor="middle" fill="var(--live)" font-size="14">«ortalama almak düzeltir¦averaging helps»</text><circle cx="620" cy="96" r="62" fill="var(--side)" stroke="var(--line)" stroke-width="1.5"/><circle cx="620" cy="96" r="42" fill="var(--bg)" stroke="var(--line)" stroke-width="1.5"/><circle cx="620" cy="96" r="22" fill="var(--side)" stroke="var(--line)" stroke-width="1.5"/><circle cx="620" cy="96" r="4" fill="var(--dim)"/><circle cx="660.9" cy="64.9" r="4.5" fill="var(--bad)"/><circle cx="653.7" cy="66.8" r="4.5" fill="var(--bad)"/><circle cx="641.9" cy="71.6" r="4.5" fill="var(--bad)"/><circle cx="645.6" cy="74" r="4.5" fill="var(--bad)"/><circle cx="652.3" cy="75.7" r="4.5" fill="var(--bad)"/><circle cx="661.6" cy="75.2" r="4.5" fill="var(--bad)"/><circle cx="653.8" cy="73.1" r="4.5" fill="var(--bad)"/><circle cx="646" cy="71.1" r="4.5" fill="var(--bad)"/><circle cx="637" cy="74.4" r="4.5" fill="var(--bad)"/><text x="620" y="20" text-anchor="middle" fill="var(--ink)" font-size="15" font-weight="600">«kayma¦offset»</text><text x="620" y="184" text-anchor="middle" fill="var(--bad)" font-size="14">«ortalama düzeltmez!¦averaging does not help!»</text></svg>
+:::
+
+- «**Saçılma:** okumalar gerçek değerin iki yanına dağılır. Nedeni parazit ve titreşimdir.¦**Scatter:** the readings spread to both sides of the true value. Noise and vibration cause it.»
+- «**Kayma:** bütün okumalar aynı yöne yanılır. Cetvelin ucu kırıksa beş kişi de aynı hatayı yapar.¦**Offset:** all readings are wrong in the same direction. If the end of the ruler is broken off, all five friends make the same mistake.»
+
+«Bir oyun gibi düşün: dağınık atışların ortası hedefe yakındır. Ama hepsi sola giden bir atıcı, yüz kez de atsa ortalaması solda kalır.¦Think of a game of darts: the middle of scattered throws is close to the target. But for a player who always throws to the left, the average stays on the left even after a hundred throws.»
+
+## «Ortalama almak ne kadar işe yarar?¦How much does averaging help?»
+:::svg
+<svg viewBox="0 0 740 200"><path d="M60 166L60 172" fill="none" stroke="var(--dim)" stroke-width="1.5"/><text x="60" y="188" text-anchor="middle" fill="var(--dim)" font-size="13">502</text><path d="M184 166L184 172" fill="none" stroke="var(--dim)" stroke-width="1.5"/><text x="184" y="188" text-anchor="middle" fill="var(--dim)" font-size="13">504</text><path d="M308 166L308 172" fill="none" stroke="var(--dim)" stroke-width="1.5"/><text x="308" y="188" text-anchor="middle" fill="var(--dim)" font-size="13">506</text><path d="M432 166L432 172" fill="none" stroke="var(--dim)" stroke-width="1.5"/><text x="432" y="188" text-anchor="middle" fill="var(--dim)" font-size="13">508</text><path d="M556 166L556 172" fill="none" stroke="var(--dim)" stroke-width="1.5"/><text x="556" y="188" text-anchor="middle" fill="var(--dim)" font-size="13">510</text><path d="M680 166L680 172" fill="none" stroke="var(--dim)" stroke-width="1.5"/><text x="680" y="188" text-anchor="middle" fill="var(--dim)" font-size="13">512</text><path d="M50 166L700 166" fill="none" stroke="var(--dim)" stroke-width="1.5"/><path d="M370 20L370 166" fill="none" stroke="var(--good)" stroke-width="1.5" stroke-dasharray="5 4"/><text x="370" y="16" text-anchor="middle" fill="var(--good)" font-size="13">«gerçek değer¦true value»</text><circle cx="673.8" cy="52" r="4.5" fill="var(--live)"/><circle cx="417.2" cy="61" r="4.5" fill="var(--live)"/><circle cx="502.6" cy="70" r="4.5" fill="var(--live)"/><circle cx="426.6" cy="79" r="4.5" fill="var(--live)"/><circle cx="554.6" cy="52" r="4.5" fill="var(--live)"/><circle cx="349" cy="61" r="4.5" fill="var(--live)"/><circle cx="496.2" cy="70" r="4.5" fill="var(--live)"/><circle cx="367.7" cy="79" r="4.5" fill="var(--live)"/><circle cx="250.1" cy="52" r="4.5" fill="var(--live)"/><circle cx="94.3" cy="61" r="4.5" fill="var(--live)"/><circle cx="263.8" cy="70" r="4.5" fill="var(--live)"/><circle cx="409.2" cy="79" r="4.5" fill="var(--live)"/><circle cx="398.8" cy="52" r="4.5" fill="var(--live)"/><circle cx="400.7" cy="61" r="4.5" fill="var(--live)"/><circle cx="600.1" cy="70" r="4.5" fill="var(--live)"/><circle cx="294.8" cy="79" r="4.5" fill="var(--live)"/><circle cx="353.3" cy="116" r="4.5" fill="var(--accent)"/><circle cx="359.6" cy="125" r="4.5" fill="var(--accent)"/><circle cx="388.6" cy="134" r="4.5" fill="var(--accent)"/><circle cx="360.2" cy="143" r="4.5" fill="var(--accent)"/><circle cx="372.6" cy="116" r="4.5" fill="var(--accent)"/><circle cx="346.4" cy="125" r="4.5" fill="var(--accent)"/><circle cx="301.4" cy="134" r="4.5" fill="var(--accent)"/><circle cx="423.3" cy="143" r="4.5" fill="var(--accent)"/><circle cx="354.4" cy="116" r="4.5" fill="var(--accent)"/><circle cx="376.3" cy="125" r="4.5" fill="var(--accent)"/><circle cx="368.4" cy="134" r="4.5" fill="var(--accent)"/><circle cx="348.5" cy="143" r="4.5" fill="var(--accent)"/><circle cx="456" cy="116" r="4.5" fill="var(--accent)"/><circle cx="375.5" cy="125" r="4.5" fill="var(--accent)"/><circle cx="335.4" cy="134" r="4.5" fill="var(--accent)"/><circle cx="414.5" cy="143" r="4.5" fill="var(--accent)"/><text x="60" y="46" fill="var(--live)" font-size="14">«tek tek okumalar¦single readings»</text><text x="60" y="112" fill="var(--accent)" font-size="14">«16 okumanın ortalamaları¦averages of 16 readings»</text></svg>
+:::
+
+«Program `A0`'ı okuyor ve üstüne parazit ekliyor. Sonra 1, 4, 16 ve 64 okumanın ortalamasını alıp bu ortalamaların ne kadar saçıldığını yazıyor.¦The program reads `A0` and adds noise. Then it averages 1, 4, 16 and 64 readings and prints how much these averages still scatter.»
+
+:::run A0
+float noisy() {                             // «parazitli okuma¦reading with noise»
+  int noise = random(-30, 31) + random(-30, 31) + random(-30, 31);
+  return analogRead(A0) + noise / 10.0;
+}
+
+float average(int n) {
+  float sum = 0;
+  for (int i = 0; i < n; i++) sum += noisy();
+  return sum / n;
+}
+
+void setup() {
+  Serial.begin(9600);
+}
+
+void loop() {
+  Serial.println("«okuma  ornek   sacilma¦readings example scatter»");
+  for (int n = 1; n <= 64; n *= 4) {
+    float sum = 0, squares = 0, x = 0, first = 0;
+    for (int k = 0; k < 30; k++) {          // «30 ortalama al¦take 30 averages»
+      x = average(n);
+      if (k == 0) first = x;                // «ilkinden farkla hesapla: küçük sayı, küçük yuvarlama hatası¦work with the distance from the first: small numbers, small rounding error»
+      sum += x - first;
+      squares += (x - first) * (x - first);
+    }
+    float mean = sum / 30;
+    Serial.print(n);
+    Serial.print("\t");
+    Serial.print(x, 1);
+    Serial.print("\t");
+    Serial.println(sqrt(fabs(squares / 30 - mean * mean)), 2);
+  }
+  delay(1500);
+}
+:::
+
+«Dört kat fazla okuma saçılmayı **yarıya** indirir, on kat fazlası on kat iyileştirmez. Ve hiçbir ortalama kaymayı düzeltmez.¦Four times as many readings cut the scatter **in half**; ten times as many do not make it ten times better. And no average removes an offset.»
+
+:::task
+«`noisy` fonksiyonunun sonucuna `+ 20` ekle: algılayıcın hep 20 fazla okuyor. Saçılma sütunu bunu gösteriyor mu? Bu hatayı fark etmek için neye ihtiyacın var?¦Add `+ 20` to the result of `noisy`: your sensor now always reads 20 too much. Does the scatter column show it? What do you need to notice this error?»
+:::
+
+## «Sonucu dürüst yaz¦Write the result honestly»
+- «`23.4837 C` yazmak, bilmediğini biliyormuş gibi yapmaktır. Belirsizlik yarım dereceyse `23.5 ± 0.5 C` yaz.¦Writing `23.4837 C` pretends to know what you do not know. If the uncertainty is half a degree, write `23.5 ± 0.5 C`.»
+- «Aynı algılayıcının iki okuması arasındaki fark saçılmadan küçükse “sıcaklık arttı” deme.¦If two readings of the same sensor differ by less than their scatter, do not say “it got warmer”.»
+
+## «Karıştırılan üç kelime¦Three words people mix up»
+| «Kelime¦Word» | «Sorusu¦Its question» | «Örnek: gerçek sıcaklık 25,0¦Example: the true temperature is 25.0» |
+|---|
+| «Çözünürlük¦Resolution» | «En küçük adım ne?¦How small is the smallest step?» | «ekranda 0,1 derece¦0.1 degrees on the display» |
+| «Kesinlik¦Precision» | «Tekrar ölçünce aynı mı?¦Is it the same again next time?» | «23,4 — 23,4 — 23,5: çok kesin¦23.4 — 23.4 — 23.5: very precise» |
+| «Doğruluk¦Accuracy» | «Gerçeğe yakın mı?¦Is it close to the truth?» | «23,4 ile 25,0: doğru değil¦23.4 against 25.0: not accurate» |
+
+«Aynı termometre çok kesin ama yanlış olabilir. Ekrandaki basamak sayısı doğruluk hakkında hiçbir şey söylemez.¦One and the same thermometer can be very precise and still wrong. The number of digits on a display says nothing about accuracy.»
+
+## «Sık yapılan hatalar¦Common mistakes»
+| «Belirti¦What you see» | «Neden¦Cause» | «Çare¦Cure» |
+|---|
+| «Ortalama hep tam sayı çıkıyor¦The average is always a whole number» | «`sum / 16`: iki tam sayının bölümü küsuratı atar¦`sum / 16`: dividing two integers drops the rest» | «`sum / 16.0`¦`sum / 16.0`» |
+| «Çok okumanın ortalaması eksi çıkıyor¦The average of many readings is negative» | «`int sum` taştı: 33 · 1023 = 33 759, sınır 32 767¦`int sum` overflowed: 33 · 1023 = 33,759, the limit is 32,767» | «`long sum`¦`long sum`» |
+| «Bin okuma aldın, saçılma azalmadı¦A thousand readings, and the scatter did not fall» | «Hepsi çok kısa sürede alındı; yavaş parazit hepsinde aynı¦All were taken within a moment; slow noise is the same in all of them» | «Okumaları daha uzun bir süreye yay¦Spread the readings over a longer time» |
+| «Sonuç dört basamaklı, ama yanlış¦Four digits, but wrong» | «Çözünürlük doğruluk sanıldı¦Resolution was taken for accuracy» | «Bilinen bir değerle karşılaştır¦Compare with something you know» |
+
+## «Kısaca¦In short»
+- «Her ölçümün bir payı vardır: “değer ± belirsizlik” yaz.¦Every measurement has a margin: write “value ± uncertainty”.»
+- «Saçılma iki yana dağılır ve ortalamayla küçülür: dört kat okuma, yarı saçılma.¦Scatter goes to both sides and shrinks by averaging: four times the readings, half the scatter.»
+- «Kayma hep aynı yöndedir; ortalama onu göremez, karşılaştırma görür.¦An offset always goes the same way; averaging cannot see it, comparing can.»
+
+:::quiz «Termometren hep 2 derece fazla gösteriyor. 1000 okumanın ortalaması ne verir?¦Your thermometer always reads 2 degrees too much. What does the average of 1000 readings give?»
+- [ ] «Doğru sıcaklığı¦The right temperature» => «Ortalama yalnız iki yana dağılan hatayı siler. Bu hata hep aynı yönde.¦Averaging only removes errors that go both ways. This one always goes the same way.»
+- [x] «2 derece fazlasını¦2 degrees too much» => «Evet, üstelik çok düzgün göründüğü için güven verir. Çaresi [kalibrasyondur](lesson:07-02-calibration).¦Yes, and it even looks trustworthy because it is so steady. The cure is [calibration](lesson:07-02-calibration).»
+- [ ] «1000 kat daha iyi bir sonucu¦A result 1000 times better» => «Saçılma bile yalnız √1000 ≈ 32 kat küçülür; kayma hiç değişmez.¦Even the scatter only shrinks by √1000 ≈ 32; the offset does not change at all.»
+:::
+
+:::quiz «Saçılmayı 10 kat azaltmak istiyorsun. Kaç okuma gerekir?¦You want to reduce the scatter by a factor of 10. How many readings do you need?»
+- [ ] 10 => «10 okuma saçılmayı √10 ≈ 3,2 kat azaltır.¦10 readings reduce it by √10 ≈ 3.2.»
+- [x] 100 => «Doğru: √100 = 10. İyileşme giderek pahalılaşır.¦Right: √100 = 10. Every improvement costs more than the last.»
+- [ ] 1000 => «Bu yaklaşık 32 kat verir, gereğinden çok.¦That gives about 32, more than needed.»
+:::
+
+:::deep «Az okumada ne yazmalı? Masanın hesabı¦What to write after only a few readings? Working out the table»
+«Baştaki beş masa ölçümünü sonuna kadar hesaplayalım: 120,1 — 119,9 — 120,0 — 120,2 — 119,9 cm.¦Let us finish the five measurements of the table from the beginning: 120.1 — 119.9 — 120.0 — 120.2 — 119.9 cm.»
+
+:::math
+x̄ = «600,1¦600.1» / 5 = «120,02¦120.02»
+s = √(Σ(x − x̄)² / (n − 1)) = √(«0,068¦0.068» / 4) = «0,130¦0.130»          «(4 ile böl: ortalama aynı veriden geldi)¦(divide by 4: the mean came from the same data)»
+s / √5 = «0,058¦0.058»     →     U = «2,78¦2.78» · «0,058¦0.058» = «0,16¦0.16»
+«sonuç¦result»: («120,02¦120.02» ± «0,16¦0.16») cm, «%95 güvenle¦at 95% confidence»
+:::
+
+«Neden 2 değil 2,78? Beş okumadan bulunan s'nin **kendisi** de kaba bir tahmindir. Az okumada çarpan k büyür (Student'ın t dağılımı):¦Why 2.78 and not 2? The s found from five readings is **itself** a rough guess. With few readings the factor k grows (Student's t distribution):»
+
+| «Okuma sayısı n¦Number of readings n» | 2 | 3 | 5 | 10 | «çok¦many» |
+|---|
+| «k (%95)¦k (95%)» | «12,71¦12.71» | «4,30¦4.30» | «2,78¦2.78» | «2,26¦2.26» | «1,96¦1.96» |
+
+«İki okumayla belirsizlik vermek hemen hemen anlamsızdır; beş ile on arası iyi bir alışveriştir.¦An uncertainty from two readings means almost nothing; five to ten are a good bargain.»
+
+**«İki sonuç gerçekten farklı mı?¦Are two results really different?»** «Sabah 23,4, akşam 23,9 °C. Farkın belirsizliği, iki belirsizliğin kareler toplamının köküdür: 0,2 ve 0,2 için 0,28; 0,5 ve 0,5 için 0,71. Kararı çubukların değmesi değil, bu sayı verir: ±0,3'te çubuklar biraz üst üste biner, ama 0,5 yine 0,42'den büyüktür.¦23.4 °C in the morning, 23.9 in the evening. The uncertainty of the difference is the root of the sum of the two squares: 0.28 for 0.2 and 0.2; 0.71 for 0.5 and 0.5. This number decides, not whether the bars touch: with ±0.3 the bars overlap a little, yet 0.5 is still more than 0.42.»
+
+:::svg
+<svg viewBox="0 0 740 166"><text x="180" y="22" text-anchor="middle" fill="var(--good)" font-size="15" font-weight="600">«ayrı: fark gerçek¦apart: a real difference»</text><text x="550" y="22" text-anchor="middle" fill="var(--bad)" font-size="15" font-weight="600">«iç içe: bir şey söylenemez¦overlapping: nothing can be said»</text><path d="M90 74L170 74" fill="none" stroke="var(--live)" stroke-width="3"/><path d="M90 66L90 82" fill="none" stroke="var(--live)" stroke-width="3"/><path d="M170 66L170 82" fill="none" stroke="var(--live)" stroke-width="3"/><circle cx="130" cy="74" r="6" fill="var(--live)"/><text x="130" y="58" text-anchor="middle" fill="var(--ink)" font-size="13">«23,4 ± 0,2¦23.4 ± 0.2»</text><path d="M190 118L270 118" fill="none" stroke="var(--accent)" stroke-width="3"/><path d="M190 110L190 126" fill="none" stroke="var(--accent)" stroke-width="3"/><path d="M270 110L270 126" fill="none" stroke="var(--accent)" stroke-width="3"/><circle cx="230" cy="118" r="6" fill="var(--accent)"/><text x="230" y="102" text-anchor="middle" fill="var(--ink)" font-size="13">«23,9 ± 0,2¦23.9 ± 0.2»</text><path d="M400 74L600 74" fill="none" stroke="var(--live)" stroke-width="3"/><path d="M400 66L400 82" fill="none" stroke="var(--live)" stroke-width="3"/><path d="M600 66L600 82" fill="none" stroke="var(--live)" stroke-width="3"/><circle cx="500" cy="74" r="6" fill="var(--live)"/><text x="500" y="58" text-anchor="middle" fill="var(--ink)" font-size="13">«23,4 ± 0,5¦23.4 ± 0.5»</text><path d="M500 118L700 118" fill="none" stroke="var(--accent)" stroke-width="3"/><path d="M500 110L500 126" fill="none" stroke="var(--accent)" stroke-width="3"/><path d="M700 110L700 126" fill="none" stroke="var(--accent)" stroke-width="3"/><circle cx="600" cy="118" r="6" fill="var(--accent)"/><text x="600" y="102" text-anchor="middle" fill="var(--ink)" font-size="13">«23,9 ± 0,5¦23.9 ± 0.5»</text><text x="180" y="154" text-anchor="middle" fill="var(--dim)" font-size="14">«fark 0,5 > 0,28¦difference 0.5 > 0.28»</text><text x="550" y="154" text-anchor="middle" fill="var(--dim)" font-size="14">«fark 0,5 &lt; 0,71¦difference 0.5 &lt; 0.71»</text></svg>
+:::
+
+«Aynı algılayıcıyla ölçtüysen ortak kayma farkta kaybolur; o zaman yalnız saçılmayı hesaba kat. “Sıcaklık arttı mı?” sorusu bu yüzden “sıcaklık kaç?” sorusundan kolaydır.¦If both came from the same sensor, their common offset vanishes in the difference; then count only the scatter. That is why “did it get warmer?” is an easier question than “how warm is it?”.»
+:::end
+
+:::deep «Belirsizlik hesabı: GUM'un beş adımı¦Working out an uncertainty: the five steps of the GUM»
+«Dünyanın ortak kuralı GUM adlı belgedir (JCGM 100). “Hata” gerçek değerle farktır ve bilinemez; **belirsizlik** ise bilgimizin genişliğidir ve hesaplanır.¦The common rule of the world is a document called the GUM (JCGM 100). An “error” is the difference from the true value and cannot be known; the **uncertainty** is the width of our knowledge and can be calculated.»
+
+1. «Sonucu veren formülü yaz.¦Write down the formula for the result.»
+2. «Her girdinin standart belirsizliğini u bul. **A türü:** kendi tekrarlarından, u = s / √n. **B türü:** veri sayfası, sertifika, deneyim; yalnız ±a sınırı biliniyorsa u = a / √3.¦Find the standard uncertainty u of every input. **Type A:** from your own repetitions, u = s / √n. **Type B:** from data sheet, certificate or experience; if only a limit ±a is known, u = a / √3.»
+3. «Her birini duyarlılık katsayısıyla c = ∂f/∂x çarp: girdi biraz oynarsa sonuç ne kadar oynar?¦Multiply each by its sensitivity c = ∂f/∂x: how much does the result move when the input moves a little?»
+4. «Kareleri topla, kök al: u_c = √Σ(c·u)².¦Add the squares and take the root: u_c = √Σ(c·u)².»
+5. «U = k·u_c yaz; k = 2 çoğu durumda yaklaşık %95 kapsar.¦Give U = k·u_c; k = 2 covers about 95% in most cases.»
+
+«**Örnek:** Uno, LM35 (10 mV/°C), 25 °C, 5 V referans. T = N·V_ref / 1024 / 10 mV. Bir basamak (LSB) 4,88 mV, yani 0,488 °C'dir.¦**Example:** an Uno with an LM35 (10 mV/°C) at 25 °C and a reference of 5 V. T = N·V_ref / 1024 / 10 mV. One step (LSB) is 4.88 mV, that is 0.488 °C.»
+
+| «Kaynak¦Source» | «Bilinen¦Known» | «Tür¦Type» | c·u (°C) |
+|---|
+| «Tekrar: s = 1,2 LSB, n = 16¦Repeats: s = 1.2 LSB, n = 16» | s / √n = «0,3¦0.3» LSB | A | «0,15¦0.15» |
+| «ADC mutlak doğruluğu¦ADC absolute accuracy» | «±2 LSB (tipik)¦±2 LSB (typical)» | B | «0,56¦0.56» |
+| «Referans gerilimi¦Reference voltage» | «±%1 (ölçüldü)¦±1% (measured)» | B | «0,14¦0.14» |
+| LM35 | «±1 °C (LM35D: ±1,5)¦±1 °C (LM35D: ±1.5)» | B | «0,58¦0.58» |
+
+:::math
+u_c = √(«0,15¦0.15»² + «0,56¦0.56»² + «0,14¦0.14»² + «0,58¦0.58»²) = «0,83¦0.83» °C          U = 2 · «0,83¦0.83» = «1,7¦1.7» °C
+T = («25,0¦25.0» ± «1,7¦1.7») °C,  k = 2
+:::
+
+«Tablo asıl dersi verir: 16 yerine 1600 okuma almak U'yu ancak 1,64'e indirir. Emek, **en büyük satıra** harcanır. 1,1 V'luk iç referansa geçmek bir basamağı 0,107 °C yapar ve ADC satırını 0,12'ye düşürür. (İç referansın kendisi 1,0–1,2 V arasındadır; önce onu ölçmen gerekir.)¦The table teaches the real lesson: taking 1600 readings instead of 16 only brings U down to 1.64. Work belongs **into the largest line**. Changing to the internal reference of 1.1 V makes one step 0.107 °C and reduces the ADC line to 0.12. (The internal reference itself lies between 1.0 and 1.2 V; you have to measure it first.)»
+
+:::run
+struct Part { const char *name; float limit; float divisor; float toDegrees; };
+
+const float LSB = 5.0 / 1024 / 0.010;            // «bir basamak kaç derece?¦degrees per step»
+
+void budget(int n) {
+  const Part PARTS[] = {
+    {"«tekrar   ¦repeats  »", 1.2, (float)sqrt(n), LSB},   // «A türü: s / kök n¦type A: s / root n»
+    {"ADC      ", 2.0, 1.732, LSB},              // «B türü: a / kök 3¦type B: a / root 3»
+    {"«referans ¦reference»", 1.0, 1.732, 0.25},           // «%1 → 25 derecede 0,25¦1% → 0.25 at 25 degrees»
+    {"LM35     ", 1.0, 1.732, 1.0},
+  };
+  float squares = 0;
+  for (const Part &p : PARTS) {
+    float u = p.limit / p.divisor * p.toDegrees;
+    squares += u * u;
+    Serial.print("  ");
+    Serial.print(p.name);
+    Serial.print("  ");
+    Serial.println(u, 3);
+  }
+  Serial.print("n = ");
+  Serial.print(n);
+  Serial.print("   U = ");
+  Serial.println(2 * sqrt(squares), 2);
+}
+
+void setup() {
+  Serial.begin(9600);
+  budget(1);
+  budget(16);
+  budget(1600);
+}
+
+void loop() {}
+:::
+
+«Kareyle toplama, etkilerin **birbirinden bağımsız** olduğu varsayımına dayanır: 3 ve 4 birlikte 7 değil 5 eder. Aynı referansla yapılan iki ölçümün hatası ise ortaktır; farkları alınınca büyük bölümü götürür, toplanınca tam eklenir.¦Adding squares assumes that the effects are **independent**: 3 and 4 give 5, not 7. Two measurements with the same reference share an error; it mostly cancels in their difference and adds up fully in their sum.»
+:::end
+
+:::deep «Baştan sona örnek: bir direnci ölçmek¦Example from start to end: measuring a resistor»
+«Bilinmeyen direnci 10 kΩ (±%1) ile bir [gerilim bölücüye](lesson:03-05-voltage-divider) koy: 10 kΩ 5 V tarafında, bilinmeyen GND tarafında. Ortasını `A0`'dan oku.¦Put the unknown resistor into a [voltage divider](lesson:03-05-voltage-divider) with 10 kΩ (±1%): the 10 kΩ on the 5 V side, the unknown one on the GND side. Read the middle with `A0`.»
+
+:::math
+R = R₀ · N / (1024 − N)          «besleme gerilimi formülde yok!¦the supply voltage is not in the formula!»
+c_N = ∂R/∂N = R₀ · 1024 / (1024 − N)²          c_R₀ = ∂R/∂R₀ = N / (1024 − N)
+N = 512:   u_N = 2 / √3 · «39,1¦39.1» = 45 Ω          u_R₀ = 100 / √3 · 1 = 58 Ω          u = 73 Ω
+«sonuç¦result»: R = («10,00¦10.00» ± «0,15¦0.15») kΩ,  k = 2
+:::
+
+«Bölücü ile ADC aynı beslemeyi kullandığı için gerilim oynasa da oran değişmez. İyi ölçüm düzenleri hatayı küçültmekle kalmaz, **formülden çıkarır**.¦Divider and ADC share the same supply, so the ratio stays put even if the voltage moves. A good setup does not just make an error smaller, it takes it **out of the formula**.»
+
+:::svg
+<svg viewBox="0 0 740 242"><path d="M70 190L690 190" fill="none" stroke="var(--dim)" stroke-width="1.5"/><path d="M70 190L70 20" fill="none" stroke="var(--dim)" stroke-width="1.5"/><text x="62" y="195" text-anchor="end" fill="var(--dim)" font-size="13">0</text><text x="62" y="161" text-anchor="end" fill="var(--dim)" font-size="13">«%2¦2 %»</text><path d="M70 156L690 156" fill="none" stroke="var(--line)" stroke-width="1"/><text x="62" y="127" text-anchor="end" fill="var(--dim)" font-size="13">«%4¦4 %»</text><path d="M70 122L690 122" fill="none" stroke="var(--line)" stroke-width="1"/><text x="62" y="59" text-anchor="end" fill="var(--dim)" font-size="13">«%8¦8 %»</text><path d="M70 54L690 54" fill="none" stroke="var(--line)" stroke-width="1"/><path d="M85 27.8L88 53.8L91 72.2L94 86L97 96.7L100 105.1L103 112.1L106 117.8L109 122.6L112 126.7L115 130.2L118 133.3L121 135.9L124 138.3L127 140.4L130 142.3L133 143.9L136 145.5L139 146.8L142 148.1L145 149.2L148 150.2L151 151.2L154 152L157 152.8L160 153.6L163 154.3L166 154.9L169 155.5L172 156.1L175 156.6L178 157.1L181 157.5L184 157.9L187 158.3L190 158.7L193 159L196 159.4L199 159.7L202 160L205 160.2L208 160.5L211 160.8L214 161L217 161.2L220 161.4L223 161.6L226 161.8L229 162L232 162.2L235 162.3L238 162.5L241 162.6L244 162.8L247 162.9L250 163L253 163.1L256 163.3L259 163.4L262 163.5L265 163.6L268 163.7L271 163.8L274 163.8L277 163.9L280 164L283 164.1L286 164.2L289 164.2L292 164.3L295 164.3L298 164.4L301 164.5L304 164.5L307 164.6L310 164.6L313 164.7L316 164.7L319 164.7L322 164.8L325 164.8L328 164.8L331 164.9L334 164.9L337 164.9L340 164.9L343 165L346 165L349 165L352 165L355 165L358 165.1L361 165.1L364 165.1L367 165.1L370 165.1L373 165.1L376 165.1L379 165.1L382 165.1L385 165.1L388 165.1L391 165.1L394 165.1L397 165.1L400 165L403 165L406 165L409 165L412 165L415 164.9L418 164.9L421 164.9L424 164.9L427 164.8L430 164.8L433 164.8L436 164.7L439 164.7L442 164.6L445 164.6L448 164.6L451 164.5L454 164.4L457 164.4L460 164.3L463 164.3L466 164.2L469 164.1L472 164.1L475 164L478 163.9L481 163.8L484 163.7L487 163.6L490 163.6L493 163.5L496 163.3L499 163.2L502 163.1L505 163L508 162.9L511 162.7L514 162.6L517 162.4L520 162.3L523 162.1L526 161.9L529 161.8L532 161.6L535 161.4L538 161.2L541 160.9L544 160.7L547 160.5L550 160.2L553 159.9L556 159.6L559 159.3L562 159L565 158.6L568 158.2L571 157.8L574 157.4L577 157L580 156.5L583 155.9L586 155.4L589 154.8L592 154.1L595 153.4L598 152.7L601 151.9L604 151L607 150L610 149L613 147.8L616 146.6L619 145.2L622 143.6L625 141.9L628 140L631 137.9L634 135.4L637 132.7L640 129.5L643 125.9L646 121.7L649 116.7L652 110.8L655 103.6L658 94.7L661 83.5L664 69L667 49.3" fill="none" stroke="var(--accent)" stroke-width="3"/><path d="M84.4 190L84.4 196" fill="none" stroke="var(--dim)" stroke-width="1.5"/><text x="84.4" y="212" text-anchor="middle" fill="var(--dim)" font-size="13">240 Ω</text><path d="M223.6 190L223.6 196" fill="none" stroke="var(--dim)" stroke-width="1.5"/><text x="223.6" y="212" text-anchor="middle" fill="var(--dim)" font-size="13">«3,3 kΩ¦3.3 kΩ»</text><path d="M377.2 190L377.2 196" fill="none" stroke="var(--dim)" stroke-width="1.5"/><text x="377.2" y="212" text-anchor="middle" fill="var(--dim)" font-size="13">10 kΩ</text><path d="M530.8 190L530.8 196" fill="none" stroke="var(--dim)" stroke-width="1.5"/><text x="530.8" y="212" text-anchor="middle" fill="var(--dim)" font-size="13">30 kΩ</text><path d="M670 190L670 196" fill="none" stroke="var(--dim)" stroke-width="1.5"/><text x="670" y="212" text-anchor="middle" fill="var(--dim)" font-size="13">417 kΩ</text><circle cx="377.2" cy="165.1" r="6" fill="var(--good)"/><text x="377.2" y="151.1" text-anchor="middle" fill="var(--good)" font-size="14" font-weight="600">«en iyi yer: %1,5¦best place: 1.5 %»</text><text x="150" y="46" fill="var(--dim)" font-size="13">«küçük direnç: basamak kaba¦small resistor: steps too coarse»</text><text x="610" y="100" text-anchor="end" fill="var(--dim)" font-size="13">«büyük direnç:¦large resistor:»</text><text x="610" y="118" text-anchor="end" fill="var(--dim)" font-size="13">«eğri doyuyor¦the reading saturates»</text><text x="380" y="232" text-anchor="middle" fill="var(--dim)" font-size="13">«ölçülen direnç (karşısında 10 kΩ)¦measured resistor (against 10 kΩ)»</text></svg>
+:::
+
+«Aynı devre 417 kΩ'luk bir dirençte %10 yanılır: N = 1000'de tek bir basamak 17,8 kΩ eder. Kural: karşı direnci, ölçeceğin değere **yakın** seç. Program her okumada belirsizliği de yazıyor:¦For a resistor of 417 kΩ the same circuit is 10% off: at N = 1000 one step is worth 17.8 kΩ. The rule: choose the known resistor **close** to the value you want to measure. The program prints the uncertainty with every reading:»
+
+:::run A0
+const float R0 = 10000, LIMIT_R0 = 100;       // «10 kΩ, ±%1¦10 kΩ, ±1%»
+const float LIMIT_N = 2;                      // «ADC: ±2 basamak¦ADC: ±2 steps»
+
+void setup() {
+  Serial.begin(9600);
+}
+
+void loop() {
+  float n = analogRead(A0), rest = 1024 - n;
+  float r = R0 * n / rest;
+  float fromAdc = R0 * 1024 / (rest * rest) * LIMIT_N / 1.732;
+  float fromR0 = n / rest * LIMIT_R0 / 1.732;
+  float expanded = 2 * sqrt(fromAdc * fromAdc + fromR0 * fromR0);
+  Serial.print("R = ");
+  Serial.print(r / 1000, 2);
+  Serial.print(" +- ");
+  Serial.print(expanded / 1000, 2);
+  Serial.print(" kOhm   (");
+  Serial.print(r > 0 ? 100 * expanded / r : 0, 1);
+  Serial.println(" %)");
+  delay(400);
+}
+:::
+
+«**Formül karışıksa zar at.** Türev almak zor ya da eğri çok bükükse girdileri sınırları içinde rastgele seç, sonucu binlerce kez hesapla ve sonuçların saçılmasına bak (Monte Carlo, JCGM 101). Bilgisayarda 400 000 zarla N = 512 için s = 73,3 Ω çıktı; formülle aynı. N = 1000'de ise sonuçlar iki yana eşit dağılmaz: %95'i 385 ile 454 kΩ arasındadır, 417'nin 32 altı ile 37 üstü. “±” burada artık tam doğru değildir.¦**If the formula is messy, throw dice.** When derivatives are hard or the curve bends strongly, draw the inputs at random within their limits, work out the result thousands of times and look at the scatter of the results (Monte Carlo, JCGM 101). On a computer 400,000 throws gave s = 73.3 Ω for N = 512, the same as the formula. At N = 1000 the results do not spread evenly: 95% lie between 385 and 454 kΩ, 32 below and 37 above 417. Here “±” is no longer quite right.»
+:::end
+
+:::deep «Çan eğrisi, 1/√n ve fazladan bit¦The bell curve, 1/√n and extra bits»
+:::svg
+<svg viewBox="0 0 740 206"><path d="M198 170L198 152.4L206.6 148.6L215.2 144.3L223.8 139.4L232.4 133.9L241 127.8L249.6 121.2L258.2 114.2L266.8 106.7L275.4 99L284 91.2L292.6 83.3L301.2 75.6L309.8 68.2L318.4 61.4L327 55.3L335.6 50L344.2 45.7L352.8 42.6L361.4 40.6L370 40L378.6 40.6L387.2 42.6L395.8 45.7L404.4 50L413 55.3L421.6 61.4L430.2 68.2L438.8 75.6L447.4 83.3L456 91.2L464.6 99L473.2 106.7L481.8 114.2L490.4 121.2L499 127.8L507.6 133.9L516.2 139.4L524.8 144.3L533.4 148.6L542 152.4L542 170Z" fill="var(--side)"/><path d="M284 170L284 91.2L288.3 87.2L292.6 83.3L296.9 79.4L301.2 75.6L305.5 71.9L309.8 68.2L314.1 64.8L318.4 61.4L322.7 58.2L327 55.3L331.3 52.5L335.6 50L339.9 47.7L344.2 45.7L348.5 44L352.8 42.6L357.1 41.5L361.4 40.6L365.7 40.2L370 40L374.3 40.2L378.6 40.6L382.9 41.5L387.2 42.6L391.5 44L395.8 45.7L400.1 47.7L404.4 50L408.7 52.5L413 55.3L417.3 58.2L421.6 61.4L425.9 64.8L430.2 68.2L434.5 71.9L438.8 75.6L443.1 79.4L447.4 83.3L451.7 87.2L456 91.2L456 170Z" fill="var(--on)"/><path d="M70 169.7L75 169.6L80 169.6L85 169.5L90 169.4L95 169.2L100 169.1L105 168.9L110 168.7L115 168.4L120 168.1L125 167.8L130 167.4L135 166.9L140 166.4L145 165.8L150 165.1L155 164.3L160 163.4L165 162.4L170 161.3L175 160.1L180 158.7L185 157.1L190 155.5L195 153.6L200 151.6L205 149.4L210 147L215 144.4L220 141.6L225 138.6L230 135.4L235 132.1L240 128.5L245 124.8L250 120.9L255 116.8L260 112.6L265 108.3L270 103.9L275 99.4L280 94.8L285 90.2L290 85.7L295 81.1L300 76.7L305 72.3L310 68.1L315 64L320 60.2L325 56.6L330 53.3L335 50.3L340 47.7L345 45.4L350 43.5L355 42L360 40.9L365 40.2L370 40L375 40.2L380 40.9L385 42L390 43.5L395 45.4L400 47.7L405 50.3L410 53.3L415 56.6L420 60.2L425 64L430 68.1L435 72.3L440 76.7L445 81.1L450 85.7L455 90.2L460 94.8L465 99.4L470 103.9L475 108.3L480 112.6L485 116.8L490 120.9L495 124.8L500 128.5L505 132.1L510 135.4L515 138.6L520 141.6L525 144.4L530 147L535 149.4L540 151.6L545 153.6L550 155.5L555 157.1L560 158.7L565 160.1L570 161.3L575 162.4L580 163.4L585 164.3L590 165.1L595 165.8L600 166.4L605 166.9L610 167.4L615 167.8L620 168.1L625 168.4L630 168.7L635 168.9L640 169.1L645 169.2L650 169.4L655 169.5L660 169.6L665 169.6L670 169.7" fill="none" stroke="var(--accent)" stroke-width="3"/><path d="M60 170L680 170" fill="none" stroke="var(--dim)" stroke-width="1.5"/><path d="M198 170L198 177" fill="none" stroke="var(--dim)" stroke-width="1.5"/><text x="198" y="194" text-anchor="middle" fill="var(--ink)" font-size="14">−2s</text><path d="M284 170L284 177" fill="none" stroke="var(--dim)" stroke-width="1.5"/><text x="284" y="194" text-anchor="middle" fill="var(--ink)" font-size="14">−s</text><path d="M370 170L370 177" fill="none" stroke="var(--dim)" stroke-width="1.5"/><text x="370" y="194" text-anchor="middle" fill="var(--ink)" font-size="14">x̄</text><path d="M456 170L456 177" fill="none" stroke="var(--dim)" stroke-width="1.5"/><text x="456" y="194" text-anchor="middle" fill="var(--ink)" font-size="14">+s</text><path d="M542 170L542 177" fill="none" stroke="var(--dim)" stroke-width="1.5"/><text x="542" y="194" text-anchor="middle" fill="var(--ink)" font-size="14">+2s</text><text x="370" y="130" text-anchor="middle" fill="var(--ink)" font-size="17" font-weight="600">«%68¦68%»</text><text x="490" y="156" text-anchor="middle" fill="var(--dim)" font-size="14">«%14¦14%»</text><text x="250" y="156" text-anchor="middle" fill="var(--dim)" font-size="14">«%14¦14%»</text><text x="610" y="90" text-anchor="middle" fill="var(--ink)" font-size="14">«±2s içinde: %95¦within ±2s: 95%»</text></svg>
+:::
+
+«Çok sayıda küçük, bağımsız etki toplanınca değerler çan eğrisine yaklaşır. Standart sapma s, genişliğin ölçüsüdür: değerlerin yaklaşık %68'i ±s, %95'i ±2s içindedir. Bağımsız n okumanın toplamında karesel sapma n·s²'dir, ortalamada n²'ye bölünür:¦When many small independent effects add up, the values approach a bell curve. The standard deviation s measures its width: about 68% of the values lie within ±s and 95% within ±2s. For the sum of n independent readings the variance is n·s²; in the average it is divided by n²:»
+
+:::math
+s_mean² = n·s² / n² = s² / n     →     s_mean = s / √n
+:::
+
+- «**Bağımsızlık bozulursa** yasa çalışmaz. 50 Hz'lik şebeke uğultusunu 1 ms içinde 16 kez okursan 16 kez aynı hatayı alırsın.¦The law fails **without independence**. If you read a 50 Hz hum 16 times within 1 ms, you get the same error 16 times.»
+- «**Parazit çok küçükse de** çalışmaz: her okuma aynı basamağa düşer, ortalama da orada kalır. Fazladan bit için parazitin en az 1 LSB dolayında olması gerekir.¦It also fails **if the noise is too small**: every reading falls on the same step and so does the average. For extra bits the noise has to be about 1 LSB or more.»
+- «Koşullar uygunsa 4ᵏ okumayı topla ve k bit sağa kaydır: k bit kazanırsın. 10 bitten 12 bite 16, 14 bite 256 okuma gerekir. Çözünürlük artar; ADC'nin ±2 LSB'lik doğruluğu **artmaz**.¦If the conditions are met, add 4ᵏ readings and shift right by k bits: you gain k bits. From 10 to 12 bits takes 16 readings, to 14 bits 256. The resolution improves; the accuracy of ±2 LSB of the ADC does **not**.»
+
+«Karelerin ortalamasından ortalamanın karesini çıkaran program büyük sayılarda `float` hatasına düşer; baştaki program bu yüzden ilk değerden farklarla hesaplar. Uzun kayıtlarda her değeri geldikçe işleyen **Welford** biçimini kullan: d = x − m; m += d / n; S += d·(x − m); s = √(S / (n − 1)).¦A program that subtracts the squared mean from the mean of the squares runs into `float` errors with large numbers; the first program of this lesson therefore works with the distances from the first value. For long records use the **Welford** form, which updates with every value: d = x − m; m += d / n; S += d·(x − m); s = √(S / (n − 1)).»
+:::end
+
+:::deep «Alıştırmalar ve yanıtları¦Exercises and answers»
+«**Orta.** 1 kΩ (±%5) ile 2 kΩ (±%5) direnci uç uca bağladın. Toplam direnç ve belirsizliği nedir? En kötü durum neden farklı bir sayı verir?¦**Middle.** You connect a 1 kΩ (±5%) and a 2 kΩ (±5%) resistor in series. What is the total and its uncertainty? Why does the worst case give another number?»
+
+:::math
+u₁ = 50 / √3 = «28,9¦28.9» Ω          u₂ = 100 / √3 = «57,7¦57.7» Ω          U = 2 · √(«28,9¦28.9»² + «57,7¦57.7»²) = 129 Ω
+R = («3,00¦3.00» ± «0,13¦0.13») kΩ          «en kötü durum¦worst case»: 50 + 100 = 150 Ω
+:::
+
+«**Yanıt.** İkisinin de aynı anda sonuna kadar aynı yöne kaçması olası değildir; kareler toplamı bunu hesaba katar. Güvenlikle ilgili bir sınırda yine de en kötü durumu kullan.¦**Answer.** It is unlikely that both are off to the limit in the same direction at once; the sum of squares takes that into account. For a limit that concerns safety use the worst case anyway.»
+
+«**Zor.** Yukarıdaki LM35'ten iki tane var: içerisi 25 °C, dışarısı 5 °C. İkisi de aynı kartta, aynı referansla okunuyor. **Farkın** belirsizliği, tek ölçümün 1,7 °C'sinden küçük mü?¦**Hard.** You have two of the LM35 from above: 25 °C inside, 5 °C outside, both read by the same board with the same reference. Is the uncertainty of the **difference** smaller than the 1.7 °C of a single measurement?»
+
+:::math
+«referans (ortak)¦reference (shared)»: «%1¦1 %» · 20 °C / √3 = «0,12¦0.12» °C
+«ADC (ayrı ayrı)¦ADC (separate)»: «0,56¦0.56» · √2 = «0,79¦0.79» °C          LM35: «0,58¦0.58» · √2 = «0,82¦0.82» °C
+U = 2 · √(«0,12¦0.12»² + «0,79¦0.79»² + «0,82¦0.82»²) = «2,3¦2.3» °C
+:::
+
+«**Yanıt.** Hayır, daha büyük: tam olarak ortak olan yalnız referanstır, iki algılayıcının kaymaları birbirinden bağımsızdır ve eklenir. (ADC'nin hatasının bir bölümü de iki okumada aynıdır; onu ayrı saymak temkinli bir hesaptır.) Çare, ikisini önce yan yana koyup aralarındaki farkı ölçmek ve çıkarmaktır; o zaman geriye saçılma ile basamak kalır.¦**Answer.** No, larger: only the reference is fully shared; the offsets of the two sensors are independent and add up. (Part of the ADC error is the same in both readings too; counting it as separate is the cautious way.) The cure is to place them side by side first, measure their difference and subtract it; then only scatter and steps remain.»
+:::end
+
+:::sources
+- JCGM, *Evaluation of measurement data — Guide to the expression of uncertainty in measurement*, JCGM 100:2008, «bölüm 3.2, 4.2.3, 4.3.7, 5.1.2, 6.2.1, 7.2.6 ve ek G (tablo G.2)¦sections 3.2, 4.2.3, 4.3.7, 5.1.2, 6.2.1, 7.2.6 and annex G (table G.2)» <https://www.bipm.org/documents/20126/2071204/JCGM_100_2008_E.pdf>
+- JCGM, *Supplement 1 to the GUM — Propagation of distributions using a Monte Carlo method*, JCGM 101:2008, «bölüm 5.9 ve 7¦section 5.9 and chapter 7» <https://www.bipm.org/documents/20126/2071204/JCGM_101_2008_E.pdf>
+
+- Microchip, *ATmega48A/PA/88A/PA/168A/PA/328/P Data Sheet*, DS40002061B, «tablo 29-15¦table 29-15» <https://ww1.microchip.com/downloads/en/DeviceDoc/ATmega48A-PA-88A-PA-168A-PA-328-P-DS-DS40002061B.pdf>
+- Texas Instruments, *LM35 Precision Centigrade Temperature Sensors*, «elektriksel özellikler, 25 °C'de doğruluk¦electrical characteristics, accuracy at 25 °C» <https://www.ti.com/lit/ds/symlink/lm35.pdf>
+- Microchip (Atmel), *AVR121: Enhancing ADC resolution by oversampling*, «bölüm 3¦section 3» <https://ww1.microchip.com/downloads/en/AppNotes/doc8003.pdf>
+:::

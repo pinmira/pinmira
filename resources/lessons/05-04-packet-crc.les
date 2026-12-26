@@ -1,0 +1,409 @@
+track: talk
+title: «Paket ve CRC: bozuk mesajı yakala¦Packets and CRC: catch a damaged message»
+goal: «Sayıları paket hâlinde gönderebilir, yolda bozulan paketi fark edip atabilirsin.¦You can send numbers as a packet and notice and drop one that was damaged on the way.»
+minutes: 17
+words: «Paket¦Packet» = «Birlikte giden ve başı, sonu, denetimi olan baytlar¦Bytes that travel together and have a start, an end and a check»; «Denetim sayısı¦Check number» = «Paketten hesaplanıp sonuna eklenen sayı¦A number worked out from the packet and added at its end»; CRC = «Bölme kalanı kullanan güçlü bir denetim sayısı¦A strong check number that uses the remainder of a division»
+---
+«Bir arkadaşına telefonda alışveriş listesi okuyorsun. Sonunda “toplam 49” diyorsun. O da toplayıp 43 bulursa bir şeyi yanlış duyduğunu anlar ve yeniden sorar. Kartlar da böyle yapar: sayıların yanına bir **denetim sayısı** ekler.¦You read a shopping list to a friend on the phone. At the end you say “total 49”. If your friend adds the numbers and gets 43, something was heard wrong, and the friend asks again. Boards do the same: they add a **check number** to the numbers.»
+
+:::svg
+<svg viewBox="0 0 740 200"><rect x="30" y="34" width="200" height="128" rx="8" fill="var(--side)" stroke="var(--line)" stroke-width="1.5"/><text x="130" y="24" text-anchor="middle" fill="var(--ink)" font-size="15" font-weight="600">«doğru¦correct»</text><text x="142" y="62" text-anchor="end" fill="var(--ink)" font-size="17">12</text><text x="142" y="86" text-anchor="end" fill="var(--ink)" font-size="17">7</text><text x="142" y="110" text-anchor="end" fill="var(--ink)" font-size="17">30</text><path d="M100 120L160 120" fill="none" stroke="var(--dim)" stroke-width="1.5"/><text x="142" y="144" text-anchor="end" fill="var(--ink)" font-size="17" font-weight="600">49</text><text x="90" y="144" text-anchor="end" fill="var(--dim)" font-size="13">«toplam¦total»</text><text x="130" y="186" text-anchor="middle" fill="var(--good)" font-size="14">12 + 7 + 30 = 49</text><rect x="270" y="34" width="200" height="128" rx="8" fill="var(--side)" stroke="var(--line)" stroke-width="1.5"/><text x="370" y="24" text-anchor="middle" fill="var(--ink)" font-size="15" font-weight="600">«yanlış okundu¦misread»</text><text x="382" y="62" text-anchor="end" fill="var(--ink)" font-size="17">12</text><text x="382" y="86" text-anchor="end" fill="var(--bad)" font-size="17" font-weight="600">1</text><text x="382" y="110" text-anchor="end" fill="var(--ink)" font-size="17">30</text><path d="M340 120L400 120" fill="none" stroke="var(--dim)" stroke-width="1.5"/><text x="382" y="144" text-anchor="end" fill="var(--ink)" font-size="17" font-weight="600">49</text><text x="330" y="144" text-anchor="end" fill="var(--dim)" font-size="13">«toplam¦total»</text><text x="370" y="186" text-anchor="middle" fill="var(--good)" font-size="14">«12 + 1 + 30 = 43, yakalandı¦12 + 1 + 30 = 43, caught»</text><rect x="510" y="34" width="200" height="128" rx="8" fill="var(--side)" stroke="var(--line)" stroke-width="1.5"/><text x="610" y="24" text-anchor="middle" fill="var(--ink)" font-size="15" font-weight="600">«yer değişti¦swapped»</text><text x="622" y="62" text-anchor="end" fill="var(--bad)" font-size="17" font-weight="600">7</text><text x="622" y="86" text-anchor="end" fill="var(--bad)" font-size="17" font-weight="600">12</text><text x="622" y="110" text-anchor="end" fill="var(--ink)" font-size="17">30</text><path d="M580 120L640 120" fill="none" stroke="var(--dim)" stroke-width="1.5"/><text x="622" y="144" text-anchor="end" fill="var(--ink)" font-size="17" font-weight="600">49</text><text x="570" y="144" text-anchor="end" fill="var(--dim)" font-size="13">«toplam¦total»</text><text x="610" y="186" text-anchor="middle" fill="var(--bad)" font-size="14">«7 + 12 + 30 = 49, kaçtı!¦7 + 12 + 30 = 49, missed!»</text></svg>
+:::
+
+«Sağdaki listeye bak: iki sayı yer değiştirmiş ama toplam aynı. Toplamak kolaydır, her hatayı yakalayamaz. Bu yüzden ciddi bağlantılarda **CRC** kullanılır. CRC toplamaz, **böler**: bütün mesajı dev bir sayı sayar, belli bir sayıya böler ve **kalanı** gönderir. Rakamların yeri değişince kalan da neredeyse her zaman değişir.¦Look at the list on the right: two numbers have changed places, but the total is the same. Adding is easy but does not catch every mistake. Serious links therefore use a **CRC**. It does not add, it **divides**: it takes the whole message as one huge number, divides it by a fixed number and sends the **remainder**. When digits change places, the remainder almost always changes too.»
+
+## «Paket neye benzer?¦What does a packet look like?»
+«Alıcı tele herhangi bir anda bağlanabilir. Bir sayının sıcaklık mı nem mi olduğunu nereden bilecek? Bu yüzden sayılar bir zarfa konur:¦The receiver may join at any moment. How can it know whether a number is a temperature or a humidity? That is why the numbers go into an envelope:»
+
+:::svg
+<svg viewBox="0 0 710 164"><rect x="40" y="40" width="120" height="56" rx="6" fill="var(--side)" stroke="var(--accent)" stroke-width="2"/><text x="100" y="76" text-anchor="middle" fill="var(--ink)" font-size="20" font-weight="600">126</text><text x="100" y="120" text-anchor="middle" fill="var(--dim)" font-size="14">«BAŞLA¦START»</text><rect x="170" y="40" width="120" height="56" rx="6" fill="var(--side)" stroke="var(--line)" stroke-width="2"/><text x="230" y="76" text-anchor="middle" fill="var(--ink)" font-size="20" font-weight="600">2</text><text x="230" y="120" text-anchor="middle" fill="var(--dim)" font-size="14">«uzunluk¦length»</text><rect x="300" y="40" width="120" height="56" rx="6" fill="var(--side)" stroke="var(--live)" stroke-width="2"/><text x="360" y="76" text-anchor="middle" fill="var(--ink)" font-size="20" font-weight="600">20</text><text x="360" y="120" text-anchor="middle" fill="var(--dim)" font-size="14">«sıcaklık¦temperature»</text><rect x="430" y="40" width="120" height="56" rx="6" fill="var(--side)" stroke="var(--live)" stroke-width="2"/><text x="490" y="76" text-anchor="middle" fill="var(--ink)" font-size="20" font-weight="600">55</text><text x="490" y="120" text-anchor="middle" fill="var(--dim)" font-size="14">«nem¦humidity»</text><rect x="560" y="40" width="120" height="56" rx="6" fill="var(--side)" stroke="var(--good)" stroke-width="2"/><text x="620" y="76" text-anchor="middle" fill="var(--ink)" font-size="20" font-weight="600">80</text><text x="620" y="120" text-anchor="middle" fill="var(--dim)" font-size="14">«denetim¦check»</text><text x="100" y="26" text-anchor="middle" fill="var(--dim)" font-size="13">«“başlıyorum”¦“here I begin”»</text><text x="230" y="26" text-anchor="middle" fill="var(--dim)" font-size="13">«“iki sayı var”¦“two numbers”»</text><text x="620" y="26" text-anchor="middle" fill="var(--dim)" font-size="13">«ötekilerden hesaplandı¦worked out from the others»</text><path d="M172 134V146H548V134" fill="none" stroke="var(--dim)" stroke-width="1.5"/><path d="M560 146L620 130" fill="none" stroke="var(--good)" stroke-width="2"/><path d="M612.1 128.5L620 130L613.9 135.2" fill="none" stroke="var(--good)" stroke-width="2"/></svg>
+:::
+
+- «**BAŞLA** hep aynı sayıdır; alıcı onu görünce dinlemeye başlar.¦**START** is always the same number; when the receiver sees it, it begins to listen.»
+- «**Uzunluk** kaç sayı geleceğini söyler.¦**Length** says how many numbers follow.»
+- «**Denetim** alıcının da hesapladığı sayıdır. İki sonuç farklıysa paket **atılır**.¦**Check** is worked out by the receiver as well. If the two results differ, the packet is **thrown away**.»
+
+## «Teli sen boz¦Damage the wire yourself»
+«Çalıştır ve `D2` düğmesine basılı tut. Bastığın sürece paketin rastgele bir biti ters döner.¦Run it and hold the `D2` button. While you hold it, one random bit of the packet is flipped.»
+
+:::run D2
+const byte START = 126;
+
+byte crc8(const byte *p, int n) {        // «n baytlık mesajın kalanı¦remainder of a message of n bytes»
+  byte c = 0;
+  while (n--) {
+    c ^= *p++;
+    for (int i = 0; i < 8; i++) c = (c & 0x80) ? (c << 1) ^ 0x07 : c << 1;
+  }
+  return c;
+}
+
+void receive(const byte *p) {            // «alıcı¦the receiver»
+  bool good = p[0] == START && p[1] == 2 && p[4] == crc8(p + 1, 3);
+  if (!good) { Serial.println("«BOZUK, atildi¦DAMAGED, thrown away»"); return; }
+  Serial.print(p[2]);
+  Serial.print(" C   ");
+  Serial.print(p[3]);
+  Serial.println(" %");
+}
+
+void setup() {
+  Serial.begin(9600);
+  pinMode(2, INPUT_PULLUP);
+}
+
+void loop() {
+  byte packet[5] = {START, 2, 20, 55};   // «başla, uzunluk, sıcaklık, nem¦start, length, temperature, humidity»
+  packet[4] = crc8(packet + 1, 3);
+  if (digitalRead(2) == LOW) packet[random(1, 5)] ^= 1 << random(8);   // «parazit¦noise»
+  receive(packet);
+  delay(400);
+}
+:::
+
+:::task
+«`receive` içinde denetimi kaldır: `good` satırından `p[4] == …` bölümünü sil. Düğmeye bas ve hangi saçma değerlerin “doğru” diye yazıldığına bak. Sonra geri koy.¦Remove the check in `receive`: delete the part `p[4] == …` from the `good` line. Press the button and look at the nonsense that is printed as if it were right. Then put it back.»
+:::
+
+:::note
+«Bozuk paketi **onarmaya** çalışma. Hangi bitin bozulduğunu bilmiyorsun; at ve yenisini iste. Nasıl isteneceği [sonraki dersin](lesson:05-05-timeout-retry) konusudur.¦Do not try to **repair** a damaged packet. You do not know which bit is wrong; throw it away and ask for a new one. How to ask is the subject of the [next lesson](lesson:05-05-timeout-retry).»
+:::
+
+## «Sık yapılan hatalar¦Common mistakes»
+| «Ne görürsün?¦What do you see?» | «Neden¦Cause» | «Çare¦Cure» |
+|---|---|---|
+| «Bütün paketler “bozuk” çıkıyor¦Every packet comes out “damaged”» | «İki taraf farklı CRC kullanıyor: başlangıç değeri ya da bit sırası¦The two sides use different CRCs: start value or bit order» | «İkisini de `123456789` ile sına¦Test both with `123456789`» |
+| «Yine hepsi bozuk, ama CRC fonksiyonu doğru¦Still all damaged, although the function is right» | «Bir taraf uzunluk baytını hesaba katıyor, öbürü katmıyor¦One side includes the length byte, the other does not» | «Hangi baytlar girer? Belgeye yaz¦Which bytes go in? Write it into the document» |
+| «İki baytlık CRC tutmuyor¦A CRC of two bytes does not match» | «Yüksek bayt ile alçak bayt ters sırada yollanmış¦High and low byte were sent in the wrong order» | «Baytları değiştirip dene¦Swap the bytes and try» |
+| «Arada bir program çöküyor¦Now and then the program crashes» | «Bozuk bir uzunluk, dizinin dışına yazdırmış¦A damaged length made it write outside the array» | «Uzunluğu önce sınırla karşılaştır¦Compare the length with a limit first» |
+
+:::quiz «Denetim sayısı tuttu. Mesaj kesinlikle doğru mudur?¦The check number matches. Is the message certainly right?»
+- [ ] «Evet, CRC hatasızdır.¦Yes, a CRC is never wrong.» => «8 bitlik denetimin 256 değeri vardır; tamamen bozuk bir mesaj kabaca 256'da bir şans eseri tutar.¦An 8-bit check has 256 values; a completely spoiled message matches by luck about once in 256.»
+- [x] «Çok büyük olasılıkla.¦Very probably.» => «Doğru. Denetim uzadıkça kaçırma olasılığı küçülür ama hiçbir zaman sıfır olmaz.¦Right. The longer the check, the smaller the chance of a miss, but it never becomes zero.»
+- [ ] «Hayır, denetimin anlamı yoktur.¦No, the check is useless.» => «Tek bitlik her hatayı kesin yakalar; gerçek hatlarda hataların çoğu küçüktür.¦It catches every single wrong bit for certain, and most errors on real lines are small.»
+:::
+
+:::quiz «Mesajda iki bayt yer değiştirdi. Hangisi fark eder?¦Two bytes of the message changed places. Which one notices?»
+- [ ] «Toplam¦The total» => «Toplamada sıra önemsizdir: 7 + 12 = 12 + 7.¦Order does not matter when adding: 7 + 12 = 12 + 7.»
+- [x] CRC => «Evet. Bölmede rakamın yeri önemlidir, kalan (neredeyse her zaman) değişir.¦Yes. In a division the place of a digit counts, so the remainder changes (almost always).»
+- [ ] «İkisi de fark etmez.¦Neither.» => «CRC'nin toplama göre en büyük üstünlüğü tam da budur.¦This is exactly where a CRC beats a total.»
+:::
+
+:::quiz «Neden uzunluk da denetime katılır?¦Why is the length part of the check?»
+- [x] «Uzunluk bozulursa alıcı yanlış yerde durur.¦If the length is damaged, the receiver stops in the wrong place.» => «Evet. Zarfın üstündeki bilgi de yolda bozulabilir; korunması gerekir.¦Yes. What is written on the envelope can be damaged as well and needs protection.»
+- [ ] «Hesap daha uzun sürsün diye.¦To make the calculation take longer.» => «Amaç süre değil, her alanı korumaktır.¦The aim is not time but to protect every field.»
+:::
+
+## «Kısaca¦In short»
+- «Paket bir zarftır: başlangıç, uzunluk, veri, denetim.¦A packet is an envelope: start, length, data, check.»
+- «Alıcı denetimi kendisi de hesaplar; tutmazsa paketi atar.¦The receiver works the check out as well; if it differs, the packet is thrown away.»
+- «Toplam, yer değiştiren sayıları kaçırır; CRC neredeyse hiç kaçırmaz.¦A total misses numbers that changed places; a CRC hardly ever does.»
+- «Bozuk paketi onarma, yenisini iste.¦Do not repair a damaged packet, ask for a new one.»
+
+:::deep «CRC nedir? Taşımasız ikilik bölme¦What is a CRC? Binary division without carry»
+«CRC, elle bölmenin kolay hâlidir: ikilik sayılarla, **taşımasız**. Çıkarma yerine XOR yapılır (1 ve 1 yan yana gelince 0 olur). Bölen `1011` üç bitlik kalan verir; bu yüzden mesajın sonuna üç sıfır eklenir.¦A CRC is an easy kind of long division: with binary numbers and **no carry**. Instead of subtracting you use XOR (1 and 1 make 0). The divisor `1011` leaves a remainder of three bits, so three zeros are added to the message.»
+
+```
+11010110 000     message + 3 zeros
+1011
+ 1100110 000
+ 1011
+  111110 000
+  1011
+   10010 000
+   1011
+     100 000
+     101 1
+       1 100
+       1 011
+         111     remainder = CRC
+```
+
+«Alıcı mesajı kalanla birlikte böler. Yolda hiçbir şey bozulmadıysa yeni kalan **0** çıkar.¦The receiver divides the message together with the remainder. If nothing was damaged on the way, the new remainder is **0**.»
+
+«Cebirle: bit dizisi, katsayıları 0 ya da 1 olan bir polinomdur. `1011` = x³ + x + 1. Gönderilen T(x), üreteç G(x)'in katıdır. Hata E(x) ise alınan T(x) + E(x) olur ve **hata ancak E(x), G(x)'in katıysa kaçar**. Donanımda bütün iş üç göz ve iki XOR kapısıdır:¦In algebra a row of bits is a polynomial whose coefficients are 0 or 1. `1011` = x³ + x + 1. The transmitted T(x) is a multiple of the generator G(x). With an error E(x) the received word is T(x) + E(x), and the **error is missed only if E(x) is a multiple of G(x)**. In hardware the whole job takes three cells and two XOR gates:»
+
+:::svg
+<svg viewBox="0 0 700 180"><rect x="470" y="60" width="70" height="44" rx="6" fill="var(--side)" stroke="var(--accent)" stroke-width="2"/><text x="505" y="88" text-anchor="middle" fill="var(--ink)" font-size="16" font-weight="600">c0</text><rect x="300" y="60" width="70" height="44" rx="6" fill="var(--side)" stroke="var(--accent)" stroke-width="2"/><text x="335" y="88" text-anchor="middle" fill="var(--ink)" font-size="16" font-weight="600">c1</text><rect x="170" y="60" width="70" height="44" rx="6" fill="var(--side)" stroke="var(--accent)" stroke-width="2"/><text x="205" y="88" text-anchor="middle" fill="var(--ink)" font-size="16" font-weight="600">c2</text><circle cx="90" cy="82" r="15" fill="var(--side)" stroke="var(--live)" stroke-width="2"/><text x="90" y="88" text-anchor="middle" fill="var(--ink)" font-size="18" font-weight="600">+</text><circle cx="420" cy="82" r="15" fill="var(--side)" stroke="var(--live)" stroke-width="2"/><text x="420" y="88" text-anchor="middle" fill="var(--ink)" font-size="18" font-weight="600">+</text><text x="90" y="26" text-anchor="middle" fill="var(--dim)" font-size="14">«mesaj bitleri¦message bits»</text><path d="M90 34L90 64" fill="none" stroke="var(--dim)" stroke-width="2.5"/><path d="M93.5 56.8L90 64L86.5 56.8" fill="none" stroke="var(--dim)" stroke-width="2.5"/><path d="M168 82L108 82" fill="none" stroke="var(--accent)" stroke-width="2.5"/><path d="M115.2 85.5L108 82L115.2 78.5" fill="none" stroke="var(--accent)" stroke-width="2.5"/><path d="M298 82L243 82" fill="none" stroke="var(--accent)" stroke-width="2.5"/><path d="M250.2 85.5L243 82L250.2 78.5" fill="none" stroke="var(--accent)" stroke-width="2.5"/><path d="M403 82L373 82" fill="none" stroke="var(--accent)" stroke-width="2.5"/><path d="M380.2 85.5L373 82L380.2 78.5" fill="none" stroke="var(--accent)" stroke-width="2.5"/><path d="M468 82L438 82" fill="none" stroke="var(--accent)" stroke-width="2.5"/><path d="M445.2 85.5L438 82L445.2 78.5" fill="none" stroke="var(--accent)" stroke-width="2.5"/><path d="M90 99V140H600V82H546" fill="none" stroke="var(--live)" stroke-width="2.5"/><path d="M554 76L545 82L554 88" fill="none" stroke="var(--live)" stroke-width="2.5"/><path d="M420 140L420 100" fill="none" stroke="var(--live)" stroke-width="2.5"/><path d="M416.5 107.2L420 100L423.5 107.2" fill="none" stroke="var(--live)" stroke-width="2.5"/><text x="300" y="164" text-anchor="middle" fill="var(--dim)" font-size="14">«taşan bit geri beslenir: “1 çıktıysa bölenle topla”¦the bit that falls out is fed back: “if it is 1, add the divisor”»</text></svg>
+:::
+
+«Buradan kesin sonuçlar çıkar (r = CRC'nin bit sayısı):¦This gives firm results (r = number of bits of the CRC):»
+
+- «Uzunluğu r bit ya da daha kısa **her** hata patlaması yakalanır: derecesi r'den küçük bir polinom G(x)'in katı olamaz.¦**Every** burst of r bits or fewer is caught: a polynomial of a degree below r cannot be a multiple of G(x).»
+- «G(x), (x + 1)'e bölünüyorsa tek sayıda bozuk bitin **hepsi** yakalanır.¦If G(x) is divisible by (x + 1), **every** odd number of wrong bits is caught.»
+- «İki bitlik hata, aradaki uzaklık G(x)'in mertebesinin katıysa kaçar. 0x07'nin mertebesi 127, 0x1021 ve 0x8005'in 32767'dir. Yani CRC-8, denetim dâhil 127 bite (14 veri baytı), CRC-16 ise 32767 bite (4093 veri baytı) kadar her 1, 2 ve 3 bitlik hatayı yakalar. Bu “Hamming uzaklığı 4” demektir.¦A two-bit error is missed if the distance between the bits is a multiple of the order of G(x). The order of 0x07 is 127, that of 0x1021 and 0x8005 is 32767. So a CRC-8 catches every error of 1, 2 and 3 bits up to 127 bits including the check (14 data bytes), a CRC-16 up to 32767 bits (4093 data bytes). This is called “Hamming distance 4”.»
+
+«**Sık yapılan hata** polinomda değil, başlangıç değerinde ve bit sırasındadır. Aynı 0x1021 iki ayrı sonuç verir. Yazdığın fonksiyonu hep `123456789` metniyle sına:¦The **common mistake** lies not in the polynomial but in the start value and the order of the bits. The same 0x1021 gives two different results. Always test your function with the text `123456789`:»
+
+| «Ad¦Name» | G(x) | «Başlangıç¦Start value» | «Bit sırası¦Bit order» | `123456789` |
+|---|
+| CRC-8 | 0x07 | 0x00 | «büyük önce¦high first» | 0xF4 |
+| CRC-8/1-Wire | 0x31 | 0x00 | «küçük önce¦low first» | 0xA1 |
+| CRC-16/XMODEM | 0x1021 | 0x0000 | «büyük önce¦high first» | 0x31C3 |
+| CRC-16/CCITT-FALSE | 0x1021 | 0xFFFF | «büyük önce¦high first» | 0x29B1 |
+| CRC-16/Modbus | 0x8005 | 0xFFFF | «küçük önce¦low first» | 0x4B37 |
+| CRC-32 | 0x04C11DB7 | 0xFFFFFFFF | «küçük önce, sonuç ters¦low first, result inverted» | 0xCBF43926 |
+
+«Başlangıcın 0 olmaması yararlıdır: 0 ile başlayan bir CRC, mesajın önüne fazladan eklenen sıfır baytlarını görmez.¦A start value other than 0 is useful: a CRC that begins with 0 does not see extra zero bytes in front of the message.»
+:::end
+
+:::deep «Kaç hata kaçar? Say ve hesapla¦How many errors slip through? Count and calculate»
+«8 veri baytına denetim ekleyip **bütün** olası hataları tek tek denedik (bir bilgisayarda, 2 ve 4 bitlik her birleşim). Kaçan oran:¦We added a check to 8 data bytes and tried **all** possible errors one by one (on a computer, every combination of 2 and 4 bits). The share that is missed:»
+
+| «Denetim¦Check» | «2 bit bozuk¦2 wrong bits» | «3 bit¦3 bits» | «4 bit¦4 bits» | «tümü çöp¦all garbage» |
+|---|
+| XOR, 8 bit | «%11,3¦11.3 %» | 0 | «%3,6¦3.6 %» | 1/256 |
+| CRC-8 (0x07) | 0 | 0 | «%0,80¦0.80 %» | 1/256 |
+| CRC-16 (0x1021) | 0 | 0 | «%0,010¦0.010 %» | 1/65536 |
+
+«Aşağıda aynı deneyi Uno yapıyor, bu kez toplamı da katarak ve rastgele örnekle. Her satırda 500 paket bozuluyor; sayılar **kaçan** paketlerdir.¦Below the Uno repeats the experiment, with a plain total added and with random samples. In every row 500 packets are damaged; the numbers are the packets that were **missed**.»
+
+:::run
+const int N = 8, TRIES = 500;
+
+byte xor8(const byte *p) { byte c = 0; for (int i = 0; i < N; i++) c ^= p[i]; return c; }
+byte sum8(const byte *p) { byte c = 0; for (int i = 0; i < N; i++) c += p[i]; return c; }
+byte crc8(const byte *p) {
+  byte c = 0;
+  for (int k = 0; k < N; k++) {
+    c ^= p[k];
+    for (int i = 0; i < 8; i++) c = (c & 0x80) ? (c << 1) ^ 0x07 : c << 1;
+  }
+  return c;
+}
+
+void damage(byte *p, int kind) {
+  if (kind == 0) {                               // «iki farklı bit¦two different bits»
+    int a = random(N * 8), b = random(N * 8 - 1);
+    if (b >= a) b++;
+    p[a / 8] ^= 1 << (a % 8);
+    p[b / 8] ^= 1 << (b % 8);
+  } else if (kind == 1) {                        // «komşu baytlar yer değiştirir¦neighbours change places»
+    int a = random(N - 1);
+    byte t = p[a]; p[a] = p[a + 1]; p[a + 1] = t;
+  } else {
+    for (int i = 0; i < N; i++) p[i] = random(256);
+  }
+}
+
+void setup() {
+  Serial.begin(115200);
+  const char *names[] = {"«2 bit   ¦2 bits  »", "«yer deg.¦swapped »", "«tumu cop¦garbage »"};
+  Serial.println("          XOR  «TOP¦SUM»  CRC");
+  for (int kind = 0; kind < 3; kind++) {
+    int missed[3] = {0, 0, 0};
+    for (int t = 0; t < TRIES; t++) {
+      byte sent[N], got[N];
+      for (int i = 0; i < N; i++) sent[i] = random(256);
+      memcpy(got, sent, N);
+      damage(got, kind);
+      if (memcmp(got, sent, N) == 0) continue;   // «şans eseri aynı kaldı¦unchanged by chance»
+      missed[0] += xor8(got) == xor8(sent);
+      missed[1] += sum8(got) == sum8(sent);
+      missed[2] += crc8(got) == crc8(sent);
+    }
+    Serial.print(names[kind]);
+    for (int m : missed) { Serial.print("  "); Serial.print(m); }
+    Serial.println();
+  }
+}
+
+void loop() {}
+:::
+
+«Yer değiştirme satırında CRC de bazen birkaç paket kaçırır. Komşu iki bayt yer değişince hata, yan yana iki aynı d baytıdır (d: iki baytın XOR'u); CRC-8 bunu yalnız d = 0xFD iken göremez: 255 olasılıktan biri. Toplam ve XOR ise hepsini kaçırır.¦In the row for swapped bytes the CRC may miss a few packets too. When two neighbours change places, the error is the same byte d (the XOR of the two) twice in a row; CRC-8 is blind only for d = 0xFD, one of 255 possibilities. The total and XOR miss all of them.»
+
+«**Olasılığa çevir.** Her bit birbirinden bağımsız olarak p = 10⁻⁵ olasılıkla bozulsun. Kaçma olasılığı, kaçan birleşim sayısı × p üzeri bozuk bit sayısıdır. XOR'da 72 bitlik pakette kaçan 288 ikili, CRC-16'da 80 bitlik pakette kaçan 162 dörtlü vardır:¦**Turn it into a probability.** Let every bit be wrong with p = 10⁻⁵, independent of the others. The chance of a miss is the number of missed combinations × p to the power of the wrong bits. XOR misses 288 pairs in a packet of 72 bits, CRC-16 misses 162 groups of four in a packet of 80 bits:»
+
+:::math
+P_XOR ≈ 288 · (10⁻⁵)² = «2,9¦2.9» · 10⁻⁸          P_CRC16 ≈ 162 · (10⁻⁵)⁴ = «1,6¦1.6» · 10⁻¹⁸
+«saniyede 100 paket¦100 packets per second» = «3,2¦3.2» · 10⁹ / «yıl¦year»
+XOR: 91 / «yıl¦year»          CRC-16: 5 · 10⁻⁹ / «yıl¦year»
+:::
+
+«Gerçekte hatalar bağımsız değildir; parazit yan yana bitleri birlikte bozar. Bu yüzden patlama garantisi (r bit) çoğu zaman bu hesaptan daha değerlidir. Yan yana 17 bitten uzun, rastgele bir bozulmada CRC-16 65536'da bir kaçırır (tam 17 bitte 32768'de bir).¦In reality errors are not independent; noise spoils neighbouring bits together. The guarantee for bursts (r bits) is therefore often worth more than this estimate. When a random disturbance is longer than 17 bits, a CRC-16 misses one in 65536 (at exactly 17 bits one in 32768).»
+
+:::warn
+«CRC kazaya karşı korur, kötü niyete karşı değil. Mesajı değiştiren biri yeni CRC'yi de hesaplar. Bunun için gizli anahtarlı bir imza gerekir ([cihaz güvenliği](lesson:10-08-device-security)).¦A CRC protects against accidents, not against people. Whoever changes the message can work out the new CRC as well. That needs a signature with a secret key ([device security](lesson:10-08-device-security)).»
+:::
+:::end
+
+:::deep «Paketin başını kaçırmamak: çerçeveleme¦Not losing the start of a packet: framing»
+«Verinin içinde de 126 geçebilir. O zaman alıcı paketin ortasını baş sanır. CRC bu yanlışı yakalar, ama hemen sonraki iyi paket de birlikte çöpe gidebilir. Üç yaygın çözüm:¦The number 126 can also occur in the data. The receiver then takes the middle of a packet for its start. The CRC catches this, but the next good packet may be lost along with it. Three common solutions:»
+
+| «Yöntem¦Method» | «Nasıl?¦How?» | «Bedel¦Cost» |
+|---|
+| «Sessizlik¦Silence» | «Paketler arasında ara verilir (Modbus RTU)¦A pause between packets (Modbus RTU)» | «zaman; iyi zamanlayıcı ister¦time; needs a good timer» |
+| «Kaçış baytı¦Escape byte» | «Özel bayt veride geçerse iki baytla yazılır (SLIP, PPP)¦A special byte in the data is written as two (SLIP, PPP)» | «en kötü durumda boy iki katına çıkar¦in the worst case the size doubles» |
+| COBS | «Veride hiç 0 kalmaz, 0 yalnız paket sonudur¦No 0 is left in the data; 0 only marks the end» | «başlanan her 254 bayta 1 bayt ve sondaki 0¦1 byte for every 254 begun, plus the 0 at the end» |
+
+«COBS şöyle çalışır: her 0'ın yerine, bir sonraki 0'a kaç bayt kaldığı yazılır.¦COBS works like this: every 0 is replaced by the distance to the next 0.»
+
+```
+data:      11 22 00 33
+encoded:   03 11 22 02 33 00
+           |        |     |
+           |        |     end of packet
+           |        next zero is 2 steps away (the end)
+           next zero is 3 steps away
+```
+
+- «Paket sonu tek bir değerle bellidir; alıcı hattın ortasında uyansa bile ilk 0'dan sonra eşitlenir.¦The end is marked by one value only; a receiver that wakes up in the middle is in step again after the first 0.»
+- «Uzunluk alanına güvenip bellek ayırma. Bozuk ya da kötü niyetli bir uzunluk dizinin dışına yazdırır; önce üst sınırla karşılaştır.¦Do not trust the length field when you store data. A damaged or malicious length makes you write outside the array; compare it with a limit first.»
+- «Birden çok baytlık sayılarda bayt sırasını yaz: 0x1234 “önce 12” mi, “önce 34” mü? Bir `struct`'ı olduğu gibi göndermek, iki derleyicinin düzeni aynı değilse bozulur.¦For numbers of several bytes write down the order: is 0x1234 “12 first” or “34 first”? Sending a `struct` as it is breaks when two compilers lay it out differently.»
+:::end
+
+:::deep «Bayt bayt çalışan alıcı¦A receiver that works byte by byte»
+«Derste alıcıya bütün paket hazır verildi. Gerçek hatta baytlar **teker teker** gelir, arada başka işler olur ve paket yarıda kesilebilir. Çözüm, zarfın neresinde olduğunu bilen küçük bir [durum makinesidir](lesson:04-03-state-machine). Her bayt onu bir adım ilerletir; bekleyen hiçbir satır yoktur.¦In the lesson the receiver was handed a complete packet. On a real line the bytes come **one at a time**, other work happens in between, and a packet may break off half way. The solution is a small [state machine](lesson:04-03-state-machine) that knows where in the envelope it is. Every byte moves it one step; no line ever waits.»
+
+:::svg
+<svg viewBox="0 0 760 218"><rect x="20" y="70" width="124" height="54" rx="6" fill="var(--side)" stroke="var(--line)" stroke-width="1.5"/><text x="82" y="94" text-anchor="middle" fill="var(--ink)" font-size="14" font-weight="600">WAIT</text><text x="82" y="113" text-anchor="middle" fill="var(--dim)" font-size="12">«başlangıç ara¦look for the start»</text><rect x="218" y="70" width="124" height="54" rx="6" fill="var(--side)" stroke="var(--accent)" stroke-width="1.5"/><text x="280" y="94" text-anchor="middle" fill="var(--ink)" font-size="14" font-weight="600">LENGTH</text><text x="280" y="113" text-anchor="middle" fill="var(--dim)" font-size="12">«1 ile 8 arası mı?¦between 1 and 8?»</text><rect x="416" y="70" width="124" height="54" rx="6" fill="var(--side)" stroke="var(--accent)" stroke-width="1.5"/><text x="478" y="94" text-anchor="middle" fill="var(--ink)" font-size="14" font-weight="600">DATA</text><text x="478" y="113" text-anchor="middle" fill="var(--dim)" font-size="12">«say ve topla¦count and collect»</text><rect x="614" y="70" width="124" height="54" rx="6" fill="var(--side)" stroke="var(--good)" stroke-width="1.5"/><text x="676" y="94" text-anchor="middle" fill="var(--ink)" font-size="14" font-weight="600">CHECK</text><text x="676" y="113" text-anchor="middle" fill="var(--dim)" font-size="12">«tutuyor mu?¦does it match?»</text><path d="M144 97L214 97" fill="none" stroke="var(--accent)" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/><path d="M206.8 93.5L214 97L206.8 100.5" fill="none" stroke="var(--accent)" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/><text x="180" y="88" text-anchor="middle" fill="var(--ink)" font-size="13">126</text><path d="M342 97L412 97" fill="none" stroke="var(--accent)" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/><path d="M404.8 93.5L412 97L404.8 100.5" fill="none" stroke="var(--accent)" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/><text x="378" y="88" text-anchor="middle" fill="var(--ink)" font-size="13">«evet¦yes»</text><path d="M540 97L610 97" fill="none" stroke="var(--accent)" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/><path d="M602.8 93.5L610 97L602.8 100.5" fill="none" stroke="var(--accent)" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/><text x="576" y="88" text-anchor="middle" fill="var(--ink)" font-size="13">«doldu¦full»</text><path d="M462 70C452 30 506 30 496 66" fill="none" stroke="var(--accent)" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/><path d="M495 58L496 68" fill="none" stroke="var(--accent)" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/><path d="M498.4 61.4L496 68L492.3 62" fill="none" stroke="var(--accent)" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/><text x="479" y="28" text-anchor="middle" fill="var(--ink)" font-size="13">«sıradaki bayt¦next byte»</text><path d="M280 124V152H104V130" fill="none" stroke="var(--bad)" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/><path d="M104 140L104 127" fill="none" stroke="var(--bad)" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/><path d="M101 133.3L104 127L107 133.3" fill="none" stroke="var(--bad)" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/><text x="192" y="170" text-anchor="middle" fill="var(--bad)" font-size="13">«hayır: at¦no: drop it»</text><path d="M676 124V190H62V130" fill="none" stroke="var(--dim)" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/><path d="M62 140L62 127" fill="none" stroke="var(--dim)" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/><path d="M59 133.3L62 127L65 133.3" fill="none" stroke="var(--dim)" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/><text x="420" y="208" text-anchor="middle" fill="var(--dim)" font-size="13">«tutsa da tutmasa da baştan başla¦start over, whether it matched or not»</text></svg>
+:::
+
+:::run
+const byte START = 126, MAX = 8;
+
+byte step(byte crc, byte b) {              // «CRC-8, bir bayt daha¦CRC-8, one byte further»
+  crc ^= b;
+  for (byte i = 0; i < 8; i++) crc = (crc & 0x80) ? (crc << 1) ^ 0x07 : crc << 1;
+  return crc;
+}
+
+enum Part : byte { WAIT, LENGTH, DATA, CHECK };
+Part part = WAIT;
+byte data[MAX], length, filled, crc;
+unsigned int good = 0, bad = 0;
+
+bool feed(byte b) {                        // «hattan bir bayt; true: paket tamam¦one byte from the line; true: packet complete»
+  switch (part) {
+    case WAIT:                             // «gerisi gürültü¦everything else is noise»
+      if (b == START) part = LENGTH;
+      return false;
+    case LENGTH:
+      if (b == 0 || b > MAX) { bad++; part = WAIT; return false; }   // «ona güvenme¦never trust it»
+      length = b;
+      filled = 0;
+      crc = step(0, b);
+      part = DATA;
+      return false;
+    case DATA:
+      data[filled++] = b;
+      crc = step(crc, b);
+      if (filled == length) part = CHECK;
+      return false;
+    default:
+      part = WAIT;
+      if (b != crc) { bad++; return false; }
+      good++;
+      return true;
+  }
+}
+
+void line(byte b) {                        // «hattan gelen¦what arrives on the wire»
+  if (!feed(b)) return;
+  Serial.print("   packet: ");
+  for (byte i = 0; i < length; i++) { Serial.print(data[i]); Serial.print(' '); }
+  Serial.println();
+}
+
+void send(const char *note, byte a, byte b, int hit = -1) {   // «hit: bozulacak bayt¦hit: this byte is damaged»
+  byte p[] = {START, 2, a, b, 0};
+  p[4] = step(step(step(0, 2), a), b);
+  if (hit >= 0) p[hit] ^= 4;
+  Serial.println(note);
+  for (byte x : p) line(x);
+}
+
+void setup() {
+  Serial.begin(9600);
+  const byte noise[] = {9, 200, 0, 55};
+  Serial.println("noise");
+  for (byte x : noise) line(x);
+  send("good", 20, 55);
+  send("one bit of the data is wrong", 21, 54, 2);
+  send("good, 126 inside the data", 126, 126);
+  send("the length is wrong: 6", 22, 53, 1);
+  send("good, but it comes right after", 23, 52);
+  send("good", 24, 51);
+  Serial.print("good ");
+  Serial.print(good);
+  Serial.print("  bad ");
+  Serial.println(bad);
+}
+
+void loop() {}
+:::
+
+- «**Bozuk uzunluğa bak:** 2 yerine 6 okununca alıcı, arkadan gelen **sağlam** paketin başını veri sanır ve onu da yitirir. Sonraki paketten itibaren düzelir. Bu kaybı küçültmek için en büyük uzunluk küçük tutulur.¦**Look at the wrong length:** reading 6 instead of 2, the receiver takes the beginning of the **good** packet behind it for data and loses that one as well. From the next packet on all is well. Keep the largest length small to keep this loss small.»
+- «**Sessizlikle sıfırla.** Paket yarıda kesilirse makine DATA'da kalır ve bir sonraki paketi yutar. Son bayttan beri birkaç harflik süre geçtiyse `part = WAIT` yap; [zaman aşımının](lesson:05-05-timeout-retry) en küçük örneği budur.¦**Reset on silence.** If a packet breaks off, the machine stays in DATA and swallows the next one. If the time of several letters has passed since the last byte, set `part = WAIT`; this is the smallest example of a [timeout](lesson:05-05-timeout-retry).»
+- «CRC bayt bayt da hesaplanır; paketi önce toplayıp sonra dönmek gerekmez.¦The CRC can be worked out byte by byte too; there is no need to collect the packet first.»
+:::end
+
+:::deep «Elle bir CRC, sonra tabloyla hızlısı¦A CRC by hand, then a faster one with a table»
+«Dersteki paketin (2, 20, 55) denetim sayısı 80'dir. İlk baytı elle yürüt: `00000010`, bölen 0x07. Üstteki bit 0 iken yalnız kaydır; 1 iken kaydır **ve** 0x07 ile YA DA (XOR) yap.¦The check of the packet in the lesson (2, 20, 55) is 80. Walk through the first byte by hand: `00000010`, divisor 0x07. While the top bit is 0, only shift; when it is 1, shift **and** XOR with 0x07.»
+
+```
+00000010   «ilk değer: 0 XOR 2¦first value: 0 XOR 2»
+10000000   «6 kaydırma sonra¦after 6 shifts»
+00000111   «üst bit 1 idi: 0 XOR 0x07¦the top bit was 1: 0 XOR 0x07»
+00001110   «8. kaydırma: 0x0E¦8th shift: 0x0E»
+```
+
+:::math
+«2 → 0x0E      0x0E XOR 20 → 0x46      0x46 XOR 55 → 0x50 = 80¦2 → 0x0E      0x0E XOR 20 → 0x46      0x46 XOR 55 → 0x50 = 80»
+:::
+
+«(Okun sağındaki değer, soldaki baytla sekiz adım yürüdükten sonraki sonuçtur.) Sekiz adımın sonucu yalnız başlangıçtaki bayta bağlıdır ve 256 olasılık vardır. O hâlde hepsini önceden hesaplayıp bir **tabloya** koyabilirsin:¦(The value to the right of an arrow is the result after eight steps with the byte on the left.) The result of the eight steps depends only on the byte you begin with, and there are 256 of them. So you can work them all out beforehand and put them into a **table**:»
+
+| «Yöntem (Uno, 8 bayt, benzetimde sayıldı)¦Method (Uno, 8 bytes, counted in the simulator)» | «Darbe¦Cycles» | «Bayt başına¦Per byte» | «Ek Flash¦Extra flash» |
+|---|---|---|---|
+| «bit bit¦bit by bit» | 711 | «5,6¦5.6» µs | «110 bayt¦110 bytes» |
+| «16'lık tablo, dörder bit¦table of 16, four bits at a time» | 570 | «4,5¦4.5» µs | «154 bayt¦154 bytes» |
+| «256'lık tablo¦table of 256» | 138 | «1,1¦1.1» µs | «350 bayt¦350 bytes» |
+
+```
+const byte TABLE[256] PROGMEM = { /* «256 sayı¦256 numbers» */ };
+
+byte crc8(const byte *p, int n) {
+  byte c = 0;
+  while (n--) c = pgm_read_byte(&TABLE[c ^ *p++]);
+  return c;
+}
+```
+
+- «115 200 baudda iki bayt arası 87 µs'dir; en yavaşı bile bunun %6'sıdır. Tablo ancak SPI ya da bellek denetimi gibi hızlı akışlarda gerekir.¦At 115,200 baud there are 87 µs between two bytes; even the slowest takes 6% of that. A table is needed only for fast streams such as SPI or checking memory.»
+- «256 sayıyı elle yazma; aynı bit bit fonksiyonla bir kez hesaplatıp yapıştır. Üç yöntemi 2000 rastgele mesajda karşılaştırdık, hiçbiri ayrılmadı.¦Do not type the 256 numbers; let the bit-by-bit function work them out once and paste them. We compared the three methods on 2000 random messages and none ever differed.»
+- «Bazı çiplerde CRC donanımı vardır: STM32F103'te polinomu sabit olan ayrı bir birim, RP2040'ta DMA'nın taşıdığı veriyi izleyen bir hesaplayıcı. Donanım senin istediğin polinomu bilmeyebilir; kullanmadan önce yine `123456789` ile sına.¦Some chips have CRC hardware: the STM32F103 a separate unit with a fixed polynomial, the RP2040 a calculator that watches the data carried by the DMA. The hardware may not know the polynomial you want; test it with `123456789` before you use it.»
+:::end
+
+:::deep «Alıştırmalar ve yanıtları¦Exercises and answers»
+«**Orta.** Sıcaklık (−40,0…85,0 °C, 0,1 adım), nem (0…100, 1 adım) ve pil gerilimi (0…5000 mV) yollayacaksın. Paketi çiz. 9600 baudda saniyede en çok kaç paket gider?¦**Middle.** You want to send temperature (−40.0…85.0 °C in steps of 0.1), humidity (0…100 in steps of 1) and battery voltage (0…5000 mV). Draw the packet. How many packets per second fit into 9600 baud?»
+
+| «Bayt¦Byte» | 0 | 1 | 2–3 | 4 | 5–6 | 7 |
+|---|---|---|---|---|---|---|
+| «İçerik¦Content» | 126 | «5 (uzunluk)¦5 (length)» | «sıcaklık × 10, işaretli¦temperature × 10, signed» | «nem¦humidity» | mV | CRC-8 |
+
+:::math
+«8 bayt · 10 / 9600 = 8,3 ms   →   saniyede en çok 120 paket;   yararlı pay = 5 / 8 = %63¦8 bytes · 10 / 9600 = 8.3 ms   →   at most 120 packets per second;   useful share = 5 / 8 = 63%»
+:::
+
+«Küsurlu sayıyı 10 ile çarpıp tam sayı yollamak hem kısadır hem de iki uçtaki `float` farkından korur. Bayt sırasını da belgeye yaz.¦Multiplying by 10 and sending a whole number is shorter and avoids differences between the `float`s of both ends. Write the byte order into the document too.»
+
+«**Zor.** Hat o kadar gürültülü ki paketlerin %1'i bozuluyor ve bozulanların içi rastgele. Saniyede 10 paket gidiyor. CRC-8 ile bozuk bir paket ortalama ne sıklıkta sağlam sanılır? CRC-16 ile?¦**Hard.** The line is so noisy that 1% of the packets are damaged, and the damaged ones are full of random bits. Ten packets are sent per second. How often on average does CRC-8 take a damaged packet for a good one? And CRC-16?»
+
+:::math
+«bozuk paket: 10 · 0,01 = 0,1 / s¦damaged packets: 10 · 0.01 = 0.1 / s»
+«CRC-8:   0,1 / 256 = 0,00039 / s   →   43 dakikada bir¦CRC-8:   0.1 / 256 = 0.00039 / s   →   once in 43 minutes»
+«CRC-16:  0,1 / 65 536   →   7,6 günde bir¦CRC-16:  0.1 / 65,536   →   once in 7.6 days»
+:::
+
+«*Yanıt.* CRC-8 burada yetmez. Ama daha uzun CRC'den önce iki şey daha kazandırır: değerin **akla yatkınlığını** denetle (sıcaklık bir saniyede 30 derece sıçramaz) ve hattı düzelt. %1 bozulma, kablonun ya da hızın yanlış seçildiğini söyler.¦*Answer.* CRC-8 is not enough here. But two things gain more than a longer CRC: check whether a value is **plausible** (a temperature does not jump by 30 degrees in a second), and repair the line. One percent of damage tells you that the cable or the speed was chosen badly.»
+:::end
+
+:::sources
+- P. Koopman, K. Driscoll, B. Hall, *Selection of Cyclic Redundancy Code and Checksum Algorithms to Ensure Critical Data Integrity*, FAA DOT/FAA/TC-14/49, 2015, «bölüm 2.2, 3.4, 3.9 ve 3.10¦sections 2.2, 3.4, 3.9 and 3.10» <https://www.faa.gov/sites/faa.gov/files/aircraft/air_cert/design_approvals/air_software/TC-14-49.pdf>
+- S. Cheshire, M. Baker, *Consistent Overhead Byte Stuffing*, IEEE/ACM Transactions on Networking 7(2), 1999 <https://www.stuartcheshire.org/papers/COBSforToN.pdf>
+- Texas Instruments, *Communication Methods for Data Integrity Using Delta-Sigma Data Converters*, SBAA106A, «CRC-16-CCITT tanımı ve başlangıç değerleri¦definition and start values of CRC-16-CCITT» <https://www.ti.com/lit/an/sbaa106a/sbaa106a.pdf>
+- Raspberry Pi, *RP2040 Datasheet*, «bölüm 2.5.5.2 (DMA ile CRC)¦section 2.5.5.2 (CRC with DMA)» <https://datasheets.raspberrypi.com/rp2040/rp2040-datasheet.pdf>
+- STMicroelectronics, *STM32F103x8/xB Data Sheet*, DS5319, «“CRC calculation unit”¦“CRC calculation unit”» <https://www.st.com/resource/en/datasheet/stm32f103c8.pdf>
+:::

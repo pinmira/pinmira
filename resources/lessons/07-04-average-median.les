@@ -1,0 +1,325 @@
+track: signals
+title: «Ortalama ve ortanca süzgeci¦Averaging and the median filter»
+goal: «Titreyen bir ölçümü iki basit süzgeçle düzeltebilir, hangisini ne zaman seçeceğini bilirsin.¦You can smooth a jumpy measurement with two simple filters and know when to choose which.»
+minutes: 16
+words: «Süzgeç¦Filter» = «Sayı dizisinden istenmeyeni ayıran hesap¦A calculation that removes the unwanted part from a row of numbers»; «Pencere¦Window» = «Süzgecin baktığı son birkaç okuma¦The last few readings the filter looks at»; «Ortanca¦Median» = «Küçükten büyüğe dizince tam ortada kalan sayı¦The number in the middle after sorting»
+---
+«Sınıfta beş kişinin yaşı soruluyor: 10, 10, 11, 10 … ve biri şakayla **1000** diyor. Ortalama 208 çıkar; sınıfta 208 yaşında kimse yok! Oysa herkesi yaşına göre sıraya dizip **ortadakine** sorarsan 10 cevabını alırsın. Şakacı sıranın ucunda kalır, ortaya ulaşamaz.¦Five people in class are asked for their age: 10, 10, 11, 10 … and one says **1000** as a joke. The average is 208, yet nobody in class is 208 years old! But if you line everybody up by age and ask the **one in the middle**, you hear 10. The joker stands at the end of the line and never gets to the middle.»
+
+:::svg
+<svg viewBox="0 0 700 184"><rect x="40" y="34" width="80" height="46" rx="6" fill="var(--side)" stroke="var(--line)" stroke-width="1.5"/><text x="80" y="63" text-anchor="middle" fill="var(--ink)" font-size="18" font-weight="600">20</text><rect x="132" y="34" width="80" height="46" rx="6" fill="var(--on)" stroke="var(--accent)" stroke-width="2"/><text x="172" y="63" text-anchor="middle" fill="var(--ink)" font-size="18" font-weight="600">21</text><rect x="224" y="34" width="80" height="46" rx="6" fill="var(--on)" stroke="var(--accent)" stroke-width="2"/><text x="264" y="63" text-anchor="middle" fill="var(--ink)" font-size="18" font-weight="600">20</text><rect x="316" y="34" width="80" height="46" rx="6" fill="var(--on)" stroke="var(--accent)" stroke-width="2"/><text x="356" y="63" text-anchor="middle" fill="var(--bad)" font-size="18" font-weight="600">95</text><rect x="408" y="34" width="80" height="46" rx="6" fill="var(--on)" stroke="var(--accent)" stroke-width="2"/><text x="448" y="63" text-anchor="middle" fill="var(--ink)" font-size="18" font-weight="600">21</text><rect x="500" y="34" width="80" height="46" rx="6" fill="var(--on)" stroke="var(--accent)" stroke-width="2"/><text x="540" y="63" text-anchor="middle" fill="var(--ink)" font-size="18" font-weight="600">20</text><rect x="592" y="34" width="80" height="46" rx="6" fill="var(--side)" stroke="var(--line)" stroke-width="1.5"/><text x="632" y="63" text-anchor="middle" fill="var(--ink)" font-size="18" font-weight="600">22</text><path d="M128 90V100H584V90" fill="none" stroke="var(--accent)" stroke-width="2"/><text x="356" y="24" text-anchor="middle" fill="var(--accent)" font-size="14">«pencere: son 5 okuma¦window: the last 5 readings»</text><text x="40" y="134" fill="var(--ink)" font-size="15" font-weight="600">«ortalama¦average»</text><text x="180" y="134" fill="var(--dim)" font-size="15">(21 + 20 + 95 + 21 + 20) / 5 =</text><text x="430" y="134" fill="var(--bad)" font-size="16" font-weight="600">«35,4¦35.4»</text><text x="40" y="168" fill="var(--ink)" font-size="15" font-weight="600">«ortanca¦median»</text><text x="180" y="168" fill="var(--dim)" font-size="15">«sırala: 20  20¦sort: 20  20»</text><circle cx="306" cy="163" r="14" fill="var(--on)" stroke="var(--good)" stroke-width="2"/><text x="306" y="168" text-anchor="middle" fill="var(--ink)" font-size="15" font-weight="600">21</text><text x="330" y="168" fill="var(--dim)" font-size="15">21  95</text><text x="394" y="168" fill="var(--dim)" font-size="15">=</text><text x="430" y="168" fill="var(--good)" font-size="16" font-weight="600">21</text></svg>
+:::
+
+- «**Ortalama** küçük titremeyi yumuşatır ama tek bir çılgın değerden etkilenir.¦The **average** smooths small jumps, but a single crazy value upsets it.»
+- «**Ortanca** çılgın değeri tamamen yok sayar.¦The **median** ignores the crazy value completely.»
+
+«İkisi de her yeni okumada pencereyi bir adım kaydırır: en eski okuma çıkar, yenisi girer.¦Both move the window on by one with every new reading: the oldest leaves, the new one enters.»
+
+:::svg
+<svg viewBox="0 0 720 278"><text x="20" y="66" fill="var(--ink)" font-size="15" font-weight="600">«ham¦raw»</text><path d="M130 65.1L139.6 62.6L149.2 61.6L158.8 64L168.4 65.3L178 63.3L187.6 62.4L197.2 61.5L206.8 65.1L216.4 22.9L226 62.1L235.6 62.4L245.2 60.8L254.8 61.6L264.4 63.4L274 63.6L283.6 59.1L293.2 63.7L302.8 64.4L312.4 65L322 63L331.6 63L341.2 87.7L350.8 63.3L360.4 62.8L370 62.1L379.6 61.5L389.2 62.9L398.8 66L408.4 62.1L418 65.4L427.6 63.5L437.2 65.5L446.8 63.2L456.4 40L466 38.4L475.6 33.5L485.2 38.8L494.8 37.4L504.4 40.8L514 39.2L523.6 37.7L533.2 38.9L542.8 38.1L552.4 38.6L562 40.3L571.6 37.8L581.2 40L590.8 35.8L600.4 39.5L610 80.5L619.6 38.7L629.2 37.2L638.8 39.7L648.4 37.1L658 38.9L667.6 36.7L677.2 37.7L686.8 38.5L696.4 40" fill="none" stroke="var(--dim)" stroke-width="2.5"/><text x="20" y="152" fill="var(--live)" font-size="15" font-weight="600">«ortalama 5¦average 5»</text><path d="M130 151.1L139.6 149.9L149.2 149.1L158.8 149.3L168.4 149.7L178 149.4L187.6 149.3L197.2 149.3L206.8 149.5L216.4 141L226 140.8L235.6 140.8L245.2 140.7L254.8 140L264.4 148.1L274 148.4L283.6 147.7L293.2 148.3L302.8 148.8L312.4 149.2L322 149.1L331.6 149.8L341.2 154.6L350.8 154.4L360.4 154L370 153.8L379.6 153.5L389.2 148.5L398.8 149L408.4 148.9L418 149.6L427.6 150L437.2 150.5L446.8 149.9L456.4 145.5L466 140.1L475.6 134.1L485.2 128.8L494.8 123.6L504.4 123.8L514 123.9L523.6 124.8L533.2 124.8L542.8 124.9L552.4 124.5L562 124.7L571.6 124.7L581.2 125L590.8 124.5L600.4 124.7L610 132.7L619.6 132.9L629.2 132.3L638.8 133.1L648.4 132.6L658 124.3L667.6 123.9L677.2 124L686.8 123.8L696.4 124.4" fill="none" stroke="var(--live)" stroke-width="3"/><text x="20" y="238" fill="var(--good)" font-size="15" font-weight="600">«ortanca 5¦median 5»</text><path d="M130 237.1L139.6 234.6L149.2 234.6L158.8 234.6L168.4 236L178 235.3L187.6 235.3L197.2 235.3L206.8 235.3L216.4 234.4L226 234.1L235.6 234.1L245.2 234.1L254.8 233.6L264.4 234.1L274 234.4L283.6 233.6L293.2 235.4L302.8 235.6L312.4 235.7L322 235.7L331.6 235.7L341.2 236.4L350.8 235.3L360.4 235L370 235L379.6 234.8L389.2 234.8L398.8 234.8L408.4 234.1L418 234.9L427.6 235.5L437.2 237.4L446.8 235.5L456.4 235.5L466 235.2L475.6 212L485.2 210.8L494.8 210.4L504.4 210.4L514 210.8L523.6 210.8L533.2 210.9L542.8 210.9L552.4 210.6L562 210.6L571.6 210.6L581.2 210.6L590.8 210.6L600.4 211.5L610 211.5L619.6 211.5L629.2 210.7L638.8 211.5L648.4 210.7L658 210.7L667.6 209.2L677.2 209.7L686.8 209.7L696.4 210.5" fill="none" stroke="var(--good)" stroke-width="3"/><path d="M130 96L706 96" fill="none" stroke="var(--line)" stroke-width="1"/><path d="M130 182L706 182" fill="none" stroke="var(--line)" stroke-width="1"/><path d="M130 268L706 268" fill="none" stroke="var(--line)" stroke-width="1"/></svg>
+:::
+
+«Alttaki iki çizgiye bak. Ortalama sıçramaları yayıyor ve basamağı yokuşa çeviriyor. Ortanca sıçramaları siliyor, basamağı dik bırakıyor.¦Look at the two lower lines. The average spreads the spikes and turns the step into a slope. The median removes the spikes and keeps the step steep.»
+
+## «Sıçramayı sen yap¦Make the spike yourself»
+«Program titreyen bir ölçüm üretiyor. `D2`'ye kısa kısa bas: her basışta algılayıcı saçma bir değer veriyor. Hangi sütun bozuluyor?¦The program makes a jumpy measurement. Press `D2` briefly: with every press the sensor gives a nonsense value. Which column is upset?»
+
+:::run D2
+const int M = 5;
+int window[M];
+int at = 0;
+
+float average() {
+  long sum = 0;
+  for (int v : window) sum += v;
+  return (float)sum / M;
+}
+
+int median() {
+  int s[M];
+  memcpy(s, window, sizeof(s));             // «sırayı bozmamak için kopya¦a copy, so the order is kept»
+  for (int i = 1; i < M; i++) {             // «araya sokarak sırala¦sort by inserting»
+    int v = s[i], j = i;
+    while (j > 0 && s[j - 1] > v) { s[j] = s[j - 1]; j--; }
+    s[j] = v;
+  }
+  return s[M / 2];
+}
+
+bool before = true;
+
+void setup() {
+  Serial.begin(9600);
+  pinMode(2, INPUT_PULLUP);
+  for (int &v : window) v = 500;
+  Serial.println("«ham    ortalama  ortanca¦raw    average   median»");
+}
+
+void loop() {
+  int raw = 500 + random(-6, 7);
+  bool now = digitalRead(2);
+  if (before && !now) raw = 1023;           // «tek bir çılgın okuma¦one crazy reading»
+  before = now;
+  window[at] = raw;
+  at = (at + 1) % M;
+  Serial.print(raw);
+  Serial.print("\t");
+  Serial.print(average(), 1);
+  Serial.print("\t");
+  Serial.println(median());
+  delay(200);
+}
+:::
+
+:::task
+«`M` değerini 15 yap. Titreme azaldı mı? Şimdi `500` yerine 5. saniyeden sonra 700 üret (`millis() > 5000 ? 700 : 500`). Süzgeç yeni değere kaç okumada ulaşıyor?¦Set `M` to 15. Did the jumping get smaller? Now produce 700 instead of `500` after 5 seconds (`millis() > 5000 ? 700 : 500`). After how many readings does the filter reach the new value?»
+:::
+
+:::note
+«Süzgecin bedeli **gecikmedir**. Uzun pencere düzgün ama geç, kısa pencere çevik ama titrek olur. Alarm veren bir devrede geç kalmak titremekten kötü olabilir.¦The price of a filter is **delay**. A long window is smooth but late, a short one quick but jumpy. In an alarm, being late can be worse than being jumpy.»
+:::
+
+## «Sık yapılan hatalar¦Common mistakes»
+| «Belirti¦What you see» | «Neden¦Cause» | «Çare¦Cure» |
+|---|
+| «Açılışta değer yavaşça sıfırdan yükseliyor¦After the start the value climbs slowly from zero» | «Pencere başta sıfırlarla dolu¦At first the window is full of zeros» | «Bütün pencereyi ilk okumayla doldur¦Fill the whole window with the first reading» |
+| «Ortanca saçmalıyor, eski değerler hiç çıkmıyor¦The median talks nonsense, old values never leave» | «Pencerenin kendisi sıralandı; en eskinin yeri kayboldu¦The window itself was sorted; the place of the oldest is lost» | «Kopyasını sırala (programdaki `memcpy`)¦Sort a copy (`memcpy` in the program)» |
+| «Ortalama eksi bir sayı¦The average is a negative number» | «`int` toplam taştı¦An `int` sum overflowed» | «`long sum`¦`long sum`» |
+| «Kısa ama gerçek bir darbe kayboldu¦A short but real pulse is gone» | «Ortanca, pencerenin yarısından kısa her şeyi siler¦A median removes everything shorter than half the window» | «Pencereyi küçült ya da daha sık ölç¦Use a smaller window or measure more often» |
+
+## «Kısaca¦In short»
+- «Küçük titreme için ortalama, tek tük çılgın değer için ortanca.¦An average against small jumping, a median against single crazy values.»
+- «İkisi de varsa önce ortanca, sonra ortalama.¦If you have both, median first, then average.»
+- «Pencere büyüdükçe çizgi düzgünleşir ama gecikir.¦A larger window gives a smoother but later line.»
+
+:::quiz «Mesafe ölçerin ara sıra 0 veriyor, gerisi doğru. Hangi süzgeç?¦Your distance sensor sometimes gives 0, everything else is right. Which filter?»
+- [ ] «Ortalama¦Average» => «Her 0, ortalamayı pencere boyunca aşağı çeker.¦Every 0 pulls the average down for the whole window.»
+- [x] «Ortanca¦Median» => «Evet. 0'lar penceredeki okumaların yarısından az olduğu sürece hiç görünmez.¦Yes. As long as fewer than half of the readings in the window are 0, they never show.»
+- [ ] «Hiçbiri, algılayıcı bozuk¦Neither, the sensor is broken» => «Yankı kaçıran algılayıcıda ara sıra 0 olağandır; süzgeç bunun için vardır.¦A sensor that misses an echo gives 0 now and then; that is what filters are for.»
+:::
+
+:::quiz «Pencereyi 5'ten 50'ye çıkardın. Ne kazanır, ne kaybedersin?¦You enlarged the window from 5 to 50. What do you gain and lose?»
+- [x] «Daha az titreme, daha çok gecikme¦Less jumping, more delay» => «Doğru. Titreme √10 ≈ 3,2 kat azalır, yeni değere varış 10 kat uzar.¦Right. The jumping falls by √10 ≈ 3.2, and reaching a new value takes 10 times longer.»
+- [ ] «Her şey 10 kat iyileşir¦Everything gets 10 times better» => «Titreme pencerenin kareköküyle azalır, gecikme ise doğrudan pencereyle artar.¦The jumping falls with the square root of the window, the delay grows with the window itself.»
+- [ ] «Yalnız daha çok bellek harcarsın¦You only use more memory» => «Bellek de artar ama asıl bedel gecikmedir.¦Memory grows too, but the real price is the delay.»
+:::
+
+:::deep «Ortalamanın frekans yanıtı¦The frequency response of the average»
+«Yavaş dalgalar pencerenin içinde hemen hemen sabittir ve geçer; pencereye tam sığan dalgaların artısı eksisini götürür. M noktalı ortalamanın f frekansındaki kazancı (f, örnekleme hızına bölünmüş):¦Slow waves are almost constant inside the window and pass; of waves that fit exactly into the window, plus and minus cancel. The gain of an average over M points at the frequency f (divided by the sampling rate):»
+
+:::math
+|H(f)| = | sin(π·f·M) / (M · sin(π·f)) |          «sıfırlar¦zeros»: f = 1/M, 2/M, …
+M = 5:  |H(«0,1¦0.1»)| = sin(π/2) / (5·sin(«0,314¦0.314»)) = 1 / «1,545¦1.545» = «0,647¦0.647»
+«−3 dB sınırı¦−3 dB limit» ≈ «0,443¦0.443» / M
+:::
+
+:::svg
+<svg viewBox="0 0 720 230"><path d="M70 176L690 176" fill="none" stroke="var(--dim)" stroke-width="1.5"/><path d="M70 176L70 30" fill="none" stroke="var(--dim)" stroke-width="1.5"/><path d="M70 36L72 36L74 36.1L76 36.1L78 36.2L80 36.4L82 36.5L84 36.7L86 36.9L88 37.2L90 37.5L92 37.8L94 38.1L96 38.5L98 38.9L100 39.3L102 39.8L104 40.3L106 40.8L108 41.3L110 41.9L112 42.5L114 43.1L116 43.7L118 44.4L120 45.1L122 45.8L124 46.6L126 47.4L128 48.2L130 49L132 49.9L134 50.7L136 51.7L138 52.6L140 53.5L142 54.5L144 55.5L146 56.5L148 57.6L150 58.6L152 59.7L154 60.8L156 62L158 63.1L160 64.3L162 65.5L164 66.7L166 67.9L168 69.2L170 70.4L172 71.7L174 73L176 74.3L178 75.7L180 77L182 78.4L184 79.7L186 81.1L188 82.5L190 84L192 85.4L194 86.8L196 88.3L198 89.8L200 91.2L202 92.7L204 94.2L206 95.7L208 97.2L210 98.7L212 100.3L214 101.8L216 103.4L218 104.9L220 106.5L222 108L224 109.6L226 111.1L228 112.7L230 114.3L232 115.9L234 117.4L236 119L238 120.6L240 122.2L242 123.7L244 125.3L246 126.9L248 128.5L250 130L252 131.6L254 133.2L256 134.7L258 136.3L260 137.8L262 139.4L264 140.9L266 142.4L268 144L270 145.5L272 147L274 148.5L276 150L278 151.5L280 152.9L282 154.4L284 155.9L286 157.3L288 158.7L290 160.1L292 161.5L294 162.9L296 164.3L298 165.7L300 167L302 168.3L304 169.7L306 171L308 172.2L310 173.5L312 174.8L314 176L316 174.8L318 173.6L320 172.4L322 171.2L324 170.1L326 169L328 167.9L330 166.8L332 165.7L334 164.7L336 163.6L338 162.6L340 161.6L342 160.7L344 159.7L346 158.8L348 157.9L350 157L352 156.2L354 155.3L356 154.5L358 153.8L360 153L362 152.2L364 151.5L366 150.8L368 150.2L370 149.5L372 148.9L374 148.3L376 147.7L378 147.2L380 146.6L382 146.1L384 145.6L386 145.2L388 144.8L390 144.3L392 144L394 143.6L396 143.3L398 142.9L400 142.7L402 142.4L404 142.1L406 141.9L408 141.7L410 141.6L412 141.4L414 141.3L416 141.2L418 141.1L420 141L422 141L424 141L426 141L428 141L430 141.1L432 141.2L434 141.3L436 141.4L438 141.5L440 141.7L442 141.9L444 142.1L446 142.3L448 142.5L450 142.8L452 143.1L454 143.4L456 143.7L458 144L460 144.4L462 144.8L464 145.1L466 145.6L468 146L470 146.4L472 146.9L474 147.3L476 147.8L478 148.3L480 148.9L482 149.4L484 149.9L486 150.5L488 151.1L490 151.6L492 152.2L494 152.8L496 153.5L498 154.1L500 154.7L502 155.4L504 156L506 156.7L508 157.4L510 158.1L512 158.8L514 159.5L516 160.2L518 160.9L520 161.6L522 162.4L524 163.1L526 163.8L528 164.6L530 165.3L532 166.1L534 166.8L536 167.6L538 168.4L540 169.1L542 169.9L544 170.7L546 171.4L548 172.2L550 173L552 173.7L554 174.5L556 175.2L558 176L560 175.2L562 174.5L564 173.7L566 173L568 172.2L570 171.5L572 170.8L574 170.1L576 169.3L578 168.6L580 167.9L582 167.2L584 166.5L586 165.8L588 165.1L590 164.5L592 163.8L594 163.2L596 162.5L598 161.9L600 161.3L602 160.7L604 160.1L606 159.5L608 158.9L610 158.3L612 157.8L614 157.2L616 156.7L618 156.2L620 155.7L622 155.2L624 154.7L626 154.3L628 153.8L630 153.4L632 153L634 152.6L636 152.2L638 151.9L640 151.5L642 151.2L644 150.8L646 150.5L648 150.3L650 150L652 149.7L654 149.5L656 149.3L658 149.1L660 148.9L662 148.7L664 148.6L666 148.4L668 148.3L670 148.2L672 148.1L674 148.1L676 148L678 148L680 148" fill="none" stroke="var(--accent)" stroke-width="3"/><path d="M70 36L71.5 36.1L73 36.6L74.5 37.2L76 38.2L77.5 39.4L79 40.9L80.5 42.7L82 44.7L83.5 47L85 49.5L86.5 52.2L88 55.2L89.5 58.3L91 61.7L92.5 65.2L94 69L95.5 72.8L97 76.9L98.5 81L100 85.3L101.5 89.7L103 94.2L104.5 98.8L106 103.4L107.5 108.1L109 112.8L110.5 117.5L112 122.2L113.5 126.9L115 131.6L116.5 136.2L118 140.8L119.5 145.3L121 149.7L122.5 154L124 158.2L125.5 162.3L127 166.2L128.5 170L130 173.7L131.5 174.9L133 171.5L134.5 168.4L136 165.5L137.5 162.7L139 160.1L140.5 157.8L142 155.6L143.5 153.7L145 151.9L146.5 150.4L148 149.1L149.5 147.9L151 147L152.5 146.3L154 145.8L155.5 145.5L157 145.3L158.5 145.4L160 145.6L161.5 146L163 146.6L164.5 147.3L166 148.2L167.5 149.2L169 150.3L170.5 151.5L172 152.9L173.5 154.3L175 155.9L176.5 157.5L178 159.2L179.5 160.9L181 162.7L182.5 164.5L184 166.3L185.5 168.2L187 170L188.5 171.8L190 173.6L191.5 175.4L193 174.8L194.5 173.1L196 171.5L197.5 169.9L199 168.4L200.5 167L202 165.7L203.5 164.4L205 163.2L206.5 162.2L208 161.2L209.5 160.4L211 159.6L212.5 159L214 158.5L215.5 158.1L217 157.8L218.5 157.6L220 157.6L221.5 157.6L223 157.8L224.5 158L226 158.4L227.5 158.8L229 159.4L230.5 160L232 160.8L233.5 161.5L235 162.4L236.5 163.4L238 164.3L239.5 165.4L241 166.5L242.5 167.6L244 168.8L245.5 170L247 171.2L248.5 172.4L250 173.6L251.5 174.8L253 176L254.5 174.8L256 173.7L257.5 172.5L259 171.4L260.5 170.4L262 169.4L263.5 168.5L265 167.6L266.5 166.7L268 166L269.5 165.3L271 164.7L272.5 164.1L274 163.7L275.5 163.3L277 163L278.5 162.8L280 162.6L281.5 162.6L283 162.6L284.5 162.7L286 162.9L287.5 163.1L289 163.4L290.5 163.8L292 164.3L293.5 164.8L295 165.4L296.5 166L298 166.7L299.5 167.5L301 168.2L302.5 169.1L304 169.9L305.5 170.8L307 171.7L308.5 172.6L310 173.5L311.5 174.5L313 175.4L314.5 175.7L316 174.8L317.5 173.9L319 173L320.5 172.2L322 171.4L323.5 170.6L325 169.8L326.5 169.2L328 168.5L329.5 167.9L331 167.4L332.5 166.9L334 166.5L335.5 166.1L337 165.8L338.5 165.5L340 165.4L341.5 165.3L343 165.2L344.5 165.2L346 165.3L347.5 165.4L349 165.6L350.5 165.9L352 166.2L353.5 166.6L355 167L356.5 167.5L358 168L359.5 168.6L361 169.2L362.5 169.9L364 170.5L365.5 171.2L367 172L368.5 172.7L370 173.4L371.5 174.2L373 175L374.5 175.7L376 175.5L377.5 174.7L379 174L380.5 173.3L382 172.6L383.5 171.9L385 171.2L386.5 170.6L388 170.1L389.5 169.5L391 169L392.5 168.6L394 168.2L395.5 167.8L397 167.5L398.5 167.3L400 167.1L401.5 166.9L403 166.8L404.5 166.8L406 166.8L407.5 166.9L409 167L410.5 167.2L412 167.4L413.5 167.7L415 168L416.5 168.4L418 168.8L419.5 169.3L421 169.8L422.5 170.3L424 170.9L425.5 171.5L427 172.1L428.5 172.7L430 173.3L431.5 174L433 174.7L434.5 175.3L436 176L437.5 175.3L439 174.7L440.5 174L442 173.4L443.5 172.8L445 172.2L446.5 171.6L448 171.1L449.5 170.6L451 170.1L452.5 169.7L454 169.3L455.5 168.9L457 168.6L458.5 168.4L460 168.2L461.5 168L463 167.9L464.5 167.8L466 167.8L467.5 167.8L469 167.9L470.5 168L472 168.2L473.5 168.4L475 168.7L476.5 169L478 169.3L479.5 169.7L481 170.1L482.5 170.6L484 171L485.5 171.5L487 172.1L488.5 172.6L490 173.2L491.5 173.8L493 174.4L494.5 175L496 175.6L497.5 175.8L499 175.2L500.5 174.6L502 174L503.5 173.4L505 172.9L506.5 172.4L508 171.8L509.5 171.4L511 170.9L512.5 170.5L514 170.1L515.5 169.7L517 169.4L518.5 169.2L520 168.9L521.5 168.7L523 168.6L524.5 168.5L526 168.4L527.5 168.4L529 168.5L530.5 168.5L532 168.7L533.5 168.8L535 169L536.5 169.3L538 169.6L539.5 169.9L541 170.3L542.5 170.7L544 171.1L545.5 171.5L547 172L548.5 172.5L550 173L551.5 173.6L553 174.1L554.5 174.7L556 175.2L557.5 175.8L559 175.6L560.5 175.1L562 174.5L563.5 174L565 173.4L566.5 172.9L568 172.4L569.5 171.9L571 171.5L572.5 171.1L574 170.7L575.5 170.3L577 170L578.5 169.7L580 169.4L581.5 169.2L583 169.1L584.5 168.9L586 168.8L587.5 168.8L589 168.8L590.5 168.8L592 168.9L593.5 169.1L595 169.2L596.5 169.4L598 169.7L599.5 170L601 170.3L602.5 170.6L604 171L605.5 171.4L607 171.9L608.5 172.3L610 172.8L611.5 173.3L613 173.8L614.5 174.4L616 174.9L617.5 175.5L619 176L620.5 175.5L622 174.9L623.5 174.4L625 173.8L626.5 173.3L628 172.8L629.5 172.4L631 171.9L632.5 171.5L634 171.1L635.5 170.7L637 170.4L638.5 170.1L640 169.8L641.5 169.6L643 169.4L644.5 169.2L646 169.1L647.5 169L649 169L650.5 169L652 169L653.5 169.1L655 169.3L656.5 169.4L658 169.6L659.5 169.9L661 170.2L662.5 170.5L664 170.9L665.5 171.2L667 171.7L668.5 172.1L670 172.6L671.5 173L673 173.5L674.5 174L676 174.6L677.5 175.1L679 175.6" fill="none" stroke="var(--good)" stroke-width="2.5"/><path d="M70 176L70 182" fill="none" stroke="var(--dim)" stroke-width="1.5"/><text x="70" y="198" text-anchor="middle" fill="var(--dim)" font-size="13">«0¦0»</text><path d="M192 176L192 182" fill="none" stroke="var(--dim)" stroke-width="1.5"/><text x="192" y="198" text-anchor="middle" fill="var(--dim)" font-size="13">«0,1¦0.1»</text><path d="M314 176L314 182" fill="none" stroke="var(--dim)" stroke-width="1.5"/><text x="314" y="198" text-anchor="middle" fill="var(--dim)" font-size="13">«0,2¦0.2»</text><path d="M436 176L436 182" fill="none" stroke="var(--dim)" stroke-width="1.5"/><text x="436" y="198" text-anchor="middle" fill="var(--dim)" font-size="13">«0,3¦0.3»</text><path d="M558 176L558 182" fill="none" stroke="var(--dim)" stroke-width="1.5"/><text x="558" y="198" text-anchor="middle" fill="var(--dim)" font-size="13">«0,4¦0.4»</text><path d="M680 176L680 182" fill="none" stroke="var(--dim)" stroke-width="1.5"/><text x="680" y="198" text-anchor="middle" fill="var(--dim)" font-size="13">«0,5¦0.5»</text><text x="62" y="41" text-anchor="end" fill="var(--dim)" font-size="13">1</text><text x="62" y="111" text-anchor="end" fill="var(--dim)" font-size="13">«0,5¦0.5»</text><text x="62" y="181" text-anchor="end" fill="var(--dim)" font-size="13">0</text><text x="232" y="60" fill="var(--accent)" font-size="15" font-weight="600">M = 5</text><text x="690" y="218" text-anchor="end" fill="var(--dim)" font-size="13">«frekans / örnekleme hızı¦frequency / sampling rate»</text><text x="178" y="124" text-anchor="middle" fill="var(--good)" font-size="15" font-weight="600">M = 20</text></svg>
+:::
+
+«Program aynı süzgece gerçekten dalga verip çıkan genliği ölçüyor ve formülle karşılaştırıyor.¦The program really feeds waves into the filter, measures the amplitude that comes out and compares it with the formula.»
+
+:::run
+const int M = 5;
+
+float measured(float f) {                       // «en büyük çıkış = kazanç¦largest output = gain»
+  float window[M] = {0}, largest = 0;
+  for (int n = 0; n < 200; n++) {
+    window[n % M] = sin(TWO_PI * f * n + 0.3);
+    float sum = 0;
+    for (float v : window) sum += v;
+    if (n >= M) largest = max(largest, (float)fabs(sum / M));
+  }
+  return largest;
+}
+
+float formula(float f) { return fabs(sin(PI * f * M) / (M * sin(PI * f))); }
+
+void setup() {
+  Serial.begin(9600);
+  Serial.println("«frekans olculen formul¦freq.   measured formula»");
+  for (int i = 1; i <= 9; i++) {
+    float f = i * 0.05 + 0.003;                 // «tam bölünen frekanslardan kaçın¦avoid exact fractions»
+    Serial.print(f, 3);
+    Serial.print("\t");
+    Serial.print(measured(f), 3);
+    Serial.print("\t ");
+    Serial.println(formula(f), 3);
+  }
+}
+
+void loop() {}
+:::
+
+- «**Zaman düzleminde en iyi, frekans düzleminde en kötü:** aynı basamak dikliği için rastgele gürültüyü en çok azaltan doğrusal süzgeç budur. Ama frekans ayırmada kötüdür: ikinci tepesi yalnız 12 dB (M = 5) – 13 dB (uzun pencere) aşağıdadır.¦**Best in time, worst in frequency:** for a given steepness of a step no other linear filter removes more random noise. But it separates frequencies badly: its second hump is only 12 dB (M = 5) to 13 dB (long window) down.»
+- «**Gecikme** bütün frekanslarda aynıdır: (M − 1) / 2 örnek. M = 21 ve 100 örnek/s için 100 ms.¦**The delay** is the same for all frequencies: (M − 1) / 2 samples. For M = 21 at 100 samples/s that is 100 ms.»
+- «**50 Hz'i silmek:** M / f_s = 20 ms seç. f_s = 1000 Hz, M = 20: 50, 100, 150 … Hz'in hepsinde tam sıfır.¦**Removing 50 Hz:** choose M / f_s = 20 ms. With f_s = 1000 Hz and M = 20 there is an exact zero at 50, 100, 150 … Hz.»
+- «**Hızlı biçim:** toplamı sakla, yeni değeri ekle, eskisini çıkar: M ne olursa olsun iki işlem. Bunu **tam sayı** ile yap; `float` ile her adımda küçük bir hata kalır ve toplam yavaş yavaş kayar.¦**Fast form:** keep the sum, add the new value, subtract the oldest: two operations for any M. Do it with **integers**; with `float` a small error stays at every step and the sum drifts slowly.»
+
+```
+sum += (long)raw - window[at];   // long sum; int window[M]
+window[at] = raw;
+at = (at + 1) % M;
+int smooth = (sum + M / 2) / M;       // rounded, for positive sums
+```
+:::end
+
+:::deep «Aynı ortalamayı art arda uygulamak¦Applying the same average several times»
+«Tek geçişte ikinci tepe yüksektir. Çıkışı aynı ortalamadan bir kez daha geçirirsen her frekansın kazancı **kendisiyle çarpılır**: geçen az zayıflar, zaten zayıf olan yok olur (M = 5):¦With one pass the second hump is high. Send the output through the same average again, and the gain of every frequency is **multiplied by itself**: what passes loses little, what was weak disappears (M = 5):»
+
+| «Geçiş¦Passes» | 1 | 2 | 4 |
+|---|
+| «İkinci tepe¦Second hump» | −12 dB | −24 dB | −48 dB |
+| «−3 dB sınırı (f / f_s)¦−3 dB limit (f / f_s)» | «0,090¦0.090» | «0,065¦0.065» | «0,046¦0.046» |
+| «Kalan titreme¦Jumping left» | «0,447¦0.447» | «0,369¦0.369» | «0,313¦0.313» |
+| «Gecikme (örnek)¦Delay (samples)» | 2 | 4 | 8 |
+
+«İki geçişte dürtü yanıtı üçgen, dörtte neredeyse çan eğrisidir. Çarpma gerekmediği için bu düzen PDM mikrofonun bit akışını çözerken de kullanılır; orada toplayıcılar öne, çıkarıcılar seyreltmenin arkasına konur ve düzenin adı **CIC** olur ([ses dersi](lesson:05-10-sound)).¦After two passes the impulse response is a triangle, after four almost a bell curve. As it needs no multiplication, this arrangement is also used to decode the bit stream of a PDM microphone; there the adders come first, the subtractors follow after the samples are thinned out, and the arrangement is called **CIC** ([lesson on sound](lesson:05-10-sound)).»
+:::end
+
+:::deep «Ortancanın gücü ve bedeli¦The strength of the median and its price»
+«M (tek) noktalı ortanca, penceredeki **(M − 1) / 2** bozuk değere kadar dayanır; M = 5 için ikiye kadar. Ortalamada tek bir bozuk değer bile sonucu istediği kadar uzağa çekebilir. Karşılığında:¦A median over M (odd) points survives up to **(M − 1) / 2** bad values in the window; two for M = 5. With an average a single bad value can pull the result away as far as it likes. In exchange:»
+
+- «Yalnız çan eğrisi gürültüsü varsa ortanca daha az düzeltir. Olasılık yoğunluğundan hesaplanan saçılma (tek okumanın saçılması 1):¦With pure bell-curve noise the median smooths less. The scatter worked out from the probability density (scatter of one reading = 1):»
+
+| M | 3 | 5 | 9 | 15 |
+|---|
+| «Ortalama¦Average» | «0,577¦0.577» | «0,447¦0.447» | «0,333¦0.333» | «0,258¦0.258» |
+| «Ortanca¦Median» | «0,670¦0.670» | «0,536¦0.536» | «0,408¦0.408» | «0,319¦0.319» |
+| «Aynı sonuç için kaç kat okuma¦Factor of readings for equal result» | «1,35¦1.35» | «1,43¦1.43» | «1,49¦1.49» | «1,53¦1.53» |
+
+- «Bu oran M büyüdükçe π/2 = 1,57'ye yaklaşır.¦As M grows, this factor approaches π/2 = 1.57.»
+- «Ortanca **doğrusal değildir**: iki sinyalin toplamının ortancası, ortancaların toplamı değildir. Bu yüzden frekans yanıtı diye bir şeyi yoktur; bir sinüsü bozabilir.¦The median is **not linear**: the median of a sum of two signals is not the sum of their medians. It therefore has no frequency response; it can distort a sine wave.»
+- «Basamağı korur, ama M/2'den kısa **gerçek** darbeleri de siler. Darbe saydığın yerde kullanma.¦It keeps steps but also removes **real** pulses shorter than M/2. Do not use it where you count pulses.»
+
+«**İkisini birleştir.** Önce 3 ya da 5'lik ortanca çılgın değerleri atar, sonra ortalama titremeyi alır. Sıra önemlidir: önce ortalama alırsan çılgın değer komşularına bulaşır ve ortanca onu tanıyamaz. Üçlü ortanca sıralama bile istemez:¦**Combine the two.** First a median of 3 or 5 throws out the crazy values, then an average removes the jumping. The order matters: if you average first, the crazy value spreads to its neighbours and the median no longer recognises it. A median of three needs no sorting:»
+
+```
+int median3(int a, int b, int c) {
+  return max(min(a, b), min(max(a, b), c));
+}
+```
+
+«(İki parça da Uno için derlendi.)¦(Both fragments were compiled for the Uno.)»
+:::end
+
+:::deep «Önce hangisi? Sıranın ve pencerenin hesabı¦Which one first? Working out the order and the window»
+:::svg
+<svg viewBox="0 0 740 222"><path d="M20 84L196 84" fill="none" stroke="var(--dim)" stroke-width="1.2"/><rect x="24.0" y="71.6" width="8" height="12.4" fill="var(--dim)"/><rect x="35.4" y="71.6" width="8" height="12.4" fill="var(--dim)"/><rect x="46.8" y="71.6" width="8" height="12.4" fill="var(--dim)"/><rect x="58.2" y="71.6" width="8" height="12.4" fill="var(--dim)"/><rect x="69.6" y="71.6" width="8" height="12.4" fill="var(--dim)"/><rect x="81.0" y="71.6" width="8" height="12.4" fill="var(--dim)"/><rect x="92.4" y="71.6" width="8" height="12.4" fill="var(--dim)"/><rect x="103.8" y="25.1" width="8" height="58.9" fill="var(--bad)"/><rect x="115.2" y="71.6" width="8" height="12.4" fill="var(--dim)"/><rect x="126.6" y="71.6" width="8" height="12.4" fill="var(--dim)"/><rect x="138.0" y="71.6" width="8" height="12.4" fill="var(--dim)"/><rect x="149.4" y="71.6" width="8" height="12.4" fill="var(--dim)"/><rect x="160.8" y="71.6" width="8" height="12.4" fill="var(--dim)"/><rect x="172.2" y="71.6" width="8" height="12.4" fill="var(--dim)"/><rect x="183.6" y="71.6" width="8" height="12.4" fill="var(--dim)"/><path d="M272 84L448 84" fill="none" stroke="var(--dim)" stroke-width="1.2"/><rect x="276.0" y="71.6" width="8" height="12.4" fill="var(--dim)"/><rect x="287.4" y="71.6" width="8" height="12.4" fill="var(--dim)"/><rect x="298.8" y="71.6" width="8" height="12.4" fill="var(--dim)"/><rect x="310.2" y="71.6" width="8" height="12.4" fill="var(--dim)"/><rect x="321.6" y="71.6" width="8" height="12.4" fill="var(--dim)"/><rect x="333.0" y="62.3" width="8" height="21.7" fill="var(--bad)"/><rect x="344.4" y="62.3" width="8" height="21.7" fill="var(--bad)"/><rect x="355.8" y="62.3" width="8" height="21.7" fill="var(--bad)"/><rect x="367.2" y="62.3" width="8" height="21.7" fill="var(--bad)"/><rect x="378.6" y="62.3" width="8" height="21.7" fill="var(--bad)"/><rect x="390.0" y="71.6" width="8" height="12.4" fill="var(--dim)"/><rect x="401.4" y="71.6" width="8" height="12.4" fill="var(--dim)"/><rect x="412.8" y="71.6" width="8" height="12.4" fill="var(--dim)"/><rect x="424.2" y="71.6" width="8" height="12.4" fill="var(--dim)"/><rect x="435.6" y="71.6" width="8" height="12.4" fill="var(--dim)"/><path d="M524 84L700 84" fill="none" stroke="var(--dim)" stroke-width="1.2"/><rect x="528.0" y="71.6" width="8" height="12.4" fill="var(--dim)"/><rect x="539.4" y="71.6" width="8" height="12.4" fill="var(--dim)"/><rect x="550.8" y="71.6" width="8" height="12.4" fill="var(--dim)"/><rect x="562.2" y="71.6" width="8" height="12.4" fill="var(--dim)"/><rect x="573.6" y="71.6" width="8" height="12.4" fill="var(--dim)"/><rect x="585.0" y="62.3" width="8" height="21.7" fill="var(--bad)"/><rect x="596.4" y="62.3" width="8" height="21.7" fill="var(--bad)"/><rect x="607.8" y="62.3" width="8" height="21.7" fill="var(--bad)"/><rect x="619.2" y="62.3" width="8" height="21.7" fill="var(--bad)"/><rect x="630.6" y="62.3" width="8" height="21.7" fill="var(--bad)"/><rect x="642.0" y="71.6" width="8" height="12.4" fill="var(--dim)"/><rect x="653.4" y="71.6" width="8" height="12.4" fill="var(--dim)"/><rect x="664.8" y="71.6" width="8" height="12.4" fill="var(--dim)"/><rect x="676.2" y="71.6" width="8" height="12.4" fill="var(--dim)"/><rect x="687.6" y="71.6" width="8" height="12.4" fill="var(--dim)"/><path d="M204 62L262 62" fill="none" stroke="var(--accent)" stroke-width="2.5"/><path d="M254.8 58.5L262 62L254.8 65.5" fill="none" stroke="var(--accent)" stroke-width="2.5"/><path d="M456 62L514 62" fill="none" stroke="var(--accent)" stroke-width="2.5"/><path d="M506.8 58.5L514 62L506.8 65.5" fill="none" stroke="var(--accent)" stroke-width="2.5"/><text x="233" y="52" text-anchor="middle" fill="var(--accent)" font-size="13">«ortala¦average»</text><text x="485" y="52" text-anchor="middle" fill="var(--accent)" font-size="13">«ortanca¦median»</text><text x="612" y="104" text-anchor="middle" fill="var(--bad)" font-size="13">«sıçrama yayıldı ve kaldı¦the spike spread and stayed»</text><path d="M20 190L196 190" fill="none" stroke="var(--dim)" stroke-width="1.2"/><rect x="24.0" y="177.6" width="8" height="12.4" fill="var(--dim)"/><rect x="35.4" y="177.6" width="8" height="12.4" fill="var(--dim)"/><rect x="46.8" y="177.6" width="8" height="12.4" fill="var(--dim)"/><rect x="58.2" y="177.6" width="8" height="12.4" fill="var(--dim)"/><rect x="69.6" y="177.6" width="8" height="12.4" fill="var(--dim)"/><rect x="81.0" y="177.6" width="8" height="12.4" fill="var(--dim)"/><rect x="92.4" y="177.6" width="8" height="12.4" fill="var(--dim)"/><rect x="103.8" y="131.1" width="8" height="58.9" fill="var(--bad)"/><rect x="115.2" y="177.6" width="8" height="12.4" fill="var(--dim)"/><rect x="126.6" y="177.6" width="8" height="12.4" fill="var(--dim)"/><rect x="138.0" y="177.6" width="8" height="12.4" fill="var(--dim)"/><rect x="149.4" y="177.6" width="8" height="12.4" fill="var(--dim)"/><rect x="160.8" y="177.6" width="8" height="12.4" fill="var(--dim)"/><rect x="172.2" y="177.6" width="8" height="12.4" fill="var(--dim)"/><rect x="183.6" y="177.6" width="8" height="12.4" fill="var(--dim)"/><path d="M272 190L448 190" fill="none" stroke="var(--dim)" stroke-width="1.2"/><rect x="276.0" y="177.6" width="8" height="12.4" fill="var(--dim)"/><rect x="287.4" y="177.6" width="8" height="12.4" fill="var(--dim)"/><rect x="298.8" y="177.6" width="8" height="12.4" fill="var(--dim)"/><rect x="310.2" y="177.6" width="8" height="12.4" fill="var(--dim)"/><rect x="321.6" y="177.6" width="8" height="12.4" fill="var(--dim)"/><rect x="333.0" y="177.6" width="8" height="12.4" fill="var(--dim)"/><rect x="344.4" y="177.6" width="8" height="12.4" fill="var(--dim)"/><rect x="355.8" y="177.6" width="8" height="12.4" fill="var(--dim)"/><rect x="367.2" y="177.6" width="8" height="12.4" fill="var(--dim)"/><rect x="378.6" y="177.6" width="8" height="12.4" fill="var(--dim)"/><rect x="390.0" y="177.6" width="8" height="12.4" fill="var(--dim)"/><rect x="401.4" y="177.6" width="8" height="12.4" fill="var(--dim)"/><rect x="412.8" y="177.6" width="8" height="12.4" fill="var(--dim)"/><rect x="424.2" y="177.6" width="8" height="12.4" fill="var(--dim)"/><rect x="435.6" y="177.6" width="8" height="12.4" fill="var(--dim)"/><path d="M524 190L700 190" fill="none" stroke="var(--dim)" stroke-width="1.2"/><rect x="528.0" y="177.6" width="8" height="12.4" fill="var(--dim)"/><rect x="539.4" y="177.6" width="8" height="12.4" fill="var(--dim)"/><rect x="550.8" y="177.6" width="8" height="12.4" fill="var(--dim)"/><rect x="562.2" y="177.6" width="8" height="12.4" fill="var(--dim)"/><rect x="573.6" y="177.6" width="8" height="12.4" fill="var(--dim)"/><rect x="585.0" y="177.6" width="8" height="12.4" fill="var(--dim)"/><rect x="596.4" y="177.6" width="8" height="12.4" fill="var(--dim)"/><rect x="607.8" y="177.6" width="8" height="12.4" fill="var(--dim)"/><rect x="619.2" y="177.6" width="8" height="12.4" fill="var(--dim)"/><rect x="630.6" y="177.6" width="8" height="12.4" fill="var(--dim)"/><rect x="642.0" y="177.6" width="8" height="12.4" fill="var(--dim)"/><rect x="653.4" y="177.6" width="8" height="12.4" fill="var(--dim)"/><rect x="664.8" y="177.6" width="8" height="12.4" fill="var(--dim)"/><rect x="676.2" y="177.6" width="8" height="12.4" fill="var(--dim)"/><rect x="687.6" y="177.6" width="8" height="12.4" fill="var(--dim)"/><path d="M204 168L262 168" fill="none" stroke="var(--accent)" stroke-width="2.5"/><path d="M254.8 164.5L262 168L254.8 171.5" fill="none" stroke="var(--accent)" stroke-width="2.5"/><path d="M456 168L514 168" fill="none" stroke="var(--accent)" stroke-width="2.5"/><path d="M506.8 164.5L514 168L506.8 171.5" fill="none" stroke="var(--accent)" stroke-width="2.5"/><text x="233" y="158" text-anchor="middle" fill="var(--accent)" font-size="13">«ortanca¦median»</text><text x="485" y="158" text-anchor="middle" fill="var(--accent)" font-size="13">«ortala¦average»</text><text x="612" y="210" text-anchor="middle" fill="var(--good)" font-size="13">«sıçrama hiç geçmedi¦the spike never got through»</text><text x="108" y="104" text-anchor="middle" fill="var(--dim)" font-size="13">«tek bir çılgın okuma¦one crazy reading»</text></svg>
+:::
+
+«Aynı veriye bilgisayarda beş ayrı düzen uygulandı: 20 milyon okuma, ±3'lük titreme (standart sapma), okumaların %2'sinde 523 fazla. Gerçek değerden etkin (rms) uzaklık:¦Five arrangements were tried on the same data on a computer: 20 million readings, jumping of ±3 (standard deviation), 523 too much in 2% of them. Distance from the true value (rms):»
+
+| «Düzen¦Arrangement» | «Hata¦Error» |
+|---|
+| «süzgeçsiz¦no filter» | «73,9¦73.9» |
+| «ortalama 5¦average 5» | «34,4¦34.4» |
+| «ortalama 5, sonra ortanca 3¦average 5, then median 3» | «34,2: ortanca boşa gitti¦34.2: the median was wasted» |
+| «ortanca 3, sonra ortalama 5¦median 3, then average 5» | «10,3¦10.3» |
+| «ortanca 5¦median 5» | «4,9¦4.9» |
+
+«Son satır önemlidir: üçlük ortanca iki komşu çılgın değeri geçirir, beşlik geçirmez. Çılgın değerler sıksa pencereyi önce **ortancada** büyüt.¦The last row matters: a median of three lets two neighbouring crazy values through, a median of five does not. If crazy values are frequent, first enlarge the window of the **median**.»
+
+«**Baştan sona örnek.** Mesafe ölçer saniyede 20 okuma yapıyor ve okumaların %5'inde yankı kaçıp 0 geliyor. Kaçlık ortanca gerekir? Sonuç ancak penceredekilerin çoğu 0 ise bozulur. Kaçaklar birbirinden bağımsızsa:¦**Example from start to end.** A distance sensor gives 20 readings per second, and in 5% of them the echo is missed and 0 arrives. How large must the median be? The result is only wrong if most values in the window are 0. If the misses are independent of each other:»
+
+:::math
+P = Σ C(M, j) · p^j · (1 − p)^(M − j),   j = (M + 1)/2 … M          p = «0,05¦0.05»
+:::
+
+| M | 3 | 5 | 7 | 9 |
+|---|
+| «Saatte bozuk sonuç (72 000 okumada)¦Bad results per hour (of 72,000)» | 522 | 83 | 14 | «2,4¦2.4» |
+| «Gecikme¦Delay» | 50 ms | 100 ms | 150 ms | 200 ms |
+
+«Park algılayıcısı için 7 iyi bir uzlaşmadır. Uygulamada kaçaklar **kümelenir** (yumuşak bir kumaş uzun süre yankı vermez); o zaman hiçbir pencere yetmez ve program “ölçüm yok” demelidir.¦For a parking sensor 7 is a good compromise. In practice misses come in **groups** (soft cloth gives no echo for a long time); then no window is large enough and the program has to say “no measurement”.»
+:::end
+
+:::deep «Hızlı ortanca: sıralı pencereyi elde tut¦A fast median: keep the window sorted»
+«Her okumada pencereyi baştan sıralamak M² ile büyür. Oysa her adımda yalnız bir değer çıkar, bir değer girer. Pencerenin sıralı bir kopyasını sakla; çıkanı bul, yerine gireni koy ve doğru yere kaydır.¦Sorting the window from scratch with every reading grows with M². But in each step only one value leaves and one enters. Keep a sorted copy of the window; find the one that leaves, put the new one in its place and slide it to where it belongs.»
+
+:::run
+const int BIG = 31;
+int window[BIG], sorted[BIG], M, at;
+
+int bySorting() {
+  int s[BIG];
+  memcpy(s, window, M * sizeof(int));
+  for (int i = 1; i < M; i++) {
+    int v = s[i], j = i;
+    while (j > 0 && s[j - 1] > v) { s[j] = s[j - 1]; j--; }
+    s[j] = v;
+  }
+  return s[M / 2];
+}
+
+int byKeeping(int out, int in) {
+  int i = 0;
+  while (sorted[i] != out) i++;                    // «çıkanı bul¦find the one that leaves»
+  while (i + 1 < M && sorted[i + 1] < in) { sorted[i] = sorted[i + 1]; i++; }
+  while (i > 0 && sorted[i - 1] > in) { sorted[i] = sorted[i - 1]; i--; }
+  sorted[i] = in;
+  return sorted[M / 2];
+}
+
+void setup() {
+  Serial.begin(9600);
+  Serial.println("«M   sirala us  sakla us  fark¦M   sort us  keep us  differences»");
+  const int SIZES[] = {5, 9, 15, 31};
+  for (int size : SIZES) {
+    M = size;
+    at = 0;
+    for (int i = 0; i < M; i++) window[i] = sorted[i] = 500;
+    unsigned long a = 0, b = 0;
+    int different = 0;
+    for (int n = 0; n < 200; n++) {
+      int raw = 500 + random(-50, 51), old = window[at];
+      window[at] = raw;
+      at = (at + 1) % M;
+      unsigned long t = micros();
+      int x = bySorting();
+      unsigned long t1 = micros();
+      int y = byKeeping(old, raw);
+      b += micros() - t1;
+      a += t1 - t;
+      if (x != y) different++;                     // «iki yol aynı sonucu vermeli¦both ways must agree»
+    }
+    Serial.print(M);
+    Serial.print("\t");
+    Serial.print(a / 200.0, 0);
+    Serial.print("\t");
+    Serial.print(b / 200.0, 0);
+    Serial.print("\t");
+    Serial.println(different);
+  }
+}
+
+void loop() {}
+:::
+
+- «31'lik pencerede 401 µs yerine 47 µs. 5'lik pencerede fark 14 µs'dir; orada basit olanı kullan.¦47 µs instead of 401 µs for a window of 31. For a window of 5 the gain is 14 µs; use the simple way there.»
+- «İkisinin arası da vardır: pencereyi sırala, en küçük ve en büyüğü at, kalanları ortala (**kırpılmış ortalama**). Beş okumada titreme 0,48'e iner; ortalama 0,45, ortanca 0,54 verir. Tek bir çılgın değere de dayanır.¦There is something in between: sort the window, drop the smallest and the largest and average the rest (**trimmed mean**). With five readings the jumping falls to 0.48; the average gives 0.45, the median 0.54. It also survives a single crazy value.»
+:::end
+
+:::deep «Alıştırmalar ve yanıtları¦Exercises and answers»
+«**Orta.** Fırın dakikada 6 °C ısınıyor. Saniyede 10 okuma ve 50'lik ortalama kullanıyorsun. Ekran gerçeğin kaç derece gerisinde kalır?¦**Middle.** An oven warms by 6 °C per minute. You take 10 readings per second and average 50. By how many degrees does the display lag behind?»
+
+:::math
+«gecikme¦delay» = (50 − 1) / 2 / 10 = «2,45¦2.45» s          «geride¦behind» = «2,45¦2.45» s · 6 °C / 60 s = «0,25¦0.25» °C
+:::
+
+«**Yanıt.** Çeyrek derece ve hep aynı yönde: ısınırken az, soğurken çok gösterir. Titremesi 1 °C olan bir algılayıcı için iyi bir alışveriş, 0,1 °C'lik ölçüm için değil.¦**Answer.** A quarter of a degree, always in the same direction: too low while warming, too high while cooling. A good bargain for a sensor that jumps by 1 °C, not for a measurement to 0.1 °C.»
+
+«**Zor.** Ürünün Avrupa'da (50 Hz) ve Amerika'da (60 Hz) çalışacak. Saniyede 1000 okuma ile hangi en kısa ortalama iki uğultuyu da siler?¦**Hard.** Your product will be used in Europe (50 Hz) and in America (60 Hz). At 1000 readings per second, what is the shortest average that removes both hums?»
+
+:::math
+50 Hz: 20 ms «ve katları¦and multiples»          60 Hz: «16,67¦16.67» ms «ve katları¦and multiples»
+«ortak¦common»: 5 · 20 = 6 · «16,67¦16.67» = 100 ms     →     M = 100,  «gecikme¦delay» «49,5¦49.5» ms
+:::
+
+«**Yanıt.** 100 okuma: beş tam 50 Hz dalgası ve altı tam 60 Hz dalgası sığar, ikisi de sıfırlanır. 20'lik pencere 60 Hz'ten 0,16 bırakırdı.¦**Answer.** 100 readings: exactly five waves of 50 Hz and six of 60 Hz fit in, and both cancel. A window of 20 would leave 0.16 of the 60 Hz.»
+:::end
+
+:::sources
+- S. W. Smith, *The Scientist and Engineer's Guide to Digital Signal Processing*, «bölüm 15 “Moving Average Filters” (denklem 15-2, 15-3)¦chapter 15 “Moving Average Filters” (equations 15-2, 15-3)» <https://www.dspguide.com/CH15.PDF>
+- NIST/SEMATECH, *e-Handbook of Statistical Methods*, 1.3.5.1 “Measures of Location” <https://www.itl.nist.gov/div898/handbook/eda/section3/eda351.htm>
+:::

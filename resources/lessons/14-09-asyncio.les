@@ -1,0 +1,419 @@
+track: python
+title: «Aynı anda çok iş: asyncio¦Many jobs at once: asyncio»
+goal: «Birkaç işi `asyncio` ile yan yana yürütebilir, aralarında haber ve veri geçirebilir, takılan bir işi süre dolunca durdurabilirsin.¦You can run several jobs side by side with `asyncio`, pass news and data between them, and stop a job that takes too long.»
+minutes: 16
+words: «Görev¦Task» = «Kendi döngüsü olan bir iş¦A job with a loop of its own»; async def = «Yarıda durup sonra sürebilen bir işlev kurar¦Makes a function that can pause and go on later»; await = «“Ben burada bekliyorum, sıra başkasında” demek¦Says “I am waiting here, somebody else may go”»; «Kuyruk¦Queue» = «Verinin sırasını beklediği yer; ilk giren ilk çıkar¦The place where data waits for its turn; first in, first out»
+---
+«Bir satranç ustası düşün; aynı anda on kişiyle oynuyor. Bir masada hamlesini yapar ve **beklemez**, yandaki masaya geçer. Rakip düşünürken usta öteki masalardadır. Tek bir usta var, ama hiçbir masa uzun süre boş kalmaz.¦Think of a chess master who plays against ten people at the same time. She makes her move at one board and does **not wait**; she walks on to the next. While an opponent thinks, she is at the other boards. There is only one master, but no board is left alone for long.»
+
+«Bir kartla iki işi [saate bakarak](lesson:14-06-ticks-irq) da yapabilirsin; iş çoğalınca program karışır. Kartta usta işlemcidir, masalar **görevlerdir**. Beklemek yerine gitmenin Python'daki adı **`await`**'tir.¦You can do two jobs on a board by [watching the clock](lesson:14-06-ticks-irq) too, but with more jobs the program gets tangled. On the board the processor is the master, and the tables are **tasks**. Python's word for walking on instead of waiting is **`await`**.»
+
+:::svg
+<svg viewBox="0 0 760 232">
+<g fill="var(--ink)" font-size="15" font-weight="600"><text x="16" y="60">«lamba¦lamp»</text><text x="16" y="116">«düğme¦button»</text><text x="16" y="172">«rapor¦report»</text></g>
+<g stroke="var(--line)" stroke-width="2" stroke-dasharray="4 5"><path d="M104 55H744"/><path d="M104 111H744"/><path d="M104 167H744"/></g>
+<g fill="var(--live)"><rect x="112" y="42" width="40" height="26" rx="5"/><rect x="392" y="42" width="40" height="26" rx="5"/><rect x="652" y="42" width="40" height="26" rx="5"/></g>
+<g fill="var(--accent)"><rect x="170" y="98" width="28" height="26" rx="5"/><rect x="310" y="98" width="28" height="26" rx="5"/><rect x="450" y="98" width="28" height="26" rx="5"/><rect x="590" y="98" width="28" height="26" rx="5"/></g>
+<g fill="var(--good)"><rect x="216" y="154" width="64" height="26" rx="5"/><rect x="496" y="154" width="64" height="26" rx="5"/></g>
+<path d="M152 72L168 95M198 128L214 151M280 151L308 126M338 95L390 71M432 72L448 95M478 128L494 151M560 151L588 126M618 95L650 71" stroke="var(--ink)" stroke-width="2" fill="none"/>
+<path d="M104 206H744M736 200l8 6-8 6" stroke="var(--dim)" stroke-width="1.5" fill="none"/><text x="424" y="226" text-anchor="middle" fill="var(--dim)" font-size="14">«zaman: dolu kutu çalışır, kesik çizgi bekler¦time: a box works, a dashed line waits»</text>
+<text x="424" y="24" text-anchor="middle" fill="var(--ink)" font-size="15">«ince çizgi: işlemcinin yolu; her an tek yerde¦thin line: the way of the processor; it is in one place at a time»</text>
+</svg>
+:::
+
+## «Dört sözcük yeter¦Four words are enough»
+| «Yazılan¦You write» | «Anlamı¦Meaning» |
+|---|
+| `async def lamp():` | «“Bu iş yarıda durabilir.”¦“This job can pause.”» |
+| `await asyncio.sleep_ms(300)` | «“300 ms sonra beni çağır; o arada başkaları çalışsın.”¦“Call me in 300 ms; let the others work meanwhile.”» |
+| `asyncio.create_task(lamp())` | «“Bu işi başlat, ben beklemeden sürüyorum.”¦“Start this job; I go on without waiting for it.”» |
+| `asyncio.run(main())` | «“Ustayı çağır, oyun başlasın.”¦“Call the master, the games begin.”» |
+
+## «Dene: üç iş, `delay` yok¦Try it: three jobs, no waiting»
+«**GP15** ve **GP16** farklı ritimde yanıp söner, **GP14**'ün basışları sayılır, her saniye bir satır yazılır. Hiçbiri ötekini tanımaz.¦**GP15** and **GP16** blink at different speeds, presses of **GP14** are counted, and a line is printed every second. None of them knows about the others.»
+
+:::py GP14
+import asyncio
+from machine import Pin
+
+presses = 0
+
+async def blink(pin, ms):
+    lamp = Pin(pin, Pin.OUT)
+    while True:
+        lamp.toggle()
+        await asyncio.sleep_ms(ms)          # «sıra başkasında¦the others may go»
+
+async def count():
+    global presses
+    button = Pin(14, Pin.IN, Pin.PULL_UP)
+    before = 1
+    while True:
+        now = button.value()
+        if before == 1 and now == 0:        # «yeni basıldı¦just pressed»
+            presses += 1
+        before = now
+        await asyncio.sleep_ms(20)
+
+async def main():
+    asyncio.create_task(blink(15, 300))     # «aynı işlev, iki görev¦one function, two tasks»
+    asyncio.create_task(blink(16, 700))
+    asyncio.create_task(count())
+    second = 0
+    while True:
+        print('«saniye¦second»', second, '«  basis¦  presses»', presses)
+        second += 1
+        await asyncio.sleep(1)
+
+asyncio.run(main())
+:::
+
+:::task
+«`blink` içindeki `await asyncio.sleep_ms(ms)` satırını `time.sleep_ms(ms)` yap (başa `import time` ekle) ve düğmeye bas. Kaç iş bozuldu? Hiç `await` etmeyen bir görev sırayı kimseye vermez; usta tek masada çakılı kalır.¦Change the line `await asyncio.sleep_ms(ms)` in `blink` to `time.sleep_ms(ms)` (add `import time` on top) and press the button. How many jobs went wrong? A task that never awaits hands the turn to nobody; the master stays glued to one board.»
+:::
+
+## «Haber ve veri: olay ve kuyruk¦News and data: event and queue»
+«Bir görev ötekine iki şey söyleyebilir. **“Oldu!”** demek için olay (`Event`) yeter: bekleyen görev uyanır. **“Al, bu senin”** demek için kuyruk gerekir. MicroPython'da hazır kuyruk yoktur, ama kısa bir sınıf yeter.¦A task can tell another one two things. To say **“it happened!”** an event (`Event`) is enough: the waiting task wakes up. To say **“here, this is for you”** you need a queue. MicroPython has no ready-made queue, but a short class will do.»
+
+:::svg
+<svg viewBox="0 0 760 168">
+<rect x="16" y="50" width="150" height="66" rx="10" fill="var(--side)" stroke="var(--accent)" stroke-width="2.5"/><rect x="594" y="50" width="150" height="66" rx="10" fill="var(--side)" stroke="var(--good)" stroke-width="2.5"/>
+<g fill="var(--ink)" font-size="15" font-weight="600" text-anchor="middle"><text x="91" y="78">«ölçen¦measures»</text><text x="669" y="78">«yazan¦writes»</text></g><g fill="var(--dim)" font-size="13" text-anchor="middle"><text x="91" y="100">«hiç beklemez¦never waits»</text><text x="669" y="100">«boşsa uyur¦sleeps if empty»</text></g>
+<g fill="var(--side)" stroke="var(--line)" stroke-width="2"><rect x="250" y="56" width="54" height="54" rx="6"/><rect x="312" y="56" width="54" height="54" rx="6"/><rect x="374" y="56" width="54" height="54" rx="6"/><rect x="436" y="56" width="54" height="54" rx="6"/></g>
+<g fill="var(--ink)" font-size="16" text-anchor="middle"><text x="339" y="89">44</text><text x="401" y="89">43</text><text x="463" y="89">41</text></g>
+<g stroke="var(--ink)" stroke-width="2.5" fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="M172 83H240M232 76l8 7-8 7"/><path d="M500 83H584M576 76l8 7-8 7"/></g>
+<text x="370" y="38" text-anchor="middle" fill="var(--ink)" font-size="15">«kuyruk: 4 yer¦queue: 4 places»</text><text x="463" y="140" text-anchor="middle" fill="var(--dim)" font-size="13">«en eski, önce o çıkar¦the oldest leaves first»</text>
+</svg>
+:::
+
+«Aşağıda bir görev **A0**'ı ölçüp kuyruğa koyar, öteki alıp yazar. **GP14**'ü basılı tut: “ağ gitti”, yazan durur ve kuyruk dolar. Dolunca en eski ölçüm atılır, ama **sayılır**.¦Below, one task measures **A0** and puts the value into the queue, the other takes it out and prints it. Hold **GP14**: “the network is gone”, the writer stops and the queue fills up. When it is full, the oldest reading is dropped, but it is **counted**.»
+
+:::py A0 GP14
+import asyncio
+from machine import ADC, Pin
+
+class Queue:
+    def __init__(self, places):
+        self.items, self.places, self.lost = [], places, 0
+        self.news = asyncio.Event()
+
+    def put(self, item):                    # «hiç beklemez¦never waits»
+        if len(self.items) == self.places:
+            self.items.pop(0)               # «en eskiyi at¦drop the oldest»
+            self.lost += 1
+        self.items.append(item)
+        self.news.set()                     # «bekleyeni uyandır¦wake whoever waits»
+
+    async def get(self):
+        while not self.items:
+            self.news.clear()
+            await self.news.wait()          # «boş: haber gelene kadar uyu¦empty: sleep until there is news»
+        return self.items.pop(0)
+
+queue = Queue(4)
+button = Pin(14, Pin.IN, Pin.PULL_UP)
+
+async def measure():
+    sensor = ADC(26)
+    while True:
+        queue.put(sensor.read_u16() * 100 // 65535)
+        await asyncio.sleep_ms(400)
+
+async def write():
+    while True:
+        value = await queue.get()
+        while button.value() == 0:          # «basılı: ağ yok¦held: no network»
+            await asyncio.sleep_ms(50)
+        print('%', value, '«  bekleyen¦  waiting»', len(queue.items), '«  kaybolan¦  lost»', queue.lost)
+
+async def main():
+    asyncio.create_task(measure())
+    await write()
+
+asyncio.run(main())
+:::
+
+:::quiz «`await asyncio.sleep_ms(500)` ile `time.sleep_ms(500)` arasındaki fark nedir?¦What is the difference between `await asyncio.sleep_ms(500)` and `time.sleep_ms(500)`?»
+- [ ] «İlki daha kısa bekler.¦The first one waits for a shorter time.» => «İkisi de o görevi 500 ms bekletir. Fark, o sırada ötekilerin ne yaptığıdır.¦Both make that task wait for 500 ms. The difference is what the others do meanwhile.»
+- [x] «İlkinde o arada öteki görevler çalışır, ikincisinde herkes durur.¦With the first the other tasks run meanwhile, with the second everybody stops.» => «Doğru. `await` sırayı geri verir.¦Right. `await` hands the turn back.»
+- [ ] «İlki ikinci çekirdekte çalışır.¦The first runs on the second core.» => «Hayır; hepsi tek çekirdekte, sırayla çalışır.¦No; everything runs on one core, taking turns.»
+:::
+
+:::quiz «`main` içinde iki görev başlattın ve `main`'in son satırına geldin. Ne olur?¦You started two tasks in `main` and reach the last line of `main`. What happens?»
+- [ ] «Görevler sonsuza dek sürer.¦The tasks go on for ever.» => «`asyncio.run`, `main` bitince döner; ötekiler olduğu yerde kalır.¦`asyncio.run` returns when `main` ends; the others stay where they are.»
+- [x] «`asyncio.run` biter, görevler artık ilerlemez.¦`asyncio.run` ends, and the tasks get no more turns.» => «Evet. Bu yüzden `main` ya bir döngüyle ya da `await görev` ile bitirilir. `finally` bölümleri de çalışmaz.¦Yes. That is why `main` ends in a loop or with `await task`. The `finally` parts do not run either.»
+- [ ] «Hata verir.¦There is an error.» => «Vermez, sessizce biter; bu yüzden şaşırtır.¦No, it ends silently; that is why it is surprising.»
+:::
+
+:::quiz «Bir görev 200 ms süren bir hesap yapıyor ve içinde hiç `await` yok. Düğmeyi 20 ms'de bir okuyan görev ne yaşar?¦A task does a calculation of 200 ms without any `await`. What happens to the task that reads the button every 20 ms?»
+- [x] «Hesap boyunca sıra alamaz, kısa bir basışı kaçırabilir.¦It gets no turn during the calculation and may miss a short press.» => «Doğru. Uzun işi böl: ara ara `await asyncio.sleep_ms(0)` yaz.¦Right. Cut the long job: write `await asyncio.sleep_ms(0)` now and then.»
+- [ ] «Hiçbir şey; 20 ms dolunca hesabı keser.¦Nothing; after 20 ms it interrupts the calculation.» => «Görevler birbirini kesemez. Sıra yalnız `await` ile değişir.¦Tasks cannot interrupt each other. The turn changes only at an `await`.»
+- [ ] «Program hata verip durur.¦The program stops with an error.» => «Hata yoktur, yalnız gecikme vardır.¦There is no error, only a delay.»
+:::
+
+## «Sık yapılan hatalar¦Common mistakes»
+| «Ne görürsün?¦What you see» | «Neden?¦Why?» | «Çare¦Cure» |
+|---|
+| «Bir görev çıldırmış gibi yazıyor, ötekiler hiç çalışmıyor.¦One task prints like mad, the others never run.» | «`asyncio.sleep_ms(200)` yazılmış, `await` unutulmuş. Hata **çıkmaz**.¦`asyncio.sleep_ms(200)` without `await`. There is **no** error.» | «Başına `await` koy.¦Put `await` in front.» |
+| «`lamp()` satırı var ama hiçbir şey olmuyor.¦There is a line `lamp()`, but nothing happens.» | «Çağırmak yalnız işi hazırlar, başlatmaz.¦Calling it only prepares the job, it does not start it.» | «`asyncio.create_task(lamp())` ya da `await lamp()`¦`asyncio.create_task(lamp())` or `await lamp()`» |
+| `TypeError: coroutine expected` | «`create_task(lamp)` yazılmış; parantez yok.¦`create_task(lamp)` was written, without the brackets.» | `create_task(lamp())` |
+| `Task exception wasn't retrieved` | «Bir görevde hata çıktı. Yalnız o görev öldü, ötekiler sürüyor.¦An error in one task. Only that task died, the others go on.» | «Yazının altındaki satır numarasına bak; `try` ile yakala.¦Look at the line number below the text; catch it with `try`.» |
+| «İkinci `asyncio.run`'da eski görevler de çalışıyor.¦In a second `asyncio.run` the old tasks run as well.» | «Döngü tektir, bitmemiş görevler içinde kalır.¦There is one loop, and unfinished tasks stay in it.» | «Araya `asyncio.new_event_loop()` yaz.¦Write `asyncio.new_event_loop()` in between.» |
+
+## «Kısaca¦In short»
+- «Tek işlemci, çok görev; sıra `await` satırında değişir.¦One processor, many tasks; the turn changes at an `await`.»
+- «`time.sleep` herkesi durdurur, `await asyncio.sleep` yalnız o görevi.¦`time.sleep` stops everybody, `await asyncio.sleep` only that task.»
+- «Haber için olay, veri için kuyruk.¦An event for news, a queue for data.»
+- «Uzun işi böl; en uzun parça herkesin gecikmesidir.¦Cut long jobs; the longest piece is everybody's delay.»
+
+:::deep «İçeride ne var? On sekiz satırlık bir asyncio¦What is inside? An asyncio in eighteen lines»
+«`async def` ile yazılan işlev aslında bir **üreteçtir**: `yield`'e gelince o ana kadarki durumunu (yerel değişkenler, kaldığı satır) saklayıp geri döner, `next()` ile sürer. Gerisi bir listedir: kim, ne zaman uyanacak? Aşağıdaki küçük döngü, büyük olanın iskeletidir:¦A function written with `async def` is really a **generator**: when it reaches a `yield` it keeps its state (the local variables, the line it was at) and returns, and `next()` makes it go on. The rest is a list: who has to wake up when? The little loop below is the skeleton of the big one:»
+
+:::py
+import time
+
+def blink(name, ms, times):                 # «bir üreteç: yield'de durur¦a generator: it pauses at yield»
+    for n in range(times):
+        print(name, n)
+        yield ms                            # «“beni ms sonra uyandır”¦“wake me after ms”»
+
+def run(*jobs):
+    waiting = [(time.ticks_ms(), job) for job in jobs]
+    while waiting:
+        waiting.sort(key=lambda x: x[0])    # «en erken uyanacak başta¦the earliest first»
+        when, job = waiting.pop(0)
+        early = time.ticks_diff(when, time.ticks_ms())
+        if early > 0:
+            time.sleep_ms(early)            # «herkes uyuyor: işlemci dinlensin¦all asleep: let the processor rest»
+        try:
+            ms = next(job)                  # «bir sonraki yield'e kadar çalıştır¦run up to the next yield»
+            waiting.append((time.ticks_add(time.ticks_ms(), ms), job))
+        except StopIteration:
+            print('«bir is bitti¦a job is finished»')
+
+run(blink('A', 300, 5), blink('      B', 500, 3))
+:::
+
+- «**Gerçeği** `asyncio/core.py` içinde bu kadar açıktır: `_task_queue.peek()` en erken uyanacak görevi verir, `ipoll(dt)` o ana kadar bekler, `coro.send(None)` görevi bir sonraki `await`'e kadar yürütür. Sıralı liste yerine bir *eşlemeli yığın* (pairing heap) vardır; böylece her uyanışta bütün liste sıralanmaz.¦**The real one** in `asyncio/core.py` is just as plain: `_task_queue.peek()` gives the task that wakes first, `ipoll(dt)` waits until then, and `coro.send(None)` runs the task to its next `await`. Instead of a sorted list there is a *pairing heap*, so the whole list is not sorted at every wake-up.»
+- «**Öncelik yoktur.** Sırayı yalnız uyanma zamanı belirler; aynı ana düşenlerde önce konan önce çalışır. Acil iş için kesme gerekir (aşağıda) ya da [öncelikli bir RTOS](lesson:09-03-priority).¦**There is no priority.** Only the wake-up time decides; of those due at the same moment the one put in first runs first. Urgent work needs an interrupt (below) or an [RTOS with priorities](lesson:09-03-priority).»
+- «**Kilide ne zaman gerek var?** Sıra yalnız `await`'te değiştiği için `n += 1` gibi bir satır bölünmez; [yarış](lesson:09-06-race) çoğu yerde kendiliğinden yoktur. Ama okuma ile yazma arasında bir `await` varsa (iki görev aynı I2C hattını kullanıyorsa) `asyncio.Lock` gerekir.¦**When do you need a lock?** The turn changes only at an `await`, so a line like `n += 1` cannot be split; most [races](lesson:09-06-race) simply do not exist. But if there is an `await` between reading and writing (two tasks on the same I2C line), you need `asyncio.Lock`.»
+:::end
+
+:::deep «Bir görev neye mal olur? Ölçümler¦What does a task cost? Measurements»
+«Benzetilen Pico'da (125 MHz, MicroPython 1.29) ölçüldü. Gerçek kartta kodun Flash'tan okunması biraz daha uzun sürebilir; benzetici bu gecikmeyi saymaz.¦Measured on the simulated Pico (125 MHz, MicroPython 1.29). On a real board reading the code from Flash can take a little longer; the simulator does not count that delay.»
+
+| «Ne?¦What?» | «Ölçülen¦Measured» |
+|---|
+| «sıranın değişmesi (`await sleep_ms(0)`), 1 görev¦changing the turn (`await sleep_ms(0)`), 1 task» | «206 µs¦206 µs» |
+| «aynısı, arkada 100 uyuyan görev varken¦the same with 100 sleeping tasks behind it» | «217 µs¦217 µs» |
+| «bekleyen bir görevin RAM'i¦RAM of a waiting task» | «80 bayt¦80 bytes» |
+| «100 uykunun ayırdığı bellek¦memory allocated by 100 sleeps» | «0 bayt¦0 bytes» |
+| «`Event.set()` → bekleyen görev çalışıyor¦`Event.set()` → the waiting task runs» | «260 µs¦260 µs» |
+| «kesme → `ThreadSafeFlag` → görev¦interrupt → `ThreadSafeFlag` → task» | «163 µs¦163 µs» |
+
+:::math
+«işlemci payı = sıra değişimi sayısı × 0,21 ms¦share of the processor = number of turns × 0.21 ms»
+«20 görev, her biri saniyede 50 kez:   1000 × 0,21 ms = 210 ms/s = %21   (hiç iş yapmadan)¦20 tasks, 50 times a second each:   1000 × 0.21 ms = 210 ms/s = 21 %   (without any work)»
+:::
+
+- «**Uyuyan görev neredeyse bedavadır.** 80 baytın 32'si görev nesnesi, kalanı yarıda duran işlevin durumudur. FreeRTOS'ta her görev en derin anına göre kendi yığınını ister; ESP32'nin Arduino paketinde `loop` görevinin yığını 8192 bayttır ([RTOS](lesson:09-02-rtos)). Burada yığın birdir.¦**A sleeping task is almost free.** Of the 80 bytes 32 are the task object, the rest is the state of the paused function. In FreeRTOS every task needs a stack of its own, large enough for its deepest moment; in the Arduino package of the ESP32 the `loop` task has 8192 bytes ([RTOS](lesson:09-02-rtos)). Here there is only one stack.»
+- «**Sırayı değiştirmek ise pahalıdır.** Uno'daki RTOS modelimiz 11,4 µs'de geçiyordu; burada 206 µs. Bu yüzden düğmeyi 1 ms'de değil 20 ms'de bir oku; en iyisi, sürekli bakmak yerine olay bekle.¦**Changing the turn is expensive.** Our RTOS model on an Uno switched in 11.4 µs; here it is 206 µs. So read a button every 20 ms, not every 1 ms; better still, wait for an event instead of looking all the time.»
+:::end
+
+:::deep «En kötü gecikme ve kayan saat¦Worst delay and a clock that drifts»
+«Bir görevin en kötü beklemesi, ötekilerin iki `await` arasındaki **en uzun parçalarının** toplamıdır; formülü [işbirlikli zamanlayıcı](lesson:09-01-cooperative) dersindedir. Python'da toplama iki şey daha eklenir: her parça için 0,2 ms ve [çöp toplayıcının](lesson:14-11-memory-speed) birkaç milisaniyelik molası.¦The worst wait of a task is the sum of the **longest pieces** of the others between two `await`s; the formula is in the lesson on the [cooperative scheduler](lesson:09-01-cooperative). In Python two things are added: 0.2 ms for every piece, and the break of a few milliseconds that the [garbage collector](lesson:14-11-memory-speed) takes.»
+
+«**Kayma.** `await sleep_ms(10)` “10 ms sonra” demektir, “her 10 ms'de bir” değil: işin süresi her tura eklenir. İki döngü 100'er tur atsın; her turda 3 ms'lik bir iş var:¦**Drift.** `await sleep_ms(10)` means “10 ms from now”, not “every 10 ms”: the time of the work is added to every round. Let two loops make 100 rounds each, with a job of 3 ms in every round:»
+
+:::svg
+<svg viewBox="0 0 760 178">
+<g stroke="var(--line)" stroke-width="1.5" stroke-dasharray="3 5"><path d="M110 34V150M230 34V150M350 34V150M470 34V150M590 34V150M710 34V150"/></g>
+<g fill="var(--ink)" font-size="15" font-weight="600"><text x="16" y="66">«basit¦simple»</text><text x="16" y="124">«kesin¦exact»</text></g>
+<g fill="var(--bad)" fill-opacity="0.8"><rect x="110" y="48" width="36" height="26" rx="4"/><rect x="266" y="48" width="36" height="26" rx="4"/><rect x="422" y="48" width="36" height="26" rx="4"/><rect x="578" y="48" width="36" height="26" rx="4"/></g>
+<g fill="var(--good)" fill-opacity="0.8"><rect x="110" y="106" width="36" height="26" rx="4"/><rect x="230" y="106" width="36" height="26" rx="4"/><rect x="350" y="106" width="36" height="26" rx="4"/><rect x="470" y="106" width="36" height="26" rx="4"/><rect x="590" y="106" width="36" height="26" rx="4"/></g>
+<g fill="var(--dim)" font-size="13" text-anchor="middle"><text x="110" y="24">0</text><text x="230" y="24">10 ms</text><text x="350" y="24">20</text><text x="470" y="24">30</text><text x="590" y="24">40</text><text x="710" y="24">50</text><text x="410" y="170">«kutu: 3 ms'lik iş¦box: the job of 3 ms»</text></g>
+</svg>
+:::
+
+:::py
+import asyncio, time
+
+def job():
+    time.sleep_ms(3)                        # «3 ms süren iş¦a job of 3 ms»
+
+async def simple(ms, n):
+    for _ in range(n):
+        job()
+        await asyncio.sleep_ms(ms)          # «şimdiden sonra ms¦ms from now»
+
+async def exact(ms, n):
+    due = time.ticks_ms()
+    for _ in range(n):
+        job()
+        due = time.ticks_add(due, ms)       # «yeri belli olan an¦a moment with a fixed place»
+        await asyncio.sleep_ms(time.ticks_diff(due, time.ticks_ms()))
+
+async def main():
+    for name, f in (('«basit ¦simple»', simple), ('«kesin ¦exact »', exact)):
+        start = time.ticks_ms()
+        await f(10, 100)
+        late = time.ticks_diff(time.ticks_ms(), start) - 1000
+        print(name, '«100 turda gec kalma:¦late after 100 rounds:»', late, 'ms')
+
+asyncio.run(main())
+:::
+
+:::math
+«basit: 100 turda 317 ms geç   →   tur 13,17 ms   →   günde 24 h × 3,17 / 13,17 = 5,8 saatlik ölçüm eksik¦simple: 317 ms late in 100 rounds   →   a round of 13.17 ms   →   24 h × 3.17 / 13.17 = 5.8 hours of readings missing per day»
+«kesin: 0 ms¦exact: 0 ms»
+:::
+
+«Tek satırın farkı budur. Kesin döngünün de bir tuzağı var: görev bir kez uzun süre takılırsa kaçan turları arka arkaya yapar. İstemiyorsan `due` geçmişte kaldıysa onu şimdiye çek.¦That is the difference one line makes. The exact loop has a trap too: if the task hangs for a while, it makes up for the missed rounds one after the other. If you do not want that, pull `due` back to now when it lies in the past.»
+:::end
+
+:::deep «İptal, süre sınırı ve kesme¦Cancelling, time limits and interrupts»
+«`görev.cancel()` görevin beklediği satırda bir `CancelledError` çıkarır. Pompayı kapatmanın güvenli yeri bu yüzden `finally`'dir: iş bitse de, hata çıksa da, iptal edilse de çalışır. `wait_for_ms` aynı aleti süre sınırı olarak kullanır. **GP14**'e basınca pompa (**GP15**; gerçekte araya bir [transistör](lesson:03-07-transistor-motor) girer) çalışır; ikinci basışta ya da 3 saniyede durur:¦`task.cancel()` raises a `CancelledError` at the line where the task is waiting. That makes `finally` the safe place for switching a pump off: it runs whether the job is finished, fails or is cancelled. `wait_for_ms` uses the same tool as a time limit. Press **GP14** and the pump (**GP15**; in reality with a [transistor](lesson:03-07-transistor-motor) in between) runs; it stops at the second press or after 3 seconds:»
+
+:::py GP14
+import asyncio
+from machine import Pin
+
+pump = Pin(15, Pin.OUT, value=0)
+button = Pin(14, Pin.IN, Pin.PULL_UP)
+
+async def press():                          # «yeni bir basış bekler: tepki basınca gelir, bırakınca değil¦waits for a new press: it reacts to the press, not to the release»
+    while not button.value():               # «önce bırakılmış olsun¦first it has to be released»
+        await asyncio.sleep_ms(20)
+    while button.value():
+        await asyncio.sleep_ms(20)
+
+async def main():
+    while True:
+        print('«basla: GP14¦start: GP14»')
+        await press()
+        pump.on()
+        print('«pompa calisiyor, durdur: GP14¦pump on, stop: GP14»')
+        try:
+            await asyncio.wait_for_ms(press(), 3000)
+            print('«dugme durdurdu¦stopped by the button»')
+        except asyncio.TimeoutError:
+            print('«sure doldu¦time is up»')
+        finally:                            # «ne olursa olsun¦whatever happens»
+            pump.off()
+
+asyncio.run(main())
+:::
+
+| «Durum (hepsi denendi)¦Case (all tried)» | «Ne olur?¦What happens?» |
+|---|
+| «Görev hiç başlamadan iptal edildi.¦The task is cancelled before it ever started.» | «`try`'a hiç girilmez, `finally` de **çalışmaz**. Pompayı görevin içinde aç.¦The `try` is never entered, so `finally` does **not** run. Switch the pump on inside the task.» |
+| «Görevde `except Exception:` var.¦The task has `except Exception:`.» | «Yine iptal olur: `CancelledError`, `Exception`'ın altında değildir.¦It is cancelled all the same: `CancelledError` is not below `Exception`.» |
+| «Görevde çıplak `except:` var.¦The task has a bare `except:`.» | «İptali yutar ve sürer. Yazma ya da sonunda `raise` de.¦It swallows the cancelling and goes on. Do not write that, or end it with `raise`.» |
+| «Görev `time.sleep` içinde.¦The task is inside `time.sleep`.» | «İptal ancak bir sonraki `await`'te işler.¦The cancelling works only at the next `await`.» |
+
+«**Kesmeden göreve.** `Event.set()` kesme içinden çağrılmaz; belge bunu açıkça yasaklar, çünkü görev listesi o anda değiştiriliyor olabilir. Bunun için `ThreadSafeFlag` vardır: kesme yalnız bir bayrak kaldırır, döngü ona kendi zamanında bakar.¦**From an interrupt to a task.** `Event.set()` must not be called from an interrupt; the documentation forbids it, because the list of tasks may be changing at that very moment. `ThreadSafeFlag` is made for this: the interrupt only raises a flag, and the loop looks at it in its own time.»
+
+```
+import asyncio
+from machine import Pin
+
+pressed = asyncio.ThreadSafeFlag()
+button = Pin(14, Pin.IN, Pin.PULL_UP)
+button.irq(lambda pin: pressed.set(), Pin.IRQ_FALLING)
+
+async def bell():
+    while True:
+        await pressed.wait()                # «bekleyen yalnız bir görev olabilir¦only one task may wait»
+        print('ring')
+        await asyncio.sleep_ms(200)         # «titreşim geçsin¦let the bounce pass»
+        pressed.clear()
+
+asyncio.run(bell())
+```
+
+«Yanında 8 ms'lik parçalarla çalışan bir görev varken altı basışta 1,4 ile 7,4 ms arasında gecikme ölçtük: basış kaçmaz, ama en uzun parçanın bitmesini bekler; en kötüsü burada 8 ms'yi biraz aşar. Mikrosaniyeler önemliyse işi [kesmenin](lesson:14-06-ticks-irq) içinde yap.¦With another task working in pieces of 8 ms we measured delays between 1.4 and 7.4 ms for six presses: no press is missed, but it waits for the longest piece to end; the worst case here is a little over 8 ms. If microseconds matter, do the work inside the [interrupt](lesson:14-06-ticks-irq).»
+:::end
+
+:::deep «Komut dinlemek; ve hangi alet ne zaman?¦Listening for commands; and which tool when?»
+«`input()` herkesi durdurur, çünkü satır gelene kadar sırayı vermez. asyncio'nun **akışları** (stream) aynı işi beklemeden yapar: seri monitörden, bir UART'tan ya da ağdan gelen satır hazır olunca görev uyanır. Lamba yanıp sönerken bir sayı yazıp gönder; ritim değişir:¦`input()` stops everybody, because it does not hand over the turn until a line arrives. The **streams** of asyncio do the same without blocking: when a line from the serial monitor, a UART or the network is ready, the task wakes up. Send a number while the lamp blinks, and the rhythm changes:»
+
+:::py
+import asyncio, sys
+from machine import Pin
+
+period = 300
+
+async def blink():
+    lamp = Pin(15, Pin.OUT)
+    while True:
+        lamp.toggle()
+        await asyncio.sleep_ms(period)
+
+async def commands():
+    global period
+    keys = asyncio.StreamReader(sys.stdin)
+    print('«50 ile 2000 arasi bir sayi gonder¦send a number from 50 to 2000»')
+    while True:
+        line = (await keys.readline()).strip()
+        try:
+            period = min(max(int(line), 50), 2000)
+            print('«yeni aralik¦new period»', period, 'ms')
+        except ValueError:                  # «kullanıcı ne yazarsa yazsın¦whatever the user types»
+            print('«sayi degil:¦not a number:»', line)
+
+async def main():
+    asyncio.create_task(blink())
+    await commands()
+
+asyncio.run(main())
+:::
+
+| «Alet¦Tool» | «Güçlü yanı¦Strong at» | «Zayıf yanı¦Weak at» |
+|---|
+| asyncio | «çok bekleyen iş: ağ, düğme, algılayıcı¦many jobs that wait: network, buttons, sensors» | «0,2 ms'den kısa tepki; uzun hesap¦answers faster than 0.2 ms; long calculations» |
+| `machine.Timer` | «tek, kısa, düzenli iş¦one short, regular job» | «içinde bekleyemezsin; hatayı kaçırmak kolay¦no waiting inside; errors are easy to miss» |
+| `_thread` | «Pico'nun ikinci çekirdeği: uzun hesap¦the second core of a Pico: a long calculation» | «belgeye göre deneysel; Pico'da nesneleri koruyan kilit yok¦experimental according to the documentation; no lock protects objects on a Pico» |
+| «C ile RTOS¦RTOS in C» | «öncelik, mikrosaniyeler¦priorities, microseconds» | «her göreve yığın, her veriye kilit¦a stack for every task, a lock for all data» |
+
+«Pico'nun bu sürümü kendini `_thread='unsafe'` diye tanıtır (`sys.implementation`): iki çekirdek aynı listeyi aynı anda değiştirirse onu bozabilir. İkinci çekirdeğe yalnız kendi verisiyle çalışan bir iş ver. Benzeticimiz ikinci çekirdeği çalıştırmaz.¦This version for the Pico reports `_thread='unsafe'` (`sys.implementation`): if both cores change the same list at the same time, they can break it. Give the second core a job that works on data of its own. Our simulator does not run the second core.»
+:::end
+
+:::deep «Alıştırmalar ve yanıtları¦Exercises and answers»
+«**Orta.** Kuyruk 4 yerli, ölçüm 400 ms'de bir. Ağ en çok 10 saniye gidiyor. Hiçbir ölçüm kaybolmasın istiyorsan kuyruk kaç yerli olmalı? Aynı kart saatlerce kesinti görecekse ne yaparsın?¦**Medium.** The queue has 4 places, with a reading every 400 ms. The network goes away for 10 seconds at most. How many places does the queue need if no reading may be lost? What do you do if the same board may be cut off for hours?»
+
+:::math
+«10 s / 0,4 s = 25 ölçüm; biri yazanın elinde, yani en az 24, güvenli pay ile 30¦10 s / 0.4 s = 25 readings; one is in the hands of the writer, so at least 24, with a margin 30»
+:::
+
+«*Yanıt:* 30 yer. Saatler için RAM yetmez ve elektrik giderse hepsi kaybolur: ölçümleri [dosyaya](lesson:14-08-files) yaz, ağ gelince dosyadan gönder.¦*Answer:* 30 places. For hours the RAM is not enough, and a power cut would lose everything: write the readings to a [file](lesson:14-08-files) and send them from there when the network is back.»
+
+«**Zor.** Bir görev hata verince yalnız o ölür ve kimse fark etmez. Ölen görevi yarım saniye sonra yeniden başlatan bir bekçi yaz.¦**Hard.** When a task fails, only that task dies, and nobody notices. Write a guard that starts a dead task again after half a second.»
+
+```
+import asyncio
+
+async def keep(name, make, pause=500):
+    failures = 0
+    while True:
+        try:
+            await make()                    # «görev kendi biterse iş tamam¦if it ends by itself, all is well»
+            return
+        except Exception as e:              # «CancelledError buraya düşmez¦CancelledError does not end up here»
+            failures += 1
+            print(name, 'failed', failures, 'times:', repr(e))
+            await asyncio.sleep_ms(pause)
+
+# «main içinde:¦in main:»
+# asyncio.create_task(keep('sensor', sensor))
+```
+
+«*Yanıt:* `make` işlevin kendisidir (`sensor`, parantezsiz), çünkü her denemede **yeni** bir görev kurmak gerekir. Denendi: her 300 ms'de `OSError` veren bir algılayıcı görevi üç kez yeniden kuruldu, lamba görevi hiç aksamadı. Sonsuza kadar denemek de doğru değildir: örneğin on hatadan sonra durumu kaydet ve kartı yeniden başlat ([hata bulma ve ayakta kalma](lesson:14-12-faults)).¦*Answer:* `make` is the function itself (`sensor`, without brackets), because every attempt needs a **new** task. We tried it: a sensor task that raised an `OSError` after 300 ms was set up again three times, and the lamp task was not disturbed. Trying for ever is not right either: after ten failures, for example, write down the state and restart the board ([finding faults and staying alive](lesson:14-12-faults)).»
+:::end
+
+:::sources
+- MicroPython, *Documentation 1.29*, “_thread — multithreading support”, “sys” (`implementation`), «deneysel; unsafe¦experimental; unsafe» <https://docs.micropython.org/en/v1.29.0/library/_thread.html>
+- MicroPython, *Documentation 1.29*, “asyncio — asynchronous I/O scheduler”, «create_task, wait_for_ms, Event, ThreadSafeFlag, Lock¦create_task, wait_for_ms, Event, ThreadSafeFlag, Lock» <https://docs.micropython.org/en/v1.29.0/library/asyncio.html>
+- MicroPython, *Source 1.29*, extmod/asyncio/core.py, event.py, funcs.py, «döngü, sleep_ms, sahipsiz hata¦the loop, sleep_ms, the unretrieved exception» <https://github.com/micropython/micropython/tree/v1.29.0/extmod/asyncio>
+- MicroPython, *Source 1.29*, extmod/modasyncio.c, py/pairheap.h, «görev nesnesi, eşlemeli yığın, cancel¦the task object, the pairing heap, cancel» <https://github.com/micropython/micropython/blob/v1.29.0/extmod/modasyncio.c>
+- MicroPython, *Documentation 1.29*, “Writing interrupt handlers”, «kesmede ne yapılmaz¦what not to do in an interrupt» <https://docs.micropython.org/en/v1.29.0/reference/isr_rules.html>
+:::

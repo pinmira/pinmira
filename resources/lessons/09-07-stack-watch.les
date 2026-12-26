@@ -1,0 +1,305 @@
+track: rtos
+title: «Görev yığını ve gözetim: ne kadar bellek, kim çalışıyor?¦Task stacks and supervision: how much memory, who is alive?»
+goal: «Bir yığının en çok ne kadar dolduğunu ölçebilir ve donan bir görevi yakalayan bekçi kurabilirsin.¦You can measure how full a stack has ever been and set up a watchman that catches a frozen task.»
+minutes: 15
+words: «Yığın taşması¦Stack overflow» = «Yığının kendi yerinden taşıp başka verileri ezmesi¦The stack grows out of its place and overwrites other data»; «Filigran¦Watermark» = «Yığının ulaştığı en derin noktanın izi¦The trace of the deepest point the stack has reached»; «Bekçi (watchdog)¦Watchdog» = «Haber gelmezse kartı yeniden başlatan sayaç¦A timer that restarts the board if it hears nothing»
+---
+«Yağmurdan sonra köprünün ayağında bir çamur izi kalır. Su çekilmiştir ama iz, **en çok nereye kadar yükseldiğini** söyler. Köprüyü yapan kişi buna bakar: “Bir karış daha yükselse taşacaktı.” Belleğin de böyle bir izi vardır.¦After a flood a line of mud stays on the pillar of a bridge. The water is gone, but the line tells **how high it once was**. The builder looks at it: “a little more and it would have been over the road.” Memory has such a line too.»
+
+«Her görevin kendi [yığını](lesson:09-02-rtos) vardır: fonksiyonların yarım kalan işleri orada durur. Yığın küçük olursa taşar ve başka bir görevin verisini ezer. Büyük olursa RAM boşa gider. Doğru boyu bulmak için **izi okuruz**.¦Every task has its own [stack](lesson:09-02-rtos): it keeps the unfinished work of the functions. If it is too small, it overflows and destroys the data of another task. If it is too large, RAM is wasted. To find the right size, we **read the mark**.»
+
+:::svg
+<svg viewBox="0 0 760 246"><rect x="90" y="133.5" width="110" height="52.5" rx="0" fill="var(--accent)"/><path d="M90 30 90 186 200 186 200 30" stroke="var(--ink)" stroke-width="2.5" fill="none" stroke-linejoin="round"/><path d="M80 133.5 212 133.5" stroke="var(--good)" stroke-width="2.5" fill="none" stroke-linejoin="round" stroke-dasharray="6 5"/><text x="145" y="210" text-anchor="middle" fill="var(--ink)" font-size="15" font-weight="600">«başlarken¦at the start»</text><rect x="305" y="66" width="110" height="120" rx="0" fill="var(--accent)"/><path d="M305 30 305 186 415 186 415 30" stroke="var(--ink)" stroke-width="2.5" fill="none" stroke-linejoin="round"/><path d="M295 66 427 66" stroke="var(--good)" stroke-width="2.5" fill="none" stroke-linejoin="round" stroke-dasharray="6 5"/><text x="360" y="210" text-anchor="middle" fill="var(--ink)" font-size="15" font-weight="600">«en derin an¦at the deepest»</text><rect x="520" y="126" width="110" height="60" rx="0" fill="var(--accent)"/><path d="M520 30 520 186 630 186 630 30" stroke="var(--ink)" stroke-width="2.5" fill="none" stroke-linejoin="round"/><path d="M510 66 642 66" stroke="var(--good)" stroke-width="2.5" fill="none" stroke-linejoin="round" stroke-dasharray="6 5"/><text x="575" y="210" text-anchor="middle" fill="var(--ink)" font-size="15" font-weight="600">«şimdi¦now»</text><text x="652" y="71" text-anchor="start" fill="var(--good)" font-size="14" font-weight="600">«su izi¦water mark»</text><text x="652" y="89" text-anchor="start" fill="var(--good)" font-size="13">«hep kalır¦it stays»</text><text x="380" y="236" text-anchor="middle" fill="var(--dim)" font-size="13">«yeşil çizgi: suyun ulaştığı en yüksek yer. Üstündeki boşluk senin payındır.¦green line: the highest point the water reached. The space above it is your margin.»</text></svg>
+:::
+
+## «Dene: boya, kullan, izi oku¦Try it: paint, use, read the mark»
+«Program açılışta boş belleği `0xC5` sayısıyla boyar. Yığın büyüdükçe boyayı siler, küçülünce boya geri gelmez. **A0** iç içe kaç fonksiyon çağrılacağını ayarlar. Sürgüyü sağa çek, sonra sola: iz geri gelir mi?¦At the start the program paints the free memory with the number `0xC5`. The growing stack wipes the paint away; when it shrinks, the paint does not come back. **A0** sets how many functions call each other. Move the slider to the right, then to the left: does the mark come back?»
+
+:::run A0
+extern uint8_t _end[];                       // «değişkenlerin bittiği yer (bağlayıcı verir)¦where the variables end (given by the linker)»
+const uint8_t «BOYA¦PAINT» = 0xC5;
+
+void «boya¦paint»() {                                // «değişkenlerin sonundan yığının ucuna kadar¦from the end of the variables to the end of the stack»
+  uint8_t *p = _end;
+  while (p < (uint8_t *)SP - 16) *p++ = «BOYA¦PAINT»;
+}
+
+unsigned int «kalan¦untouched»() {                       // «hiç dokunulmamış bayt sayısı¦number of bytes never touched»
+  const uint8_t *p = _end;
+  while (*p == «BOYA¦PAINT») p++;
+  return p - _end;
+}
+
+int __attribute__((noinline)) «derin¦dig»(int «derinlik¦depth») {   // «her çağrı yığında yer tutar¦every call takes room on the stack»
+  volatile byte «yer¦room»[24];
+  «yer¦room»[0] = «derinlik¦depth»;
+  int «alt¦below» = «derinlik¦depth» > 0 ? «derin¦dig»(«derinlik¦depth» - 1) : 0;
+  return «alt¦below» + «yer¦room»[0];
+}
+
+void setup() {
+  «boya¦paint»();
+  Serial.begin(9600);
+}
+
+void loop() {
+  int «derinlik¦depth» = map(analogRead(A0), 0, 1023, 0, 40);
+  «derin¦dig»(«derinlik¦depth»);
+
+  unsigned int «bos¦free» = «kalan¦untouched»(), «degisken¦variables» = _end - (uint8_t *)RAMSTART, «toplam¦total» = RAMEND - RAMSTART + 1;
+  for (int i = 0; i < 64; i++) {
+    unsigned int «bayt¦byteNo» = i * 32;
+    Serial.print(«bayt¦byteNo» < «degisken¦variables» ? '=' : «bayt¦byteNo» < «degisken¦variables» + «bos¦free» ? '.' : '#');
+  }
+  Serial.print("  «derinlik¦depth» ");     Serial.print(«derinlik¦depth»);
+  Serial.print("  «hic dokunulmadi¦never touched» "); Serial.print(«bos¦free»);
+  Serial.print(" / ");           Serial.println(«toplam¦total»);
+  delay(500);
+}
+:::
+
+«`=` değişkenler, `.` hiç kullanılmamış bellek, `#` yığının bir kez olsun ulaştığı yerdir.¦`=` are the variables, `.` memory never used, `#` where the stack has been at least once.»
+
+:::task
+«`yer[24]` değerini `yer[60]` yap ve sürgüyü yavaşça sağa çek. Noktalar biterse ne görürsün? (Gerçek kartta program bu anda saçmalar ya da baştan başlar.)¦Change `room[24]` to `room[60]` and move the slider slowly to the right. What do you see when the dots run out? (On a real board the program goes mad or restarts at this point.)»
+:::
+
+## «Bekçi: ses gelmezse yeniden başlat¦The watchman: no news, restart»
+«Yığın sağlam olsa da bir görev donabilir: sonsuz bir döngüye girer ya da hiç gelmeyecek bir haberi bekler. Bunun için bir **bekçi** kurulur ([bekçi ve güvenli durum](lesson:12-07-watchdog)). Her görev ara sıra “buradayım” der. Hepsinden ses gelirse bekçi donanımdaki sayacı besler. Biri susarsa beslemez ve kart yeniden başlar.¦Even with a healthy stack a task can freeze: it runs into an endless loop or waits for news that never comes. For this you set up a **watchman** ([watchdog and safe state](lesson:12-07-watchdog)). Every task says “I am here” now and then. If all have spoken, the watchman feeds a timer in the hardware. If one is silent, it does not, and the board restarts.»
+
+:::svg
+<svg viewBox="0 0 760 214"><rect x="24" y="24" width="170" height="46" rx="8" fill="var(--side)" stroke="var(--good)" stroke-width="1.5"/><text x="109" y="52" text-anchor="middle" fill="var(--ink)" font-size="14" font-weight="600">«ölçen görev¦measuring task»</text><path d="M198 47 316.7 107.3" stroke="var(--good)" stroke-width="2.5" fill="none" stroke-linejoin="round"/><path d="M322 110L311.9 109.9L316 101.9Z" fill="var(--good)"/><rect x="24" y="88" width="170" height="46" rx="8" fill="var(--side)" stroke="var(--good)" stroke-width="1.5"/><text x="109" y="116" text-anchor="middle" fill="var(--ink)" font-size="14" font-weight="600">«ağ görevi¦network task»</text><path d="M198 111 316 110" stroke="var(--good)" stroke-width="2.5" fill="none" stroke-linejoin="round"/><path d="M322 110L313 114.6L313 105.6Z" fill="var(--good)"/><rect x="24" y="152" width="170" height="46" rx="8" fill="var(--side)" stroke="var(--bad)" stroke-width="1.5"/><text x="109" y="180" text-anchor="middle" fill="var(--ink)" font-size="14" font-weight="600">«ekran görevi¦display task»</text><path d="M198 175 316.7 112.8" stroke="var(--bad)" stroke-width="2.5" fill="none" stroke-linejoin="round" stroke-dasharray="6 6"/><path d="M322 110L316.1 118.2L311.9 110.2Z" fill="var(--bad)"/><text x="246" y="36" text-anchor="start" fill="var(--good)" font-size="14">«“buradayım”¦“I am here”»</text><text x="250" y="196" text-anchor="start" fill="var(--bad)" font-size="14">«ses yok¦silence»</text><rect x="326" y="78" width="160" height="64" rx="8" fill="var(--on)" stroke="var(--live)" stroke-width="1.5"/><text x="406" y="107" text-anchor="middle" fill="var(--ink)" font-size="15" font-weight="600">«Bekçi¦Watchman»</text><text x="406" y="126" text-anchor="middle" fill="var(--dim)" font-size="13">«hepsi geldi mi?¦are all here?»</text><path d="M490 110 560 110" stroke="var(--dim)" stroke-width="2.5" fill="none" stroke-linejoin="round"/><path d="M566 110L557 114.5L557 105.5Z" fill="var(--dim)"/><rect x="570" y="78" width="166" height="64" rx="8" fill="var(--side)" stroke="var(--ink)" stroke-width="1.5"/><text x="653" y="107" text-anchor="middle" fill="var(--ink)" font-size="15" font-weight="600">«Donanım sayacı¦Hardware timer»</text><text x="653" y="126" text-anchor="middle" fill="var(--dim)" font-size="13">«beslenmezse sıfırlar¦resets if not fed»</text><text x="528" y="98" text-anchor="middle" fill="var(--bad)" font-size="18" font-weight="700">✕</text></svg>
+:::
+
+«Program üç görevi ve bekçiyi taklit eder. Sayılar, her görevden kaç milisaniyedir ses gelmediğini gösterir. **D2**'ye basılı tut: ölçüm görevi donar. Kartın yeniden başlaması kaç saniye sürüyor?¦The program imitates three tasks and the watchman. The numbers show for how many milliseconds nothing has been heard of each task. Hold **D2**: the sensor task freezes. How many seconds until the board restarts?»
+
+:::run D2
+const char *const «ad¦name»[3] = {"«olcum¦sensor»", "«ekran¦display»", "«ag¦network»"};
+const unsigned int «SINIR¦LIMIT»[3] = {300, 700, 1500};      // «en çok bu kadar susabilir, ms¦longest silence allowed, ms»
+const unsigned int «SAYAC¦WATCHDOG» = 1000;                     // «donanımdaki sayaç, ms¦the timer in the hardware, ms»
+unsigned long «duyulan¦heard»[3], «beslendi¦fed» = 0;
+
+void setup() {
+  Serial.begin(9600);
+  pinMode(2, INPUT_PULLUP);
+  Serial.println("«--- basladi ---¦--- start ---»");
+}
+
+void loop() {
+  static unsigned int «tik¦tick» = 0;                       // «bir tık 100 ms¦one tick is 100 ms»
+  unsigned long «simdi¦now» = millis();
+
+  bool «donuk¦frozen» = digitalRead(2) == LOW;
+  if (!«donuk¦frozen») «duyulan¦heard»[0] = «simdi¦now»;                    // «görevler, iş bitince “buradayım” der¦the tasks say “I am here” after their work»
+  if («tik¦tick» % 3 == 0) «duyulan¦heard»[1] = «simdi¦now»;
+  if («tik¦tick» % 10 == 0) «duyulan¦heard»[2] = «simdi¦now»;
+
+  bool «hepsi¦allAlive» = true;                                 // «bekçi: herkes zamanında konuştu mu?¦the watchman: has everybody spoken in time?»
+  for (byte i = 0; i < 3; i++) if («simdi¦now» - «duyulan¦heard»[i] > «SINIR¦LIMIT»[i]) «hepsi¦allAlive» = false;
+  if («hepsi¦allAlive») «beslendi¦fed» = «simdi¦now»;
+
+  if («tik¦tick» % 3 == 0) {
+    for (byte i = 0; i < 3; i++) {
+      Serial.print(«ad¦name»[i]); Serial.print(' '); Serial.print(«simdi¦now» - «duyulan¦heard»[i]); Serial.print("  ");
+    }
+    Serial.println(«hepsi¦allAlive» ? "«-> besle¦-> feed»" : "«-> BESLEME¦-> DO NOT FEED»");
+  }
+  if («simdi¦now» - «beslendi¦fed» > «SAYAC¦WATCHDOG») {                    // «gerçek kartta donanım burada sıfırlar¦on a real board the hardware resets here»
+    Serial.println("«BEKCI: kart yeniden basliyor¦WATCHDOG: the board restarts»");
+    delay(500);
+    «beslendi¦fed» = millis();
+    for (byte i = 0; i < 3; i++) «duyulan¦heard»[i] = «beslendi¦fed»;
+    Serial.println("«--- basladi ---¦--- start ---»");
+  }
+  «tik¦tick»++;
+  delay(100);
+}
+:::
+
+## «Sık yapılan hatalar¦Common mistakes»
+
+| «Ne görürsün?¦What you see» | «Neden?¦Why?» | «Çare¦Cure» |
+|---|
+| «yazı eklenince kart ara sıra saçmalıyor¦after adding a print, the board now and then goes mad» | «`snprintf` ya da `float` yazmak yığından yüz bayta yakın ister; görev yığını dar¦`snprintf` or printing a `float` takes up to a hundred bytes of stack; the task stack is tight» | «ölç, yığını büyüt¦measure, enlarge the stack» |
+| «program taştığı hâlde çalışıyor gibi görünüyor¦the program has overflowed but seems to work» | «ezilen bayt o anda kullanılmıyordu¦the overwritten byte was not in use at that moment» | «çalışmasına değil, kalan boşluğa bak¦look at the space left, not at whether it runs» |
+| «kart birkaç saniyede bir baştan başlıyor¦the board restarts every few seconds» | «bekçi süresi, en uzun olağan işten kısa¦the watchdog time is shorter than the longest normal job» | «en uzun işi ölç, payla ayarla¦measure the longest job and add a margin» |
+
+:::quiz «Bekçi sayacını bir zamanlayıcı kesmesi içinde beslemek neden yanlıştır?¦Why is it wrong to feed the watchdog inside a timer interrupt?»
+- [ ] «Kesmeler besleme için çok hızlıdır.¦Interrupts are too fast for feeding.» => «Hız sorun değildir; sorun, neyi kanıtladığıdır.¦Speed is not the problem; the problem is what it proves.»
+- [x] «Görevler donsa bile kesme çalışmaya devam eder, bekçi hiçbir şey fark etmez.¦The interrupt goes on running even if the tasks are frozen, so the watchdog notices nothing.» => «Doğru. Besleme, asıl işin **yapıldığını** kanıtlamalıdır.¦Right. Feeding must prove that the real work **has been done**.»
+- [ ] «Kesme içinde yazmaç değiştirilemez.¦Registers cannot be changed in an interrupt.» => «Değiştirilebilir; teknik olarak çalışır ama işe yaramaz.¦They can; it works technically, but it is useless.»
+:::
+
+:::quiz «Filigran 300 bayt boş kaldığını söylüyor. Yığını tam 300 bayt küçültebilir misin?¦The watermark says 300 bytes were never used. Can you make the stack exactly 300 bytes smaller?»
+- [ ] «Evet, ölçülmüş değerdir.¦Yes, it is a measured value.» => «Yalnız **bugüne kadar** yaşanan yolları ölçtün. Hata mesajı yazan nadir bir yol daha derin olabilir.¦You only measured the paths taken **so far**. A rare one that prints an error message may go deeper.»
+- [x] «Hayır, pay bırakmalıyım; en derin yol henüz çalışmamış olabilir.¦No, I must keep a margin; the deepest path may not have run yet.» => «Evet. Önce bütün durumları çalıştır, sonra küçült, yine de pay bırak.¦Yes. First run through all situations, then reduce, and still keep a margin.»
+- [ ] «Hayır, yığın boyu değiştirilemez.¦No, the size of a stack cannot be changed.» => «RTOS'ta görev açılırken sen verirsin.¦In an RTOS you give it when you create the task.»
+:::
+
+## «Kısaca¦In short»
+- «Yığın, yarım kalan işlerin yeridir; taşarsa komşusunu bozar.¦The stack is the place for unfinished work; if it overflows, it damages its neighbour.»
+- «Belleği boya, çalıştır, izi oku: en derin nokta orada kalır.¦Paint the memory, run, read the mark: the deepest point stays visible.»
+- «Ölçtüğünden fazlasını ver; en nadir yol daha derin olabilir.¦Give more than you measured; the rarest path may go deeper.»
+- «Bekçi ancak herkes “buradayım” derse beslenir.¦The watchdog is fed only if everybody has said “I am here”.»
+
+:::deep «Filigran nasıl çalışır, neyi göremez?¦How the watermark works and what it cannot see»
+:::svg
+<svg viewBox="0 0 760 160"><text x="24" y="28" text-anchor="start" fill="var(--ink)" font-size="15" font-weight="600">«Uno’nun 2048 baytlık RAM’i¦The 2048 bytes of RAM of the Uno»</text><rect x="40" y="50" width="150" height="50" rx="0" fill="var(--side)" stroke="var(--dim)" stroke-width="1.5"/><text x="115" y="80" text-anchor="middle" fill="var(--ink)" font-size="14" font-weight="600">«değişkenler¦variables»</text><text x="115" y="122" text-anchor="middle" fill="var(--dim)" font-size="13">«sabit¦fixed»</text><rect x="190" y="50" width="250" height="50" rx="0" fill="var(--on)" stroke="var(--dim)" stroke-width="1.5"/><text x="315" y="80" text-anchor="middle" fill="var(--ink)" font-size="14" font-weight="600">«boya 0xC5¦paint 0xC5»</text><text x="315" y="122" text-anchor="middle" fill="var(--dim)" font-size="13">«hiç dokunulmadı¦never touched»</text><rect x="440" y="50" width="130" height="50" rx="0" fill="var(--line)" stroke="var(--dim)" stroke-width="1.5"/><text x="505" y="80" text-anchor="middle" fill="var(--ink)" font-size="14" font-weight="600">«silinmiş boya¦paint gone»</text><text x="505" y="122" text-anchor="middle" fill="var(--dim)" font-size="13">«bir ara kullanıldı¦used at some time»</text><rect x="570" y="50" width="150" height="50" rx="0" fill="var(--accent)" stroke="var(--dim)" stroke-width="1.5"/><text x="645.0" y="80" text-anchor="middle" fill="var(--accent-ink)" font-size="14" font-weight="600">«yığın¦stack»</text><text x="645" y="122" text-anchor="middle" fill="var(--dim)" font-size="13">«şimdi kullanılıyor¦in use now»</text><path d="M716 144 582 144" stroke="var(--accent)" stroke-width="2" fill="none" stroke-linejoin="round"/><path d="M576 144L585 139.5L585 148.5Z" fill="var(--accent)"/><text x="566" y="149" text-anchor="end" fill="var(--ink)" font-size="13">«yığın bu yöne büyür¦the stack grows this way»</text></svg>
+:::
+
+«FreeRTOS da aynı yöntemi kullanır: görev açılırken yığını bilinen bir değerle doldurur, `uxTaskGetStackHighWaterMark()` uçtan başlayıp bozulmamış olanları sayar. Dönen sayı, **şimdiye kadarki en az boşluktur**; sıfıra yaklaşması tehlikedir.¦FreeRTOS uses the same method: it fills the stack with a known value when the task is created, and `uxTaskGetStackHighWaterMark()` counts the untouched values from the end. The result is the **smallest free space so far**; close to zero means danger.»
+
+- «**Birim:** FreeRTOS belgesinde sözcük, ESP-IDF'te bayt.¦**Unit:** words in the FreeRTOS documentation, bytes in ESP-IDF.»
+- «**Kör noktalar:** çalışmamış yollar; yerel dizisi olup içine hiç yazmayan fonksiyonlar (yer ayrılır, boya silinmez); şansa `0xC5` yazılmış baytlar.¦**Blind spots:** paths that did not run; functions with a local array they never write to (the room is taken, the paint stays); bytes that happen to be written as `0xC5`.»
+- «**Durağan hesap:** derleyicinin `-fstack-usage` seçeneği her fonksiyonun yığın payını yazar. En derin çağrı zincirini toplarsın; öz yineleme ve fonksiyon işaretçisi varsa toplam bulunamaz.¦**Static calculation:** the compiler option `-fstack-usage` lists the stack need of every function. You add up the deepest chain of calls; with recursion or function pointers there is no such sum.»
+
+:::math
+«yığın ≥ en derin çağrı zinciri + bağlam + kesmelerin payı + güvenlik payı¦stack ≥ deepest chain of calls + context + share of interrupts + safety margin»
+«yukarıdaki programda:  derinlik 3 → 1712 B, derinlik 36 → 788 B boş kaldı¦in the program above:  depth 3 → 1712 B, depth 36 → 788 B left»
+«(1712 − 788) / (36 − 3) = 28 B/çağrı   (24 B dizi + 2 B dönüş adresi + 2 B saklanan yazmaç)¦(1712 − 788) / (36 − 3) = 28 B/call   (24 B array + 2 B return address + 2 B saved registers)»
+:::
+
+| «Koruma¦Protection» | «Nasıl?¦How?» | «Ne kaçırır?¦What does it miss?» |
+|---|
+| «Yöntem 1: SP denetimi¦Method 1: checking SP» | «görev değişirken SP sınır içinde mi?¦is SP inside its limits at a switch?» | «iki değişim arasındaki taşma¦overflows between two switches» |
+| «Yöntem 2: iz (kanarya)¦Method 2: a pattern (canary)» | «son 20 bayt bozulmuş mu?¦have the last 20 bytes changed?» | «bu 20 baytı atlayan yazma¦writes that jump over these 20 bytes» |
+| «ESP32: donanım izleme noktası¦ESP32: hardware watchpoint» | «son 32 bayta yazan komut anında durur¦stops at once when an instruction writes to the last 32 bytes» | «kanaryanın ötesine sıçrayan yazma¦writes that jump beyond the canary» |
+
+«Arduino-ESP32 4.0.0 paketinde son iki koruma açık derlenmiştir. Taşma olursa seri portta `Stack canary watchpoint triggered (görev adı)` yazar.¦In the Arduino-ESP32 4.0.0 package the last two protections are compiled in. On an overflow the serial port shows `Stack canary watchpoint triggered (task name)`.»
+
+| «Çip¦Chip» | «Taşmayı kim yakalar?¦Who catches the overflow?» | «Sana düşen¦What is left for you» |
+|---|
+| ATmega328P (Uno) | «hiç kimse; yığın sessizce değişkenlere yazar¦nobody; the stack silently writes into the variables» | «boya ve izi düzenli yaz¦paint, and report the mark regularly» |
+| RP2040 (Pico) | «çipte 8 bölgeli bir bellek koruma birimi (MPU) vardır, ama kurulması gerekir¦the chip has a memory protection unit (MPU) with 8 regions, but it has to be set up» | «iki çekirdeğin yığınlarını ayrı 4 KB'lık banklara koyabilirsin¦you can put the stacks of the two cores into separate 4 KB banks» |
+| ESP32 | «kanarya ve izleme noktası, pakette açık¦canary and watchpoint, switched on in the package» | «iletiyi oku: görevin adı yazar¦read the message: it names the task» |
+:::end
+
+:::deep «Baştan sona örnek: 140 bayt doğru sayı mıydı?¦A worked example: was 140 the right number?»
+«[RTOS dersindeki](lesson:09-02-rtos) küçük çekirdek her göreve 140 bayt veriyordu. Bu sayı tahmindi. Şimdi iki yoldan bulalım.¦The tiny kernel of [the RTOS lesson](lesson:09-02-rtos) gave every task 140 bytes. That number was a guess. Let us find it in two ways.»
+
+«**1. Hesap.** Derleyici `-fstack-usage` ile her işlevin payını yazar (dönüş adresi içinde). Görev yalnız `digitalWrite` ve `delay` çağırır; en derin zincir `delay` → `micros`'tur ve tam o anda görev dondurulabilir:¦**1. Calculation.** With `-fstack-usage` the compiler lists the share of every function (return address included). The task calls only `digitalWrite` and `delay`; the deepest chain is `delay` → `micros`, and just then the task may be frozen:»
+
+:::math
+delay 10 + micros 2 + «bağlam¦context» 35 = 47 «bayt¦bytes»
+«digitalWrite 5 + turnOffPWM 2 = 7   →   daha sığ, sayılmaz¦digitalWrite 5 + turnOffPWM 2 = 7   →   not as deep, does not count»
+«millis kesmesi 11 bayt; kesmeler iç içe girmediği için 35'e eklenmez, ondan küçüktür¦interrupt of millis: 11 bytes; interrupts do not nest, so it is not added to the 35, it is smaller»
+:::
+
+«**2. Ölçüm.** Yığınları `0xC5` ile boyayıp çekirdeği 12 saniye çalıştırdık: 140 baytın 93'ü hiç bozulmadı, yani tam 47 bayt kullanıldı.¦**2. Measurement.** We painted the stacks with `0xC5` and let the kernel run for 12 seconds: 93 of the 140 bytes stayed untouched, so exactly 47 were used.»
+
+:::svg
+<svg viewBox="0 0 760 212"><text x="24" y="26" text-anchor="start" fill="var(--ink)" font-size="15" font-weight="600">«küçük çekirdekteki 140 baytlık yığın¦the 140-byte stack of the tiny kernel»</text><rect x="100" y="60" width="372" height="44" rx="0" fill="var(--side)" stroke="var(--line)" stroke-width="1"/><text x="286" y="88" text-anchor="middle" fill="var(--dim)" font-size="15">«hiç dokunulmadı: 93¦never touched: 93»</text><rect x="472" y="60" width="140" height="44" rx="0" fill="var(--accent)" stroke="var(--line)" stroke-width="1"/><rect x="612" y="60" width="48" height="44" rx="0" fill="var(--live)" stroke="var(--line)" stroke-width="1"/><path d="M472 112 472 122 660 122 660 112" stroke="var(--ink)" stroke-width="1.5" fill="none" stroke-linejoin="round"/><text x="566" y="142" text-anchor="middle" fill="var(--ink)" font-size="14" font-weight="600">«kullanılan: 47 bayt¦used: 47 bytes»</text><path d="M466 51 346 51" stroke="var(--dim)" stroke-width="1.5" fill="none" stroke-linejoin="round"/><path d="M340 51L349 46.5L349 55.5Z" fill="var(--dim)"/><text x="332" y="48" text-anchor="end" fill="var(--dim)" font-size="13">«yığın bu yöne büyür¦the stack grows this way»</text><rect x="100" y="164" width="16" height="16" rx="2" fill="var(--accent)"/><text x="124" y="177" text-anchor="start" fill="var(--dim)" font-size="13">«dondurulan bağlam: 35 bayt (yazmaçlar, SREG, adres)¦the frozen context: 35 bytes (registers, SREG, address)»</text><rect x="100" y="188" width="16" height="16" rx="2" fill="var(--live)"/><text x="124" y="201" text-anchor="start" fill="var(--dim)" font-size="13">«delay ile içindeki micros: 10 + 2 bayt¦delay and the micros inside it: 10 + 2 bytes»</text></svg>
+:::
+
+«**3. Karar.** Hesap ile ölçüm uyuşuyor; o hâlde sayıya güvenebiliriz. 47'nin üstüne pay koyup 72 yazmak görev başına 68 bayt kazandırır. Ama göreve bir gün `Serial.print(3.14)` eklenirse 50 bayt daha gerekir ve 72 yetmez. Bu yüzden sayının yanına **neyi kapsadığını** yaz: `// 47 olculdu: digitalWrite, delay; yazi yok`.¦**3. Decision.** Calculation and measurement agree, so the number can be trusted. Adding a margin to 47 and writing 72 saves 68 bytes per task. But if somebody adds `Serial.print(3.14)` one day, 50 more bytes are needed, and 72 is not enough. So write next to the number **what it covers**: `// 47 measured: digitalWrite, delay; no printing`.»
+
+«**Hangi çağrı ne kadar ister?** Program dört işi sırayla boyayıp ölçer. İlk satır, hiçbir şey yapmayan bir çağrıdır: onun 22 baytı çağrının kendisi, `delay` ve `millis` kesmesidir.¦**How much does each call need?** The program paints and measures four jobs in turn. The first line is a call that does nothing: its 22 bytes are the call itself, `delay` and the interrupt of `millis`.»
+
+:::run
+extern uint8_t _end[];                       // «değişkenlerin bittiği yer¦where the variables end»
+const uint8_t «BOYA¦PAINT» = 0xC5;
+volatile uint8_t «cop¦sink»;                        // «derleyici işi atmasın diye¦keeps the compiler from removing the work»
+
+void «hic¦nothing»()       {}
+void «buyukDizi¦largeArray»() { uint8_t a[128]; for (byte i = 0; i < 128; i++) a[i] = analogRead(A0); «cop¦sink» = a[«cop¦sink» & 127]; }
+void «bicimli¦formatted»()   { char a[24]; snprintf(a, sizeof(a), "%d volt", analogRead(A0)); «cop¦sink» = a[0]; }
+void «ondalik¦printFloat»()   { Serial.print(3.14159, 3); Serial.print(' '); }
+
+struct «Deneme¦Test» { const char *«ad¦name»; void (*«isi¦run»)(); };
+const «Deneme¦Test» «denemeler¦tests»[] = { {"«hicbir sey¦nothing»", «hic¦nothing»}, {"«128'lik dizi¦array of 128»", «buyukDizi¦largeArray»}, {"snprintf", «bicimli¦formatted»}, {"«ondalik yazmak¦print a float»", «ondalik¦printFloat»} };
+
+unsigned int «kalan¦untouched»() {
+  const uint8_t *p = _end;
+  while (*p == «BOYA¦PAINT») p++;
+  return p - _end;
+}
+
+void __attribute__((noinline)) «olc¦measure»(const «Deneme¦Test» &d) {
+  uint8_t *const «uc¦end» = (uint8_t *)SP - 16;
+  for (uint8_t *p = _end; p < «uc¦end»; p++) *p = «BOYA¦PAINT»;        // «1. boya¦1. paint»
+  for (byte i = 0; i < 3; i++) { d.«isi¦run»(); delay(3); }    // «2. kullan: kesmeler de gelsin diye biraz bekle¦2. use: wait a little so that interrupts come too»
+  unsigned int «kullanilan¦used» = «uc¦end» + 16 - _end - «kalan¦untouched»();    // «3. izi oku¦3. read the mark»
+  Serial.print(d.«ad¦name»);
+  Serial.print(": ");
+  Serial.print(«kullanilan¦used»);
+  Serial.println("« bayt yigin¦ bytes of stack»");
+}
+
+void setup() { Serial.begin(9600); }
+
+void loop() {
+  for (const «Deneme¦Test» &d : «denemeler¦tests») { «olc¦measure»(d); Serial.flush(); }
+  Serial.println();
+  delay(1500);
+}
+:::
+
+«Benzeticideki sonuç: 22, 149, 92 ve 73 bayt. `snprintf` satırı arada bir 103 olur: o ölçümde bir kesme tam en derin anda gelmiştir. Tek ölçüm bu yüzden yetmez. `String` bu yöntemle ölçülemez: metni yığında değil, boyanan bölgenin başındaki yığın bellekte (*heap*) tutar ve boyayı oradan bozar ([ikisinin farkı](lesson:06-09-stack-heap)).¦The result in the simulator: 22, 149, 92 and 73 bytes. Now and then the line of `snprintf` says 103: in that trial an interrupt came at the deepest moment. That is why one measurement is not enough. `String` cannot be measured this way: it keeps its text not on the stack but in the heap, at the beginning of the painted region, and spoils the paint from there ([the difference between the two](lesson:06-09-stack-heap)).»
+:::end
+
+:::deep «Görev bekçisi: ESP32'de uygulama¦A task watchdog: in practice on the ESP32»
+«ESP32'de iki tür bekçi vardır. **Kesme bekçisi** kesmelerin uzun süre kapalı kalmasını, **görev bekçisi** (TWDT) kendine abone olan görevlerin susmasını yakalar. Arduino-ESP32 4.0.0'da TWDT 5 saniyeye ayarlıdır, 0. çekirdeğin *Idle* görevini izler ve süre dolunca kartı yeniden başlatır. Yani 0. çekirdekte 5 saniye hiç beklemeyen yüksek öncelikli bir görev kartı sıfırlar.¦The ESP32 has two kinds of watchdog. The **interrupt watchdog** catches interrupts that stay off too long, the **task watchdog** (TWDT) catches silent tasks that have subscribed to it. In Arduino-ESP32 4.0.0 the TWDT is set to 5 seconds, watches the *Idle* task of core 0 and restarts the board when the time is up. So a high-priority task on core 0 that never waits for 5 seconds resets the board.»
+
+«Bu dersteki ESP32 programını yalnız derleyici sınadı (Arduino-ESP32 4.0.0); gerçek kartta denenmedi.¦The ESP32 program in this lesson was checked by the compiler only (Arduino-ESP32 4.0.0); it was not tried on a real board.»
+
+```
+// ESP32 (Arduino-ESP32 4.0.0)
+#include <esp_task_wdt.h>
+
+void «isYap¦doWork»() { delay(200); }                    // «görevin asıl işi¦the real work of the task»
+
+void «olcen¦measureTask»(void *) {
+  esp_task_wdt_add(nullptr);                    // «bu görev artık gözetiliyor¦this task is now being watched»
+  for (int n = 1;; n++) {
+    «isYap¦doWork»();
+    esp_task_wdt_reset();                       // «iş bittikten sonra: “buradayım”¦after the work is done: “I am here”»
+    if (n % 25 == 0) Serial.printf("free stack: %u bytes\n", (unsigned)uxTaskGetStackHighWaterMark(nullptr));
+  }
+}
+
+void setup() {
+  Serial.begin(115200);
+  Serial.printf("reset reason: %d\n", (int)esp_reset_reason());   // «bekçi mi sıfırladı?¦was it the watchdog?»
+  xTaskCreatePinnedToCore(«olcen¦measureTask», "measure", 3072, nullptr, 2, nullptr, 1);
+}
+
+void loop() { vTaskDelay(portMAX_DELAY); }
+```
+
+- «Beslemeyi işin **sonuna** koy; döngünün başındaki besleme, hiç bitmeyen bir işi gizler.¦Put the feeding at the **end** of the work; feeding at the top of the loop hides work that never ends.»
+- «Süreyi en uzun olağan işten belirgin biçimde büyük, sistemin dayanabileceği susma süresinden küçük seç.¦Choose a time clearly longer than the longest normal job and shorter than the silence the system can stand.»
+- «Açılışta sıfırlanma nedenini kaydet. Bekçi hatayı onarmaz, yalnız **geçici olarak kapatır**; kayıt tutmazsan hatanın varlığını bile bilmezsin.¦Log the reset reason at start. A watchdog does not repair the fault, it only **covers it for a while**; without a log you do not even know that there is one.»
+:::end
+
+:::deep «Alıştırmalar ve yanıtları¦Exercises and answers»
+«**Orta.** Bekçi programında bir görev donduktan sonra kart en geç kaç saniyede yeniden başlar? Bir motorun en çok 0,5 saniye denetimsiz kalmasına izin varsa sayıları nasıl seçersin?¦**Medium.** In the watchman program, how many seconds after a task freezes does the board restart at the latest? If a motor may run without control for 0.5 seconds at most, how do you choose the numbers?»
+
+:::math
+«en geç = görevin sınırı + bekçinin bakma aralığı + donanım sayacı¦latest = limit of the task + interval of the watchman + hardware timer»
+«ölçüm:   300 + 100 + 1000 = 1400 ms        (benzeticide 1,2 s ölçüldü)¦sensor:   300 + 100 + 1000 = 1400 ms        (1.2 s measured in the simulator)»
+«motor:    150 + 50 + 125 = 325 ms ≤ 500 ms¦motor:    150 + 50 + 125 = 325 ms ≤ 500 ms»
+:::
+
+«*Yanıt:* 1,4 saniye. Üç süre **toplanır**; yalnız donanım sayacını kısaltmak yetmez. Motor için neden 250 değil de 125? Toplam 450 ms olurdu, ama Uno'nun bekçi saati yavaştır: “0,25 s” ayarı 32 768 sayımdır ve saat, veri sayfasının eğrilerinde 107 ile 118 kHz arasında döner; yani 0,31 saniyeye kadar uzar ve sınır aşılabilir. Yeniden başlama süresi de eklenir: o arada motorun durduğundan emin olmak donanımın işidir (sürücü girişinde [aşağı çeken direnç](lesson:03-04-pull-resistors)).¦*Answer:* 1.4 seconds. The three times **add up**; shortening the hardware timer alone is not enough. Why 125 and not 250 for the motor? The sum would be 450 ms, but the watchdog clock of the Uno is slow: the setting “0.25 s” means 32,768 counts, and in the curves of the data sheet the clock runs at 107 to 118 kHz; so it takes up to 0.31 s, and the limit can be passed. The time of the restart comes on top: making sure that the motor stands still meanwhile is a job for the hardware (a [pull-down resistor](lesson:03-04-pull-resistors) at the input of the driver).»
+
+«**Zor.** İlk programda her çağrı 28 bayt tutuyor ve derinlik 3 iken 1712 bayt boş kalıyor. Yığın hangi derinlikte değişkenlere çarpar? 100 bayt pay bırakırsan en çok kaça izin verirsin?¦**Hard.** In the first program every call takes 28 bytes, and 1712 bytes are free at depth 3. At which depth does the stack hit the variables? With a margin of 100 bytes, what is the largest depth you allow?»
+
+:::math
+«boş(d) = 1712 − 28 · (d − 3)¦free(d) = 1712 − 28 · (d − 3)»
+«boş = 0   →   d = 3 + 1712/28 = 64          boş ≥ 100   →   d ≤ 60¦free = 0   →   d = 3 + 1712/28 = 64          free ≥ 100   →   d ≤ 60»
+«denendi:   d = 60 → 120 bayt,   d = 63 → 36 bayt,   d = 66 → taştı¦tried:   d = 60 → 120 bytes,   d = 63 → 36 bytes,   d = 66 → overflow»
+:::
+
+«*Yanıt:* 64'te çarpar, 60'a izin verilir. En öğretici olan 66'dır: yığın değişkenlerin üstüne yazdığı hâlde program benzeticide satır yazmaya devam etti, ölçer de “4 bayt boş” dedi, çünkü `yer` dizisinin hiç yazılmayan baytlarında boya kalmıştı. Taşma her zaman çökme değildir; çoğu zaman yanlış sayılar ve aylar sonra gelen bir hatadır. Öz yineleme bu yüzden gömülü yazılımda ancak derinliği kanıtlanabiliyorsa kullanılır.¦*Answer:* It hits at 64, and 60 is allowed. The most instructive case is 66: the stack was writing over the variables, and the program went on printing lines in the simulator. The meter even said “4 bytes free”, because paint was left in the bytes of `room` that are never written. An overflow is not always a crash; often it is wrong numbers, and a fault that shows up months later. That is why recursion is used in embedded software only if its depth can be proven.»
+:::end
+
+:::sources
+- FreeRTOS, *Mastering the FreeRTOS Real Time Kernel*, «bölüm 13.3 "Stack Overflow"¦section 13.3 "Stack Overflow"» <https://github.com/FreeRTOS/FreeRTOS-Kernel-Book/blob/main/ch13.md>
+- Espressif, *ESP-IDF Programming Guide*, "Minimizing RAM Usage" («"Determining Stack Size"¦"Determining Stack Size"») <https://docs.espressif.com/projects/esp-idf/en/stable/esp32/api-guides/performance/ram-usage.html>
+- Espressif, *ESP-IDF Programming Guide*, "Fatal Errors" («"FreeRTOS End of Stack Watchpoint"¦"FreeRTOS End of Stack Watchpoint"») <https://docs.espressif.com/projects/esp-idf/en/stable/esp32/api-guides/fatal-errors.html>
+- Espressif, *ESP-IDF Programming Guide*, "Watchdogs" («IWDT, TWDT¦IWDT, TWDT») <https://docs.espressif.com/projects/esp-idf/en/stable/esp32/api-reference/system/wdts.html>
+- GCC, *Using the GNU Compiler Collection*, "Developer Options" (-fstack-usage) <https://gcc.gnu.org/onlinedocs/gcc/Developer-Options.html>
+- Arduino, *ArduinoCore-avr 1.8.8*, wiring.c, wiring_digital.c («`-fstack-usage` ile derlendi¦compiled with `-fstack-usage`») <https://github.com/arduino/ArduinoCore-avr/blob/master/cores/arduino/wiring.c>
+- Microchip, *ATmega48A/PA/88A/PA/168A/PA/328/P Data Sheet*, DS40002061B, «tablo 11-2 ve şekil 31-366¦table 11-2 and figure 31-366» <https://ww1.microchip.com/downloads/en/DeviceDoc/ATmega48A-PA-88A-PA-168A-PA-328-P-DS-DS40002061B.pdf>
+- Raspberry Pi, *RP2040 Datasheet*, «bölüm 2.4.2.5 "MPU features" ve 2.6.2 "SRAM"¦sections 2.4.2.5 "MPU features" and 2.6.2 "SRAM"» <https://datasheets.raspberrypi.com/rp2040/rp2040-datasheet.pdf>
+:::

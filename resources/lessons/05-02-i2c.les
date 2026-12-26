@@ -1,0 +1,333 @@
+track: talk
+title: «I2C: iki telde birçok parça¦I2C: many parts on two wires»
+goal: «Bir kartı iki telle birçok parçaya bağlayabilir, bir parçanın cevap verip vermediğini sınayabilirsin.¦You can connect a board to many parts with two wires, and test whether a part answers.»
+minutes: 17
+words: «Hat¦Bus» = «Birçok parçanın paylaştığı ortak teller¦Wires that several parts share»; «Adres¦Address» = «Hattaki bir parçanın numarası¦The number of one part on the bus»; SDA = «Verinin geçtiği tel¦The wire that carries the data»; SCL = «Vuruşu veren tel¦The wire that gives the beat»; ACK = «“Buradayım, aldım” cevabı¦The answer “I am here, I got it”»
+---
+«Öğretmen sınıfta soruyor: “Yedi numara, burada mısın?” Herkes duyar ama yalnız yedi numara elini kaldırır. **I2C** böyle çalışır. Kart bir numara söyler, bütün parçalar dinler, yalnız numarası söylenen cevap verir. Bu yüzden sıcaklık ölçer, saat ve ekran **aynı iki tele** bağlanabilir.¦A teacher asks the class: “Number seven, are you here?” Everybody hears it, but only number seven raises a hand. **I2C** works like this. The board calls a number, all parts listen, and only the part with that number answers. So a thermometer, a clock and a display can share **the same two wires**.»
+
+:::svg
+<svg viewBox="0 0 750 246"><text x="40" y="26" text-anchor="middle" fill="var(--bad)" font-size="14" font-weight="600">5 V</text><path d="M66 21L690 21" fill="none" stroke="var(--bad)" stroke-width="2"/><path d="M90 21L90 34" fill="none" stroke="var(--bad)" stroke-width="2"/><path d="M90 34L97 36.8L83 42.2L97 47.8L83 53.2L97 58.8L83 64.2L97 69.8L83 75.2L90 78" fill="none" stroke="var(--ink)" stroke-width="2"/><path d="M90 78L90 104" fill="none" stroke="var(--ink)" stroke-width="2"/><circle cx="90" cy="104" r="4" fill="var(--ink)"/><path d="M130 21L130 34" fill="none" stroke="var(--bad)" stroke-width="2"/><path d="M130 34L137 36.8L123 42.2L137 47.8L123 53.2L137 58.8L123 64.2L137 69.8L123 75.2L130 78" fill="none" stroke="var(--ink)" stroke-width="2"/><path d="M130 78L130 138" fill="none" stroke="var(--ink)" stroke-width="2"/><circle cx="130" cy="138" r="4" fill="var(--ink)"/><path d="M66 104L690 104" fill="none" stroke="var(--live)" stroke-width="3"/><path d="M66 138L690 138" fill="none" stroke="var(--accent)" stroke-width="3"/><text x="700" y="109" fill="var(--ink)" font-size="14">SDA</text><text x="700" y="143" fill="var(--ink)" font-size="14">SCL</text><text x="146" y="60" fill="var(--dim)" font-size="13">«iki direnç¦two resistors»</text><path d="M234 104L234 178" fill="none" stroke="var(--live)" stroke-width="2"/><path d="M266 138L266 178" fill="none" stroke="var(--accent)" stroke-width="2"/><circle cx="234" cy="104" r="4" fill="var(--live)"/><circle cx="266" cy="138" r="4" fill="var(--accent)"/><rect x="190" y="178" width="120" height="56" rx="8" fill="var(--side)" stroke="var(--accent)" stroke-width="1.5"/><text x="250" y="202" text-anchor="middle" fill="var(--ink)" font-size="15" font-weight="600">«Kart¦Board»</text><text x="250" y="223" text-anchor="middle" fill="var(--dim)" font-size="13">«soruyu soran¦asks»</text><path d="M374 104L374 178" fill="none" stroke="var(--live)" stroke-width="2"/><path d="M406 138L406 178" fill="none" stroke="var(--accent)" stroke-width="2"/><circle cx="374" cy="104" r="4" fill="var(--live)"/><circle cx="406" cy="138" r="4" fill="var(--accent)"/><rect x="332" y="178" width="116" height="56" rx="8" fill="var(--side)" stroke="var(--line)" stroke-width="1.5"/><text x="390" y="202" text-anchor="middle" fill="var(--ink)" font-size="15" font-weight="600">«Sıcaklık¦Thermometer»</text><text x="390" y="223" text-anchor="middle" fill="var(--dim)" font-size="13">0x48</text><path d="M494 104L494 178" fill="none" stroke="var(--live)" stroke-width="2"/><path d="M526 138L526 178" fill="none" stroke="var(--accent)" stroke-width="2"/><circle cx="494" cy="104" r="4" fill="var(--live)"/><circle cx="526" cy="138" r="4" fill="var(--accent)"/><rect x="460" y="178" width="100" height="56" rx="8" fill="var(--side)" stroke="var(--line)" stroke-width="1.5"/><text x="510" y="202" text-anchor="middle" fill="var(--ink)" font-size="15" font-weight="600">«Saat¦Clock»</text><text x="510" y="223" text-anchor="middle" fill="var(--dim)" font-size="13">0x68</text><path d="M614 104L614 178" fill="none" stroke="var(--live)" stroke-width="2"/><path d="M646 138L646 178" fill="none" stroke="var(--accent)" stroke-width="2"/><circle cx="614" cy="104" r="4" fill="var(--live)"/><circle cx="646" cy="138" r="4" fill="var(--accent)"/><rect x="580" y="178" width="100" height="56" rx="8" fill="var(--side)" stroke="var(--line)" stroke-width="1.5"/><text x="630" y="202" text-anchor="middle" fill="var(--ink)" font-size="15" font-weight="600">«Ekran¦Display»</text><text x="630" y="223" text-anchor="middle" fill="var(--dim)" font-size="13">0x3C</text></svg>
+:::
+
+- «**SCL** vuruşu verir, davul gibi. Her vuruşta bir bit geçer. [Seri hattaki](lesson:05-01-serial-line) saat farkı derdi burada yoktur.¦**SCL** gives the beat, like a drum. One bit passes with every beat. The problem of two different clocks on a [serial line](lesson:05-01-serial-line) does not exist here.»
+- «**SDA** bitleri taşır: önce adres, sonra veri.¦**SDA** carries the bits: first the address, then the data.»
+- «Adresler çoğu zaman `0x48` gibi yazılır. `0x`, sayının on altılık yazıldığını söyler; 0x48 = 72.¦Addresses are often written like `0x48`. The `0x` says that the number is written in base sixteen; 0x48 = 72.»
+
+## «Teli kimse yukarı itmez¦Nobody pushes the wire up»
+«Aynı telde konuşan iki parçadan biri 5 volt, öteki 0 volt verse kısa devre olurdu. I2C'de bu olamaz, çünkü hiçbir parça teli yükseltmez. Parçalar yalnız **aşağı çekebilir** ya da **bırakabilir**. Bırakılan teli bir [direnç](lesson:03-04-pull-resistors) yukarı kaldırır; yayı olan bir kapı gibi: bırakınca kendiliğinden döner.¦If one part put 5 volts and another 0 volts on the same wire, there would be a short circuit. In I2C this cannot happen, because no part drives the wire high. Parts can only **pull it down** or **let go**. A [resistor](lesson:03-04-pull-resistors) lifts the wire when it is released, like a door with a spring that returns on its own.»
+
+:::svg
+<svg viewBox="0 0 740 206"><path d="M40 24L40 32" fill="none" stroke="var(--bad)" stroke-width="2"/><text x="54" y="30" fill="var(--bad)" font-size="13">5 V</text><path d="M40 32L47 34.4L33 39.1L47 43.9L33 48.6L47 53.4L33 58.1L47 62.9L33 67.6L40 70" fill="none" stroke="var(--ink)" stroke-width="2"/><path d="M40 70L40 86" fill="none" stroke="var(--ink)" stroke-width="2"/><path d="M40 86L320 86" fill="none" stroke="var(--live)" stroke-width="4"/><path d="M110 86L110 104" fill="none" stroke="var(--ink)" stroke-width="2"/><circle cx="110" cy="104" r="3.5" fill="var(--ink)"/><path d="M110 104L130 128" fill="none" stroke="var(--ink)" stroke-width="3"/><circle cx="110" cy="136" r="3.5" fill="var(--ink)"/><path d="M110 136L110 152" fill="none" stroke="var(--ink)" stroke-width="2"/><path d="M99 152L121 152" fill="none" stroke="var(--ink)" stroke-width="2"/><path d="M104 157L116 157" fill="none" stroke="var(--ink)" stroke-width="2"/><path d="M190 86L190 104" fill="none" stroke="var(--ink)" stroke-width="2"/><circle cx="190" cy="104" r="3.5" fill="var(--ink)"/><path d="M190 104L210 128" fill="none" stroke="var(--ink)" stroke-width="3"/><circle cx="190" cy="136" r="3.5" fill="var(--ink)"/><path d="M190 136L190 152" fill="none" stroke="var(--ink)" stroke-width="2"/><path d="M179 152L201 152" fill="none" stroke="var(--ink)" stroke-width="2"/><path d="M184 157L196 157" fill="none" stroke="var(--ink)" stroke-width="2"/><path d="M270 86L270 104" fill="none" stroke="var(--ink)" stroke-width="2"/><circle cx="270" cy="104" r="3.5" fill="var(--ink)"/><path d="M270 104L290 128" fill="none" stroke="var(--ink)" stroke-width="3"/><circle cx="270" cy="136" r="3.5" fill="var(--ink)"/><path d="M270 136L270 152" fill="none" stroke="var(--ink)" stroke-width="2"/><path d="M259 152L281 152" fill="none" stroke="var(--ink)" stroke-width="2"/><path d="M264 157L276 157" fill="none" stroke="var(--ink)" stroke-width="2"/><text x="180" y="190" text-anchor="middle" fill="var(--ink)" font-size="15" font-weight="600">«kimse çekmiyor: direnç kaldırır, 1¦nobody pulls: the resistor lifts it, 1»</text><path d="M420 24L420 32" fill="none" stroke="var(--bad)" stroke-width="2"/><text x="434" y="30" fill="var(--bad)" font-size="13">5 V</text><path d="M420 32L427 34.4L413 39.1L427 43.9L413 48.6L427 53.4L413 58.1L427 62.9L413 67.6L420 70" fill="none" stroke="var(--ink)" stroke-width="2"/><path d="M420 70L420 86" fill="none" stroke="var(--ink)" stroke-width="2"/><path d="M420 86L700 86" fill="none" stroke="var(--accent)" stroke-width="4"/><path d="M490 86L490 104" fill="none" stroke="var(--ink)" stroke-width="2"/><circle cx="490" cy="104" r="3.5" fill="var(--ink)"/><path d="M490 104L510 128" fill="none" stroke="var(--ink)" stroke-width="3"/><circle cx="490" cy="136" r="3.5" fill="var(--ink)"/><path d="M490 136L490 152" fill="none" stroke="var(--ink)" stroke-width="2"/><path d="M479 152L501 152" fill="none" stroke="var(--ink)" stroke-width="2"/><path d="M484 157L496 157" fill="none" stroke="var(--ink)" stroke-width="2"/><path d="M570 86L570 104" fill="none" stroke="var(--ink)" stroke-width="2"/><circle cx="570" cy="104" r="3.5" fill="var(--ink)"/><path d="M570 104L570 134" fill="none" stroke="var(--accent)" stroke-width="3"/><circle cx="570" cy="136" r="3.5" fill="var(--ink)"/><path d="M570 136L570 152" fill="none" stroke="var(--ink)" stroke-width="2"/><path d="M559 152L581 152" fill="none" stroke="var(--ink)" stroke-width="2"/><path d="M564 157L576 157" fill="none" stroke="var(--ink)" stroke-width="2"/><path d="M650 86L650 104" fill="none" stroke="var(--ink)" stroke-width="2"/><circle cx="650" cy="104" r="3.5" fill="var(--ink)"/><path d="M650 104L670 128" fill="none" stroke="var(--ink)" stroke-width="3"/><circle cx="650" cy="136" r="3.5" fill="var(--ink)"/><path d="M650 136L650 152" fill="none" stroke="var(--ink)" stroke-width="2"/><path d="M639 152L661 152" fill="none" stroke="var(--ink)" stroke-width="2"/><path d="M644 157L656 157" fill="none" stroke="var(--ink)" stroke-width="2"/><text x="560" y="190" text-anchor="middle" fill="var(--accent)" font-size="15" font-weight="600">«biri çekiyor: tel 0¦one pulls: the wire is 0»</text></svg>
+:::
+
+«Bir kişinin çekmesi yeter: tel 0 olur. Cevap da böyle verilir. Kart teli bırakır; adresi duyan parça teli aşağı çeker. Buna **ACK** denir. Tel yukarıda kalırsa o numarada kimse yoktur.¦One pull is enough and the wire is 0. This is also how a part answers. The board lets go of the wire, and the part that heard its address pulls it down. That is called **ACK**. If the wire stays high, nobody has that number.»
+
+:::svg
+<svg viewBox="0 0 720 222"><path d="M20 112H96V152H116V112H140V152H176V112H200V152H236V112H260V152H296V112H320V152H356V112H380V152H416V112H440V152H476V112H500V152H536V112H560V152H596V112H620V152H656V112H708" fill="none" stroke="var(--accent)" stroke-width="2.5"/><path d="M20 44H62V84H102V44H162V84H222H282V44H342V84H402H462H522H582H642" fill="none" stroke="var(--live)" stroke-width="3"/><path d="M582 84H642" fill="none" stroke="var(--good)" stroke-width="5"/><path d="M642 84H682V44H708" fill="none" stroke="var(--live)" stroke-width="3"/><text x="128" y="176" text-anchor="middle" fill="var(--ink)" font-size="16" font-weight="600">1</text><text x="188" y="176" text-anchor="middle" fill="var(--ink)" font-size="16" font-weight="600">0</text><text x="248" y="176" text-anchor="middle" fill="var(--ink)" font-size="16" font-weight="600">0</text><text x="308" y="176" text-anchor="middle" fill="var(--ink)" font-size="16" font-weight="600">1</text><text x="368" y="176" text-anchor="middle" fill="var(--ink)" font-size="16" font-weight="600">0</text><text x="428" y="176" text-anchor="middle" fill="var(--ink)" font-size="16" font-weight="600">0</text><text x="488" y="176" text-anchor="middle" fill="var(--ink)" font-size="16" font-weight="600">0</text><text x="548" y="176" text-anchor="middle" fill="var(--ink)" font-size="16" font-weight="600">0</text><text x="608" y="176" text-anchor="middle" fill="var(--good)" font-size="16" font-weight="600">0</text><text x="12" y="34" fill="var(--dim)" font-size="13">SDA</text><text x="12" y="104" fill="var(--dim)" font-size="13">SCL</text><text x="66" y="22" text-anchor="middle" fill="var(--accent)" font-size="13" font-weight="600">«BAŞLA¦START»</text><text x="682" y="22" text-anchor="middle" fill="var(--accent)" font-size="13" font-weight="600">«BİTİR¦STOP»</text><path d="M110 188L508 188" fill="none" stroke="var(--dim)" stroke-width="1.5"/><text x="306" y="208" text-anchor="middle" fill="var(--dim)" font-size="14">«adres: 1001000 = 0x48¦address: 1001000 = 0x48»</text><text x="548" y="208" text-anchor="middle" fill="var(--dim)" font-size="14">«yaz¦write»</text><text x="608" y="208" text-anchor="middle" fill="var(--good)" font-size="14">«cevap¦answer»</text></svg>
+:::
+
+## «Yoklama yap¦Call the roll»
+«Aşağıda gerçek bir tel (D8) var, ucunda da programın içinde yaşayan sanal bir sıcaklık ölçer. Kart sekiz adresi tek tek çağırıyor. Hangisi cevap veriyor?¦Below there is a real wire (D8) with a make-believe thermometer on it that lives inside the program. The board calls eight addresses. Which one answers?»
+
+:::run
+const int WIRE_PIN = 8;               // SDA
+const byte SENSOR = 0x48;             // «sanal parçanın adresi¦address of the make-believe part»
+bool boardPulls, sensorPulls;
+byte heard;                           // «parçanın duyduğu bitler¦bits the part has heard»
+
+void line() {                         // «biri çekerse 0, kimse çekmezse direnç 1 yapar¦one pull makes 0, else the resistor makes 1»
+  if (boardPulls || sensorPulls) { digitalWrite(WIRE_PIN, LOW); pinMode(WIRE_PIN, OUTPUT); }
+  else pinMode(WIRE_PIN, INPUT_PULLUP);
+}
+
+bool call(byte address) {
+  for (int i = 7; i >= 0; i--) {      // «7 adres biti + 0 (yaz)¦7 address bits + 0 (write)»
+    boardPulls = !bitRead(address << 1, i);
+    line();
+    heard = heard << 1 | digitalRead(WIRE_PIN);
+  }
+  boardPulls = false;                 // «bırak ve dinle¦let go and listen»
+  sensorPulls = heard >> 1 == SENSOR;
+  line();
+  bool answer = digitalRead(WIRE_PIN) == LOW;
+  sensorPulls = false;
+  line();
+  return answer;
+}
+
+void setup() {
+  Serial.begin(9600);
+  for (byte a = 0x44; a <= 0x4B; a++) {
+    Serial.print("0x");
+    Serial.print(a, HEX);
+    Serial.println(call(a) ? "  «BURADAYIM¦HERE»" : "  -");
+  }
+}
+
+void loop() {}
+:::
+
+:::task
+«Sanal parçanın adresini `0x45` yap ve yeniden çalıştır. Sonra ikinci bir parça ekle: `sensorPulls` satırında `0x4A` da cevap versin.¦Change the address of the part to `0x45` and run again. Then add a second part: let `0x4A` answer as well in the `sensorPulls` line.»
+:::
+
+## «Gerçek kartta¦On a real board»
+«Uno'da SDA = A4, SCL = A5'tir. Bütün işi `Wire` adlı kitaplık yapar. Bu program hattaki bütün parçaları bulur; yeni bir parça bağlayınca ilk çalıştıracağın program budur. Simülatörde hat boştur, sonuç 0 çıkar.¦On the Uno SDA = A4 and SCL = A5. A library called `Wire` does all the work. This program finds every part on the bus; it is the first one to run when you connect a new part. In the simulator the bus is empty, so the result is 0.»
+
+:::run
+#include <Wire.h>
+
+void setup() {
+  Serial.begin(9600);
+  Wire.begin();
+  int found = 0;
+  for (byte a = 0x08; a <= 0x77; a++) {
+    Wire.beginTransmission(a);
+    if (Wire.endTransmission() == 0) {   // «0 = cevap geldi¦0 = somebody answered»
+      Serial.print("0x");
+      Serial.println(a, HEX);
+      found++;
+    }
+  }
+  Serial.print("«bulunan parca¦parts found»: ");
+  Serial.println(found);
+}
+
+void loop() {}
+:::
+
+## «Sık yapılan hatalar¦Common mistakes»
+| «Ne görürsün?¦What do you see?» | «Neden¦Cause» | «Çare¦Cure» |
+|---|---|---|
+| «Tarama hiç parça bulmuyor¦The scan finds nothing» | «SDA ile SCL yer değiştirmiş, GND bağlı değil ya da yukarı çeken direnç yok¦SDA and SCL are swapped, GND is missing, or there is no pull-up» | «Üç şeye de bak; modülün üstünde direnç var mı?¦Check all three; are there resistors on the module?» |
+| «Belgedeki adres 0x90, tarama 0x48 buluyor¦The manual says 0x90, the scan finds 0x48» | «Belge, sondaki oku/yaz bitini de sayıya katmış¦The manual counts the read/write bit at the end as part of the number» | «İkiye böl: 0x90 / 2 = 0x48¦Halve it: 0x90 / 2 = 0x48» |
+| «Tek başına çalışan parça, ikincisi takılınca susuyor¦A part that works alone falls silent when a second one is added» | «İkisinin adresi aynı¦Both have the same address» | «Adres bacağını değiştir ya da ayrı hat kullan¦Change the address pin or use a separate bus» |
+| «Program arada bir tümden donuyor¦The whole program freezes now and then» | «Bir parça hattı tutuyor ve `Wire` sonsuza dek bekliyor¦A part holds the bus and `Wire` waits for ever» | «`Wire.setWireTimeout` (aşağıda)¦`Wire.setWireTimeout` (below)» |
+
+:::quiz «Hattaki iki parçanın adresi aynıysa ne olur?¦What happens if two parts on the bus have the same address?»
+- [ ] «Kart önce birini, sonra ötekini dinler.¦The board listens to one, then to the other.» => «Kartın onları ayırma yolu yoktur; tek söylediği numaradır.¦The board cannot tell them apart; the number is all it says.»
+- [x] «İkisi birden cevap verir, veriler karışır.¦Both answer at once and the data gets mixed.» => «Evet. Birinin 0'ı ötekinin 1'ini ezer. Parçada adres seçme ucu varsa onu değiştir ya da ayrı hat kullan.¦Yes. The 0 of one overrides the 1 of the other. Change the address with the address pin of the part, or use a separate bus.»
+- [ ] «Kısa devre olur, parçalar yanar.¦There is a short circuit and the parts burn.» => «Hiçbiri teli yukarı itmediği için kısa devre olamaz.¦Neither drives the wire high, so a short circuit is not possible.»
+:::
+
+:::quiz «Yukarı kaldıran dirençleri hiç takmazsan ne görürsün?¦What do you see if you leave out the pull-up resistors?»
+- [x] «Tel yükselemez; hiçbir şey okunmaz ya da okuma güvenilmez olur.¦The wire cannot rise; nothing works, or it works unreliably.» => «Evet. Parçalar yalnız çekebilir. Tel yukarı çıkmak için dirence muhtaçtır.¦Yes. The parts can only pull. The wire needs the resistor to go up.»
+- [ ] «Hat daha hızlı çalışır.¦The bus gets faster.» => «Tersine: teli kaldıran şey dirençtir, o olmadan yükselme çok yavaş ya da hiç yoktur.¦The opposite: the resistor lifts the wire; without it the rise is very slow or missing.»
+- [ ] «Hiçbir şey değişmez, dirençler süs içindir.¦Nothing changes, the resistors are for show.» => «Hattaki her 1, dirençten gelir.¦Every 1 on the bus comes from the resistor.»
+:::
+
+:::quiz «Kart hatta “72 numara” (0x48) diye seslendi ve SDA yüksek kaldı. Bu ne demektir?¦The board calls “number 72” (0x48) on the bus, and SDA stays high. What does that mean?»
+- [x] «72 numaralı parça yok ya da cevap veremiyor.¦There is no part with number 72, or it cannot answer.» => «Doğru. Cevap, hattı aşağı **çekmektir**; kimse çekmezse direnç onu yukarıda tutar.¦Right. An answer means **pulling** the wire down; if nobody does, the resistor keeps it up.»
+- [ ] «72 numara “evet” dedi.¦Number 72 said “yes”.» => «“Evet” 0'dır. Yüksek düzeyi parça değil, direnç yapar.¦“Yes” is a 0. The high level is made by the resistor, not by a part.»
+- [ ] «Hat kısa devre olmuş.¦The wire has a short circuit.» => «GND'ye kısa devre olsaydı hat yüksek kalamazdı, hep 0 görünürdü.¦With a short to GND the wire could not stay high; it would always read 0.»
+:::
+
+## «Kısaca¦In short»
+- «İki tel yeter: SCL ritmi, SDA bilgiyi taşır.¦Two wires are enough: SCL carries the beat, SDA the information.»
+- «Her parçanın bir numarası vardır; yalnız çağrılan cevap verir.¦Every part has a number; only the one that is called answers.»
+- «Parçalar hattı yalnız aşağı çeker, yukarı kaldıran dirençtir.¦Parts only pull the wire down; the resistor lifts it.»
+- «Yeni bir parça bağlayınca önce adres taraması çalıştır.¦When you connect a new part, run the address scan first.»
+
+«Python mu yazıyorsun? Aynı konu MicroPython ile: [Kabloyla konuşan parçalar: I2C, SPI, UART ve sürücü](lesson:14-07-wires).¦Do you write Python? The same subject in MicroPython: [Parts that talk on wires: I2C, SPI, UART and a driver](lesson:14-07-wires).»
+
+:::deep «Direnç kaç ohm olmalı?¦How many ohms should the resistor have?»
+«İki sınır vardır. Direnç **çok küçükse** parça teli yeterince aşağı çekemez: standart, 3 mA akıtırken 0,4 V'u geçmemeyi ister. Direnç **çok büyükse** tel yavaş yükselir: telin ve uçların toplam sığası C_b, direnç üzerinden dolar.¦There are two limits. If the resistor is **too small**, a part cannot pull the wire low enough: the standard asks for at most 0.4 V while sinking 3 mA. If it is **too large**, the wire rises slowly, because the total capacitance C_b of wire and pins charges through it.»
+
+:::svg
+<svg viewBox="0 0 720 234"><rect x="70" y="88" width="600" height="64" rx="0" fill="var(--on)"/><path d="M70 30L70 200" fill="none" stroke="var(--dim)" stroke-width="1.5"/><path d="M70 200L680 200" fill="none" stroke="var(--dim)" stroke-width="1.5"/><path d="M70 88L670 88" fill="none" stroke="var(--good)" stroke-width="1.2" stroke-dasharray="5 4"/><path d="M70 152L670 152" fill="none" stroke="var(--bad)" stroke-width="1.2" stroke-dasharray="5 4"/><text x="62" y="93" text-anchor="end" fill="var(--good)" font-size="13">«3,5 V¦3.5 V»</text><text x="62" y="157" text-anchor="end" fill="var(--bad)" font-size="13">«1,5 V¦1.5 V»</text><path d="M70 200L76 187.2L82 175.4L88 164.6L94 154.6L100 145.5L106 137L112 129.3L118 122.1L124 115.6L130 109.5L136 104L142 98.9L148 94.2L154 89.8L160 85.8L166 82.2L172 78.8L178 75.7L184 72.8L190 70.2L196 67.8L202 65.6L208 63.5L214 61.7L220 59.9L226 58.3L232 56.9L238 55.5L244 54.3L250 53.1L256 52.1L262 51.1L268 50.2L274 49.4L280 48.7L286 48L292 47.3L298 46.7L304 46.2L310 45.7L316 45.3L322 44.8L328 44.4L334 44.1L340 43.8L346 43.5L352 43.2L358 42.9L364 42.7L370 42.5L376 42.3L382 42.1L388 41.9L394 41.8L400 41.6L406 41.5L412 41.4L418 41.3L424 41.2L430 41.1L436 41L442 40.9L448 40.8L454 40.8L460 40.7L466 40.7L472 40.6L478 40.6L484 40.5L490 40.5L496 40.4L502 40.4L508 40.4L514 40.3L520 40.3L526 40.3L532 40.3L538 40.2L544 40.2L550 40.2L556 40.2L562 40.2L568 40.2L574 40.1L580 40.1L586 40.1L592 40.1L598 40.1L604 40.1L610 40.1L616 40.1L622 40.1L628 40.1L634 40.1L640 40.1L646 40.1L652 40L658 40L664 40L670 40" fill="none" stroke="var(--live)" stroke-width="3"/><path d="M70 200L76 195.8L82 191.7L88 187.6L94 183.7L100 179.9L106 176.2L112 172.6L118 169.1L124 165.7L130 162.4L136 159.2L142 156L148 153L154 150L160 147.1L166 144.2L172 141.5L178 138.8L184 136.2L190 133.6L196 131.2L202 128.8L208 126.4L214 124.1L220 121.9L226 119.7L232 117.6L238 115.6L244 113.6L250 111.6L256 109.7L262 107.9L268 106.1L274 104.4L280 102.7L286 101L292 99.4L298 97.8L304 96.3L310 94.8L316 93.4L322 91.9L328 90.6L334 89.2L340 87.9L346 86.7L352 85.4L358 84.2L364 83.1L370 81.9L376 80.8L382 79.7L388 78.7L394 77.7L400 76.7L406 75.7L412 74.8L418 73.8L424 72.9L430 72.1L436 71.2L442 70.4L448 69.6L454 68.8L460 68.1L466 67.3L472 66.6L478 65.9L484 65.2L490 64.5L496 63.9L502 63.3L508 62.6L514 62L520 61.5L526 60.9L532 60.3L538 59.8L544 59.3L550 58.8L556 58.3L562 57.8L568 57.3L574 56.9L580 56.4L586 56L592 55.6L598 55.2L604 54.8L610 54.4L616 54L622 53.6L628 53.3L634 52.9L640 52.6L646 52.2L652 51.9L658 51.6L664 51.3L670 51" fill="none" stroke="var(--accent)" stroke-width="3"/><path d="M70 200L76 199.3L82 198.6L88 198L94 197.3L100 196.6L106 195.9L112 195.3L118 194.6L124 193.9L130 193.3L136 192.6L142 192L148 191.3L154 190.7L160 190L166 189.4L172 188.8L178 188.1L184 187.5L190 186.9L196 186.2L202 185.6L208 185L214 184.4L220 183.7L226 183.1L232 182.5L238 181.9L244 181.3L250 180.7L256 180.1L262 179.5L268 178.9L274 178.3L280 177.7L286 177.1L292 176.5L298 176L304 175.4L310 174.8L316 174.2L322 173.6L328 173.1L334 172.5L340 171.9L346 171.4L352 170.8L358 170.3L364 169.7L370 169.1L376 168.6L382 168L388 167.5L394 166.9L400 166.4L406 165.9L412 165.3L418 164.8L424 164.3L430 163.7L436 163.2L442 162.7L448 162.1L454 161.6L460 161.1L466 160.6L472 160.1L478 159.6L484 159L490 158.5L496 158L502 157.5L508 157L514 156.5L520 156L526 155.5L532 155L538 154.5L544 154L550 153.6L556 153.1L562 152.6L568 152.1L574 151.6L580 151.2L586 150.7L592 150.2L598 149.7L604 149.3L610 148.8L616 148.3L622 147.9L628 147.4L634 146.9L640 146.5L646 146L652 145.6L658 145.1L664 144.7L670 144.2" fill="none" stroke="var(--dim)" stroke-width="3"/><text x="150" y="34" fill="var(--live)" font-size="14" font-weight="600">«1,8 kΩ¦1.8 kΩ»</text><text x="400" y="113" fill="var(--accent)" font-size="14" font-weight="600">«5,6 kΩ¦5.6 kΩ»</text><text x="585" y="184" text-anchor="middle" fill="var(--ink)" font-size="14">«iç direnç, 35 kΩ¦internal, 35 kΩ»</text><path d="M70 200L70 206" fill="none" stroke="var(--dim)" stroke-width="1.5"/><text x="70" y="222" text-anchor="middle" fill="var(--dim)" font-size="13">0 µs</text><path d="M270 200L270 206" fill="none" stroke="var(--dim)" stroke-width="1.5"/><text x="270" y="222" text-anchor="middle" fill="var(--dim)" font-size="13">1 µs</text><path d="M470 200L470 206" fill="none" stroke="var(--dim)" stroke-width="1.5"/><text x="470" y="222" text-anchor="middle" fill="var(--dim)" font-size="13">2 µs</text><path d="M670 200L670 206" fill="none" stroke="var(--dim)" stroke-width="1.5"/><text x="670" y="222" text-anchor="middle" fill="var(--dim)" font-size="13">3 µs</text></svg>
+:::
+
+«Çizimde C_b = 200 pF'tır. Yükselme süresi t_r, 0,3·V'den 0,7·V'ye geçiş süresidir. Dolma eğrisi V(t) = V·(1 − e^(−t/RC)) olduğundan:¦In the drawing C_b = 200 pF. The rise time t_r runs from 0.3·V to 0.7·V. The charging curve is V(t) = V·(1 − e^(−t/RC)), so:»
+
+:::math
+t_r = RC·ln(«0,7¦0.7» / «0,3¦0.3») = «0,8473¦0.8473»·R·C_b
+R_min = (V − «0,4¦0.4» V) / 3 mA = «4,6¦4.6» / «0,003¦0.003» = «1,53¦1.53» kΩ      (V = 5 V)
+R_max = t_r / («0,8473¦0.8473»·C_b)
+100 kHz, 200 pF:  1000 ns / («0,8473¦0.8473»·200 pF) = «5,9¦5.9» kΩ
+400 kHz, 200 pF:   300 ns / («0,8473¦0.8473»·200 pF) = «1,77¦1.77» kΩ
+:::
+
+| «Kip¦Mode» | «En yüksek hız¦Highest speed» | «t_r en çok¦t_r at most» | «C_b en çok¦C_b at most» |
+|---|
+| Standard | 100 kbit/s | 1000 ns | 400 pF |
+| Fast | 400 kbit/s | 300 ns | 400 pF |
+| Fast-mode Plus | 1 Mbit/s | 120 ns | 550 pF |
+
+- «Her uç en çok 10 pF ekler; on parça yalnız uçlarıyla 100 pF eder, tel de buna eklenir.¦Each pin adds up to 10 pF; ten parts make 100 pF with their pins alone, and the wire comes on top.»
+- «Birçok hazır modülün üstünde kendi direnci vardır ve hepsi **paraleldir**. 4,7 kΩ'luk dört modül 1,18 kΩ eder: 5 V'ta alt sınırın altındadır.¦Many ready-made modules carry resistors of their own, and they are all **in parallel**. Four modules with 4.7 kΩ make 1.18 kΩ, which is below the lower limit at 5 V.»
+- «Uno'nun iç dirençleri 20–50 kΩ'dur ve `Wire.begin()` onları açar. 100 pF'lık kısa bir hatta bile 35 kΩ ile t_r = 3 µs olur, sınırın üç katı. “Dirençsiz de çalıştı” bu yüzden şanstır.¦The internal resistors of the Uno are 20–50 kΩ, and `Wire.begin()` switches them on. Even on a short bus of 100 pF, 35 kΩ gives t_r = 3 µs, three times the limit. “It worked without resistors” is luck.»
+- «Uno 5 V'ta 1'i ancak 0,7·5 = 3,5 V'tan sonra kesin tanır. 3,3 V'a çekilen bir hat bu sınırın altındadır; kâğıt üstünde [seviye çevirici](lesson:03-05-voltage-divider) gerekir.¦At 5 V the Uno is only sure of a 1 above 0.7·5 = 3.5 V. A bus pulled up to 3.3 V stays below; on paper it needs a [level shifter](lesson:03-05-voltage-divider).»
+:::end
+
+:::deep «Saat germe, donan hat ve hata kodları¦Clock stretching, a stuck bus and error codes»
+«SCL'yi yönetici (controller) üretir ama o tel de yalnız çekilebilir. Hedef (target) yetişemezse SCL'yi aşağıda **tutar**; yönetici tel yükselene kadar bekler. Buna saat germe denir. (Eski belgelerde bu ikiliye master ve slave denir; NXP 2021'de adları değiştirdi.)¦The controller makes SCL, but that wire can only be pulled as well. A target that needs more time **holds** SCL low, and the controller waits until the wire rises. This is clock stretching. (Older documents call the two master and slave; NXP changed the names in 2021.)»
+
+«Tehlikesi de buradadır: hedef takılırsa hat sonsuza kadar bekler. Aktarım ortasında resetlenen bir yönetici de hedefi yarım bırakabilir; hedef bir 0 bitini gösterirken kalır ve SDA'yı bırakmaz. Standardın çözümü: SDA takılıysa **dokuz saat darbesi** gönder; hedef bunlardan birinde teli bırakmalıdır (uygulamada ardından bir de BİTİR gönderilir). Bırakmazsa ya da SCL takılıysa çare, parçayı resetlemek ya da elektriğini kesmektir.¦There is a danger in it: if the target hangs, the bus waits for ever. A controller that is reset in the middle of a transfer can also leave the target half way; it keeps showing a 0 bit and does not release SDA. The cure in the standard: if SDA is stuck, send **nine clock pulses**; the target should let go during one of them (in practice a STOP follows). If it does not, or if SCL is stuck, only a reset or a power cycle of the part helps.»
+
+```
+Wire.begin();
+Wire.setWireTimeout(25000, true);    // 25 ms; true: reset the I2C unit
+byte e = Wire.endTransmission();
+if (e == 5) Wire.clearWireTimeoutFlag();
+```
+
+«Bu süre AVR çekirdeğinde **kapalı** gelir; açmazsan takılan bir algılayıcı bütün programı dondurur. (Parça bir taslak içinde Uno için derlendi.)¦In the AVR core this timeout is **off** by default; unless you switch it on, one hanging sensor freezes the whole program. (The fragment was compiled for the Uno inside a sketch.)»
+
+| `endTransmission()` | «Anlamı¦Meaning» |
+|---|
+| 0 | «Tamam¦Fine» |
+| 1 | «Veri 32 baytlık tampona sığmadı. AVR'de bunu görmezsin: `Wire.write` fazlasını daha önce atar ve 0 döndürür¦The data did not fit into the buffer of 32 bytes. On the AVR you do not see it: `Wire.write` has already dropped the surplus and returned 0» |
+| 2 | «Adrese cevap yok: yanlış adres, kopuk tel, elektriksiz parça¦No answer to the address: wrong address, broken wire, part without power» |
+| 3 | «Veri reddedildi¦The data was refused» |
+| 4 | «Başka hata, örneğin başka bir yönetici hattı kaptı¦Another error, for example another controller won the bus» |
+| 5 | «Zaman aşımı¦Timeout» |
+
+«**Yazmaç okumak** iki adımdır: önce adres + yazmaç numarası yazılır, sonra BİTİR demeden yeniden BAŞLA (repeated START) denip okunur. Arada BİTİR olsaydı başka bir yönetici araya girebilirdi. İki baytlık bir okuma 5 bayt sürer ve her bayt 9 vuruştur:¦**Reading a register** takes two steps: address + register number are written, then a repeated START follows without a STOP, and the data is read. With a STOP in between, another controller could step in. Reading two bytes needs 5 bytes on the bus, and each byte takes 9 beats:»
+
+:::math
+t ≈ 5 · 9 / 100 000 = «0,45¦0.45» ms          400 kHz:  «0,11¦0.11» ms
+:::
+
+«**İki yönetici aynı anda başlarsa** bit bit yarışırlar. 1 gönderip teli 0 gören yönetici kaybettiğini anlar ve bırakır; kazananın mesajı bozulmaz. 0'ın 1'i ezmesi burada bir kurala dönüşür: küçük adres kazanır.¦**If two controllers start together** they compete bit by bit. The one that sends 1 but sees 0 on the wire knows it has lost and lets go; the message of the winner is not harmed. The fact that 0 overrides 1 becomes a rule here: the smaller address wins.»
+
+«`0x00–0x07` ve `0x78–0x7F` adresleri ayrılmıştır; tarama bu yüzden 0x08'den 0x77'ye gider ve hatta 112 adres kalır.¦The addresses `0x00–0x07` and `0x78–0x7F` are reserved. That is why the scan runs from 0x08 to 0x77, which leaves 112 addresses.»
+:::end
+
+:::deep «Baştan sona örnek: algılayıcıdan 25,25 °C okumak¦Worked example: reading 25.25 °C from a sensor»
+«0x48 adresinde bir sıcaklık algılayıcısı var (sayılar TMP102'nin belgesinden). Sıcaklık 0 numaralı **yazmaçta** (içindeki numaralı kutuda) durur, iki bayttır ve yüksek bayt önce gelir. Hatta giden her şey budur:¦At address 0x48 sits a temperature sensor (the numbers are from the data sheet of the TMP102). The temperature is in **register** 0 (a numbered box inside it), two bytes long, high byte first. This is everything that passes on the bus:»
+
+:::svg
+<svg viewBox="0 0 760 214"><rect x="14" y="64" width="26" height="40" rx="4" fill="var(--side)" stroke="var(--accent)" stroke-width="1.5"/><text x="27" y="89" text-anchor="middle" fill="var(--ink)" font-size="13" font-family="monospace">S</text><rect x="44" y="64" width="94" height="40" rx="4" fill="var(--side)" stroke="var(--accent)" stroke-width="1.5"/><text x="91" y="89" text-anchor="middle" fill="var(--ink)" font-size="13" font-family="monospace">0x48+0</text><text x="91" y="126" text-anchor="middle" fill="var(--dim)" font-size="12">«adres, yaz¦address, write»</text><rect x="142" y="64" width="24" height="40" rx="4" fill="var(--side)" stroke="var(--good)" stroke-width="1.5"/><text x="154" y="89" text-anchor="middle" fill="var(--ink)" font-size="13" font-family="monospace">A</text><rect x="170" y="64" width="56" height="40" rx="4" fill="var(--side)" stroke="var(--accent)" stroke-width="1.5"/><text x="198" y="89" text-anchor="middle" fill="var(--ink)" font-size="13" font-family="monospace">0x00</text><text x="198" y="126" text-anchor="middle" fill="var(--dim)" font-size="12">«yazmaç¦register»</text><rect x="230" y="64" width="24" height="40" rx="4" fill="var(--side)" stroke="var(--good)" stroke-width="1.5"/><text x="242" y="89" text-anchor="middle" fill="var(--ink)" font-size="13" font-family="monospace">A</text><rect x="258" y="64" width="30" height="40" rx="4" fill="var(--side)" stroke="var(--accent)" stroke-width="1.5"/><text x="273" y="89" text-anchor="middle" fill="var(--ink)" font-size="13" font-family="monospace">Sr</text><rect x="292" y="64" width="94" height="40" rx="4" fill="var(--side)" stroke="var(--accent)" stroke-width="1.5"/><text x="339" y="89" text-anchor="middle" fill="var(--ink)" font-size="13" font-family="monospace">0x48+1</text><text x="339" y="126" text-anchor="middle" fill="var(--dim)" font-size="12">«adres, oku¦address, read»</text><rect x="390" y="64" width="24" height="40" rx="4" fill="var(--side)" stroke="var(--good)" stroke-width="1.5"/><text x="402" y="89" text-anchor="middle" fill="var(--ink)" font-size="13" font-family="monospace">A</text><rect x="418" y="64" width="56" height="40" rx="4" fill="var(--side)" stroke="var(--good)" stroke-width="1.5"/><text x="446" y="89" text-anchor="middle" fill="var(--ink)" font-size="13" font-family="monospace">0x19</text><text x="446" y="126" text-anchor="middle" fill="var(--dim)" font-size="12">«yüksek¦high»</text><rect x="478" y="64" width="24" height="40" rx="4" fill="var(--side)" stroke="var(--accent)" stroke-width="1.5"/><text x="490" y="89" text-anchor="middle" fill="var(--ink)" font-size="13" font-family="monospace">A</text><rect x="506" y="64" width="56" height="40" rx="4" fill="var(--side)" stroke="var(--good)" stroke-width="1.5"/><text x="534" y="89" text-anchor="middle" fill="var(--ink)" font-size="13" font-family="monospace">0x40</text><text x="534" y="126" text-anchor="middle" fill="var(--dim)" font-size="12">«alçak¦low»</text><rect x="566" y="64" width="24" height="40" rx="4" fill="var(--side)" stroke="var(--accent)" stroke-width="1.5"/><text x="578" y="89" text-anchor="middle" fill="var(--ink)" font-size="13" font-family="monospace">N</text><rect x="594" y="64" width="26" height="40" rx="4" fill="var(--side)" stroke="var(--accent)" stroke-width="1.5"/><text x="607" y="89" text-anchor="middle" fill="var(--ink)" font-size="13" font-family="monospace">P</text><rect x="20" y="22" width="14" height="14" rx="6" fill="var(--side)" stroke="var(--accent)" stroke-width="1.5"/><text x="42" y="34" fill="var(--ink)" font-size="13">«kart sürüyor¦driven by the board»</text><rect x="220" y="22" width="14" height="14" rx="6" fill="var(--side)" stroke="var(--good)" stroke-width="1.5"/><text x="242" y="34" fill="var(--ink)" font-size="13">«algılayıcı sürüyor¦driven by the sensor»</text><text x="14" y="160" fill="var(--dim)" font-size="13">«S başlat · Sr yeniden başlat · P bitir · A “aldım” (0) · N “yeter” (1)¦S start · Sr start again · P stop · A “got it” (0) · N “enough” (1)»</text><text x="14" y="190" fill="var(--ink)" font-size="14" font-weight="600">0x1940 >> 4 = 0x194 = 404   →   404 · «0,0625¦0.0625» = «25,25¦25.25» °C</text></svg>
+:::
+
+```
+bool readTemperature(byte address, float &celsius) {
+  Wire.beginTransmission(address);
+  Wire.write(0x00);                                    // «yazmaç numarası¦register number»
+  if (Wire.endTransmission(false) != 0) return false;  // «false: STOP yok, hattı bırakma¦false: no STOP, keep the bus»
+  if (Wire.requestFrom(address, (byte)2) != 2) return false;
+  int16_t raw = Wire.read() << 8;                      // «yüksek bayt önce¦high byte first»
+  raw |= Wire.read();
+  celsius = (raw >> 4) * 0.0625;                       // «alttaki 4 bit boş¦the lowest 4 bits are empty»
+  return true;
+}
+```
+
+«(Uno için derlendi.) Hesap kısmını algılayıcı olmadan da sınayabilirsin; bu yüzden ayrı yazmak iyidir:¦(Compiled for the Uno.) You can test the arithmetic without a sensor; that is why it is good to keep it separate:»
+
+:::run
+const byte ANSWERS[][2] = {{0x19, 0x40}, {0x32, 0x00}, {0xE7, 0x00}, {0xFF, 0xF0}};
+
+void setup() {
+  Serial.begin(9600);
+  for (const byte (&a)[2] : ANSWERS) {
+    int16_t raw = a[0] << 8 | a[1];          // «yüksek bayt önce¦high byte first»
+    int steps = raw >> 4;                    // «alttaki 4 bit boş¦the lowest 4 bits are empty»
+    Serial.print(steps);
+    Serial.print(" steps = ");
+    Serial.print(steps * 0.0625, 4);
+    Serial.println(" C");
+  }
+}
+
+void loop() {}
+:::
+
+- «50 °C (0x320) ve −25 °C (0xE70) belgedeki örneklerdir; program ikisini de tutturur. Kendi çözme fonksiyonunu hep belgenin örnekleriyle sına.¦50 °C (0x320) and −25 °C (0xE70) are the examples of the data sheet, and the program gets both right. Always test your decoding with the examples of the data sheet.»
+- «`raw` işaretli 16 bit olmalıdır. `unsigned` yazarsan −25 °C yerine 231 °C okursun ((65 536 − 6400) / 16 · 0,0625).¦`raw` must be a signed 16-bit number. With `unsigned` you read 231 °C instead of −25 °C ((65,536 − 6400) / 16 · 0.0625).»
+- «Bu algılayıcı en çok 3,6 V ile beslenir. 5 V'luk bir karta seviye çeviriciyle bağlanır.¦This sensor takes at most 3.6 V. On a 5 V board it needs a level shifter.»
+:::end
+
+:::deep «Kart da parça olabilir: iki Uno konuşuyor¦A board can be a part too: two Unos talk»
+«Şimdiye dek kart hep sorandı (**controller**). `Wire.begin`'e bir adres verirsen kart **sorulan** olur (**target**). SDA'yı SDA'ya, SCL'yi SCL'ye, GND'yi GND'ye bağla; yukarı çeken iki direnci unutma.¦So far the board was always the one that asks (the **controller**). Give `Wire.begin` an address and the board becomes one that **is asked** (a **target**). Connect SDA to SDA, SCL to SCL and GND to GND, and do not forget the two pull-ups.»
+
+```
+volatile byte wanted = 0;                  // «son emir¦the last command»
+
+void onReceive(int count) {                // «kesme içinde çalışır¦runs inside an interrupt»
+  while (count-- > 0) wanted = Wire.read();
+}
+
+void onRequest() {                         // «soran, veri istiyor¦the controller wants data»
+  int value = analogRead(A0);
+  Wire.write(highByte(value));
+  Wire.write(lowByte(value));
+}
+
+void setup() {
+  Wire.begin(0x12);                        // «adres verildi: ben parçayım¦an address: I am a part»
+  Wire.onReceive(onReceive);
+  Wire.onRequest(onRequest);
+  pinMode(13, OUTPUT);
+}
+
+void loop() { digitalWrite(13, wanted); }
+```
+
+«Soran kart: `Wire.beginTransmission(0x12)`, `Wire.write(1)`, `Wire.endTransmission()` ile emir verir, `Wire.requestFrom(0x12, 2)` ile iki bayt ister. (İki program da Uno için derlendi.)¦The controller gives a command with `Wire.beginTransmission(0x12)`, `Wire.write(1)`, `Wire.endTransmission()` and asks for two bytes with `Wire.requestFrom(0x12, 2)`. (Both programs were compiled for the Uno.)»
+
+- «İki fonksiyon da **kesme** içinde çalışır: kısa tut, `Serial.print` yazma, paylaşılanı `volatile` yap. `analogRead` 0,11 ms sürer ve bu sırada hat SCL tutularak bekletilir. Daha iyisi, `loop`'ta ölçüp burada yalnız son değeri yollamaktır.¦Both functions run inside an **interrupt**: keep them short, no `Serial.print`, make shared data `volatile`. `analogRead` takes 0.11 ms, and the bus is held up meanwhile by stretching SCL. It is better to measure in `loop` and only send the latest value here.»
+- «Bir seferde en çok 32 bayt gider (`BUFFER_LENGTH`). Fazlası sessizce atılır.¦At most 32 bytes go at once (`BUFFER_LENGTH`). The rest is dropped silently.»
+:::end
+
+:::deep «Aynı adresten sekiz tane: seçici, ikinci hat ve bacaklar¦Eight with the same address: selector, second bus, and pins»
+1. «**Adres bacağı.** Çoğu parçanın bir iki bacağı adresin son bitlerini belirler. TMP102'de tek bacağın bağlandığı yere göre dört adres vardır (0x48–0x4B).¦**Address pins.** On most parts one or two pins set the last bits of the address. The TMP102 has four addresses (0x48–0x4B), depending on where its single pin is connected.»
+2. «**Seçici (multiplexer).** TCA9548A, demir yolu makası gibi hattı sekiz kola ayırır; kendi adresi 0x70–0x77'dir. Tek bayt yazarsın: her bit bir kolu açar.¦**A selector (multiplexer).** The TCA9548A works like the points of a railway: it splits the bus into eight branches; its own address is 0x70–0x77. You write one byte: every bit opens a branch.»
+
+```
+void openBranch(byte n) {                  // «0 ile 7 arası¦0 to 7»
+  Wire.beginTransmission(0x70);
+  Wire.write(1 << n);
+  Wire.endTransmission();
+}
+```
+
+3. «**İkinci hat.** ESP32'nin ve RP2040'ın iki I2C birimi vardır: `Wire` ve `Wire1`.¦**A second bus.** The ESP32 and the RP2040 have two I2C units: `Wire` and `Wire1`.»
+
+| «Kart¦Board» | SDA | SCL | «Düzey¦Level» |
+|---|---|---|---|
+| Uno | A4 | A5 | 5 V |
+| Mega | 20 | 21 | 5 V |
+| «ESP32 (genel kart)¦ESP32 (generic board)» | 21 | 22 | «3,3¦3.3» V |
+| «RP2040 (Pico)¦RP2040 (Pico)» | GP4 | GP5 | «3,3¦3.3» V |
+| STM32F103 | PB7 | PB6 | «3,3¦3.3» V |
+
+- «**Hazır dört telli fişler** lehimsiz bağlanır ve ters takılmaz: Qwiic ile STEMMA QT aynı küçük fişi (JST SH) ve aynı tel sırasını kullanır, Grove'unki daha büyüktür. Fişin uyması gerilimin uyduğu anlamına gelmez: Qwiic 3,3 V ister, STEMMA QT modülü 3 – 5 V'a göre yapılır, Grove'da gerilimi kart belirler. Üstelik her Grove fişi I2C değildir; analog ve sayısal olanı da vardır. İkisini de belgesinden doğrula.¦**Ready-made four-wire plugs** connect without soldering and cannot be reversed: Qwiic and STEMMA QT use the same small plug (JST SH) with the same order of wires, that of Grove is larger. A plug that fits does not mean that the voltage fits: Qwiic wants 3.3 V, a STEMMA QT module is made for 3 to 5 V, and with Grove the board decides. Nor is every Grove plug I2C; there are analog and digital ones too. Check both in the documents.»
+- «Seçici yalnız adresi değil, **kapasiteyi** de böler: açık olmayan kolların telleri hatta yük olmaz.¦A selector divides not only the addresses but also the **capacitance**: the wires of closed branches do not load the bus.»
+:::end
+
+:::deep «Alıştırmalar ve yanıtları¦Exercises and answers»
+«**Orta.** 3,3 V'luk bir hat 400 kHz'te çalışacak; tellerin ve bacakların toplamı 150 pF (varsayılan). Direnç hangi iki değerin arasında olmalı?¦**Middle.** A 3.3 V bus is to run at 400 kHz; wires and pins add up to 150 pF (assumed). Between which two values must the resistor lie?»
+
+:::math
+«R_en az = (3,3 − 0,4) / 3 mA = 967 Ω¦R_min = (3.3 − 0.4) / 3 mA = 967 Ω»
+«R_en çok = 300 ns / (0,8473 · 150 pF) = 2,36 kΩ   →   2,2 kΩ seç¦R_max = 300 ns / (0.8473 · 150 pF) = 2.36 kΩ   →   choose 2.2 kΩ»
+:::
+
+«Modüllerin üstündeki dirençleri de say: 2,2 kΩ'un yanında 10 kΩ'luk iki modül varsa toplam 1,5 kΩ olur; hâlâ sınırın içindedir.¦Count the resistors on the modules too: with two modules of 10 kΩ beside 2.2 kΩ the total is 1.5 kΩ, still inside the limits.»
+
+«**Zor.** 10 algılayıcının her birinden saniyede 100 kez 6 bayt okuyacaksın. 100 kHz yeter mi? 400 kHz'te durum ne? `loop` bu sırada ne yapar?¦**Hard.** You want to read 6 bytes from each of 10 sensors 100 times per second. Is 100 kHz enough? What about 400 kHz? What does `loop` do meanwhile?»
+
+:::math
+«bir okuma: (adres + yazmaç + adres + 6 veri) · 9 + S, Sr, P = 9 · 9 + 3 = 84 bit¦one reading: (address + register + address + 6 data) · 9 + S, Sr, P = 9 · 9 + 3 = 84 bits»
+«100 kHz:  84 · 10 µs · 10 = 8,4 ms / 10 ms   →   yük %84¦100 kHz:  84 · 10 µs · 10 = 8.4 ms / 10 ms   →   load 84%»
+«400 kHz:  2,1 ms / 10 ms   →   yük %21¦400 kHz:  2.1 ms / 10 ms   →   load 21%»
+:::
+
+«*Yanıt.* 100 kHz kâğıt üzerinde yeter ama pay kalmaz: baytlar arasındaki boşluklar hesapta yoktur. Üstelik AVR'deki `requestFrom` okuma bitene kadar **bekler**; yani `loop` 10 ms'nin 8,4'ünde durur. 400 kHz seç (`Wire.setClock(400000)`) ve direnci buna göre küçült.¦*Answer.* On paper 100 kHz is enough, but there is no margin: the gaps between bytes are not in the sum. Moreover, on the AVR `requestFrom` **waits** until the reading is finished, so `loop` stands still for 8.4 of every 10 ms. Choose 400 kHz (`Wire.setClock(400000)`) and make the resistor smaller to match.»
+:::end
+
+:::sources
+- NXP Semiconductors, *UM10204: I2C-bus specification and user manual*, Rev. 7.0, 2021, «bölüm 3.1.1, 3.1.6, 3.1.8–3.1.12, 3.1.16, tablo 10 ve 11, bölüm 7.1¦sections 3.1.1, 3.1.6, 3.1.8–3.1.12, 3.1.16, tables 10 and 11, section 7.1» <https://www.nxp.com/docs/en/user-guide/UM10204.pdf>
+- Texas Instruments, *I2C Bus Pullup Resistor Calculation*, SLVA689A, «bölüm 2 ve 4¦sections 2 and 4» <https://www.ti.com/lit/an/slva689a/slva689a.pdf>
+- Microchip, *ATmega48A/PA/88A/PA/168A/PA/328/P Data Sheet*, DS40002061B, «bölüm 22, 29.7 ve iç direnç satırı (30.2)¦chapter 22, section 29.7 and the pull-up line in 30.2» <https://ww1.microchip.com/downloads/en/DeviceDoc/ATmega48A-PA-88A-PA-168A-PA-328-P-DS-DS40002061B.pdf>
+- Arduino, *ArduinoCore-avr* 1.8.8, «Wire kitaplığı: Wire.cpp, utility/twi.c, utility/twi.h¦Wire library: Wire.cpp, utility/twi.c, utility/twi.h» <https://github.com/arduino/ArduinoCore-avr/blob/master/libraries/Wire/src/utility/twi.c>
+- Texas Instruments, *TMP102 Low-Power Digital Temperature Sensor*, «bölüm 6.3.1 (sayının biçimi), 6.3.4 (adresler), 6.3.5 (yazma ve okuma)¦sections 6.3.1 (format of the number), 6.3.4 (addresses), 6.3.5 (writing and reading)» <https://www.ti.com/lit/ds/symlink/tmp102.pdf>
+- Texas Instruments, *TCA9548A Low-Voltage 8-Channel I2C Switch*, «bölüm 7.5 (adres, denetim yazmacı)¦section 7.5 (address, control register)» <https://www.ti.com/lit/ds/symlink/tca9548a.pdf>
+- Raspberry Pi, *RP2040 Datasheet*, «bölüm 4.3 (I2C)¦section 4.3 (I2C)» <https://datasheets.raspberrypi.com/rp2040/rp2040-datasheet.pdf>
+- STMicroelectronics, *STM32F103x8/xB Data Sheet*, DS5319, «tablo 5 (bacaklar)¦table 5 (pin definitions)» <https://www.st.com/resource/en/datasheet/stm32f103c8.pdf>
+- SparkFun, *Qwiic Connect System*, «fiş, ters takılmaz¦the plug, cannot be reversed» <https://www.sparkfun.com/qwiic>
+- Adafruit, *Introducing Adafruit STEMMA QT: Technical Specs*, «tel sırası, 3 – 5 V¦order of the wires, 3 to 5 V» <https://learn.adafruit.com/introducing-adafruit-stemma-qt/technical-specs>
+- Seeed Studio, *Grove System*, «fiş türleri¦kinds of plugs» <https://wiki.seeedstudio.com/Grove_System/>
+:::

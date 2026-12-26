@@ -1,0 +1,136 @@
+group: «Ses, darbe ve kaydırma¦Sound, pulses and shifting»
+---
+# tone
+«Bir pine bağlı hoparlörden ya da buzzer'dan verilen frekansta ses çıkarır.¦Plays a sound of a given frequency on a speaker or buzzer.»
+use: tone(pin, frequency)
+use: tone(pin, frequency, duration)
+param: pin = «herhangi bir sayısal pin¦any digital pin»
+param: frequency = «hertz; 440 la sesidir. Uno'da 31-65535¦hertz; 440 is the note A. 31-65535 on the Uno»
+param: duration = «milisaniye; yazmazsan `noTone` gelene kadar çalar¦milliseconds; without it the sound goes on until `noTone`»
+code:
+void setup() {
+  tone(8, 262, 200);
+  delay(250);
+  tone(8, 330, 200);
+  delay(250);
+  tone(8, 392, 400);
+}
+
+void loop() {
+}
+:end
+trap: «Pasif buzzer ya da hoparlörü pine 220 Ω dirençle bağla. Mıknatıslı bir buzzer yalnız 42 Ω kadar olabilir; dirençsiz bağlanırsa pinden sınırının (40 mA) üstünde akım ister.¦Connect a passive buzzer or speaker through 220 Ω. A magnetic buzzer may have only about 42 Ω; without the resistor it asks for more than the pin can take (40 mA).»
+trap: «`tone` sesin bitmesini beklemez, hemen döner. Notaları arka arkaya çalmak için her birinden sonra `delay` koy.¦`tone` does not wait for the end of the sound but returns at once. Put a `delay` after each note to play a melody.»
+trap: «Uno'da aynı anda yalnız bir pinden ses çıkar. Bir pin çalarken ikinci pin için yapılan çağrı yok sayılır; önce `noTone` çağır.¦The Uno plays on one pin at a time. A call for a second pin is ignored while the first one plays; call `noTone` first.»
+trap: «Uno'da ses çalarken pin 3 ve 11'in PWM'i (`analogWrite`) çalışmaz, çünkü aynı zamanlayıcıyı kullanırlar.¦While a sound plays on the Uno, the PWM (`analogWrite`) of pins 3 and 11 does not work, because it needs the same timer.»
+boards: «Mega: pin 9 ve 10'un, Leonardo: pin 5'in PWM'i durur. ESP32: süreli çağrılar sıraya girer. Pico: her pinde ayrı ses olur.¦Mega: stops the PWM of pins 9 and 10; Leonardo: of pin 5. ESP32: calls with a duration are queued. Pico: a different sound on each pin is possible.»
+see: noTone analogWrite ledcWriteTone
+# noTone
+«`tone` ile başlayan sesi keser.¦Stops a sound started with `tone`.»
+use: noTone(pin)
+param: pin = «sesin çıktığı pin¦pin that plays the sound»
+code:
+void setup() {
+}
+
+void loop() {
+  tone(8, 440);
+  delay(300);
+  noTone(8);
+  delay(700);
+}
+:end
+trap: «Başka bir pinden ses çıkaracaksan önce eski pin için `noTone` çağır; yoksa yeni `tone` duyulmaz.¦Before you play on another pin, call `noTone` for the old one; otherwise the new `tone` is not heard.»
+see: tone
+# pulseIn
+«Bir pindeki darbenin kaç mikrosaniye sürdüğünü ölçer.¦Measures how many microseconds a pulse on a pin lasts.»
+use: pulseIn(pin, level)
+use: pulseIn(pin, level, timeout)
+param: pin = «darbenin geldiği pin¦pin that receives the pulse»
+param: level = «`HIGH`: yüksek kaldığı süre, `LOW`: alçak kaldığı süre¦`HIGH`: time spent high, `LOW`: time spent low»
+param: timeout = «en çok beklenecek süre, mikrosaniye; olağan 1000000 (1 saniye)¦longest wait in microseconds; default 1000000 (1 second)»
+gives: «Mikrosaniye olarak süre (`unsigned long`); süre dolarsa 0¦The length in microseconds (`unsigned long`); 0 after the timeout»
+code:
+void setup() {
+  Serial.begin(9600);
+  pinMode(7, INPUT_PULLUP);
+}
+
+void loop() {
+  unsigned long us = pulseIn(7, LOW, 200000);
+  if (us == 0) Serial.println("no pulse");
+  else Serial.println(us);
+}
+:end
+trap: «Darbe gelmezse program 1 saniye durur. Mesafe ölçerken üçüncü değeri ver: 30000 mikrosaniye 5 metreye yeter.¦Without a pulse your program stands still for 1 second. Give the third value when you measure distance: 30000 microseconds are enough for 5 metres.»
+trap: «0, “çok kısa darbe” değil “darbe gelmedi” demektir. Hesaba katmadan önce 0 mı diye bak.¦0 does not mean a very short pulse but no pulse at all. Check for 0 before you calculate with it.»
+trap: «Sonucu `int` içine koyma: Uno'da 32767 mikrosaniyeden uzun darbe eksi sayı olur.¦Do not store the result in an `int`: on the Uno a pulse longer than 32767 microseconds becomes negative.»
+see: pulseInLong micros attachInterrupt
+# pulseInLong
+«`pulseIn` gibi darbe süresini ölçer; uzun darbelerde daha doğrudur.¦Measures a pulse like `pulseIn`, but is more exact for long pulses.»
+use: pulseInLong(pin, level)
+use: pulseInLong(pin, level, timeout)
+param: pin = «darbenin geldiği pin¦pin that receives the pulse»
+param: level = «`HIGH` ya da `LOW`¦`HIGH` or `LOW`»
+param: timeout = «en çok beklenecek süre, mikrosaniye; olağan 1000000¦longest wait in microseconds; default 1000000»
+gives: «Mikrosaniye olarak süre (`unsigned long`); süre dolarsa 0¦The length in microseconds (`unsigned long`); 0 after the timeout»
+code:
+void setup() {
+  Serial.begin(9600);
+  pinMode(7, INPUT_PULLUP);
+}
+
+void loop() {
+  Serial.println(pulseInLong(7, LOW, 500000));
+}
+:end
+trap: «Süreyi `micros()` ile ölçer. Kesmeler kapalıyken (`noInterrupts`) `micros()` ilerlemez ve sonuç yanlış olur; o durumda `pulseIn` kullan.¦It measures with `micros()`. While interrupts are off (`noInterrupts`), `micros()` does not go on and the result is wrong; use `pulseIn` in that case.»
+see: pulseIn micros
+# shiftOut
+«Bir baytı bit bit, saat darbesiyle dışarı gönderir; az pinle çok çıkış sürmek için kullanılır.¦Sends a byte out bit by bit with a clock pulse; used to drive many outputs from few pins.»
+use: shiftOut(dataPin, clockPin, order, value)
+param: dataPin = «bitlerin çıktığı pin¦pin for the bits»
+param: clockPin = «her bitten sonra darbe veren pin¦pin that pulses after each bit»
+param: order = «`MSBFIRST`: soldaki bit önce, `LSBFIRST`: sağdaki bit önce¦`MSBFIRST`: leftmost bit first, `LSBFIRST`: rightmost bit first»
+param: value = «gönderilecek bayt, 0-255¦byte to send, 0-255»
+code:
+void setup() {
+  pinMode(11, OUTPUT);
+  pinMode(12, OUTPUT);
+  pinMode(8, OUTPUT);
+}
+
+void loop() {
+  static byte n = 0;
+  digitalWrite(8, LOW);
+  shiftOut(11, 12, MSBFIRST, n++);
+  digitalWrite(8, HIGH);
+  delay(200);
+}
+:end
+trap: «Yalnız 8 bit gider. 16 bitlik sayıyı iki çağrıya böl: önce `highByte(x)`, sonra `lowByte(x)`.¦Only 8 bits go out. Split a 16-bit number into two calls: `highByte(x)` first, then `lowByte(x)`.»
+trap: «74HC595'te gönderilen bitler, saklama ucu (latch) `LOW` olup yeniden `HIGH` olana kadar çıkışlara geçmez.¦On a 74HC595, the bits do not reach the outputs until the latch pin goes `LOW` and `HIGH` again.»
+trap: «Pinleri kendin `OUTPUT` yapmalısın; komut bunu yapmaz.¦You must make the pins `OUTPUT` yourself; the command does not do it.»
+see: shiftIn SPI.transfer MSBFIRST highByte lowByte
+# shiftIn
+«Saat darbesi vererek bir baytı bit bit içeri okur.¦Reads a byte bit by bit while giving clock pulses.»
+use: shiftIn(dataPin, clockPin, order)
+param: dataPin = «bitlerin geldiği pin¦pin the bits arrive on»
+param: clockPin = «her bit için darbe veren pin¦pin that pulses for each bit»
+param: order = «`MSBFIRST` ya da `LSBFIRST`¦`MSBFIRST` or `LSBFIRST`»
+gives: «Okunan bayt, 0-255¦The byte, 0-255»
+code:
+void setup() {
+  Serial.begin(9600);
+  pinMode(9, INPUT_PULLUP);
+  pinMode(12, OUTPUT);
+}
+
+void loop() {
+  byte value = shiftIn(9, 12, MSBFIRST);
+  Serial.println(value, BIN);
+  delay(500);
+}
+:end
+trap: «Komut önce saati `HIGH` yapar, sonra okur. 74HC165 ilk biti saatten önce verdiği için o bit kaçar. Yüklemeden önce saat pinini `HIGH` yap.¦The command sets the clock `HIGH` first and reads after that. A 74HC165 shows its first bit before any clock, so that bit is lost. Set the clock pin `HIGH` before you load the chip.»
+see: shiftOut SPI.transfer

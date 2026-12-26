@@ -1,0 +1,288 @@
+track: inside
+title: «Bellek haritası: Flash, RAM, EEPROM¦The memory map: Flash, RAM, EEPROM»
+goal: «Bir bilginin üç bellekten hangisinde durduğunu ve elektrik gidince neyin kaldığını söyleyebilir, yeri kimin doldurduğunu bulabilirsin.¦You can say in which of the three memories something is kept and what survives a power cut, and find out what fills the space.»
+minutes: 17
+words: Flash = «Programın durduğu kalıcı bellek¦The lasting memory that holds the program»; RAM = «Çalışırken kullanılan, elektrik gidince boşalan bellek¦The memory used while running; empty after a power cut»; EEPROM = «Programın kendi yazdığı küçük kalıcı bellek¦A small lasting memory the program itself writes»; «Adres¦Address» = «Belleğin bir gözünün numarası¦The number of one cell of memory»
+---
+«Masanda üç şey var. **Basılı kitap**: okursun, içine yazmazsın, elektrik gitse de durur. **Yazı tahtası**: hızlıca yazar silersin, akşam silinir. **Küçük cep defteri**: birkaç şeyi yarına saklarsın, ama her sayfa ancak belli sayıda silinip yazılabilir. Çipin üç belleği tam böyledir.¦There are three things on your desk. A **printed book**: you read it, you do not write in it, it stays without power. A **whiteboard**: you write and wipe quickly, and in the evening it is wiped clean. A small **pocket notebook**: you keep a few things for tomorrow, but each page can be erased only so many times. The three memories of the chip are exactly like that.»
+
+:::svg
+<svg viewBox="0 0 760 280"><rect x="20" y="40" width="210" height="180" rx="10" fill="var(--side)" stroke="var(--accent)" stroke-width="3"/><text x="125" y="28" text-anchor="middle" fill="var(--accent)" font-size="17" font-weight="600">Flash</text><text x="125" y="70" text-anchor="middle" fill="var(--ink)" font-size="15" font-weight="600">«basılı kitap¦printed book»</text><text x="125" y="104" text-anchor="middle" fill="var(--ink)" font-size="22" font-weight="600">32 KB</text><text x="125" y="132" text-anchor="middle" fill="var(--dim)" font-size="14">«program, sabit yazılar¦program, fixed texts»</text><rect x="35" y="150" width="180" height="14" rx="3" fill="none" stroke="var(--line)" stroke-width="1.5"/><rect x="35" y="150" width="180" height="14" rx="3" fill="var(--accent)" stroke="none" stroke-width="1.5" fill-opacity="0.7"/><text x="125" y="196" text-anchor="middle" fill="var(--good)" font-size="14">«elektrik gidince: ¦without power: »«kalır¦stays»</text><rect x="275" y="40" width="210" height="180" rx="10" fill="var(--side)" stroke="var(--live)" stroke-width="3"/><text x="380" y="28" text-anchor="middle" fill="var(--live)" font-size="17" font-weight="600">RAM</text><text x="380" y="70" text-anchor="middle" fill="var(--ink)" font-size="15" font-weight="600">«yazı tahtası¦whiteboard»</text><text x="380" y="104" text-anchor="middle" fill="var(--ink)" font-size="22" font-weight="600">2 KB</text><text x="380" y="132" text-anchor="middle" fill="var(--dim)" font-size="14">«değişkenler¦variables»</text><rect x="290" y="150" width="180" height="14" rx="3" fill="none" stroke="var(--line)" stroke-width="1.5"/><rect x="290" y="150" width="11.25" height="14" rx="3" fill="var(--live)" stroke="none" stroke-width="1.5" fill-opacity="0.7"/><text x="380" y="196" text-anchor="middle" fill="var(--bad)" font-size="14">«elektrik gidince: ¦without power: »«silinir¦lost»</text><rect x="530" y="40" width="210" height="180" rx="10" fill="var(--side)" stroke="var(--good)" stroke-width="3"/><text x="635" y="28" text-anchor="middle" fill="var(--good)" font-size="17" font-weight="600">EEPROM</text><text x="635" y="70" text-anchor="middle" fill="var(--ink)" font-size="15" font-weight="600">«cep defteri¦pocket notebook»</text><text x="635" y="104" text-anchor="middle" fill="var(--ink)" font-size="22" font-weight="600">1 KB</text><text x="635" y="132" text-anchor="middle" fill="var(--dim)" font-size="14">«ayarlar, sayaçlar¦settings, counters»</text><rect x="545" y="150" width="180" height="14" rx="3" fill="none" stroke="var(--line)" stroke-width="1.5"/><rect x="545" y="150" width="5.63" height="14" rx="3" fill="var(--good)" stroke="none" stroke-width="1.5" fill-opacity="0.7"/><text x="635" y="196" text-anchor="middle" fill="var(--good)" font-size="14">«elektrik gidince: ¦without power: »«kalır¦stays»</text><text x="380" y="256" text-anchor="middle" fill="var(--dim)" font-size="14">«renkli çubuk: boylar birbirine göre¦coloured bar: sizes compared with each other»</text></svg>
+:::
+
+## «Dene: elektrik gitse de hatırlayan sayı¦Try it: a number that survives a restart»
+«Program açılışta EEPROM'daki sayıyı bir artırır. Sonra her 1,5 saniyede bir kendini yeniden başlatır. RAM'deki sayaç her seferinde sıfırdan başlar, EEPROM'daki ise büyür.¦At the start the program adds one to a number in the EEPROM. Then it restarts itself every 1.5 seconds. The counter in RAM begins from zero each time; the one in the EEPROM keeps growing.»
+
+:::run
+#include <EEPROM.h>
+#include <avr/wdt.h>
+
+int inRam = 0;                          // «tahta: her açılışta 0¦whiteboard: 0 at every start»
+
+void setup() {
+  MCUSR = 0;                            // «bu iki satır, yeniden başlatıcıyı¦these two lines switch»
+  wdt_disable();                        // «kapatır¦the restarter off»
+  Serial.begin(9600);
+
+  byte starts = EEPROM.read(0) + 1;     // «defter: eski değeri oku¦notebook: read the old value»
+  EEPROM.update(0, starts);             // «yalnız değiştiyse yazar¦writes only if it changed»
+
+  Serial.print("start number ");
+  Serial.println(starts);
+}
+
+void loop() {
+  inRam++;
+  Serial.print("  inRam = ");
+  Serial.println(inRam);
+  delay(400);
+  if (inRam == 3) {
+    wdt_enable(WDTO_250MS);             // «250 ms sonra çipi yeniden başlat¦restart the chip after 250 ms»
+    while (true) {}
+  }
+}
+:::
+
+:::warn
+«EEPROM'un her gözü yaklaşık **100 000** kez yazılabilir. `loop` içinde sürekli yazarsan (yazma 3,3 ms sürer) bu sayı 6 dakikada biter. Yalnız gerektiğinde ve `update` ile yaz. Yukarıdaki program da 1,5 saniyede bir yazar: gerçek kartta açık unutma.¦Each cell of the EEPROM can be written about **100,000** times. If you write all the time in `loop` (a write takes 3.3 ms), that number is used up in 6 minutes. Write only when needed, and with `update`. The program above writes every 1.5 seconds too: do not leave it running on a real board.»
+:::
+
+«Ayarı elektrik kesilse de bozulmadan saklamanın yolu ve SD kart [saklama dersindedir](lesson:06-10-storage).¦How to keep a setting safe even through a power cut, and the SD card, are in the [lesson on storage](lesson:06-10-storage).»
+
+## «Belleğin içine bak¦Look inside the memory»
+«Bellek uzun bir sokaktır: her evde **bir bayt** oturur, her evin bir numarası, yani **adresi** vardır. Uno'da RAM sokağı 256 numarada (0x100) başlar. `0x`, sayının on altılık yazıldığını söyler. Program sokağı baştan gezip evlerde ne bulduğunu yazar: solda sayı, sağda aynı sayının harf hâli.¦Memory is a long street: in every house lives **one byte**, and every house has a number, its **address**. On an Uno the RAM street begins at number 256 (0x100). `0x` says that a number is written in base sixteen. The program walks down the street and writes what it finds: on the left the number, on the right the same number as a letter.»
+
+:::svg
+<svg viewBox="0 0 760 196">
+<g stroke-width="2.5"><g fill="var(--side)" stroke="var(--accent)"><path d="M30 70L70 44L110 70V126H30Z"/><path d="M118 70L158 44L198 70V126H118Z"/><path d="M206 70L246 44L286 70V126H206Z"/><path d="M294 70L334 44L374 70V126H294Z"/><path d="M382 70L422 44L462 70V126H382Z"/></g><g fill="var(--on)" stroke="var(--live)"><path d="M558 70L598 44L638 70V126H558Z"/><path d="M646 70L686 44L726 70V126H646Z"/></g></g>
+<g fill="var(--ink)" font-size="19" font-weight="600" text-anchor="middle" font-family="Consolas, monospace"><text x="70" y="104">«4D¦48»</text><text x="158" y="104">45</text><text x="246" y="104">«52¦4C»</text><text x="334" y="104">«48¦4C»</text><text x="422" y="104">«41¦4F»</text><text x="598" y="104">E8</text><text x="686" y="104">03</text></g>
+<g fill="var(--dim)" font-size="14" text-anchor="middle"><text x="70" y="146">0x100</text><text x="158" y="146">0x101</text><text x="246" y="146">0x102</text><text x="334" y="146">0x103</text><text x="422" y="146">0x104</text><text x="598" y="146">«0x10D¦0x10C»</text><text x="686" y="146">«0x10E¦0x10D»</text></g>
+<path d="M30 160H462M558 160H726" stroke-width="2.5" stroke="var(--line)"/><text x="246" y="184" text-anchor="middle" fill="var(--ink)" font-size="15">«M E R H A …¦H E L L O …»</text><text x="642" y="184" text-anchor="middle" fill="var(--ink)" font-size="15">«sayi = 1000¦number = 1000»</text><text x="510" y="104" text-anchor="middle" fill="var(--dim)" font-size="22">…</text>
+</svg>
+:::
+
+:::run
+char «yazi¦message»[] = "«MERHABA KART¦HELLO BOARD»";
+int «sayi¦number» = 1000;                        // 1000 = 0x03E8
+
+void setup() {
+  Serial.begin(9600);
+  for (unsigned int a = 0x100; a < 0x140; a += 8) {   // «her satırda 8 ev¦8 houses per line»
+    Serial.print("0x");
+    Serial.print(a, HEX);
+    Serial.print(":  ");
+    for (byte i = 0; i < 8; i++) {
+      byte b = *(byte *)(a + i);             // «o adresteki bayt¦the byte at that address»
+      if (b < 16) Serial.print('0');
+      Serial.print(b, HEX);
+      Serial.print(' ');
+    }
+    for (byte i = 0; i < 8; i++) {
+      char c = *(char *)(a + i);
+      Serial.print(c >= ' ' && c <= '~' ? c : '.');   // «harf değilse nokta¦a dot if it is no letter»
+    }
+    Serial.println();
+  }
+  «sayi¦number»++;                                // «ikisi de kullanılsın¦so that both are used»
+  «yazi¦message»[0]++;
+}
+
+void loop() {
+}
+:::
+
+«Önce yazının harfleri gelir, sonra bitiş işareti `00`. Ardındaki `E8 03` senin sayındır: 1000, on altılık yazılınca 0x03E8 olur ve **küçük parçası önce** konur. Daha ileride programındaki başka yazılar da çıkar; `Serial.print` içindeki `"0x"` bile RAM'dedir. Sonlarda ikinci bir `E8 03` görürsen şaşırma: `Serial`'in bekleme süresi de 1000 milisaniyedir.¦First come the letters of the text, then the end mark `00`. The `E8 03` behind it is your number: 1000 in base sixteen is 0x03E8, and its **small part comes first**. Further on other texts of your program turn up; even the `"0x"` from `Serial.print` is in RAM. Do not be surprised by a second `E8 03` near the end: the waiting time of `Serial` is 1000 milliseconds too.»
+
+## «Nereye ne koymalı?¦What goes where?»
+| «Bilgi¦Information» | «Yeri¦Place» | «Nasıl yazılır¦How to write it» |
+|---|
+| «sıcaklık, sayaç, durum¦temperature, counter, state» | RAM | `int x;` |
+| «ekrandaki sabit yazı¦a fixed text on the display» | Flash | `Serial.print(F("..."));` |
+| «sabit tablo¦a fixed table» | Flash | `const byte T[] PROGMEM = {...};` |
+| «kullanıcı ayarı, kalibrasyon¦user setting, calibration» | EEPROM | `EEPROM.put(adr, value);` |
+
+«EEPROM'u olmayan kartlar da vardır (ESP32, Pico). Onlar ayarı Flash'ın boş bir köşesine yazar: [Flash'ı defter gibi kullanmak](lesson:06-13-flash-as-storage).¦Some boards have no EEPROM (ESP32, Pico). They write settings into a free corner of the Flash: [using Flash as a notebook](lesson:06-13-flash-as-storage).»
+
+:::task
+«`EEPROM.update` yerine hiç yazma (satırı sil) ve çalıştır. Şimdi “start number” ne oluyor? Sonra `inRam` değişkenini `setup` içinde EEPROM'dan okutup `loop`'ta sakla: sayaç açılışlar arasında devam etsin. Koşulu da `inRam % 3 == 0` yap; sayaç 3'ü geçince `inRam == 3` bir daha doğru olmaz. Bunu saniyede bir yaparsan defter kaç günde dolar?¦Delete the `EEPROM.update` line and run it. What happens to “start number”? Then read `inRam` from the EEPROM in `setup` and save it in `loop`, so that the counter goes on across restarts. Change the condition to `inRam % 3 == 0` as well; once the counter is past 3, `inRam == 3` is never true again. If you did this once a second, after how many days would the notebook be worn out?»
+:::
+
+## «Sık yapılan hatalar¦Common mistakes»
+| «Belirti¦What you see» | «Neden¦Cause» | «Çare¦Cure» |
+|---|
+| «Ayar açılışta kayboluyor¦A setting is lost at every start» | «genel değişkende duruyor¦it is kept in a global variable» | «EEPROM'a yaz, `setup`'ta oku¦write it to the EEPROM, read it in `setup`» |
+| «Hiç yazılmamış EEPROM'dan 255 geliyor¦An EEPROM that was never written gives 255» | «silinmiş gözün bütün bitleri 1'dir: 0xFF¦an erased cell is all ones: 0xFF» | «255'i “henüz ayar yok” say¦take 255 as “no setting yet”» |
+| «`PROGMEM` tablodan saçma sayılar geliyor¦A `PROGMEM` table gives nonsense» | «tablo `table[i]` ile, yani RAM sokağından okunmuş¦it was read with `table[i]`, that is, from the RAM street» | `pgm_read_byte(&table[i])` |
+| «Kart ara sıra kendiliğinden yeniden başlıyor¦The board restarts by itself now and then» | «RAM'in tamamına yakını dolu; yığına yer kalmamış¦nearly all RAM is taken; nothing is left for the stack» | «[belleği küçült](lesson:06-12-save-memory)¦[save memory](lesson:06-12-save-memory)» |
+
+:::quiz «Kullanıcının seçtiği dil, cihaz kapanıp açılınca kaybolmasın. Nereye koyarsın?¦The language the user chose must survive switching the device off. Where do you keep it?»
+- [ ] «Genel bir değişkene.¦In a global variable.» => «Genel değişken RAM'dedir; elektrik gidince silinir.¦A global variable lives in RAM and is lost without power.»
+- [x] «EEPROM'a.¦In the EEPROM.» => «Doğru. Seyrek değişir, küçük ve kalıcı olmalıdır.¦Right. It changes rarely, is small and has to last.»
+- [ ] «const olarak Flash'a.¦In Flash, as const.» => «Flash programla birlikte yazılır; kullanıcı çalışırken değiştiremez.¦Flash is written together with the program; the user cannot change it while it runs.»
+:::
+
+:::quiz «Derleyici “RAM %92” diyor ama Flash yarı boş. İlk ne yaparsın?¦The build says “RAM 92 %” while Flash is half empty. What do you do first?»
+- [x] «Ekrana yazdığım sabit yazıları F() ile Flash'ta bırakırım.¦Leave the fixed texts I print in Flash with F().» => «Evet. Tırnak içindeki her yazı yoksa RAM'e de kopyalanır.¦Yes. Otherwise every text in quotation marks is copied to RAM as well.»
+- [ ] «Programı kısaltırım.¦Make the program shorter.» => «Program Flash'tadır; kısaltmak RAM'i boşaltmaz.¦The program is in Flash; shortening it frees no RAM.»
+- [ ] «EEPROM'u RAM gibi kullanırım.¦Use the EEPROM like RAM.» => «Yazması 3,3 ms sürer ve gözleri aşınır. RAM'in yerine geçemez.¦Writing takes 3.3 ms and wears the cells out. It cannot replace RAM.»
+:::
+
+:::quiz «Sayacı 10 saniyede bir EEPROM'un aynı gözüne yazan cihaz ne kadar dayanır?¦How long does a device last that writes its counter to the same EEPROM cell every 10 seconds?»
+- [ ] «Yıllarca.¦For years.» => «Hesapla: 100 000 × 10 saniye.¦Work it out: 100,000 × 10 seconds.»
+- [x] «Yaklaşık 12 gün.¦About 12 days.» => «Doğru: 1 000 000 saniye = 11,6 gün. Sonrası için üretici söz vermez.¦Right: 1,000,000 seconds = 11.6 days. Beyond that the maker promises nothing.»
+:::
+
+## «Kısaca¦In short»
+- «Flash programı tutar, elektrik gidince kalır.¦Flash holds the program and stays without power.»
+- «RAM değişkenleri tutar, elektrik gidince boşalır.¦RAM holds the variables and is empty without power.»
+- «EEPROM senin seçtiğin birkaç şeyi saklar; her gözü belli sayıda yazılır.¦The EEPROM keeps a few things you choose; every cell can be written only so many times.»
+- «Belleğin her baytının bir adresi vardır; bir `int` iki ev kaplar.¦Every byte of memory has an address; an `int` fills two houses.»
+
+:::deep «Bağlayıcı ve .map: yeri kim dolduruyor?¦The linker and the .map file: who fills the space?»
+«Derleyici kodu **bölümlere** ayırır (.text, .data, .bss); **bağlayıcı** bunları gerçek adreslere yerleştirir. Aşağıdaki harita, 300 ölçüm saklayan küçük bir programın gerçek çıktısından çizildi.¦The compiler sorts the code into **sections** (.text, .data, .bss); the **linker** places them at real addresses. The map below is drawn from the real output of a small program that keeps 300 readings.»
+
+:::svg
+<svg viewBox="0 0 760 330"><text x="150" y="24" text-anchor="middle" fill="var(--ink)" font-size="15" font-weight="600">Flash, 32 KB</text><text x="520" y="24" text-anchor="middle" fill="var(--ink)" font-size="15" font-weight="600">RAM, 2 KB</text><rect x="60" y="40" width="180" height="250" rx="3" fill="var(--side)" stroke="var(--line)" stroke-width="2"/><rect x="60" y="262" width="180" height="28" rx="0" fill="var(--accent)" stroke="var(--accent)" stroke-width="1.5" fill-opacity="0.5"/><text x="150" y="281" text-anchor="middle" fill="var(--ink)" font-size="14" font-weight="600">.text 1730</text><rect x="60" y="250" width="180" height="12" rx="0" fill="var(--live)" stroke="var(--live)" stroke-width="1.5" fill-opacity="0.7"/><rect x="60" y="40" width="180" height="16" rx="0" fill="var(--dim)" stroke="var(--dim)" stroke-width="1.5" fill-opacity="0.5"/><text x="250" y="53" fill="var(--dim)" font-size="13">«önyükleyici, 0x7E00¦boot loader, 0x7E00»</text><text x="250" y="261" fill="var(--dim)" font-size="13">«.data’nın ilk değerleri 46¦first values of .data 46»</text><text x="150" y="150" text-anchor="middle" fill="var(--dim)" font-size="14">«boş¦free»</text><text x="50" y="290" text-anchor="end" fill="var(--dim)" font-size="13">0x0000</text><text x="50" y="50" text-anchor="end" fill="var(--dim)" font-size="13">0x7FFF</text><rect x="440" y="40" width="160" height="250" rx="3" fill="var(--side)" stroke="var(--line)" stroke-width="2"/><rect x="440" y="284" width="160" height="6" rx="0" fill="var(--live)" stroke="var(--live)" stroke-width="1.5" fill-opacity="0.9"/><rect x="440" y="211" width="160" height="73" rx="0" fill="var(--bad)" stroke="var(--bad)" stroke-width="1.5" fill-opacity="0.35"/><rect x="440" y="192" width="160" height="19" rx="0" fill="var(--good)" stroke="var(--good)" stroke-width="1.5" fill-opacity="0.35"/><rect x="440" y="40" width="160" height="22" rx="0" fill="var(--accent)" stroke="var(--accent)" stroke-width="1.5" fill-opacity="0.35"/><text x="520" y="253" text-anchor="middle" fill="var(--ink)" font-size="14" font-weight="600">history 600</text><text x="520" y="206" text-anchor="middle" fill="var(--ink)" font-size="13">Serial 157</text><text x="520" y="56" text-anchor="middle" fill="var(--ink)" font-size="14">«yığın ↓¦stack ↓»</text><text x="520" y="130" text-anchor="middle" fill="var(--dim)" font-size="14">«boş 1234¦free 1234»</text><text x="612" y="290" fill="var(--dim)" font-size="13">.data 46</text><text x="612" y="240" fill="var(--ink)" font-size="14" font-weight="600">.bss 768</text><text x="612" y="52" fill="var(--dim)" font-size="13">0x08FF</text><text x="430" y="290" text-anchor="end" fill="var(--dim)" font-size="13">0x0100</text><text x="380" y="320" text-anchor="middle" fill="var(--dim)" font-size="14">«RAM gerçek orandadır; Flash’taki şeritler görünsün diye büyütüldü¦RAM is to scale; the strips in Flash are enlarged so that you can see them»</text></svg>
+:::
+
+```
+avr-nm --size-sort -r -S -C program.elf
+0080012e 00000258 b history                 «600 bayt, .bss¦600 bytes, .bss»
+00000450 000001b8 T main                    «440 bayt, .text¦440 bytes, .text»
+00800391 0000009d b Serial                  «157 bayt, .bss¦157 bytes, .bss»
+```
+
+1. «**`avr-size`** toplamı verir: Flash = .text + .data = 1776, RAM = .data + .bss = 814 bayt.¦**`avr-size`** gives the totals: Flash = .text + .data = 1776, RAM = .data + .bss = 814 bytes.»
+2. «**`avr-nm --size-sort`** suçluyu adıyla gösterir. Harfler: `T/t` kod, `D/d` .data, `B/b` .bss. Büyük harf dışarıdan görünür, küçük harf dosyaya özeldir.¦**`avr-nm --size-sort`** names the culprit. The letters: `T/t` code, `D/d` .data, `B/b` .bss. A capital letter is visible from outside, a small one is private to its file.»
+3. «**.map dosyası** (`-Wl,-Map,çıktı.map`) her bölümün **hangi dosyadan** geldiğini, adresini ve boyunu verir. “Bu kütüphane neden 4 KB?” sorusunun cevabı buradadır.¦**The .map file** (`-Wl,-Map,output.map`) tells for every section **which file** it came from, its address and size. It answers “why does this library take 4 KB?”»
+
+«**İki adres.** .data çalışırken 0x0100'dedir (VMA) ama ilk değerleri Flash'ta, 0x06C2'de saklanır (LMA). Açılış kodu birinden öbürüne kopyalar. .map satırı bunu açıkça yazar: `.data 0x00800100 0x2e load address 0x000006c2`. 0x800000, bağlayıcının RAM'i Flash'tan ayırmak için eklediği yapay paydır; gerçek adres 0x0100'dür.¦**Two addresses.** While running .data sits at 0x0100 (VMA), but its first values are stored in Flash at 0x06C2 (LMA). The start-up code copies one to the other. The .map says so: `.data 0x00800100 0x2e load address 0x000006c2`. The 0x800000 is an artificial offset with which the linker tells RAM from Flash; the real address is 0x0100.»
+
+«Kullanılmayan fonksiyonlar, her biri kendi bölümüne konduğu (`-ffunction-sections`) ve bağlayıcı ulaşılmayan bölümleri attığı (`--gc-sections`) için yer tutmaz. Bir kesme işlevi hep ulaşılır sayılır; kullanmasan da kalır.¦Unused functions take no space, because each gets a section of its own (`-ffunction-sections`) and the linker throws away sections nobody reaches (`--gc-sections`). An interrupt routine always counts as reached; it stays even if you do not use it.»
+:::end
+
+:::deep «Bunu kim getirdi? .map dosyasını okumak¦Who brought this in? Reading the .map file»
+«Tek satır ekledin, Flash 1300 bayt büyüdü. Neden? .map dosyasının ilk bölümü (“Archive member included to satisfy reference by file”) kitaplıktan alınan her parçanın yanına **onu kimin istediğini** yazar. `snprintf(b, 8, "%d", x)` eklenince çıkan satırlar:¦You added one line, and Flash grew by 1300 bytes. Why? The first part of the .map file (“Archive member included to satisfy reference by file”) lists every piece taken from a library together with **who asked for it**. With `snprintf(b, 8, "%d", x)` these lines appear:»
+
+```
+libc.a(snprintf.o)       sketch            (snprintf)
+libc.a(vfprintf_std.o)   libc.a(snprintf.o)    (vfprintf)
+libc.a(strnlen_P.o)      libc.a(vfprintf_std.o)    (strnlen_P)
+```
+
+«Zincir yukarıdan aşağı okunur: programın `snprintf`'i, o `vfprintf`'i, o da `strnlen_P`'yi istedi. Aynı küçük programa tek tek eklenen satırların ölçülen bedeli (1674 bayt .text'ten başlayarak):¦Read the chain from top to bottom: your program wanted `snprintf`, that wanted `vfprintf`, and that wanted `strnlen_P`. The measured price of single lines added to the same small program (starting from 1674 bytes of .text):»
+
+| «Eklenen satır¦Line added» | .text | «Artış¦Growth» | «Getirdiği¦What it brings» |
+|---|
+| `String s = "T"; s += 5;` | 2932 | +1258 | «WString, öbek ve sayı çevirme¦WString, the heap and number conversion» |
+| `Serial.println(1.5 * analogRead(A0));` | 2954 | +1280 | «`float` kitaplığı¦the `float` library» |
+| `snprintf(b, 8, "%d", analogRead(A0));` | 3040 | +1366 | `vfprintf` |
+
+- «**Bedel bir kez ödenir.** İkinci `float` hesabı yalnız birkaç çağrı ekler. Bu yüzden karar satır başına değil, program başınadır: `float` hiç yoksa kitaplık da yoktur.¦**The price is paid once.** A second `float` sum adds only a few calls. So the decision is made per program, not per line: with no `float` at all there is no library either.»
+- «**Aranan ad listede yoksa** onu derleyici yerinde açmıştır ([inlining](lesson:02-03-functions)); büyüyen kendi fonksiyonundur ve `avr-nm --size-sort` ile bulunur.¦**If the name is not on the list**, the compiler has put it in place ([inlining](lesson:02-03-functions)); then your own function has grown, and `avr-nm --size-sort` finds it.»
+:::end
+
+:::deep «Harvard'da sabitler, EEPROM'da güvenli kayıt¦Constants on a Harvard chip, safe records in EEPROM»
+«**`const` neden yetmez?** ATmega328P'de program ve veri ayrı adres uzaylarıdır; 0x0100 hem Flash'ta hem RAM'de vardır. Sıradan bir işaretçi RAM'i gösterir (`LDS/LD`). Bu yüzden `const` dizi de .data'ya kopyalanır. `PROGMEM` onu Flash'ta bırakır, ama okumak `pgm_read_byte` yani `LPM` (3 darbe) ister. Cortex-M gibi tek adres uzaylı çiplerde `const` kendiliğinden Flash'ta kalır.¦**Why is `const` not enough?** On the ATmega328P program and data are separate address spaces; 0x0100 exists in Flash and in RAM. An ordinary pointer means RAM (`LDS/LD`), so even a `const` array is copied into .data. `PROGMEM` leaves it in Flash, but reading then needs `pgm_read_byte`, which is `LPM` (3 cycles). On chips with one address space, such as the Cortex-M, `const` stays in Flash by itself.»
+
+| | Flash | EEPROM | RAM |
+|---|
+| «Yazma birimi¦Unit of writing» | «128 baytlık sayfa¦a page of 128 bytes» | «1 bayt¦1 byte» | «1 bayt¦1 byte» |
+| «Yazma süresi¦Time to write» | «sayfa 3,7–4,5 ms¦3.7–4.5 ms per page» | «3,3 ms¦3.3 ms» | «2 darbe¦2 cycles» |
+| «Dayanım¦Endurance» | 10 000 | 100 000 | «sınırsız¦unlimited» |
+| «Saklama¦Retention» | «85 °C'de 20, 25 °C'de 100 yıl¦20 years at 85 °C, 100 at 25 °C» | «aynı¦the same» | «gerilim sürdükçe¦while powered» |
+
+«**Aşınmayı yaymak.** Bir sayacı tek göz yerine N gözlük halkaya yazarsan ömür N katına çıkar. 10 saniyede bir, 100 göz: 11,6 gün × 100 = 3,2 yıl. Açılışta en yeni kayıt, yanındaki sıra numarasından bulunur.¦**Spreading the wear.** Write a counter into a ring of N cells instead of one, and the life grows N times. Every 10 seconds, 100 cells: 11.6 days × 100 = 3.2 years. At the start the newest record is found by its sequence number.»
+
+«**Yarım kalan yazma.** Yazarken elektrik giderse kayıt bozulur. Güvenli düzen: iki bölme, her birinde sıra numarası + veri + CRC. Hep **eski** bölmeye yaz; açılışta CRC'si doğru olan en yenisini seç. Böylece en kötü durumda son değer değil bir önceki kalır. Gerilim gözcüsü (BOD) açık olmalıdır; düşük gerilimde yazılan EEPROM bozulabilir.¦**A write cut short.** If power fails during a write, the record is broken. A safe layout: two slots, each with a sequence number + data + CRC. Always write to the **older** slot; at the start choose the newest one whose CRC is right. In the worst case you keep the previous value instead of the last. Keep the brown-out detector on; EEPROM written at a low voltage may be corrupted.»
+
+«**Yeniden başlatmada kalan RAM.** Reset RAM'i silmez, onu açılış kodu sıfırlar. `.noinit` bölümüne konan değişken sıfırlanmaz; çöküş nedenini bir sonraki açılışa taşımanın yolu budur. Elektrik gidince ise içeriği anlamsızdır, bu yüzden yanına bir imza değeri konur.¦**RAM that survives a restart.** A reset does not erase RAM; the start-up code clears it. A variable in the section `.noinit` is not cleared; that is how the reason of a crash is carried to the next start. After a power cut its content is meaningless, so a signature value is kept beside it.»
+:::end
+
+:::deep «32 bitlik çipte harita: adresin ilk haneleri her şeyi söyler¦The map of a 32-bit chip: the first digits of an address tell it all»
+«32 bitlik çiplerde tek ve çok uzun bir sokak vardır: 4 294 967 296 numara. Çoğu numarada kimse oturmaz. Flash, RAM ve çevre birimleri büyük aralıklarla dağıtılmıştır; bu yüzden bir adresin **ilk birkaç hanesi** onun ne olduğunu gösterir.¦32-bit chips have one very long street: 4,294,967,296 numbers. In most of them nobody lives. Flash, RAM and peripherals are spread out with large gaps, so the **first few digits** of an address show what it is.»
+
+:::svg
+<svg viewBox="0 0 760 262">
+<g fill="var(--dim)" font-size="14" text-anchor="middle" font-family="Consolas, monospace"><text x="139.5" y="42">0</text><text x="178.5" y="42">1</text><text x="217.5" y="42">2</text><text x="256.5" y="42">3</text><text x="295.5" y="42">4</text><text x="334.5" y="42">5</text><text x="373.5" y="42">6</text><text x="412.5" y="42">7</text><text x="451.5" y="42">8</text><text x="490.5" y="42">9</text><text x="529.5" y="42">A</text><text x="568.5" y="42">B</text><text x="607.5" y="42">C</text><text x="646.5" y="42">D</text><text x="685.5" y="42">E</text><text x="724.5" y="42">F</text></g>
+<text x="110" y="42" text-anchor="end" fill="var(--dim)" font-size="13">«ilk hane¦first digit»</text>
+<g fill="none" stroke="var(--line)" stroke-width="1.5"><rect x="120" y="52" width="39" height="40"/><rect x="159" y="52" width="39" height="40"/><rect x="198" y="52" width="39" height="40"/><rect x="237" y="52" width="39" height="40"/><rect x="276" y="52" width="39" height="40"/><rect x="315" y="52" width="39" height="40"/><rect x="354" y="52" width="39" height="40"/><rect x="393" y="52" width="39" height="40"/><rect x="432" y="52" width="39" height="40"/><rect x="471" y="52" width="39" height="40"/><rect x="510" y="52" width="39" height="40"/><rect x="549" y="52" width="39" height="40"/><rect x="588" y="52" width="39" height="40"/><rect x="627" y="52" width="39" height="40"/><rect x="666" y="52" width="39" height="40"/><rect x="705" y="52" width="39" height="40"/></g>
+<rect x="120" y="52" width="39" height="40" fill="var(--dim)" fill-opacity="0.45" stroke="var(--dim)"/><text x="139.5" y="77" text-anchor="middle" fill="var(--ink)" font-size="13">ROM</text><rect x="159" y="52" width="39" height="40" fill="var(--accent)" fill-opacity="0.45" stroke="var(--accent)"/><text x="178.5" y="77" text-anchor="middle" fill="var(--ink)" font-size="13">Flash</text><rect x="198" y="52" width="39" height="40" fill="var(--live)" fill-opacity="0.55" stroke="var(--live)"/><text x="217.5" y="77" text-anchor="middle" fill="var(--ink)" font-size="13">RAM</text><rect x="276" y="52" width="39" height="40" fill="var(--good)" fill-opacity="0.45" stroke="var(--good)"/><text x="295.5" y="77" text-anchor="middle" fill="var(--ink)" font-size="13">«ÇB¦I/O»</text><rect x="315" y="52" width="39" height="40" fill="var(--good)" fill-opacity="0.45" stroke="var(--good)"/><text x="334.5" y="77" text-anchor="middle" fill="var(--ink)" font-size="13">«ÇB¦I/O»</text><rect x="627" y="52" width="39" height="40" fill="var(--good)" fill-opacity="0.45" stroke="var(--good)"/><text x="646.5" y="77" text-anchor="middle" fill="var(--ink)" font-size="13">SIO</text><rect x="666" y="52" width="39" height="40" fill="var(--dim)" fill-opacity="0.45" stroke="var(--dim)"/><text x="685.5" y="77" text-anchor="middle" fill="var(--ink)" font-size="13">«çek.¦core»</text><text x="110" y="77" text-anchor="end" fill="var(--ink)" font-size="14" font-weight="600">RP2040</text>
+<g fill="none" stroke="var(--line)" stroke-width="1.5"><rect x="120" y="112" width="39" height="40"/><rect x="159" y="112" width="39" height="40"/><rect x="198" y="112" width="39" height="40"/><rect x="237" y="112" width="39" height="40"/><rect x="276" y="112" width="39" height="40"/><rect x="315" y="112" width="39" height="40"/><rect x="354" y="112" width="39" height="40"/><rect x="393" y="112" width="39" height="40"/><rect x="432" y="112" width="39" height="40"/><rect x="471" y="112" width="39" height="40"/><rect x="510" y="112" width="39" height="40"/><rect x="549" y="112" width="39" height="40"/><rect x="588" y="112" width="39" height="40"/><rect x="627" y="112" width="39" height="40"/><rect x="666" y="112" width="39" height="40"/><rect x="705" y="112" width="39" height="40"/></g>
+<rect x="120" y="112" width="39" height="40" fill="var(--accent)" fill-opacity="0.45" stroke="var(--accent)"/><text x="139.5" y="137" text-anchor="middle" fill="var(--ink)" font-size="13">Flash</text><rect x="198" y="112" width="39" height="40" fill="var(--live)" fill-opacity="0.55" stroke="var(--live)"/><text x="217.5" y="137" text-anchor="middle" fill="var(--ink)" font-size="13">RAM</text><rect x="276" y="112" width="39" height="40" fill="var(--good)" fill-opacity="0.45" stroke="var(--good)"/><text x="295.5" y="137" text-anchor="middle" fill="var(--ink)" font-size="13">«ÇB¦I/O»</text><rect x="666" y="112" width="39" height="40" fill="var(--dim)" fill-opacity="0.45" stroke="var(--dim)"/><text x="685.5" y="137" text-anchor="middle" fill="var(--ink)" font-size="13">«çek.¦core»</text><text x="110" y="137" text-anchor="end" fill="var(--ink)" font-size="14" font-weight="600">STM32F103</text>
+<g fill="none" stroke="var(--line)" stroke-width="1.5"><rect x="120" y="172" width="39" height="40"/><rect x="159" y="172" width="39" height="40"/><rect x="198" y="172" width="39" height="40"/><rect x="237" y="172" width="39" height="40"/><rect x="276" y="172" width="39" height="40"/><rect x="315" y="172" width="39" height="40"/><rect x="354" y="172" width="39" height="40"/><rect x="393" y="172" width="39" height="40"/><rect x="432" y="172" width="39" height="40"/><rect x="471" y="172" width="39" height="40"/><rect x="510" y="172" width="39" height="40"/><rect x="549" y="172" width="39" height="40"/><rect x="588" y="172" width="39" height="40"/><rect x="627" y="172" width="39" height="40"/><rect x="666" y="172" width="39" height="40"/><rect x="705" y="172" width="39" height="40"/></g>
+<rect x="237" y="172" width="13" height="40" fill="var(--accent)" fill-opacity="0.5" stroke="var(--accent)"/><rect x="250" y="172" width="13" height="40" fill="var(--good)" fill-opacity="0.45" stroke="var(--good)"/><rect x="263" y="172" width="13" height="40" fill="var(--live)" fill-opacity="0.55" stroke="var(--live)"/><rect x="276" y="172" width="39" height="40" fill="var(--accent)" fill-opacity="0.45" stroke="var(--accent)"/><text x="295.5" y="197" text-anchor="middle" fill="var(--ink)" font-size="13">Flash</text><text x="110" y="197" text-anchor="end" fill="var(--ink)" font-size="14" font-weight="600">ESP32</text>
+<path d="M256 214V224H330" stroke="var(--dim)" stroke-width="1.5" fill="none"/><text x="336" y="229" fill="var(--dim)" font-size="13">«0x3F4… Flash, 0x3FF0… çevre birimleri, 0x3FFA… RAM¦0x3F4… Flash, 0x3FF0… peripherals, 0x3FFA… RAM»</text>
+<g font-size="14"><text x="120" y="254" fill="var(--accent)">Flash</text><text x="180" y="254" fill="var(--ink)">«sarı: RAM¦yellow: RAM»</text><text x="290" y="254" fill="var(--good)">«ÇB, SIO: çevre birimleri¦I/O, SIO: peripherals»</text><text x="480" y="254" fill="var(--dim)">«yalnız başlıca bölgeler¦main regions only»</text></g>
+</svg>
+:::
+
+| | RP2040 | STM32F103 | ESP32 |
+|---|
+| Flash | 0x10000000 | 0x08000000 | «0x3F400000 (veri), 0x400C2000 (komut)¦0x3F400000 (data), 0x400C2000 (instructions)» |
+| RAM | 0x20000000 | 0x20000000 | «0x3FFAE000 … 0x3FFFFFFF¦0x3FFAE000 … 0x3FFFFFFF» |
+| «çevre birimleri¦peripherals» | 0x40000000, 0x50000000, 0xD0000000 | 0x40000000 | 0x3FF00000 |
+| «0 adresi¦address 0» | «açılış ROM'u¦boot ROM» | «Flash'ın takma adresi¦alias of the Flash» | «geçersiz¦invalid» |
+
+- «**Çöküş iletisini oku.** ESP32 “LoadProhibited … EXCVADDR: 0x00000004” yazdıysa adres hiçbir bölgede değildir: büyük olasılıkla boş bir işaretçinin, başından 4 bayt ötedeki üyesi okunmuştur ([işaretçi](lesson:02-08-reference-pointer)). 0x3FFB… ise bir RAM değişkeninin yeridir.¦**Read the crash message.** If an ESP32 prints “LoadProhibited … EXCVADDR: 0x00000004”, the address lies in no region: most likely a member 4 bytes behind a null pointer was read ([pointers](lesson:02-08-reference-pointer)). 0x3FFB… is the place of a variable in RAM.»
+- «**`const` Flash'ta mı?** Adresini yazdır: `Serial.println((uintptr_t)&table, HEX);` Pico'da 0x10… Flash, 0x20… RAM demektir. Uno'da bu soru adresle yanıtlanamaz; aynı numara iki sokakta da vardır ([mimariler](lesson:06-11-memory-architectures)).¦**Is a `const` in Flash?** Print its address: `Serial.println((uintptr_t)&table, HEX);` On a Pico 0x10… means Flash and 0x20… RAM. On an Uno the address cannot answer this; the same number exists in both streets ([architectures](lesson:06-11-memory-architectures)).»
+- «**Aynı anda iki numara:** STM32'de bir Flash baytı hem 0x08000000'dan hem 0'dan okunur. Takma adres kopya değildir; tek bir baytın iki numarasıdır.¦**Two numbers at once:** on an STM32 a byte of Flash can be read at 0x08000000 and at 0. An alias is no copy; it is one byte with two numbers.»
+:::end
+
+:::deep «Alıştırmalar ve yanıtları¦Exercises and answers»
+«**Orta.** Programın 230 bayt RAM kullanıyor. 128 × 64 noktalık siyah beyaz bir ekran ekleyeceksin; kitaplığı resmi RAM'de tutuyor. Yığın için en az 300 bayt bırakmak istiyorsun (varsayım). Uno'ya sığar mı? Bir de 512 baytlık SD kart tamponu gelirse?¦**Middle.** Your program uses 230 bytes of RAM. You want to add a black and white display of 128 × 64 dots, whose library keeps the picture in RAM. You want to leave at least 300 bytes for the stack (assumed). Does it fit on an Uno? And if a 512-byte buffer for an SD card is added?»
+
+:::math
+«ekran = 128 × 64 / 8 = 1024 bayt¦display = 128 × 64 / 8 = 1024 bytes»
+«2048 − 230 − 1024 = 794 bayt kalır ≥ 300 → sığar¦2048 − 230 − 1024 = 794 bytes left ≥ 300 → fits»
+«794 − 512 = 282 bayt < 300 → sığmaz¦794 − 512 = 282 bytes < 300 → does not fit»
+:::
+
+«**Yanıt.** İkisi birden sınırı aşar. Seçenekler: resmi parça parça çizen bir ekran kitaplığı, yalnız harf gösteren ekran ya da 8 KB RAM'li bir kart. Bu hesabı donanımı almadan **önce** yapmak bir akşamı kurtarır.¦**Answer.** Together they cross the limit. The options: a display library that draws the picture in strips, a display that shows only letters, or a board with 8 KB of RAM. Doing this sum **before** you buy the parts saves an evening.»
+
+«**Zor.** Bir değişkenin adresini alıp hangi bölümde olduğunu söyleyen `where(p)` fonksiyonunu yaz. İpucu: bağlayıcı bölüm sınırlarını ad olarak verir (`__data_start`, `__data_end`, `__heap_start`), yığının ucu `SP`'dir.¦**Hard.** Write the function `where(p)`, which takes the address of a variable and says in which section it lies. Hint: the linker provides the borders of the sections as names (`__data_start`, `__data_end`, `__heap_start`), and the end of the stack is `SP`.»
+
+:::run
+extern char __data_start, __data_end, __heap_start;
+extern char *__brkval;                        // «öbeğin ucu; kullanılmadıysa 0¦end of the heap; 0 if never used»
+
+const char *where(const void *place) {
+  const char *p = (const char *)place;
+  if (p < &__data_start) return "registers";
+  if (p < &__data_end)   return ".data";
+  if (p < &__heap_start) return ".bss";
+  if (p < __brkval)      return "heap";
+  if (p > (char *)SP)    return "stack";
+  return "free";
+}
+
+int first = 5;
+int second;
+
+void setup() {
+  Serial.begin(9600);
+  int local = 1;
+  char *asked = (char *)malloc(10);
+  Serial.println(where(&first));
+  Serial.println(where(&second));
+  Serial.println(where(asked));
+  Serial.println(where(&local));
+  Serial.println(where((void *)0x25));        // PORTB
+  free(asked);
+}
+
+void loop() {
+}
+:::
+
+«Sınırların yalnız **adresi** anlamlıdır, içindeki değer değil; bu yüzden hep `&` ile kullanılırlar. Yanlışlıkla `__data_end` yazarsan o adresteki rastgele baytı okursun.¦Only the **address** of these borders has a meaning, not the value inside; that is why they are always used with `&`. If you write `__data_end` by mistake, you read whatever byte happens to be there.»
+:::end
+
+:::sources
+- Microchip, *ATmega48A/PA/88A/PA/168A/PA/328/P Data Sheet*, DS40002061B, «özellikler (dayanım, saklama), bölüm 8 (bellekler), Tablo 8-2, 8.4.2 (EEPROM bozulması), 27.7 (sayfa), Tablo 27-6 (Flash yazma süresi)¦features (endurance, retention), section 8 (memories), Table 8-2, 8.4.2 (EEPROM corruption), 27.7 (page), Table 27-6 (Flash write time)» <https://ww1.microchip.com/downloads/en/DeviceDoc/ATmega48A-PA-88A-PA-168A-PA-328-P-DS-DS40002061B.pdf>
+- AVR-LibC, *User Manual: Memory Sections*, «.data, .bss, .noinit, VMA ve LMA¦.data, .bss, .noinit, VMA and LMA» <https://avrdudes.github.io/avr-libc/avr-libc-user-manual/mem_sections.html>
+- Arduino, *ArduinoCore-avr 1.8.8*, boards.txt, libraries/EEPROM <https://github.com/arduino/ArduinoCore-avr/tree/master/libraries/EEPROM>
+- Raspberry Pi, *RP2040 Datasheet*, «bölüm 2.2 (adres haritası)¦section 2.2 (address map)» <https://datasheets.raspberrypi.com/rp2040/rp2040-datasheet.pdf>
+- STMicroelectronics, *STM32F103x8/xB*, DS5319, «bölüm 4 (bellek haritası)¦section 4 (memory mapping)» <https://www.st.com/resource/en/datasheet/stm32f103c8.pdf>
+- Espressif, *ESP32 Series Datasheet*, «bölüm 4.1.4 (adres haritası)¦section 4.1.4 (address mapping)» <https://www.espressif.com/sites/default/files/documentation/esp32_datasheet_en.pdf>
+:::

@@ -1,0 +1,283 @@
+track: start
+title: «Çalışmıyor! Hatayı kendin bul¦It does not work! Find the fault yourself»
+goal: «Çalışmayan bir programda tahminle dolaşmak yerine hatanın yerini adım adım daraltabilirsin.¦When a program does not work, you can narrow down the place of the fault step by step instead of guessing.»
+minutes: 13
+words: «Hata¦Fault» = «Programın senin istediğinden farklı davranması¦The program does something other than you want»; «Varsayım¦Assumption» = «Doğru sandığın ama bakmadığın şey¦Something you believe but have not checked»; «Sınama¦Test» = «Bir varsayımın doğru olup olmadığına bakmak¦Looking whether an assumption is true»
+---
+«Hata yapmak bu işin parçasıdır; en iyi mühendislerin programı da ilk seferde çoğu zaman çalışmaz. Farkları şudur: hatayı aramayı bilirler. Bu ders sana o yolu gösterir.¦Mistakes are part of this work; even the programs of the best engineers often do not run the first time. The difference is that they know how to search. This lesson shows you how.»
+
+## «Musluktan su akmıyor¦No water from the tap»
+«Bahçe hortumunun ucundan su gelmiyor. Bütün hortumu yenilemezsin. **Ortasına** bakarsın: orada su varsa sorun ondan sonradır, yoksa ondan öncedir. Bir bakışta hortumun yarısı aklanır.¦No water comes out of the end of the garden hose. You do not replace the whole hose. You look at the **middle**: if there is water, the trouble is after it; if not, before it. One look clears half of the hose.»
+
+«Program da bir hortum gibidir: değer bir uçtan girer, adım adım değişir, öbür uçtan çıkar.¦A program is like a hose: a value goes in at one end, changes step by step, and comes out at the other.»
+
+:::svg
+<svg viewBox="0 0 760 232">
+<g fill="var(--side)" stroke="var(--line)" stroke-width="2"><rect x="15" y="70" width="150" height="62" rx="10"/><rect x="208" y="70" width="150" height="62" rx="10"/><rect x="402" y="70" width="150" height="62" rx="10"/><rect x="595" y="70" width="150" height="62" rx="10"/></g>
+<g fill="var(--ink)" font-size="15" text-anchor="middle"><text x="90" y="97" font-weight="600">1. «oku¦read»</text><text x="283" y="97" font-weight="600">2. «çevir¦convert»</text><text x="477" y="97" font-weight="600">3. «karar ver¦decide»</text><text x="670" y="97" font-weight="600">4. «çalıştır¦act»</text></g>
+<g fill="var(--dim)" font-size="13" text-anchor="middle"><text x="90" y="119">«ham sayı¦raw number»</text><text x="283" y="119">«derece¦degrees»</text><text x="477" y="119">«sıcak mı?¦too hot?»</text><text x="670" y="119">«LED (fan)¦LED (fan)»</text></g>
+<g stroke="var(--dim)" stroke-width="2.5" fill="none"><path d="M167 101H200M193 95l7 6-7 6"/><path d="M360 101H394M387 95l7 6-7 6"/><path d="M554 101H587M580 95l7 6-7 6"/></g>
+<circle cx="377" cy="101" r="25" fill="none" stroke="var(--live)" stroke-width="4"/><path d="M377 74V50" stroke="var(--live)" stroke-width="4"/>
+<text x="377" y="40" text-anchor="middle" fill="var(--ink)" font-size="16" font-weight="600">«önce ortaya bak: buradaki değer doğru mu?¦look at the middle first: is the value right here?»</text>
+<g stroke-width="3" fill="none"><path d="M345 158H20M29 151l-9 7 9 7" stroke="var(--bad)"/><path d="M409 158H740M731 151l9 7-9 7" stroke="var(--good)"/></g>
+<text x="182" y="186" text-anchor="middle" fill="var(--bad)" font-size="15">«yanlış: hata bu yarıda¦wrong: the fault is in this half»</text><text x="575" y="186" text-anchor="middle" fill="var(--good)" font-size="15">«doğru: hata öbür yarıda¦right: the fault is in the other half»</text>
+<text x="380" y="220" text-anchor="middle" fill="var(--dim)" font-size="14">«Kalan yarının ortasına bak, yine böl. Tek adım kalana kadar.¦Look at the middle of what is left and halve again, until one step remains.»</text>
+</svg>
+:::
+
+## «Beş adım¦Five steps»
+1. «**Yaz:** ne bekliyordum, ne gördüm? “Çalışmıyor” bir gözlem değildir; “30 dereceden sonra LED yanmalı, yanmıyor” öyledir.¦**Write down** what you expected and what you saw. “It does not work” is no observation; “the LED should light above 30 degrees and does not” is one.»
+2. «**Yeniden yaptır:** hatayı istediğin zaman ortaya çıkarabiliyor musun?¦**Repeat it:** can you make the fault appear whenever you want?»
+3. «**Ortaya bak:** değeri `Serial.println` ile yazdır, yarıyı ele.¦**Look at the middle:** print the value with `Serial.println` and rule out one half.»
+4. «**Tek şey değiştir:** iki şeyi birden değiştirirsen hangisinin işe yaradığını bilemezsin.¦**Change one thing:** if you change two, you will not know which one helped.»
+5. «**Doğrula:** düzeltince hatayı yeniden çağır. Gelmiyorsa bitti.¦**Confirm:** after the repair, try to bring the fault back. If it stays away, you are done.»
+
+## «Bir arama, baştan sona¦One search from start to end»
+«Düğmeye basınca LED yanmalı, yanmıyor. Ayşe her bakışta bir şey öğreniyor ve yazıyor:¦The LED should light when the button is pressed, but it does not. Ayse learns something from every look and writes it down:»
+
+| «Ne yaptı?¦What did she do?» | «Ne gördü?¦What did she see?» | «Ne öğrendi?¦What did she learn?» |
+|---|
+| «Ortaya baktı: `digitalRead(2)` değerini yazdırdı ve düğmeye bastı.¦Looked at the middle: printed `digitalRead(2)` and pressed the button.» | «Hep 1.¦Always 1.» | «Program çalışıyor; düğme yarısında bir hata var.¦The program runs; there is a fault in the half with the button.» |
+| «Düğmeyi atladı: D2'yi bir telle GND'ye değdirdi.¦Left the button out: touched D2 to GND with a wire.» | «0 oldu, LED yandı.¦It became 0 and the LED lit.» | «Pin ve program sağlam. Geriye düğme ve iki teli kaldı.¦Pin and program are fine. Only the button and its two wires are left.» |
+| «Telleri gözüyle izledi.¦Followed the wires with her eyes.» | «Bir tel GND yerine 5V'ta.¦One wire is in 5V instead of GND.» | «Varsayım: neden bu tel.¦Assumption: this wire is the cause.» |
+| «Teli GND'ye taktı, sonra bilerek geri koydu.¦Moved the wire to GND, then put it back on purpose.» | «Çalıştı, sonra yine bozuldu.¦It worked, then failed again.» | «Kanıtlandı. Tel yine GND'ye, iş bitti.¦Proven. The wire goes back to GND, and she is done.» |
+
+«Dört bakış, hiç tahmin yok. Son adıma dikkat et: hatayı **geri çağırabiliyorsan** nedenini gerçekten bulmuşsundur.¦Four looks and no guessing. Notice the last step: if you can **bring the fault back**, you have really found its cause.»
+
+## «Hata avı¦Fault hunt»
+«Bu program bir fanı yönetiyor: 30 dereceden sonra D13 yanmalı. Ama A0'ı sonuna kadar itsen de yanmıyor. Şimdilik yalnız 1. adımın değeri yazılıyor.¦This program controls a fan: D13 should light above 30 degrees. But it stays dark even with A0 pushed to the end. So far only the value of step 1 is printed.»
+
+:::run A0
+int «sinir¦limit» = 300;
+
+void setup() {
+  pinMode(13, OUTPUT);
+  Serial.begin(9600);
+}
+
+void loop() {
+  int «ham¦raw» = analogRead(A0);         // «1. oku: 0 ... 1023¦1. read: 0 ... 1023»
+  int «derece¦degrees» = «ham¦raw» / 10;           // «2. çevir: 0 ... 102¦2. convert: 0 ... 102»
+  bool «sicak¦hot» = «derece¦degrees» > «sinir¦limit»;       // «3. karar ver¦3. decide»
+  digitalWrite(13, «sicak¦hot»);          // «4. çalıştır¦4. act»
+
+  Serial.print("«ham¦raw»: ");
+  Serial.println(«ham¦raw»);
+  delay(300);
+}
+:::
+
+:::task
+«Hatayı bul. Önce ortadaki değeri, yani `derece`'yi yazdır ve A0'ı oynat. Doğru mu? Sonra kalan yarıya bak. Bulduğun **tek** satırı düzelt, sonra programı yeniden çalıştır ve doğrula.¦Find the fault. First print the value in the middle, `degrees`, and move A0. Is it right? Then look at the half that is left. Repair the **one** line you found, run the program again and confirm.»
+:::
+
+:::note
+«Önce bakması en kolay olandan başla. Kablo ve GND takılı mı? Pin numarası doğru mu? `pinMode` var mı? Seri hız aynı mı? `=` yerine `==` mi olmalı? Derleyicinin uyarısı ne diyor?¦Common causes, the cheapest to check first: is the wire and GND connected, is it the right pin number, is there a `pinMode`, is the serial speed the same, should `=` be `==`, and what does the warning of the compiler say?»
+:::
+
+:::quiz «Yazdırdın: ham 500, derece 50, sicak 0. Hata nerede?¦You printed: raw 500, degrees 50, hot 0. Where is the fault?»
+- [ ] «Algılayıcıyı okuyan 1. adımda¦In step 1, reading the sensor» => «500 sayısı A0'ın yarısına uyuyor ve derece de ondan doğru hesaplanmış. İlk yarı aklandı.¦500 fits A0 in the middle, and the degrees follow correctly from it. The first half is cleared.»
+- [x] «Karar veren 3. adımda¦In step 3, the decision» => «Evet. 50, 30'dan büyüktür, yanıt 1 olmalıydı. Sınır yanlış yazılmış: 30 yerine 300. Derece hiçbir zaman 300 olamaz.¦Yes. 50 is more than 30, so the answer should be 1. The limit is mistyped: 300 instead of 30. The degrees can never reach 300.»
+- [ ] «LED'i yakan 4. adımda¦In step 4, lighting the LED» => «4. adıma 0 gelmiş; o da kendisine söyleneni yapmış. Yanlış değer daha önce doğmuş.¦Step 4 received a 0 and did what it was told. The wrong value was born earlier.»
+:::
+
+:::quiz «LED yanmıyor. Kabloyu, pini ve gecikmeyi aynı anda değiştirdin; şimdi yanıyor. Ne öğrendin?¦The LED is dark. You changed the wire, the pin and the delay at once; now it lights. What did you learn?»
+- [ ] «Hata kablodaydı.¦The wire was the fault.» => «Olabilir, ama üç değişiklikten hangisinin işe yaradığını bilmiyorsun.¦Maybe, but you do not know which of the three changes helped.»
+- [x] «Nedenini hâlâ bilmiyorum.¦I still do not know the cause.» => «Doğru. Değişiklikleri tek tek geri al; hata dönünce nedeni bulmuş olursun.¦Right. Take the changes back one by one; when the fault returns, you have found the cause.»
+- [ ] «Üçü birden bozuktu.¦All three were broken.» => «Bu en az olası açıklamadır ve sınanmadı.¦That is the least likely explanation, and it was not tested.»
+:::
+
+:::quiz «Derleyici 9 hata birden gösteriyor. Hangisinden başlarsın?¦The compiler shows 9 errors at once. Where do you start?»
+- [x] «İlkinden¦With the first one» => «Doğru. Bir eksik işaret derleyicinin sonraki satırları yanlış okumasına yol açar; ilkini düzeltince ötekilerin çoğu kaybolabilir.¦Right. One missing sign makes the compiler misread the lines after it; repair the first and many of the others may vanish.»
+- [ ] «Sonuncusundan¦With the last one» => «Sondaki iletiler çoğu zaman ilk hatanın yankısıdır.¦The last messages are often an echo of the first fault.»
+- [ ] «Dokuzunu da düzeltir, sonra derlersin.¦You repair all nine, then build.» => «Yankıları düzeltmeye kalkarsan sağlam satırları bozarsın. Birini düzelt, yeniden derle.¦Trying to repair the echoes spoils good lines. Repair one, then build again.»
+:::
+
+## «Sık yapılan hatalar¦Common mistakes»
+«Ararken de hata yapılır:¦You can go wrong while searching too:»
+
+| «Ne yapıyorsun?¦What are you doing?» | «Neden işe yaramaz?¦Why does it not help?» | «Bunun yerine¦Do this instead» |
+|---|
+| «Satırları rastgele değiştiriyorsun.¦You change lines at random.» | «Düzelse bile nedenini öğrenmezsin; yeni hatalar da girer.¦Even if it helps you do not learn why, and new faults creep in.» | «Önce bak, sonra değiştir.¦Look first, then change.» |
+| «“Orası kesin doğru” deyip geçiyorsun.¦You skip a place: “that is surely right”.» | «Hata çoğu zaman bakmadığın yerdedir.¦The fault is often where you did not look.» | «Tek satırlık bir `println` ile bak.¦Look with a single `println`.» |
+| «Sarı uyarıyı kapatıyorsun.¦You close the yellow warning.» | «Uyarı çoğu zaman hatanın adresidir.¦A warning is often the address of the fault.» | «Önce uyarıyı oku.¦Read the warning first.» |
+| «Bir kez çalıştı, bıraktın.¦It worked once, and you stopped.» | «Ara sıra çıkan bir hata bir kez de susabilir.¦A fault that comes and goes can keep quiet once.» | «Aynı koşulda birkaç kez dene.¦Try several times under the same conditions.» |
+
+## «Kısaca¦In short»
+- «Ne beklediğini ve ne gördüğünü yaz.¦Write down what you expected and what you saw.»
+- «Ortaya bak; her bakış yarısını eler.¦Look at the middle; every look rules out one half.»
+- «Bir seferde tek şey değiştir.¦Change one thing at a time.»
+- «Hatayı geri çağırabiliyorsan nedenini buldun.¦If you can bring the fault back, you have found the cause.»
+
+:::deep «İkiye bölerek arama: kaç bakış yeter?¦Halving the search: how many looks are enough?»
+«n adımlık bir zincirde hatalı adımı bulmak için her bakış kalan adımları yarıya indirir. Gereken bakış sayısı:¦In a chain of n steps, every look halves the number of steps left. The number of looks needed:»
+
+:::math
+«k = ⌈log₂ n⌉       n = 8 → 3,     n = 1000 → 10,     n = 1 000 000 → 20¦k = ⌈log₂ n⌉       n = 8 → 3,     n = 1000 → 10,     n = 1,000,000 → 20»
+«baştan tek tek bakmak ortalama n / 2 ister:   n = 1000 → 500¦looking one by one from the start needs n / 2 on average:   n = 1000 → 500»
+:::
+
+:::run
+const int «ILK_BOZUK¦FIRST_BAD» = 637;          // «bilmiyormuş gibi yapıyoruz¦we pretend not to know this»
+bool «bozuk¦bad»(int k) { return k >= «ILK_BOZUK¦FIRST_BAD»; }
+
+void setup() {
+  Serial.begin(9600);
+  int «iyi¦good» = 0, «kotu¦faulty» = 1000, «bakis¦looks» = 0;   // «0 iyi, 1000 kötü olduğu biliniyor¦0 is known good, 1000 known bad»
+  while («kotu¦faulty» - «iyi¦good» > 1) {
+    int «orta¦middle» = («iyi¦good» + «kotu¦faulty») / 2;
+    if («bozuk¦bad»(«orta¦middle»)) «kotu¦faulty» = «orta¦middle»; else «iyi¦good» = «orta¦middle»;
+    «bakis¦looks»++;
+    Serial.print(«orta¦middle»); Serial.print(' ');
+  }
+  Serial.println();
+  Serial.print("«ilk bozuk¦first bad»: "); Serial.print(«kotu¦faulty»);
+  Serial.print("  «bakis¦looks»: "); Serial.println(«bakis¦looks»);
+}
+
+void loop() {
+}
+:::
+
+«Yöntemin üç şartı vardır; biri eksikse yanlış yeri gösterir:¦The method has three conditions; if one is missing, it points to the wrong place:»
+
+- «**Yinelenebilirlik:** aynı girdiyle aynı sonuç çıkmalıdır.¦**Repeatable:** the same input must give the same result.»
+- «**Tek yönlülük:** değer bir kez bozulduktan sonra bozuk kalmalıdır. İki hata birbirini gizliyorsa arama şaşar.¦**One-way:** once the value is wrong it must stay wrong. If two faults hide each other, the search goes astray.»
+- «**Kesin yanıt:** her bakışta “iyi” ya da “kötü” denebilmelidir.¦**A clear answer:** every look must be able to say “good” or “bad”.»
+
+«Aynı düşünce yalnız değerler için değildir. `git bisect` hatayı getiren **sürümü** böyle bulur; belgesindeki örnekte 675 sürüm yaklaşık 10 adımda taranır. Zeller ve Hildebrandt'ın `ddmin` yöntemi hatayı doğuran **girdiyi** küçültür: bir tarayıcıyı çökerten 95 kullanıcı hareketini 3'e, 896 satırlık sayfayı tek satıra indirdi. Bedeli en iyi durumda 2 log₂ n, en kötü durumda n² + 3n sınamadır.¦The idea is not only for values. `git bisect` finds the **version** that brought the fault in this way; the example in its manual covers 675 versions in about 10 steps. The `ddmin` method of Zeller and Hildebrandt shrinks the **input** that causes a failure: it cut 95 user actions that crashed a browser to 3, and a page of 896 lines to a single line. It costs 2 log₂ n tests in the best case and n² + 3n in the worst.»
+:::end
+
+:::deep «Varsayımı sınamak: bilimsel yöntem, ölçümün etkisi ve ara sıra çıkan hata¦Testing an assumption: the scientific method, the effect of measuring and faults that come and go»
+«Üç sözcüğü ayırmak işi kolaylaştırır. **Kusur** (defect) koddaki yanlıştır, **bozulma** (fault) bellekteki yanlış değerdir, **arıza** (failure) dışarıdan görünen yanlıştır. Sen arızayı görürsün, kusuru ararsın; aradaki yol bozulmuş değerlerin zinciridir.¦It helps to keep three words apart. A **defect** is wrong code, a **fault** is a wrong value in memory, a **failure** is what you see from outside. You see the failure and look for the defect; the way between them is a chain of wrong values.»
+
+1. «**Varsayım kur:** gözlemi açıklayan bir neden söyle.¦**Form a hypothesis** that explains what you saw.»
+2. «**Öngör:** “bu doğruysa, şunu yapınca şunu görürüm.” İyi öngörü, öbür açıklamaların **vermeyeceği** sonuçtur.¦**Predict:** “if this is true, then doing this will show that.” A good prediction is one the other explanations would **not** give.»
+3. «**Sına:** sonuç tersse varsayımı at. Çürütülemeyen varsayım işe yaramaz.¦**Test:** if the result is different, drop the hypothesis. One that cannot be refuted is useless.»
+
+| «Gözlem¦Observation» | «Varsayım¦Hypothesis» | «Ayıran deney¦Experiment that decides» |
+|---|
+| «LED hiç yanmıyor¦LED never lights» | «program o satıra gelmiyor¦the program never gets to that line» | «o satırdan önce tek harf yazdır¦print one letter just before the line» |
+| «Kart durmadan yeniden başlıyor¦The board keeps restarting» | «motor beslemeyi düşürüyor¦the motor pulls the supply down» | «motoru ayır, programı aynı bırak¦disconnect the motor, leave the program as it is» |
+| «Arada bir yanlış ölçüm¦A wrong reading now and then» | «kablo gürültü topluyor¦the cable picks up noise» | «A0'ı kısa telle GND'ye bağla: titreme sürüyor mu?¦tie A0 to GND with a short wire: does it still jump?» |
+
+«**Bakmak da bir müdahaledir.** `Serial.print` zaman alır; zamana bağlı bir hata yazdırınca kaybolabilir. 9600 baud'da bir harf 1,04 ms'dir:¦**Looking is an intervention too.** `Serial.print` takes time; a fault that depends on timing may vanish when you print. At 9600 baud one letter takes 1.04 ms:»
+
+:::math
+«20 harflik satır = 20 × 1,04 ms = 20,8 ms¦a line of 20 letters = 20 × 1.04 ms = 20.8 ms»
+«115200 baud ile: 20 × 86,8 µs = 1,7 ms¦at 115200 baud: 20 × 86.8 µs = 1.7 ms»
+«yalnız bir pini değiştirmek (PINB = _BV(5)): 2 darbe = 125 ns¦only toggling a pin (PINB = _BV(5)): 2 cycles = 125 ns»
+:::
+
+«Son satır, ölçü aletiyle ya da mantık çözümleyiciyle izlenen bir pinin neden programı en az bozan iz olduğunu gösterir. Hangi aracın ne zaman seçileceği [hata ayıklama](lesson:12-04-debugging) dersindedir.¦The last line shows why a pin watched with a scope or a logic analyser disturbs the program least. When to choose which tool is in the lesson [debugging](lesson:12-04-debugging).»
+
+«**Ara sıra çıkan hata düzeldi mi?** Hata her denemede p olasılıkla çıkıyorsa, düzelmemiş olsa bile k denemenin hepsinin temiz geçme olasılığı (1 − p)ᵏ'dir. %95 güven için:¦**Is an occasional fault really gone?** If it appears with probability p per run, then k clean runs in a row happen with probability (1 − p)ᵏ even when nothing was repaired. For 95% confidence:»
+
+:::math
+«k ≥ ln 0,05 / ln (1 − p)       p = 0,10 → 28,4 → 29 temiz deneme¦k ≥ ln 0.05 / ln (1 − p)       p = 0.10 → 28.4 → 29 clean runs»
+«p = 0,01 → 298,1 → 299 temiz deneme¦p = 0.01 → 298.1 → 299 clean runs»
+:::
+
+«“Üç kez denedim, oldu” bu yüzden kanıt değildir. Kural: hatayı önce sık çıkacak hâle getir, sonra düzelt.¦So “I tried it three times and it worked” is no proof. The rule: first make the fault appear often, then repair it.»
+:::end
+
+:::deep «Derleyicinin iletisini okumak: hangi durakta takıldın?¦Reading the messages: at which station did it stop?»
+«Bir programın karta giderken üç durağı vardır ve her durağın hataları başkadır. Önce iletinin **hangi duraktan** geldiğini bul; bu, aramanın ilk ikiye bölünüşüdür.¦On its way to the board a program passes three stations, and each has faults of its own. First find out **which station** the message comes from; that is the first halving of the search.»
+
+:::svg
+<svg viewBox="0 0 760 214">
+<g fill="var(--side)" stroke="var(--line)" stroke-width="2"><rect x="20" y="24" width="200" height="60" rx="10"/><rect x="280" y="24" width="200" height="60" rx="10"/><rect x="540" y="24" width="200" height="60" rx="10"/></g>
+<g fill="var(--ink)" font-size="15" font-weight="600" text-anchor="middle"><text x="120" y="50">1. «Derleme¦Compile»</text><text x="380" y="50">2. «Bağlama¦Link»</text><text x="640" y="50">3. «Yükleme¦Upload»</text></g>
+<g fill="var(--dim)" font-size="13" text-anchor="middle"><text x="120" y="71">«her dosya ayrı¦each file by itself»</text><text x="380" y="71">«parçaları birleştir¦join the pieces»</text><text x="640" y="71">«karta yaz¦write to the board»</text></g>
+<g stroke="var(--dim)" stroke-width="2.5" fill="none"><path d="M224 54H272M264 47l8 7-8 7"/><path d="M484 54H532M524 47l8 7-8 7"/></g>
+<g stroke="var(--bad)" stroke-width="2.5" fill="none"><path d="M120 88V120M113 112l7 8 7-8"/><path d="M380 88V120M373 112l7 8 7-8"/><path d="M640 88V120M633 112l7 8 7-8"/></g>
+<g fill="var(--bad)" font-size="14" text-anchor="middle"><text x="120" y="142">«satır ve sütun söyler¦names line and column»</text><text x="380" y="142">undefined reference</text><text x="640" y="142">«kart yanıt vermiyor¦the board does not answer»</text></g>
+<g fill="var(--ink)" font-size="13" text-anchor="middle"><text x="120" y="166">«yazım yanlış¦something is misspelled»</text><text x="380" y="166">«parça eksik ya da sığmıyor¦a piece is missing or too big»</text><text x="640" y="166">«kablo, kart, port¦cable, board, port»</text></g>
+<text x="380" y="202" text-anchor="middle" fill="var(--dim)" font-size="14">«Üçünü de geçtiyse kod geçerlidir; kalan hata anlamda ya da devrededir.¦If it passed all three the code is valid; any fault left is in its meaning or in the circuit.»</text>
+</svg>
+:::
+
+«Bir derleme iletisi beş parçadan oluşur:¦A message of the compiler has five parts:»
+
+```
+lamp.ino:3:1: error: expected ';' before '}' token
+```
+
+- `lamp.ino` «dosya, `3` satır, `1` sütun. Sayılar derleyicinin **durduğu** yeri söyler; yanlış o noktada ya da ondan öncededir. Burada eksik `;` 2. satırın sonundadır.¦is the file, `3` the line, `1` the column. The numbers say where the compiler **stopped**; the mistake is there or before it. Here the missing `;` belongs at the end of line 2.»
+- `error` «derlemeyi durdurur, `warning` durdurmaz ama çoğu zaman haklıdır.¦stops the build; `warning` does not, but it is usually right.»
+- «Son bölüm ne beklediğini söyler. İngilizce bir cümle gibi değil, “burada `;` olmalıydı, `}` geldi” diye oku.¦The last part says what it expected. Read it as “there should have been a `;` here, but a `}` came”.»
+
+| «İleti¦Message» | «Durak¦Station» | «Olası neden¦Likely cause» |
+|---|
+| `'x' was not declared in this scope` | 1 | «yazım yanlışı ya da kutu başka bir blokta yapılmış¦misspelled, or the box was made in another block» |
+| `a function-definition is not allowed here` | 1 | «üstteki bölümün `}` işareti unutulmuş¦the `}` of the part above is missing» |
+| `undefined reference to 'blink(int)'` | 2 | «işlev duyurulmuş ama gövdesi hiçbir dosyada yok¦the function was announced, but no file contains its body» |
+| `data section exceeds available space in board` | 2 | «değişkenler RAM'e sığmıyor¦the variables do not fit into the RAM» |
+| `not in sync: resp=0x00` | 3 | «kart yanıt vermiyor: port, kart türü ya da D0/D1'e takılı bir parça¦the board does not answer: port, kind of board, or a part on D0 or D1» |
+
+«Tablodaki derleme ve bağlama iletileri bu ders için bilerek yapılan hatalardan alındı. Dosyalar ve bağlayıcı [dosyalara bölmek](lesson:02-10-files) dersinde, yüklemenin içi [açılış](lesson:06-04-boot) dersindedir.¦The messages of stations 1 and 2 were taken from mistakes made on purpose for this lesson. Files and the linker are in [splitting a program into files](lesson:02-10-files), the inside of an upload is in the lesson on [start-up](lesson:06-04-boot).»
+:::end
+
+:::deep «Alıştırmalar ve yanıtları: iki bozuk program¦Exercises and answers: two faulty programs»
+«**Orta.** Bu program kartın kaç saniyedir açık olduğunu yazmalı. Birkaç saniye doğru çalışıyor, sonra eksi sayılar geliyor. Neden? (30 000 yalnız bekleme süresini kısaltmak için eklendi: hatayı hızla çağırmak, aramanın yarısıdır.)¦**Middle.** This program should print how many seconds the board has been on. It is right for some seconds, then negative numbers appear. Why? (The 30,000 was added only to shorten the waiting: making a fault appear quickly is half of the search.)»
+
+:::run
+void setup() {
+  Serial.begin(9600);
+}
+
+void loop() {
+  int time = millis() + 30000;      // «30 saniye ileriden başla¦start 30 seconds ahead»
+  Serial.print("«saniye: ¦seconds: »");
+  Serial.println(time / 1000);
+  delay(500);
+}
+:::
+
+«**Yanıt.** `int` en çok 32 767 tutar. 32,767 saniyeden sonra kutu taşar ve en küçük sayıya, −32 768'e düşer. İpucu, hatanın çıktığı **andır**: 32'den sonra. Böyle “yuvarlak” sınırlar (127, 255, 32 767, 65 535) neredeyse her zaman [dolan bir kutudur](lesson:02-01-types). Düzeltme: `unsigned long time`. Doğrula: 30 000 yerine 100 000 ekle; eksi sayı artık gelmemeli.¦**Answer.** An `int` holds 32,767 at most. After 32.767 seconds the box overflows and falls to the smallest number, −32,768. The clue is the **moment** of the fault: after 32. “Round” limits like this one (127, 255, 32,767, 65,535) almost always mean [a full box](lesson:02-01-types). The repair: `unsigned long time`. Confirm it: add 100,000 instead of 30,000; no negative number may appear any more.»
+
+«**Zor.** Algılayıcı 100 verince 0 derece olmalı, her 2 basamak 1 derece etmeli. Yazar 160'ı denedi, 30 derece çıktı, “doğru” deyip bıraktı. Programın kendisi üç noktayı deniyor. Kaç hata var ve neden biri öbürünü gizledi?¦**Hard.** At a reading of 100 the result must be 0 degrees, and every 2 steps are 1 degree. The author tried 160, got 30 degrees, said “right” and stopped. The program itself tries three points. How many faults are there, and why did one hide the other?»
+
+:::run
+int toDegrees(int raw) {
+  return raw - 130;
+}
+
+void test(int raw, int expected) {
+  int got = toDegrees(raw);
+  Serial.print(raw);
+  Serial.print("  «beklenen¦expected» ");
+  Serial.print(expected);
+  Serial.print("  «gelen¦got» ");
+  Serial.print(got);
+  Serial.println(got == expected ? "  «tamam¦ok»" : "  «YANLIS¦WRONG»");
+}
+
+void setup() {
+  Serial.begin(9600);
+  test(160, 30);
+  test(100, 0);
+  test(200, 50);
+}
+
+void loop() {
+}
+:::
+
+«**Yanıt.** İki hata var: başlangıç 100 değil 130 yazılmış ve 2'ye bölme unutulmuş. Doğrusu `(raw - 100) / 2`. Tek tek düzeltince olan şaşırtıcıdır:¦**Answer.** There are two faults: the starting point is 130 instead of 100, and the division by 2 is missing. Right is `(raw - 100) / 2`. Repairing one at a time gives a surprise:»
+
+| raw | «Olması gereken¦Wanted» | `raw - 130` | «yalnız bölme eklendi¦only the division added» `(raw - 130) / 2` | «yalnız başlangıç düzeltildi¦only the start repaired» `raw - 100` |
+|---|
+| 100 | 0 | −30 | −15 | 0 |
+| 160 | 30 | 30 | 15 | 60 |
+| 200 | 50 | 70 | 35 | 100 |
+
+«Her iki doğru adım da 160'taki doğru sonucu **bozar**. Yalnız o noktaya bakan biri doğru düzeltmeyi geri alırdı. Bu, yukarıdaki “tek yönlülük” şartının çiğnendiği durumdur. İki ders: bir doğruyu tek noktayla sınayamazsın (en az iki, eğrilik için üç gerekir) ve sınama noktalarını **düzeltmeden önce** seç.¦Both correct steps **spoil** the right result at 160. Someone who watches only that point would take the correct repair back. This is the case in which the condition “one-way” from above is broken. Two lessons: a straight line cannot be tested with one point (it takes two, and three to see a curve), and choose your test points **before** you repair.»
+:::end
+
+:::sources
+- A. Zeller, *The Debugging Book*, “Introduction to Debugging”, «kusur, bozulma, arıza; bilimsel yöntem¦defect, fault, failure; the scientific method» <https://www.debuggingbook.org/html/Intro_Debugging.html>
+- A. Zeller, R. Hildebrandt, *Simplifying and Isolating Failure-Inducing Input*, IEEE Transactions on Software Engineering 28(2), 2002, «özet, önerme 12 ve 13¦abstract, propositions 12 and 13» <https://www.cs.purdue.edu/homes/xyzhang/fall07/Papers/delta-debugging.pdf>
+- Git, *git-bisect Documentation* <https://git-scm.com/docs/git-bisect>
+- Microchip, *ATmega48A/PA/88A/PA/168A/PA/328/P Data Sheet*, DS40002061B, «bölüm 14.2.2 (PINx'e yazarak pini değiştirme)¦section 14.2.2 (toggling a pin by writing PINx)» <https://ww1.microchip.com/downloads/en/DeviceDoc/ATmega48A-PA-88A-PA-168A-PA-328-P-DS-DS40002061B.pdf>
+:::

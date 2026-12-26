@@ -1,0 +1,132 @@
+group: «MicroPython: listeler ve sözlükler¦MicroPython: lists and dictionaries»
+lang: python
+---
+# list.append
+«Listenin sonuna bir öge ekler.¦Adds an item to the end of a list.»
+use: items.append(value)
+param: value = «eklenecek değer¦value to add»
+code:
+readings = []
+for i in range(5):
+    readings.append(i * 10)
+    if len(readings) > 3:
+        readings.pop(0)
+print(readings)  # [20, 30, 40]
+:end
+trap: «Hiçbir şey döndürmez: `liste = liste.append(5)` listeyi `None` yapar. Yalnız `liste.append(5)` yaz.¦It returns nothing: `items = items.append(5)` turns the list into `None`. Write just `items.append(5)`.»
+trap: «Sürekli büyüyen liste sonunda belleği doldurur (`MemoryError`). Bir sınır koy.¦A list that keeps growing fills the memory in the end (`MemoryError`). Set a limit.»
+trap: «`b = a` kopya değildir; ikisi aynı listedir. Kopya için `b = a.copy()` yaz.¦`b = a` is no copy; both are the same list. Write `b = a.copy()` for a copy.»
+see: list.pop gc.mem_free
+lesson: 14-04-lists-text
+# list.pop
+«Listeden bir ögeyi çıkarır ve onu verir.¦Takes an item out of a list and gives it to you.»
+use: items.pop()
+use: items.pop(index)
+param: index = «sıra; yazılmazsa sonuncu¦place; the last one when left out»
+gives: «Çıkarılan öge¦The item that was taken out»
+code:
+queue = ["a", "b", "c"]
+print(queue.pop(0))  # a
+print(queue.pop())  # c
+print(queue)  # ['b']
+:end
+trap: «Boş listede IndexError gelir. Önce `if liste:` ile bak.¦An empty list raises an IndexError. Check with `if items:` first.»
+see: list.append list.remove
+lesson: 14-04-lists-text
+# list.remove
+«Listeden verilen değeri siler; yalnız ilk bulduğunu.¦Deletes a value from a list; only the first one it finds.»
+use: items.remove(value)
+param: value = «silinecek değer; sırası değil¦value to delete, not its place»
+code:
+names = ["ali", "ece", "can"]
+if "ece" in names:
+    names.remove("ece")
+print(names)  # ['ali', 'can']
+del names[0]
+print(names)  # ['can']
+:end
+trap: «Değer listede yoksa ValueError gelir.¦A value that is not in the list raises a ValueError.»
+trap: «Gezdiğin listeden silme: `for x in liste: liste.remove(x)` ögeleri atlar. `liste = [x for x in liste if ...]` ile yenisini kur.¦Do not delete from the list you are going through: `for x in items: items.remove(x)` skips items. Build a new one with `items = [x for x in items if ...]`.»
+see: list.pop list.index
+# list.index
+«Bir değerin listedeki sırasını bulur.¦Finds the place of a value in a list.»
+use: items.index(value)
+param: value = «aranan değer¦value to look for»
+gives: «İlk bulunduğu sıra; ilk öge 0¦The first place; the first item is 0»
+code:
+notes = ["c", "d", "e", "f"]
+print(notes.index("e"))  # 2
+print("x" in notes)  # False
+try:
+    notes.index("x")
+except ValueError:
+    print("not found")  # not found
+:end
+trap: «Bulamazsa -1 değil ValueError verir; yazılardaki `find`'dan farkı budur.¦When it finds nothing it raises a ValueError and does not give -1, unlike `find` for texts.»
+see: str.find list.remove
+# list.sort
+«Listeyi yerinde sıralar.¦Sorts a list in place.»
+use: items.sort()
+use: items.sort(key=function, reverse=True)
+param: key = «sıralamada bakılacak değeri veren işlev¦function that gives the value to sort by»
+param: reverse = «`True`: büyükten küçüğe¦`True`: from large to small»
+code:
+values = [30, 10, 20]
+values.sort()
+print(values)  # [10, 20, 30]
+print(values[len(values) // 2])  # 20
+people = [("ali", 34), ("ece", 28)]
+people.sort(key=lambda p: p[1])
+print(people[0][0])  # ece
+:end
+trap: «Sonuç döndürmez: `print(liste.sort())` `None` yazar. Sıralı kopya istiyorsan `sorted(liste)` kullan.¦It returns nothing: `print(items.sort())` prints `None`. Use `sorted(items)` if you want a sorted copy.»
+see: sorted
+lesson: 14-04-lists-text
+# dict.get
+«Sözlükten bir değer okur; anahtar yoksa hata vermek yerine olağan değeri verir.¦Reads a value from a dictionary; when the key is missing it gives a default instead of an error.»
+use: d.get(key)
+use: d.get(key, default)
+param: key = «aranan anahtar¦key to look for»
+param: default = «anahtar yoksa verilecek değer; yazılmazsa `None`¦value when the key is missing; `None` when left out»
+gives: «Değer ya da olağan değer¦The value or the default»
+code:
+settings = {"name": "pico", "speed": 5}
+print(settings["speed"])  # 5
+print(settings.get("limit", 100))  # 100
+print("limit" in settings)  # False
+counts = {}
+for letter in "hello":
+    counts[letter] = counts.get(letter, 0) + 1
+print(counts["l"])  # 2
+:end
+trap: «`d["yok"]` KeyError verir ve program durur; `d.get("yok")` `None` verir ve sürer. Hangisini istediğine karar ver.¦`d["missing"]` raises a KeyError and stops the program; `d.get("missing")` gives `None` and goes on. Decide which one you want.»
+trap: «Olağan değer sözlüğe yazılmaz; yalnız geri verilir.¦The default is not written into the dictionary; you only get it back.»
+see: dict.items dict.update json.load
+lesson: 14-04-lists-text
+# dict.items
+«Sözlüğün anahtarlarını ve değerlerini birlikte gezer.¦Goes through the keys and values of a dictionary together.»
+use: for key, value in d.items():
+gives: «(anahtar, değer) çiftleri¦Pairs of (key, value)»
+code:
+rooms = {"hall": 19, "bath": 24, "attic": 15}
+for name, temp in sorted(rooms.items()):
+    print(name, temp)
+warm = [n for n, t in rooms.items() if t > 18]
+print(sorted(warm))  # ['bath', 'hall']
+:end
+trap: «MicroPython sözlükte ekleme sırasını korumaz; bilgisayardaki Python korur. Sıra önemliyse `sorted()` kullan.¦MicroPython does not keep the order in which you added things; Python on a computer does. Use `sorted()` when the order matters.»
+trap: «Gezerken sözlüğe ekleme ya da ondan silme yapma; ögeler atlanabilir. Önce `list(d.items())` ile kopyasını al.¦Do not add or delete while you go through it, or items may be skipped. Take a copy with `list(d.items())` first.»
+see: dict.get sorted
+# dict.update
+«Bir sözlüğe başka bir sözlüğün bütün değerlerini ekler, var olanları değiştirir.¦Puts all values of another dictionary into this one and replaces those that exist.»
+use: d.update(other)
+param: other = «eklenecek sözlük¦dictionary to add»
+code:
+settings = {"speed": 5, "name": "pico"}
+saved = {"speed": 9}
+settings.update(saved)
+print(settings["speed"])  # 9
+print(settings["name"])  # pico
+:end
+trap: «İç içe sözlükler birleştirilmez: içteki sözlük bütünüyle yenisiyle değişir.¦Dictionaries inside are not merged: the inner one is replaced as a whole.»
+see: dict.get json.load

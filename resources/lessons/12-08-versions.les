@@ -1,0 +1,272 @@
+track: professional
+title: «Sürüm yönetimi ve her değişiklikte sınama¦Version control and testing every change»
+goal: «Programının geçmişini saklar, sürüm numarasını doğru verir ve her değişikliği makineye sınatırsın.¦You keep the history of your program, number versions correctly and let a machine test every change.»
+minutes: 14
+words: Git = «Projenin fotoğraf albümünü tutan program¦A program that keeps a photo album of your project»; «Kayıt (commit)¦Commit» = «Albümdeki tek fotoğraf: o anki bütün dosyalar ve bir açıklama¦One photo in the album: all files at that moment, with a note»; «Dal (branch)¦Branch» = «Ana çizgiyi bozmadan deneme yapılan yan yol¦A side road for trying things without disturbing the main line»; «Sürekli tümleştirme¦Continuous integration» = «Her kayıtta makinenin projeyi kendiliğinden derleyip sınaması¦A machine builds and tests the project by itself at every commit»
+---
+«`sera_son.ino`, `sera_son2.ino`, `sera_gercekten_son.ino`... Hangisi karttaki? Git bunun yerine bir **fotoğraf albümü** tutar: her kayıt, bütün dosyaların o anki hâli ve bir not. Klasörde hep tek program durur, ama istediğin güne dönebilirsin.¦`greenhouse_final.ino`, `greenhouse_final2.ino`, `greenhouse_really_final.ino`... Which one is on the board? Git keeps a **photo album** instead: every commit is the state of all files with a note. The folder always holds one program, yet you can go back to any day.»
+
+:::svg
+<svg viewBox="0 0 760 208"><path d="M70 130H690" stroke="var(--accent)" stroke-width="4" fill="none"/><path d="M210 130C260 130 250 60 310 60H470C530 60 520 130 570 130" stroke="var(--good)" stroke-width="4" fill="none"/><g fill="var(--accent)"><circle cx="90" cy="130" r="11"/><circle cx="210" cy="130" r="11"/><circle cx="390" cy="130" r="11"/><circle cx="570" cy="130" r="11"/><circle cx="670" cy="130" r="11"/></g><g fill="var(--good)"><circle cx="320" cy="60" r="11"/><circle cx="460" cy="60" r="11"/></g><g font-size="13" fill="var(--ink)" text-anchor="middle"><text x="90" y="160">«ilk program¦first program»</text><text x="210" y="160">«düğme eklendi¦button added»</text><text x="390" y="160">«yazım düzeltildi¦typo corrected»</text><text x="570" y="160">«birleştirildi¦merged»</text><text x="670" y="160">1.1.0</text><text x="320" y="38">«WiFi denemesi¦trying WiFi»</text><text x="460" y="38">«WiFi çalıştı¦WiFi works»</text></g><g font-size="14"><text x="70" y="104" fill="var(--accent)">«ana çizgi: hep çalışır¦main line: always works»</text><text x="388" y="88" text-anchor="middle" fill="var(--good)">«dal: burada bozabilirsin¦branch: break things here»</text></g><text x="380" y="196" text-anchor="middle" font-size="13" fill="var(--dim)">«Her daire bir kayıt: bütün projenin fotoğrafı.¦Every circle is a commit: a photo of the whole project.»</text></svg>
+:::
+
+- «**Küçük ve sık kaydet.** Bir kayıtta tek konu olsun: “Pompa süresi 5 saniyeye indi”.¦**Commit small and often.** One subject each: “Pump time reduced to 5 seconds”.»
+- «**Ne** değiştiğini Git zaten bilir; nota **neden** değiştiğini yaz.¦Git already knows **what** changed; write **why** into the note.»
+- «Parolaları ve WiFi şifresini kayda alma. Silsen bile albümde kalır.¦Never commit passwords or WiFi keys. Even if you delete them, they stay in the album.»
+
+## «Sürüm numarası bir sözdür¦A version number is a promise»
+«1.4.2 üç sayıdır: **büyük . küçük . düzeltme**. Hata düzelttiysen sonuncuyu, yeni özellik eklediysen ortadakini, eskiyle uyumu bozduysan ilkini artırırsın. Sayılar tek tek karşılaştırılır; yazı gibi değil. Program farkı gösteriyor.¦1.4.2 is three numbers: **major . minor . patch**. A corrected bug raises the last, a new feature the middle, a break with the past the first. They are compared one by one as numbers, not as text. The program shows the difference.»
+
+:::run
+struct Version { int major, minor, patch; };
+
+Version parse(const char *text) {
+  Version v = { 0, 0, 0 };
+  sscanf(text, "%d.%d.%d", &v.major, &v.minor, &v.patch);
+  return v;
+}
+
+// «eksi: a eski; sıfır: aynı; artı: a yeni¦negative: a is older; zero: same; positive: a is newer»
+int compare(const Version &a, const Version &b) {
+  if (a.major != b.major) return a.major - b.major;
+  if (a.minor != b.minor) return a.minor - b.minor;
+  return a.patch - b.patch;
+}
+
+const char *sign(int c) { return c < 0 ? " < " : c > 0 ? " > " : " = "; }
+
+void line(const __FlashStringHelper *how, const char *a, const char *b, int c) {
+  Serial.print(how);
+  Serial.print(a);
+  Serial.print(sign(c));
+  Serial.println(b);
+}
+
+void test(const char *a, const char *b) {
+  line(F("«yazi olarak ¦as text    »: "), a, b, strcmp(a, b));
+  line(F("«sayi olarak ¦as numbers »: "), a, b, compare(parse(a), parse(b)));
+}
+
+void setup() {
+  Serial.begin(9600);
+  Serial.println(F("«Program 1.10.0, derleme tarihi ¦Program 1.10.0, built on »" __DATE__));
+  test("1.9.0", "1.10.0");       // «yazı yanılır: '9' > '1'¦text is wrong: '9' > '1'»
+  test("2.0.0", "1.99.9");
+  test("1.4.2", "1.4.2");
+}
+
+void loop() {}
+:::
+
+:::task
+«Şu değişiklikler için yeni numarayı yaz (şimdiki sürüm 1.4.2): a) yazım hatası düzeltildi, b) seri porttan yeni bir komut eklendi, c) eski komutların adı değişti. Her yanıtını `test("1.4.2", "...");` satırıyla programa ver; sayı olarak hepsi 1.4.2'den büyük çıkmalı.¦Write the new number for each change (the version now is 1.4.2): a) a typo was corrected, b) a new serial command was added, c) the old commands got new names. Give each answer to the program with a line `test("1.4.2", "...");`. As numbers, all of them must be greater than 1.4.2.»
+:::
+
+## «Sık yapılan hatalar¦Common mistakes»
+| «Belirti¦Symptom» | «Neden¦Cause» | «Çare¦Cure» |
+|---|
+| «Parolayı dosyadan sildin, ama Git'te hâlâ duruyor.¦You deleted the password from the file, but it is still in Git.» | «Eski fotoğraf albümden çıkmaz.¦The old photo does not leave the album.» | «Parolayı **değiştir**. Yenisini kayda alınmayan ayrı bir dosyada tut (`.gitignore`).¦**Change** the password. Keep the new one in a separate file that is not committed (`.gitignore`).» |
+| «Derleyici `version control conflict marker in file` diyor.¦The compiler says `version control conflict marker in file`.» | «İki dal aynı satırı değiştirmiş; Git seçimi sana bırakmış.¦Two branches changed the same line, and Git left the choice to you.» | «`<<<<<<<` ile `>>>>>>>` arasını oku, doğru satırı bırak, işaretleri sil.¦Read what is between `<<<<<<<` and `>>>>>>>`, keep the right line, delete the marks.» |
+| «Karttaki programın hangisi olduğunu kimse bilmiyor.¦Nobody knows which program is on the board.» | «Program kendi numarasını söylemiyor.¦The program does not tell its number.» | «Açılışta sürümü yazdır.¦Print the version at the start.» |
+| «Yeni sürümden sonra ayarlar saçma.¦After the new version the settings are nonsense.» | «EEPROM'da eski düzen duruyor, yeni program onu yanlış okuyor.¦The old layout is in the EEPROM, and the new program misreads it.» | «Ayarların başına düzen numarası koy (derinde).¦Put a layout number in front of the settings (deep part).» |
+
+:::quiz «İki hafta önce çalışan program bugün çalışmıyor. Git varken ilk adım?¦The program worked two weeks ago and fails today. What is the first step with Git?»
+- [x] «Çalışan kaydı bulup aradaki değişikliklere bakmak¦Find the commit that worked and look at the changes since» => «Evet. Hata o birkaç değişikliğin içindedir; bütün programda değil.¦Yes. The fault is within those few changes, not somewhere in the whole program.»
+- [ ] «Programı baştan yazmak¦Write the program again» => «Çalışan hâli albümde duruyor.¦The working one is in the album.»
+- [ ] «Rastgele satırları geri almak¦Undo lines at random» => «Rastgele denemek yerine iki kaydın farkı tam listeyi verir.¦No need to guess: the difference of two commits is the exact list.»
+:::
+
+:::quiz «“Bende çalışıyor” sözünü sürekli tümleştirme nasıl bitirir?¦How does continuous integration put an end to “it works on my computer”?»
+- [ ] «Herkese aynı bilgisayarı alarak¦By buying everyone the same computer» => «Gerekmez; temiz bir makine her kayıtta sıfırdan derler.¦No need; a clean machine builds from scratch at every commit.»
+- [x] «Projeyi temiz bir makinede, yalnız kayıttaki dosyalarla derleyerek¦By building on a clean machine from the committed files only» => «Doğru. Sende duran ama kayda konmayan kütüphane ya da ayar hemen ortaya çıkar.¦Right. A library or setting that exists only on your computer shows up at once.»
+- [ ] «Hataları kendiliğinden düzelterek¦By correcting the bugs by itself» => «Yalnız haber verir; düzeltmek insanın işidir.¦It only reports; correcting is up to people.»
+:::
+
+## «Kısaca¦In short»
+- «Git, projenin her hâlini notuyla birlikte saklar.¦Git keeps every state of your project, with a note.»
+- «Küçük kaydet; nota nedenini yaz.¦Commit small steps; write the reason into the note.»
+- «Sürüm numarası sözdür: büyük . küçük . düzeltme.¦A version number is a promise: major . minor . patch.»
+- «Her kayıtta makine derlesin ve sınasın.¦Let a machine build and test at every commit.»
+
+:::deep «Git'in içi ve uyumlu sürüm kuralları¦Inside Git, and the rules of semantic versions»
+«Git farkları değil **anlık görüntüleri** saklar; değişmeyen dosya için eskisine bağ koyar. Her nesnenin adı, içeriğinin özetidir: varsayılan ayarda SHA-1, 40 onaltılık basamak. Bir kayıt kendi içeriğini, bir önceki kaydın adını, yazarı ve notu kapsar; geçmişteki tek bir harf değişse sonraki bütün adlar değişir. Dal ise yalnız bir kaydı gösteren küçük bir işarettir; bu yüzden dal açmak bedavadır.¦Git keeps **snapshots**, not differences; for an unchanged file it stores a link to the old one. The name of every object is a checksum of its content: by default SHA-1, 40 hexadecimal digits. A commit covers its content, the name of the commit before, author and note; change one letter of the past and all later names change. A branch is just a small pointer to a commit, which is why branches cost nothing.»
+
+- «**Karttaki programın hangi kayıt olduğunu bil.** Derleme sırasında kaydın kısa adını programa göm; sahadan gelen kart bir komutla kimliğini söylesin:¦**Know which commit is on the board.** Put the short name of the commit into the program while building; a board from the field can then tell its identity:»
+
+```
+arduino-cli compile -b arduino:avr:uno --build-property "compiler.cpp.extra_flags=-DGIT_ID=0x1a2b3c4" sketch
+```
+
+- «**Yayımlanan numara değişmez.** 1.4.2 çıktıktan sonra içeriği değiştirilmez; düzeltme 1.4.3 olur. 0.x sürümlerinde her şey değişebilir.¦**A released number never changes.** Once 1.4.2 is out, its content stays; a correction becomes 1.4.3. In 0.x versions anything may change.»
+- «**Ön sürüm küçüktür:** 1.5.0-beta.2 < 1.5.0-beta.11 < 1.5.0-rc.1 < 1.5.0. Yalnız rakamdan oluşan parçalar sayı, ötekiler yazı olarak karşılaştırılır. `+` sonrasındaki derleme bilgisi sıralamaya girmez.¦**Pre-releases are lower:** 1.5.0-beta.2 < 1.5.0-beta.11 < 1.5.0-rc.1 < 1.5.0. Parts made of digits only are compared as numbers, others as text. Build information after `+` does not count.»
+- «**Aygıt yazılımında “uyum” kiminle?** Haberleşme biçimi, EEPROM'daki ayar düzeni ve komut adları senin arayüzündür. Birini eski kullanıcıların işini bozacak biçimde değiştirirsen büyük numara artar. Ayar düzeni değişince yeni program eskisini okuyup **çevirebilmelidir**.¦**Compatible with whom, in firmware?** The format of messages, the layout of settings in EEPROM and the names of commands are your interface. If you change one of them in a way that breaks things for existing users, the major number goes up. When the layout of settings changes, the new program must be able to read and **convert** the old one.»
+:::end
+
+:::deep «Sürekli tümleştirme: gömülü yazılım için bir hat¦Continuous integration: a pipeline for firmware»
+:::svg
+<svg viewBox="0 0 760 156"><g fill="var(--on)" stroke="var(--accent)" stroke-width="2"><rect x="16" y="40" width="124" height="62" rx="9"/><rect x="172" y="40" width="124" height="62" rx="9"/><rect x="328" y="40" width="124" height="62" rx="9"/><rect x="484" y="40" width="124" height="62" rx="9"/></g><rect x="640" y="40" width="104" height="62" rx="9" fill="var(--side)" stroke="var(--good)" stroke-width="2"/><g font-size="14" fill="var(--ink)" text-anchor="middle"><text x="78" y="67">«kayıt¦commit»</text><text x="234" y="67">«derle¦build»</text><text x="390" y="67">«sına¦test»</text><text x="546" y="67">«denetle¦check»</text><text x="692" y="67">«sakla¦keep»</text></g><g font-size="12" fill="var(--dim)" text-anchor="middle"><text x="78" y="88">git push</text><text x="234" y="88">«her kart, 0 uyarı¦0 warnings»</text><text x="390" y="88">«simülatörde¦in a simulator»</text><text x="546" y="88">«boyut, kurallar¦size, rules»</text><text x="692" y="88">.hex .elf .map</text></g><g stroke="var(--accent)" stroke-width="2.5" fill="none"><path d="M142 71H166M160 65l7 6-7 6"/><path d="M298 71H322M316 65l7 6-7 6"/><path d="M454 71H478M472 65l7 6-7 6"/><path d="M610 71H634M628 65l7 6-7 6"/></g><path d="M546 104V128H78V108M72 115l6-8 6 8" stroke="var(--bad)" stroke-width="2" fill="none"/><text x="312" y="146" text-anchor="middle" font-size="13" fill="var(--bad)">«biri kalırsa: hemen haber, ana çizgi düzelene kadar yeni iş yok¦any failure: report at once, nothing new until it is repaired»</text></svg>
+:::
+
+«Uygulamanın temeli basittir: herkes değişikliğini **her gün** ana çizgiye katar, her katılım kendi kendini sınayan bir derlemeyi başlatır ve bozulan derleme **hemen** onarılır. Örnek bir iş tanımı (GitHub Actions biçiminde; bu ders sırasında çalıştırılmadı):¦The practice is simple at heart: everybody adds changes to the main line **every day**, each one starts a build that tests itself, and a broken build is repaired **immediately**. A sample job (in the format of GitHub Actions; not run for this lesson):»
+
+```
+on: [push, pull_request]
+jobs:
+  firmware:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        profile: [uno, mega]
+    steps:
+      - uses: actions/checkout@v4
+      - run: curl -fsSL https://raw.githubusercontent.com/arduino/arduino-cli/master/install.sh | sh
+      - run: ./bin/arduino-cli compile --profile ${{ matrix.profile }} --warnings all --output-dir out
+      - uses: actions/upload-artifact@v4
+        with: { name: "${{ matrix.profile }}", path: out }
+```
+
+- «**Yinelenebilir derleme.** `sketch.yaml` içindeki profil, çekirdeğin ve her kütüphanenin **sürümünü** sabitler. Altı ay sonra aynı kayıt aynı dosyayı vermelidir. `__DATE__` bunu bozar: ayrı günlerde yapılan iki derleme eşit olmaz; ürün için kaydın adını kullan.¦**Reproducible builds.** A profile in `sketch.yaml` fixes the **version** of the core and of every library. Six months later the same commit should give the same file. `__DATE__` breaks this: builds made on different days are never equal; for a product use the name of the commit.»
+- «**ELF ve map dosyasını sakla.** Sahadaki bir çöküş adresini kaynak satırına ancak o derlemenin ELF'i çevirir. Uno çekirdeği map dosyasını kendiliğinden vermez; derleme komutuna şunu ekle: `--build-property "compiler.c.elf.extra_flags=-Wl,-Map,{build.path}/{build.project_name}.map"`.¦**Keep the ELF and map files.** Only the ELF of that very build turns a crash address from the field into a line of source. The Uno core does not write a map file by itself; add this to the compile command: `--build-property "compiler.c.elf.extra_flags=-Wl,-Map,{build.path}/{build.project_name}.map"`.»
+- «**Boyutu izle.** Flash ve RAM kullanımını her kayıtta yaz; bellek bir günde değil, yüz küçük kayıtta dolar.¦**Watch the size.** Note the use of Flash and RAM at every commit; memory fills up over a hundred small commits, not in a day.»
+- «**Donanımda sınama** pahalı ama gereklidir: gece, masadaki gerçek karta yükleyip temel sınamaları koşan bir makine çoğu ekibe yeter.¦**Tests on hardware** are costly but needed: for most teams it is enough that a machine uploads to a real board every night and runs the basic tests.»
+:::end
+
+:::deep «Baştan sona bir örnek: bir günün komutları, gerçek çıktılarıyla¦An example from start to end: one day of commands with their real output»
+«Aşağıdaki satırlar bu ders için boş bir klasörde çalıştırıldı. Pompanın süresi 8 saniye; bir dalda kısaltıyoruz, bu arada ana çizgide biri aynı satırı başka bir nedenle değiştiriyor:¦These lines were run in an empty folder for this lesson. The pump runs for 8 seconds; we shorten that on a branch, and meanwhile somebody changes the same line on the main line for another reason:»
+
+```
+git init -b main .
+git add pump.ino
+git commit -m "First program"
+git switch -c shorter-pump                 # «yan yol aç¦open a side road»
+#   «dosyada 8000 yerine 5000¦in the file 5000 instead of 8000»
+git commit -am "Pump time 5 s: 8 s flooded the saucer"
+git switch main
+#   «başka biri: 8000 yerine 6000¦somebody else: 6000 instead of 8000»
+git commit -am "Pump time 6 s: new, slower pump"
+git merge shorter-pump
+CONFLICT (content): Merge conflict in pump.ino
+```
+
+«Git çakışan yeri dosyanın içinde gösterir:¦Git shows the conflict inside the file:»
+
+```
+<<<<<<< HEAD
+const int PUMP_MS = 6000;
+=======
+const int PUMP_MS = 5000;
+>>>>>>> shorter-pump
+```
+
+«Doğru yanıt “birini seç” olmayabilir. Notları oku: biri “8 saniye altlığı taşırdı”, öteki “yeni pompa daha yavaş” diyor. İkisi de haklı; yapılacak iş yeni pompayla **ölçmektir**. Notlara neden yazmanın değeri burada görünür: “süre değişti” yazılsaydı karar verilemezdi.¦The right answer may not be “pick one”. Read the notes: one says “8 s flooded the saucer”, the other “new, slower pump”. Both are right, and the thing to do is to **measure** with the new pump. This is where writing the reason pays off: with “time changed” nobody could decide.»
+
+```
+git add pump.ino                           # «ölçülen değer: 5500¦the measured value: 5500»
+git commit -m "Merge shorter-pump: 5.5 s measured with the new pump"
+git tag -a 1.1.0 -m "Release 1.1.0"
+#   «... 20 kayıt sonra ...¦... 20 commits later ...»
+git describe --dirty
+1.1.0-20-g33bc685-dirty
+```
+
+«Son satır bir kimlik kartıdır: 1.1.0'dan **20** kayıt sonra, kaydın kısa adı **33bc685** (öndeki `g` Git'in harfi) ve `-dirty`: kayda alınmamış bir değişiklik var. `-dirty` yazan bir program müşteriye gitmez; çünkü aynısı bir daha üretilemez.¦The last line is an identity card: **20** commits after 1.1.0, short name **33bc685** (the `g` in front stands for Git), and `-dirty`: there is a change that was not committed. A program marked `-dirty` never goes to a customer, because nobody could build the same one again.»
+
+«Yirmi kaydın birinde süre yanlışlıkla 55 000 oldu. Aramayı makineye bırakalım; sınama tek satırlık bir komut:¦In one of the twenty commits the time became 55,000 by mistake. Let the machine search; the test is a command of one line:»
+
+```
+git bisect start HEAD 1.1.0
+git bisect run sh -c 'grep -q "PUMP_MS = 5500;" pump.ino'
+148abd479ffa69b86a4a06db245034b2efa60611 is the first 'bad' commit
+    Change 13
+```
+
+«Git 10, 15, 12, 14 ve 13 numaralı kayıtları denedi: 20 kayıt için 5 deneme, çünkü ⌈log₂ 20⌉ = 5. Bunun işlemesi için her kaydın **derlenebilir** olması gerekir; “yarım iş” kayıtları yan dalda kalsın.¦Git tried commits 10, 15, 12, 14 and 13: 5 tries for 20 commits, because ⌈log₂ 20⌉ = 5. For this to work every commit has to **build**; keep half-finished work on a side branch.»
+:::end
+
+:::deep «Sahadaki ayarları taşımak: düzen numarası¦Carrying over settings in the field: a layout number»
+«Uyum sözünün kolayca unutulduğu bir yer EEPROM'dur. Yeni program eski düzeni yeni sanırsa sessizce saçmalar. İlk bayta düzenin numarası yazılır ve program eskisini yenisine **çevirir**:¦One place where the promise of compatibility is easily forgotten is the EEPROM. If the new program takes the old layout for the new one, it silently does nonsense. The first byte holds the number of the layout, and the program **converts** the old one:»
+
+:::svg
+<svg viewBox="0 0 760 172"><g stroke-width="1.5"><g fill="var(--on)" stroke="var(--accent)"><rect x="30" y="50" width="46" height="40" rx="4"/><rect x="80" y="50" width="70" height="40" rx="4"/><rect x="226" y="50" width="46" height="40" rx="4"/><rect x="276" y="50" width="70" height="40" rx="4"/><rect x="350" y="50" width="70" height="40" rx="4"/><rect x="496" y="50" width="46" height="40" rx="4"/><rect x="546" y="50" width="58" height="40" rx="4"/><rect x="608" y="50" width="58" height="40" rx="4"/></g><rect x="670" y="50" width="76" height="40" rx="4" fill="var(--side)" stroke="var(--good)" stroke-width="2"/></g><g font-size="15" fill="var(--ink)" text-anchor="middle"><text x="53" y="75">1</text><text x="115" y="75">«kuru¦dry»</text><text x="249" y="75">2</text><text x="311" y="75">«kuru¦dry»</text><text x="385" y="75">«ıslak¦wet»</text><text x="519" y="75">3</text><text x="575" y="75">«kuru¦dry»</text><text x="637" y="75">«ıslak¦wet»</text><text x="708" y="75">«en çok¦max s»</text></g><g stroke="var(--accent)" stroke-width="2.5" fill="none"><path d="M158 70H216M210 64l7 6-7 6"/><path d="M428 70H486M480 64l7 6-7 6"/></g><g font-size="13" fill="var(--dim)" text-anchor="middle"><text x="90" y="36">«sürüm 1.x¦version 1.x»</text><text x="323" y="36">«sürüm 2.x¦version 2.x»</text><text x="621" y="36">«sürüm 3.x¦version 3.x»</text><text x="187" y="112">«ıslak = kuru + 20¦wet = dry + 20»</text><text x="457" y="112">«en çok = 60 s¦max = 60 s»</text></g><text x="380" y="154" text-anchor="middle" font-size="14" fill="var(--dim)">«Yeni alanın eski cihazda ne olacağına programcı karar verir.¦What a new field shall be on an old device is for the programmer to decide.»</text></svg>
+:::
+
+:::run
+#include <EEPROM.h>
+struct V1 { byte version, dry; };
+struct V2 { byte version, dry, wet; };
+struct Settings { byte version, dry, wet; unsigned int maxRunS; };      // «bugunku duzen: 3¦today's layout: 3»
+const byte NOW = 3;
+const Settings DEFAULTS = { NOW, 30, 50, 60 };
+
+const __FlashStringHelper *load(Settings &s) {
+  s = DEFAULTS;
+  byte stored = EEPROM.read(0);
+  if (stored == 0xFF) return F("«bos: varsayilan¦empty: defaults»");
+  if (stored > NOW) return F("«daha yeni bir program yazmis: dokunma, varsayilan¦written by a newer program: not touched, defaults»");
+  if (stored == NOW) { EEPROM.get(0, s); return F("«guncel¦up to date»"); }
+  if (stored == 1) { V1 old; EEPROM.get(0, old); s.dry = old.dry; s.wet = old.dry + 20; }
+  if (stored == 2) { V2 old; EEPROM.get(0, old); s.dry = old.dry; s.wet = old.wet; }
+  EEPROM.put(0, s);
+  return F("«cevrildi ve yazildi¦converted and saved»");
+}
+
+void show(const __FlashStringHelper *story) {
+  Settings s;
+  Serial.print(story);
+  Serial.println(load(s));
+  Serial.print(F("    «kuru¦dry» "));
+  Serial.print(s.dry);
+  Serial.print(F(", «islak¦wet» "));
+  Serial.print(s.wet);
+  Serial.print(F(", «en cok¦max» "));
+  Serial.print(s.maxRunS);
+  Serial.print(F(" s | «EEPROM'daki duzen: ¦layout in EEPROM: »"));
+  Serial.println(EEPROM.read(0));
+}
+
+void setup() {
+  Serial.begin(9600);
+  EEPROM.write(0, 0xFF);
+  show(F("«yeni kart      ¦new board      » -> "));
+  EEPROM.put(0, V1{ 1, 35 });
+  show(F("«1.x'ten geldi  ¦from 1.x       » -> "));
+  show(F("«yeniden acildi ¦started again  » -> "));
+  EEPROM.put(0, V2{ 2, 25, 55 });
+  show(F("«2.x'ten geldi  ¦from 2.x       » -> "));
+  EEPROM.write(0, 7);
+  show(F("«eskiye donuldu ¦went back      » -> "));
+}
+
+void loop() {}
+:::
+
+- «**Çevirme iki kez yapılırsa zarar vermemeli.** İkinci açılışta düzen artık 3'tür ve hiçbir şey olmaz.¦**Converting twice must do no harm.** At the second start the layout is already 3 and nothing happens.»
+- «**Geriye dönüşü de düşün.** Kullanıcı eski programı geri yüklerse, tanımadığı bir düzeni görür. En kötü davranış onun üstüne yazmaktır; burada program varsayılanla çalışır ve kaydı korur.¦**Think of going back as well.** If the user loads the old program again, it meets a layout it does not know. The worst thing is to write over it; here the program runs on defaults and leaves the record alone.»
+- «**Yarım yazma:** çevirme sırasında elektrik kesilirse kayıt karışık kalır. Sağlama toplamı ve iki kopya yöntemi [kalıcı bellek](lesson:06-10-storage) dersindedir.¦**Half a write:** if the power goes during conversion, the record is a mixture. A checksum and the method of two copies are in the lesson on [storage](lesson:06-10-storage).»
+:::end
+
+:::deep «Alıştırmalar ve yanıtları¦Exercises and answers»
+«**Orta.** Küçükten büyüğe sırala: 2.0.0, 1.10.0, 2.0.0-rc.1, 1.9.9, 2.0.0-beta.11, 2.0.0-beta.2, 2.0.0+build7.¦**Middle.** Sort from low to high: 2.0.0, 1.10.0, 2.0.0-rc.1, 1.9.9, 2.0.0-beta.11, 2.0.0-beta.2, 2.0.0+build7.»
+
+«**Yanıt.** 1.9.9 < 1.10.0 < 2.0.0-beta.2 < 2.0.0-beta.11 < 2.0.0-rc.1 < 2.0.0 = 2.0.0+build7. Sayılar sayı olarak karşılaştırılır (9 < 10, 2 < 11); `beta` ile `rc` yazı olarak (b, r'den önce gelir); `+` sonrası sırayı etkilemez.¦**Answer.** 1.9.9 < 1.10.0 < 2.0.0-beta.2 < 2.0.0-beta.11 < 2.0.0-rc.1 < 2.0.0 = 2.0.0+build7. Numbers are compared as numbers (9 < 10, 2 < 11), `beta` and `rc` as text (b comes before r), and what follows `+` does not count.»
+
+«**Zor.** Bir ekipte beş kişi ana çizgiye günde ikişer kez katılıyor. Hat (derle, sına, denetle) 25 dakika sürüyor ve katılımların %10'u bir şeyi bozuyor. Bozulan hattı onarmak 30 dakika alıyor ve o sırada kimse katılamıyor. 8 saatlik günün ne kadarı kapalı geçer? Hattı 5 dakikaya indirmek neyi değiştirir?¦**Hard.** In a team of five everybody adds to the main line twice a day. The pipeline (build, test, check) takes 25 minutes, and 10 % of the additions break something. Repairing takes 30 minutes, during which nobody can add anything. How much of an 8-hour day is the line closed? What changes if the pipeline takes 5 minutes?»
+
+:::math
+«katılım¦additions» = 5 × 2 = 10 / «gün¦day»        «bozan¦breaking» = 10 × «0,1¦0.1» = 1 / «gün¦day»
+«kapalı¦closed»:  25 + 30 = 55 «dakika¦min» = 55 / 480 = «%11¦11 %»        «5 dk ile¦with 5 min»:  35 / 480 = «%7¦7 %»
+«hattın dolu geçen süresi¦time the pipeline is busy»:  10 × 25 = 250 / 480 = «%52¦52 %»  →  10 × 5 = 50 / 480 = «%10¦10 %»
+:::
+
+«**Yanıt.** Kapalı süreye hattın 25 dakikası da girer: onarımın kendisi de geçmek zorundadır. Asıl kazanç ise kapalı sürede değil, sıradadır: 25 dakikalık hat günün yarısında doludur; iki kişi aynı anda gelirse beklenir, insanlar değişikliklerini biriktirir ve büyük, zor bozulan katılımlar doğar. Hızlı hat, küçük ve sık katılımı **ucuz** yapar. Kısaltmanın yolu: hızlı sınamalar her katılımda, donanım ve uzun sınamalar gece; değişmeyen çekirdeği önbellekten al. Onarmak 30 dakika sürüyorsa önce değişikliği geri al, sonra sakin kafayla düzelt.¦**Answer.** The 25 minutes of the pipeline count as closed time too, because the repair itself has to pass it. The real gain, however, is not the closed time but the queue: a pipeline of 25 minutes is busy for half of the day; two people at once have to wait, so they save up their changes, and big additions that break more easily are the result. A fast pipeline makes small and frequent additions **cheap**. How to shorten it: quick tests at every addition, hardware and long tests at night; take the unchanged core from a cache. If a repair takes 30 minutes, undo the change first and correct it calmly afterwards.»
+:::end
+
+:::sources
+- S. Chacon, B. Straub, *Pro Git*, «bölüm 1.3 (What is Git?)¦section 1.3 (What is Git?)» <https://git-scm.com/book/en/v2/Getting-Started-What-is-Git%3F>
+- *Git Reference*, git-describe <https://git-scm.com/docs/git-describe>
+- *Git Reference*, git-bisect <https://git-scm.com/docs/git-bisect>
+- T. Preston-Werner, *Semantic Versioning* 2.0.0 <https://semver.org/>
+- M. Fowler, *Continuous Integration* <https://martinfowler.com/articles/continuousIntegration.html>
+- GitHub, *Understanding GitHub Actions* <https://docs.github.com/en/actions/get-started/understand-github-actions>
+- Arduino, *Arduino CLI*, «“Sketch project file”, build profiles¦“Sketch project file”, build profiles» <https://arduino.github.io/arduino-cli/latest/sketch-project-file/>
+:::

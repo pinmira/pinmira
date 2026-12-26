@@ -1,0 +1,280 @@
+track: connected
+title: «LoRaWAN: kilometrelerce uzaktaki binlerce küçük cihaz¦LoRaWAN: thousands of small devices, kilometres away»
+goal: «LoRaWAN'da bir iletinin yolunu anlatabilir, havada kalma süresini ve yasal gönderme sıklığını hesaplayabilirsin.¦You can explain the path of a message in LoRaWAN and calculate its time on air and how often you may legally send.»
+minutes: 17
+words: «Geçit¦Gateway» = «LoRa sinyalini internete aktaran kutu¦The box that passes LoRa signals on to the Internet»; «Yayılma çarpanı (SF)¦Spreading factor (SF)» = «Ne kadar yavaş ve uzağa konuşulduğu, 7 ile 12 arası¦How slowly and how far the device speaks, from 7 to 12»; «Havada kalma süresi¦Time on air» = «Bir iletinin telsizi meşgul ettiği süre¦The time a message keeps the radio channel busy»; «Görev oranı¦Duty cycle» = «Yayın yapmasına izin verilen süre payı¦The share of time in which you may send»
+---
+«Bir köyde yüz bahçe var; her birinde toprağın nemini ölçen küçük bir cihaz. Modem yok, priz yok. Hepsi tepedeki **tek bir kulaktan** duyuluyor. Kulak ne duyduysa internete aktarıyor. Bu düzenin adı **LoRaWAN**'dır. [Geçen derste](lesson:10-09-ble-lora) telsizin ıslığını gördün; şimdi binlerce ıslığı düzene sokan kuralları göreceğiz.¦A village has a hundred gardens, each with a small device that measures how wet the soil is. No router, no socket. All of them are heard by **one single ear** on the hill, and whatever it hears it passes on to the Internet. This system is called **LoRaWAN**. In [the last lesson](lesson:10-09-ble-lora) you saw the whistle of the radio; now come the rules that bring order to thousands of whistles.»
+
+:::svg
+<svg viewBox="0 0 760 225"><rect x="20" y="18" width="120" height="44" rx="8" fill="var(--side)" stroke="var(--accent)" stroke-width="1.5"/><text x="80" y="45" text-anchor="middle" fill="var(--ink)" font-size="14" font-weight="600">«toprak¦soil»</text><rect x="20" y="83" width="120" height="44" rx="8" fill="var(--side)" stroke="var(--accent)" stroke-width="1.5"/><text x="80" y="110" text-anchor="middle" fill="var(--ink)" font-size="14" font-weight="600">«su sayacı¦water meter»</text><rect x="20" y="148" width="120" height="44" rx="8" fill="var(--side)" stroke="var(--accent)" stroke-width="1.5"/><text x="80" y="175" text-anchor="middle" fill="var(--ink)" font-size="14" font-weight="600">«kapı¦gate»</text><rect x="280" y="44" width="130" height="52" rx="8" fill="var(--on)" stroke="var(--live)" stroke-width="1.5"/><text x="345" y="67" text-anchor="middle" fill="var(--ink)" font-size="15" font-weight="600">«Geçit 1¦Gateway 1»</text><text x="345" y="86" text-anchor="middle" fill="var(--dim)" font-size="13">«yalnız iletir¦only passes on»</text><rect x="280" y="119" width="130" height="52" rx="8" fill="var(--on)" stroke="var(--live)" stroke-width="1.5"/><text x="345" y="142" text-anchor="middle" fill="var(--ink)" font-size="15" font-weight="600">«Geçit 2¦Gateway 2»</text><text x="345" y="161" text-anchor="middle" fill="var(--dim)" font-size="13">«yalnız iletir¦only passes on»</text><path d="M144 40 270.1 68.7" stroke="var(--accent)" stroke-width="2" fill="none" stroke-linejoin="round" stroke-dasharray="6 5"/><path d="M276 70L266.2 72.4L268.2 63.6Z" fill="var(--accent)"/><path d="M144 105 270.2 71.5" stroke="var(--accent)" stroke-width="2" fill="none" stroke-linejoin="round" stroke-dasharray="6 5"/><path d="M276 70L268.5 76.7L266.1 68Z" fill="var(--accent)"/><path d="M144 105 270.3 143.3" stroke="var(--accent)" stroke-width="2" fill="none" stroke-linejoin="round" stroke-dasharray="6 5"/><path d="M276 145L266.1 146.7L268.7 138.1Z" fill="var(--accent)"/><path d="M144 170 270.1 146.1" stroke="var(--accent)" stroke-width="2" fill="none" stroke-linejoin="round" stroke-dasharray="6 5"/><path d="M276 145L268 151.1L266.3 142.3Z" fill="var(--accent)"/><rect x="480" y="80" width="120" height="56" rx="8" fill="var(--side)" stroke="var(--good)" stroke-width="1.5"/><text x="540" y="105" text-anchor="middle" fill="var(--ink)" font-size="14" font-weight="600">«Ağ sunucusu¦Network»</text><text x="540" y="124" text-anchor="middle" fill="var(--dim)" font-size="13">«kopyayı ayıklar¦drops duplicates»</text><rect x="640" y="80" width="104" height="56" rx="8" fill="var(--side)" stroke="var(--good)" stroke-width="1.5"/><text x="692" y="105" text-anchor="middle" fill="var(--ink)" font-size="14" font-weight="600">«Uygulama¦App»</text><text x="692" y="124" text-anchor="middle" fill="var(--dim)" font-size="13">«veriyi açar¦opens the data»</text><path d="M414 70 470.5 95.5" stroke="var(--good)" stroke-width="2" fill="none" stroke-linejoin="round"/><path d="M476 98L465.9 98.4L469.6 90.2Z" fill="var(--good)"/><path d="M414 145 470.5 120.4" stroke="var(--good)" stroke-width="2" fill="none" stroke-linejoin="round"/><path d="M476 118L469.5 125.7L466 117.5Z" fill="var(--good)"/><path d="M604 108 630 108" stroke="var(--good)" stroke-width="2" fill="none" stroke-linejoin="round"/><path d="M636 108L627 112.5L627 103.5Z" fill="var(--good)"/><text x="210" y="212" text-anchor="middle" fill="var(--dim)" font-size="13">«LoRa (kablosuz)¦LoRa (radio)»</text><text x="530" y="212" text-anchor="middle" fill="var(--dim)" font-size="13">«internet¦Internet»</text></svg>
+:::
+
+- «Cihaz bir geçide **bağlanmaz**; yalnız seslenir. Duyan her geçit iletiyi iletir, sunucu kopyaları ayıklar.¦A device does not **connect** to a gateway; it just calls out. Every gateway that hears it passes the message on, and the server removes the duplicates.»
+- «İçerik şifrelidir; geçidi işleten kişi okuyamaz.¦The content is encrypted; whoever runs the gateway cannot read it.»
+
+## «Yavaş konuşmanın bedeli¦The price of speaking slowly»
+«Uzaktan duyulmak için yavaş konuşursun. Ama yavaş konuşmak **uzun sürer** ve o sırada kanal dolar. SF'yi 7'den 12'ye çıkarmak aynı iletiyi yaklaşık 24 kat uzatır.¦To be heard from far away you speak slowly. But speaking slowly **takes long**, and the channel is busy meanwhile. Going from SF 7 to 12 makes the same message about 24 times longer.»
+
+:::svg
+<svg viewBox="0 0 760 220"><text x="24" y="24" text-anchor="start" fill="var(--ink)" font-size="15" font-weight="600">«Aynı 10 bayt, farklı SF: havada kalma süresi¦The same 10 bytes, different SF: time on air»</text><text x="100" y="58" text-anchor="end" fill="var(--ink)" font-size="14">SF7</text><rect x="110" y="42" width="22.8" height="20" rx="2" fill="var(--accent)"/><text x="142.8" y="58" text-anchor="start" fill="var(--ink)" font-size="14">«62 ms¦62 ms»</text><text x="100" y="86" text-anchor="end" fill="var(--ink)" font-size="14">SF8</text><rect x="110" y="70" width="41.9" height="20" rx="2" fill="var(--accent)"/><text x="161.9" y="86" text-anchor="start" fill="var(--ink)" font-size="14">«113 ms¦113 ms»</text><text x="100" y="114" text-anchor="end" fill="var(--ink)" font-size="14">SF9</text><rect x="110" y="98" width="76.2" height="20" rx="2" fill="var(--accent)"/><text x="196.2" y="114" text-anchor="start" fill="var(--ink)" font-size="14">«206 ms¦206 ms»</text><text x="100" y="142" text-anchor="end" fill="var(--ink)" font-size="14">SF10</text><rect x="110" y="126" width="137.2" height="20" rx="2" fill="var(--accent)"/><text x="257.2" y="142" text-anchor="start" fill="var(--ink)" font-size="14">«371 ms¦371 ms»</text><text x="100" y="170" text-anchor="end" fill="var(--ink)" font-size="14">SF11</text><rect x="110" y="154" width="304.6" height="20" rx="2" fill="var(--accent)"/><text x="424.6" y="170" text-anchor="start" fill="var(--ink)" font-size="14">«823 ms¦823 ms»</text><text x="100" y="198" text-anchor="end" fill="var(--ink)" font-size="14">SF12</text><rect x="110" y="182" width="548.6" height="20" rx="2" fill="var(--bad)"/><text x="668.6" y="198" text-anchor="start" fill="var(--ink)" font-size="14">«1483 ms¦1483 ms»</text></svg>
+:::
+
+«Bu telsiz bandı herkese açıktır. Kimse bütün gün konuşmasın diye kural vardır: Avrupa'da en çok kullanılan kanallarda sürenin **%1**'inden fazlasında yayın yapamazsın. Yani 1 saniye konuştuysan 99 saniye susarsın.¦This radio band is open to everybody. So that nobody talks all day, there is a rule: on the most common channels in Europe you may send for no more than **1 %** of the time. If you spoke for 1 second, you are silent for 99.»
+
+## «Dene: bir saatte kaç ileti?¦Try it: how many messages in an hour?»
+«Cihaz her dakika göndermek istiyor. **A0** SF'yi seçer (7-12), **D2**'ye basılı tutunca ileti 10 değil 50 bayttır. `#` gönderildi, `-` susma süresi dolmadığı için gönderilemedi demektir.¦The device wants to send every minute. **A0** picks the SF (7-12); while you hold **D2** the message has 50 bytes instead of 10. `#` means sent, `-` means not sent, because the silent time was not over.»
+
+:::run A0 D2
+// «Havada kalma süresi, mikrosaniye (125 kHz, 4/5, başlık + 13 bayt LoRaWAN eki)¦Time on air in microseconds (125 kHz, 4/5, header + 13 bytes added by LoRaWAN)»
+unsigned long «havada¦timeOnAir»(byte sf, byte «veri¦data») {
+  int PL = 13 + «veri¦data», DE = sf >= 11 ? 1 : 0;
+  unsigned long «simge¦symbol» = (1UL << sf) * 8;                       // «125 kHz'te bir parça 8 us sürer¦one chip takes 8 us at 125 kHz»
+  int «ust¦top» = 8 * PL - 4 * sf + 44, «alt¦bottom» = 4 * (sf - 2 * DE);
+  int «parca¦symbols» = 8 + («ust¦top» > 0 ? («ust¦top» + «alt¦bottom» - 1) / «alt¦bottom» : 0) * 5;   // «yukarı yuvarla¦round up»
+  return «simge¦symbol» * 49 / 4 + «simge¦symbol» * «parca¦symbols»;                       // «12,25 simgelik giriş + içerik¦preamble of 12.25 symbols + content»
+}
+
+void setup() { Serial.begin(9600); pinMode(2, INPUT_PULLUP); }
+
+void loop() {
+  byte sf = map(analogRead(A0), 0, 1023, 7, 12);
+  byte «veri¦data» = digitalRead(2) == LOW ? 50 : 10;
+  float t = «havada¦timeOnAir»(sf, «veri¦data») / 1e6;
+
+  Serial.print("SF"); Serial.print(sf);
+  Serial.print("  "); Serial.print(«veri¦data»); Serial.print(" «bayt¦bytes»  «havada¦on air» ");
+  Serial.print(t * 1000, 0); Serial.print(" ms  «iki ileti arasi en az¦at least between two» ");
+  Serial.print(t * 100, 0); Serial.println(" s");
+
+  float «sessiz¦silentUntil» = 0;
+  int «giden¦sent» = 0;
+  for (int «dakika¦minute» = 0; «dakika¦minute» < 60; «dakika¦minute»++) {
+    bool «izin¦allowed» = «dakika¦minute» * 60.0 >= «sessiz¦silentUntil»;
+    if («izin¦allowed») { «giden¦sent»++; «sessiz¦silentUntil» = «dakika¦minute» * 60.0 + t * 100; }   // «%1 kural: t gönder, 99 t sus¦the 1 % rule: send for t, be silent for 99 t»
+    Serial.print(«izin¦allowed» ? '#' : '-');
+  }
+  Serial.print("  "); Serial.print(«giden¦sent»); Serial.println(" / 60\n");
+  delay(1300);
+}
+:::
+
+:::task
+«SF12'de her dakika gönderemezsin. Üç çözüm düşün ve dene: iletiyi kısalt, seyrek gönder, geçidi yaklaştırıp SF'yi düşür. Hangisi en çok kazandırır?¦With SF12 you cannot send every minute. Think of three cures and try them: a shorter message, sending less often, moving the gateway closer and lowering the SF. Which one helps most?»
+:::
+
+## «Sık yapılan hatalar¦Common mistakes»
+| «Belirti¦What you see» | «Neden¦Reason» | «Çare¦Cure» |
+|---|
+| «Cihaz ağa hiç katılamıyor¦The device never joins the network» | «Kimlik numarasının baytları ters sırada yazıldı¦The bytes of its identity number were entered in reverse order» | «Kütüphanenin hangi sırayı istediğine bak; havada küçük bayt önce gider¦Check which order the library wants; on the air the lowest byte goes first» |
+| «Arada bir ölçüm sunucuda yok¦Now and then a reading is missing on the server» | «Onaysız iletide kayıp olağandır¦Without acknowledgement some loss is normal» | «Her iletiye son üç ölçümü koy¦Put the last three readings into every message» |
+| «Kütüphane göndermeyi bekletiyor¦The library delays the sending» | «Sessiz kalma süresi dolmadı¦The silent time is not over» | «Daha seyrek, daha kısa ya da daha düşük SF ile gönder¦Send less often, less data, or with a lower SF» |
+| «İlk cihaz çalışıyor, ikincisi susuyor¦The first device works, the second is silent» | «Aynı kimlik ve anahtar ikisine de yüklendi¦The same identity and key were loaded into both» | «Her cihaza kendi kimliğini ve anahtarını ver¦Give every device its own identity and key» |
+| «Pil yıllar yerine aylar dayandı¦The battery lasted months instead of years» | «Cihaz yakında olduğu hâlde SF12'de kalmış¦The device is close but stayed at SF12» | «Hızı ağın ayarlamasına izin ver (ADR)¦Let the network set the speed (ADR)» |
+
+:::quiz «Sunucudan cihaza “vanayı kapat” komutu yolladın, cihaz 20 dakika sonra kapattı. Neden?¦You sent “close the valve” from the server, and the device closed it after 20 minutes. Why?»
+- [ ] «LoRa sinyali yavaş yayılır.¦LoRa signals travel slowly.» => «Sinyal ışık hızında gider; yavaş olan veri hızıdır, o da saniyelerdir.¦The signal travels at the speed of light; the data rate is slow, but that is a matter of seconds.»
+- [x] «Cihaz yalnız kendi gönderdikten sonra kısa süre dinler.¦The device only listens for a short time after it has sent something.» => «Doğru. A sınıfı cihaz geri kalan zamanda uyur; komut bir sonraki iletisini bekler.¦Right. A class A device sleeps the rest of the time; the command waits for its next message.»
+- [ ] «Geçit komutu kaybetti.¦The gateway lost the command.» => «Kaybetseydi hiç kapanmazdı; sunucu doğru anı bekledi.¦Then it would never have closed; the server waited for the right moment.»
+:::
+
+:::quiz «Bütün cihazları SF12'ye ayarlarsan ağ nasıl olur?¦What happens to the network if you set all devices to SF12?»
+- [ ] «En sağlam ağ olur, herkes uzaktan duyulur.¦It becomes the most robust network, everybody is heard from far away.» => «Tek tek evet, birlikte hayır: uzun iletiler üst üste biner ve kaybolur.¦Each one alone, yes; together, no: long messages overlap and are lost.»
+- [x] «Kanal dolar, iletiler çarpışır, piller çabuk biter.¦The channel fills up, messages collide, batteries run down soon.» => «Evet. Yakındaki cihaz düşük SF kullanmalıdır; ağ bunu kendisi ayarlayabilir (ADR).¦Yes. A device nearby should use a low SF; the network can set this by itself (ADR).»
+- [ ] «Hiçbir şey değişmez.¦Nothing changes.» => «İleti başına süre yaklaşık 24 kat artar.¦The time per message grows by a factor of about 24.»
+:::
+
+## «Kısaca¦In short»
+- «Cihaz seslenir, duyan her geçit iletir, sunucu ayıklar.¦The device calls, every gateway that hears it passes it on, the server sorts it out.»
+- «SF bir artınca ileti yaklaşık iki kat uzun sürer.¦One SF more makes a message about twice as long.»
+- «Kural: Avrupa'daki varsayılan kanallarda sürenin en çok %1'i.¦The rule: at most 1 % of the time on the default channels in Europe.»
+- «Cihaz yalnız gönderdikten sonra kısa süre dinler; komut bekler.¦The device listens only for a moment after sending; commands have to wait.»
+- «Kısa ve seyrek konuşan, pilini ve komşularını korur.¦Whoever speaks briefly and seldom saves the battery and the neighbours.»
+
+:::deep «Havada kalma süresi ve görev oranı hesabı¦Calculating time on air and duty cycle»
+:::math
+T_s = 2^SF / BW
+n = 8 + ⌈ (8·PL − 4·SF + 28 + 16·CRC − 20·IH) / (4·(SF − 2·DE)) ⌉ · (CR + 4)
+T = (n_pre + «4,25¦4.25») · T_s + n · T_s          PL = 13 + N          «DE = 1: simge 16 ms'den uzunsa¦DE = 1: symbols longer than 16 ms»
+
+«SF7, N = 10:     T_s = 1,024 ms,  n = 48   →   (12,25 + 48) · 1,024 = 61,7 ms¦SF7, N = 10:     T_s = 1.024 ms,  n = 48   →   (12.25 + 48) · 1.024 = 61.7 ms»
+«SF12, N = 10:   T_s = 32,77 ms,  n = 33   →   (12,25 + 33) · 32,77 = 1483 ms¦SF12, N = 10:   T_s = 32.77 ms,  n = 33   →   (12.25 + 33) · 32.77 = 1483 ms»
+:::
+
+| | SF7 | SF8 | SF9 | SF10 | SF11 | SF12 |
+|---|
+| «veri hızı adı (EU868)¦name of the data rate (EU868)» | DR5 | DR4 | DR3 | DR2 | DR1 | DR0 |
+| «havada, 10 bayt (ms)¦on air, 10 bytes (ms)» | 62 | 113 | 206 | 371 | 823 | 1483 |
+| «%1'de iki ileti arası (s)¦at 1 %, between messages (s)» | «6,2¦6.2» | 11 | 21 | 37 | 82 | 148 |
+| «günde en çok¦at most per day» | 14 004 | 7635 | 4197 | 2330 | 1049 | 582 |
+| «en çok veri N (bayt)¦largest data N (bytes)» | 222 | 222 | 115 | 51 | 51 | 51 |
+
+| «Alt bant (EN 300 220-2)¦Sub-band (EN 300 220-2)» | «Güç (e.r.p.)¦Power (e.r.p.)» | «Görev oranı¦Duty cycle» |
+|---|
+| 868,0 - 868,6 MHz («varsayılan üç kanal¦the three default channels»: «868,1 · 868,3 · 868,5¦868.1, 868.3, 868.5») | 25 mW | «%1¦1 %» |
+| 868,7 - 869,2 MHz | 25 mW | «%0,1¦0.1 %» |
+| 869,4 - 869,65 MHz | 500 mW | «%10¦10 %» |
+
+- «Görev oranı alt bant başınadır ve bir saatlik pencerede ölçülür; “t gönder, 99 t sus” bu sınırı aşmamanın en basit yoludur. Kural Avrupa içindir. Başka ülkede bant, güç ve sınır değişir: yayından önce kendi ülkenin kuralına bak.¦The duty cycle applies per sub-band and is measured over one hour; “send for t, be silent for 99 t” is the simplest way to stay inside it. The rule is for Europe. In other countries band, power and limits differ: check the rules of your country before you send.»
+- «Geçit de aynı kurala uyar. Yüzlerce cihaza onay yollamak onu susturur; bu yüzden onaylı ileti (*confirmed*) yalnız gerçekten gerekince kullanılır.¦The gateway obeys the same rule. Acknowledging hundreds of devices would silence it, so *confirmed* messages are used only when really needed.»
+:::end
+
+:::deep «Sınıflar, çarpışma ve ADR¦Classes, collisions and ADR»
+:::svg
+<svg viewBox="0 0 760 156"><path d="M60 110 730 110" stroke="var(--dim)" stroke-width="1.5" fill="none" stroke-linejoin="round"/><rect x="90" y="60" width="70" height="50" rx="3" fill="var(--accent)"/><text x="125" y="90" text-anchor="middle" fill="var(--accent-ink)" font-size="14" font-weight="600">«gönder¦send»</text><rect x="360" y="74" width="46" height="36" rx="3" fill="var(--good)"/><text x="383" y="97" text-anchor="middle" fill="var(--accent-ink)" font-size="14" font-weight="600">RX1</text><path d="M360 114 360 126" stroke="var(--dim)" stroke-width="1.5" fill="none" stroke-linejoin="round"/><text x="360" y="142" text-anchor="middle" fill="var(--ink)" font-size="14">1 s</text><rect x="560" y="74" width="46" height="36" rx="3" fill="var(--good)"/><text x="583" y="97" text-anchor="middle" fill="var(--accent-ink)" font-size="14" font-weight="600">RX2</text><path d="M560 114 560 126" stroke="var(--dim)" stroke-width="1.5" fill="none" stroke-linejoin="round"/><text x="560" y="142" text-anchor="middle" fill="var(--ink)" font-size="14">2 s</text><text x="260" y="98" text-anchor="middle" fill="var(--dim)" font-size="14">«uyku¦sleep»</text><text x="482" y="98" text-anchor="middle" fill="var(--dim)" font-size="14">«uyku¦sleep»</text><text x="670" y="98" text-anchor="middle" fill="var(--dim)" font-size="14">«uzun uyku¦long sleep»</text><text x="380" y="32" text-anchor="middle" fill="var(--ink)" font-size="15" font-weight="600">«A sınıfı: cihaz yalnız konuştuktan sonra dinler¦Class A: the device only listens after it has spoken»</text><path d="M160 114 160 126" stroke="var(--dim)" stroke-width="1.5" fill="none" stroke-linejoin="round"/><text x="160" y="142" text-anchor="middle" fill="var(--ink)" font-size="14">0</text></svg>
+:::
+
+- «**A sınıfı** (herkes): gönderimden 1 s sonra RX1, 2 s sonra RX2 penceresi. **B sınıfı**: işaretle eşzamanlı ek pencereler. **C sınıfı**: hep dinler, prizden beslenir.¦**Class A** (everybody): window RX1 1 s after sending, RX2 after 2 s. **Class B**: extra windows, timed by a beacon. **Class C**: always listening, powered from a socket.»
+- «Pencere, alıcının girişi yakalamasına yetecek kadar kısadır; 30 ppm'lik kristal 1 saniyede 30 µs kayar, bu pay pencereye eklenir.¦The window is just long enough to catch a preamble; a crystal of 30 ppm drifts by 30 µs in 1 second, and this is added to the window.»
+
+«**Çarpışma.** Cihazlar rastgele anlarda gönderir (ALOHA) ve her ileti için kanalı da rastgele seçer; bir kanalı bozan parazit böylece her iletiyi vurmaz. Kanaldaki toplam yük G ise (iletilerin havada kalma süresinin payı), bir iletinin başkasına değmeme olasılığı e^(−2G)'dir; çünkü kendisinden bir ileti boyu öncesinden, kendi sonuna kadar kimse başlamamalıdır.¦**Collisions.** Devices send at random moments (ALOHA), and they pick the channel for every message at random as well; so interference on one channel does not hit every message. If the total load of the channel is G (the share of time taken by messages), the chance that a message touches no other is e^(−2G): nobody may start from one message length before it until its end.»
+
+:::math
+«1000 cihaz, saatte 10 ileti, 3 kanal, SF7:     G = 1000 · 10 / 3600 · 0,0617 / 3 = 0,057   →   e^(−0,114) = %89 ulaşır¦1000 devices, 10 messages/h, 3 channels, SF7:     G = 1000 · 10 / 3600 · 0.0617 / 3 = 0.057   →   e^(−0.114) = 89 % arrive»
+«aynısı SF12 ile:     G = 1,37   →   e^(−2,75) = %6¦the same with SF12:     G = 1.37   →   e^(−2.75) = 6 %»
+:::
+
+«Bu, en kötü durum hesabıdır: farklı SF'ler ve daha güçlü sinyal çoğu zaman yine çözülür. Ama sonuç açıktır: SF12'yi herkes kullanırsa ağ çöker. **ADR** (uyarlanır veri hızı) sunucunun, sinyal payı bol olan cihaza daha düşük SF ve daha az güç emretmesidir. Örneğin The Things Network son 20 iletinin SNR'sine bakar: SF12 ile +5 dB SNR geliyorsa pay 25 dB'dir; SF7 ile bile 12,5 dB kalır. Hareketli cihazda ADR kapatılır.¦This is the worst case: different SFs and the stronger signal can often still be decoded. But the result is clear: if everybody uses SF12, the network collapses. With **ADR** (adaptive data rate) the server orders devices with signal to spare to use a lower SF and less power. The Things Network, for example, looks at the SNR of the last 20 messages: if SF12 arrives with an SNR of +5 dB, the margin is 25 dB, and even with SF7 12.5 dB are left. ADR is switched off on moving devices.»
+:::end
+
+:::deep «Anahtarlar, sayaçlar ve iletiyi küçültmek¦Keys, counters and making messages small»
+:::svg
+<svg viewBox="0 0 760 192"><rect x="20" y="26" width="160" height="56" rx="8" fill="var(--on)" stroke="var(--accent)" stroke-width="1.5"/><text x="100" y="51" text-anchor="middle" fill="var(--ink)" font-size="15" font-weight="600">«Cihaz¦Device»</text><text x="100" y="70" text-anchor="middle" fill="var(--dim)" font-size="13">AppKey</text><rect x="300" y="26" width="160" height="56" rx="8" fill="var(--side)" stroke="var(--good)" stroke-width="1.5"/><text x="380" y="51" text-anchor="middle" fill="var(--ink)" font-size="15" font-weight="600">«Ağ sunucusu¦Network server»</text><text x="380" y="70" text-anchor="middle" fill="var(--dim)" font-size="13">NwkSKey</text><rect x="580" y="26" width="160" height="56" rx="8" fill="var(--side)" stroke="var(--good)" stroke-width="1.5"/><text x="660" y="51" text-anchor="middle" fill="var(--ink)" font-size="15" font-weight="600">«Uygulama¦Application»</text><text x="660" y="70" text-anchor="middle" fill="var(--dim)" font-size="13">AppSKey</text><path d="M100 118 374 118" stroke="var(--live)" stroke-width="3" fill="none" stroke-linejoin="round"/><path d="M380 118L371 122.5L371 113.5Z" fill="var(--live)"/><path d="M100 118L109 113.5L109 122.5Z" fill="var(--live)"/><text x="240" y="110" text-anchor="middle" fill="var(--ink)" font-size="13">«NwkSKey: imza (MIC), sayaç¦NwkSKey: signature (MIC), counter»</text><path d="M100 166 654 166" stroke="var(--accent)" stroke-width="3" fill="none" stroke-linejoin="round"/><path d="M660 166L651 170.5L651 161.5Z" fill="var(--accent)"/><path d="M100 166L109 161.5L109 170.5Z" fill="var(--accent)"/><text x="380" y="158" text-anchor="middle" fill="var(--ink)" font-size="13">«AppSKey: içerik, uçtan uca şifreli¦AppSKey: the content, encrypted end to end»</text><path d="M100 84 100 176" stroke="var(--dim)" stroke-width="1.2" fill="none" stroke-linejoin="round" stroke-dasharray="4 4"/><path d="M380 84 380 128" stroke="var(--dim)" stroke-width="1.2" fill="none" stroke-linejoin="round" stroke-dasharray="4 4"/><path d="M660 84 660 176" stroke="var(--dim)" stroke-width="1.2" fill="none" stroke-linejoin="round" stroke-dasharray="4 4"/></svg>
+:::
+
+«Cihaz ağa **OTAA** ile katılır: `AppKey` kök anahtarını kullanarak bir istek yollar, yanıttan iki oturum anahtarı türer.¦A device joins with **OTAA**: it sends a request that uses its root key `AppKey`, and two session keys are derived from the answer.»
+
+:::math
+NwkSKey = aes128(AppKey, 0x01 | JoinNonce | NetID | DevNonce | pad)
+AppSKey = aes128(AppKey, 0x02 | JoinNonce | NetID | DevNonce | pad)
+«ileti = MHDR 1 + FHDR 7 + FPort 1 + veri N + MIC 4 = 13 + N bayt¦frame = MHDR 1 + FHDR 7 + FPort 1 + data N + MIC 4 = 13 + N bytes»
+:::
+
+- «**MIC** 4 baytlık imzadır: değiştirilen ileti atılır. **Sayaç** (FCnt) her iletide artar: kaydedilip yeniden yollanan ileti atılır.¦The **MIC** is a signature of 4 bytes: a changed message is dropped. The **counter** (FCnt) grows with every message: a recorded and replayed one is dropped.»
+| | OTAA | ABP |
+|---|
+| «Anahtarlar¦Keys» | «her katılmada yenilenir¦new at every join» | «fabrikada yazılır, hep aynıdır¦written in the factory, always the same» |
+| «Sayaçlar¦Counters» | «katılınca sıfırdan başlar¦start at zero after joining» | «elektrik gitse de **sıfırlanmamalıdır**, kalıcı bellekte tutulur¦must **not** go back to zero even without power, kept in lasting memory» |
+| «Ağ değişirse¦If the network changes» | «yeniden katılır¦it joins again» | «cihazı yeniden programlamak gerekir¦the device has to be reprogrammed» |
+| «Ne zaman?¦When?» | «olağan seçim¦the normal choice» | «katılma yanıtının alınamadığı özel işler¦special cases where the answer to a join cannot be received» |
+
+- «**DevNonce kalıcı bellekte tutulur.** Elektrik kesilince sıfırdan başlayan cihazın katılma istekleri reddedilir; “pil değişti, cihaz bir daha bağlanmadı” hatasının sık nedenidir.¦**Keep DevNonce in lasting memory.** If a device starts from zero after a power loss, its join requests are ignored; that is a common cause of “new battery, and the device never came back”.»
+- «Her cihazın `AppKey`'i ayrıdır. Aynı anahtarı bütün cihazlara yazarsan bir tanesini açan hepsini açar ([cihaz güvenliği](lesson:10-08-device-security)).¦Every device has its own `AppKey`. If you use one key for all, whoever opens one device opens them all ([device security](lesson:10-08-device-security)).»
+
+«**Baytları say.** Metin yollamak pahalıdır. Aşağıdaki program aynı ölçümü iki biçimde hazırlar:¦**Count the bytes.** Sending text is expensive. The program below prepares the same measurement in two ways:»
+
+:::run
+void setup() {
+  Serial.begin(9600);
+  float «sicaklik¦temperature» = -3.47, «nem¦humidity» = 61.5, «pil¦battery» = 3.62;
+
+  char «metin¦text»[48];
+  int s = «sicaklik¦temperature» * 100;
+  snprintf(«metin¦text», sizeof «metin¦text», "{\"t\":%d,\"h\":%d,\"b\":%d}", s, (int)(«nem¦humidity» * 2), (int)(«pil¦battery» * 100));
+
+  byte «paket¦packet»[4];                                  // «4 bayt yeter¦4 bytes are enough»
+  int16_t t = round(«sicaklik¦temperature» * 100);              // «0,01 derece, iki bayt¦0.01 degrees, two bytes»
+  «paket¦packet»[0] = t >> 8;
+  «paket¦packet»[1] = t & 0xFF;
+  «paket¦packet»[2] = round(«nem¦humidity» * 2);                      // «%0,5 adım, tek bayt¦steps of 0.5 %, one byte»
+  «paket¦packet»[3] = round((«pil¦battery» - 2.0) * 100);            // «2,00 - 4,55 V, tek bayt¦2.00 - 4.55 V, one byte»
+
+  Serial.print("JSON: "); Serial.print(strlen(«metin¦text»)); Serial.print(" «bayt¦bytes»  "); Serial.println(«metin¦text»);
+  Serial.print("«ikili¦binary»: "); Serial.print(sizeof «paket¦packet»); Serial.print(" «bayt¦bytes»  ");
+  for (byte b : «paket¦packet») { if (b < 16) Serial.print('0'); Serial.print(b, HEX); Serial.print(' '); }
+  Serial.println();
+
+  int16_t «geri¦back» = (int16_t)(«paket¦packet»[0] << 8 | «paket¦packet»[1]);   // «sunucunun yapacağı¦what the server will do»
+  Serial.print("-> "); Serial.print(«geri¦back» / 100.0); Serial.print(" C, "); Serial.print(«paket¦packet»[2] / 2.0, 1);
+  Serial.print(" %, "); Serial.print(«paket¦packet»[3] / 100.0 + 2.0); Serial.println(" V");
+}
+
+void loop() {}
+:::
+
+«**Gerçek kartta üç adım.** 1) The Things Network konsolunda bir uygulama aç ve cihazı elle ekle: frekans planı EU868, LoRaWAN 1.0.4, JoinEUI sıfırlar. 2) DevEUI ile AppKey'i konsola ürettir ve programa yaz. 3) Kartı çalıştır: konsolda önce katılma isteği, sonra baytlar görünür. Programı Örnekler bölümünde, “Ölçümü ağa bırak ve uyu” adıyladır: ESP32 ve SX1276 için derlendi, gerçek bir ağda denenmedi. Ücretsiz ağda bir cihaz günde en çok 30 saniye yayın yapabilir.¦**Three steps with a real board.** 1) Open an application in the console of The Things Network and add the device by hand: frequency plan EU868, LoRaWAN 1.0.4, JoinEUI all zeros. 2) Let the console generate DevEUI and AppKey and write them into the program. 3) Start the board: the console shows a join request first and then the bytes. The program is among the examples, called “Hand a reading to the network and sleep”: compiled for an ESP32 with an SX1276, not tried in a real network. In the free network one device may send for 30 seconds a day.»
+:::end
+
+:::deep «Baştan sona örnek: 10 dakikada bir ileti, pil kaç yıl dayanır?¦A full example: one message every 10 minutes, how many years on a battery?»
+«Bir su düzeyi ölçeri 10 dakikada bir 10 bayt yolluyor. Akımlar SX1276 veri sayfasından: gönderme 28 mA (+13 dBm), dinleme 11,5 mA. Pencere uzunluğu 8 simge, işlemcinin payı ileti başına 0,5 mA·s, bütün cihazın uykusu 2 µA alınmıştır (**varsayım**). Pil, art arda iki AA alkalindir: 2600 mAh'in %80'i, 2080 mAh.¦A water level meter sends 10 bytes every 10 minutes. Currents from the data sheet of the SX1276: sending 28 mA (+13 dBm), receiving 11.5 mA. The windows are taken as 8 symbols long, the share of the processor as 0.5 mA·s per message and the sleep of the whole device as 2 µA (**assumed**). The battery is two alkaline AA cells in series: 80 % of 2600 mAh, 2080 mAh.»
+
+:::svg
+<svg viewBox="0 0 760 190"><text x="20" y="24" fill="var(--ink)" font-size="15" font-weight="600">«Bir iletinin yükü (mA·s)¦Charge for one message (mA·s)»</text><text x="74" y="70" text-anchor="end" fill="var(--ink)" font-size="15" font-weight="600">SF7</text><text x="74" y="124" text-anchor="end" fill="var(--ink)" font-size="15" font-weight="600">SF12</text><rect x="86" y="48" width="21.63" height="34" rx="0" fill="var(--accent)" stroke="var(--accent)" stroke-width="0"/><rect x="108.63" y="48" width="2" height="34" rx="0" fill="var(--live)" stroke="var(--live)" stroke-width="0"/><rect x="111.63" y="48" width="37.63" height="34" rx="0" fill="var(--live)" stroke="var(--live)" stroke-width="0"/><rect x="150.25" y="48" width="6.25" height="34" rx="0" fill="var(--dim)" stroke="var(--dim)" stroke-width="0"/><text x="166" y="71" fill="var(--ink)" font-size="15" font-weight="600">«5,3¦5.3»</text><text x="204" y="71" fill="var(--dim)" font-size="13">«en çoğu 2. pencerede¦most of it in window 2»</text><rect x="86" y="102" width="518.75" height="34" rx="0" fill="var(--accent)" stroke="var(--accent)" stroke-width="0"/><rect x="605.75" y="102" width="37.63" height="34" rx="0" fill="var(--live)" stroke="var(--live)" stroke-width="0"/><rect x="644.38" y="102" width="37.63" height="34" rx="0" fill="var(--live)" stroke="var(--live)" stroke-width="0"/><rect x="683" y="102" width="6.25" height="34" rx="0" fill="var(--dim)" stroke="var(--dim)" stroke-width="0"/><text x="698" y="125" fill="var(--ink)" font-size="15" font-weight="600">48</text><rect x="86" y="160" width="14" height="14" rx="2" fill="var(--accent)" stroke="var(--accent)" stroke-width="1.5"/><text x="106" y="172" fill="var(--dim)" font-size="13">«gönderme¦sending»</text><rect x="226" y="160" width="14" height="14" rx="2" fill="var(--live)" stroke="var(--live)" stroke-width="1.5"/><text x="246" y="172" fill="var(--dim)" font-size="13">«iki dinleme penceresi¦two receive windows»</text><rect x="450" y="160" width="14" height="14" rx="2" fill="var(--dim)" stroke="var(--dim)" stroke-width="1.5"/><text x="470" y="172" fill="var(--dim)" font-size="13">«işlemci¦processor»</text></svg>
+:::
+
+| «Bir ileti (mA·s)¦One message (mA·s)» | SF7 | SF12 |
+|---|
+| «gönderme¦sending» | «61,7 ms · 28 mA = 1,73¦61.7 ms · 28 mA = 1.73» | «1483 ms · 28 mA = 41,5¦1483 ms · 28 mA = 41.5» |
+| «1. pencere, aynı SF¦window 1, same SF» | «8,2 ms · 11,5 mA = 0,09¦8.2 ms · 11.5 mA = 0.09» | «262 ms · 11,5 mA = 3,0¦262 ms · 11.5 mA = 3.0» |
+| «2. pencere, hep SF12¦window 2, always SF12» | «262 ms · 11,5 mA = 3,0¦262 ms · 11.5 mA = 3.0» | «3,0¦3.0» |
+| «işlemci¦processor» | «0,5¦0.5» | «0,5¦0.5» |
+| «**toplam**¦**total**» | «**5,3**¦**5.3**» | «**48**¦**48**» |
+
+:::math
+«SF7:     144 · 5,3 / 3600 = 0,21 mAh/gün          + uyku 0,048          2080 / 0,26 ≈ 8000 gün¦SF7:     144 · 5.3 / 3600 = 0.21 mAh/day          + sleep 0.048          2080 / 0.26 ≈ 8000 days»
+«SF12:   144 · 48 / 3600 = 1,92 mAh/gün            + uyku 0,048          2080 / 1,97 ≈ 1060 gün ≈ 2,9 yıl¦SF12:   144 · 48 / 3600 = 1.92 mAh/day            + sleep 0.048          2080 / 1.97 ≈ 1060 days ≈ 2.9 years»
+:::
+
+- «**SF7'nin 8000 günü gerçekleşmez:** pil önce kendisi yaşlanır ([pilli tasarım](lesson:11-06-battery)). Sonuç yine de önemlidir: SF7'de telsiz artık sorun değildir, SF12'de her şeydir.¦**The 8000 days with SF7 will not happen:** the cell itself gets old first ([battery design](lesson:11-06-battery)). The result still matters: with SF7 the radio is no longer the problem, with SF12 it is everything.»
+- «**Şaşırtan satır:** SF7'de bir iletinin yükünün yarısından çoğu, hiçbir şey gelmeyen **ikinci pencereye** gider; çünkü Avrupa'da o pencere varsayılan olarak SF12 ile dinler (869,525 MHz). Ağlar bunu katılma yanıtında daha hızlı bir değere çevirebilir.¦**The surprising line:** with SF7 more than half of the charge of a message goes into the **second window** in which nothing arrives, because in Europe it listens with SF12 by default (869.525 MHz). Networks can change this to a faster value in the answer to the join.»
+- «**Sınırı da denetle:** SF12'de 1,48 s / 600 s = %0,25; %1'in altındadır. Dakikada bir göndermek ise %2,5 olur, yani yasaktır.¦**Check the limit too:** with SF12 1.48 s / 600 s = 0.25 %, below 1 %. Sending once a minute would be 2.5 %, which is not allowed.»
+:::end
+
+:::deep «Alıştırmalar ve yanıtları¦Exercises and answers»
+«**Orta.** İletilerin %11'i kayboluyor. Onay istemek yerine her iletiye son **üç** ölçümü koyuyorsun (10 yerine 18 bayt). Bir ölçümün hiç ulaşmama olasılığı nedir? SF7'de havada kalma süresi ne kadar artar?¦**Medium.** 11 % of the messages are lost. Instead of asking for acknowledgements you put the last **three** readings into every message (18 bytes instead of 10). What is the chance that a reading never arrives? How much longer is the time on air with SF7?»
+
+:::math
+«0,11³ = 0,0013 = %0,13          61,7 ms → 71,9 ms: yalnız %17 uzun¦0.11³ = 0.0013 = 0.13 %          61.7 ms → 71.9 ms: only 17 % longer»
+:::
+
+«Yanıt: 100 kayıptan yaklaşık 1'i kalır. Onay yolu ise geçidin yayın payını harcar ve her cihaz için ayrı yanıt ister. (Hesap, kayıpların birbirinden bağımsız olduğunu varsayar; saatlerce süren bir bozulmada geçerli değildir.)¦Answer: about 1 in 100 of the losses remains. Acknowledgements would use up the sending time of the gateway, one answer per device. (This assumes that losses are independent of each other; it does not hold for a disturbance that lasts for hours.)»
+
+«**Zor.** e^(−2G) formülüne inanmak zorunda değilsin: bir dakikaya rastgele iletiler serp, aynı kanalda üst üste binenleri say ve formülle karşılaştır.¦**Hard.** You do not have to believe the formula e^(−2G): scatter messages at random over one minute, count those that overlap on the same channel, and compare with the formula.»
+
+:::run A0
+uint16_t «basla¦start»[200];                             // «başlama anı, ms (0-60 000)¦start time, ms (0-60,000)»
+byte «kanal¦channel»[200];
+
+void dene(byte sf, uint16_t «sure¦duration», byte «sayi¦count») {
+  int «temiz¦clean» = 0;
+  for (byte «tur¦round» = 0; «tur¦round» < 5; «tur¦round»++) {           // «5 dakika¦5 minutes»
+    for (byte i = 0; i < «sayi¦count»; i++) { «basla¦start»[i] = random(60000L); «kanal¦channel»[i] = random(3); }
+    for (byte i = 0; i < «sayi¦count»; i++) {
+      bool «carpisti¦hit» = false;
+      for (byte j = 0; j < «sayi¦count» && !«carpisti¦hit»; j++)
+        «carpisti¦hit» = i != j && «kanal¦channel»[i] == «kanal¦channel»[j] && (uint16_t)abs((long)«basla¦start»[i] - «basla¦start»[j]) < «sure¦duration»;
+      if (!«carpisti¦hit») «temiz¦clean»++;
+    }
+  }
+  float «yuk¦load» = «sayi¦count» * (float)«sure¦duration» / 60000 / 3;    // «G: bir kanalın doluluğu¦G: how full one channel is»
+  Serial.print("SF"); Serial.print(sf);
+  Serial.print("\tG "); Serial.print(«yuk¦load», 3);
+  Serial.print("\t«sayilan¦counted» %"); Serial.print(100.0 * «temiz¦clean» / (5 * «sayi¦count»), 0);
+  Serial.print("\t«formul¦formula» %"); Serial.println(100 * exp(-2 * «yuk¦load»), 0);
+}
+
+void setup() { Serial.begin(9600); }
+
+void loop() {
+  byte «sayi¦count» = map(analogRead(A0), 0, 1023, 10, 200);
+  Serial.print(«sayi¦count»); Serial.println(" «ileti / dakika, 3 kanal¦messages / minute, 3 channels»");
+  dene(7, 62, «sayi¦count»);
+  dene(9, 206, «sayi¦count»);
+  dene(12, 1483, «sayi¦count»);
+  Serial.println();
+  delay(1000);
+}
+:::
+
+«Yanıt: sayılan ile formül birkaç puan farkla tutar; fark, az sayıda iletiyle yapılan denemenin dalgalanmasıdır. Dakikada 105 iletide SF7'nin yaklaşık %90'ı, SF12'nin yalnız %18'i sağlam kalır. Program da formül de en kötüyü varsayar: gerçekte daha güçlü olan ileti çoğu zaman yine çözülür.¦Answer: count and formula agree within a few points; the difference is the scatter of a trial with few messages. With 105 messages per minute about 90 % survive with SF7 and only 18 % with SF12. Both the program and the formula assume the worst case: in reality the stronger message can often still be decoded.»
+:::end
+
+:::sources
+- LoRa Alliance, *TS001-1.0.4 LoRaWAN L2 1.0.4 Specification*, «2020, bölüm 2.1, 3.3, 4.3, 4.4 ve 6.2¦2020, sections 2.1, 3.3, 4.3, 4.4 and 6.2» <https://lora-alliance.org/wp-content/uploads/2021/11/LoRaWAN-Link-Layer-Specification-v1.0.4.pdf>
+- LoRa Alliance, *RP002-1.0.3 LoRaWAN Regional Parameters*, «2021, bölüm 2.4 (tablo 6, 8 ve 12)¦2021, section 2.4 (tables 6, 8 and 12)» <https://lora-alliance.org/wp-content/uploads/2021/05/RP002-1.0.3-FINAL-1.pdf>
+- Semtech, *SX1276/77/78/79 Datasheet*, «Rev. 4, 2015, bölüm 4.1.1.7 "Time on air", tablo 6 ve 10 (akımlar)¦Rev. 4, 2015, section 4.1.1.7 "Time on air", tables 6 and 10 (currents)» <https://cdn-shop.adafruit.com/product-files/3179/sx1276_77_78_79.pdf>
+- ETSI, *EN 300 220-1 V3.1.1 Short Range Devices*, «2017-02, bölüm 5.4 "Duty Cycle"¦2017-02, clause 5.4 "Duty Cycle"» <https://www.etsi.org/deliver/etsi_en/300200_300299/30022001/03.01.01_60/en_30022001v030101p.pdf>
+- ETSI, *EN 300 220-2 V3.2.1 Short Range Devices*, «2018-06, ek B (863-870 MHz alt bantları)¦2018-06, annex B (sub-bands of 863-870 MHz)» <https://www.etsi.org/deliver/etsi_en/300200_300299/30022002/03.02.01_60/en_30022002v030201p.pdf>
+- The Things Network, *Adaptive Data Rate* («son 20 ileti, pay hesabı¦last 20 messages, calculation of the margin») <https://www.thethingsnetwork.org/docs/lorawan/adaptive-data-rate/>
+- The Things Network, *Duty Cycle*, «ücretsiz ağın kullanım sınırı¦usage limit of the free network» <https://www.thethingsnetwork.org/docs/lorawan/duty-cycle/>
+:::

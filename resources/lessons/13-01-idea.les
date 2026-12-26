@@ -1,0 +1,218 @@
+track: projects
+title: «Sera 1: fikirden isteklere¦Greenhouse 1: from idea to requirements»
+goal: «“Çiçekleri kendi sulasın” fikrini dokuz sınanabilir isteğe ve konuşan bir ilk programa çevirirsin.¦You turn “it should water the plants by itself” into nine testable requirements and a first program that talks.»
+minutes: 16
+words: «Sulama atımı¦Shot of water» = «Pompanın kısa bir süre çalışıp durması¦The pump runs for a short time and stops»; «Eşik¦Threshold» = «Kararın değiştiği sayı¦The number at which the decision changes»; «Ön örnek¦Prototype» = «Fikri denemek için yapılan, eksik ama hızlı ilk hâl¦A first version, incomplete but quick, to try an idea»
+---
+«Bu bölümde tek bir ürün yapacağız: küçük bir serayı sulayan kart. Yedi derste fikirden teslime kadar gideceğiz ve **her dersin programı bir öncekinin üstüne kurulacak**. Kart ya da pompa gerekmez; nem algılayıcısının yerini kaydırıcı, pompanın yerini bir ışık tutar.¦In this track we make one single product: a board that waters a small greenhouse. Seven lessons take us from the idea to delivery, and **the program of each lesson builds on the one before**. You need no board and no pump; a slider plays the moisture sensor and a lamp the pump.»
+
+## «Önce sor, sonra yap¦Ask first, build later»
+«Fikir şu: “Tatile gidince domatesim kurumasın.” Bir usta, eline havya almadan önce dört şey sorar:¦The idea: “My tomato must not dry out while I am on holiday.” Before touching a soldering iron, an expert asks four things:»
+
+:::svg
+<svg viewBox="0 0 760 262"><rect x="280" y="98" width="200" height="66" rx="33" fill="var(--on)" stroke="var(--accent)" stroke-width="2"/><text x="380" y="136" text-anchor="middle" font-size="16" font-weight="600" fill="var(--ink)">«Domates kurumasın¦Keep the tomato alive»</text><g fill="var(--side)" stroke="var(--line)"><rect x="16" y="16" width="230" height="84" rx="10"/><rect x="514" y="16" width="230" height="84" rx="10"/><rect x="16" y="162" width="230" height="84" rx="10"/><rect x="514" y="162" width="230" height="84" rx="10"/></g><g font-size="15" font-weight="600" fill="var(--ink)" text-anchor="middle"><text x="131" y="42">«Kim, nerede?¦Who, where?»</text><text x="629" y="42">«Ne zaman yeter?¦When is it enough?»</text><text x="131" y="188">«Ne ters gidebilir?¦What can go wrong?»</text><text x="629" y="188">«Ne yapmayacak?¦What will it not do?»</text></g><g font-size="13" fill="var(--dim)" text-anchor="middle"><text x="131" y="64">«10 litrelik bir saksı,¦a pot of 10 litres,»</text><text x="131" y="84">«bir su bidonu, bir priz¦a water can, a socket»</text><text x="629" y="64">«toprak nemi¦soil moisture»</text><text x="629" y="84">«iki sayı arasında¦between two numbers»</text><text x="131" y="210">«tel kopar, su biter,¦a wire breaks, no water,»</text><text x="131" y="230">«pompa durmaz: ev ıslanır¦a pump that never stops»</text><text x="629" y="210">«gübre, ısı, ışık yok¦no fertiliser, heat, light»</text><text x="629" y="230">«(sonraki ürün)¦(the next product)»</text></g><g stroke="var(--dim)" stroke-width="2" fill="none"><path d="M248 82L292 104"/><path d="M512 82L468 104"/><path d="M248 184L292 158"/><path d="M512 184L468 158"/></g></svg>
+:::
+
+## «Bir dilek nasıl isteğe dönüşür?¦How does a wish become a requirement?»
+«“Kurumasın” bir dilektir; kimse onu sınayamaz. Üç soru onu sınanabilir hâle getirir: neyi ölçerim, sınır kaç, ne kadar çabuk?¦“It must not dry out” is a wish; nobody can test it. Three questions make it testable: what do I measure, what is the limit, how quickly?»
+
+:::svg
+<svg viewBox="0 0 760 176">
+<g fill="var(--side)" stroke="var(--line)" stroke-width="2"><rect x="16" y="30" width="150" height="64" rx="10"/><rect x="210" y="30" width="150" height="64" rx="10"/><rect x="404" y="30" width="150" height="64" rx="10"/><rect x="598" y="30" width="146" height="64" rx="10"/></g>
+<g fill="var(--dim)" font-size="13" text-anchor="middle"><text x="91" y="54">«dilek¦wish»</text><text x="285" y="54">«neyi ölçerim?¦what do I measure?»</text><text x="479" y="54">«sınır kaç?¦what is the limit?»</text><text x="671" y="54">«ne kadar çabuk?¦how quickly?»</text></g>
+<g fill="var(--ink)" font-size="16" font-weight="600" text-anchor="middle"><text x="91" y="78">«Kurumasın¦Not dry»</text><text x="285" y="78">«nem¦moisture»</text><text x="479" y="78">«%30¦30 %»</text><text x="671" y="78">2 s</text></g>
+<g stroke="var(--accent)" stroke-width="2.5" fill="none"><path d="M170 62H202M195 56l7 6-7 6"/><path d="M364 62H396M389 56l7 6-7 6"/><path d="M558 62H590M583 56l7 6-7 6"/></g>
+<path d="M16 112H744" stroke="var(--dim)" stroke-width="1.5"/><path d="M380 112V126M373 119l7 8 7-8" stroke="var(--accent)" stroke-width="2.5" fill="none"/>
+<text x="380" y="154" text-anchor="middle" fill="var(--ink)" font-size="15">«G1: Nem %30'un altına inince sulama 2 s içinde başlamalıdır.¦G1: When moisture falls below 30 %, watering shall start within 2 s.»</text>
+</svg>
+:::
+
+## «Dokuz istek¦Nine requirements»
+«Yanıtlar sınanabilir cümlelere dönüşür (kalıplar için [istek yazma dersi](lesson:12-01-requirements)). Numaraları sona kadar kullanacağız.¦The answers become testable sentences (for the patterns see [writing requirements](lesson:12-01-requirements)). We will use the numbers to the end.»
+
+| No | «İstek¦Requirement» |
+|---|
+| G1 | «Nem %30'un altına inince sulama 2 s içinde başlamalıdır.¦When moisture falls below 30 %, watering shall start within 2 s.» |
+| G2 | «Nem %50'ye ulaşınca pompa 1 s içinde durmalıdır.¦When moisture reaches 50 %, the pump shall stop within 1 s.» |
+| G3 | «Bir atım 3 saniyeden uzun sürmemelidir.¦One shot shall last at most 3 seconds.» |
+| G4 | «İki atım arasında su toprağa insin diye beklenmelidir (denemede 4 s, gerçekte 10 dakika).¦Between two shots there shall be a pause for the water to sink in (4 s for trying, 10 minutes in reality).» |
+| G5 | «Algılayıcının değeri olanaksızsa pompa 1 s içinde durmalı ve arıza gösterilmelidir.¦If the sensor value is impossible, then the pump shall stop within 1 s and a fault be shown.» |
+| G6 | «Üç atımda nem en az 3 puan yükselmezse sulama kilitlenmelidir.¦If moisture does not rise by at least 3 points in three shots, then watering shall be locked.» |
+| G7 | «Düğmeye basılınca arıza silinmeli ya da toprak %50'nin altındaysa sulama başlamalıdır.¦When the button is pressed, a fault shall be cleared or, below 50 %, watering shall start.» |
+| G8 | «Program takılırsa pompa en geç 3 s içinde durmalıdır.¦If the program hangs, then the pump shall stop within 3 s.» |
+| G9 | «Kart en az 2 saniyede bir durumunu bildirmeli ve olayları elektrik kesilse de saklamalıdır.¦The board shall report its state at least every 2 s and keep events through a power cut.» |
+
+## «İlk program: konuşur ama dokunmaz¦The first program talks but touches nothing»
+«Sürüm 0.1 pompa sürmez; yalnız “şimdi ne **yapardım**” der. **A0** toprağın nemidir: düşük gerilim ıslak, yüksek gerilim kuru (çoğu sığasal algılayıcı böyledir). Kaydırıcıyı baştan sona yavaşça gezdir ve bir boşluk ara: programın ne yapacağını **bilmediği** bir yer var.¦Version 0.1 drives no pump; it only says what it **would** do now. **A0** is the moisture of the soil: low voltage is wet, high voltage is dry (most capacitive sensors work this way). Move the slider slowly from end to end and look for a gap: there is a place where the program does **not know** what to do.»
+
+:::run A0
+// «Sera 0.1: ne yapacağını söyler, hiçbir şeyi çalıştırmaz¦Greenhouse 0.1: says what it would do, moves nothing»
+const int SENSOR = A0, LAMP = 13;
+const int DRY_RAW = 560, WET_RAW = 260;         // «kuru ve ıslak toprakta okunan değerler¦values read in dry and in wet soil»
+const int LOWEST_RAW = 100, HIGHEST_RAW = 700;  // «bunların dışı olanaksız: tel kopuk¦outside is impossible: a broken wire»
+
+void setup() {
+  Serial.begin(115200);
+  pinMode(LAMP, OUTPUT);
+  Serial.println(F("«Sera 0.1 - yalniz konusur¦Greenhouse 0.1 - only talks»"));
+}
+
+void loop() {
+  int raw = analogRead(SENSOR);
+  long percent = (DRY_RAW - raw) * 100L / (DRY_RAW - WET_RAW);
+  percent = percent < 0 ? 0 : percent > 100 ? 100 : percent;
+  bool possible = raw >= LOWEST_RAW && raw <= HIGHEST_RAW;
+
+  Serial.print(F("«ham¦raw» "));
+  Serial.print(raw);
+  if (!possible) {
+    Serial.println(F(" -> G5: «olanaksiz deger, pompayi durdururdum¦impossible value, I would stop the pump»"));
+  } else {
+    Serial.print(F(" = "));
+    Serial.print(percent);
+    Serial.print(F(" % -> "));
+    if (percent < 30)       Serial.println(F("G1: «sulamaya baslardim¦I would start watering»"));
+    else if (percent >= 50) Serial.println(F("G2: «pompayi durdururdum¦I would stop the pump»"));
+    else                    Serial.println(F("«??? 30 ile 50 arasi: ne yapayim?¦??? between 30 and 50: what now?»"));
+  }
+  digitalWrite(LAMP, possible && percent < 30);   // «ışık: “pompa çalışırdı”¦lamp: “the pump would run”»
+  delay(500);
+}
+:::
+
+«Boşluğu buldun: %30 ile %50 arasında “ne yapıyorsan onu sürdür” demek gerekiyor. Bunu kâğıtta değil, konuşan ön örnekle birkaç dakikada gördük; lehimden sonra görseydik pahalı olurdu.¦You found the gap: between 30 % and 50 % the rule has to be “go on with what you are doing”. A talking prototype showed it within minutes; after soldering it would have been expensive.»
+
+:::task
+«Seraya onuncu bir istek yaz: gece sulama yapılmasın (kart geceyi nasıl anlar?). EARS kalıbında, sayısı olan tek bir cümle olsun. Sonra şunu yanıtla: bu istek öteki dokuz istekten biriyle **çelişiyor mu**?¦Write a tenth requirement: no watering at night (how does the board know it is night?). One sentence in an EARS pattern, with a number. Then answer: does it **conflict** with one of the other nine?»
+:::
+
+:::quiz «Neden pompayı tek seferde %50'ye kadar değil de üçer saniyelik atımlarla çalıştırıyoruz?¦Why do we pump in shots of three seconds and not in one go up to 50 %?»
+- [ ] «Pompa yorulmasın diye¦So that the pump does not get tired» => «Asıl neden toprak: su algılayıcıya geç ulaşır.¦The main reason is the soil: water reaches the sensor late.»
+- [x] «Su toprağa yavaş iner; algılayıcı “ıslak” diyene kadar saksı taşar.¦Water sinks slowly; the pot would overflow before the sensor says “wet”.» => «Evet. Atım ver, bekle, ölç; sonra karar ver.¦Yes. Give a shot, wait, measure, then decide.»
+- [ ] «Kart üç saniyeden uzun sayamaz.¦The board cannot count beyond three seconds.» => «Kart haftalarca sayabilir; sınırı biz koyduk.¦It can count for weeks; the limit is our choice.»
+:::
+
+:::quiz «“Ne yapmayacak?” kutusu neden önemlidir?¦Why does the box “What will it not do?” matter?»
+- [x] «Projenin sonsuza dek büyümesini önler ve kimse yanlış beklentiye girmez.¦It keeps the project from growing for ever, and nobody expects the wrong thing.» => «Doğru. Gübre istersen, bu yeni bir ürünün ilk isteği olur.¦Right. If you want fertiliser, that is the first requirement of another product.»
+- [ ] «Yalnızca öğretmen istediği için¦Only because the teacher asks for it» => «Bu sınırı öğretmen için değil, kendin için koyarsın: yazılmazsa her yeni fikir işe eklenir.¦You set this limit for yourself, not for a teacher: unwritten, every new idea is added to the job.»
+:::
+
+:::quiz «“Kart güvenilir olmalıdır.” Bu neden iyi bir istek değildir?¦“The board shall be reliable.” Why is this not a good requirement?»
+- [ ] «Güvenilirlik önemsizdir.¦Reliability does not matter.» => «Çok önemlidir; bu yüzden G5, G6 ve G8 var. Eksik olan ölçüdür.¦It matters a lot; that is why G5, G6 and G8 exist. What is missing is a measure.»
+- [x] «Hangi denemenin onu “geçti” ya da “kaldı” yapacağı belli değil.¦No trial can decide whether it is passed or failed.» => «Evet. “Program takılırsa pompa en geç 3 s içinde durmalıdır” ise bir kronometreyle sınanır.¦Yes. “If the program hangs, the pump shall stop within 3 s” can be tested with a stopwatch.»
+- [ ] «Çok kısa.¦It is too short.» => «Uzunluk sorun değil; kısa cümle iyidir.¦Length is no problem; short sentences are good.»
+:::
+
+## «Sık yapılan hatalar¦Common mistakes»
+| «Yazılan¦What is written» | «Neden olmaz?¦Why does it fail?» | «Yerine¦Instead» |
+|---|
+| «“Pompa hızlı durmalı.”¦“The pump shall stop quickly.”» | «Hızlı kaç saniye? Herkes başka anlar.¦How many seconds are quickly? Everyone reads it differently.» | «Sayı ve birim: 1 s içinde¦A number with its unit: within 1 s» |
+| «“Sulasın ve kaydetsin.”¦“It shall water and keep a log.”» | «Biri geçer, öbürü kalırsa sonuç ne?¦What is the result if one passes and the other fails?» | «İki ayrı istek¦Two requirements» |
+| «“MOSFET kullanılmalı.”¦“A MOSFET shall be used.”» | «Bu bir çözüm; daha iyisinin yolunu kapatır.¦That is a solution; it shuts the door on a better one.» | «Ne olması gerektiğini yaz, nasılını değil.¦Write what must happen, not how.» |
+| «Yalnız güzel hava yazılmış.¦Only fine weather is described.» | «Tel kopunca ne olacağını kimse bilmez.¦Nobody knows what happens when a wire breaks.» | «Her giriş için sor: ya gelmezse?¦Ask for every input: what if it does not come?» |
+
+## «Kısaca¦In short»
+- «Önce sor: kim, ne zaman yeter, ne ters gidebilir, ne yapmayacak?¦Ask first: who, when is it enough, what can go wrong, what will it not do?»
+- «İyi istek tek cümledir ve içinde bir sayı vardır.¦A good requirement is one sentence with a number in it.»
+- «Konuşan bir ön örnek, boşluğu lehimden önce gösterir.¦A prototype that talks shows the gap before you solder.»
+
+:::deep «%30, %50 ve 3 saniye nereden geliyor?¦Where do 30 %, 50 % and 3 seconds come from?»
+«Toprağın tutabildiği su ile bitkinin alabildiği su farklıdır. FAO-56 iki sınır tanımlar: **tarla kapasitesi** θ_FC (süzüldükten sonra kalan su) ve **solma noktası** θ_WP (kökün artık alamadığı su). Aradaki fark kullanılabilir sudur. Bitki, bunun p oranı tükenince zorlanmaya başlar.¦The water a soil can hold and the water a plant can take are different. FAO-56 defines two limits: **field capacity** θ_FC (what is left after draining) and **wilting point** θ_WP (what roots can no longer take). The difference is the available water. The plant suffers once a share p of it is used up.»
+
+:::svg
+<svg viewBox="0 0 760 222"><path d="M70 20V170H740" stroke="var(--dim)" fill="none"/><path d="M70 60H740" stroke="var(--good)" stroke-dasharray="7 5" fill="none"/><path d="M70 120H740" stroke="var(--accent)" stroke-dasharray="7 5" fill="none"/><path d="M70 40L250 120L262 100L300 104L312 82L350 86L362 60L400 64L527 120L539 100L577 104L589 82L627 86L639 60L677 64L740 92" stroke="var(--live)" stroke-width="3" fill="none"/><g fill="var(--bad)"><rect x="250" y="176" width="12" height="12"/><rect x="300" y="176" width="12" height="12"/><rect x="350" y="176" width="12" height="12"/><rect x="527" y="176" width="12" height="12"/><rect x="577" y="176" width="12" height="12"/><rect x="627" y="176" width="12" height="12"/></g><g font-size="14"><text x="60" y="65" text-anchor="end" fill="var(--good)">«%50¦50 %»</text><text x="60" y="125" text-anchor="end" fill="var(--accent)">«%30¦30 %»</text><text x="160" y="50" fill="var(--ink)">«toprak kurur¦soil dries»</text><text x="306" y="208" text-anchor="middle" fill="var(--bad)">«üç atım¦three shots»</text><text x="440" y="50" fill="var(--ink)">«yeniden kurur¦dries again»</text><text x="583" y="208" text-anchor="middle" fill="var(--bad)">«yine üç atım¦three again»</text><text x="740" y="190" text-anchor="end" fill="var(--dim)">«zaman¦time»</text></g></svg>
+:::
+
+«Örnek: siltli toprakta θ_FC = 0,32 ve θ_WP = 0,15; domates için p = 0,40. On litrelik saksıda:¦Example: silt soil has θ_FC = 0.32 and θ_WP = 0.15; for tomato p = 0.40. In a pot of ten litres:»
+
+:::math
+«kullanılabilir su¦available water» = («0,32¦0.32» − «0,15¦0.15») × 10 L = «1,7¦1.7» L
+«zorlanmadan tükenebilen¦usable without stress» = «0,40¦0.40» × «1,7¦1.7» L = «0,68¦0.68» L
+:::
+
+«Yani saksı, tarla kapasitesinden yaklaşık 0,7 L eksilince sulanmalıdır. Dakikada 1 L basan bir pompada (bu bir **varsayım**; kendi pompanı ölçekle tart) 3 saniyelik atım 50 mL'dir; 0,7 L'yi tamamlamak 14 atım, 10 dakikalık beklemelerle iki saatten biraz fazla sürer. Bitki için hızlı, taşma için yavaş: tam istediğimiz.¦So the pot needs water when about 0.7 L are missing from field capacity. With a pump of 1 L per minute (an **assumption**; weigh what yours delivers) a shot of 3 seconds is 50 mL; replacing 0.7 L takes 14 shots, a little over two hours with pauses of 10 minutes. Quick for the plant, slow for a flood: just what we want.»
+
+:::warn
+«Programdaki “yüzde” θ değildir; kuru ve ıslak iki noktanın arasındaki **yerdir**: %0, bitkinin susadığı yer (yukarıdaki hesapta 0,7 L eksik), %100 tarla kapasitesi. %30 ve %50 eşikleri ancak kendi toprağında, solma belirtisi ve saksı tartımıyla doğrulanınca anlam kazanır. İsteğe bu yüzden “ayarlanabilir” de eklenir (sürüm 0.6'da).¦The “percent” in the program is not θ; it is the **position** between a dry and a wet point: 0 % is where the plant gets thirsty (0.7 L missing in the sum above), 100 % is field capacity. The thresholds of 30 % and 50 % mean something only after a check in your own soil, by watching the plant and weighing the pot. That is why they become adjustable (in version 0.6).»
+:::
+:::end
+
+:::deep «Bidon tatil boyunca yeter mi? Su hesabı, baştan sona¦Will the can last the holiday? The water sum from start to end»
+«Fikir “tatile gidince” diye başlıyordu, ama hiçbir istek tatilin kaç gün olduğunu söylemiyor. Hesaplayalım. FAO-56'da bir bitkinin günlük su tüketimi iki sayının çarpımıdır: havanın çektiği su ET₀ (mm/gün) ve bitkinin katsayısı K_c. 1 mm, metrekareye 1 litre demektir.¦The idea began with “on holiday”, but no requirement says how many days that is. Let us work it out. In FAO-56 the daily water use of a crop is the product of two numbers: the water the air draws, ET₀ (mm a day), and the coefficient of the crop, K_c. 1 mm means 1 litre on a square metre.»
+
+- «ET₀: ılıman ve nemli bölgede, sıcak havada günde 4 – 7 mm. **5 mm** alalım.¦ET₀: in a temperate, humid region 4 to 7 mm a day in warm weather. Let us take **5 mm**.»
+- «K_c: gelişmiş domates için **1,15**.¦K_c: **1.15** for a full-grown tomato.»
+- «Saksının üst çapı 25 cm (varsayım): alan π × 0,125² = 0,049 m².¦The pot is 25 cm wide at the top (assumed): area π × 0.125² = 0.049 m².»
+
+:::math
+«günde: 5 × 1,15 × 0,049 = 0,28 L   →   0,28 L / 50 mL ≈ 6 atım¦per day: 5 × 1.15 × 0.049 = 0.28 L   →   0.28 L / 50 mL ≈ 6 shots»
+«14 günlük tatil: 14 × 0,28 = 3,9 L        2 L'lik bidon: 2 / 0,28 = 7 gün¦a holiday of 14 days: 14 × 0.28 = 3.9 L        a can of 2 L: 2 / 0.28 = 7 days»
+:::
+
+:::svg
+<svg viewBox="0 0 760 226">
+<path d="M90 20V180H720" stroke="var(--dim)" stroke-width="2" fill="none"/><rect x="90" y="30" width="280" height="150" fill="var(--good)" fill-opacity="0.16"/><rect x="370" y="30" width="280" height="150" fill="var(--bad)" fill-opacity="0.16"/>
+<path d="M90 60L370 180" stroke="var(--accent)" stroke-width="3.5" fill="none"/><path d="M370 180H650" stroke="var(--bad)" stroke-width="3.5" fill="none"/>
+<g fill="var(--ink)" font-size="14"><text x="80" y="65" text-anchor="end">2 L</text><text x="80" y="185" text-anchor="end">0</text><text x="190" y="54">«bidondaki su¦water in the can»</text><text x="510" y="110" text-anchor="middle">«bidon boş: G6 kilitler, bitki kurur¦can empty: G6 locks, the plant dries out»</text></g>
+<g fill="var(--dim)" font-size="14" text-anchor="middle"><text x="90" y="202">«gün¦day» 0</text><text x="370" y="202">7</text><text x="650" y="202">14</text></g><g stroke="var(--dim)" stroke-width="2"><path d="M370 175V185M650 175V185"/></g>
+</svg>
+:::
+
+«Burada iki isteğin gizli çatışması görünür. Güvenlik “bidona az su koy” der, çünkü en kötü durumda **hepsi** yere akar (beşinci ders). Tatil ise “çok su koy” der. Çözüm ikisini ayırmaktır: 4 L'lik bidonu ve saksıyı, onlar içindeyken 4 L su daha alan bir leğene koy; kart ve adaptör leğenin **dışında** ve yukarıda kalsın. Taşma artık evde değil leğendedir. Leğen yoksa kural değişmez: en çok 2 L ve haftada bir doldurma.¦Here a hidden conflict between two wishes comes to light. Safety says “little water in the can”, because in the worst case **all** of it ends up on the floor (lesson five). The holiday says “a lot of water”. The way out is to separate the two: put a 4 L can and the pot into a tub that takes another 4 L of water while they stand in it; board and adapter stay **outside** and above it. A flood then stays in the tub, not in the house. Without a tub the rule stays as it is: 2 L at most, and filling up once a week.»
+
+:::warn
+«FAO-56'nın sayıları geniş tarlalar içindir. Rüzgârlı bir balkonda tek başına duran, saksısından büyük bir bitki daha çok su içer. Hesap büyüklüğü verir; tatilden önce bir hafta **evdeyken** dene ve bidonu her gün tart.¦The numbers of FAO-56 are for large fields. A single plant that is wider than its pot, on a windy balcony, drinks more. The sum gives the size of the thing; before the holiday, try it for a week **while you are at home** and weigh the can every day.»
+:::
+:::end
+
+:::deep «İstek listesini denetlemek ve sürümleri planlamak¦Checking the list and planning the versions»
+- «**Çelişki ara.** G1 “sula” der, G5 “durdur” der. İkisi birden doğruysa hangisi? Kural: **durduran istek her zaman önceliklidir** (G5, G6, G8 > G2, G3, G4 > G1, G7). Bunu bir cümleyle listeye ekle.¦**Look for conflicts.** G1 says “water”, G5 says “stop”. Which one wins? Rule: **a requirement that stops always wins** (G5, G6, G8 > G2, G3, G4 > G1, G7). Add this as a sentence to the list.»
+- «**Boşluk ara.** Her giriş değeri için “ne olur?” sor: olanaksız, 0–29, 30–49, 50–100. Bir satır boş kalıyorsa istek eksiktir.¦**Look for gaps.** Ask “what happens?” for every input: impossible, 0–29, 30–49, 50–100. An empty line is a missing requirement.»
+- «**Birleşik istek ara.** G9 aslında ikidir: “2 saniyede bir bildir” ve “olayları sakla”. Listeyi kısa tutmak için bir satırda bıraktık; sınarken ikisine ayrı ayrı sonuç yazılır.¦**Look for joined requirements.** G9 is really two: “report every 2 s” and “keep the events”. We left them in one line to keep the list short; in the test each gets a result of its own.»
+- «**Sınama yöntemini şimdiden yaz.** Yazamıyorsan istek sınanamaz demektir.¦**Write the way of testing now.** If you cannot, the requirement cannot be tested.»
+
+| «Sürüm¦Version» | «Ne eklenir¦What is added» | «İstekler¦Requirements» |
+|---|
+| 0.1 | «konuşan ön örnek¦talking prototype» | – |
+| 0.2 | «pin planı, güvenli açılış, devre denemesi¦pin plan, safe start, wiring test» | G8 («bölüm¦part») |
+| 0.3 | «algılayıcı katmanı ve testleri¦sensor layer and its tests» | G5 («bölüm¦part») |
+| 0.4 | «karar katmanı¦decision layer» | G1–G4, G7 |
+| 0.5 | «arıza durumları, bekçi¦faults, watchdog» | G5, G6, G8 |
+| 0.6 | «kayıt, komutlar, ağ geçidi¦log, commands, gateway» | G9 |
+| 1.0 | «kabul sınaması, belge, bakım planı¦acceptance test, documents, maintenance» | «hepsi¦all» |
+
+«Sıra rastgele değildir: en çok bilinmeyen ve en tehlikeli parça (donanım ve algılayıcı) öne alınır, süs sona kalır. Her sürüm tek başına çalışır ve denenir.¦The order is deliberate: the parts with the most unknowns and dangers (hardware and sensor) come first, decoration last. Each version works and is tested by itself.»
+:::end
+
+:::deep «Alıştırmalar ve yanıtları¦Exercises and answers»
+«**Orta.** Şu üç cümleyi sınanabilir hâle getir: a) “Algılayıcı bozulursa sistem güvenli olsun.” b) “Düğme kolay çalışsın.” c) “Kart çok yer kaplamasın.”¦**Middle.** Make these three sentences testable: a) “If the sensor breaks, the system shall be safe.” b) “The button shall be easy to use.” c) “The board shall not take much room.”»
+
+| | «Olası yanıt¦A possible answer» | «Nasıl sınanır?¦How is it tested?» |
+|---|
+| a | «Algılayıcının değeri olanaksızsa pompa 1 s içinde durmalı (G5).¦If the sensor value is impossible, the pump shall stop within 1 s (G5).» | «teli çek, süreyi ölç¦pull the wire, measure the time» |
+| b | «Düğmeye 0,1 s basmak yetmeli; yanıt 0,5 s içinde ışıkta görünmeli.¦A press of 0.1 s shall be enough; the lamp shall answer within 0.5 s.» | «kısa basışla 10 deneme¦10 trials with a short press» |
+| c | «Kutu en çok 120 × 80 × 40 mm olmalı.¦The case shall be at most 120 × 80 × 40 mm.» | «cetvel¦a ruler» |
+
+«Buradaki sayılar örnektir. Önemli olan, her birinin yanında bir deneme yazabilmendir.¦The numbers here are examples. What matters is that you can write a trial next to each of them.»
+
+«**Zor: görevin yanıtı.** “Hava karanlıkken sera yeni atım başlatmamalıdır” (G10; karanlık: A1'deki ışık algılayıcısı 200'ün altında). EARS'ta bu “while …” kalıbıdır: bir olay değil, süren bir durum. G1 ile **çelişir**: G1 “2 s içinde başla” der, gece ise başlamamalıdır. Çözüm G1'e “gündüz” eklemektir. Programda iki değişiklik gerekir:¦**Hard: the answer to the task.** “While it is dark, the greenhouse shall not start a shot” (G10; dark: the light sensor on A1 reads below 200). In EARS this is the “while …” pattern: not an event but a lasting state. It **conflicts** with G1, which says “start within 2 s”, while at night it must not. The way out is to add “by day” to G1. The program needs two changes:»
+
+```
+const int LIGHT = A1, DARK_RAW = 200;             // G10
+
+    bool night = analogRead(LIGHT) < DARK_RAW;
+    if (percent < 30 && night)  Serial.println(F("G10: dry, but it is night, I would wait"));
+    else if (percent < 30)  Serial.println(F("G1: I would start watering"));
+```
+
+«Simülatörde denendi: karanlıkta “beklerdim”, ışık gelince “sulamaya başlardım” dedi. Ama **ışık** (D13) gece de yanık kaldı! Nedeni, aynı kararın iki yerde yazılı olmasıdır: bir kez yazıda, bir kez `digitalWrite` satırında. Dördüncü derste kararı tek bir katmana toplamamızın nedeni budur. Son soru: ışık algılayıcısının teli koparsa ve program hep “gece” sanırsa? O zaman bitki kurur. Bir istek daha doğar: “24 saatten uzun süren gece bir arızadır.”¦Tried in the simulator: in the dark it said “I would wait”, and with light “I would start watering”. But the **lamp** (D13) stayed on at night! The reason: the same decision stands in two places, once in the text and once in the line `digitalWrite`. This is why lesson four gathers the decision in a single layer. A last question: what if the wire of the light sensor breaks and the program always believes it is night? Then the plant dries out. Another requirement is born: “a night longer than 24 hours is a fault.”»
+:::end
+
+:::sources
+- FAO, *Crop evapotranspiration*, Irrigation and Drainage Paper 56, «bölüm 8, denklem 82–83, örnek 36 (siltli toprak, domates) ve Tablo 22¦chapter 8, equations 82–83, example 36 (silt, tomato) and table 22» <https://www.fao.org/4/X0490E/x0490e0e.htm>
+- FAO, *Crop evapotranspiration*, Irrigation and Drainage Paper 56, «bölüm 1, Tablo 2 (ET₀ aralıkları)¦chapter 1, table 2 (ranges of ET₀)» <https://www.fao.org/4/X0490E/x0490e04.htm>
+- FAO, *Crop evapotranspiration*, Irrigation and Drainage Paper 56, «bölüm 6, Tablo 12 (K_c)¦chapter 6, table 12 (K_c)» <https://www.fao.org/4/X0490E/x0490e0b.htm>
+- P. Placidi vd., *Characterization of Low-Cost Capacitive Soil Moisture Sensors for IoT Networks*, Sensors 20(12), 2020, 3585 <https://www.mdpi.com/1424-8220/20/12/3585>
+- A. Mavin, *EARS: Easy Approach to Requirements Syntax, Official Guide* <https://alistairmavin.com/ears/>
+- NASA, *Systems Engineering Handbook*, «ek C¦appendix C» <https://www.nasa.gov/reference/appendix-c-how-to-write-a-good-requirement/>
+:::
